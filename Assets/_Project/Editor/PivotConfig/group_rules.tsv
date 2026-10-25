@@ -1,0 +1,15 @@
+group	x	y	status	note
+PROP_UPRIGHT	0.50	0.00	REVIEW	Vat dung dung tren san: mep duoi
+BUILDABLE	0.50	0.00	REVIEW	Tuong, cong, barricade: dat theo mep nen; tuy he luoi
+BUILDING_PART	0.50	0.00	REVIEW	Cua va chi tiet tuong can tuy goc dat tren mat phang
+GROUND_DECOR	0.50	0.50	REVIEW	Chi tiet nen/mai: thuong neo giua
+PROP_OTHER	0.50	0.00	REVIEW	Vat the con lai, can xem neu dat tren tuong/nen
+NATURE_UPRIGHT	0.50	0.00	REVIEW	Cay, bui, nam: thuong neo tai goc, can xem theo goc nhin
+VEHICLE	0.50	0.50	AUTO	Xe nhin tu tren xuong: xoay theo tam than xe
+TILES	0.50	0.50	REVIEW	TileSet: pivot tam de ghep luoi; can cau hinh grid rieng
+UI_ICON	0.50	0.50	AUTO	Icon, thanh trang thai, menu: dat pivot tam
+CHARACTER	0.50	0.00	AUTO	Nhan vat: diem cham dat; cac frame giu mot diem neo
+PROJECTILE	0.50	0.50	AUTO	Vat the chuyen dong / dan: pivot tam
+FX_ATTACH	0.50	0.50	REVIEW	Hieu ung khi ban: tuy diem phat tren nhan vat; can chinh tay
+FX	0.50	0.50	AUTO	Hieu ung/shot: pivot tam theo object chinh
+ENEMY	0.50	0.00	AUTO	Zimbo: diem cham dat; cac frame giu mot diem neo
