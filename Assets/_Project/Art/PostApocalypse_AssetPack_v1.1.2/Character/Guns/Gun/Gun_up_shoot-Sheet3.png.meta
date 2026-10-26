@@ -93,71 +93,84 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_up_shoot-Sheet3_00
+      name: Gun_up_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 5
         height: 17
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 43dcdc7d3dcf94854a45323536c8de40
-      internalID: -537535104
+      spriteID: b5a2405176a94b945884f8a4eccb950a
+      internalID: 949225143
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_up_shoot-Sheet3_01
+      name: Gun_up_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 5
         y: 0
         width: 5
         height: 17
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8190a31679d254d1fbdda9559a3f58bd
-      internalID: -1656863867
+      spriteID: da89d651b5c477347bbd26cf5dc93c88
+      internalID: -2024729364
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_up_shoot-Sheet3_02
+      name: Gun_up_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 10
         y: 0
         width: 5
         height: 17
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cdf2c8748e8dc44ed973a7a8ef8e231f
-      internalID: 1315115563
+      spriteID: 08dca5c67e8401147801848058c2c636
+      internalID: -1868319863
       vertices: []
       indices: 
       edges: []
@@ -176,9 +189,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_up_shoot-Sheet3_00: -537535104
-      Gun_up_shoot-Sheet3_01: -1656863867
-      Gun_up_shoot-Sheet3_02: 1315115563
+      Gun_up_shoot-Sheet3_0: 949225143
+      Gun_up_shoot-Sheet3_1: -2024729364
+      Gun_up_shoot-Sheet3_2: -1868319863
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

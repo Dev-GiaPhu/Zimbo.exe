@@ -93,137 +93,150 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_side-left_idle-and-run-Sheet6_00
+      name: Gun_side-left_idle-and-run-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 16
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 05bd0a6424d364c5892752ea40aecf5c
-      internalID: 1886244110
+      spriteID: 6691d13c9e4132747bbe7f7aeb257166
+      internalID: 800774786
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_idle-and-run-Sheet6_01
+      name: Gun_side-left_idle-and-run-Sheet6_1
       rect:
         serializedVersion: 2
         x: 16
         y: 0
         width: 16
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1cda90b744b8b482592be690b6de7772
-      internalID: -2074872949
+      spriteID: 58754a726c7684e4aa9228fc2e74a8fc
+      internalID: 1988222047
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_idle-and-run-Sheet6_02
+      name: Gun_side-left_idle-and-run-Sheet6_2
       rect:
         serializedVersion: 2
         x: 32
         y: 0
         width: 16
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c3f990d01e49c4f39b2582c7909ed34d
-      internalID: 4886137
+      spriteID: 4f5a03873b795a24aa5f793c51645cfd
+      internalID: -756510376
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_idle-and-run-Sheet6_03
+      name: Gun_side-left_idle-and-run-Sheet6_3
       rect:
         serializedVersion: 2
         x: 48
         y: 0
         width: 16
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0cf20d12c03194feb9e9c0c3384b440e
-      internalID: 1365107992
+      spriteID: 3c8cbc2148300bf4e98e628a75c1bb60
+      internalID: 2043244050
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_idle-and-run-Sheet6_04
+      name: Gun_side-left_idle-and-run-Sheet6_4
       rect:
         serializedVersion: 2
         x: 64
         y: 0
         width: 16
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ceab0b766954e46e1a72d87b1b21bc1c
-      internalID: 1682627030
+      spriteID: 2a97117fce13bf8499111793103129d2
+      internalID: -1884045286
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_idle-and-run-Sheet6_05
+      name: Gun_side-left_idle-and-run-Sheet6_5
       rect:
         serializedVersion: 2
         x: 80
         y: 0
         width: 16
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 381723a2878ed42029b05849f98bf0db
-      internalID: -83395630
+      spriteID: d0465c063220c6a468fe8624ebf49eb0
+      internalID: -1569455222
       vertices: []
       indices: 
       edges: []
@@ -242,12 +255,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_side-left_idle-and-run-Sheet6_00: 1886244110
-      Gun_side-left_idle-and-run-Sheet6_01: -2074872949
-      Gun_side-left_idle-and-run-Sheet6_02: 4886137
-      Gun_side-left_idle-and-run-Sheet6_03: 1365107992
-      Gun_side-left_idle-and-run-Sheet6_04: 1682627030
-      Gun_side-left_idle-and-run-Sheet6_05: -83395630
+      Gun_side-left_idle-and-run-Sheet6_0: 800774786
+      Gun_side-left_idle-and-run-Sheet6_1: 1988222047
+      Gun_side-left_idle-and-run-Sheet6_2: -756510376
+      Gun_side-left_idle-and-run-Sheet6_3: 2043244050
+      Gun_side-left_idle-and-run-Sheet6_4: -1884045286
+      Gun_side-left_idle-and-run-Sheet6_5: -1569455222
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

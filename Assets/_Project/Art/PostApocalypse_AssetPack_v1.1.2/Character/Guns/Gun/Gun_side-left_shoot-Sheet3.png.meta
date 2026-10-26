@@ -93,71 +93,84 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_side-left_shoot-Sheet3_00
+      name: Gun_side-left_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 18
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7b29a185ba30e4a3cb38f658619d6f86
-      internalID: -750017862
+      spriteID: f077439d24d1d514998dfa17266bde03
+      internalID: -449991322
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_shoot-Sheet3_01
+      name: Gun_side-left_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 18
         y: 0
         width: 18
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d9f8accc76f5046a6a470911da9ed490
-      internalID: -196487923
+      spriteID: d547814bb2b642f4a9685ca4c5a91088
+      internalID: -494948372
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_shoot-Sheet3_02
+      name: Gun_side-left_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 36
         y: 0
         width: 18
         height: 10
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc205ece3d1004cb8a72831ce1871c0c
-      internalID: 2072129777
+      spriteID: 76f2a1608ee162f4c873e0e09c7e5b15
+      internalID: 419143094
       vertices: []
       indices: 
       edges: []
@@ -176,9 +189,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_side-left_shoot-Sheet3_00: -750017862
-      Gun_side-left_shoot-Sheet3_01: -196487923
-      Gun_side-left_shoot-Sheet3_02: 2072129777
+      Gun_side-left_shoot-Sheet3_0: -449991322
+      Gun_side-left_shoot-Sheet3_1: -494948372
+      Gun_side-left_shoot-Sheet3_2: 419143094
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

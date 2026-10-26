@@ -93,137 +93,150 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_down_idle-and-run-Sheet6_00
+      name: Gun_down_idle-and-run-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 5
         height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 261d36bd101b94001ba4927a791fad76
-      internalID: 751798689
+      spriteID: 3f8682fe49a51184d935baa0bb2f006f
+      internalID: -223941239
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_idle-and-run-Sheet6_01
+      name: Gun_down_idle-and-run-Sheet6_1
       rect:
         serializedVersion: 2
         x: 5
         y: 0
         width: 5
         height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 23f23fa8441e14f249e54839195c0bc4
-      internalID: -1217217045
+      spriteID: 515801f74e8bbc1499f97c8c3430e4d3
+      internalID: 1869368203
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_idle-and-run-Sheet6_02
+      name: Gun_down_idle-and-run-Sheet6_2
       rect:
         serializedVersion: 2
         x: 10
         y: 0
         width: 5
         height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1bfb50e1eaa2c43ffac98ed6611dedd9
-      internalID: 629913774
+      spriteID: cb635d206d274244a9f595a59033fc8c
+      internalID: 1192359521
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_idle-and-run-Sheet6_03
+      name: Gun_down_idle-and-run-Sheet6_3
       rect:
         serializedVersion: 2
         x: 15
         y: 0
         width: 5
         height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 89421328a7ae64eeca6063b37a079606
-      internalID: -26770087
+      spriteID: 2a28c85fb697bc14195d54658a34fe6e
+      internalID: -683963084
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_idle-and-run-Sheet6_04
+      name: Gun_down_idle-and-run-Sheet6_4
       rect:
         serializedVersion: 2
         x: 20
         y: 0
         width: 5
         height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 462dba7e208dc44bdb780b4a8d162747
-      internalID: 92670239
+      spriteID: 6ee994b6de7698d41b24653d9ea181ad
+      internalID: 1617311159
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_idle-and-run-Sheet6_05
+      name: Gun_down_idle-and-run-Sheet6_5
       rect:
         serializedVersion: 2
         x: 25
         y: 0
         width: 5
         height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e1ca3869d91ed4ece9bc420d2ab8d90d
-      internalID: 1636020335
+      spriteID: 1a651f1e7eb8a73468eefbce5c5565e5
+      internalID: -952546127
       vertices: []
       indices: 
       edges: []
@@ -242,12 +255,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_down_idle-and-run-Sheet6_00: 751798689
-      Gun_down_idle-and-run-Sheet6_01: -1217217045
-      Gun_down_idle-and-run-Sheet6_02: 629913774
-      Gun_down_idle-and-run-Sheet6_03: -26770087
-      Gun_down_idle-and-run-Sheet6_04: 92670239
-      Gun_down_idle-and-run-Sheet6_05: 1636020335
+      Gun_down_idle-and-run-Sheet6_0: -223941239
+      Gun_down_idle-and-run-Sheet6_1: 1869368203
+      Gun_down_idle-and-run-Sheet6_2: 1192359521
+      Gun_down_idle-and-run-Sheet6_3: -683963084
+      Gun_down_idle-and-run-Sheet6_4: 1617311159
+      Gun_down_idle-and-run-Sheet6_5: -952546127
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

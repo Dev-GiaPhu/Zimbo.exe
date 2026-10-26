@@ -93,181 +93,194 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_00
+      name: Gun_side-left_Reload-Sheet8_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: de13a392551c542d59f378d044d79ef7
-      internalID: -809781599
+      spriteID: 911473ee539ad2546b6568e12dd34477
+      internalID: 1466819100
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_01
+      name: Gun_side-left_Reload-Sheet8_1
       rect:
         serializedVersion: 2
         x: 20
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e43572d00226043db9714b5681b7974f
-      internalID: 412371225
+      spriteID: c821be665d7067c4ca1455256cb12992
+      internalID: -1562012925
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_02
+      name: Gun_side-left_Reload-Sheet8_2
       rect:
         serializedVersion: 2
         x: 40
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 95cfd7153200a484c8a2e5047a39d90f
-      internalID: -2002505123
+      spriteID: d40aeb2f6f5473b438034f09be917647
+      internalID: -1859817157
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_03
+      name: Gun_side-left_Reload-Sheet8_3
       rect:
         serializedVersion: 2
         x: 60
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b186df5e2799446bd8671acf89c549f7
-      internalID: -724880020
+      spriteID: b6240bdb90708cd46904899966e5478b
+      internalID: -2126332738
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_04
+      name: Gun_side-left_Reload-Sheet8_4
       rect:
         serializedVersion: 2
         x: 80
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f1a919f5ddf8643f5b72666f91f0d840
-      internalID: 2060205694
+      spriteID: a1c35d4392287c6489142091f40dd800
+      internalID: -98335436
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_05
+      name: Gun_side-left_Reload-Sheet8_5
       rect:
         serializedVersion: 2
         x: 100
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 49a160e73510d41309b78af4c4fbd0b8
-      internalID: 492800627
+      spriteID: 074603684972680448565a2ab93c6e45
+      internalID: -1196933237
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_06
+      name: Gun_side-left_Reload-Sheet8_6
       rect:
         serializedVersion: 2
         x: 120
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ca81ffea8c00447b8992928de060bb3
-      internalID: -1746115239
+      spriteID: a8ab721083378cf479b40526bae212e8
+      internalID: 1623637258
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_side-left_Reload-Sheet8_07
+      name: Gun_side-left_Reload-Sheet8_7
       rect:
         serializedVersion: 2
         x: 140
         y: 0
         width: 20
         height: 11
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 376ee98c4f61f4db09de0c207ab7b358
-      internalID: 1212697164
+      spriteID: 1304db89f7460d143a5b721c5bdc673e
+      internalID: -1848766256
       vertices: []
       indices: 
       edges: []
@@ -286,14 +299,14 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_side-left_Reload-Sheet8_00: -809781599
-      Gun_side-left_Reload-Sheet8_01: 412371225
-      Gun_side-left_Reload-Sheet8_02: -2002505123
-      Gun_side-left_Reload-Sheet8_03: -724880020
-      Gun_side-left_Reload-Sheet8_04: 2060205694
-      Gun_side-left_Reload-Sheet8_05: 492800627
-      Gun_side-left_Reload-Sheet8_06: -1746115239
-      Gun_side-left_Reload-Sheet8_07: 1212697164
+      Gun_side-left_Reload-Sheet8_0: 1466819100
+      Gun_side-left_Reload-Sheet8_1: -1562012925
+      Gun_side-left_Reload-Sheet8_2: -1859817157
+      Gun_side-left_Reload-Sheet8_3: -2126332738
+      Gun_side-left_Reload-Sheet8_4: -98335436
+      Gun_side-left_Reload-Sheet8_5: -1196933237
+      Gun_side-left_Reload-Sheet8_6: 1623637258
+      Gun_side-left_Reload-Sheet8_7: -1848766256
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

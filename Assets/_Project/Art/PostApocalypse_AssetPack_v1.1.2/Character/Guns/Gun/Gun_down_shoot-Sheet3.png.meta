@@ -93,71 +93,84 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_down_shoot-Sheet3_00
+      name: Gun_down_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 5
         height: 17
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 85c2969e4b0764169ba68ff35cdaca2c
-      internalID: 1353402596
+      spriteID: 418b5d4498837c941a986a298c13ef1a
+      internalID: -755441248
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_shoot-Sheet3_01
+      name: Gun_down_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 5
         y: 0
         width: 5
         height: 17
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 758f645993a3b47a19c9505839aec2fc
-      internalID: 1450866412
+      spriteID: 74178d327d01e674d8f42a90d6f41c26
+      internalID: 187066224
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_shoot-Sheet3_02
+      name: Gun_down_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 10
         y: 0
         width: 5
         height: 17
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e1e8a2a727bd14f81bf796a0955d9c28
-      internalID: 1153310984
+      spriteID: e9c672ed42f59c5489c64548897751bb
+      internalID: -1490512606
       vertices: []
       indices: 
       edges: []
@@ -176,9 +189,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_down_shoot-Sheet3_00: 1353402596
-      Gun_down_shoot-Sheet3_01: 1450866412
-      Gun_down_shoot-Sheet3_02: 1153310984
+      Gun_down_shoot-Sheet3_0: -755441248
+      Gun_down_shoot-Sheet3_1: 187066224
+      Gun_down_shoot-Sheet3_2: -1490512606
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

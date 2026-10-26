@@ -93,181 +93,194 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_00
+      name: Gun_down_reload-Sheet8_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9766e6dea3e04445fadaf3222372c818
-      internalID: 108424766
+      spriteID: eefd8901be07ae142994483afeba2555
+      internalID: 1462136864
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_01
+      name: Gun_down_reload-Sheet8_1
       rect:
         serializedVersion: 2
         x: 16
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6cf17790ba2564ea9beb4b5c4f984771
-      internalID: 1428629644
+      spriteID: 82d194602f7e0b9438eff32f9ff34faa
+      internalID: -1451693308
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_02
+      name: Gun_down_reload-Sheet8_2
       rect:
         serializedVersion: 2
         x: 32
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7e7e41e5560ec4bf2a162b63ac13d872
-      internalID: 16875486
+      spriteID: d54a223a3d0ed7249aced1da71773b47
+      internalID: 1836140888
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_03
+      name: Gun_down_reload-Sheet8_3
       rect:
         serializedVersion: 2
         x: 48
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 419044d97a3fc49698eb590049563b6e
-      internalID: -1781561246
+      spriteID: bfad49fcd09489c468fcf313ceec23d7
+      internalID: 370176112
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_04
+      name: Gun_down_reload-Sheet8_4
       rect:
         serializedVersion: 2
         x: 64
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c813c495125142c280d8082b5b57755
-      internalID: -1560494472
+      spriteID: 66c84d1a5fc77ab469faf8691033fb3d
+      internalID: 1391177972
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_05
+      name: Gun_down_reload-Sheet8_5
       rect:
         serializedVersion: 2
         x: 80
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e70045670dbf44d3fb9defccb6b16c44
-      internalID: 329149542
+      spriteID: b9a4e249eb7e5bf44870d8038050cc80
+      internalID: 169984477
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_06
+      name: Gun_down_reload-Sheet8_6
       rect:
         serializedVersion: 2
         x: 96
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 24fb8908f7bd1404ca4824b354f2c0ed
-      internalID: 2026751916
+      spriteID: dd767bc73b7a67348adbf324d44a92e9
+      internalID: -905783953
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Gun_down_reload-Sheet8_07
+      name: Gun_down_reload-Sheet8_7
       rect:
         serializedVersion: 2
         x: 112
         y: 0
         width: 16
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b89251058373e4a3fbffff97163ea01e
-      internalID: -1200433275
+      spriteID: 2fea1abc00ff04b4481f504fcb22b563
+      internalID: -2102970574
       vertices: []
       indices: 
       edges: []
@@ -286,14 +299,14 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Gun_down_reload-Sheet8_00: 108424766
-      Gun_down_reload-Sheet8_01: 1428629644
-      Gun_down_reload-Sheet8_02: 16875486
-      Gun_down_reload-Sheet8_03: -1781561246
-      Gun_down_reload-Sheet8_04: -1560494472
-      Gun_down_reload-Sheet8_05: 329149542
-      Gun_down_reload-Sheet8_06: 2026751916
-      Gun_down_reload-Sheet8_07: -1200433275
+      Gun_down_reload-Sheet8_0: 1462136864
+      Gun_down_reload-Sheet8_1: -1451693308
+      Gun_down_reload-Sheet8_2: 1836140888
+      Gun_down_reload-Sheet8_3: 370176112
+      Gun_down_reload-Sheet8_4: 1391177972
+      Gun_down_reload-Sheet8_5: 169984477
+      Gun_down_reload-Sheet8_6: -905783953
+      Gun_down_reload-Sheet8_7: -2102970574
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
