@@ -97,67 +97,67 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fire_Up-Sheet3_00
+      name: Fire_Up-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 7
         height: 10
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 47865b947264a49e499acbc4eebade31
-      internalID: 2063672633
+      spriteID: 2641dfa7e9c0b4eb280fcc14eed90736
+      internalID: -598918288
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Fire_Up-Sheet3_01
+      name: Fire_Up-Sheet3_1
       rect:
         serializedVersion: 2
         x: 7
         y: 0
         width: 7
         height: 10
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f668e0b54cbd34eb2aab334945f1fc28
-      internalID: -834331375
+      spriteID: fb97b1298eb3b4cf6a1afff00f9ae03e
+      internalID: 2120589717
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Fire_Up-Sheet3_02
+      name: Fire_Up-Sheet3_2
       rect:
         serializedVersion: 2
         x: 14
         y: 0
         width: 7
         height: 10
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8bc8a6457224f427d84d7b6e13dbda73
-      internalID: 1771639639
+      spriteID: 71127c64094464b42b7febdb42835c2d
+      internalID: -1037042227
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Fire_Up-Sheet3_00: 2063672633
-      Fire_Up-Sheet3_01: -834331375
-      Fire_Up-Sheet3_02: 1771639639
+      Fire_Up-Sheet3_0: -598918288
+      Fire_Up-Sheet3_1: 2120589717
+      Fire_Up-Sheet3_2: -1037042227
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

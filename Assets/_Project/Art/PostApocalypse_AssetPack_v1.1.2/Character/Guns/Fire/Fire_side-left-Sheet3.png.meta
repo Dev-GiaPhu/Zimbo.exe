@@ -97,67 +97,67 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fire_side-left-Sheet3_00
+      name: Fire_side-left-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 10
         height: 7
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 5
+      pivot: {x: 1, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6649d3eadc75548d89f0d44abb9e54d7
-      internalID: 37737768
+      spriteID: 85c8f280334924d6ca64d2892f4b2a06
+      internalID: -480825611
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Fire_side-left-Sheet3_01
+      name: Fire_side-left-Sheet3_1
       rect:
         serializedVersion: 2
         x: 10
         y: 0
         width: 10
         height: 7
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 5
+      pivot: {x: 1, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eb9a535aee544437b9c3d9a4aec320fe
-      internalID: 1859229949
+      spriteID: 5178fd26b3db44ee5aaf0112e524f07d
+      internalID: -1507201147
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Fire_side-left-Sheet3_02
+      name: Fire_side-left-Sheet3_2
       rect:
         serializedVersion: 2
         x: 20
         y: 0
         width: 10
         height: 7
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 5
+      pivot: {x: 1, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f5470de464ddd4b40a54418e412a0818
-      internalID: 1494811881
+      spriteID: 63656c0771e1c4536a6b140cd2a13a09
+      internalID: 70775482
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Fire_side-left-Sheet3_00: 37737768
-      Fire_side-left-Sheet3_01: 1859229949
-      Fire_side-left-Sheet3_02: 1494811881
+      Fire_side-left-Sheet3_0: -480825611
+      Fire_side-left-Sheet3_1: -1507201147
+      Fire_side-left-Sheet3_2: 70775482
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

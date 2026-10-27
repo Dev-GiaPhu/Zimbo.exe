@@ -6032,6 +6032,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 926515808776230555, guid: 287d81fd0f7aa0a4cb7413288e1710e6, type: 3}
   m_PrefabInstance: {fileID: 158023699411674421}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1226645127 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1357920730838551796, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+  m_PrefabInstance: {fileID: 1904896912159588771}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129328825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab257b49820028644ad454d7c316b467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &1309592648 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2078933826278309633, guid: ab395f8ee0eaa114193a0844f8e91024, type: 3}
@@ -6168,11 +6179,64 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4501137214549860901, guid: c2e8881af3ea62f448fde2129c13fdd6, type: 3}
   m_PrefabInstance: {fileID: 7532356465119277946}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2056574998 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4108286900492116102, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+  m_PrefabInstance: {fileID: 1904896912159588771}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5425e619b3a4bc049b4129218d8110b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &2074292618 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7851902994224159617, guid: c16a477b2737c50478b039c80a3adbe6, type: 3}
   m_PrefabInstance: {fileID: 8014382646902224429}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2129328825 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7690839421359051745, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+  m_PrefabInstance: {fileID: 1904896912159588771}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2129328829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129328825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42dd07b27ad84477391ec747c77ad358, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerMovement: {fileID: 1226645127}
+  weaponVisual: {fileID: 2056574998}
+  gameplayCamera: {fileID: 330585545}
+  enableMouseAttack: 1
+  akProjectilePrefab: {fileID: 8308998945344038886, guid: ae75386e432bc470cba2a98ab7b1fb2b, type: 3}
+  pistolProjectilePrefab: {fileID: 4908960813871139836, guid: c1321ca09d5e14af9ad52872e18c7349, type: 3}
+  shotgunProjectilePrefab: {fileID: 3569040891950392757, guid: f59d502fc82b5467cab55366b45891a8, type: 3}
+  flashDownPrefab: {fileID: 494776690386985018, guid: b9a12585c110144eebd1f2888aca9bc6, type: 3}
+  flashUpPrefab: {fileID: 1038740840445875294, guid: 2a04d578c7b2146bb88d3f2c08c20fff, type: 3}
+  flashLeftPrefab: {fileID: 1413156015771811717, guid: a06f14686c72d43cc8ca89154c500160, type: 3}
+  flashRightPrefab: {fileID: 4106207212315281476, guid: 9fde18a27e14746fdaa3321ce1885089, type: 3}
+  enableAKProjectiles: 1
+  enablePistolProjectiles: 1
+  enableShotgunProjectiles: 1
+  projectileSpeed: 15
+  projectileRange: 24
+  projectileCollisionRadius: 0.045
+  projectileHitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  shotgunPelletCount: 4
+  shotgunSpreadAngle: 20
+  shotgunProjectileRange: 3
+  enableMuzzleFlash: 1
+  logProjectileHits: 0
 --- !u!1001 &158023699411674421
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6239,9 +6303,33 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1357920730838551796, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: maxVisualYaw
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 1357920730838551796, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
+    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: slot1AK
+      value: 
+      objectReference: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}
+    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: slot4Bat
+      value: 
+      objectReference: {fileID: 11400000, guid: cee15d001735e9649a706015671b2a94, type: 2}
+    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: slot2Pistol
+      value: 
+      objectReference: {fileID: 11400000, guid: 489df389260260747beb7634700b324d, type: 2}
+    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: slot3Shotgun
+      value: 
+      objectReference: {fileID: 11400000, guid: 0e3396dc9bbf0b4469c2173fbdac15ce, type: 2}
+    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: startEquipped
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3772472669266259323, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: gameplayCamera
       value: 
@@ -6249,7 +6337,11 @@ PrefabInstance:
     - target: {fileID: 4108286900492116102, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: equippedWeapon
       value: 
-      objectReference: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}
+      objectReference: {fileID: 11400000, guid: cee15d001735e9649a706015671b2a94, type: 2}
+    - target: {fileID: 4108286900492116102, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: playShootOnLeftClick
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5821459076914558540, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -6305,7 +6397,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7690839421359051745, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2129328829}
   m_SourcePrefab: {fileID: 100100000, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
 --- !u!1001 &2659959902259783239
 PrefabInstance:

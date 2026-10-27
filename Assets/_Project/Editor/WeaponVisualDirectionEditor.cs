@@ -1,16 +1,25 @@
 
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 [CustomEditor(typeof(WeaponVisualDirection))]
 public class WeaponVisualDirectionEditor : Editor
 {
-    // Checkbox chi dieu khien viec hien thi
-    // va chinh MuzzlePoint trong cong cu debug.
-    private bool editMuzzlePoint = true;
-
     private const string DatabasePath =
         "Assets/_Project/Resources/ZimboWeaponMuzzles.asset";
+
+    private bool editMuzzlePoint = true;
+    private bool editFireRotation = true;
+    private bool showFirePreview = true;
+
+    private Vector3 fireRotation;
+
+    private WeaponData editingWeapon;
+    private string editingDirection;
+
+    private ZimboMuzzleFlash previewFlash;
+    private Transform previewMuzzle;
 
     private void OnEnable()
     {
@@ -20,47 +29,50 @@ public class WeaponVisualDirectionEditor : Editor
     private void OnDisable()
     {
         EditorApplication.update -= Repaint;
+        DestroyPreview();
     }
 
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
 
-        WeaponVisualDirection weaponVisual =
+        WeaponVisualDirection visual =
             (WeaponVisualDirection)target;
 
         EditorGUILayout.Space(12);
 
         EditorGUILayout.LabelField(
-            "ZIMBO - CAN CHINH WEAPON & MUZZLE",
+            "ZIMBO - WEAPON / MUZZLE / FIRE",
             EditorStyles.boldLabel
         );
 
         if (!Application.isPlaying)
         {
+            DestroyPreview();
+            ResetEditingContext();
+
             EditorGUILayout.HelpBox(
-                "CACH SU DUNG:\n" +
-                "1. Nhan Play.\n" +
-                "2. Huong chuot ve Up, Down, Left hoac Right.\n" +
-                "3. Nhan F7 de khoa tu the.\n" +
-                "4. Chinh Position, Rotation X va MuzzlePoint.\n" +
-                "5. Nhan LUU de ghi thong so vao asset.\n\n" +
-                "Position/Rotation X luu trong WD.\n" +
-                "MuzzlePoint luu trong ZimboWeaponMuzzles.asset.",
+                "1. Nhấn Play.\n" +
+                "2. Hướng chuột về Up, Down, Left hoặc Right.\n" +
+                "3. Nhấn F7 để khóa hướng.\n" +
+                "4. Chỉnh Weapon, MuzzlePoint hoặc Fire Rotation.\n" +
+                "5. Nhấn LƯU để giữ thông số sau Stop Play.\n\n" +
+                "Fire Rotation được lưu riêng theo từng " +
+                "WeaponData và từng hướng.",
                 MessageType.Info
             );
 
             return;
         }
 
-        WeaponData data =
-            weaponVisual.EquippedWeapon;
+        WeaponData weapon = visual.EquippedWeapon;
 
-        if (!data)
+        if (!weapon)
         {
+            DestroyPreview();
+
             EditorGUILayout.HelpBox(
-                "Chua co WD duoc trang bi. " +
-                "Hay gan Equipped Weapon.",
+                "Weapon hiện tại chưa có WeaponData.",
                 MessageType.Warning
             );
 
@@ -68,203 +80,298 @@ public class WeaponVisualDirectionEditor : Editor
         }
 
         EditorGUILayout.LabelField(
-            "Vu khi hien tai",
-            data.name
+            "Vũ khí",
+            weapon.name
         );
 
         EditorGUILayout.LabelField(
-            "Huong hien tai",
-            weaponVisual.CurrentFacingDirection
+            "Hướng hiện tại",
+            visual.CurrentFacingDirection
         );
 
-        if (!weaponVisual.IsPoseEditing)
+        if (!visual.IsPoseEditing)
         {
-            EditorGUILayout.Space(6);
+            DestroyPreview();
+            ResetEditingContext();
 
             EditorGUILayout.HelpBox(
-                "Di chuot trong Game View den huong " +
-                "muon can, roi nhan F7.\n\n" +
-                "Player se khoa huong ngam va vi tri " +
-                "de ban chinh trong Inspector.",
+                "Trong Game View, hướng chuột về tư thế " +
+                "muốn căn rồi nhấn F7.\n\n" +
+                "Khi khóa hướng, Fire sẽ xuất hiện liên tục " +
+                "ở MuzzlePoint để bạn căn rotation.",
                 MessageType.Info
             );
 
             if (GUILayout.Button(
-                "BAT DAU CAN CHINH (F7)",
+                "BẮT ĐẦU CĂN CHỈNH (F7)",
                 GUILayout.Height(34)))
             {
-                weaponVisual.BeginPoseEditing();
+                visual.BeginPoseEditing();
             }
 
             return;
         }
 
-        string direction =
-            weaponVisual.PoseEditingDirection;
+        string direction = visual.PoseEditingDirection;
 
-        EditorGUILayout.Space(8);
-
-        EditorGUILayout.LabelField(
-            "DANG CAN",
-            data.name + " / " + direction,
-            EditorStyles.boldLabel
-        );
+        PrepareEditingContext(weapon, direction);
 
         EditorGUILayout.Space(6);
 
-        // =====================================
-        // A. CHINH POSITION / ROTATION X CUA SUNG
-        // =====================================
+        EditorGUILayout.LabelField(
+            "ĐANG CĂN",
+            weapon.name + " / " + direction,
+            EditorStyles.boldLabel
+        );
+
+        DrawWeaponSection(visual);
+        DrawMuzzleSection(visual);
+        DrawFireSection(visual, weapon, direction);
+        DrawSaveSection(visual, weapon, direction);
+    }
+
+    // =====================================
+    // A. WEAPON POSITION / ROTATION X
+    // =====================================
+
+    private void DrawWeaponSection(
+        WeaponVisualDirection visual)
+    {
+        EditorGUILayout.Space(10);
 
         EditorGUILayout.LabelField(
-            "A. Vi tri va goc xoay sung",
+            "A. Weapon Position / Rotation X",
             EditorStyles.boldLabel
         );
 
         EditorGUI.BeginChangeCheck();
 
-        Vector3 weaponPosition =
+        Vector3 position =
             EditorGUILayout.Vector3Field(
                 new GUIContent(
                     "Weapon Position",
-                    "Vi tri local cua Weapon so voi Visual.\n\n" +
-                    "X: trai/phai.\n" +
-                    "Y: cao/thap.\n" +
-                    "Z: truoc/sau.\n\n" +
-                    "Chi sua huong dang khoa."
+                    "Vị trí local của Weapon so với Visual.\n" +
+                    "Chỉ chỉnh hướng đã khóa bằng F7."
                 ),
-                weaponVisual.PoseEditingPosition
+                visual.PoseEditingPosition
             );
 
-        float weaponRotationX =
+        float rotationX =
             EditorGUILayout.FloatField(
                 new GUIContent(
                     "Weapon Rotation X",
-                    "Goc nghieng mat phang sprite sung, " +
-                    "tinh bang do.\n\n" +
-                    "Chi sua huong dang khoa."
+                    "Góc nghiêng mặt phẳng sprite súng " +
+                    "quanh trục X, tính bằng độ.\n" +
+                    "Được lưu trong WeaponData."
                 ),
-                weaponVisual.PoseEditingRotationX
+                visual.PoseEditingRotationX
             );
 
         if (EditorGUI.EndChangeCheck())
         {
-            weaponVisual.SetPoseEditingValues(
-                weaponPosition,
-                weaponRotationX
+            visual.SetPoseEditingValues(
+                position,
+                rotationX
             );
 
             SceneView.RepaintAll();
         }
+    }
 
-        EditorGUILayout.Space(12);
+    // =====================================
+    // B. MUZZLE POSITION
+    // =====================================
 
-        // =====================================
-        // B. CHINH MUZZLE POINT
-        // =====================================
+    private void DrawMuzzleSection(
+        WeaponVisualDirection visual)
+    {
+        EditorGUILayout.Space(10);
 
         EditorGUILayout.LabelField(
-            "B. MuzzlePoint - Dau nong",
+            "B. MuzzlePoint",
             EditorStyles.boldLabel
         );
 
-        if (!weaponVisual.SupportsMuzzlePoint)
+        if (!visual.SupportsMuzzlePoint)
         {
-            editMuzzlePoint = false;
+            EditorGUILayout.HelpBox(
+                "Vũ khí Melee không dùng MuzzlePoint.",
+                MessageType.Info
+            );
+
+            return;
+        }
+
+        editMuzzlePoint = EditorGUILayout.ToggleLeft(
+            new GUIContent(
+                "Chỉnh Muzzle Position",
+                "Bật để chỉnh vị trí đầu nòng.\n" +
+                "Có thể nhập X/Y/Z hoặc kéo trong Scene View.\n" +
+                "Tắt không xóa dữ liệu đã lưu."
+            ),
+            editMuzzlePoint
+        );
+
+        if (!editMuzzlePoint)
+            return;
+
+        EditorGUI.BeginChangeCheck();
+
+        Vector3 position =
+            EditorGUILayout.Vector3Field(
+                new GUIContent(
+                    "Muzzle Position",
+                    "Tọa độ local của MuzzlePoint so với Weapon.\n" +
+                    "Mỗi WD và mỗi hướng có vị trí riêng."
+                ),
+                visual.PoseEditingMuzzlePosition
+            );
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            visual.SetPoseEditingMuzzlePosition(position);
+            SceneView.RepaintAll();
+        }
+    }
+
+    // =====================================
+    // C. FIRE ROTATION
+    // =====================================
+
+    private void DrawFireSection(
+        WeaponVisualDirection visual,
+        WeaponData weapon,
+        string direction)
+    {
+        EditorGUILayout.Space(10);
+
+        EditorGUILayout.LabelField(
+            "C. Muzzle Flash Rotation",
+            EditorStyles.boldLabel
+        );
+
+        if (!visual.SupportsMuzzlePoint)
+        {
+            editFireRotation = false;
+            DestroyPreview();
 
             EditorGUILayout.HelpBox(
-                "Vu khi Melee khong can MuzzlePoint. " +
-                "Ban van co the can Weapon Position " +
-                "va Rotation X nhu binh thuong.",
+                "Bat không dùng Muzzle Flash.",
                 MessageType.Info
+            );
+
+            return;
+        }
+
+        editFireRotation = EditorGUILayout.ToggleLeft(
+            new GUIContent(
+                "Chỉnh Fire Rotation",
+                "Bật để căn góc Fire theo 3 trục X/Y/Z.\n" +
+                "Góc được lưu riêng theo WD và hướng."
+            ),
+            editFireRotation
+        );
+
+        if (!editFireRotation)
+        {
+            DestroyPreview();
+            return;
+        }
+
+        showFirePreview = EditorGUILayout.ToggleLeft(
+            new GUIContent(
+                "Hiển thị Fire mẫu khi căn",
+                "Bật để tạo một Fire Prefab tại MuzzlePoint.\n" +
+                "Fire chạy lặp animation để bạn nhìn rõ.\n" +
+                "Tắt chỉ ẩn mẫu, không xóa rotation."
+            ),
+            showFirePreview
+        );
+
+        if (showFirePreview)
+        {
+            EnsurePreview(
+                visual,
+                weapon,
+                direction
             );
         }
         else
         {
-            editMuzzlePoint = EditorGUILayout.ToggleLeft(
-                new GUIContent(
-                    "Chinh MuzzlePoint",
-                    "BAT: hien o nhap Muzzle Position " +
-                    "va tay nam trong Scene View.\n" +
-                    "TAT: chi chinh vi tri/goc xoay sung.\n\n" +
-                    "Du lieu MuzzlePoint cu khong bi xoa."
-                ),
-                editMuzzlePoint
-            );
-
-            if (editMuzzlePoint)
-            {
-                EditorGUILayout.HelpBox(
-                    "MuzzlePoint la diem dau nong, " +
-                    "di chuyen cung Weapon.\n\n" +
-                    "Co the nhap X/Y/Z ben duoi HOAC " +
-                    "keo tay nam MuzzlePoint trong Scene View.\n\n" +
-                    "Toa do la LOCAL so voi Weapon, " +
-                    "khong phai toa do World.",
-                    MessageType.Info
-                );
-
-                EditorGUI.BeginChangeCheck();
-
-                Vector3 muzzlePosition =
-                    EditorGUILayout.Vector3Field(
-                        new GUIContent(
-                            "Muzzle Position",
-                            "Vi tri local cua MuzzlePoint " +
-                            "so voi Weapon.\n\n" +
-                            "X: theo be ngang sprite.\n" +
-                            "Y: theo chieu doc sprite.\n" +
-                            "Z: khoang cach ra khoi mat sprite.\n\n" +
-                            "Gia tri luu rieng cho tung WD " +
-                            "va tung huong Up/Down/Left/Right."
-                        ),
-                        weaponVisual.PoseEditingMuzzlePosition
-                    );
-
-                if (EditorGUI.EndChangeCheck())
-                {
-                    weaponVisual.SetPoseEditingMuzzlePosition(
-                        muzzlePosition
-                    );
-
-                    SceneView.RepaintAll();
-                }
-
-                Transform muzzle =
-                    weaponVisual.MuzzlePoint;
-
-                if (muzzle)
-                {
-                    EditorGUILayout.Vector3Field(
-                        new GUIContent(
-                            "World Position",
-                            "Toa do thuc te cua dau nong " +
-                            "trong the gioi 3D. Chi de xem."
-                        ),
-                        muzzle.position
-                    );
-                }
-            }
+            DestroyPreview();
         }
 
-        EditorGUILayout.Space(12);
-
-        // =====================================
-        // C. LUU DU LIEU
-        // =====================================
-
-        EditorGUILayout.LabelField(
-            "C. Luu thong so",
-            EditorStyles.boldLabel
+        EditorGUILayout.HelpBox(
+            "Chỉ chỉnh GÓC XOAY của Fire.\n\n" +
+            "Rotation X: nghiêng trước/sau.\n" +
+            "Rotation Y: xoay trái/phải trong 3D.\n" +
+            "Rotation Z: xoay trên mặt phẳng sprite.\n\n" +
+            "Có thể nhập số hoặc dùng Rotation Handle " +
+            "trong Scene View.\n\n" +
+            "Các góc này được cộng tương đối với " +
+            "rotation gốc của Fire Prefab.",
+            MessageType.Info
         );
 
-        bool saveMuzzle =
-            editMuzzlePoint &&
-            weaponVisual.SupportsMuzzlePoint;
+        EditorGUI.BeginChangeCheck();
 
-        string saveLabel = saveMuzzle
-            ? "LUU WEAPON + MUZZLE / " + direction
-            : "LUU WEAPON / " + direction;
+        Vector3 newRotation =
+            EditorGUILayout.Vector3Field(
+                new GUIContent(
+                    "Fire Rotation",
+                    "Rotation X/Y/Z của Muzzle Flash " +
+                    "ở hướng đang khóa.\n" +
+                    "Đơn vị: độ.\n" +
+                    "Lưu vào ZimboWeaponMuzzles.asset."
+                ),
+                fireRotation
+            );
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            SetFireRotation(newRotation);
+        }
+
+        if (previewFlash)
+        {
+            EditorGUILayout.LabelField(
+                "Prefab đang hiển thị",
+                previewFlash.name
+            );
+        }
+        else if (showFirePreview)
+        {
+            EditorGUILayout.HelpBox(
+                "Không tạo được Fire mẫu.\n" +
+                "Kiểm tra ZimboWeaponCombat đã gán " +
+                "Flash Prefab cho hướng " + direction + " chưa.\n" +
+                "Các ô Rotation vẫn có thể chỉnh và lưu.",
+                MessageType.Warning
+            );
+        }
+
+        if (GUILayout.Button(
+            "ĐẶT FIRE ROTATION VỀ 0 / 0 / 0"))
+        {
+            SetFireRotation(Vector3.zero);
+        }
+    }
+
+    // =====================================
+    // D. SAVE
+    // =====================================
+
+    private void DrawSaveSection(
+        WeaponVisualDirection visual,
+        WeaponData weapon,
+        string direction)
+    {
+        EditorGUILayout.Space(12);
+
+        EditorGUILayout.LabelField(
+            "D. Lưu thông số",
+            EditorStyles.boldLabel
+        );
 
         Color previousColor = GUI.backgroundColor;
 
@@ -272,269 +379,518 @@ public class WeaponVisualDirectionEditor : Editor
             new Color(0.55f, 0.85f, 0.65f);
 
         if (GUILayout.Button(
-            saveLabel,
+            "LƯU WEAPON + MUZZLE + FIRE / " + direction,
             GUILayout.Height(38)))
         {
-            SavePose(
-                weaponVisual,
-                data,
+            SaveData(
+                visual,
+                weapon,
                 direction,
-                saveMuzzle
+                true,
+                editMuzzlePoint && visual.SupportsMuzzlePoint,
+                editFireRotation && visual.SupportsMuzzlePoint
             );
         }
 
         GUI.backgroundColor = previousColor;
 
-        EditorGUILayout.Space(3);
-
-        if (GUILayout.Button(
-            "KHOI PHUC THONG SO TU ASSET"))
+        if (editFireRotation && visual.SupportsMuzzlePoint)
         {
-            weaponVisual.ReloadPoseEditingFromData();
+            if (GUILayout.Button(
+                "CHỈ LƯU FIRE ROTATION / " + direction,
+                GUILayout.Height(30)))
+            {
+                SaveData(
+                    visual,
+                    weapon,
+                    direction,
+                    false,
+                    false,
+                    true
+                );
+            }
         }
 
         if (GUILayout.Button(
-            "KET THUC CAN CHINH (F7)"))
+            "KHÔI PHỤC THÔNG SỐ TỪ ASSET"))
         {
-            weaponVisual.EndPoseEditing();
+            visual.ReloadPoseEditingFromData();
+
+            LoadFireRotation(weapon, direction);
+            ApplyFireRotationToPreview();
+        }
+
+        if (GUILayout.Button(
+            "KẾT THÚC CĂN CHỈNH (F7)"))
+        {
+            DestroyPreview();
+            visual.EndPoseEditing();
+            ResetEditingContext();
         }
     }
 
-    // =========================================
-    // KEO MUZZLE TRONG SCENE VIEW
-    // =========================================
+    private void SaveData(
+        WeaponVisualDirection visual,
+        WeaponData weapon,
+        string direction,
+        bool saveWeapon,
+        bool saveMuzzle,
+        bool saveFire)
+    {
+        if (!weapon || !AssetDatabase.Contains(weapon))
+        {
+            Debug.LogError(
+                "[Zimbo] WeaponData phải là asset " +
+                "trong Project mới có thể lưu."
+            );
+
+            return;
+        }
+
+        if (saveWeapon)
+        {
+            Undo.RecordObject(
+                weapon,
+                "Save Zimbo Weapon Pose"
+            );
+
+            weapon.useCustomWeaponPositions = true;
+            weapon.useCustomWeaponRotationX = true;
+
+            Vector3 position =
+                visual.PoseEditingPosition;
+
+            float rotationX =
+                visual.PoseEditingRotationX;
+
+            switch (direction)
+            {
+                case "Up":
+                    weapon.upPosition = position;
+                    weapon.upRotationX = rotationX;
+                    break;
+
+                case "Down":
+                    weapon.downPosition = position;
+                    weapon.downRotationX = rotationX;
+                    break;
+
+                case "Left":
+                    weapon.leftPosition = position;
+                    weapon.leftRotationX = rotationX;
+                    break;
+
+                case "Right":
+                    weapon.rightPosition = position;
+                    weapon.rightRotationX = rotationX;
+                    break;
+
+                default:
+                    Debug.LogError(
+                        "[Zimbo] Hướng không hợp lệ: " +
+                        direction
+                    );
+                    return;
+            }
+
+            EditorUtility.SetDirty(weapon);
+        }
+
+        if (saveMuzzle || saveFire)
+        {
+            WeaponMuzzleDatabase database =
+                GetOrCreateDatabase();
+
+            if (!database)
+            {
+                Debug.LogError(
+                    "[Zimbo] Không thể tạo/tìm " +
+                    "ZimboWeaponMuzzles.asset."
+                );
+
+                return;
+            }
+
+            Undo.RecordObject(
+                database,
+                "Save Zimbo Muzzle And Fire"
+            );
+
+            if (saveMuzzle)
+            {
+                database.SetPosition(
+                    weapon,
+                    direction,
+                    visual.PoseEditingMuzzlePosition
+                );
+            }
+
+            if (saveFire)
+            {
+                database.SetFlashRotation(
+                    weapon,
+                    direction,
+                    fireRotation
+                );
+            }
+
+            EditorUtility.SetDirty(database);
+
+            // Giữ tham chiếu database cho
+            // WeaponVisualDirection đang chạy.
+            visual.SetMuzzleDatabase(database);
+        }
+
+        AssetDatabase.SaveAssets();
+
+        Debug.Log(
+            "[Zimbo] ĐÃ LƯU\n" +
+            "Weapon: " + weapon.name + "\n" +
+            "Direction: " + direction + "\n" +
+            "Weapon: " + saveWeapon + "\n" +
+            "Muzzle Position: " + saveMuzzle + "\n" +
+            "Fire Rotation: " + saveFire +
+            (saveFire
+                ? "\nRotation: " + fireRotation
+                : ""),
+            weapon
+        );
+    }
+
+    // =====================================
+    // LOAD ROTATION THEO WD + DIRECTION
+    // =====================================
+
+    private void PrepareEditingContext(
+        WeaponData weapon,
+        string direction)
+    {
+        if (editingWeapon == weapon &&
+            editingDirection == direction)
+        {
+            return;
+        }
+
+        DestroyPreview();
+
+        editingWeapon = weapon;
+        editingDirection = direction;
+
+        LoadFireRotation(weapon, direction);
+    }
+
+    private void LoadFireRotation(
+        WeaponData weapon,
+        string direction)
+    {
+        fireRotation = Vector3.zero;
+
+        WeaponMuzzleDatabase database =
+            AssetDatabase.LoadAssetAtPath
+                <WeaponMuzzleDatabase>(DatabasePath);
+
+        if (database)
+        {
+            database.TryGetFlashRotation(
+                weapon,
+                direction,
+                out fireRotation
+            );
+        }
+    }
+
+    private void SetFireRotation(Vector3 rotation)
+    {
+        fireRotation = rotation;
+
+        ApplyFireRotationToPreview();
+
+        SceneView.RepaintAll();
+        Repaint();
+    }
+
+    private void ApplyFireRotationToPreview()
+    {
+        if (!previewFlash)
+            return;
+
+        previewFlash.ApplyManualRotation(fireRotation);
+    }
+
+    // =====================================
+    // FIRE PREVIEW KHI PLAY
+    // =====================================
+
+    private void EnsurePreview(
+        WeaponVisualDirection visual,
+        WeaponData weapon,
+        string direction)
+    {
+        Transform muzzle = visual.MuzzlePoint;
+
+        if (!muzzle || !muzzle.gameObject.activeInHierarchy)
+        {
+            DestroyPreview();
+            return;
+        }
+
+        if (previewFlash &&
+            previewMuzzle == muzzle)
+        {
+            return;
+        }
+
+        DestroyPreview();
+
+        ZimboMuzzleFlash prefab =
+            GetFlashPrefab(visual, direction);
+
+        if (!prefab)
+            return;
+
+        previewFlash = Object.Instantiate(
+            prefab,
+            muzzle,
+            false
+        );
+
+        if (!previewFlash)
+            return;
+
+        previewFlash.name =
+            "Zimbo_FireRotationPreview_DEBUG";
+
+        previewMuzzle = muzzle;
+
+        SpriteRenderer weaponRenderer =
+            visual.GetComponent<SpriteRenderer>();
+
+        int layer = weaponRenderer
+            ? weaponRenderer.sortingLayerID
+            : 0;
+
+        int order = weaponRenderer
+            ? weaponRenderer.sortingOrder + 6
+            : 106;
+
+        previewFlash.InitializePreview(
+            layer,
+            order
+        );
+
+        previewFlash.ApplyManualRotation(
+            fireRotation
+        );
+    }
+
+    private static ZimboMuzzleFlash GetFlashPrefab(
+        WeaponVisualDirection visual,
+        string direction)
+    {
+        ZimboWeaponCombat combat =
+            visual.GetComponentInParent<ZimboWeaponCombat>();
+
+        if (!combat)
+            return null;
+
+        // Đọc prefab Combat hiện có mà không
+        // phải sửa ZimboWeaponCombat.cs.
+        SerializedObject serialized =
+            new SerializedObject(combat);
+
+        string propertyName;
+
+        switch (direction)
+        {
+            case "Up":
+                propertyName = "flashUpPrefab";
+                break;
+
+            case "Left":
+                propertyName = "flashLeftPrefab";
+                break;
+
+            case "Right":
+                propertyName = "flashRightPrefab";
+                break;
+
+            default:
+                propertyName = "flashDownPrefab";
+                break;
+        }
+
+        SerializedProperty property =
+            serialized.FindProperty(propertyName);
+
+        return property != null
+            ? property.objectReferenceValue as ZimboMuzzleFlash
+            : null;
+    }
+
+    private void DestroyPreview()
+    {
+        if (previewFlash)
+        {
+            Object.DestroyImmediate(
+                previewFlash.gameObject
+            );
+        }
+
+        previewFlash = null;
+        previewMuzzle = null;
+    }
+
+    private void ResetEditingContext()
+    {
+        editingWeapon = null;
+        editingDirection = null;
+        fireRotation = Vector3.zero;
+    }
+
+    // =====================================
+    // SCENE VIEW GIZMOS
+    // =====================================
 
     private void OnSceneGUI()
     {
         if (!Application.isPlaying)
             return;
 
-        WeaponVisualDirection weaponVisual =
+        WeaponVisualDirection visual =
             (WeaponVisualDirection)target;
 
-        if (!weaponVisual ||
-            !weaponVisual.IsPoseEditing ||
-            !weaponVisual.SupportsMuzzlePoint ||
-            !editMuzzlePoint)
+        if (!visual ||
+            !visual.IsPoseEditing ||
+            !visual.SupportsMuzzlePoint)
         {
             return;
         }
 
-        Transform muzzle =
-            weaponVisual.MuzzlePoint;
+        Transform muzzle = visual.MuzzlePoint;
 
         if (!muzzle)
             return;
 
-        Vector3 currentWorldPosition =
-            muzzle.position;
+        // Tay nắm kéo MuzzlePoint như bản cũ.
+        if (editMuzzlePoint)
+        {
+            Handles.color = Color.red;
 
-        Handles.color = Color.red;
+            Vector3 muzzleWorld = muzzle.position;
 
-        float handleSize =
-            HandleUtility.GetHandleSize(
-                currentWorldPosition
-            ) * 0.12f;
+            float size =
+                HandleUtility.GetHandleSize(
+                    muzzleWorld
+                ) * 0.12f;
 
-        Handles.SphereHandleCap(
-            0,
-            currentWorldPosition,
-            Quaternion.identity,
-            handleSize,
-            EventType.Repaint
-        );
-
-        Handles.Label(
-            currentWorldPosition + Vector3.up * handleSize,
-            "MUZZLE - " +
-            weaponVisual.PoseEditingDirection
-        );
-
-        EditorGUI.BeginChangeCheck();
-
-        // Tay nam di chuyen trong World.
-        // Ket qua duoc doi ve toa do local cua Weapon.
-        Vector3 newWorldPosition =
-            Handles.PositionHandle(
-                currentWorldPosition,
-                Quaternion.identity
+            Handles.SphereHandleCap(
+                0,
+                muzzleWorld,
+                Quaternion.identity,
+                size,
+                EventType.Repaint
             );
 
-        if (EditorGUI.EndChangeCheck())
-        {
-            Vector3 newLocalPosition =
-                weaponVisual.transform.InverseTransformPoint(
-                    newWorldPosition
+            Handles.Label(
+                muzzleWorld + Vector3.up * size,
+                "MUZZLE - " + visual.PoseEditingDirection
+            );
+
+            EditorGUI.BeginChangeCheck();
+
+            Vector3 newWorld =
+                Handles.PositionHandle(
+                    muzzleWorld,
+                    Quaternion.identity
                 );
 
-            weaponVisual.SetPoseEditingMuzzlePosition(
-                newLocalPosition
-            );
-
-            Repaint();
-        }
-    }
-
-    // =========================================
-    // LUU WEAPON + MUZZLE
-    // =========================================
-
-    private static void SavePose(
-        WeaponVisualDirection visual,
-        WeaponData data,
-        string direction,
-        bool saveMuzzle)
-    {
-        if (!visual || !data)
-            return;
-
-        if (!AssetDatabase.Contains(data))
-        {
-            Debug.LogError(
-                "[Zimbo Pose] WD khong phai " +
-                "asset trong Project. Khong the luu."
-            );
-
-            return;
-        }
-
-        WeaponMuzzleDatabase database = null;
-
-        // Tim hoac tao database TRUOC khi sua WD,
-        // tranh truong hop luu duoc mot nua.
-        if (saveMuzzle)
-        {
-            database = GetOrCreateMuzzleDatabase();
-
-            if (!database)
+            if (EditorGUI.EndChangeCheck())
             {
-                Debug.LogError(
-                    "[Zimbo Pose] Khong the tao " +
-                    "database MuzzlePoint."
+                Vector3 localPosition =
+                    visual.transform.InverseTransformPoint(
+                        newWorld
+                    );
+
+                visual.SetPoseEditingMuzzlePosition(
+                    localPosition
                 );
 
-                return;
+                Repaint();
             }
         }
 
-        Vector3 position =
-            visual.PoseEditingPosition;
-
-        float rotationX =
-            visual.PoseEditingRotationX;
-
-        Undo.RecordObject(
-            data,
-            "Save Zimbo Weapon Pose " + direction
-        );
-
-        // Bao dam WD su dung gia tri custom
-        // vua duoc luu.
-        data.useCustomWeaponPositions = true;
-        data.useCustomWeaponRotationX = true;
-
-        switch (direction)
+        // Tay nắm XOAY Fire, không kéo Position Fire.
+        if (editFireRotation &&
+            showFirePreview &&
+            previewFlash)
         {
-            case "Up":
-                data.upPosition = position;
-                data.upRotationX = rotationX;
-                break;
+            Transform flashTransform =
+                previewFlash.transform;
 
-            case "Down":
-                data.downPosition = position;
-                data.downRotationX = rotationX;
-                break;
+            Handles.color = Color.cyan;
 
-            case "Left":
-                data.leftPosition = position;
-                data.leftRotationX = rotationX;
-                break;
+            Handles.Label(
+                flashTransform.position + Vector3.up * 0.3f,
+                "FIRE ROTATION - " +
+                visual.PoseEditingDirection
+            );
 
-            case "Right":
-                data.rightPosition = position;
-                data.rightRotationX = rotationX;
-                break;
+            EditorGUI.BeginChangeCheck();
 
-            default:
-                Debug.LogError(
-                    "[Zimbo Pose] Huong khong hop le: " +
-                    direction
+            Quaternion newWorldRotation =
+                Handles.RotationHandle(
+                    flashTransform.rotation,
+                    flashTransform.position
                 );
 
-                return;
+            if (EditorGUI.EndChangeCheck())
+            {
+                Transform parent = flashTransform.parent;
+
+                Quaternion parentRotation = parent
+                    ? parent.rotation
+                    : Quaternion.identity;
+
+                Quaternion localRotation =
+                    Quaternion.Inverse(parentRotation) *
+                    newWorldRotation;
+
+                // Loại phần rotation gốc của Prefab,
+                // chỉ giữ góc chỉnh thêm từ F7.
+                Quaternion offset =
+                    Quaternion.Inverse(
+                        previewFlash.BaseLocalRotation
+                    ) * localRotation;
+
+                Vector3 euler = offset.eulerAngles;
+
+                euler.x = Mathf.DeltaAngle(0f, euler.x);
+                euler.y = Mathf.DeltaAngle(0f, euler.y);
+                euler.z = Mathf.DeltaAngle(0f, euler.z);
+
+                SetFireRotation(euler);
+            }
         }
-
-        EditorUtility.SetDirty(data);
-
-        if (saveMuzzle && database)
-        {
-            Undo.RecordObject(
-                database,
-                "Save Zimbo Muzzle " + direction
-            );
-
-            database.SetPosition(
-                data,
-                direction,
-                visual.PoseEditingMuzzlePosition
-            );
-
-            EditorUtility.SetDirty(database);
-
-            // Cap nhat tham chieu cho Player dang Play.
-            visual.SetMuzzleDatabase(database);
-        }
-
-        // Luu asset that tren o dia.
-        // Thong so van ton tai sau Stop Play.
-        AssetDatabase.SaveAssets();
-
-        Debug.Log(
-            "[Zimbo Pose] DA LUU THANH CONG\n" +
-            "Weapon: " + data.name + "\n" +
-            "Direction: " + direction + "\n" +
-            "Weapon Position: " + position + "\n" +
-            "Weapon Rotation X: " + rotationX + "\n" +
-            (saveMuzzle
-                ? "Muzzle Position: " +
-                  visual.PoseEditingMuzzlePosition + "\n"
-                : "Muzzle: Khong thay doi\n"),
-            visual
-        );
     }
 
-    private static WeaponMuzzleDatabase
-        GetOrCreateMuzzleDatabase()
+    // =====================================
+    // DATABASE ASSET
+    // =====================================
+
+    private static WeaponMuzzleDatabase GetOrCreateDatabase()
     {
-        WeaponMuzzleDatabase existing =
+        WeaponMuzzleDatabase database =
             AssetDatabase.LoadAssetAtPath
                 <WeaponMuzzleDatabase>(DatabasePath);
 
-        if (existing)
-            return existing;
+        if (database)
+            return database;
 
-        // Tao thu muc neu chua ton tai.
-        if (!AssetDatabase.IsValidFolder(
-            "Assets/_Project"))
-        {
-            AssetDatabase.CreateFolder(
-                "Assets",
-                "_Project"
-            );
-        }
+        EnsureFolder("Assets/_Project");
+        EnsureFolder("Assets/_Project/Resources");
 
-        if (!AssetDatabase.IsValidFolder(
-            "Assets/_Project/Resources"))
-        {
-            AssetDatabase.CreateFolder(
-                "Assets/_Project",
-                "Resources"
-            );
-        }
-
-        WeaponMuzzleDatabase database =
-            ScriptableObject.CreateInstance
-                <WeaponMuzzleDatabase>();
+        database = ScriptableObject.CreateInstance
+            <WeaponMuzzleDatabase>();
 
         AssetDatabase.CreateAsset(
             database,
@@ -544,5 +900,21 @@ public class WeaponVisualDirectionEditor : Editor
         AssetDatabase.SaveAssets();
 
         return database;
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path))
+            return;
+
+        string parent =
+            Path.GetDirectoryName(path).Replace("\\", "/");
+
+        string folderName = Path.GetFileName(path);
+
+        AssetDatabase.CreateFolder(
+            parent,
+            folderName
+        );
     }
 }
