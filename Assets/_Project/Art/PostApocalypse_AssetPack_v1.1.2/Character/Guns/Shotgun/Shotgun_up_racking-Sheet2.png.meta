@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_up_racking-Sheet2_00
+      name: Shotgun_up_racking-Sheet2_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 6
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.2}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8d467ed0dbbe343f79569c20a2b9d05a
-      internalID: -190729548
+      spriteID: 0e82cda37ce78481ba07bd214a16fbfe
+      internalID: -2138805580
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_up_racking-Sheet2_01
+      name: Shotgun_up_racking-Sheet2_1
       rect:
         serializedVersion: 2
         x: 6
@@ -127,15 +127,15 @@ TextureImporter:
         width: 6
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.2}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 90a196857d10347a9b73a9f18cf59d3d
-      internalID: -1285574033
+      spriteID: 94cbc6fb5889f4d10a4602c1d87854d3
+      internalID: 1127631517
       vertices: []
       indices: 
       edges: []
@@ -154,8 +154,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_up_racking-Sheet2_00: -190729548
-      Shotgun_up_racking-Sheet2_01: -1285574033
+      Shotgun_up_racking-Sheet2_0: -2138805580
+      Shotgun_up_racking-Sheet2_1: 1127631517
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pistol_side_shoot-Sheet3_00
+      name: Pistol_side_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 10
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.3, y: 0.4}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4aebcc680502a4fedb581437955366f3
-      internalID: 1648669228
+      spriteID: bf427ab9e5c5e449aa53510d35600d91
+      internalID: -1582552888
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side_shoot-Sheet3_01
+      name: Pistol_side_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 10
@@ -127,21 +127,21 @@ TextureImporter:
         width: 10
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.3, y: 0.4}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f3ca9ec4708d44ce8ad15201b907830d
-      internalID: -701601145
+      spriteID: 933fdab7a3b1b41a19c5e682557ce143
+      internalID: -1036919665
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side_shoot-Sheet3_02
+      name: Pistol_side_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 20
@@ -149,15 +149,15 @@ TextureImporter:
         width: 10
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.3, y: 0.4}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e9d5823c91af547f885492b889529b5e
-      internalID: 1173702855
+      spriteID: c8473d413864348a488edb507e752c52
+      internalID: 1529842508
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Pistol_side_shoot-Sheet3_00: 1648669228
-      Pistol_side_shoot-Sheet3_01: -701601145
-      Pistol_side_shoot-Sheet3_02: 1173702855
+      Pistol_side_shoot-Sheet3_0: -1582552888
+      Pistol_side_shoot-Sheet3_1: -1036919665
+      Pistol_side_shoot-Sheet3_2: 1529842508
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -6,80 +6,73 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(900)]
 public class ZimboPlayerMovement : MonoBehaviour
 {
-    [Header("1. Tham chieu")]
+    [Header("1. Tham chiếu")]
+
     [Tooltip(
-        "Camera dung de xac dinh huong di chuyen WASD " +
-        "va chieu tia tu vi tri chuot xuong mat phang XZ. " +
-        "Neu de trong, he thong se tu tim Camera.main."
+        "Camera dùng để xác định hướng di chuyển và vị trí " +
+        "chuột trên mặt phẳng XZ. Để trống sẽ tự tìm Camera.main."
     )]
     [SerializeField] private Camera gameplayCamera;
 
     [Tooltip(
-        "Transform Visual chua cac Sprite Body va Weapon. " +
-        "He thong se xoay Visual quanh truc Y de tao " +
-        "cam giac nhan vat quay trong khong gian 2.5D. " +
-        "Neu de trong, tu tim object con ten Visual."
+        "Transform Visual chứa Body và Weapon. " +
+        "Visual được xoay quanh trục Y để tạo hiệu ứng 2.5D."
     )]
     [SerializeField] private Transform visual;
 
     [Tooltip(
-        "Animator dieu khien animation Idle/Run cua Body. " +
-        "Huong animation duoc chon theo vi tri chuot. " +
-        "Neu de trong, tu tim trong Visual/Body."
+        "Animator điều khiển sprite Body. " +
+        "Hệ thống tự tìm trong Visual/Body nếu để trống."
     )]
     [SerializeField] private Animator bodyAnimator;
 
-    [Header("2. Di chuyen")]
+    [Header("2. Di chuyển")]
+
     [Tooltip(
-        "Toc do di chuyen nhan vat, don vi Unity/giay. " +
-        "Di chuyen bang WASD hoac cac phim mui ten. " +
-        "Huong di chuyen duoc tinh theo camera " +
-        "va khong phu thuoc vao huong nhan vat dang ngam."
+        "Tốc độ di chuyển bằng WASD hoặc phím mũi tên. " +
+        "Đơn vị là Unity unit/giây."
     )]
     [Min(0f)]
     [SerializeField] private float moveSpeed = 4f;
 
     [Header("3. Xoay Body 2.5D")]
+
     [Tooltip(
-        "GOC XOAY Y TOI DA cua Body trong moi huong sprite.\n\n" +
-        "Vi du dat 30 do:\n" +
-        "- Chuot o giua huong Down: Body xoay 0 do.\n" +
-        "- Chuot lech dan sang Left: Body xoay toi +30 do.\n" +
-        "- Khi chuyen sang sprite Left: Body nhay ngay ve -30 do.\n" +
-        "- Chuot tiep tuc ve giua Left: Body xoay ve 0 do.\n\n" +
-        "Khong co noi suy khi chuyen sprite.\n" +
-        "Gia tri de xuat: 30 do."
+        "Giới hạn góc xoay Y của Body trong một hướng sprite.\n\n" +
+        "Ví dụ 30 độ:\n" +
+        "Down 0 -> Down +30 -> Left -30 -> Left 0.\n\n" +
+        "Khi đổi hướng sprite, góc được cập nhật ngay lập tức. " +
+        "Không dùng Lerp hoặc làm mượt."
     )]
     [Range(0f, 45f)]
     [SerializeField] private float maxVisualYaw = 30f;
 
     [Tooltip(
-        "DAO CHIEU XOAY BODY quanh truc Y.\n\n" +
-        "Tat: su dung chieu xoay mac dinh.\n" +
-        "Bat: dao nguoc dau cua goc xoay.\n\n" +
-        "Chi bat khi Body xoay nguoc chieu mong muon " +
-        "khi chuot di chuyen trong cung mot huong sprite.\n" +
-        "Khong anh huong den WASD hay cach chon sprite."
+        "Đảo chiều xoay Y của Body nếu góc nghiêng " +
+        "đang ngược với hướng mong muốn.\n\n" +
+        "Không đảo hướng di chuyển hoặc hướng chuột."
     )]
     [SerializeField] private bool invertVisualYaw = false;
 
-    [Header("4. Chuyen huong Sprite")]
+    [Header("4. Chuyển hướng Sprite")]
+
     [Tooltip(
-        "KHOANG GOC CHONG NHAP NHAY khi chuyen " +
-        "giua Down, Up, Left va Right.\n\n" +
-        "Ranh gioi binh thuong nam cach tam huong 45 do.\n\n" +
-        "0 do: doi sprite ngay khi chuot vuot ranh gioi.\n" +
-        "2 do: phai vuot 47 do moi doi sprite.\n" +
-        "5 do: phai vuot 50 do moi doi sprite.\n\n" +
-        "Khoang dem nay cung ap dung khi doi nguoc lai, " +
-        "giup sprite khong nhap nhay neu chuot rung o mep.\n\n" +
-        "Khong lam muot rotation, chi thay doi " +
-        "thoi diem chuyen sprite.\n\n" +
-        "De xuat cho Zimbo.exe: 0 do. " +
-        "Neu nhap nhay thi thu 1-2 do."
+        "Khoảng đệm góc chống nhấp nháy khi đổi sprite.\n\n" +
+        "0 độ: đổi ngay tại ranh giới 45 độ.\n" +
+        "2 độ: phải vượt 47 độ mới đổi.\n\n" +
+        "Không làm mượt góc xoay.\n" +
+        "Khuyến nghị: 0 độ, hoặc 1-2 độ nếu nhấp nháy."
     )]
     [Range(0f, 10f)]
     [SerializeField] private float directionSwitchMargin = 0f;
+
+    [Header("5. Debug Animation")]
+
+    [Tooltip(
+        "Bật để ghi Console mỗi lần Body thật sự chuyển " +
+        "Animator State. Không in mỗi frame."
+    )]
+    [SerializeField] private bool logAnimationChanges = false;
 
     public string FacingDirection { get; private set; } = "Down";
 
@@ -95,10 +88,17 @@ public class ZimboPlayerMovement : MonoBehaviour
     public Animator BodyAnimator => bodyAnimator;
 
     private CharacterController controller;
+
     private Quaternion baseVisualRotation;
 
     private Vector2 movementInput;
-    private string currentAnimation;
+
+    // Luu hash cua state THUC SU da chon.
+    // Khong luu chuoi yeu cau roi so sanh
+    // voi ten state fallback khac nhau.
+    private int activeAnimationHash = 0;
+
+    private string lastMissingAnimation = "";
 
     private void Awake()
     {
@@ -115,13 +115,19 @@ public class ZimboPlayerMovement : MonoBehaviour
             Transform body = visual.Find("Body");
 
             if (body)
-                bodyAnimator = body.GetComponent<Animator>();
+            {
+                bodyAnimator =
+                    body.GetComponent<Animator>();
+            }
         }
 
         if (visual)
+        {
             baseVisualRotation = visual.localRotation;
+        }
 
-        AimPointWorld = transform.position + Vector3.back;
+        AimPointWorld =
+            transform.position + Vector3.back;
     }
 
     private void Update()
@@ -177,9 +183,8 @@ public class ZimboPlayerMovement : MonoBehaviour
         Vector2 mousePosition =
             Mouse.current.position.ReadValue();
 
-        Ray ray = gameplayCamera.ScreenPointToRay(
-            mousePosition
-        );
+        Ray ray =
+            gameplayCamera.ScreenPointToRay(mousePosition);
 
         Plane groundPlane = new Plane(
             Vector3.up,
@@ -221,18 +226,130 @@ public class ZimboPlayerMovement : MonoBehaviour
 
         float aimAngle = GetAimAngle(aim);
 
-        float currentCenter =
+        float center =
             GetSectorCenter(FacingDirection);
 
         float difference = Mathf.Abs(
-            Mathf.DeltaAngle(
-                currentCenter,
-                aimAngle
-            )
+            Mathf.DeltaAngle(center, aimAngle)
         );
 
         if (difference > 45f + directionSwitchMargin)
+        {
             FacingDirection = nearestDirection;
+        }
+    }
+
+    private void UpdateBodyAnimation()
+    {
+        if (!bodyAnimator ||
+            !bodyAnimator.isActiveAndEnabled ||
+            !bodyAnimator.runtimeAnimatorController)
+        {
+            return;
+        }
+
+        bool moving =
+            movementInput.sqrMagnitude > 0.0001f;
+
+        string action = moving ? "Run_" : "Idle_";
+
+        string preferredState =
+            action + FacingDirection + "_NoHands";
+
+        string fallbackState =
+            action + FacingDirection;
+
+        int stateHash =
+            FindAnimatorState(preferredState);
+
+        if (stateHash == 0)
+        {
+            stateHash =
+                FindAnimatorState(fallbackState);
+        }
+
+        if (stateHash == 0)
+        {
+            if (lastMissingAnimation != preferredState)
+            {
+                lastMissingAnimation = preferredState;
+
+                Debug.LogWarning(
+                    "[Zimbo Animator] Không tìm thấy " +
+                    "state: " + preferredState +
+                    " hoặc " + fallbackState +
+                    ". Kiểm tra Animator Controller " +
+                    "của Body.",
+                    this
+                );
+            }
+
+            return;
+        }
+
+        lastMissingAnimation = "";
+
+        // QUAN TRONG:
+        //
+        // Neu state dang yeu cau khong thay doi,
+        // TUYET DOI KHONG goi Animator.Play nua.
+        //
+        // Animator.Play(..., 0f) goi moi frame
+        // se khien animation luon dung o frame 0.
+        if (activeAnimationHash == stateHash)
+        {
+            return;
+        }
+
+        // Chi cap nhat state khi that su thay doi
+        // Idle -> Run, hoac Down -> Left...
+        activeAnimationHash = stateHash;
+
+        bodyAnimator.Play(
+            stateHash,
+            0,
+            0f
+        );
+
+        if (logAnimationChanges)
+        {
+            Debug.Log(
+                "[Zimbo Animator] Chuyển sang: " +
+                preferredState +
+                " | Hash: " + stateHash,
+                this
+            );
+        }
+    }
+
+    private int FindAnimatorState(string shortName)
+    {
+        if (!bodyAnimator ||
+            bodyAnimator.layerCount == 0)
+        {
+            return 0;
+        }
+
+        // Unity dung ten day du gom:
+        // Ten Layer + "." + Ten State.
+        //
+        // Vi du:
+        // Base Layer.Idle_Down_NoHands
+        string layerName =
+            bodyAnimator.GetLayerName(0);
+
+        string fullPath =
+            layerName + "." + shortName;
+
+        int hash =
+            Animator.StringToHash(fullPath);
+
+        if (bodyAnimator.HasState(0, hash))
+        {
+            return hash;
+        }
+
+        return 0;
     }
 
     private void CalculateBodyYaw()
@@ -257,9 +374,8 @@ public class ZimboPlayerMovement : MonoBehaviour
         if (invertVisualYaw)
             targetYaw = -targetYaw;
 
+        // Xoay tuc thi, khong noi suy.
         DesiredYawRelativeToSprite = targetYaw;
-
-        // Ap dung goc ngay lap tuc, khong Lerp.
         CurrentVisualYaw = targetYaw;
     }
 
@@ -275,49 +391,6 @@ public class ZimboPlayerMovement : MonoBehaviour
                 CurrentVisualYaw,
                 0f
             );
-    }
-
-    private void UpdateBodyAnimation()
-    {
-        if (!bodyAnimator)
-            return;
-
-        bool moving =
-            movementInput.sqrMagnitude > 0.0001f;
-
-        string animationName =
-            (moving ? "Run_" : "Idle_") +
-            FacingDirection +
-            "_NoHands";
-
-        if (animationName == currentAnimation)
-            return;
-
-        int stateHash =
-            Animator.StringToHash(animationName);
-
-        if (!bodyAnimator.HasState(0, stateHash))
-        {
-            string fallback =
-                (moving ? "Run_" : "Idle_") +
-                FacingDirection;
-
-            int fallbackHash =
-                Animator.StringToHash(fallback);
-
-            if (!bodyAnimator.HasState(0, fallbackHash))
-                return;
-
-            animationName = fallback;
-        }
-
-        currentAnimation = animationName;
-
-        bodyAnimator.Play(
-            animationName,
-            0,
-            0f
-        );
     }
 
     private static float GetAimAngle(Vector3 aim)

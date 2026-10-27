@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_side-left_shoot-Sheet3_00
+      name: Shotgun_side-left_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 18
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9b4d933851d8f43aa9475f5f77f486ba
-      internalID: -504610347
+      spriteID: 076113c6413b241a1864e6c2d4afb4b0
+      internalID: 788832284
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_shoot-Sheet3_01
+      name: Shotgun_side-left_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 18
@@ -127,21 +127,21 @@ TextureImporter:
         width: 18
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8537f07dd0af34188ab4d39440689099
-      internalID: -895807615
+      spriteID: 2c6ffe50e9a404dca887a58ea7940a6b
+      internalID: -924954724
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_shoot-Sheet3_02
+      name: Shotgun_side-left_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 36
@@ -149,15 +149,15 @@ TextureImporter:
         width: 18
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 39262a9212f5d45d9bfe3dea285ceda2
-      internalID: 278455353
+      spriteID: 98892eb8848ec47ebb7833b95e7783a9
+      internalID: -1131785633
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_side-left_shoot-Sheet3_00: -504610347
-      Shotgun_side-left_shoot-Sheet3_01: -895807615
-      Shotgun_side-left_shoot-Sheet3_02: 278455353
+      Shotgun_side-left_shoot-Sheet3_0: 788832284
+      Shotgun_side-left_shoot-Sheet3_1: -924954724
+      Shotgun_side-left_shoot-Sheet3_2: -1131785633
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

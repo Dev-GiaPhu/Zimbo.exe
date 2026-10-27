@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_side_Death-Sheet6_00
+      name: Shotgun_side_Death-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 16
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 727c56c2e702d4bff9f8de9164fad63f
-      internalID: 174826880
+      spriteID: db3f7b650c14446d1ab61bc2f164121d
+      internalID: -921757749
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_Death-Sheet6_01
+      name: Shotgun_side_Death-Sheet6_1
       rect:
         serializedVersion: 2
         x: 16
@@ -127,21 +127,21 @@ TextureImporter:
         width: 16
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 94728745a879144c9a9256570bfc58fc
-      internalID: 1324657506
+      spriteID: 33731a2004ebf45bebe268456f77da20
+      internalID: -276688857
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_Death-Sheet6_02
+      name: Shotgun_side_Death-Sheet6_2
       rect:
         serializedVersion: 2
         x: 32
@@ -149,21 +149,21 @@ TextureImporter:
         width: 16
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 51bdae9dd449c4d928b954da9c70d02b
-      internalID: 1874765599
+      spriteID: 9c87914acda10430db23286320fe83bb
+      internalID: -1404337846
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_Death-Sheet6_03
+      name: Shotgun_side_Death-Sheet6_3
       rect:
         serializedVersion: 2
         x: 48
@@ -171,21 +171,21 @@ TextureImporter:
         width: 16
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a8e307ea78ed0410f95b36ad61a46e3d
-      internalID: 632011600
+      spriteID: aee45a6032c31443f8b5c8646006b7fb
+      internalID: -1432868644
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_Death-Sheet6_04
+      name: Shotgun_side_Death-Sheet6_4
       rect:
         serializedVersion: 2
         x: 64
@@ -193,21 +193,21 @@ TextureImporter:
         width: 16
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 357403b33d6eb43fb823aa5914444f47
-      internalID: -320421678
+      spriteID: 0c10b0d56c53a4957aba032db8bb6337
+      internalID: 1110799326
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_Death-Sheet6_05
+      name: Shotgun_side_Death-Sheet6_5
       rect:
         serializedVersion: 2
         x: 80
@@ -215,15 +215,15 @@ TextureImporter:
         width: 16
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2cc5c39b2bffc42fa99a8371c1b47e75
-      internalID: 1435418038
+      spriteID: 3b176c0aad69a436e862e6d590c02b2a
+      internalID: 1620624178
       vertices: []
       indices: 
       edges: []
@@ -242,12 +242,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_side_Death-Sheet6_00: 174826880
-      Shotgun_side_Death-Sheet6_01: 1324657506
-      Shotgun_side_Death-Sheet6_02: 1874765599
-      Shotgun_side_Death-Sheet6_03: 632011600
-      Shotgun_side_Death-Sheet6_04: -320421678
-      Shotgun_side_Death-Sheet6_05: 1435418038
+      Shotgun_side_Death-Sheet6_0: -921757749
+      Shotgun_side_Death-Sheet6_1: -276688857
+      Shotgun_side_Death-Sheet6_2: -1404337846
+      Shotgun_side_Death-Sheet6_3: -1432868644
+      Shotgun_side_Death-Sheet6_4: 1110799326
+      Shotgun_side_Death-Sheet6_5: 1620624178
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

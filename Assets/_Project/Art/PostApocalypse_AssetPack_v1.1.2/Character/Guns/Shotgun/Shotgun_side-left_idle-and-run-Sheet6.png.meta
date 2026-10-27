@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_side-left_idle-and-run-Sheet6_00
+      name: Shotgun_side-left_idle-and-run-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 15
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 283447f19c3254e5b94af07e4b19c9fb
-      internalID: -826676600
+      spriteID: c65004d9162254efbba331e2f575b788
+      internalID: -1135969019
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_idle-and-run-Sheet6_01
+      name: Shotgun_side-left_idle-and-run-Sheet6_1
       rect:
         serializedVersion: 2
         x: 15
@@ -127,21 +127,21 @@ TextureImporter:
         width: 15
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 98354e1ac677346d8b4856276900020d
-      internalID: -1109082289
+      spriteID: cff0dff4d9eeb4a19b765b2cbdc42312
+      internalID: 1130857999
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_idle-and-run-Sheet6_02
+      name: Shotgun_side-left_idle-and-run-Sheet6_2
       rect:
         serializedVersion: 2
         x: 30
@@ -149,21 +149,21 @@ TextureImporter:
         width: 15
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4f7e8206cf0a54c12b018e6111087c54
-      internalID: -1441723501
+      spriteID: 834452bcf398647c9a43a13667cb5849
+      internalID: -1094042852
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_idle-and-run-Sheet6_03
+      name: Shotgun_side-left_idle-and-run-Sheet6_3
       rect:
         serializedVersion: 2
         x: 45
@@ -171,21 +171,21 @@ TextureImporter:
         width: 15
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2486b3c40f10a406fb83a0aa2ec06556
-      internalID: -524199397
+      spriteID: 6e9e2816702d046d996f5ee5473ce5bf
+      internalID: 707150696
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_idle-and-run-Sheet6_04
+      name: Shotgun_side-left_idle-and-run-Sheet6_4
       rect:
         serializedVersion: 2
         x: 60
@@ -193,21 +193,21 @@ TextureImporter:
         width: 15
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b3a5d02c4e8234db38f6135cf6915a3e
-      internalID: -1083260349
+      spriteID: fe07fd8be6768442db6661d635c24e5e
+      internalID: 1778701847
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_idle-and-run-Sheet6_05
+      name: Shotgun_side-left_idle-and-run-Sheet6_5
       rect:
         serializedVersion: 2
         x: 75
@@ -215,15 +215,15 @@ TextureImporter:
         width: 15
         height: 8
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8a1b66a7dab9f48f9af7b16de5960819
-      internalID: -277023882
+      spriteID: d1fce9bdeb902418783a9a3f2dd9afce
+      internalID: -240649922
       vertices: []
       indices: 
       edges: []
@@ -242,12 +242,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_side-left_idle-and-run-Sheet6_00: -826676600
-      Shotgun_side-left_idle-and-run-Sheet6_01: -1109082289
-      Shotgun_side-left_idle-and-run-Sheet6_02: -1441723501
-      Shotgun_side-left_idle-and-run-Sheet6_03: -524199397
-      Shotgun_side-left_idle-and-run-Sheet6_04: -1083260349
-      Shotgun_side-left_idle-and-run-Sheet6_05: -277023882
+      Shotgun_side-left_idle-and-run-Sheet6_0: -1135969019
+      Shotgun_side-left_idle-and-run-Sheet6_1: 1130857999
+      Shotgun_side-left_idle-and-run-Sheet6_2: -1094042852
+      Shotgun_side-left_idle-and-run-Sheet6_3: 707150696
+      Shotgun_side-left_idle-and-run-Sheet6_4: 1778701847
+      Shotgun_side-left_idle-and-run-Sheet6_5: -240649922
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

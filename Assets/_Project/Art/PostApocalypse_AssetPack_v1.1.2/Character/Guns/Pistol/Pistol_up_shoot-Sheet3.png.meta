@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pistol_up_shoot-Sheet3_00
+      name: Pistol_up_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bc9e8a484cba548bfb7d61ff10e510fa
-      internalID: -766262031
+      spriteID: e7cdbc8453423431cb7dc5e57a7a2860
+      internalID: -15765848
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_up_shoot-Sheet3_01
+      name: Pistol_up_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 5
@@ -127,21 +127,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5419348b3eb934737b3cff2eefe7a355
-      internalID: -1632312041
+      spriteID: c26d54a8dbd7e47489870b61161d0f4a
+      internalID: 1356447600
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_up_shoot-Sheet3_02
+      name: Pistol_up_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 10
@@ -149,15 +149,15 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 30dbf96cdc0644f9299f59e07eae7ce9
-      internalID: -1955937577
+      spriteID: 19a272e3a73d14472af1a60b9f023784
+      internalID: -1798526212
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Pistol_up_shoot-Sheet3_00: -766262031
-      Pistol_up_shoot-Sheet3_01: -1632312041
-      Pistol_up_shoot-Sheet3_02: -1955937577
+      Pistol_up_shoot-Sheet3_0: -15765848
+      Pistol_up_shoot-Sheet3_1: 1356447600
+      Pistol_up_shoot-Sheet3_2: -1798526212
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

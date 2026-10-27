@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_down_shoot-Sheet3_00
+      name: Shotgun_down_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 6
         height: 15
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 707e8f45fd685446580e1d2cc6b3a771
-      internalID: 1725792273
+      spriteID: 6f4a862f08a904e74ab2d4a02bf0b3f1
+      internalID: 1044984552
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_shoot-Sheet3_01
+      name: Shotgun_down_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 6
@@ -127,21 +127,21 @@ TextureImporter:
         width: 6
         height: 15
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8c646deb0e9984a2ba95006255971cb2
-      internalID: -571608974
+      spriteID: 40be07ab319db43a48d404c21243be4a
+      internalID: -434108334
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_shoot-Sheet3_02
+      name: Shotgun_down_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 12
@@ -149,15 +149,15 @@ TextureImporter:
         width: 6
         height: 15
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5f87687e6f13c495baa86ac3501c53bc
-      internalID: -127409483
+      spriteID: ab6132ea3842140f881c7ef49e82fc57
+      internalID: 1534298328
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_down_shoot-Sheet3_00: 1725792273
-      Shotgun_down_shoot-Sheet3_01: -571608974
-      Shotgun_down_shoot-Sheet3_02: -127409483
+      Shotgun_down_shoot-Sheet3_0: 1044984552
+      Shotgun_down_shoot-Sheet3_1: -434108334
+      Shotgun_down_shoot-Sheet3_2: 1534298328
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

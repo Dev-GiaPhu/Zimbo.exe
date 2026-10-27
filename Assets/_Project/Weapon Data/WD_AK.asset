@@ -21,7 +21,7 @@ MonoBehaviour:
   leftPosition: {x: 0, y: 0.4, z: -0.3}
   rightPosition: {x: 0, y: 0.4, z: -0.3}
   useCustomWeaponRotationX: 1
-  downRotationX: 30
+  downRotationX: 80
   upRotationX: 60
   leftRotationX: 30
   rightRotationX: 30

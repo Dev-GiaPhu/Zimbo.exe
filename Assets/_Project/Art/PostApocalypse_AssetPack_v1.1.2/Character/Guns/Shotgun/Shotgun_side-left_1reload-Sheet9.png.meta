@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_00
+      name: Shotgun_side-left_1reload-Sheet9_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 18e5d8afd18394d04a0e1ff72f22fc4f
-      internalID: -479931626
+      spriteID: d9406d88ed8f041e4b8bde2b885a3b2b
+      internalID: -1556863477
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_01
+      name: Shotgun_side-left_1reload-Sheet9_1
       rect:
         serializedVersion: 2
         x: 15
@@ -127,21 +127,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f17cd3988b90d4ccbb0d0e473a768f33
-      internalID: 893426471
+      spriteID: e49918289531a4768ab1d9376a2eb029
+      internalID: -635846039
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_02
+      name: Shotgun_side-left_1reload-Sheet9_2
       rect:
         serializedVersion: 2
         x: 30
@@ -149,21 +149,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2fed877a2d4674a83a895d5d1f27881d
-      internalID: -1494121682
+      spriteID: c61b30ee118bd4e9ba722b8e157dce0f
+      internalID: 1937035883
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_03
+      name: Shotgun_side-left_1reload-Sheet9_3
       rect:
         serializedVersion: 2
         x: 45
@@ -171,21 +171,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 95a75b42ad9f848ad999f247aa8a6a8d
-      internalID: -2043054244
+      spriteID: 9c0e2f71f69a64a6ba08ca36ce43c493
+      internalID: -1194950135
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_04
+      name: Shotgun_side-left_1reload-Sheet9_4
       rect:
         serializedVersion: 2
         x: 60
@@ -193,21 +193,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 799cb1dcaa87a4c9baa562333cc06c47
-      internalID: -425784659
+      spriteID: 60e670e269cea4b73804f93008c60039
+      internalID: 66630463
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_05
+      name: Shotgun_side-left_1reload-Sheet9_5
       rect:
         serializedVersion: 2
         x: 75
@@ -215,21 +215,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9138f1f6a3fb94be4880c4d213b86d3e
-      internalID: -366103750
+      spriteID: dd4604f9d88724eadb3569a249ea8d9a
+      internalID: -1692510895
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_06
+      name: Shotgun_side-left_1reload-Sheet9_6
       rect:
         serializedVersion: 2
         x: 90
@@ -237,21 +237,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3008c8a4d10fd4afd91e62b7a64c07ba
-      internalID: 83515337
+      spriteID: 5ad4f257a2f5c4be483fc2a9e6bd2d4d
+      internalID: -1319982815
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_07
+      name: Shotgun_side-left_1reload-Sheet9_7
       rect:
         serializedVersion: 2
         x: 105
@@ -259,21 +259,21 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2ddee5bcc1c5344a3ad63506fa6a67b6
-      internalID: 187952854
+      spriteID: 5db77b8a3b6024277a2ced3395d6022f
+      internalID: -30297888
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side-left_1reload-Sheet9_08
+      name: Shotgun_side-left_1reload-Sheet9_8
       rect:
         serializedVersion: 2
         x: 120
@@ -281,15 +281,15 @@ TextureImporter:
         width: 15
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.8, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c458ba04372504dc4b25def26183734f
-      internalID: 790770301
+      spriteID: ad2d7752accc047f08bfdf72f16477b2
+      internalID: -1731461881
       vertices: []
       indices: 
       edges: []
@@ -308,15 +308,15 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_side-left_1reload-Sheet9_00: -479931626
-      Shotgun_side-left_1reload-Sheet9_01: 893426471
-      Shotgun_side-left_1reload-Sheet9_02: -1494121682
-      Shotgun_side-left_1reload-Sheet9_03: -2043054244
-      Shotgun_side-left_1reload-Sheet9_04: -425784659
-      Shotgun_side-left_1reload-Sheet9_05: -366103750
-      Shotgun_side-left_1reload-Sheet9_06: 83515337
-      Shotgun_side-left_1reload-Sheet9_07: 187952854
-      Shotgun_side-left_1reload-Sheet9_08: 790770301
+      Shotgun_side-left_1reload-Sheet9_0: -1556863477
+      Shotgun_side-left_1reload-Sheet9_1: -635846039
+      Shotgun_side-left_1reload-Sheet9_2: 1937035883
+      Shotgun_side-left_1reload-Sheet9_3: -1194950135
+      Shotgun_side-left_1reload-Sheet9_4: 66630463
+      Shotgun_side-left_1reload-Sheet9_5: -1692510895
+      Shotgun_side-left_1reload-Sheet9_6: -1319982815
+      Shotgun_side-left_1reload-Sheet9_7: -30297888
+      Shotgun_side-left_1reload-Sheet9_8: -1731461881
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -15,8 +15,17 @@ MonoBehaviour:
   weaponName: Pistol
   weaponType: 0
   visualData: {fileID: 11400000, guid: 645e1558a8bfb194799ea9f9cdb4163c, type: 2}
+  useCustomWeaponPositions: 1
+  downPosition: {x: 0, y: 0.3, z: -0.2}
+  upPosition: {x: 0, y: 0.4, z: 0.4}
+  leftPosition: {x: -0.3, y: 0.4, z: -0.2}
+  rightPosition: {x: 0.3, y: 0.4, z: -0.2}
+  useCustomWeaponRotationX: 1
+  downRotationX: 60
+  upRotationX: -75
+  leftRotationX: 75
+  rightRotationX: 75
   fireRate: 4
-  projectilePrefab: {fileID: 0}
   magazineSize: 12
   reloadTime: 1.5
   projectilesPerShot: 1

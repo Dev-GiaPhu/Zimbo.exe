@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Bat_down_attack-Sheet4_00
+      name: Bat_down_attack-Sheet4_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 20
         height: 25
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 416e5ddc034a44a4ea9597e0b469c030
-      internalID: -762720823
+      spriteID: f0847747e6d1d41cd88512607d81fe6d
+      internalID: -879166301
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Bat_down_attack-Sheet4_01
+      name: Bat_down_attack-Sheet4_1
       rect:
         serializedVersion: 2
         x: 20
@@ -127,21 +127,21 @@ TextureImporter:
         width: 20
         height: 25
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1eecf0d314c3d43bf8d560864f1418c2
-      internalID: -682006045
+      spriteID: 93c1a265f89f04851ad8f4eae13a1ad2
+      internalID: -313835783
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Bat_down_attack-Sheet4_02
+      name: Bat_down_attack-Sheet4_2
       rect:
         serializedVersion: 2
         x: 40
@@ -149,21 +149,21 @@ TextureImporter:
         width: 20
         height: 25
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c13ed701004b1455db1cc6d2c6f6fce4
-      internalID: -1610407903
+      spriteID: d00b5cb82984e4d3eac27e96fe66e772
+      internalID: 859569266
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Bat_down_attack-Sheet4_03
+      name: Bat_down_attack-Sheet4_3
       rect:
         serializedVersion: 2
         x: 60
@@ -171,15 +171,15 @@ TextureImporter:
         width: 20
         height: 25
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5e4a4b588f9034cc49f7243a2cd7875e
-      internalID: 2058220191
+      spriteID: 2528b22dc4e7c48fbb742af5e1843ae2
+      internalID: 270869775
       vertices: []
       indices: 
       edges: []
@@ -198,10 +198,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Bat_down_attack-Sheet4_00: -762720823
-      Bat_down_attack-Sheet4_01: -682006045
-      Bat_down_attack-Sheet4_02: -1610407903
-      Bat_down_attack-Sheet4_03: 2058220191
+      Bat_down_attack-Sheet4_0: -879166301
+      Bat_down_attack-Sheet4_1: -313835783
+      Bat_down_attack-Sheet4_2: 859569266
+      Bat_down_attack-Sheet4_3: 270869775
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

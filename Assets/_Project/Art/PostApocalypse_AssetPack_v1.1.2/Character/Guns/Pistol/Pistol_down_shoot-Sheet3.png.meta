@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pistol_down_shoot-Sheet3_00
+      name: Pistol_down_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: efdb69e24c16a44d7b80e826be956358
-      internalID: 1156600514
+      spriteID: 5cb92dfaa0a61484692c43188b52327b
+      internalID: -7516035
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_shoot-Sheet3_01
+      name: Pistol_down_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 5
@@ -127,21 +127,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 010ecb001f3c046e59723d06ebb1aa77
-      internalID: -1841449498
+      spriteID: 47962117c53d6485fa688c40d7117e5f
+      internalID: -1311383434
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_shoot-Sheet3_02
+      name: Pistol_down_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 10
@@ -149,15 +149,15 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f062d51b9a1f44885be22802cce0cb76
-      internalID: 126674983
+      spriteID: c2c75dc0998f04b7d85577cb705400e6
+      internalID: 600102011
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Pistol_down_shoot-Sheet3_00: 1156600514
-      Pistol_down_shoot-Sheet3_01: -1841449498
-      Pistol_down_shoot-Sheet3_02: 126674983
+      Pistol_down_shoot-Sheet3_0: -7516035
+      Pistol_down_shoot-Sheet3_1: -1311383434
+      Pistol_down_shoot-Sheet3_2: 600102011
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

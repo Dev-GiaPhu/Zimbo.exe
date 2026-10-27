@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_down_idle-and-run-Sheet6_00
+      name: Shotgun_down_idle-and-run-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 6
         height: 14
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7c829f57f9e1046a6bf092c40ad42dc1
-      internalID: 700219706
+      spriteID: 1af3e70e50368456eb24ec19e8ebe940
+      internalID: 60418608
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_idle-and-run-Sheet6_01
+      name: Shotgun_down_idle-and-run-Sheet6_1
       rect:
         serializedVersion: 2
         x: 6
@@ -127,21 +127,21 @@ TextureImporter:
         width: 6
         height: 14
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: add7a303f7626469699d54945370df23
-      internalID: 605356710
+      spriteID: 5b83881bc7c8b41dda7a77d09585f3f5
+      internalID: -19994835
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_idle-and-run-Sheet6_02
+      name: Shotgun_down_idle-and-run-Sheet6_2
       rect:
         serializedVersion: 2
         x: 12
@@ -149,21 +149,21 @@ TextureImporter:
         width: 6
         height: 14
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a5096cee2a5324fbfbaea5ca007790d4
-      internalID: -637258749
+      spriteID: 9f8514ff6d86247cd87540e2352f260c
+      internalID: 222482113
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_idle-and-run-Sheet6_03
+      name: Shotgun_down_idle-and-run-Sheet6_3
       rect:
         serializedVersion: 2
         x: 18
@@ -171,21 +171,21 @@ TextureImporter:
         width: 6
         height: 14
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1e580844a885949d7b5c4f3e9191ea83
-      internalID: 1223240325
+      spriteID: 674e9861890734551b14c876c453593d
+      internalID: -134600993
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_idle-and-run-Sheet6_04
+      name: Shotgun_down_idle-and-run-Sheet6_4
       rect:
         serializedVersion: 2
         x: 24
@@ -193,21 +193,21 @@ TextureImporter:
         width: 6
         height: 14
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 65d375ca86a074c09abcfc142dd00647
-      internalID: -1003683207
+      spriteID: 7de568af30b5b4372aaa271968ad5c9b
+      internalID: -972772508
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_down_idle-and-run-Sheet6_05
+      name: Shotgun_down_idle-and-run-Sheet6_5
       rect:
         serializedVersion: 2
         x: 30
@@ -215,15 +215,15 @@ TextureImporter:
         width: 6
         height: 14
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8e7e277f50d9d4b849cd40e9f6ac166e
-      internalID: -2121844810
+      spriteID: 65539b0e9f0574e81a31cf4925549d0c
+      internalID: -1031071808
       vertices: []
       indices: 
       edges: []
@@ -242,12 +242,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_down_idle-and-run-Sheet6_00: 700219706
-      Shotgun_down_idle-and-run-Sheet6_01: 605356710
-      Shotgun_down_idle-and-run-Sheet6_02: -637258749
-      Shotgun_down_idle-and-run-Sheet6_03: 1223240325
-      Shotgun_down_idle-and-run-Sheet6_04: -1003683207
-      Shotgun_down_idle-and-run-Sheet6_05: -2121844810
+      Shotgun_down_idle-and-run-Sheet6_0: 60418608
+      Shotgun_down_idle-and-run-Sheet6_1: -19994835
+      Shotgun_down_idle-and-run-Sheet6_2: 222482113
+      Shotgun_down_idle-and-run-Sheet6_3: -134600993
+      Shotgun_down_idle-and-run-Sheet6_4: -972772508
+      Shotgun_down_idle-and-run-Sheet6_5: -1031071808
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

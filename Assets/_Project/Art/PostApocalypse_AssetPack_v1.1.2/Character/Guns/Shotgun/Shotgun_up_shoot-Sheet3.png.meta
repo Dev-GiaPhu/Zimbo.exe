@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_up_shoot-Sheet3_00
+      name: Shotgun_up_shoot-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 6
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.2}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5366bc1d5d0594d4895bb31447206654
-      internalID: -1765571352
+      spriteID: cb51b4c1cbe1c44be98343b66e5b94dd
+      internalID: 797737200
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_up_shoot-Sheet3_01
+      name: Shotgun_up_shoot-Sheet3_1
       rect:
         serializedVersion: 2
         x: 6
@@ -127,21 +127,21 @@ TextureImporter:
         width: 6
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.2}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c27b02946b90e4dbfa6ad163e62f6e35
-      internalID: -149335001
+      spriteID: 899b5edd99fb342f386891ef48f0f44e
+      internalID: 910856786
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_up_shoot-Sheet3_02
+      name: Shotgun_up_shoot-Sheet3_2
       rect:
         serializedVersion: 2
         x: 12
@@ -149,15 +149,15 @@ TextureImporter:
         width: 6
         height: 17
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.2}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 383933396475242bd9ff7608fbc5428a
-      internalID: 412921999
+      spriteID: 978e156b44f3c44cb8ba2707555afdb5
+      internalID: -1513611141
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_up_shoot-Sheet3_00: -1765571352
-      Shotgun_up_shoot-Sheet3_01: -149335001
-      Shotgun_up_shoot-Sheet3_02: 412921999
+      Shotgun_up_shoot-Sheet3_0: 797737200
+      Shotgun_up_shoot-Sheet3_1: 910856786
+      Shotgun_up_shoot-Sheet3_2: -1513611141
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

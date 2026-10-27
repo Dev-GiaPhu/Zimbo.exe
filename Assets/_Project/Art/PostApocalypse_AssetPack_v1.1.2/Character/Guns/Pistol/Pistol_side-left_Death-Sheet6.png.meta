@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pistol_side-left_Death-Sheet6_00
+      name: Pistol_side-left_Death-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 13
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.6, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: da00118fad5e5481da84b4162ed9bcd0
-      internalID: -1308383632
+      spriteID: 62d7ab8ef3eba444b8574ca70867f7df
+      internalID: 1429468702
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side-left_Death-Sheet6_01
+      name: Pistol_side-left_Death-Sheet6_1
       rect:
         serializedVersion: 2
         x: 13
@@ -127,21 +127,21 @@ TextureImporter:
         width: 13
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.6, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f07a075dda2c74bafa019dddf09add09
-      internalID: 965071594
+      spriteID: 9b33007a4ec9648d6ab79a1374cc8128
+      internalID: 2018150376
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side-left_Death-Sheet6_02
+      name: Pistol_side-left_Death-Sheet6_2
       rect:
         serializedVersion: 2
         x: 26
@@ -149,21 +149,21 @@ TextureImporter:
         width: 13
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.6, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ba4de3fb97c1345679bc943445a71a0a
-      internalID: -1510443295
+      spriteID: cec7a81ab13d94b3e8608f2d2595e908
+      internalID: -535963677
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side-left_Death-Sheet6_03
+      name: Pistol_side-left_Death-Sheet6_3
       rect:
         serializedVersion: 2
         x: 39
@@ -171,21 +171,21 @@ TextureImporter:
         width: 13
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.6, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a5ff96b67c7ac441d9490c543ec5f74f
-      internalID: -284771009
+      spriteID: a69185913d3d14529a390ab5c90ed7f0
+      internalID: -373157032
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side-left_Death-Sheet6_04
+      name: Pistol_side-left_Death-Sheet6_4
       rect:
         serializedVersion: 2
         x: 52
@@ -193,21 +193,21 @@ TextureImporter:
         width: 13
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.6, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a208a0c6aef894f069d51d0482196579
-      internalID: -1227296114
+      spriteID: 924a5def09fcc47868dfd51fc9ff4cc3
+      internalID: -1761240185
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_side-left_Death-Sheet6_05
+      name: Pistol_side-left_Death-Sheet6_5
       rect:
         serializedVersion: 2
         x: 65
@@ -215,15 +215,15 @@ TextureImporter:
         width: 13
         height: 9
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.6, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c50ec2e7281c84a90a1fcce476ae3e45
-      internalID: 1543960089
+      spriteID: fa09992993ade4f69836752235299361
+      internalID: -1261953396
       vertices: []
       indices: 
       edges: []
@@ -242,12 +242,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Pistol_side-left_Death-Sheet6_00: -1308383632
-      Pistol_side-left_Death-Sheet6_01: 965071594
-      Pistol_side-left_Death-Sheet6_02: -1510443295
-      Pistol_side-left_Death-Sheet6_03: -284771009
-      Pistol_side-left_Death-Sheet6_04: -1227296114
-      Pistol_side-left_Death-Sheet6_05: 1543960089
+      Pistol_side-left_Death-Sheet6_0: 1429468702
+      Pistol_side-left_Death-Sheet6_1: 2018150376
+      Pistol_side-left_Death-Sheet6_2: -535963677
+      Pistol_side-left_Death-Sheet6_3: -373157032
+      Pistol_side-left_Death-Sheet6_4: -1761240185
+      Pistol_side-left_Death-Sheet6_5: -1261953396
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

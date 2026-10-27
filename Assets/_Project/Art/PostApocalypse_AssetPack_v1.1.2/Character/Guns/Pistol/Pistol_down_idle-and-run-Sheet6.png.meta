@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pistol_down_idle-and-run-Sheet6_00
+      name: Pistol_down_idle-and-run-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2426f9250992241da86492ffcafa02e1
-      internalID: -118124156
+      spriteID: 7a77d85f8d62c4929a14de4557d4de99
+      internalID: 883820643
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_idle-and-run-Sheet6_01
+      name: Pistol_down_idle-and-run-Sheet6_1
       rect:
         serializedVersion: 2
         x: 5
@@ -127,21 +127,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 87cd27dd6652141b39e953352339eeb2
-      internalID: 506858691
+      spriteID: 9f6a68c2ccec04fbdbcf9fd0699e76ec
+      internalID: -516139170
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_idle-and-run-Sheet6_02
+      name: Pistol_down_idle-and-run-Sheet6_2
       rect:
         serializedVersion: 2
         x: 10
@@ -149,21 +149,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0d51fca7298d0456abb86e80ee1fc88b
-      internalID: 349818062
+      spriteID: f546cd1f9733c4e139af0a169d60e24e
+      internalID: 1040761764
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_idle-and-run-Sheet6_03
+      name: Pistol_down_idle-and-run-Sheet6_3
       rect:
         serializedVersion: 2
         x: 15
@@ -171,21 +171,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6301889794e054cb18db7b20664089ee
-      internalID: -1988050076
+      spriteID: 477746a8684c64367844ce1c11697331
+      internalID: -491750200
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_idle-and-run-Sheet6_04
+      name: Pistol_down_idle-and-run-Sheet6_4
       rect:
         serializedVersion: 2
         x: 20
@@ -193,21 +193,21 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d9da32c63d313424ab0fc155dce10749
-      internalID: -1937741323
+      spriteID: 8272edba2c78f4d928da351d812b95fd
+      internalID: 711246296
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Pistol_down_idle-and-run-Sheet6_05
+      name: Pistol_down_idle-and-run-Sheet6_5
       rect:
         serializedVersion: 2
         x: 25
@@ -215,15 +215,15 @@ TextureImporter:
         width: 5
         height: 11
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.5, y: 0.8}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3e315593d23064536b3537da0f137cae
-      internalID: -1517784460
+      spriteID: feb411a216a6f4c788836b37ebc0ce42
+      internalID: 1227295380
       vertices: []
       indices: 
       edges: []
@@ -242,12 +242,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Pistol_down_idle-and-run-Sheet6_00: -118124156
-      Pistol_down_idle-and-run-Sheet6_01: 506858691
-      Pistol_down_idle-and-run-Sheet6_02: 349818062
-      Pistol_down_idle-and-run-Sheet6_03: -1988050076
-      Pistol_down_idle-and-run-Sheet6_04: -1937741323
-      Pistol_down_idle-and-run-Sheet6_05: -1517784460
+      Pistol_down_idle-and-run-Sheet6_0: 883820643
+      Pistol_down_idle-and-run-Sheet6_1: -516139170
+      Pistol_down_idle-and-run-Sheet6_2: 1040761764
+      Pistol_down_idle-and-run-Sheet6_3: -491750200
+      Pistol_down_idle-and-run-Sheet6_4: 711246296
+      Pistol_down_idle-and-run-Sheet6_5: 1227295380
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

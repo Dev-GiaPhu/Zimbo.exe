@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shotgun_side_reload_second-part-Sheet3_00
+      name: Shotgun_side_reload_second-part-Sheet3_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 11
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4646c28f076024194b15226fe14ab9f4
-      internalID: 18170174
+      spriteID: aad2d6ec73d914b41afb585dbec50140
+      internalID: -911020261
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_reload_second-part-Sheet3_01
+      name: Shotgun_side_reload_second-part-Sheet3_1
       rect:
         serializedVersion: 2
         x: 11
@@ -127,21 +127,21 @@ TextureImporter:
         width: 11
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 47708081cf4544fe4b87b56785d23b45
-      internalID: 1580888388
+      spriteID: c0922198738d049c790bea84885cff42
+      internalID: 753220816
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Shotgun_side_reload_second-part-Sheet3_02
+      name: Shotgun_side_reload_second-part-Sheet3_2
       rect:
         serializedVersion: 2
         x: 22
@@ -149,15 +149,15 @@ TextureImporter:
         width: 11
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2, y: 0.3}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eb7811fc278aa4dc0b50289cc67202ae
-      internalID: 116821128
+      spriteID: ba4781b9b4b3d47c9a80dd97c75b26f9
+      internalID: 1877399397
       vertices: []
       indices: 
       edges: []
@@ -176,9 +176,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shotgun_side_reload_second-part-Sheet3_00: 18170174
-      Shotgun_side_reload_second-part-Sheet3_01: 1580888388
-      Shotgun_side_reload_second-part-Sheet3_02: 116821128
+      Shotgun_side_reload_second-part-Sheet3_0: -911020261
+      Shotgun_side_reload_second-part-Sheet3_1: 753220816
+      Shotgun_side_reload_second-part-Sheet3_2: 1877399397
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
