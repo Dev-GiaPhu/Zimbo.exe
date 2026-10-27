@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ffa0e1b3f9e8b245807820bf03deec4, type: 3}
+  m_Name: WD_Pistol
+  m_EditorClassIdentifier: 
+  weaponName: Pistol
+  weaponType: 0
+  visualData: {fileID: 11400000, guid: 645e1558a8bfb194799ea9f9cdb4163c, type: 2}
+  fireRate: 4
+  projectilePrefab: {fileID: 0}
+  magazineSize: 12
+  reloadTime: 1.5
+  projectilesPerShot: 1
+  spreadAngle: 2
+  projectileRange: 14
+  meleeDamage: 15
+  meleeRange: 1.2

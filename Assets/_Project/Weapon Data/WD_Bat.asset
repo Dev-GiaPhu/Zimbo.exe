@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ffa0e1b3f9e8b245807820bf03deec4, type: 3}
+  m_Name: WD_Bat
+  m_EditorClassIdentifier: 
+  weaponName: Bat
+  weaponType: 3
+  visualData: {fileID: 11400000, guid: 24c6c3627cb872a43bf7b7e03318fd71, type: 2}
+  useCustomWeaponPositions: 0
+  downPosition: {x: -0.123, y: 0.3, z: -0.4}
+  upPosition: {x: 0.123, y: 0.3, z: 0.4}
+  leftPosition: {x: -0.123, y: 0.3, z: -0.4}
+  rightPosition: {x: 0.123, y: 0.3, z: -0.4}
+  useCustomWeaponRotationX: 0
+  downRotationX: 25
+  upRotationX: 25
+  leftRotationX: 25
+  rightRotationX: 25
+  fireRate: 1.5
+  magazineSize: 0
+  reloadTime: 0
+  projectilesPerShot: 1
+  spreadAngle: 0
+  projectileRange: 0
+  meleeDamage: 15
+  meleeRange: 1.2

@@ -4,22 +4,18 @@ using UnityEngine;
 public class WeaponVisualDirection : MonoBehaviour
 {
     [Header("References")]
-    public ZimboPlayerMovement playerMovement;
-    public Animator bodyAnimator;
-    public SpriteRenderer bodyRenderer;
-    public SpriteRenderer weaponRenderer;
+    [SerializeField] private ZimboPlayerMovement playerMovement;
+    [SerializeField] private Animator bodyAnimator;
+    [SerializeField] private SpriteRenderer bodyRenderer;
+    [SerializeField] private SpriteRenderer weaponRenderer;
 
-    [Header("Weapon Sprites - 6 Frames")]
-    public Sprite[] down = new Sprite[6];
-    public Sprite[] up = new Sprite[6];
-    public Sprite[] left = new Sprite[6];
-    public Sprite[] right = new Sprite[6];
+    [Header("Equipped Weapon")]
+    [SerializeField] private WeaponData equippedWeapon;
 
-    [Header("Weapon Aiming")]
-    [Range(0f, 30f)]
-    public float maxWeaponYaw = 10f;
+    [Header("Rotation")]
+    [SerializeField] private bool invertWeaponYaw = false;
 
-    public bool invertWeaponYaw = false;
+    public WeaponData EquippedWeapon => equippedWeapon;
 
     public float CurrentWeaponYaw { get; private set; }
 
@@ -37,8 +33,7 @@ public class WeaponVisualDirection : MonoBehaviour
                 bodyAnimator.GetComponent<SpriteRenderer>();
 
         if (!weaponRenderer)
-            weaponRenderer =
-                GetComponent<SpriteRenderer>();
+            weaponRenderer = GetComponent<SpriteRenderer>();
     }
 
     private void LateUpdate()
@@ -46,148 +41,153 @@ public class WeaponVisualDirection : MonoBehaviour
         if (!playerMovement || !weaponRenderer)
             return;
 
-        string direction = playerMovement.FacingDirection;
-
-        Sprite[] sprites;
-        Vector3 presetPosition;
-        Quaternion presetRotation;
-
-        // =========================================
-        // 1. DIRECTION PRESETS
-        // =========================================
-
-        switch (direction)
+        if (!equippedWeapon || !equippedWeapon.visualData)
         {
-            case "Up":
-                sprites = up;
-
-                presetPosition =
-                    new Vector3(0f, 0.4f, 0.7f);
-
-                presetRotation =
-                    Quaternion.Euler(-75f, 180f, 0f);
-
-                break;
-
-            case "Left":
-                sprites = left;
-
-                presetPosition =
-                    new Vector3(-0.3f, 0.4f, -0.3f);
-
-                presetRotation =
-                    Quaternion.Euler(75f, 0f, 0f);
-
-                break;
-
-            case "Right":
-                sprites = right;
-
-                presetPosition =
-                    new Vector3(0.3f, 0.4f, -0.3f);
-
-                presetRotation =
-                    Quaternion.Euler(75f, 0f, 0f);
-
-                break;
-
-            default:
-                sprites = down;
-
-                presetPosition =
-                    new Vector3(0f, 0.4f, -0.7f);
-
-                presetRotation =
-                    Quaternion.Euler(75f, 0f, 0f);
-
-                break;
+            weaponRenderer.enabled = false;
+            return;
         }
 
-        // =========================================
-        // 2. WEAPON ANIMATION
-        // =========================================
+        string direction = playerMovement.FacingDirection;
 
-        if (bodyAnimator &&
-            sprites != null &&
-            sprites.Length > 0)
+        WeaponDirectionVisual directionData =
+            equippedWeapon.visualData.GetDirection(direction);
+
+        if (directionData == null)
+        {
+            weaponRenderer.enabled = false;
+            return;
+        }
+
+        weaponRenderer.enabled = true;
+
+        UpdateSprite(directionData);
+        UpdateTransform(direction);
+        UpdateSorting(direction);
+    }
+
+    private void UpdateSprite(
+        WeaponDirectionVisual directionData)
+    {
+        Sprite[] frames = directionData.idleRun;
+
+        if (frames == null || frames.Length == 0)
+        {
+            weaponRenderer.sprite = null;
+            return;
+        }
+
+        int frameIndex = 0;
+
+        if (bodyAnimator && bodyAnimator.isActiveAndEnabled)
         {
             AnimatorStateInfo state =
-                bodyAnimator.IsInTransition(0)
-                    ? bodyAnimator.GetNextAnimatorStateInfo(0)
-                    : bodyAnimator.GetCurrentAnimatorStateInfo(0);
+                bodyAnimator.GetCurrentAnimatorStateInfo(0);
 
             float progress = Mathf.Repeat(
                 state.normalizedTime,
                 1f
             );
 
-            int frame = Mathf.Clamp(
-                Mathf.FloorToInt(
-                    progress * sprites.Length
-                ),
+            frameIndex = Mathf.Clamp(
+                Mathf.FloorToInt(progress * frames.Length),
                 0,
-                sprites.Length - 1
+                frames.Length - 1
             );
-
-            if (sprites[frame] != null)
-                weaponRenderer.sprite = sprites[frame];
         }
 
-        // =========================================
-        // 3. CALCULATE EXTRA WEAPON YAW
-        // =========================================
+        weaponRenderer.sprite = frames[frameIndex];
+    }
 
-        // Góc ngắm thật so với Sprite hiện tại.
-        float desiredYaw =
-            playerMovement.DesiredYawRelativeToSprite;
+    private void UpdateTransform(string direction)
+    {
+        Vector3 position;
+        float rotationX;
+        float rotationY;
 
-        // Góc Body đã xoay thực tế.
-        float bodyYaw =
-            playerMovement.CurrentVisualYaw;
+        switch (direction)
+        {
+            case "Up":
+                position = new Vector3(0f, 0.4f, 0.7f);
+                rotationX = -75f;
+                rotationY = 180f;
+                break;
 
-        // Phần góc Body chưa xoay đến.
-        float remainingYaw = Mathf.DeltaAngle(
-            bodyYaw,
-            desiredYaw
-        );
+            case "Left":
+                position = new Vector3(-0.3f, 0.4f, -0.3f);
+                rotationX = 75f;
+                rotationY = 0f;
+                break;
 
-        // Giới hạn phần bù của súng.
-        CurrentWeaponYaw = Mathf.Clamp(
-            remainingYaw,
-            -maxWeaponYaw,
-            maxWeaponYaw
+            case "Right":
+                position = new Vector3(0.3f, 0.4f, -0.3f);
+                rotationX = 75f;
+                rotationY = 0f;
+                break;
+
+            default:
+                position = new Vector3(0f, 0.4f, -0.7f);
+                rotationX = 75f;
+                rotationY = 0f;
+                break;
+        }
+
+        // Position rieng cho tung vu khi va tung huong.
+        if (equippedWeapon.useCustomWeaponPositions)
+        {
+            position =
+                equippedWeapon.GetWeaponPosition(direction);
+        }
+
+        // Rotation X rieng cho tung vu khi va tung huong.
+        if (equippedWeapon.useCustomWeaponRotationX)
+        {
+            rotationX =
+                equippedWeapon.GetWeaponRotationX(direction);
+        }
+
+        // Giu co che xoay theo chuot.
+        // Xoay tuc thi, khong smooth.
+        CurrentWeaponYaw = Mathf.DeltaAngle(
+            playerMovement.CurrentVisualYaw,
+            playerMovement.DesiredYawRelativeToSprite
         );
 
         if (invertWeaponYaw)
-            CurrentWeaponYaw *= -1f;
+            CurrentWeaponYaw = -CurrentWeaponYaw;
 
-        // =========================================
-        // 4. APPLY WEAPON TRANSFORM
-        // =========================================
+        transform.localPosition = position;
 
-        transform.localPosition = presetPosition;
+        Quaternion baseRotation =
+            Quaternion.Euler(rotationX, rotationY, 0f);
 
-        // Xoay thêm quanh trục Y của Visual,
-        // giữ nguyên góc nghiêng đã căn của súng.
         transform.localRotation =
-            Quaternion.Euler(
-                0f,
-                CurrentWeaponYaw,
-                0f
-            ) * presetRotation;
+            Quaternion.Euler(0f, CurrentWeaponYaw, 0f)
+            * baseRotation;
+    }
 
-        // =========================================
-        // 5. SORTING
-        // =========================================
+    private void UpdateSorting(string direction)
+    {
+        if (!bodyRenderer)
+            return;
 
-        if (bodyRenderer)
-        {
-            weaponRenderer.sortingLayerID =
-                bodyRenderer.sortingLayerID;
+        weaponRenderer.sortingLayerID =
+            bodyRenderer.sortingLayerID;
 
-            weaponRenderer.sortingOrder =
-                bodyRenderer.sortingOrder +
-                (direction == "Up" ? -1 : 1);
-        }
+        weaponRenderer.sortingOrder =
+            bodyRenderer.sortingOrder +
+            (direction == "Up" ? -1 : 1);
+    }
+
+    public void EquipWeapon(WeaponData weapon)
+    {
+        equippedWeapon = weapon;
+    }
+
+    public void UnequipWeapon()
+    {
+        equippedWeapon = null;
+
+        if (weaponRenderer)
+            weaponRenderer.enabled = false;
     }
 }
