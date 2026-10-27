@@ -16,15 +16,15 @@ MonoBehaviour:
   weaponType: 1
   visualData: {fileID: 11400000, guid: bdd0bb771f745ec4fb469c0af93630d8, type: 2}
   useCustomWeaponPositions: 1
-  downPosition: {x: 0, y: 0.4, z: -0.7}
-  upPosition: {x: 0, y: 0.4, z: 0.7}
-  leftPosition: {x: -0.3, y: 0.4, z: -0.3}
-  rightPosition: {x: 0.3, y: 0.4, z: -0.3}
-  useCustomWeaponRotationX: 0
-  downRotationX: 75
-  upRotationX: -75
-  leftRotationX: 75
-  rightRotationX: 75
+  downPosition: {x: 0, y: 0.4, z: -0.4}
+  upPosition: {x: 0, y: 0.4, z: 0.4}
+  leftPosition: {x: 0, y: 0.4, z: -0.3}
+  rightPosition: {x: 0, y: 0.4, z: -0.3}
+  useCustomWeaponRotationX: 1
+  downRotationX: 30
+  upRotationX: 60
+  leftRotationX: 30
+  rightRotationX: 30
   fireRate: 8
   magazineSize: 30
   reloadTime: 2

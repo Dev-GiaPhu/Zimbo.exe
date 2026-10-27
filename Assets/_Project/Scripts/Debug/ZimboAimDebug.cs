@@ -1,508 +1,796 @@
 
 using System;
-using System.Text;
-using System.Reflection;
+using System.Collections;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class ZimboAimDebug : MonoBehaviour
+[DisallowMultipleComponent]
+public sealed class ZimboAimDebug : MonoBehaviour
 {
     [Header("References")]
     public Transform player;
-    public Transform visual;
     public Camera gameplayCamera;
     public Animator bodyAnimator;
+    public ZimboPlayerMovement playerMovement;
+    public WeaponVisualDirection weaponVisual;
+    public SpriteRenderer weaponRenderer;
 
-    [Header("Recording")]
-    public float duration = 8f;
-    public float samplesPerSecond = 20f;
+    [Header("Recording - Every Rendered Frame")]
+    [Min(1f)]
+    public float recordSeconds = 20f;
+
+    public bool showOverlay = true;
+
+    [Header("Optional Console Logging")]
+    public bool logEveryFrameToConsole = false;
+    public bool logDirectionChanges = true;
 
     private bool recording;
+    private Coroutine recordingCoroutine;
+
     private float startTime;
-    private float nextSampleTime;
+    private int sampleCount;
 
-    private Quaternion baseRotation;
-    private StringBuilder report = new StringBuilder();
+    private string previousFacing = "";
+    private string previousSpriteFacing = "";
+    private float previousWeaponYaw;
+    private bool hasPreviousYaw;
 
-    private float previousAimAngle;
-    private float previousYaw;
-    private string previousDirection;
+    private string latestReport = "";
+    private string latestPath = "";
 
-    private bool firstSample;
+    private readonly StringBuilder report =
+        new StringBuilder(1024 * 1024);
 
-    private Component movementScript;
-    private Type movementType;
+    private static readonly CultureInfo CI =
+        CultureInfo.InvariantCulture;
 
-    private const BindingFlags FLAGS =
-        BindingFlags.Instance |
-        BindingFlags.NonPublic |
-        BindingFlags.Public;
+    private readonly WaitForEndOfFrame endOfFrame =
+        new WaitForEndOfFrame();
 
-    void Awake()
+    private void Awake()
     {
-        if (!visual)
-            visual = transform;
+        ResolveReferences();
+    }
 
-        if (!player)
-            player = transform.root;
+    private void ResolveReferences()
+    {
+        if (!playerMovement)
+        {
+            playerMovement =
+                GetComponentInParent<ZimboPlayerMovement>();
+
+            if (!playerMovement)
+            {
+                playerMovement =
+                    GetComponentInChildren<ZimboPlayerMovement>(
+                        true
+                    );
+            }
+        }
+
+        if (!player && playerMovement)
+            player = playerMovement.transform;
 
         if (!gameplayCamera)
             gameplayCamera = Camera.main;
 
-        if (!bodyAnimator)
-            bodyAnimator = GetComponentInChildren<Animator>(true);  
+        if (!bodyAnimator && playerMovement)
+            bodyAnimator = playerMovement.BodyAnimator;
 
-        baseRotation = visual.localRotation;
-
-        if (player)
+        if (!weaponVisual)
         {
-            movementScript =
-                player.GetComponent("ZimboPlayerMovement");
+            weaponVisual =
+                GetComponentInChildren<WeaponVisualDirection>(
+                    true
+                );
 
-            if (movementScript)
-                movementType = movementScript.GetType();
+            if (!weaponVisual)
+            {
+                weaponVisual =
+                    GetComponentInParent<WeaponVisualDirection>();
+            }
+        }
+
+        if (!weaponRenderer && weaponVisual)
+        {
+            weaponRenderer =
+                weaponVisual.GetComponent<SpriteRenderer>();
         }
     }
 
-    void Update()
+    private void Update()
     {
         if (Keyboard.current == null)
             return;
 
         if (Keyboard.current.f8Key.wasPressedThisFrame)
-            BeginRecording();
+        {
+            StartRecording();
+        }
 
         if (Keyboard.current.f9Key.wasPressedThisFrame)
-            CopyReport();
+        {
+            if (recording)
+                FinishRecording();
+            else
+                CopyLastReport();
+        }
     }
 
-    void LateUpdate()
+    [ContextMenu("Start Aim Recording")]
+    public void StartRecording()
     {
-        if (!recording)
-            return;
+        ResolveReferences();
 
-        float elapsed = Time.unscaledTime - startTime;
-
-        if (elapsed >= duration)
+        if (!playerMovement ||
+            !weaponVisual ||
+            !player ||
+            !gameplayCamera ||
+            Mouse.current == null)
         {
-            recording = false;
-
-            Debug.Log(
-                "[AIM DEBUG] Hoan tat. Nhan F9 de copy."
+            Debug.LogError(
+                "[ZimboAimDebug] Missing references.",
+                this
             );
 
             return;
         }
 
-        if (Time.unscaledTime < nextSampleTime)
-            return;
+        if (recording)
+            FinishRecording();
 
-        nextSampleTime =
-            Time.unscaledTime +
-            1f / Mathf.Max(samplesPerSecond, 1f);
-
-        Capture(elapsed);
-    }
-
-    void BeginRecording()
-    {
         report.Clear();
 
-        recording = true;
-        firstSample = true;
-
-        startTime = Time.unscaledTime;
-        nextSampleTime = startTime;
-
-        // Lấy lại góc cơ sở mỗi lần ghi
-        if (visual)
-        {
-            float internalYaw =
-                ReadFloat("currentVisualYaw", float.NaN);
-
-            if (!float.IsNaN(internalYaw))
-            {
-                baseRotation =
-                    visual.localRotation *
-                    Quaternion.Inverse(
-                        Quaternion.Euler(0f, internalYaw, 0f)
-                    );
-            }
-        }
-
-        report.AppendLine("ZIMBO.EXE - AIM DEBUG V2");
         report.AppendLine(
-            "UTC=" + DateTime.UtcNow.ToString("O")
+            "ZIMBO.EXE - CONTINUOUS WEAPON AIM DEBUG"
+        );
+
+        report.AppendLine(
+            "UTC=" + DateTime.UtcNow.ToString("o", CI)
         );
 
         report.AppendLine(
             "Unity=" + Application.unityVersion
         );
 
-        if (gameplayCamera)
-        {
-            report.AppendLine(
-                "CameraEuler=" +
-                gameplayCamera.transform.eulerAngles
-            );
-
-            report.AppendLine(
-                "Perspective=" +
-                !gameplayCamera.orthographic
-            );
-        }
-
         report.AppendLine(
-            "VisualBaseEuler=" +
-            baseRotation.eulerAngles
+            "CameraEuler=" +
+            Vec3(gameplayCamera.transform.eulerAngles)
         );
 
         report.AppendLine(
-            "MaxVisualYaw=" +
-            ReadFloat("maxVisualYaw", 8f)
+            "CameraPosition=" +
+            Vec3(gameplayCamera.transform.position)
         );
 
         report.AppendLine(
-            "InvertYaw=" +
-            ReadBool("invertVisualYaw", false)
+            "Sampling=EVERY RENDERED FRAME"
         );
 
         report.AppendLine(
-            "TurnSmoothness=" +
-            ReadFloat("turnSmoothness", 12f)
+            "No fixed sampling interval or direction filtering"
         );
 
         report.AppendLine();
 
-        report.AppendLine(
-            "time,screenAngle,worldAngle," +
-            "aimStep,expectedDirection,actualDirection," +
-            "directionChanged,deltaFromSprite," +
-            "expectedTargetYaw,actualYaw,yawStep," +
-            "internalYaw,internalDirection," +
-            "visualEulerX,visualEulerY,visualEulerZ," +
-            "animState,transition"
+        report.AppendLine(string.Join(",", new string[]
+        {
+            "Frame",
+            "Seconds",
+            "DeltaTime",
+            "MouseX",
+            "MouseY",
+            "MouseWorldX",
+            "MouseWorldZ",
+            "MouseAimAngle",
+            "PlayerAimAngle",
+            "AimInputDifference",
+            "ExpectedFacing",
+            "BodyFacing",
+            "WeaponSpriteFacing",
+            "BodyFacingChanged",
+            "WeaponSpriteFacingChanged",
+            "BodyWeaponSpriteMismatch",
+            "BodyDesiredYaw",
+            "BodyCurrentYaw",
+            "WeaponCurrentYaw",
+            "WeaponYawDelta",
+            "ExpectedCompensationYaw",
+            "CompensationError",
+            "WorldAimDeviationFromSprite",
+            "VisualLocalEuler",
+            "VisualWorldEuler",
+            "WeaponParentWorldEuler",
+            "WeaponLocalEuler",
+            "WeaponWorldEuler",
+            "WeaponLocalQuaternion",
+            "WeaponLocalPosition",
+            "WeaponWorldPosition",
+            "WeaponRightWorldXZ",
+            "WeaponUpWorldXZ",
+            "WeaponForwardWorldXZ",
+            "RightAxisAimError",
+            "UpAxisAimError",
+            "ForwardAxisAimError",
+            "WeaponBaseRotationX",
+            "WeaponBaseRotationY",
+            "BodySprite",
+            "WeaponSprite",
+            "BodyAnimation",
+            "BodyAnimationTime",
+            "WeaponName"
+        }));
+
+        recording = true;
+        startTime = Time.unscaledTime;
+
+        sampleCount = 0;
+        previousFacing = "";
+        previousSpriteFacing = "";
+        previousWeaponYaw = 0f;
+        hasPreviousYaw = false;
+
+        recordingCoroutine = StartCoroutine(
+            RecordEveryFrame()
         );
 
         Debug.Log(
-            "[AIM DEBUG] Dang ghi. " +
-            "Re chuot mot vong quanh Player."
+            "[ZimboAimDebug] START. " +
+            "Recording EVERY rendered frame. " +
+            "Press F9 to save.",
+            this
         );
     }
 
-    void Capture(float elapsed)
+    private IEnumerator RecordEveryFrame()
     {
-        if (!player ||
-            !visual ||
-            !gameplayCamera ||
-            Mouse.current == null)
+        while (recording)
         {
-            return;
+            // Cho tat ca Update, Animator va LateUpdate
+            // hoan tat, sau do ghi frame hien tai.
+            yield return endOfFrame;
+
+            if (!recording)
+                yield break;
+
+            RecordFrame();
+
+            if (Time.unscaledTime - startTime >= recordSeconds)
+            {
+                FinishRecording();
+                yield break;
+            }
         }
+    }
+
+    private void RecordFrame()
+    {
+        if (!playerMovement || !weaponVisual)
+            return;
+
+        Transform weaponTransform =
+            weaponVisual.transform;
+
+        Transform weaponParent =
+            weaponTransform.parent;
+
+        Transform visualTransform =
+            bodyAnimator && bodyAnimator.transform.parent
+                ? bodyAnimator.transform.parent
+                : weaponParent;
 
         Vector2 mouse =
             Mouse.current.position.ReadValue();
 
-        Vector3 playerScreen =
-            gameplayCamera.WorldToScreenPoint(
-                player.position
-            );
-
-        Vector2 screenOffset =
-            mouse -
-            new Vector2(
-                playerScreen.x,
-                playerScreen.y
-            );
-
-        float screenAngle =
-            Mathf.Atan2(
-                screenOffset.y,
-                screenOffset.x
-            ) * Mathf.Rad2Deg;
+        Vector3 mouseWorld = Vector3.zero;
+        Vector3 mouseAim = Vector3.zero;
 
         Ray ray =
             gameplayCamera.ScreenPointToRay(mouse);
 
-        Plane ground = new Plane(
+        Plane aimPlane = new Plane(
             Vector3.up,
             player.position
         );
 
-        if (!ground.Raycast(ray, out float distance))
-            return;
-
-        Vector3 hit = ray.GetPoint(distance);
-
-        Vector2 aim = new Vector2(
-            hit.x - player.position.x,
-            hit.z - player.position.z
-        );
-
-        if (aim.sqrMagnitude < 0.0001f)
-            return;
-
-        float worldAngle =
-            Mathf.Atan2(
-                aim.y,
-                aim.x
-            ) * Mathf.Rad2Deg;
-
-        string expectedDirection =
-            GetDirection(aim);
-
-        string actualDirection =
-            GetAnimatorDirection();
-
-        string animationName =
-            GetAnimatorStateName();
-
-        bool directionChanged =
-            !firstSample &&
-            actualDirection != previousDirection;
-
-        float baseAngle = actualDirection switch
+        if (aimPlane.Raycast(ray, out float distance))
         {
-            "Right" => 0f,
-            "Up" => 90f,
-            "Left" => 180f,
-            "Down" => -90f,
-            _ => 0f
-        };
+            mouseWorld = ray.GetPoint(distance);
 
-        float delta =
-            Mathf.DeltaAngle(
-                baseAngle,
-                worldAngle
-            );
+            mouseAim = mouseWorld - player.position;
+            mouseAim.y = 0f;
 
-        float maxYaw =
-            ReadFloat("maxVisualYaw", 8f);
+            mouseAim = FlatNormalized(mouseAim);
+        }
 
-        bool invert =
-            ReadBool("invertVisualYaw", false);
-
-        float expectedYaw =
-            -delta / 45f * maxYaw;
-
-        if (invert)
-            expectedYaw = -expectedYaw;
-
-        Quaternion localDifference =
-            Quaternion.Inverse(baseRotation) *
-            visual.localRotation;
-
-        float actualYaw =
-            Mathf.DeltaAngle(
-                0f,
-                localDifference.eulerAngles.y
-            );
-
-        float aimStep = firstSample
-            ? 0f
-            : Mathf.DeltaAngle(
-                previousAimAngle,
-                worldAngle
-            );
-
-        float yawStep = firstSample
-            ? 0f
-            : Mathf.DeltaAngle(
-                previousYaw,
-                actualYaw
-            );
-
-        float internalYaw =
-            ReadFloat(
-                "currentVisualYaw",
-                float.NaN
-            );
-
-        string internalDirection =
-            ReadString(
-                "lastDirection",
-                "N/A"
-            );
-
-        Vector3 euler =
-            visual.localEulerAngles;
-
-        bool transitioning =
-            bodyAnimator &&
-            bodyAnimator.IsInTransition(0);
-
-        string line = string.Join(
-            ",",
-            new string[]
-            {
-                F(elapsed),
-                F(screenAngle),
-                F(worldAngle),
-                F(aimStep),
-                expectedDirection,
-                actualDirection,
-                directionChanged ? "YES" : "NO",
-                F(delta),
-                F(expectedYaw),
-                F(actualYaw),
-                F(yawStep),
-                F(internalYaw),
-                internalDirection,
-                F(euler.x),
-                F(euler.y),
-                F(euler.z),
-                animationName,
-                transitioning ? "YES" : "NO"
-            }
+        Vector3 playerAim = FlatNormalized(
+            playerMovement.AimDirectionWorldXZ
         );
 
-        report.AppendLine(line);
+        float mouseAngle = WorldAngle(mouseAim);
+        float playerAngle = WorldAngle(playerAim);
 
-        if (directionChanged)
+        float aimDifference = SignedAngleXZ(
+            mouseAim,
+            playerAim
+        );
+
+        string facing = playerMovement.FacingDirection;
+
+        string expectedFacing =
+            GetDirectionFromAim(mouseAim);
+
+        string weaponSprite = "None";
+        string spriteFacing = "Unknown";
+
+        if (weaponRenderer && weaponRenderer.sprite)
+        {
+            weaponSprite = weaponRenderer.sprite.name;
+            spriteFacing =
+                GetDirectionFromSpriteName(weaponSprite);
+        }
+
+        bool facingChanged =
+            previousFacing.Length > 0 &&
+            previousFacing != facing;
+
+        bool spriteFacingChanged =
+            previousSpriteFacing.Length > 0 &&
+            previousSpriteFacing != spriteFacing;
+
+        bool spriteMismatch =
+            spriteFacing != "Unknown" &&
+            facing != spriteFacing;
+
+        float desiredYaw =
+            playerMovement.DesiredYawRelativeToSprite;
+
+        float bodyYaw =
+            playerMovement.CurrentVisualYaw;
+
+        float weaponYaw =
+            weaponVisual.CurrentWeaponYaw;
+
+        float weaponYawDelta = hasPreviousYaw
+            ? Mathf.DeltaAngle(
+                previousWeaponYaw,
+                weaponYaw
+            )
+            : 0f;
+
+        float expectedCompensation =
+            Mathf.DeltaAngle(
+                bodyYaw,
+                desiredYaw
+            );
+
+        float compensationError =
+            Mathf.DeltaAngle(
+                expectedCompensation,
+                weaponYaw
+            );
+
+        float spriteCenter =
+            GetSpriteCenterAngle(facing);
+
+        float deviation = Mathf.DeltaAngle(
+            spriteCenter,
+            playerAngle
+        );
+
+        Vector3 right =
+            FlatNormalized(weaponTransform.right);
+
+        Vector3 up =
+            FlatNormalized(weaponTransform.up);
+
+        Vector3 forward =
+            FlatNormalized(weaponTransform.forward);
+
+        float rightError = SignedAngleXZ(right, playerAim);
+        float upError = SignedAngleXZ(up, playerAim);
+        float forwardError = SignedAngleXZ(forward, playerAim);
+
+        float rotationX = 0f;
+        float rotationY = facing == "Up" ? 180f : 0f;
+
+        switch (facing)
+        {
+            case "Up":
+                rotationX = -75f;
+                break;
+
+            default:
+                rotationX = 75f;
+                break;
+        }
+
+        WeaponData equipped =
+            weaponVisual.EquippedWeapon;
+
+        if (equipped &&
+            equipped.useCustomWeaponRotationX)
+        {
+            rotationX =
+                equipped.GetWeaponRotationX(facing);
+        }
+
+        string weaponName =
+            equipped ? equipped.name : "None";
+
+        string bodySprite = "None";
+        string bodyAnimation = "None";
+        float bodyAnimationTime = 0f;
+
+        if (bodyAnimator)
+        {
+            SpriteRenderer bodyRenderer =
+                bodyAnimator.GetComponent<SpriteRenderer>();
+
+            if (bodyRenderer && bodyRenderer.sprite)
+                bodySprite = bodyRenderer.sprite.name;
+
+            if (bodyAnimator.isActiveAndEnabled &&
+                bodyAnimator.layerCount > 0)
+            {
+                AnimatorStateInfo state =
+                    bodyAnimator.GetCurrentAnimatorStateInfo(0);
+
+                bodyAnimationTime = state.normalizedTime;
+
+                AnimatorClipInfo[] clips =
+                    bodyAnimator.GetCurrentAnimatorClipInfo(0);
+
+                if (clips.Length > 0 && clips[0].clip)
+                    bodyAnimation = clips[0].clip.name;
+            }
+        }
+
+        report.AppendLine(string.Join(",", new string[]
+        {
+            Time.frameCount.ToString(CI),
+            F(Time.unscaledTime - startTime),
+            F(Time.unscaledDeltaTime),
+            F(mouse.x),
+            F(mouse.y),
+            F(mouseWorld.x),
+            F(mouseWorld.z),
+            F(mouseAngle),
+            F(playerAngle),
+            F(aimDifference),
+            Csv(expectedFacing),
+            Csv(facing),
+            Csv(spriteFacing),
+            facingChanged ? "1" : "0",
+            spriteFacingChanged ? "1" : "0",
+            spriteMismatch ? "1" : "0",
+            F(desiredYaw),
+            F(bodyYaw),
+            F(weaponYaw),
+            F(weaponYawDelta),
+            F(expectedCompensation),
+            F(compensationError),
+            F(deviation),
+            Csv(Vec3(visualTransform
+                ? visualTransform.localEulerAngles
+                : Vector3.zero)),
+            Csv(Vec3(visualTransform
+                ? visualTransform.eulerAngles
+                : Vector3.zero)),
+            Csv(Vec3(weaponParent
+                ? weaponParent.eulerAngles
+                : Vector3.zero)),
+            Csv(Vec3(weaponTransform.localEulerAngles)),
+            Csv(Vec3(weaponTransform.eulerAngles)),
+            Csv(Quat(weaponTransform.localRotation)),
+            Csv(Vec3(weaponTransform.localPosition)),
+            Csv(Vec3(weaponTransform.position)),
+            Csv(Vec3(right)),
+            Csv(Vec3(up)),
+            Csv(Vec3(forward)),
+            F(rightError),
+            F(upError),
+            F(forwardError),
+            F(rotationX),
+            F(rotationY),
+            Csv(bodySprite),
+            Csv(weaponSprite),
+            Csv(bodyAnimation),
+            F(bodyAnimationTime),
+            Csv(weaponName)
+        }));
+
+        if (logDirectionChanges &&
+            (facingChanged || spriteMismatch))
         {
             Debug.Log(
-                "[AIM DEBUG] Sprite changed: " +
-                previousDirection +
-                " -> " +
-                actualDirection +
-                " | MouseAngle=" +
-                F(worldAngle) +
-                " | VisualYaw=" +
-                F(actualYaw)
+                "[AimDebug] Frame=" + Time.frameCount +
+                " | Face=" + facing +
+                " | SpriteFace=" + spriteFacing +
+                " | MouseAngle=" + F(mouseAngle) +
+                " | BodyYaw=" + F(bodyYaw) +
+                " | WeaponYaw=" + F(weaponYaw) +
+                " | Error=" + F(compensationError),
+                this
             );
         }
 
-        previousAimAngle = worldAngle;
-        previousYaw = actualYaw;
-        previousDirection = actualDirection;
-
-        firstSample = false;
-    }
-
-    string GetDirection(Vector2 aim)
-    {
-        if (Mathf.Abs(aim.x) > Mathf.Abs(aim.y))
-            return aim.x > 0f ? "Right" : "Left";
-
-        return aim.y > 0f ? "Up" : "Down";
-    }
-
-    string GetAnimatorDirection()
-    {
-        if (!bodyAnimator)
-            return "Unknown";
-
-        var state =
-            bodyAnimator.GetCurrentAnimatorStateInfo(0);
-
-        if (
-            state.IsName("Idle_Up") ||
-            state.IsName("Run_Up")
-        )
-            return "Up";
-
-        if (
-            state.IsName("Idle_Down") ||
-            state.IsName("Run_Down")
-        )
-            return "Down";
-
-        if (
-            state.IsName("Idle_Left") ||
-            state.IsName("Run_Left")
-        )
-            return "Left";
-
-        if (
-            state.IsName("Idle_Right") ||
-            state.IsName("Run_Right")
-        )
-            return "Right";
-
-        return "Unknown";
-    }
-
-    string GetAnimatorStateName()
-    {
-        if (!bodyAnimator)
-            return "None";
-
-        var clips =
-            bodyAnimator.GetCurrentAnimatorClipInfo(0);
-
-        if (clips.Length > 0 && clips[0].clip)
-            return clips[0].clip.name;
-
-        return "Unknown";
-    }
-
-    object ReadField(string fieldName)
-    {
-        if (movementType == null || movementScript == null)
-            return null;
-
-        FieldInfo field =
-            movementType.GetField(
-                fieldName,
-                FLAGS
+        if (logEveryFrameToConsole)
+        {
+            Debug.Log(
+                "[AimDebug EVERY FRAME] " +
+                "Frame=" + Time.frameCount +
+                " | Mouse=" + F(mouseAngle) +
+                " | Face=" + facing +
+                " | BodyYaw=" + F(bodyYaw) +
+                " | WeaponYaw=" + F(weaponYaw) +
+                " | Error=" + F(compensationError),
+                this
             );
+        }
 
-        return field != null
-            ? field.GetValue(movementScript)
-            : null;
+        previousFacing = facing;
+        previousSpriteFacing = spriteFacing;
+        previousWeaponYaw = weaponYaw;
+        hasPreviousYaw = true;
+
+        sampleCount++;
     }
 
-    float ReadFloat(string name, float fallback)
+    [ContextMenu("Finish And Save Aim Recording")]
+    public void FinishRecording()
     {
-        object value = ReadField(name);
+        if (!recording)
+            return;
 
-        return value is float f
-            ? f
-            : fallback;
-    }
-
-    bool ReadBool(string name, bool fallback)
-    {
-        object value = ReadField(name);
-
-        return value is bool b
-            ? b
-            : fallback;
-    }
-
-    string ReadString(string name, string fallback)
-    {
-        return ReadField(name) as string ?? fallback;
-    }
-
-    string F(float value)
-    {
-        return value.ToString(
-            "F3",
-            CultureInfo.InvariantCulture
-        );
-    }
-
-    void CopyReport()
-    {
         recording = false;
 
-        if (report.Length == 0)
+        if (recordingCoroutine != null)
+        {
+            StopCoroutine(recordingCoroutine);
+            recordingCoroutine = null;
+        }
+
+        latestReport = report.ToString();
+
+        try
+        {
+            string directory;
+
+#if UNITY_EDITOR
+            directory = Path.Combine(
+                Application.dataPath,
+                "_Project",
+                "DebugLogs"
+            );
+#else
+            directory = Application.persistentDataPath;
+#endif
+
+            Directory.CreateDirectory(directory);
+
+            latestPath = Path.Combine(
+                directory,
+                "Zimbo_AimDebug_" +
+                DateTime.Now.ToString("yyyyMMdd_HHmmss") +
+                ".csv"
+            );
+
+            File.WriteAllText(
+                latestPath,
+                latestReport,
+                new UTF8Encoding(false)
+            );
+
+            GUIUtility.systemCopyBuffer = latestReport;
+
+            Debug.Log(
+                "[ZimboAimDebug] SAVED " +
+                sampleCount +
+                " FRAMES (every rendered frame).\n" +
+                "File: " + latestPath +
+                "\nReport copied to clipboard.",
+                this
+            );
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError(
+                "[ZimboAimDebug] Save failed: " +
+                exception,
+                this
+            );
+        }
+    }
+
+    [ContextMenu("Copy Last Aim Report")]
+    public void CopyLastReport()
+    {
+        if (string.IsNullOrEmpty(latestReport))
         {
             Debug.LogWarning(
-                "[AIM DEBUG] Chua co du lieu. " +
-                "Nhan F8 truoc."
+                "[ZimboAimDebug] No report yet.",
+                this
             );
+
             return;
         }
 
-        GUIUtility.systemCopyBuffer =
-            report.ToString();
+        GUIUtility.systemCopyBuffer = latestReport;
 
         Debug.Log(
-            "[AIM DEBUG] Da copy bao cao. " +
-            "Dan Ctrl+V vao ChatGPT."
+            "[ZimboAimDebug] Report copied.",
+            this
         );
+    }
+
+    private void OnDisable()
+    {
+        if (recording)
+            FinishRecording();
+    }
+
+    private void OnGUI()
+    {
+        if (!showOverlay ||
+            !Application.isPlaying ||
+            !playerMovement ||
+            !weaponVisual)
+            return;
+
+        string facing = playerMovement.FacingDirection;
+
+        string spriteName =
+            weaponRenderer && weaponRenderer.sprite
+                ? weaponRenderer.sprite.name
+                : "None";
+
+        float aimAngle = WorldAngle(
+            playerMovement.AimDirectionWorldXZ
+        );
+
+        float bodyYaw =
+            playerMovement.CurrentVisualYaw;
+
+        float weaponYaw =
+            weaponVisual.CurrentWeaponYaw;
+
+        float expectedYaw = Mathf.DeltaAngle(
+            bodyYaw,
+            playerMovement.DesiredYawRelativeToSprite
+        );
+
+        float error = Mathf.DeltaAngle(
+            expectedYaw,
+            weaponYaw
+        );
+
+        string status = recording
+            ? "RECORDING EVERY FRAME (" +
+              sampleCount + " frames)"
+            : "F8 = Record | F9 = Save / Copy";
+
+        string display =
+            "ZIMBO AIM DEBUG\n" +
+            status + "\n" +
+            "Direction: " + facing + "\n" +
+            "Aim Angle: " + F(aimAngle) + "\n" +
+            "Body Yaw: " + F(bodyYaw) + "\n" +
+            "Weapon Yaw: " + F(weaponYaw) + "\n" +
+            "Compensation Error: " + F(error) + "\n" +
+            "Sprite: " + spriteName;
+
+        GUI.Box(
+            new Rect(10, 10, 470, 177),
+            display
+        );
+    }
+
+    private static string GetDirectionFromAim(Vector3 aim)
+    {
+        if (Mathf.Abs(aim.x) > Mathf.Abs(aim.z))
+            return aim.x >= 0f ? "Right" : "Left";
+
+        return aim.z >= 0f ? "Up" : "Down";
+    }
+
+    private static string GetDirectionFromSpriteName(
+        string spriteName)
+    {
+        string name = spriteName.ToLowerInvariant();
+
+        if (name.Contains("_side-left_"))
+            return "Left";
+
+        if (name.Contains("_side_"))
+            return "Right";
+
+        if (name.Contains("_up_"))
+            return "Up";
+
+        if (name.Contains("_down_"))
+            return "Down";
+
+        return "Unknown";
+    }
+
+    private static float GetSpriteCenterAngle(
+        string direction)
+    {
+        switch (direction)
+        {
+            case "Right": return 0f;
+            case "Up": return 90f;
+            case "Left": return 180f;
+            default: return -90f;
+        }
+    }
+
+    private static Vector3 FlatNormalized(Vector3 value)
+    {
+        value.y = 0f;
+
+        return value.sqrMagnitude > 0.000001f
+            ? value.normalized
+            : Vector3.zero;
+    }
+
+    private static float WorldAngle(Vector3 value)
+    {
+        if (value.sqrMagnitude < 0.000001f)
+            return 0f;
+
+        return Mathf.Atan2(
+            value.z,
+            value.x
+        ) * Mathf.Rad2Deg;
+    }
+
+    private static float SignedAngleXZ(
+        Vector3 from,
+        Vector3 to)
+    {
+        from = FlatNormalized(from);
+        to = FlatNormalized(to);
+
+        if (from == Vector3.zero || to == Vector3.zero)
+            return 0f;
+
+        return Vector3.SignedAngle(
+            from,
+            to,
+            Vector3.up
+        );
+    }
+
+    private static string F(float value)
+    {
+        return value.ToString("F4", CI);
+    }
+
+    private static string Vec3(Vector3 value)
+    {
+        return F(value.x) + ";" +
+               F(value.y) + ";" +
+               F(value.z);
+    }
+
+    private static string Quat(Quaternion value)
+    {
+        return F(value.x) + ";" +
+               F(value.y) + ";" +
+               F(value.z) + ";" +
+               F(value.w);
+    }
+
+    private static string Csv(string value)
+    {
+        return "\"" +
+            (value ?? "").Replace("\"", "\"\"") +
+            "\"";
     }
 }

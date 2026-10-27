@@ -15,12 +15,12 @@ MonoBehaviour:
   weaponName: Bat
   weaponType: 3
   visualData: {fileID: 11400000, guid: 24c6c3627cb872a43bf7b7e03318fd71, type: 2}
-  useCustomWeaponPositions: 0
+  useCustomWeaponPositions: 1
   downPosition: {x: -0.123, y: 0.3, z: -0.4}
   upPosition: {x: 0.123, y: 0.3, z: 0.4}
   leftPosition: {x: -0.123, y: 0.3, z: -0.4}
   rightPosition: {x: 0.123, y: 0.3, z: -0.4}
-  useCustomWeaponRotationX: 0
+  useCustomWeaponRotationX: 1
   downRotationX: 25
   upRotationX: 25
   leftRotationX: 25

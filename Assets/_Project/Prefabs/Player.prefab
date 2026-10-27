@@ -65,11 +65,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 5821459076914558540}
-  visual: {fileID: 7955831589798202785}
   gameplayCamera: {fileID: 0}
   bodyAnimator: {fileID: 4669491349005375034}
-  duration: 12
-  samplesPerSecond: 10
+  playerMovement: {fileID: 1357920730838551796}
+  weaponVisual: {fileID: 4108286900492116102}
+  weaponRenderer: {fileID: 4726262214504098844}
+  recordSeconds: 20
+  showOverlay: 1
+  logEveryFrameToConsole: 1
+  logDirectionChanges: 1
 --- !u!1 &828380650443010199
 GameObject:
   m_ObjectHideFlags: 0
@@ -97,7 +101,7 @@ Transform:
   m_GameObject: {fileID: 828380650443010199}
   serializedVersion: 2
   m_LocalRotation: {x: 0.60876137, y: 0, z: 0, w: 0.7933534}
-  m_LocalPosition: {x: 0.3, y: 0.4, z: -0.3}
+  m_LocalPosition: {x: 0, y: 0.4, z: -0.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -147,7 +151,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
-  m_Sprite: {fileID: 513268490, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
+  m_Sprite: {fileID: -223941239, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -157,7 +161,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
+  m_SpriteSortPoint: 1
 --- !u!114 &4108286900492116102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -170,39 +174,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5425e619b3a4bc049b4129218d8110b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerMovement: {fileID: 0}
+  playerMovement: {fileID: 1357920730838551796}
   bodyAnimator: {fileID: 4669491349005375034}
   bodyRenderer: {fileID: 2285846127693983149}
   weaponRenderer: {fileID: 4726262214504098844}
-  down:
-  - {fileID: -223941239, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
-  - {fileID: 1869368203, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
-  - {fileID: 1192359521, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
-  - {fileID: -683963084, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
-  - {fileID: 1617311159, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
-  - {fileID: -952546127, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
-  up:
-  - {fileID: -2009712779, guid: c74f01a64a2fd45839ba0432f918f2c5, type: 3}
-  - {fileID: 670765685, guid: c74f01a64a2fd45839ba0432f918f2c5, type: 3}
-  - {fileID: -761111007, guid: c74f01a64a2fd45839ba0432f918f2c5, type: 3}
-  - {fileID: 407510786, guid: c74f01a64a2fd45839ba0432f918f2c5, type: 3}
-  - {fileID: 2017499287, guid: c74f01a64a2fd45839ba0432f918f2c5, type: 3}
-  - {fileID: -453218992, guid: c74f01a64a2fd45839ba0432f918f2c5, type: 3}
-  left:
-  - {fileID: 800774786, guid: c27f3e8934f15462898589bb26a15824, type: 3}
-  - {fileID: 1988222047, guid: c27f3e8934f15462898589bb26a15824, type: 3}
-  - {fileID: -756510376, guid: c27f3e8934f15462898589bb26a15824, type: 3}
-  - {fileID: 2043244050, guid: c27f3e8934f15462898589bb26a15824, type: 3}
-  - {fileID: -1884045286, guid: c27f3e8934f15462898589bb26a15824, type: 3}
-  - {fileID: -1569455222, guid: c27f3e8934f15462898589bb26a15824, type: 3}
-  right:
-  - {fileID: 513268490, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
-  - {fileID: 861562005, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
-  - {fileID: 207781732, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
-  - {fileID: 418174484, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
-  - {fileID: -896032126, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
-  - {fileID: 1073967233, guid: 62c061ccdd0c242a69c1f8c54c155c36, type: 3}
+  equippedWeapon: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}
   invertWeaponYaw: 0
+  showAimGizmos: 1
+  logAimErrors: 0
 --- !u!1 &2496200455153074066
 GameObject:
   m_ObjectHideFlags: 0
@@ -488,7 +467,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -1644777810, guid: c552c575c867043b1ab1e6602e0f3fc7, type: 3}
+  m_Sprite: {fileID: -36700046, guid: 4fa13f7310f324b3a90b4cc094a4f8d2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -599,9 +578,9 @@ MonoBehaviour:
   visual: {fileID: 7955831589798202785}
   bodyAnimator: {fileID: 4669491349005375034}
   moveSpeed: 4
-  maxVisualYaw: 20
-  turnSmoothness: 12
+  maxVisualYaw: 30
   invertVisualYaw: 0
+  directionSwitchMargin: 1
 --- !u!114 &1585707759944869619
 MonoBehaviour:
   m_ObjectHideFlags: 0
