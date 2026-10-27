@@ -4,44 +4,73 @@ using UnityEngine.InputSystem;
 
 public class PlayerEquipmentVisual : MonoBehaviour
 {
-    [Header("References")]
+    [Header("1. Tham chiếu")]
 
-    [Tooltip("Animator cua Body, thuong nam tai Player/Visual/Body.")]
+    [Tooltip(
+        "Animator của Body tại Player/Visual/Body. " +
+        "Nếu để trống, hệ thống sẽ tự tìm."
+    )]
     [SerializeField] private Animator bodyAnimator;
 
     [Tooltip(
-        "GameObject Weapon trong Player/Visual. " +
-        "Khi khong mang trang bi, object nay duoc tat."
+        "Object Player/Visual/Weapon. " +
+        "Khi cất vũ khí, object này được tắt."
     )]
     [SerializeField] private GameObject weapon;
 
-    [Tooltip("Animator Controller cho Body khi khong cam vu khi.")]
+    [Tooltip("Animator Controller của Body khi không mang vũ khí.")]
     [SerializeField] private RuntimeAnimatorController unarmed;
 
-    [Tooltip(
-        "Animator Override Controller cho Body khi cam vu khi. " +
-        "Thuong la AOC_Player_Armed."
-    )]
+    [Tooltip("Animator Override Controller khi đang mang vũ khí.")]
     [SerializeField] private AnimatorOverrideController armed;
 
-    [Header("Trang bi khi bat dau")]
+    [Header("2. Trang bị khi bắt đầu")]
 
     [Tooltip(
-        "BAT: Player cam vu khi ngay khi nhan Play.\n" +
-        "TAT: Player bat dau voi hai tay khong.\n\n" +
-        "Dung de debug vi tri va goc xoay cua sung."
+        "BẬT: Player bắt đầu với vũ khí đang chọn.\n" +
+        "TẮT: Player bắt đầu tay không.\n\n" +
+        "Dù tắt, bạn vẫn có thể nhấn phím 1-4 để trang bị."
     )]
     [SerializeField] private bool startEquipped = true;
 
-    [Header("Debug trong Play Mode")]
+    [Header("3. Phím tắt trong Play Mode")]
 
     [Tooltip(
-        "Cho phep nhan F6 de bat/tat trang bi khi dang Play.\n" +
-        "Khong thay doi du lieu WD hay WV."
+        "Cho phép nhấn F6 để cất hoặc lấy lại " +
+        "vũ khí đang chọn."
     )]
     [SerializeField] private bool enableDebugToggleKey = true;
 
+    [Tooltip(
+        "Bật phím 1-4 để đổi nhanh giữa bốn vũ khí.\n\n" +
+        "1: AK\n" +
+        "2: Pistol\n" +
+        "3: Shotgun\n" +
+        "4: Bat\n\n" +
+        "Khi chọn vũ khí, Player tự động trang bị."
+    )]
+    [SerializeField] private bool enableWeaponHotkeys = true;
+
+    [Header("4. Gán WeaponData cho phím 1-4")]
+
+    [Tooltip("Phím 1: Kéo WD_AK vào đây.")]
+    [SerializeField] private WeaponData slot1AK;
+
+    [Tooltip("Phím 2: Kéo WD_Pistol vào đây.")]
+    [SerializeField] private WeaponData slot2Pistol;
+
+    [Tooltip("Phím 3: Kéo WD_Shotgun vào đây.")]
+    [SerializeField] private WeaponData slot3Shotgun;
+
+    [Tooltip("Phím 4: Kéo WD_Bat vào đây.")]
+    [SerializeField] private WeaponData slot4Bat;
+
     public bool IsEquipped { get; private set; }
+
+    public WeaponData SelectedWeapon => selectedWeapon;
+
+    private WeaponVisualDirection weaponVisual;
+    private WeaponData selectedWeapon;
 
     private void Awake()
     {
@@ -55,53 +84,118 @@ public class PlayerEquipmentVisual : MonoBehaviour
 
         if (!weapon)
         {
-            Transform weaponTransform =
-                transform.Find("Visual/Weapon");
+            Transform found = transform.Find("Visual/Weapon");
 
-            if (weaponTransform)
-                weapon = weaponTransform.gameObject;
+            if (found)
+                weapon = found.gameObject;
         }
 
-        // Neu Unarmed chua duoc gan, dung controller
-        // dang co tren Body lam mac dinh.
+        if (weapon)
+        {
+            weaponVisual =
+                weapon.GetComponent<WeaponVisualDirection>();
+        }
+
         if (!unarmed && bodyAnimator)
         {
             unarmed = bodyAnimator.runtimeAnimatorController;
+        }
+
+        // Ưu tiên WD đã gán trước đó trên Weapon.
+        if (weaponVisual)
+        {
+            selectedWeapon = weaponVisual.EquippedWeapon;
         }
     }
 
     private void Start()
     {
+        if (!selectedWeapon)
+            selectedWeapon = GetFirstAssignedSlot();
+
         SetEquipped(startEquipped, true);
     }
 
     private void Update()
     {
-        if (!enableDebugToggleKey || Keyboard.current == null)
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard == null)
             return;
 
-        if (Keyboard.current.f6Key.wasPressedThisFrame)
+        // F6: cất / lấy lại vũ khí.
+        if (enableDebugToggleKey &&
+            keyboard.f6Key.wasPressedThisFrame)
         {
             ToggleEquipment();
         }
+
+        if (!enableWeaponHotkeys)
+            return;
+
+        // Phím 1-4, hỗ trợ cả Numpad.
+        if (keyboard.digit1Key.wasPressedThisFrame ||
+            keyboard.numpad1Key.wasPressedThisFrame)
+        {
+            EquipSlot(1);
+        }
+        else if (keyboard.digit2Key.wasPressedThisFrame ||
+                 keyboard.numpad2Key.wasPressedThisFrame)
+        {
+            EquipSlot(2);
+        }
+        else if (keyboard.digit3Key.wasPressedThisFrame ||
+                 keyboard.numpad3Key.wasPressedThisFrame)
+        {
+            EquipSlot(3);
+        }
+        else if (keyboard.digit4Key.wasPressedThisFrame ||
+                 keyboard.numpad4Key.wasPressedThisFrame)
+        {
+            EquipSlot(4);
+        }
+    }
+
+    public void EquipSlot(int slot)
+    {
+        WeaponData data = GetSlot(slot);
+
+        if (!data)
+        {
+            Debug.LogWarning(
+                "[Zimbo Equipment] Chưa gán WD cho phím " +
+                slot + ".",
+                this
+            );
+
+            return;
+        }
+
+        selectedWeapon = data;
+
+        // Tự động trang bị khi chọn phím 1-4.
+        SetEquipped(true, true);
     }
 
     [ContextMenu("Equip")]
     public void Equip()
     {
-        SetEquipped(true, false);
+        if (!selectedWeapon)
+            selectedWeapon = GetFirstAssignedSlot();
+
+        SetEquipped(true, true);
     }
 
     [ContextMenu("Unequip")]
     public void Unequip()
     {
-        SetEquipped(false, false);
+        SetEquipped(false, true);
     }
 
     [ContextMenu("Toggle Equipment")]
     public void ToggleEquipment()
     {
-        SetEquipped(!IsEquipped, false);
+        SetEquipped(!IsEquipped, true);
     }
 
     private void SetEquipped(bool equipped, bool force)
@@ -111,59 +205,103 @@ public class PlayerEquipmentVisual : MonoBehaviour
 
         IsEquipped = equipped;
 
-        RuntimeAnimatorController controller = equipped
-            ? armed
-            : unarmed;
+        // Đổi WD trong WeaponVisualDirection.
+        if (equipped &&
+            weaponVisual &&
+            selectedWeapon)
+        {
+            weaponVisual.EquipWeapon(selectedWeapon);
+        }
+
+        RuntimeAnimatorController controller =
+            equipped ? armed : unarmed;
 
         SwitchController(controller);
 
-        if (weapon)
+        // Tắt Weapon khi tay không.
+        if (weapon && weapon.activeSelf != equipped)
         {
             weapon.SetActive(equipped);
         }
     }
 
-    private void SwitchController(
-        RuntimeAnimatorController targetController)
+    private WeaponData GetSlot(int slot)
     {
-        if (!bodyAnimator || !targetController)
-            return;
+        switch (slot)
+        {
+            case 1:
+                return slot1AK;
 
-        if (bodyAnimator.runtimeAnimatorController ==
-            targetController)
-            return;
+            case 2:
+                return slot2Pistol;
 
-        bool canRestoreState =
+            case 3:
+                return slot3Shotgun;
+
+            case 4:
+                return slot4Bat;
+
+            default:
+                return null;
+        }
+    }
+
+    private WeaponData GetFirstAssignedSlot()
+    {
+        if (slot1AK)
+            return slot1AK;
+
+        if (slot2Pistol)
+            return slot2Pistol;
+
+        if (slot3Shotgun)
+            return slot3Shotgun;
+
+        return slot4Bat;
+    }
+
+    private void SwitchController(
+        RuntimeAnimatorController target)
+    {
+        if (!bodyAnimator ||
+            !target ||
+            bodyAnimator.runtimeAnimatorController == target)
+        {
+            return;
+        }
+
+        bool canRestore =
             bodyAnimator.isActiveAndEnabled &&
             bodyAnimator.layerCount > 0;
 
         int previousStateHash = 0;
-        float previousNormalizedTime = 0f;
+        float normalizedTime = 0f;
 
-        if (canRestoreState)
+        if (canRestore)
         {
-            AnimatorStateInfo previousState =
+            AnimatorStateInfo state =
                 bodyAnimator.GetCurrentAnimatorStateInfo(0);
 
-            previousStateHash = previousState.fullPathHash;
+            previousStateHash = state.fullPathHash;
 
-            previousNormalizedTime =
-                Mathf.Repeat(previousState.normalizedTime, 1f);
+            normalizedTime = Mathf.Repeat(
+                state.normalizedTime,
+                1f
+            );
         }
 
-        bodyAnimator.runtimeAnimatorController =
-            targetController;
+        bodyAnimator.runtimeAnimatorController = target;
 
-        // Giu lai state va thoi diem animation
-        // neu state do cung ton tai trong controller moi.
-        if (canRestoreState &&
+        // Giữ thời điểm animation nếu state cũ
+        // cũng tồn tại trong controller mới.
+        if (canRestore &&
             previousStateHash != 0 &&
             bodyAnimator.HasState(0, previousStateHash))
         {
             bodyAnimator.Play(
                 previousStateHash,
                 0,
-                previousNormalizedTime
+                normalizedTime
             );
         }
     }
