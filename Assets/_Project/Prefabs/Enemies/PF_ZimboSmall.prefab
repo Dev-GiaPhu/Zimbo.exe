@@ -94,7 +94,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 3827889918191482601}
   movement: {fileID: 6130846188599399958}
   gameplayCamera: {fileID: 0}
-  framesPerSecond: 8
+  framesPerSecond: 12
   randomizeAnimationPhase: 1
   faceCamera: 1
   maxVisualYaw: 30

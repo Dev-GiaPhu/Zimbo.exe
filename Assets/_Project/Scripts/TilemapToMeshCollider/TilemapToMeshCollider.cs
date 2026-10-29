@@ -13,15 +13,38 @@ using UnityEditor;
 public class TilemapToMeshCollider : MonoBehaviour
 {
     [Header("Settings")]
+
+    [Tooltip(
+        "Độ lệch chiều cao Y của MeshCollider " +
+        "so với Grass, tính bằng Unity unit."
+    )]
     [SerializeField] private float heightOffset = 0f;
+
+    [Tooltip(
+        "Tự tạo lại MeshCollider khi các ô Tile " +
+        "trong Grass được thay đổi ở Editor."
+    )]
     [SerializeField] private bool autoRebuild = true;
 
     [Header("Generated")]
+
+    [Tooltip(
+        "Mesh Asset đã tạo từ Grass Tilemap. " +
+        "Script sẽ cập nhật lại Asset này."
+    )]
     [SerializeField] private Mesh generatedMesh;
+
+    [Tooltip(
+        "MeshCollider 3D gắn trực tiếp " +
+        "trên chính GameObject Grass."
+    )]
     [SerializeField] private MeshCollider collider3D;
 
-    private const string ChildName = "Grass_3DCollider";
-    private const string Folder = "Assets/GeneratedTilemapMeshes";
+    private const string LegacyChildName =
+        "Grass_3DCollider";
+
+    private const string Folder =
+        "Assets/GeneratedTilemapMeshes";
 
 #if UNITY_EDITOR
     private bool rebuildQueued;
@@ -52,7 +75,6 @@ public class TilemapToMeshCollider : MonoBehaviour
             return;
 
         rebuildQueued = true;
-
         EditorApplication.delayCall += DelayedRebuild;
     }
 
@@ -84,9 +106,9 @@ public class TilemapToMeshCollider : MonoBehaviour
         int processedTiles = 0;
         int fallbackTiles = 0;
 
-        // Lay dung Orientation XZ va phep xoay
-        // cua Tilemap, khong dung Collider2D.
-        Matrix4x4 orientation = tilemap.orientationMatrix;
+        // Giữ nguyên cách đọc Tilemap Orientation XZ.
+        Matrix4x4 orientation =
+            tilemap.orientationMatrix;
 
         foreach (Vector3Int cell in bounds.allPositionsWithin)
         {
@@ -98,7 +120,8 @@ public class TilemapToMeshCollider : MonoBehaviour
             if (!sprite)
                 continue;
 
-            Vector3 center = tilemap.GetCellCenterLocal(cell);
+            Vector3 center =
+                tilemap.GetCellCenterLocal(cell);
 
             Matrix4x4 tileMatrix =
                 tilemap.GetTransformMatrix(cell);
@@ -108,19 +131,24 @@ public class TilemapToMeshCollider : MonoBehaviour
 
             bool added = false;
 
-            // Uu tien Physics Shape tu dong cua Sprite.
-            int shapeCount = sprite.GetPhysicsShapeCount();
+            // Ưu tiên Physics Shape của Sprite.
+            int shapeCount =
+                sprite.GetPhysicsShapeCount();
 
             if (shapeCount > 0)
             {
-                var tileVertices = new List<Vector3>();
-                var tileTriangles = new List<int>();
+                var tileVertices =
+                    new List<Vector3>();
+
+                var tileTriangles =
+                    new List<int>();
 
                 bool valid = true;
 
                 for (int s = 0; s < shapeCount; s++)
                 {
-                    var outline = new List<Vector2>();
+                    var outline =
+                        new List<Vector2>();
 
                     sprite.GetPhysicsShape(s, outline);
 
@@ -141,7 +169,9 @@ public class TilemapToMeshCollider : MonoBehaviour
                     foreach (Vector2 point in outline)
                     {
                         Vector3 p = new Vector3(
-                            point.x, point.y, 0f
+                            point.x,
+                            point.y,
+                            0f
                         );
 
                         tileVertices.Add(
@@ -151,39 +181,54 @@ public class TilemapToMeshCollider : MonoBehaviour
                     }
 
                     foreach (int index in indices)
-                        tileTriangles.Add(offset + index);
+                    {
+                        tileTriangles.Add(
+                            offset + index
+                        );
+                    }
                 }
 
-                if (valid && tileTriangles.Count > 0)
+                if (valid &&
+                    tileTriangles.Count > 0)
                 {
                     int offset = vertices.Count;
 
                     vertices.AddRange(tileVertices);
 
                     foreach (int index in tileTriangles)
-                        triangles.Add(offset + index);
+                    {
+                        triangles.Add(
+                            offset + index
+                        );
+                    }
 
                     added = true;
                 }
             }
 
-            // Du phong khi Sprite khong co Physics Shape
-            // hoac duong vien qua phuc tap.
+            // Giữ cách dự phòng từ Sprite Mesh.
             if (!added)
             {
-                Vector2[] spriteVertices = sprite.vertices;
-                ushort[] spriteTriangles = sprite.triangles;
+                Vector2[] spriteVertices =
+                    sprite.vertices;
+
+                ushort[] spriteTriangles =
+                    sprite.triangles;
 
                 if (spriteVertices.Length < 3 ||
                     spriteTriangles.Length < 3)
+                {
                     continue;
+                }
 
                 int offset = vertices.Count;
 
                 foreach (Vector2 point in spriteVertices)
                 {
                     Vector3 p = new Vector3(
-                        point.x, point.y, 0f
+                        point.x,
+                        point.y,
+                        0f
                     );
 
                     vertices.Add(
@@ -193,7 +238,11 @@ public class TilemapToMeshCollider : MonoBehaviour
                 }
 
                 foreach (ushort index in spriteTriangles)
-                    triangles.Add(offset + index);
+                {
+                    triangles.Add(
+                        offset + index
+                    );
+                }
 
                 fallbackTiles++;
             }
@@ -204,14 +253,29 @@ public class TilemapToMeshCollider : MonoBehaviour
         if (triangles.Count < 3)
         {
             Debug.LogError(
-                "Khong tao duoc Mesh. " +
-                "Kiem tra Sprite cua Grass Tilemap.",
+                "Không tạo được Mesh. " +
+                "Kiểm tra Sprite của Grass Tilemap.",
                 this
             );
+
             return;
         }
 
-        // Dam bao cac tam giac huong len world Y.
+        // MeshCollider giờ nằm ngay trên Grass.
+        // Cộng Height Offset trực tiếp vào các đỉnh
+        // để giữ vị trí va chạm như object con cũ.
+        if (!Mathf.Approximately(heightOffset, 0f))
+        {
+            Vector3 offset =
+                Vector3.up * heightOffset;
+
+            for (int i = 0; i < vertices.Count; i++)
+            {
+                vertices[i] += offset;
+            }
+        }
+
+        // Giữ nguyên cách chỉnh hướng tam giác.
         for (int i = 0; i < triangles.Count; i += 3)
         {
             Vector3 a = vertices[triangles[i]];
@@ -219,7 +283,8 @@ public class TilemapToMeshCollider : MonoBehaviour
             Vector3 c = vertices[triangles[i + 2]];
 
             Vector3 normal = Vector3.Cross(
-                b - a, c - a
+                b - a,
+                c - a
             );
 
             Vector3 worldNormal =
@@ -228,16 +293,23 @@ public class TilemapToMeshCollider : MonoBehaviour
             if (worldNormal.y < 0f)
             {
                 int temp = triangles[i + 1];
-                triangles[i + 1] = triangles[i + 2];
+
+                triangles[i + 1] =
+                    triangles[i + 2];
+
                 triangles[i + 2] = temp;
             }
         }
 
         Mesh mesh = new Mesh();
-        mesh.name = gameObject.name + "_3DCollider";
+
+        mesh.name =
+            gameObject.name + "_3DCollider";
 
         if (vertices.Count > 65535)
+        {
             mesh.indexFormat = IndexFormat.UInt32;
+        }
 
         mesh.SetVertices(vertices);
         mesh.SetTriangles(triangles, 0);
@@ -249,9 +321,10 @@ public class TilemapToMeshCollider : MonoBehaviour
             mesh.bounds.size.z < 0.001f)
         {
             Debug.LogError(
-                "Mesh van bi ep phang. Kiem tra " +
-                "Grid Transform va Tilemap Orientation. " +
-                "Bounds: " + mesh.bounds.size,
+                "Mesh vẫn bị ép phẳng. " +
+                "Kiểm tra Grid Transform và " +
+                "Tilemap Orientation. Bounds: " +
+                mesh.bounds.size,
                 this
             );
 
@@ -259,7 +332,10 @@ public class TilemapToMeshCollider : MonoBehaviour
             return;
         }
 
-        // Luu / cap nhat Mesh Asset.
+        // ===================================
+        // LƯU / CẬP NHẬT MESH ASSET
+        // ===================================
+
         if (!AssetDatabase.IsValidFolder(Folder))
         {
             AssetDatabase.CreateFolder(
@@ -275,8 +351,15 @@ public class TilemapToMeshCollider : MonoBehaviour
         if (!string.IsNullOrEmpty(path) &&
             path.StartsWith(Folder + "/"))
         {
-            EditorUtility.CopySerialized(mesh, generatedMesh);
+            // Cập nhật Asset hiện tại thay vì
+            // tạo file Mesh mới mỗi lần vẽ Tile.
+            EditorUtility.CopySerialized(
+                mesh,
+                generatedMesh
+            );
+
             EditorUtility.SetDirty(generatedMesh);
+
             DestroyImmediate(mesh);
         }
         else
@@ -286,39 +369,34 @@ public class TilemapToMeshCollider : MonoBehaviour
             );
 
             AssetDatabase.CreateAsset(mesh, path);
+
             generatedMesh = mesh;
         }
 
-        // Tao / lay GameObject con chua Collider 3D.
-        Transform child = transform.Find(ChildName);
+        // ===================================
+        // GẮN MESHCOLLIDER TRỰC TIẾP LÊN GRASS
+        // ===================================
 
-        if (!child)
-        {
-            GameObject obj = new GameObject(ChildName);
+        Undo.RecordObject(
+            this,
+            "Update Grass Collider Reference"
+        );
 
-            Undo.RegisterCreatedObjectUndo(
-                obj,
-                "Create Grass Collider"
-            );
-
-            child = obj.transform;
-            child.SetParent(transform, false);
-        }
-
-        child.localPosition =
-            new Vector3(0f, heightOffset, 0f);
-
-        child.localRotation = Quaternion.identity;
-        child.localScale = Vector3.one;
-
-        collider3D = child.GetComponent<MeshCollider>();
+        collider3D = GetComponent<MeshCollider>();
 
         if (!collider3D)
         {
             collider3D =
                 Undo.AddComponent<MeshCollider>(
-                    child.gameObject
+                    gameObject
                 );
+        }
+        else
+        {
+            Undo.RecordObject(
+                collider3D,
+                "Update Grass MeshCollider"
+            );
         }
 
         collider3D.sharedMesh = null;
@@ -327,17 +405,93 @@ public class TilemapToMeshCollider : MonoBehaviour
         collider3D.sharedMesh = generatedMesh;
         collider3D.enabled = true;
 
-        // Khong can TilemapCollider2D nua.
+        // ===================================
+        // DỌN OBJECT CON CŨ
+        // ===================================
+
+        Transform oldChild =
+            transform.Find(LegacyChildName);
+
+        if (oldChild)
+        {
+            bool hasOldCollider =
+                oldChild.GetComponent<MeshCollider>() != null;
+
+            bool onlyGeneratedComponents = true;
+
+            Component[] components =
+                oldChild.GetComponents<Component>();
+
+            foreach (Component component in components)
+            {
+                if (component != null &&
+                    !(component is Transform) &&
+                    !(component is MeshCollider))
+                {
+                    onlyGeneratedComponents = false;
+                    break;
+                }
+            }
+
+            // Chỉ xóa object cũ nếu nó
+            // không chứa nội dung do bạn thêm.
+            if (hasOldCollider &&
+                oldChild.childCount == 0 &&
+                onlyGeneratedComponents)
+            {
+                Undo.DestroyObjectImmediate(
+                    oldChild.gameObject
+                );
+            }
+            else
+            {
+                // Giữ object nếu có thành phần riêng,
+                // nhưng tắt MeshCollider cũ để
+                // không trùng Collider với Grass.
+                MeshCollider obsolete =
+                    oldChild.GetComponent<MeshCollider>();
+
+                if (obsolete)
+                {
+                    Undo.RecordObject(
+                        obsolete,
+                        "Disable Old Grass Collider"
+                    );
+
+                    obsolete.enabled = false;
+
+                    EditorUtility.SetDirty(obsolete);
+                }
+
+                Debug.LogWarning(
+                    "Grass_3DCollider cũ có nội dung " +
+                    "khác nên không tự xóa. " +
+                    "Đã tắt Collider cũ nếu có. " +
+                    "Hãy kiểm tra trước khi xóa thủ công.",
+                    this
+                );
+            }
+        }
+
+        // ===================================
+        // XỬ LÝ PHYSICS 2D CŨ
+        // ===================================
+
         TilemapCollider2D oldCollider =
             GetComponent<TilemapCollider2D>();
 
         if (oldCollider)
+        {
             oldCollider.enabled = false;
+        }
 
-        Rigidbody2D oldBody = GetComponent<Rigidbody2D>();
+        Rigidbody2D oldBody =
+            GetComponent<Rigidbody2D>();
 
         if (oldBody)
+        {
             oldBody.simulated = false;
+        }
 
         EditorUtility.SetDirty(this);
         EditorUtility.SetDirty(collider3D);
@@ -345,7 +499,7 @@ public class TilemapToMeshCollider : MonoBehaviour
         AssetDatabase.SaveAssets();
 
         Debug.Log(
-            "Grass Collider 3D generated!" +
+            "Grass MeshCollider generated on Grass!" +
             "\nTiles: " + processedTiles +
             "\nFallback tiles: " + fallbackTiles +
             "\nTriangles: " + triangles.Count / 3 +
@@ -355,8 +509,12 @@ public class TilemapToMeshCollider : MonoBehaviour
 #endif
     }
 
-    // Chia polygon thanh tam giac (ear clipping).
-    private static List<int> Triangulate(List<Vector2> points)
+    // ===================================
+    // TRIANGULATE - THUẬT TOÁN CŨ
+    // ===================================
+
+    private static List<int> Triangulate(
+        List<Vector2> points)
     {
         int count = points.Count;
 
@@ -368,7 +526,8 @@ public class TilemapToMeshCollider : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Vector2 a = points[i];
-            Vector2 b = points[(i + 1) % count];
+            Vector2 b =
+                points[(i + 1) % count];
 
             area += a.x * b.y - b.x * a.y;
         }
@@ -382,18 +541,22 @@ public class TilemapToMeshCollider : MonoBehaviour
         var result = new List<int>();
 
         for (int i = 0; i < count; i++)
+        {
             remaining.Add(i);
+        }
 
         int safety = count * count;
 
-        while (remaining.Count > 3 && safety-- > 0)
+        while (remaining.Count > 3 &&
+               safety-- > 0)
         {
             bool foundEar = false;
 
             for (int i = 0; i < remaining.Count; i++)
             {
                 int ia = remaining[
-                    (i - 1 + remaining.Count) % remaining.Count
+                    (i - 1 + remaining.Count) %
+                    remaining.Count
                 ];
 
                 int ib = remaining[i];
@@ -406,7 +569,8 @@ public class TilemapToMeshCollider : MonoBehaviour
                 Vector2 b = points[ib];
                 Vector2 c = points[ic];
 
-                float cross = Cross(b - a, c - b);
+                float cross =
+                    Cross(b - a, c - b);
 
                 if (cross * winding <= 0.000001f)
                     continue;
@@ -415,11 +579,18 @@ public class TilemapToMeshCollider : MonoBehaviour
 
                 foreach (int id in remaining)
                 {
-                    if (id == ia || id == ib || id == ic)
+                    if (id == ia ||
+                        id == ib ||
+                        id == ic)
+                    {
                         continue;
+                    }
 
                     if (PointInTriangle(
-                        points[id], a, b, c
+                        points[id],
+                        a,
+                        b,
+                        c
                     ))
                     {
                         containsPoint = true;
@@ -435,6 +606,7 @@ public class TilemapToMeshCollider : MonoBehaviour
                 result.Add(ic);
 
                 remaining.RemoveAt(i);
+
                 foundEar = true;
                 break;
             }
@@ -453,7 +625,9 @@ public class TilemapToMeshCollider : MonoBehaviour
         return result;
     }
 
-    private static float Cross(Vector2 a, Vector2 b)
+    private static float Cross(
+        Vector2 a,
+        Vector2 b)
     {
         return a.x * b.y - a.y * b.x;
     }
@@ -481,12 +655,17 @@ public class TilemapToMeshCollider : MonoBehaviour
         return !(hasNeg && hasPos);
     }
 
+    // ===================================
+    // DEBUG GIZMO
+    // ===================================
+
     private void OnDrawGizmosSelected()
     {
         if (!generatedMesh || !collider3D)
             return;
 
         Gizmos.color = Color.green;
+
         Gizmos.matrix =
             collider3D.transform.localToWorldMatrix;
 
