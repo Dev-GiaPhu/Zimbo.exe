@@ -2,7 +2,7 @@
 
 > **Phiên bản:** 0.1 — bản khởi tạo, CHƯA HOÀN CHỈNH
 > **Cập nhật:** 2026-10-31
-> **Vị trí bắt buộc:** Nhánh \`ai-context\` của repository \`Dev-GiaPhu/Zimbo.exe\`.
+> **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
 > **Lưu ý:** Đây là tài liệu thiết kế nội bộ phục vụ AI và người phát triển; không phải bằng chứng mọi tính năng đã hoạt động trong Unity.
 
@@ -15,7 +15,7 @@
 
 **Nguồn ưu tiên:** Mô tả mới nhất của người dùng > file/tài liệu GDD do người dùng cung cấp > những quyết định đã được chốt tại GDD này > mã/asset/nhật ký kỹ thuật hiện tại > suy luận của AI. Nếu có mâu thuẫn, ghi rõ, hỏi đúng điểm quyết định thay vì lặng lẽ thay thiết kế.
 
-Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệm hoặc cảm hứng: trích xuất thông tin có liên quan và cập nhật GDD khi được phép. Không đưa tài liệu AI vào \`main\` hay nhánh gameplay. Không hỏi dồn nhiều câu; ưu tiên **một câu thiết kế quan trọng nhất mỗi lượt** khi thật sự cần.
+Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệm hoặc cảm hứng: trích xuất thông tin có liên quan và cập nhật GDD khi được phép. Không đưa tài liệu AI vào `main` hay nhánh gameplay. Không hỏi dồn nhiều câu; ưu tiên **một câu thiết kế quan trọng nhất mỗi lượt** khi thật sự cần.
 
 ## 1. Thông tin tổng quan
 
@@ -125,7 +125,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 | Hiệu ứng phải đúng vật liệu, lá màu hợp bụi | Định hướng phản hồi môi trường nhất quán |
 | Tận dụng asset/script sẵn có, không dựng hệ trùng | Cơ chế mới tích hợp vào hệ thống hiện hành |
 | Mỗi tính năng cần kiểm thử trước khi chốt | Không đồng nhất “đã có code” với “đã hoàn thành” |
-| Mọi tài liệu AI ở nhánh \`ai-context\` | GDD không bị trộn vào commit gameplay |
+| Mọi tài liệu AI ở nhánh `ai-context` | GDD không bị trộn vào commit gameplay |
 
 ## 14. Các câu hỏi thiết kế cần người dùng trả lời (ưu tiên từ cao xuống thấp)
 
@@ -151,7 +151,7 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 
 **Trạng thái: ĐANG XÂY DỰNG — v0.1, KHÔNG ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
 
-Để đánh dấu \`GDD v1.0 — ĐÃ CHỐT\`, cần tối thiểu: (1) genre và elevator pitch do người dùng xác nhận; (2) 3–5 design pillars; (3) core/session/meta gameplay loops; (4) thắng/thua và tiến triển; (5) hệ thống gameplay nào trong/ngoài phạm vi; (6) kẻ địch/độ khó; (7) map/content structure; (8) UI/audio/tone; (9) save/replay; (10) scope V1 và điều kiện phát hành. Với mục không áp dụng, phải ghi rõ **KHÔNG CÓ** chứ không để AI đoán.
+Để đánh dấu `GDD v1.0 — ĐÃ CHỐT`, cần tối thiểu: (1) genre và elevator pitch do người dùng xác nhận; (2) 3–5 design pillars; (3) core/session/meta gameplay loops; (4) thắng/thua và tiến triển; (5) hệ thống gameplay nào trong/ngoài phạm vi; (6) kẻ địch/độ khó; (7) map/content structure; (8) UI/audio/tone; (9) save/replay; (10) scope V1 và điều kiện phát hành. Với mục không áp dụng, phải ghi rõ **KHÔNG CÓ** chứ không để AI đoán.
 
 **Roadmap và dashboard phải được hiệu chỉnh theo GDD đã chốt.** Tiến độ 47,8% trước đây chỉ là ước tính cho scope tạm thời, sẽ được tính lại khi thiết kế thật được duyệt.
 
