@@ -100,8 +100,8 @@ MonoBehaviour:
   gameplayCamera: {fileID: 0}
   framesPerSecond: 12
   randomizeAnimationPhase: 1
-  deathSelection: 0
-  deathFramesPerSecond: 8
+  deathSelection: 1
+  deathFramesPerSecond: 12
   faceCamera: 1
   maxVisualYaw: 30
   minCameraPitchX: -10

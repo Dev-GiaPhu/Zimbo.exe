@@ -6143,7 +6143,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1357920730838551796, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
   m_PrefabInstance: {fileID: 1904896912159588771}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2129328825}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab257b49820028644ad454d7c316b467, type: 3}
@@ -6497,31 +6497,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1894243209 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6106080435325624276, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+--- !u!212 &1894243210 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 2285846127693983149, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
   m_PrefabInstance: {fileID: 1904896912159588771}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1894243213
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1894243209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8aa5ffe00d37042619a8c276e4a6adea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameplayCamera: {fileID: 330585545}
-  playerMovement: {fileID: 1226645127}
-  faceCamera: 1
-  usePlayerAimYaw: 1
-  minCameraPitchX: -10
-  maxCameraPitchX: 10
-  smoothBodyRotation: 1
-  bodySmoothTime: 0.05
 --- !u!114 &2056574998 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4108286900492116102, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
@@ -6533,6 +6513,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5425e619b3a4bc049b4129218d8110b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!4 &2056575000 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2520938545849038435, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+  m_PrefabInstance: {fileID: 1904896912159588771}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2074292618 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7851902994224159617, guid: c16a477b2737c50478b039c80a3adbe6, type: 3}
@@ -6576,49 +6561,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6507189, y: 0.71476346, z: 0.5812773}
   m_Center: {x: 0, y: 0.25738183, z: 0}
---- !u!1 &2129328825 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7690839421359051745, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-  m_PrefabInstance: {fileID: 1904896912159588771}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2129328829
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2129328825}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dd07b27ad84477391ec747c77ad358, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerMovement: {fileID: 1226645127}
-  weaponVisual: {fileID: 2056574998}
-  gameplayCamera: {fileID: 330585545}
-  enableMouseAttack: 1
-  akProjectilePrefab: {fileID: 8308998945344038886, guid: ae75386e432bc470cba2a98ab7b1fb2b, type: 3}
-  pistolProjectilePrefab: {fileID: 4908960813871139836, guid: c1321ca09d5e14af9ad52872e18c7349, type: 3}
-  shotgunProjectilePrefab: {fileID: 3569040891950392757, guid: f59d502fc82b5467cab55366b45891a8, type: 3}
-  flashDownPrefab: {fileID: 494776690386985018, guid: b9a12585c110144eebd1f2888aca9bc6, type: 3}
-  flashUpPrefab: {fileID: 1038740840445875294, guid: 2a04d578c7b2146bb88d3f2c08c20fff, type: 3}
-  flashLeftPrefab: {fileID: 1413156015771811717, guid: a06f14686c72d43cc8ca89154c500160, type: 3}
-  flashRightPrefab: {fileID: 4106207212315281476, guid: 9fde18a27e14746fdaa3321ce1885089, type: 3}
-  enableAKProjectiles: 1
-  enablePistolProjectiles: 1
-  enableShotgunProjectiles: 1
-  enableMeleeHits: 1
-  meleeHitArc: 110
-  projectileSpeed: 15
-  projectileCollisionRadius: 0.045
-  projectileHitLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  enableReload: 1
-  enableMuzzleFlash: 1
-  logProjectileHits: 0
-  logCombatSettings: 0
-  showAmmoDebugHUD: 1
 --- !u!1001 &158023699411674421
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6711,46 +6653,90 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1357920730838551796, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: maxVisualYaw
-      value: 30
+    - target: {fileID: 828380650443010199, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1357920730838551796, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
-    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: slot1AK
+    - target: {fileID: 1495888289133628511, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: gameplayCamera
       value: 
-      objectReference: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}
-    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: slot4Bat
-      value: 
-      objectReference: {fileID: 11400000, guid: cee15d001735e9649a706015671b2a94, type: 2}
-    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: slot2Pistol
-      value: 
-      objectReference: {fileID: 11400000, guid: 489df389260260747beb7634700b324d, type: 2}
-    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: slot3Shotgun
-      value: 
-      objectReference: {fileID: 11400000, guid: 0e3396dc9bbf0b4469c2173fbdac15ce, type: 2}
-    - target: {fileID: 1585707759944869619, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: startEquipped
+      objectReference: {fileID: 330585545}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: arcAngle
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: maxRange
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: minRange
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: waveWidth
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: travelTime
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: waveHeight
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: customOrigin
+      value: 
+      objectReference: {fileID: 2056575000}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: weaponVisual
+      value: 
+      objectReference: {fileID: 2056574998}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: playerMovement
+      value: 
+      objectReference: {fileID: 1226645127}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: attackStartDelay
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: enableLivePreview
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: hitDetectionHeight
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: screenPixelsPerStep
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: wavePositionOffset.z
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: fallbackPixelsPerUnit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2810859657498660991, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: pixelReferenceRenderer
+      value: 
+      objectReference: {fileID: 1894243210}
+    - target: {fileID: 3258812947580115183, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      propertyPath: gameplayCamera
+      value: 
+      objectReference: {fileID: 330585545}
     - target: {fileID: 3772472669266259323, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
-    - target: {fileID: 4108286900492116102, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: equippedWeapon
-      value: 
-      objectReference: {fileID: 11400000, guid: cee15d001735e9649a706015671b2a94, type: 2}
-    - target: {fileID: 4108286900492116102, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: playShootOnLeftClick
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5821459076914558540, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -6792,10 +6778,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7523732098630868754, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: showOverlay
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7523732098630868754, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
@@ -6806,13 +6788,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7690839421359051745, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2129328829}
-    - targetCorrespondingSourceObject: {fileID: 6106080435325624276, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1894243213}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
 --- !u!1001 &2659959902259783239
 PrefabInstance:

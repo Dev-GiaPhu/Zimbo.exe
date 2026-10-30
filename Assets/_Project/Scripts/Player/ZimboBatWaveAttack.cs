@@ -3,26 +3,48 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// BAT WAVE ATTACK - TIMING / POSITION / PIXEL SCALE
+/// ZIMBO BAT WAVE ATTACK
+/// ============================================================
 ///
-/// - Quan sát animation Attack được Combat chấp nhận.
-/// - Đợi Attack Start Delay trước khi tạo sóng.
-/// - Sóng mở rộng từ Min Range đến Max Range.
-/// - Damage được kiểm tra theo vùng cung đang lan.
-/// - Có thể tinh chỉnh delay damage riêng.
-/// - Pixel tự lấy PPU từ Sprite của vũ khí.
-/// - Căn vị trí theo Player / Weapon / Transform riêng.
-/// - Dùng ZimboImpactEffects khi đánh trúng.
+/// HỆ THỐNG ĐÁNH CẬN CHIẾN:
+/// - Nhận đòn Attack từ WeaponVisualDirection.
+/// - Chờ Animation Start Delay.
+/// - Phát sóng Bat trên mặt phẳng XZ.
+/// - Hỗ trợ Arc Angle từ 0 đến 360 độ.
+/// - Gây damage khi sóng lan tới Zimbo.
+/// - Phát Impact khi gặp vật thể có Surface marker.
 ///
-/// Phải tắt Enable Melee Hits cũ trên ZimboWeaponCombat
-/// để tránh gây damage hai lần.
+/// TƯƠNG TÁC BỤI CÂY:
+/// - Tìm Grass Trigger bằng truy vấn riêng.
+/// - Tái sử dụng ZimboGrassBulletPassThrough.
+/// - Tái sử dụng Particle Prefab và Leaf Pool hiện có.
+/// - Mỗi bụi chỉ phát lá một lần trong mỗi cú đánh.
+/// - Sóng không bị chặn bởi bụi cây.
+/// - Không tạo hệ thống Particle trùng chức năng.
 ///
-/// Script không thay đổi AK, Reload hoặc WeaponData.
+/// LIVE PREVIEW:
+/// - Có thể bật xem trước liên tục trong Play Mode.
+/// - Có thể giữ sóng tại một tiến độ cố định.
+/// - Cập nhật vị trí, hướng và thông số theo Inspector.
+/// - Preview không gây Damage hoặc Grass Impact.
+/// - Preview độc lập với đòn đánh thật.
+///
+/// TƯƠNG THÍCH:
+/// - Giữ nguyên tên các Serialized Fields hiện có.
+/// - Không thay đổi public API của Wave Visual.
+/// - Không thay WeaponData hoặc Weapon Combat.
+/// - Không tạo lại Material/Prefab.
+/// - Tiếp tục hỗ trợ công cụ Save Play Mode.
+/// ============================================================
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(1300)]
 public class ZimboBatWaveAttack : MonoBehaviour
 {
+    // ========================================================
+    // 1. ENUMS
+    // ========================================================
+
     public enum WaveOriginMode
     {
         Player,
@@ -30,324 +52,616 @@ public class ZimboBatWaveAttack : MonoBehaviour
         CustomTransform
     }
 
+    public enum LivePreviewMode
+    {
+        Loop,
+        HoldAtProgress
+    }
+
+    // ========================================================
+    // 2. REFERENCES
+    // ========================================================
+
     [Header("1. References")]
 
     [Tooltip(
-        "Component điều khiển animation và vũ khí.\n" +
-        "Để trống: tự tìm trên Weapon."
+        "WEAPON VISUAL DIRECTION\n\n" +
+        "Component điều khiển animation và trạng thái " +
+        "vũ khí đang trang bị.\n\n" +
+        "Dùng để:\n" +
+        "- Xác định vũ khí hiện tại có phải Bat/Melee.\n" +
+        "- Phát hiện một Attack đã được chấp nhận.\n" +
+        "- Đọc NextAttackTime để tránh lặp đòn.\n\n" +
+        "Để trống sẽ tự tìm trên GameObject Weapon.\n\n" +
+        "Cả damage và hiệu ứng lá chỉ được tạo " +
+        "sau khi Attack thật được chấp nhận."
     )]
     [SerializeField]
     private WeaponVisualDirection weaponVisual;
 
     [Tooltip(
-        "Component Player Movement để đọc hướng ngắm XZ.\n" +
-        "Để trống: tự tìm trong Parent."
+        "PLAYER MOVEMENT\n\n" +
+        "Component quản lý hướng ngắm của Player.\n\n" +
+        "Script sử dụng AimDirectionWorldXZ để " +
+        "xác định hướng lan của sóng.\n\n" +
+        "Hướng này cũng điều khiển chiều bay " +
+        "của Particle lá khi sóng chạm bụi.\n\n" +
+        "Để trống sẽ tự tìm trong Parent."
     )]
     [SerializeField]
     private ZimboPlayerMovement playerMovement;
 
     [Tooltip(
-        "Prefab Mesh hình cung pixel.\n\n" +
-        "Color Over Lifetime và Material được chỉnh " +
-        "trực tiếp trong PF_BatArcWave.\n" +
-        "Script này chỉ tạo instance và điều khiển sóng."
+        "BAT WAVE PREFAB\n\n" +
+        "Prefab được sử dụng để tạo sóng Bat.\n\n" +
+        "Thông thường: PF_BatArcWave.\n\n" +
+        "Prefab sở hữu:\n" +
+        "- Material.\n" +
+        "- Color Over Lifetime Gradient.\n" +
+        "- Build Real Pixel Cells.\n" +
+        "- Max Pixel Cells.\n\n" +
+        "Các giá trị này được chỉnh trên Prefab.\n" +
+        "Script chỉ tạo instance khi cần.\n\n" +
+        "Không liên quan đến Particle lá của bụi cây."
     )]
     [SerializeField]
     private ZimboBatArcWaveVisual wavePrefab;
 
+    // ========================================================
+    // 3. ATTACK TIMING
+    // ========================================================
+
     [Header("2. Animation / Damage Timing")]
 
     [Tooltip(
-        "THỜI GIAN CHỜ sau khi animation Attack được chấp nhận.\n\n" +
+        "ATTACK START DELAY (GIÂY)\n\n" +
+        "Thời gian chờ sau khi animation Bat Attack " +
+        "được chấp nhận trước khi tạo sóng.\n\n" +
+        "Ví dụ:\n" +
         "0 = Phát sóng ngay.\n" +
-        "0.08 = Chờ 80 ms.\n" +
-        "0.12 = Chờ 120 ms.\n" +
-        "0.2 = Chờ 200 ms.\n\n" +
-        "CẢ HIỆU ỨNG VÀ VÙNG DAMAGE cùng bắt đầu " +
-        "sau khoảng delay này.\n\n" +
-        "Chỉnh để khớp frame Bat thực sự vung tới mục tiêu."
+        "0.08 = Chờ 80 mili giây.\n" +
+        "0.15 = Chờ 150 mili giây.\n\n" +
+        "Damage và hiệu ứng lá chỉ có thể bắt đầu " +
+        "sau khi sóng thật xuất hiện.\n\n" +
+        "Không ảnh hưởng Live Preview.\n" +
+        "Không giới hạn giá trị nhập Inspector."
     )]
-    [Range(0f, 1f)]
     [SerializeField]
     private float attackStartDelay = 0.08f;
 
     [Tooltip(
-        "DELAY DAMAGE BỔ SUNG sau khi vệt sóng xuất hiện.\n\n" +
-        "0 = Damage đi cùng vệt sóng, KHUYẾN NGHỊ.\n" +
-        "0.03 = Damage muộn hơn sóng 30 ms.\n" +
-        "0.08 = Damage muộn hơn 80 ms.\n\n" +
-        "Nếu tăng thông số này, sóng damage sẽ đi sau " +
-        "vệt hình ảnh, có thể tạo cảm giác lệch.\n" +
-        "Dùng Attack Start Delay để đồng bộ cả hai."
+        "ADDITIONAL DAMAGE DELAY (GIÂY)\n\n" +
+        "Độ trễ của damage so với hình ảnh sóng.\n\n" +
+        "0 = Damage đi cùng sóng.\n" +
+        "0.05 = Damage muộn 50 mili giây.\n" +
+        "0.2 = Damage muộn 200 mili giây.\n\n" +
+        "Hiệu ứng lá sử dụng tiến độ của hình ảnh sóng, " +
+        "KHÔNG sử dụng Additional Damage Delay.\n\n" +
+        "Nhờ vậy lá văng khi vệt sóng chạm bụi, " +
+        "không bị trễ theo thời điểm trừ HP."
     )]
-    [Range(0f, 0.4f)]
     [SerializeField]
     private float additionalDamageDelay = 0f;
 
     [Tooltip(
-        "Thời gian sóng lan từ Min Range đến Max Range.\n\n" +
-        "0.12 = Sóng nhanh.\n" +
-        "0.22 = Mức vừa.\n" +
-        "0.4 = Sóng chậm.\n\n" +
-        "Mục tiêu xa nhận damage muộn hơn mục tiêu gần."
+        "TRAVEL TIME (GIÂY)\n\n" +
+        "Thời gian sóng lan từ Min Range tới Max Range.\n\n" +
+        "0.1 = Sóng rất nhanh.\n" +
+        "0.22 = Mặc định.\n" +
+        "0.5 = Sóng chậm hơn.\n" +
+        "1 = Sóng lan trong một giây.\n\n" +
+        "Ảnh hưởng tốc độ Visual, Damage, " +
+        "thời điểm tương tác bụi cây và Preview Loop.\n\n" +
+        "Không giới hạn giá trị nhập.\n" +
+        "Runtime bảo vệ phép chia cho 0."
     )]
-    [Range(0.05f, 1f)]
     [SerializeField]
     private float travelTime = 0.22f;
+
+    // ========================================================
+    // 4. ATTACK AREA
+    // ========================================================
 
     [Header("3. Attack Area - XZ")]
 
     [Tooltip(
-        "Bán kính GẦN NHẤT từ tâm sóng.\n\n" +
-        "Mục tiêu gần hơn Min Range không trúng.\n" +
-        "Tính từ Origin sau khi áp dụng Position Offset."
+        "MIN RANGE (UNITY UNIT)\n\n" +
+        "Bán kính bắt đầu của tâm sóng.\n\n" +
+        "0 = Bắt đầu từ Origin.\n" +
+        "0.25 = Bắt đầu cách Origin 0.25 unit.\n" +
+        "1 = Bắt đầu cách Origin 1 unit.\n\n" +
+        "Ảnh hưởng vùng damage, hình ảnh " +
+        "và thời điểm sóng chạm bụi cây.\n\n" +
+        "Không giới hạn nhập Inspector."
     )]
-    [Min(0f)]
     [SerializeField]
     private float minRange = 0.25f;
 
     [Tooltip(
-        "Bán kính XA NHẤT mà sóng có thể đi tới.\n\n" +
-        "1.2 = Tầm ngắn.\n" +
+        "MAX RANGE (UNITY UNIT)\n\n" +
+        "Bán kính xa nhất của tâm sóng.\n\n" +
+        "1.2 = Tầm gần.\n" +
         "1.6 = Tầm vừa.\n" +
-        "2 = Tầm xa.\n\n" +
-        "Không phụ thuộc WD_Bat.meleeRange cũ."
+        "3 = Tầm xa.\n" +
+        "5 = Sóng lớn.\n\n" +
+        "Bụi cây nằm ngoài vùng này sẽ không " +
+        "kích hoạt hiệu ứng lá, ngoại trừ phần " +
+        "độ dày của dải sóng ở mép.\n\n" +
+        "Không phụ thuộc meleeRange của WeaponData."
     )]
-    [Min(0.05f)]
     [SerializeField]
     private float maxRange = 1.6f;
 
     [Tooltip(
-        "Góc mở toàn bộ vùng hình quạt.\n\n" +
-        "60 = Quạt hẹp.\n" +
-        "110 = Quạt vừa.\n" +
-        "180 = Nửa vòng tròn phía trước.\n\n" +
-        "Cả Mesh và vùng Damage dùng chung góc này."
+        "ARC ANGLE (ĐỘ)\n\n" +
+        "Góc mở toàn bộ của vùng sóng trên XZ.\n\n" +
+        "30 = Quạt rất hẹp.\n" +
+        "90 = Một phần tư vòng tròn.\n" +
+        "110 = Mặc định.\n" +
+        "180 = Nửa vòng tròn.\n" +
+        "270 = Ba phần tư vòng tròn.\n" +
+        "360 = Vòng tròn đầy đủ.\n\n" +
+        "Cả damage, hình ảnh và tương tác bụi cây " +
+        "đều sử dụng cùng một góc.\n\n" +
+        "Với 360 độ, bụi cây phía sau cũng có thể " +
+        "bị sóng chạm tới.\n\n" +
+        "Không giới hạn ô nhập Inspector."
     )]
-    [Range(5f, 180f)]
     [SerializeField]
     private float arcAngle = 110f;
 
     [Tooltip(
-        "Độ dày của vệt cung.\n\n" +
-        "0.08 = Mỏng.\n" +
-        "0.18 = Vừa.\n" +
-        "0.3 = Dày.\n\n" +
-        "Cũng dùng để xác định vùng sóng vừa đi qua."
+        "WAVE WIDTH (UNITY UNIT)\n\n" +
+        "Độ dày của dải sóng.\n\n" +
+        "0.05 = Mỏng.\n" +
+        "0.18 = Mặc định.\n" +
+        "0.5 = Dải dày.\n" +
+        "1 = Dải rất rộng.\n\n" +
+        "Được sử dụng để mở rộng vùng quét " +
+        "theo bán kính giữa hai frame.\n\n" +
+        "Vì vậy bụi cây không cần có tâm nằm " +
+        "chính xác trên đường bán kính của sóng.\n\n" +
+        "Không giới hạn giá trị nhập Inspector."
     )]
-    [Range(0.03f, 0.6f)]
     [SerializeField]
     private float waveWidth = 0.18f;
+
+    // ========================================================
+    // 5. WAVE POSITION
+    // ========================================================
 
     [Header("4. Position / Weapon Alignment")]
 
     [Tooltip(
-        "Nơi lấy tâm ban đầu của sóng.\n\n" +
-        "Player: Từ Transform Player, ổn định.\n" +
-        "Weapon: Từ Transform của vũ khí, " +
-        "thuận tiện để canh với Bat.\n" +
-        "CustomTransform: Từ một điểm tùy chỉnh.\n\n" +
-        "Tâm vùng DAMAGE cũng dùng vị trí này."
+        "WAVE ORIGIN MODE\n\n" +
+        "PLAYER:\n" +
+        "Lấy tâm sóng tại Player.\n\n" +
+        "WEAPON:\n" +
+        "Lấy tâm sóng tại Transform Weapon.\n\n" +
+        "CUSTOM TRANSFORM:\n" +
+        "Lấy tâm sóng từ Transform tự chỉ định.\n\n" +
+        "Damage và tương tác bụi cây đều sử dụng " +
+        "cùng Origin với Visual.\n\n" +
+        "Origin của Attack được chốt khi hết delay; " +
+        "Live Preview cập nhật theo vị trí hiện tại."
     )]
     [SerializeField]
     private WaveOriginMode originMode =
         WaveOriginMode.Player;
 
     [Tooltip(
-        "Transform tùy chỉnh khi Origin Mode = CustomTransform.\n\n" +
-        "Ví dụ tạo một object BatWaveOrigin làm con " +
-        "của Weapon, đặt tại vị trí đầu gậy.\n" +
-        "Điểm đó có thể được canh trong Scene View."
+        "CUSTOM ORIGIN TRANSFORM\n\n" +
+        "Được sử dụng khi Origin Mode = CustomTransform.\n\n" +
+        "Có thể tạo Empty GameObject BatWaveOrigin " +
+        "làm con của Weapon để căn tại đầu Bat.\n\n" +
+        "Nếu chưa gán, sử dụng Transform của " +
+        "component này làm điểm dự phòng."
     )]
     [SerializeField]
     private Transform customOrigin;
 
     [Tooltip(
-        "OFFSET VỊ TRÍ của cả hiệu ứng và vùng đánh.\n\n" +
-        "X = Sang phải/trái theo hướng ngắm.\n" +
-        "Y = Lên/xuống theo trục Y thế giới.\n" +
-        "Z = Tiến/lùi theo hướng ngắm.\n\n" +
-        "Ví dụ (0.1, 0, 0.3): dịch sang phải " +
-        "0.1 và tiến về trước 0.3 unit.\n\n" +
-        "Đổi hướng ngắm thì offset tự xoay theo."
+        "WAVE POSITION OFFSET (UNITY UNIT)\n\n" +
+        "Dịch chuyển tâm sóng theo hướng ngắm.\n\n" +
+        "X = Sang phải hoặc trái.\n" +
+        "Y = Cao hoặc thấp.\n" +
+        "Z = Tiến hoặc lùi.\n\n" +
+        "Ví dụ:\n" +
+        "(0, 0, 0) = Không offset.\n" +
+        "(0.2, 0, 0) = Sang phải 0.2.\n" +
+        "(0, 0, 0.3) = Tiến tới 0.3.\n\n" +
+        "Ảnh hưởng Visual, Damage và Grass Interaction.\n" +
+        "Hỗ trợ giá trị âm hoặc dương."
     )]
     [SerializeField]
     private Vector3 wavePositionOffset =
         Vector3.zero;
 
     [Tooltip(
-        "Độ cao BỔ SUNG riêng cho hình ảnh sóng.\n\n" +
-        "Được cộng vào Offset Y của vị trí gốc.\n" +
-        "Không thay đổi khoảng cách Min/Max Damage.\n" +
-        "Chỉnh nếu vệt cung bị thấp hoặc cao hơn Bat."
+        "WAVE HEIGHT (UNITY UNIT)\n\n" +
+        "Độ cao bổ sung riêng cho Mesh sóng.\n\n" +
+        "Giá trị dương nâng hiệu ứng lên.\n" +
+        "Giá trị âm hạ hiệu ứng xuống.\n\n" +
+        "Không thay đổi vị trí tâm quét collider " +
+        "của Enemy hoặc Grass Trigger.\n\n" +
+        "Có thể điều chỉnh trực tiếp bằng Live Preview."
     )]
     [SerializeField]
     private float waveHeight = 0.52f;
 
     [Tooltip(
-        "Độ cao tâm OverlapSphere dò Collider, " +
-        "tính từ Origin đã áp dụng Position Offset.\n\n" +
-        "Chỉnh để vùng kiểm tra giao với Collider Zimbo.\n" +
-        "Không thay đổi chiều cao của Mesh sóng."
+        "HIT DETECTION HEIGHT (UNITY UNIT)\n\n" +
+        "Độ cao của tâm vùng Physics quét mục tiêu.\n\n" +
+        "0.2 = Gần mặt đất.\n" +
+        "0.5 = Mặc định.\n" +
+        "1 = Cao hơn.\n\n" +
+        "Dùng chung để kiểm tra Zimbo và Grass Trigger.\n\n" +
+        "Không làm thay đổi chiều cao hiển thị Mesh."
     )]
     [SerializeField]
     private float hitDetectionHeight = 0.5f;
 
+    // ========================================================
+    // 6. PIXEL RENDERING
+    // ========================================================
+
     [Header("5. Pixel Scale / Resolution")]
 
     [Tooltip(
-        "CÁCH CANH PIXEL CỦA VỆT SÓNG.\n\n" +
-        "MatchSpritePPU: Dùng Pixels Per Unit của Sprite " +
-        "vũ khí. Phù hợp mặc định với Zimbo.exe (16 PPU).\n\n" +
-        "CameraScreenPixels: Căn đỉnh Mesh vào lưới " +
-        "pixel của Game Camera. Hữu ích với camera góc nghiêng.\n\n" +
-        "ManualWorldStep: Dùng Pixel Step trực tiếp.\n" +
-        "None: Không làm tròn pixel."
+        "PIXEL SNAP MODE\n\n" +
+        "NONE:\n" +
+        "Không Pixel Snap.\n\n" +
+        "MANUAL WORLD STEP:\n" +
+        "Dùng kích thước pixel theo Unity Unit.\n\n" +
+        "MATCH SPRITE PPU:\n" +
+        "Dùng Pixels Per Unit của Sprite Weapon.\n\n" +
+        "CAMERA SCREEN PIXELS:\n" +
+        "Canh Mesh theo pixel màn hình Camera.\n\n" +
+        "Với Real Pixel Cells bật trên Prefab, " +
+        "hai chế độ World Step và MatchSpritePPU " +
+        "dựng các ô pixel thật.\n\n" +
+        "Không ảnh hưởng thuật toán phát hiện bụi cây."
     )]
     [SerializeField]
     private ZimboBatArcWaveVisual.PixelSnapMode
         pixelSnapMode =
-            ZimboBatArcWaveVisual.PixelSnapMode.MatchSpritePPU;
+        ZimboBatArcWaveVisual.PixelSnapMode.MatchSpritePPU;
 
     [Tooltip(
-        "SpriteRenderer tham chiếu để tự lấy Pixels Per Unit.\n\n" +
-        "Nếu không gán, script lấy SpriteRenderer " +
-        "của Weapon đang trang bị.\n" +
-        "Nếu không tìm được, sử dụng Fallback PPU."
+        "PIXEL REFERENCE RENDERER\n\n" +
+        "SpriteRenderer dùng để đọc Pixels Per Unit.\n\n" +
+        "Để trống sẽ thử lấy Renderer của Weapon.\n\n" +
+        "Nếu không tìm được Sprite, " +
+        "Fallback Pixels Per Unit được sử dụng."
     )]
     [SerializeField]
     private SpriteRenderer pixelReferenceRenderer;
 
     [Tooltip(
+        "FALLBACK PIXELS PER UNIT\n\n" +
         "PPU dự phòng khi không đọc được Sprite.\n\n" +
-        "Sprite Bat hiện tại trong Zimbo.exe dùng 16 PPU.\n" +
-        "16 PPU tương đương 1 pixel = 0.0625 world unit."
+        "16 PPU: 1 pixel = 0.0625 Unity unit.\n" +
+        "32 PPU: 1 pixel = 0.03125 Unity unit.\n\n" +
+        "Giá trị lớn làm kích thước pixel nhỏ hơn.\n" +
+        "Không giới hạn nhập Inspector."
     )]
-    [Min(1f)]
     [SerializeField]
     private float fallbackPixelsPerUnit = 16f;
 
     [Tooltip(
-        "Độ lớn bậc pixel, theo số pixel của Sprite.\n\n" +
-        "1 = Mỗi bậc bằng 1 pixel gốc.\n" +
-        "2 = Mỗi bậc bằng 2 pixel.\n" +
-        "3 = Mỗi bậc bằng 3 pixel.\n\n" +
-        "Dùng cho MatchSpritePPU."
+        "SPRITE PIXELS PER STEP\n\n" +
+        "Số pixel gốc ứng với một ô Pixel Cell.\n\n" +
+        "1 = Một pixel Sprite.\n" +
+        "2 = Hai pixel Sprite.\n" +
+        "4 = Bốn pixel Sprite.\n\n" +
+        "Chỉ áp dụng khi MatchSpritePPU được chọn.\n\n" +
+        "Số lớn hơn tạo các ô Pixel Cell lớn hơn."
     )]
-    [Range(1, 8)]
     [SerializeField]
     private int spritePixelsPerStep = 1;
 
     [Tooltip(
-        "Độ dài mỗi bậc pixel theo Unity Unit.\n\n" +
-        "Chỉ dùng trong ManualWorldStep.\n" +
-        "Ví dụ 0.0625 tương ứng 16 PPU."
+        "PIXEL STEP (UNITY UNIT)\n\n" +
+        "Kích thước một ô trong ManualWorldStep.\n\n" +
+        "0.03125 = Ô nhỏ.\n" +
+        "0.0625 = Tương ứng một pixel với 16 PPU.\n" +
+        "0.125 = Ô lớn hơn.\n\n" +
+        "Không ảnh hưởng kích thước Particle lá.\n" +
+        "Particle vẫn dùng prefab Grass Leaf có sẵn."
     )]
-    [Range(0.005f, 0.2f)]
     [SerializeField]
     private float pixelStep = 0.0625f;
 
     [Tooltip(
-        "Số pixel màn hình gom thành một bậc.\n\n" +
-        "1 = Căn theo pixel màn hình thực.\n" +
-        "2 = Mỗi bậc 2 pixel.\n" +
-        "4 = Mỗi bậc 4 pixel.\n\n" +
-        "Dùng trong CameraScreenPixels."
+        "SCREEN PIXELS PER STEP\n\n" +
+        "Số pixel màn hình được gom thành một bậc.\n\n" +
+        "1 = Lưới 1 pixel.\n" +
+        "2 = Lưới 2 pixel.\n" +
+        "4 = Lưới 4 pixel.\n\n" +
+        "Chỉ dùng cho CameraScreenPixels " +
+        "khi Auto Screen Pixel Scale tắt."
     )]
-    [Range(1, 16)]
     [SerializeField]
     private int screenPixelsPerStep = 2;
 
     [Tooltip(
-        "Khi dùng CameraScreenPixels:\n" +
-        "ON: Ước lượng cỡ một pixel Sprite tại " +
-        "vị trí sóng rồi tự chọn độ lớn bậc.\n" +
-        "OFF: Sử dụng Screen Pixels Per Step.\n\n" +
-        "Với Perspective Camera, kết quả có thể " +
-        "thay đổi theo khoảng cách tới Camera."
+        "AUTO SCREEN PIXEL SCALE\n\n" +
+        "ON:\n" +
+        "Tự ước lượng kích thước một pixel Sprite " +
+        "sau khi chiếu qua Camera.\n\n" +
+        "OFF:\n" +
+        "Dùng Screen Pixels Per Step thủ công.\n\n" +
+        "Chỉ ảnh hưởng CameraScreenPixels."
     )]
     [SerializeField]
     private bool autoScreenPixelScale = false;
 
-    [Tooltip(
-        "Số đoạn dựng Mesh trước khi Snap Pixel.\n\n" +
-        "32 = Ít đỉnh hơn.\n" +
-        "64 = Đường cong tương đối chi tiết.\n" +
-        "96 = Nhiều đỉnh.\n\n" +
-        "Số đoạn không phải số pixel."
-    )]
-    [Range(12, 128)]
-    [SerializeField]
-    private int arcSegments = 64;
+    // Arc Segments không còn là một thiết lập Inspector.
+    // API SetArc vẫn nhận segments để giữ chế độ
+    // Polygon fallback và tương thích công cụ Editor.
+
+    // ========================================================
+    // 7. DAMAGE / IMPACT
+    // ========================================================
 
     [Header("6. Hit / Damage")]
 
     [Tooltip(
-        "Các Layer có thể bị sóng kiểm tra.\n\n" +
-        "Nên chọn Enemy và các vật thể có " +
-        "ZimboImpactSurface.\n" +
-        "Không cần chọn Grass Trigger hoặc mặt đất."
+        "HIT LAYERS\n\n" +
+        "Các Layer được phép nhận kiểm tra Damage " +
+        "và Surface Impact.\n\n" +
+        "Nên bao gồm Enemy và vật thể có Surface marker.\n\n" +
+        "Không bắt buộc chứa Layer Grass Trigger.\n" +
+        "Grass sử dụng LayerMask riêng bên dưới.\n\n" +
+        "Tách hai lớp truy vấn giúp tránh " +
+        "Trigger bụi cây chiếm buffer của Enemy."
     )]
     [SerializeField]
     private LayerMask hitLayers = ~0;
 
     [Tooltip(
-        "Bật Damage khi sóng chạm Zimbo.\n" +
-        "Sát thương, Knockback và Death Variant " +
-        "lấy từ WeaponData đang dùng lúc đánh."
+        "ENABLE WAVE DAMAGE\n\n" +
+        "ON:\n" +
+        "Sóng thật gây damage cho Zimbo.\n\n" +
+        "OFF:\n" +
+        "Sóng không trừ HP của Zimbo.\n\n" +
+        "Damage, Knockback và Death Variant " +
+        "được lấy từ WeaponData.\n\n" +
+        "Tắt Damage không làm mất hiệu ứng lá " +
+        "khi sóng thật chạm bụi cây."
     )]
     [SerializeField]
     private bool enableWaveDamage = true;
 
     [Tooltip(
-        "Cho sóng tạo hiệu ứng Impact khi chạm " +
+        "IMPACT ON MARKED SURFACES\n\n" +
+        "Cho phép sóng tạo Particle Impact khi gặp " +
         "vật thể có ZimboImpactSurface.\n\n" +
-        "Dùng cùng hệ thống Particle của đạn."
+        "Không tạo Ground Impact liên tục.\n\n" +
+        "Thông số này KHÔNG điều khiển Grass Leaf FX.\n" +
+        "Bụi cây được xử lý riêng để tiếp tục " +
+        "sử dụng hệ thống lá của Projectile."
     )]
     [SerializeField]
     private bool impactOnMarkedSurfaces = true;
 
     [Tooltip(
+        "FALLBACK HIT PREFAB\n\n" +
         "Particle dự phòng khi không lấy được " +
-        "RaycastHit từ Collider.\n\n" +
-        "Có thể gán PF_BatHit."
+        "RaycastHit chính xác của mục tiêu.\n\n" +
+        "Không dùng cho bụi cây.\n\n" +
+        "Bụi cây sẽ sử dụng Leaf Burst Prefab " +
+        "được gán trên ZimboGrassBulletPassThrough."
     )]
     [SerializeField]
     private ParticleSystem fallbackHitPrefab;
 
     [Tooltip(
-        "Số Collider tối đa xử lý trong một frame.\n" +
-        "Không ảnh hưởng số Particle."
+        "MAX TARGETS TO PROCESS\n\n" +
+        "Dung lượng buffer collider tái sử dụng " +
+        "cho các truy vấn Physics.\n\n" +
+        "128 = Mặc định.\n" +
+        "256 = Phù hợp khi có nhiều collider hơn.\n\n" +
+        "Một truy vấn chỉ nhận tối đa số collider " +
+        "bằng dung lượng buffer.\n\n" +
+        "Được sử dụng cho cả Damage và Grass Scan.\n\n" +
+        "Runtime có ngưỡng bảo vệ bộ nhớ 65536."
     )]
-    [Range(16, 256)]
     [SerializeField]
     private int maxTargetsToProcess = 128;
 
-    [Header("7. Debug")]
+    // ========================================================
+    // 8. GRASS INTERACTION
+    // ========================================================
+
+    [Header("7. Grass Interaction - Bat Wave")]
 
     [Tooltip(
-        "Vẽ đường viền vùng đánh trong Scene View.\n" +
-        "Hiển thị vị trí đã áp dụng Offset."
+        "ENABLE GRASS INTERACTION\n\n" +
+        "ON:\n" +
+        "Sóng Bat thật có thể làm lá văng ra " +
+        "khi chạm bụi cây.\n\n" +
+        "OFF:\n" +
+        "Không tìm Grass Trigger và không tạo lá.\n\n" +
+        "Sử dụng trực tiếp:\n" +
+        "ZimboGrassBulletPassThrough.OnBulletPassed().\n\n" +
+        "Do đó hiệu ứng dùng lại:\n" +
+        "- Prefab lá đang có trên từng bụi.\n" +
+        "- Màu Leaf Tint của từng bụi.\n" +
+        "- Pool Particle lá đang có.\n\n" +
+        "Không làm đứt sóng hoặc giảm damage.\n" +
+        "Không hoạt động với Live Preview."
+    )]
+    [SerializeField]
+    private bool enableGrassInteraction = true;
+
+    [Tooltip(
+        "GRASS TRIGGER LAYERS\n\n" +
+        "LayerMask chứa các BoxCollider Trigger " +
+        "được gắn trên bụi cây.\n\n" +
+        "Everything:\n" +
+        "Tìm trên tất cả Layer. Dễ kiểm tra ban đầu.\n\n" +
+        "Layer riêng, ví dụ GrassBush:\n" +
+        "Chỉ quét các bụi cây, giảm chi phí Physics " +
+        "và tránh bỏ sót khi có nhiều collider khác.\n\n" +
+        "Layer này độc lập với Hit Layers bên trên.\n\n" +
+        "Nếu bạn chuyển bụi cây sang Layer riêng, " +
+        "phải chọn Layer đó cả trong Projectile " +
+        "Grass Trigger Layers và ở đây.\n\n" +
+        "KHÔNG chọn nhầm Ground Terrain."
+    )]
+    [SerializeField]
+    private LayerMask grassTriggerLayers = ~0;
+
+    [Tooltip(
+        "LOG GRASS INTERACTIONS\n\n" +
+        "ON:\n" +
+        "Ghi tên bụi cây khi sóng Bat kích hoạt lá.\n\n" +
+        "Ví dụ:\n" +
+        "[Bat Wave] GRASS HIT: Bush_01\n\n" +
+        "Dùng để kiểm tra:\n" +
+        "- LayerMask.\n" +
+        "- Grass Trigger.\n" +
+        "- Vùng sóng đã chạm tới bụi hay chưa.\n\n" +
+        "OFF:\n" +
+        "Không ghi log, giảm lượng thông tin Console."
+    )]
+    [SerializeField]
+    private bool logGrassInteractions = false;
+
+    // Không thêm Prefab Particle lá vào component này.
+    // Prefab và Leaf Tint đã thuộc về từng bụi cây.
+    // Như vậy không có hai nơi quản lý cùng một cấu hình.
+
+    // ========================================================
+    // 9. LIVE PREVIEW
+    // ========================================================
+
+    [Header("8. Live Preview - Play Mode")]
+
+    [Tooltip(
+        "ENABLE LIVE PREVIEW\n\n" +
+        "ON:\n" +
+        "Hiển thị một sóng xem trước khi Play " +
+        "và đang trang bị Bat.\n\n" +
+        "OFF:\n" +
+        "Chỉ hiển thị sóng khi Attack thật xảy ra.\n\n" +
+        "Preview không gây:\n" +
+        "- Damage.\n" +
+        "- Surface Impact.\n" +
+        "- Grass Leaf Burst.\n" +
+        "- Cooldown hoặc tiêu hao tài nguyên.\n\n" +
+        "Do đó bật Preview không làm lá bay " +
+        "liên tục quanh Player."
+    )]
+    [SerializeField]
+    private bool enableLivePreview = true;
+
+    [Tooltip(
+        "LIVE PREVIEW MODE\n\n" +
+        "LOOP:\n" +
+        "Sóng liên tục chạy từ gần tới xa " +
+        "theo Travel Time.\n\n" +
+        "HOLD AT PROGRESS:\n" +
+        "Giữ sóng ở một tiến độ cố định.\n\n" +
+        "Dùng Hold để căn Arc Angle, Width, " +
+        "Pixel Size, Origin và Wave Height.\n\n" +
+        "Cả hai chỉ điều khiển hình ảnh xem trước."
+    )]
+    [SerializeField]
+    private LivePreviewMode livePreviewMode =
+        LivePreviewMode.Loop;
+
+    [Tooltip(
+        "PREVIEW PROGRESS\n\n" +
+        "Tiến độ dùng trong HoldAtProgress.\n\n" +
+        "0 = Sóng vừa xuất hiện.\n" +
+        "0.25 = 25% hành trình.\n" +
+        "0.5 = 50% hành trình.\n" +
+        "0.75 = 75% hành trình.\n" +
+        "1 = Sóng ở Max Range.\n\n" +
+        "Điều khiển cả bán kính và Gradient " +
+        "Color Over Lifetime trong Preview.\n\n" +
+        "Không kích hoạt Grass Interaction."
+    )]
+    [SerializeField]
+    private float previewProgress = 0.5f;
+
+    // ========================================================
+    // 10. DEBUG
+    // ========================================================
+
+    [Header("9. Debug")]
+
+    [Tooltip(
+        "SHOW ATTACK GIZMOS\n\n" +
+        "Hiển thị đường viền Min Range, Max Range " +
+        "và Arc Angle trong Scene View.\n\n" +
+        "Gizmos không tạo collider hoặc Particle.\n" +
+        "Có thể kiểm tra vùng sóng kể cả khi " +
+        "Live Preview đang tắt."
     )]
     [SerializeField]
     private bool showAttackGizmos = true;
 
     [Tooltip(
-        "In thời điểm bắt đầu sóng và khi trúng mục tiêu.\n" +
-        "Dùng để canh Delay với animation."
+        "LOG WAVE HITS\n\n" +
+        "ON:\n" +
+        "Ghi thông tin khi sóng thật bắt đầu " +
+        "và khi trúng Enemy/Surface.\n\n" +
+        "Log của Grass Interaction có nút riêng " +
+        "để không trộn thông tin debug.\n\n" +
+        "OFF: Không in các log gameplay này."
     )]
     [SerializeField]
     private bool logWaveHits = false;
 
-    // ==========================================
-    // RUNTIME STATE
-    // ==========================================
+    // ========================================================
+    // 11. SAFE RUNTIME VALUES
+    // ========================================================
 
+    // Chỉ chuẩn hóa khi sử dụng.
+    // Không tự thay đổi giá trị lưu trong Inspector.
+
+    private float NearRange =>
+        Mathf.Max(0f, Mathf.Min(minRange, maxRange));
+
+    private float FarRange =>
+        Mathf.Max(0f, Mathf.Max(minRange, maxRange));
+
+    private float EffectiveWidth =>
+        Mathf.Max(0.0001f, waveWidth);
+
+    private float EffectiveAngle =>
+        Mathf.Clamp(arcAngle, 0f, 360f);
+
+    private float EffectiveDuration =>
+        Mathf.Max(0.0001f, travelTime);
+
+    // ========================================================
+    // 12. WAVE STATE
+    // ========================================================
+
+    /// <summary>
+    /// Trạng thái riêng của một đòn Bat đã chấp nhận.
+    ///
+    /// hitTargets:
+    /// Giữ các Enemy/Surface đã xử lý trong đòn.
+    ///
+    /// touchedGrass:
+    /// Giữ các bụi cây đã phát lá trong đòn.
+    ///
+    /// Hai HashSet tách riêng vì một Enemy và một
+    /// bụi cây có thể có nhiều Collider con.
+    ///
+    /// Mỗi Attack mới có HashSet riêng nên cùng một
+    /// bụi cây vẫn có thể phát lá ở đòn tiếp theo.
+    /// </summary>
     private sealed class WaveState
     {
         public WeaponData weapon;
-        public float acceptedAt;
 
+        public float acceptedAt;
         public bool started;
         public float startedAt;
 
@@ -355,44 +669,112 @@ public class ZimboBatWaveAttack : MonoBehaviour
         public Vector3 direction;
 
         public float previousDamageRadius;
+        public float previousGrassRadius;
+
         public ZimboBatArcWaveVisual visual;
 
-        public readonly HashSet<int> hitTargets = new();
+        public readonly HashSet<int> hitTargets =
+            new HashSet<int>();
+
+        public readonly HashSet<int> touchedGrass =
+            new HashSet<int>();
     }
 
-    private readonly List<WaveState> waves = new();
+    private readonly List<WaveState> waves =
+        new List<WaveState>();
 
-    private readonly Collider[] nearbyColliders =
-        new Collider[256];
+    // Một buffer tái sử dụng cho hai truy vấn độc lập.
+    // Mỗi truy vấn hoàn tất trước khi truy vấn sau chạy.
+    private Collider[] nearbyColliders;
 
     private Camera gameplayCamera;
     private Transform playerRoot;
 
-    private float lastAttackToken = float.NegativeInfinity;
+    private float lastAttackToken =
+        float.NegativeInfinity;
 
-    // ==========================================
-    // UNITY LIFECYCLE
-    // ==========================================
+    // ========================================================
+    // 13. LIVE PREVIEW STATE
+    // ========================================================
+
+    private ZimboBatArcWaveVisual previewVisual;
+    private ZimboBatArcWaveVisual previewSourcePrefab;
+
+    private float previewStartedAt;
+
+    // Cache chỉ dành cho việc tránh dựng lại
+    // Mesh Preview khi Hold mà hình dạng không đổi.
+    private float lastPreviewRadius = float.NaN;
+    private float lastPreviewWidth = float.NaN;
+    private float lastPreviewAngle = float.NaN;
+    private float lastPreviewPixelStep = float.NaN;
+
+    private int lastPreviewSegments = -1;
+    private int lastPreviewScreenStep = -1;
+
+    private ZimboBatArcWaveVisual.PixelSnapMode
+        lastPreviewSnapMode;
+
+    private Vector3 lastPreviewPosition;
+    private Quaternion lastPreviewRotation;
+
+    // ========================================================
+    // 14. INITIALIZATION
+    // ========================================================
 
     private void Awake()
     {
         if (!weaponVisual)
+        {
             weaponVisual =
                 GetComponent<WeaponVisualDirection>();
+        }
 
         if (!playerMovement)
+        {
             playerMovement =
                 GetComponentInParent<ZimboPlayerMovement>();
+        }
 
         playerRoot = playerMovement
             ? playerMovement.transform.root
             : transform.root;
 
         gameplayCamera = Camera.main;
+
+        EnsureColliderBuffer();
+
+        previewStartedAt = Time.time;
     }
+
+    /// <summary>
+    /// Buffer dùng cho OverlapSphereNonAlloc.
+    ///
+    /// Không cấp phát mảng collider mới mỗi frame.
+    /// Kích thước chỉ đổi nếu cấu hình Inspector đổi.
+    /// </summary>
+    private void EnsureColliderBuffer()
+    {
+        int capacity = Mathf.Clamp(
+            maxTargetsToProcess,
+            1,
+            65536
+        );
+
+        if (nearbyColliders == null ||
+            nearbyColliders.Length != capacity)
+        {
+            nearbyColliders = new Collider[capacity];
+        }
+    }
+
+    // ========================================================
+    // 15. MAIN UPDATE
+    // ========================================================
 
     private void LateUpdate()
     {
+        // Nhận Attack thực từ WeaponVisual.
         DetectAcceptedAttack();
 
         for (int i = waves.Count - 1; i >= 0; i--)
@@ -420,11 +802,16 @@ public class ZimboBatWaveAttack : MonoBehaviour
             if (UpdateWave(wave))
                 waves.RemoveAt(i);
         }
+
+        // Preview độc lập với gameplay.
+        // Không gọi ScanWaveHits hoặc ScanGrassHits
+        // từ nhánh xử lý này.
+        UpdateLivePreview();
     }
 
-    // ==========================================
-    // ATTACK ACCEPTANCE
-    // ==========================================
+    // ========================================================
+    // 16. ACCEPT ATTACK
+    // ========================================================
 
     private void DetectAcceptedAttack()
     {
@@ -436,23 +823,22 @@ public class ZimboBatWaveAttack : MonoBehaviour
             return;
         }
 
-        WeaponData weapon = weaponVisual.EquippedWeapon;
+        WeaponData weapon =
+            weaponVisual.EquippedWeapon;
 
         if (!weapon || !weapon.IsMelee)
             return;
 
-        // NextAttackTime thay đổi khi Combat chấp
-        // nhận animation Attack mới.
         float token = weaponVisual.NextAttackTime;
 
-        if (token <= 0f || token == lastAttackToken)
+        if (token <= 0f ||
+            token == lastAttackToken)
+        {
             return;
+        }
 
         lastAttackToken = token;
 
-        // Lưu đòn đã chấp nhận.
-        // Hướng/vị trí được đọc lại khi hết delay,
-        // để khớp với tư thế vũ khí lúc đó.
         waves.Add(new WaveState
         {
             weapon = weapon,
@@ -460,32 +846,29 @@ public class ZimboBatWaveAttack : MonoBehaviour
         });
     }
 
-    // ==========================================
-    // START WAVE AFTER DELAY
-    // ==========================================
+    // ========================================================
+    // 17. START ACTUAL WAVE
+    // ========================================================
 
     private void StartWave(WaveState wave)
     {
-        Vector3 aim =
-            playerMovement.AimDirectionWorldXZ;
+        Vector3 aim = ResolveAimDirection();
 
-        aim.y = 0f;
-
-        if (aim.sqrMagnitude < 0.000001f)
-            aim = Vector3.forward;
-
-        aim.Normalize();
-
+        // Chốt vị trí/hướng tại thời điểm bắt đầu.
+        // Sóng đã phát ra không đổi hướng theo chuột.
         wave.direction = aim;
         wave.origin = ResolveAttackOrigin(aim);
 
         wave.started = true;
         wave.startedAt = Time.time;
 
-        // Cho hit đầu tiên có thể xảy ra ngay
-        // khi sóng bắt đầu ở Min Range.
         wave.previousDamageRadius =
-            minRange - waveWidth;
+            NearRange - EffectiveWidth;
+
+        // Grass dùng tiến độ riêng của Visual.
+        // Không phụ thuộc Additional Damage Delay.
+        wave.previousGrassRadius =
+            NearRange - EffectiveWidth;
 
         if (wavePrefab)
         {
@@ -505,22 +888,43 @@ public class ZimboBatWaveAttack : MonoBehaviour
                 rotation
             );
 
-            UpdateWaveVisual(wave, 0f, minRange);
+            RenderVisual(
+                wave.visual,
+                wave.origin,
+                NearRange,
+                0f
+            );
         }
 
         if (logWaveHits)
         {
             Debug.Log(
-                "[Bat Wave] START | Animation Delay: " +
-                attackStartDelay.ToString("F3") + "s",
+                "[Bat Wave] START | Angle: " +
+                EffectiveAngle.ToString("F1") +
+                " | Delay: " +
+                attackStartDelay.ToString("F3"),
                 this
             );
         }
     }
 
-    // ==========================================
-    // POSITION OFFSET
-    // ==========================================
+    // ========================================================
+    // 18. AIM / ORIGIN
+    // ========================================================
+
+    private Vector3 ResolveAimDirection()
+    {
+        Vector3 aim = playerMovement
+            ? playerMovement.AimDirectionWorldXZ
+            : Vector3.forward;
+
+        aim.y = 0f;
+
+        if (aim.sqrMagnitude < 0.000001f)
+            aim = Vector3.forward;
+
+        return aim.normalized;
+    }
 
     private Vector3 ResolveAttackOrigin(Vector3 aim)
     {
@@ -547,11 +951,11 @@ public class ZimboBatWaveAttack : MonoBehaviour
                 break;
         }
 
-        // X = phải theo hướng ngắm.
-        // Y = cao lên.
-        // Z = tiến theo hướng ngắm.
-        Vector3 right =
-            new Vector3(aim.z, 0f, -aim.x);
+        Vector3 right = new Vector3(
+            aim.z,
+            0f,
+            -aim.x
+        );
 
         return anchor.position +
             right * wavePositionOffset.x +
@@ -559,41 +963,67 @@ public class ZimboBatWaveAttack : MonoBehaviour
             aim * wavePositionOffset.z;
     }
 
-    // ==========================================
-    // WAVE UPDATE / DAMAGE TIMING
-    // ==========================================
+    // ========================================================
+    // 19. UPDATE ACTUAL WAVE
+    // ========================================================
 
     /// <summary>
-    /// true nghĩa là đòn đã hoàn tất.
+    /// Visual và Grass chạy theo tiến độ sóng thực tế.
     ///
-    /// Visual dùng thời gian từ startedAt.
-    /// Damage có thể dùng thêm Additional Damage Delay.
+    /// Damage có thể trễ hơn theo Additional Damage Delay.
+    ///
+    /// Mỗi frame:
+    /// 1. Tính bán kính hiện tại của Visual.
+    /// 2. Cập nhật Mesh.
+    /// 3. Quét Grass Trigger nếu bật.
+    /// 4. Quét Enemy/Surface theo thời gian Damage.
+    ///
+    /// Việc tách hai bước quét đảm bảo không làm
+    /// mất lá khi tắt Wave Damage hoặc Surface Impact.
     /// </summary>
     private bool UpdateWave(WaveState wave)
     {
         float elapsed =
             Time.time - wave.startedAt;
 
-        float duration = Mathf.Max(0.01f, travelTime);
+        float duration = EffectiveDuration;
 
         float visualProgress =
             Mathf.Clamp01(elapsed / duration);
 
         float visualRadius =
             Mathf.Lerp(
-                minRange,
-                maxRange,
+                NearRange,
+                FarRange,
                 visualProgress
             );
 
-        UpdateWaveVisual(
-            wave,
-            visualProgress,
-            visualRadius
+        RenderVisual(
+            wave.visual,
+            wave.origin,
+            visualRadius,
+            visualProgress
         );
 
-        // Chỉ bắt đầu quét Damage sau khi
-        // hết delay bổ sung (nếu có).
+        // ----------------------------------------
+        // GRASS - PHỤ THUỘC VISUAL
+        // ----------------------------------------
+
+        if (enableGrassInteraction)
+        {
+            ScanGrassHits(
+                wave,
+                wave.previousGrassRadius,
+                visualRadius
+            );
+        }
+
+        wave.previousGrassRadius = visualRadius;
+
+        // ----------------------------------------
+        // DAMAGE - CÓ THỂ CÓ DELAY RIÊNG
+        // ----------------------------------------
+
         float damageElapsed =
             elapsed - additionalDamageDelay;
 
@@ -604,12 +1034,14 @@ public class ZimboBatWaveAttack : MonoBehaviour
 
             float damageRadius =
                 Mathf.Lerp(
-                    minRange,
-                    maxRange,
+                    NearRange,
+                    FarRange,
                     damageProgress
                 );
 
-            if (enableWaveDamage && wave.weapon)
+            if (wave.weapon &&
+                (enableWaveDamage ||
+                 impactOnMarkedSurfaces))
             {
                 ScanWaveHits(
                     wave,
@@ -622,21 +1054,18 @@ public class ZimboBatWaveAttack : MonoBehaviour
                 damageRadius;
         }
 
-        // Khi hình ảnh sóng chạy xong, hủy
-        // đúng instance của đòn này.
         if (elapsed >= duration && wave.visual)
         {
             Destroy(wave.visual.gameObject);
             wave.visual = null;
         }
 
-        // Cho phép Damage Delay kết thúc độc lập
-        // mà không làm mất những mục tiêu ở cuối sóng.
-        if (elapsed <
-            duration + additionalDamageDelay)
-        {
+        float totalDuration =
+            duration +
+            Mathf.Max(0f, additionalDamageDelay);
+
+        if (elapsed < totalDuration)
             return false;
-        }
 
         if (wave.visual)
             Destroy(wave.visual.gameObject);
@@ -644,55 +1073,350 @@ public class ZimboBatWaveAttack : MonoBehaviour
         return true;
     }
 
-    private void UpdateWaveVisual(
+    // ========================================================
+    // 20. GRASS INTERACTION - NEW
+    // ========================================================
+
+    /// <summary>
+    /// QUÉT BỤI CÂY KHI SÓNG THẬT ĐI QUA
+    /// ========================================================
+    ///
+    /// Dùng Physics query riêng, tương tự Projectile.
+    ///
+    /// Chỉ nhận Collider:
+    /// - Thuộc Grass Trigger Layers.
+    /// - Có isTrigger = true.
+    /// - Có ZimboGrassBulletPassThrough ở chính object
+    ///   hoặc trong Parent.
+    ///
+    /// VÙNG XÉT:
+    /// - Bán kính sóng đã đi qua giữa hai frame.
+    /// - Góc Arc Angle trên mặt phẳng XZ.
+    /// - Vị trí Collider gần dải sóng.
+    ///
+    /// MỘT BỤI MỘT LẦN:
+    /// HashSet dùng ID của Grass marker,
+    /// không phải ID của từng Collider.
+    ///
+    /// Không làm:
+    /// - Destroy Collider.
+    /// - Chặn sóng.
+    /// - Gây damage.
+    /// - Phát Surface Impact.
+    ///
+    /// Hàm này KHÔNG được gọi từ Live Preview.
+    /// ========================================================
+    /// </summary>
+    private void ScanGrassHits(
         WaveState wave,
-        float progress,
-        float radius)
+        float fromRadius,
+        float toRadius)
     {
-        if (!wave.visual)
+        if (EffectiveAngle <= 0f ||
+            grassTriggerLayers.value == 0)
+        {
+            return;
+        }
+
+        EnsureColliderBuffer();
+
+        // Truy vấn vật lý riêng của bụi cây.
+        // Không dùng Hit Layers của Enemy.
+        Vector3 scanCenter =
+            wave.origin +
+            Vector3.up * hitDetectionHeight;
+
+        float scanRadius =
+            FarRange + EffectiveWidth;
+
+        int count = Physics.OverlapSphereNonAlloc(
+            scanCenter,
+            scanRadius,
+            nearbyColliders,
+            grassTriggerLayers,
+            QueryTriggerInteraction.Collide
+        );
+
+        // Nếu count == buffer.Length, có khả năng
+        // truy vấn đã đầy buffer. Nên dùng Layer riêng
+        // cho bụi cây để giảm collider không cần thiết.
+        if (logGrassInteractions &&
+            count == nearbyColliders.Length)
+        {
+            Debug.LogWarning(
+                "[Bat Wave] Grass Collider Buffer đầy. " +
+                "Nên chọn Layer riêng cho bụi cây " +
+                "hoặc tăng Max Targets To Process.",
+                this
+            );
+        }
+
+        float halfWidth =
+            EffectiveWidth * 0.5f;
+
+        // Khoảng bán kính mà sóng vừa đi qua
+        // trong frame hiện tại.
+        float startRadius = Mathf.Max(
+            0f,
+            Mathf.Min(fromRadius, toRadius) - halfWidth
+        );
+
+        float endRadius =
+            Mathf.Max(fromRadius, toRadius) + halfWidth;
+
+        bool fullCircle =
+            EffectiveAngle >= 359.999f;
+
+        float minDot = fullCircle
+            ? -1f
+            : Mathf.Cos(
+                EffectiveAngle *
+                0.5f *
+                Mathf.Deg2Rad
+            );
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider collider =
+                nearbyColliders[i];
+
+            if (!collider || !collider.isTrigger)
+                continue;
+
+            if (playerRoot &&
+                collider.transform.IsChildOf(playerRoot))
+            {
+                continue;
+            }
+
+            // Tái sử dụng đúng marker đang được
+            // Projectile dùng để phát lá.
+            ZimboGrassBulletPassThrough grass =
+                collider.GetComponentInParent<
+                    ZimboGrassBulletPassThrough>();
+
+            if (!grass || !grass.isActiveAndEnabled)
+                continue;
+
+            int grassId =
+                grass.GetInstanceID();
+
+            // Một bụi có nhiều Collider Trigger
+            // vẫn chỉ phát một lần cho mỗi đòn.
+            if (wave.touchedGrass.Contains(grassId))
+                continue;
+
+            Bounds bounds = collider.bounds;
+
+            // ----------------------------------------
+            // A. HƯỚNG TỪ TÂM SÓNG ĐẾN BỤI CÂY
+            // ----------------------------------------
+
+            Vector3 towardBush =
+                bounds.center - wave.origin;
+
+            towardBush.y = 0f;
+
+            if (towardBush.sqrMagnitude < 0.000001f)
+            {
+                towardBush = wave.direction;
+            }
+            else
+            {
+                towardBush.Normalize();
+            }
+
+            // Góc < 360 phải thuộc hình quạt.
+            if (!fullCircle &&
+                Vector3.Dot(
+                    wave.direction,
+                    towardBush
+                ) < minDot)
+            {
+                continue;
+            }
+
+            // ----------------------------------------
+            // B. LẤY ĐIỂM TIẾP XÚC GẦN MẶT SÓNG
+            // ----------------------------------------
+
+            // Chọn một điểm dọc hướng về bụi,
+            // tại bán kính mà sóng vừa lan tới.
+            //
+            // Collider.ClosestPoint dùng để tìm
+            // điểm gần nhất nằm trên/trong Collider.
+            //
+            // Cách này tốt hơn chỉ xét tâm bụi:
+            // một bụi lớn có thể bị chạm ở mép trước
+            // khi sóng tới chính giữa bụi.
+            float currentRadius =
+                Mathf.Clamp(
+                    toRadius,
+                    NearRange,
+                    FarRange
+                );
+
+            Vector3 samplePoint =
+                wave.origin +
+                towardBush * currentRadius;
+
+            samplePoint.y = Mathf.Clamp(
+                scanCenter.y,
+                bounds.min.y,
+                bounds.max.y
+            );
+
+            Vector3 contactPoint =
+                collider.ClosestPoint(samplePoint);
+
+            // Đo bán kính tiếp xúc trên XZ,
+            // không tính chênh lệch chiều cao.
+            Vector3 radial =
+                contactPoint - wave.origin;
+
+            radial.y = 0f;
+
+            float distance =
+                radial.magnitude;
+
+            // ----------------------------------------
+            // C. KIỂM TRA DẢI BÁN KÍNH
+            // ----------------------------------------
+
+            // Sóng có độ dày, nên kiểm tra vùng
+            // mở rộng quanh bán kính tâm sóng.
+            if (distance <
+                Mathf.Max(0f, NearRange - halfWidth))
+            {
+                continue;
+            }
+
+            if (distance > FarRange + halfWidth)
+                continue;
+
+            if (distance < startRadius ||
+                distance > endRadius)
+            {
+                continue;
+            }
+
+            // Khi Collider rộng, điểm gần nhất có thể
+            // lệch so với hướng tâm. Kiểm tra góc lại
+            // theo hướng điểm thực sự được chọn.
+            Vector3 contactDirection =
+                distance > 0.000001f
+                    ? radial / distance
+                    : towardBush;
+
+            if (!fullCircle &&
+                Vector3.Dot(
+                    wave.direction,
+                    contactDirection
+                ) < minDot)
+            {
+                continue;
+            }
+
+            // ----------------------------------------
+            // D. PHÁT LÁ
+            // ----------------------------------------
+
+            // Chỉ đánh dấu sau khi đã vượt qua
+            // toàn bộ kiểm tra hình học.
+            wave.touchedGrass.Add(grassId);
+
+            // Dùng lại API có sẵn.
+            //
+            // Mặc dù tên API là OnBulletPassed,
+            // hàm thực chất nhận vị trí và hướng
+            // để phát Particle lá từ prefab của bụi.
+            //
+            // Không đổi tên API để tránh làm hỏng
+            // code Projectile đang hoạt động.
+            grass.OnBulletPassed(
+                contactPoint,
+                contactDirection
+            );
+
+            if (logGrassInteractions)
+            {
+                Debug.Log(
+                    "[Bat Wave] GRASS HIT: " +
+                    grass.gameObject.name +
+                    " | Radius: " +
+                    distance.ToString("F2") +
+                    " | Angle: " +
+                    EffectiveAngle.ToString("F1"),
+                    grass
+                );
+            }
+        }
+    }
+
+    // ========================================================
+    // 21. SHARED VISUAL RENDERING
+    // ========================================================
+
+    /// <summary>
+    /// Dùng chung cho:
+    /// - Attack thật.
+    /// - Live Preview.
+    ///
+    /// Chỉ cập nhật Mesh và Gradient.
+    /// Không gọi Physics, Damage hoặc Grass.
+    /// </summary>
+    private void RenderVisual(
+        ZimboBatArcWaveVisual visual,
+        Vector3 origin,
+        float radius,
+        float progress)
+    {
+        if (!visual)
             return;
 
         float ppu = ResolvePixelsPerUnit();
 
-        float worldPixelStep =
-            pixelSnapMode ==
-            ZimboBatArcWaveVisual.PixelSnapMode.MatchSpritePPU
-                ? spritePixelsPerStep / Mathf.Max(1f, ppu)
-                : pixelStep;
+        float worldStep =
+            ResolveWorldPixelStep(ppu);
 
-        int screenStep = screenPixelsPerStep;
-
-        if (pixelSnapMode ==
-            ZimboBatArcWaveVisual.PixelSnapMode.CameraScreenPixels &&
-            autoScreenPixelScale)
-        {
-            screenStep = EstimateScreenPixelStep(
-                wave.origin,
-                ppu
-            );
-        }
+        int screenStep =
+            ResolveScreenPixelStep(origin, ppu);
 
         if (!gameplayCamera)
             gameplayCamera = Camera.main;
 
-        wave.visual.SetArc(
+        visual.SetArc(
             radius,
-            waveWidth,
-            arcAngle,
-            worldPixelStep,
-            arcSegments,
+            EffectiveWidth,
+            EffectiveAngle,
+            worldStep,
+            CalculateAutomaticStripSegments(),
             pixelSnapMode,
             gameplayCamera,
             screenStep
         );
 
-        // Gradient đọc từ PREFAB sóng.
-        wave.visual.SetNormalizedLifetime(progress);
+        visual.SetNormalizedLifetime(progress);
     }
 
-    // ==========================================
-    // PIXEL RESOLUTION
-    // ==========================================
+    // ========================================================
+    // 22. PIXEL HELPERS
+    // ========================================================
+
+    /// <summary>
+    /// Tính số đoạn của Polygon fallback tự động.
+    ///
+    /// Không dùng Arc Segments trong Inspector.
+    /// Real Pixel Cells bỏ qua tham số này.
+    /// </summary>
+    private int CalculateAutomaticStripSegments()
+    {
+        return Mathf.Clamp(
+            Mathf.CeilToInt(EffectiveAngle * 0.6f),
+            3,
+            360
+        );
+    }
 
     private float ResolvePixelsPerUnit()
     {
@@ -708,28 +1432,44 @@ public class ZimboBatWaveAttack : MonoBehaviour
         if (renderer && renderer.sprite)
         {
             return Mathf.Max(
-                1f,
+                0.000001f,
                 renderer.sprite.pixelsPerUnit
             );
         }
 
+        return fallbackPixelsPerUnit > 0f
+            ? fallbackPixelsPerUnit
+            : 16f;
+    }
+
+    private float ResolveWorldPixelStep(float ppu)
+    {
+        if (pixelSnapMode ==
+            ZimboBatArcWaveVisual.PixelSnapMode.MatchSpritePPU)
+        {
+            return Mathf.Max(
+                0.000001f,
+                spritePixelsPerStep / ppu
+            );
+        }
+
         return Mathf.Max(
-            1f,
-            fallbackPixelsPerUnit
+            0.000001f,
+            pixelStep
         );
     }
 
-    /// <summary>
-    /// Ước lượng số pixel màn hình được chiếm
-    /// bởi một pixel Sprite ở khoảng cách hiện tại.
-    ///
-    /// Với Camera Perspective, đây là giá trị
-    /// xấp xỉ và thay đổi theo độ sâu.
-    /// </summary>
-    private int EstimateScreenPixelStep(
+    private int ResolveScreenPixelStep(
         Vector3 worldPosition,
         float ppu)
     {
+        if (pixelSnapMode !=
+            ZimboBatArcWaveVisual.PixelSnapMode.CameraScreenPixels ||
+            !autoScreenPixelScale)
+        {
+            return Mathf.Max(1, screenPixelsPerStep);
+        }
+
         if (!gameplayCamera)
             gameplayCamera = Camera.main;
 
@@ -743,7 +1483,7 @@ public class ZimboBatWaveAttack : MonoBehaviour
             gameplayCamera.WorldToScreenPoint(
                 worldPosition +
                 gameplayCamera.transform.right /
-                Mathf.Max(1f, ppu)
+                Mathf.Max(0.000001f, ppu)
             );
 
         if (a.z <= 0f || b.z <= 0f)
@@ -755,55 +1495,283 @@ public class ZimboBatWaveAttack : MonoBehaviour
                 new Vector2(b.x, b.y)
             );
 
+        float step =
+            Mathf.Round(pixelWidth) *
+            Mathf.Max(1, spritePixelsPerStep);
+
         return Mathf.Clamp(
-            Mathf.RoundToInt(pixelWidth) *
-            spritePixelsPerStep,
+            Mathf.RoundToInt(step),
             1,
-            32
+            65536
         );
     }
 
-    // ==========================================
-    // SWEPT ARC DAMAGE
-    // ==========================================
+    // ========================================================
+    // 23. LIVE PREVIEW
+    // ========================================================
 
+    /// <summary>
+    /// Preview chỉ điều khiển Visual.
+    ///
+    /// Không tạo WaveState Attack.
+    /// Không gọi ScanWaveHits.
+    /// Không gọi ScanGrassHits.
+    ///
+    /// Vì vậy khi bật Preview, bụi cây không bị
+    /// kích hoạt lá liên tục.
+    /// </summary>
+    private void UpdateLivePreview()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        if (!enableLivePreview ||
+            !wavePrefab ||
+            !weaponVisual ||
+            !playerMovement ||
+            !weaponVisual.EquippedWeapon ||
+            !weaponVisual.EquippedWeapon.IsMelee)
+        {
+            DestroyLivePreview();
+            return;
+        }
+
+        if (previewVisual &&
+            previewSourcePrefab != wavePrefab)
+        {
+            DestroyLivePreview();
+        }
+
+        if (!previewVisual)
+            CreateLivePreview();
+
+        if (!previewVisual)
+            return;
+
+        Vector3 aim = ResolveAimDirection();
+        Vector3 origin = ResolveAttackOrigin(aim);
+
+        Vector3 position =
+            origin + Vector3.up * waveHeight;
+
+        Quaternion rotation =
+            Quaternion.LookRotation(aim, Vector3.up);
+
+        previewVisual.transform.SetPositionAndRotation(
+            position,
+            rotation
+        );
+
+        float progress;
+
+        if (livePreviewMode ==
+            LivePreviewMode.HoldAtProgress)
+        {
+            progress =
+                Mathf.Clamp01(previewProgress);
+        }
+        else
+        {
+            float elapsed =
+                Time.time - previewStartedAt;
+
+            progress = Mathf.Repeat(
+                elapsed / EffectiveDuration,
+                1f
+            );
+        }
+
+        float radius =
+            Mathf.Lerp(
+                NearRange,
+                FarRange,
+                progress
+            );
+
+        float ppu = ResolvePixelsPerUnit();
+
+        float worldStep =
+            ResolveWorldPixelStep(ppu);
+
+        int screenStep =
+            ResolveScreenPixelStep(origin, ppu);
+
+        int segments =
+            CalculateAutomaticStripSegments();
+
+        bool cameraScreenMode =
+            pixelSnapMode ==
+            ZimboBatArcWaveVisual.PixelSnapMode.CameraScreenPixels;
+
+        bool changed =
+            radius != lastPreviewRadius ||
+            EffectiveWidth != lastPreviewWidth ||
+            EffectiveAngle != lastPreviewAngle ||
+            worldStep != lastPreviewPixelStep ||
+            segments != lastPreviewSegments ||
+            screenStep != lastPreviewScreenStep ||
+            pixelSnapMode != lastPreviewSnapMode;
+
+        if (cameraScreenMode &&
+            (position != lastPreviewPosition ||
+             rotation != lastPreviewRotation))
+        {
+            changed = true;
+        }
+
+        if (changed)
+        {
+            if (!gameplayCamera)
+                gameplayCamera = Camera.main;
+
+            previewVisual.SetArc(
+                radius,
+                EffectiveWidth,
+                EffectiveAngle,
+                worldStep,
+                segments,
+                pixelSnapMode,
+                gameplayCamera,
+                screenStep
+            );
+
+            lastPreviewRadius = radius;
+            lastPreviewWidth = EffectiveWidth;
+            lastPreviewAngle = EffectiveAngle;
+            lastPreviewPixelStep = worldStep;
+
+            lastPreviewSegments = segments;
+            lastPreviewScreenStep = screenStep;
+            lastPreviewSnapMode = pixelSnapMode;
+
+            lastPreviewPosition = position;
+            lastPreviewRotation = rotation;
+        }
+
+        previewVisual.SetNormalizedLifetime(progress);
+    }
+
+    private void CreateLivePreview()
+    {
+        if (!wavePrefab)
+            return;
+
+        Vector3 aim = ResolveAimDirection();
+        Vector3 origin = ResolveAttackOrigin(aim);
+
+        Vector3 position =
+            origin + Vector3.up * waveHeight;
+
+        Quaternion rotation =
+            Quaternion.LookRotation(aim, Vector3.up);
+
+        previewVisual = Instantiate(
+            wavePrefab,
+            position,
+            rotation
+        );
+
+        previewVisual.name =
+            "Bat Wave - LIVE PREVIEW (Visual Only)";
+
+        previewSourcePrefab = wavePrefab;
+        previewStartedAt = Time.time;
+
+        ResetPreviewCache();
+    }
+
+    private void ResetPreviewCache()
+    {
+        lastPreviewRadius = float.NaN;
+        lastPreviewWidth = float.NaN;
+        lastPreviewAngle = float.NaN;
+        lastPreviewPixelStep = float.NaN;
+
+        lastPreviewSegments = -1;
+        lastPreviewScreenStep = -1;
+    }
+
+    private void DestroyLivePreview()
+    {
+        if (previewVisual)
+        {
+            if (Application.isPlaying)
+                Destroy(previewVisual.gameObject);
+            else
+                DestroyImmediate(previewVisual.gameObject);
+        }
+
+        previewVisual = null;
+        previewSourcePrefab = null;
+
+        ResetPreviewCache();
+    }
+
+    // ========================================================
+    // 24. ENEMY / SURFACE DAMAGE
+    // ========================================================
+
+    /// <summary>
+    /// Quét vùng damage của sóng thật.
+    ///
+    /// Giữ nguyên:
+    /// - Enemy Health.
+    /// - WeaponData meleeDamage.
+    /// - Knockback.
+    /// - Death Variant.
+    /// - Material Impact.
+    ///
+    /// Không tìm Grass trong hàm này.
+    /// Grass được quét riêng ở ScanGrassHits.
+    /// </summary>
     private void ScanWaveHits(
         WaveState wave,
         float fromRadius,
         float toRadius)
     {
+        if (EffectiveAngle <= 0f)
+            return;
+
+        EnsureColliderBuffer();
+
+        float near = NearRange;
+        float far = FarRange;
+        float width = EffectiveWidth;
+
         Vector3 scanCenter =
             wave.origin +
             Vector3.up * hitDetectionHeight;
 
         int count = Physics.OverlapSphereNonAlloc(
             scanCenter,
-            maxRange + waveWidth,
+            far + width,
             nearbyColliders,
             hitLayers,
             QueryTriggerInteraction.Collide
         );
 
-        float halfWidth = waveWidth * 0.5f;
-
-        float minDot = Mathf.Cos(
-            arcAngle * 0.5f * Mathf.Deg2Rad
-        );
+        float halfWidth = width * 0.5f;
 
         float startRadius = Mathf.Max(
-            minRange,
-            fromRadius - halfWidth
+            near,
+            Mathf.Min(fromRadius, toRadius) - halfWidth
         );
 
         float endRadius = Mathf.Min(
-            maxRange,
-            toRadius + halfWidth
+            far,
+            Mathf.Max(fromRadius, toRadius) + halfWidth
         );
 
-        int limit =
-            Mathf.Min(count, maxTargetsToProcess);
+        bool fullCircle =
+            EffectiveAngle >= 359.999f;
 
-        for (int i = 0; i < limit; i++)
+        float minDot = fullCircle
+            ? -1f
+            : Mathf.Cos(
+                EffectiveAngle * 0.5f * Mathf.Deg2Rad
+            );
+
+        for (int i = 0; i < count; i++)
         {
             Collider collider = nearbyColliders[i];
 
@@ -863,28 +1831,28 @@ public class ZimboBatWaveAttack : MonoBehaviour
 
             float distance = toTarget.magnitude;
 
-            if (distance < 0.0001f ||
-                distance < minRange ||
-                distance > maxRange)
+            if (distance < near ||
+                distance > far)
+            {
+                continue;
+            }
+
+            if (distance < startRadius ||
+                distance > endRadius)
             {
                 continue;
             }
 
             Vector3 direction =
-                toTarget / distance;
+                distance > 0.000001f
+                    ? toTarget / distance
+                    : wave.direction;
 
-            if (Vector3.Dot(
-                wave.direction,
-                direction
-            ) < minDot)
-            {
-                continue;
-            }
-
-            // Vệt sóng phải đi tới bán kính này
-            // thì mục tiêu mới trúng.
-            if (distance < startRadius ||
-                distance > endRadius)
+            if (!fullCircle &&
+                Vector3.Dot(
+                    wave.direction,
+                    direction
+                ) < minDot)
             {
                 continue;
             }
@@ -910,7 +1878,7 @@ public class ZimboBatWaveAttack : MonoBehaviour
             if (logWaveHits)
             {
                 Debug.Log(
-                    "[Bat Wave] HIT " +
+                    "[Bat Wave] HIT: " +
                     collider.name +
                     " | Distance: " +
                     distance.ToString("F2"),
@@ -920,9 +1888,9 @@ public class ZimboBatWaveAttack : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // IMPACT PARTICLES
-    // ==========================================
+    // ========================================================
+    // 25. MATERIAL IMPACT
+    // ========================================================
 
     private void SpawnImpact(
         Collider collider,
@@ -957,8 +1925,6 @@ public class ZimboBatWaveAttack : MonoBehaviour
             }
         }
 
-        // Prefab dự phòng khi không tạo được
-        // RaycastHit chính xác.
         if (!fallbackHitPrefab)
             return;
 
@@ -969,17 +1935,21 @@ public class ZimboBatWaveAttack : MonoBehaviour
         );
 
         fx.Play(true);
+
         Destroy(fx.gameObject, 3f);
     }
 
-    // ==========================================
-    // GIZMOS
-    // ==========================================
+    // ========================================================
+    // 26. GIZMOS
+    // ========================================================
 
     private void OnDrawGizmosSelected()
     {
-        if (!showAttackGizmos)
+        if (!showAttackGizmos ||
+            EffectiveAngle <= 0f)
+        {
             return;
+        }
 
         ZimboPlayerMovement player = playerMovement
             ? playerMovement
@@ -996,29 +1966,28 @@ public class ZimboBatWaveAttack : MonoBehaviour
 
         aim.Normalize();
 
-        Vector3 origin = ResolvePreviewOrigin(
-            player,
-            aim
-        );
-
         Vector3 center =
-            origin + Vector3.up * waveHeight;
+            ResolvePreviewOrigin(player, aim) +
+            Vector3.up * waveHeight;
 
         Gizmos.color =
             new Color(1f, 0.75f, 0.2f, 1f);
 
-        const int Steps = 48;
+        int steps = Mathf.Max(
+            48,
+            Mathf.CeilToInt(EffectiveAngle / 3f)
+        );
 
         Vector3 previousNear = Vector3.zero;
         Vector3 previousFar = Vector3.zero;
 
-        for (int i = 0; i <= Steps; i++)
+        for (int i = 0; i <= steps; i++)
         {
-            float t = (float)i / Steps;
+            float t = (float)i / steps;
 
             float degrees = Mathf.Lerp(
-                -arcAngle * 0.5f,
-                arcAngle * 0.5f,
+                -EffectiveAngle * 0.5f,
+                EffectiveAngle * 0.5f,
                 t
             );
 
@@ -1028,30 +1997,36 @@ public class ZimboBatWaveAttack : MonoBehaviour
                     Vector3.up
                 ) * aim;
 
-            Vector3 near =
-                center + direction * minRange;
+            Vector3 nearPoint =
+                center + direction * NearRange;
 
-            Vector3 far =
-                center + direction * maxRange;
+            Vector3 farPoint =
+                center + direction * FarRange;
 
             if (i > 0)
             {
                 Gizmos.DrawLine(
                     previousNear,
-                    near
+                    nearPoint
                 );
 
                 Gizmos.DrawLine(
                     previousFar,
-                    far
+                    farPoint
                 );
             }
 
-            if (i == 0 || i == Steps)
-                Gizmos.DrawLine(near, far);
+            if (EffectiveAngle < 359.999f &&
+                (i == 0 || i == steps))
+            {
+                Gizmos.DrawLine(
+                    nearPoint,
+                    farPoint
+                );
+            }
 
-            previousNear = near;
-            previousFar = far;
+            previousNear = nearPoint;
+            previousFar = farPoint;
         }
     }
 
@@ -1065,8 +2040,9 @@ public class ZimboBatWaveAttack : MonoBehaviour
         {
             anchor = player.transform;
         }
-        else if (originMode == WaveOriginMode.CustomTransform &&
-                 customOrigin)
+        else if (
+            originMode == WaveOriginMode.CustomTransform &&
+            customOrigin)
         {
             anchor = customOrigin;
         }
@@ -1078,7 +2054,11 @@ public class ZimboBatWaveAttack : MonoBehaviour
         }
 
         Vector3 right =
-            new Vector3(aim.z, 0f, -aim.x);
+            new Vector3(
+                aim.z,
+                0f,
+                -aim.x
+            );
 
         return anchor.position +
             right * wavePositionOffset.x +
@@ -1086,45 +2066,32 @@ public class ZimboBatWaveAttack : MonoBehaviour
             aim * wavePositionOffset.z;
     }
 
-    // ==========================================
-    // CLEANUP
-    // ==========================================
+    // ========================================================
+    // 27. CLEANUP
+    // ========================================================
 
     private void OnDisable()
     {
         foreach (WaveState wave in waves)
         {
-            if (wave.visual)
-            {
-                if (Application.isPlaying)
-                    Destroy(wave.visual.gameObject);
-                else
-                    DestroyImmediate(wave.visual.gameObject);
-            }
+            if (!wave.visual)
+                continue;
+
+            if (Application.isPlaying)
+                Destroy(wave.visual.gameObject);
+            else
+                DestroyImmediate(wave.visual.gameObject);
         }
 
         waves.Clear();
-        lastAttackToken = float.NegativeInfinity;
+
+        lastAttackToken =
+            float.NegativeInfinity;
+
+        DestroyLivePreview();
     }
 
-    private void OnValidate()
-    {
-        minRange = Mathf.Max(0f, minRange);
-
-        maxRange = Mathf.Max(
-            minRange + 0.05f,
-            maxRange
-        );
-
-        fallbackPixelsPerUnit =
-            Mathf.Max(1f, fallbackPixelsPerUnit);
-
-        travelTime = Mathf.Max(0.05f, travelTime);
-
-        arcSegments =
-            Mathf.Clamp(arcSegments, 12, 128);
-
-        maxTargetsToProcess =
-            Mathf.Clamp(maxTargetsToProcess, 16, 256);
-    }
+    // Không dùng OnValidate để tự ép các thông số.
+    // Các giá trị người dùng nhập được giữ nguyên
+    // trong Inspector và được xử lý an toàn khi chạy.
 }

@@ -99,3 +99,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5ee40a860f9e4493bff165e628a01c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enableColorOverLifetime: 1
+  colorOverLifetime:
+    serializedVersion: 2
+    key0: {r: 1, g: 0.956761, b: 0.740566, a: 1}
+    key1: {r: 1, g: 0.8045367, b: 0.07843137, a: 1}
+    key2: {r: 1, g: 0.15667056, b: 0.07058823, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 5590
+    ctime1: 28142
+    ctime2: 44525
+    ctime3: 62644
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 57632
+    atime2: 65535
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 4
+    m_NumAlphaKeys: 3
+  buildRealPixelCells: 1
+  maxPixelCells: 8192
+  logMaterialWarnings: 0
+  logPixelMeshWarnings: 0

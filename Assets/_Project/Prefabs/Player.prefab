@@ -199,25 +199,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c4f2a89a9a684cc1ac2d2ed128d44eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponVisual: {fileID: 0}
-  playerMovement: {fileID: 0}
+  weaponVisual: {fileID: 4108286900492116102}
+  playerMovement: {fileID: 1357920730838551796}
   wavePrefab: {fileID: 4941377790998171490, guid: 4ee5432b02e794954b6ed53fee7cafd5, type: 3}
-  minRange: 0.25
-  maxRange: 1.6
-  arcAngle: 110
-  waveWidth: 0.18
-  travelTime: 0.22
-  waveHeight: 0.52
+  attackStartDelay: 0.2
+  additionalDamageDelay: 0
+  travelTime: 0.2
+  minRange: 0
+  maxRange: 1.4
+  arcAngle: 360
+  waveWidth: 0.5
+  originMode: 0
+  customOrigin: {fileID: 2520938545849038435}
+  wavePositionOffset: {x: 0, y: 0, z: 0.8}
+  waveHeight: 0.12
+  hitDetectionHeight: 0
+  pixelSnapMode: 2
+  pixelReferenceRenderer: {fileID: 2285846127693983149}
+  fallbackPixelsPerUnit: 8
+  spritePixelsPerStep: 1
   pixelStep: 0.045
-  arcSegments: 64
+  screenPixelsPerStep: 1
+  autoScreenPixelScale: 0
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  hitDetectionHeight: 0.5
+  enableWaveDamage: 1
   impactOnMarkedSurfaces: 1
   fallbackHitPrefab: {fileID: 0}
-  enableWaveDamage: 1
   maxTargetsToProcess: 128
+  enableGrassInteraction: 1
+  grassTriggerLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  logGrassInteractions: 0
+  enableLivePreview: 0
+  livePreviewMode: 0
+  previewProgress: 0.5
   showAttackGizmos: 1
   logWaveHits: 0
 --- !u!1 &2496200455153074066
