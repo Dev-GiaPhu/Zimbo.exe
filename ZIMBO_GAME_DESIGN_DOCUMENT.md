@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 | Phối cảnh | **2.5D**, nhân vật là sprite trong môi trường 3D, gameplay trên XZ, Y là độ cao | [ĐÃ XÁC NHẬN/HIỆN CÓ] |
 | Mỹ thuật | **Pixel art**, ưu tiên đúng kích thước pixel, nhiều sprite và môi trường hậu tận thế | [ĐÃ XÁC NHẬN/HIỆN CÓ] |
 | Nền tảng | **PC trước**, di động có thể xem xét sau | [ĐÃ GHI NHẬN] |
-| Thể loại chính | **Manh mối từ hồ sơ chat cũ:** game sinh tồn trước số lượng lớn Zimbo, được so sánh với **Vampire Survivors**; chưa xác nhận đây vẫn là hướng thiết kế hiện tại hoặc các cơ chế cụ thể của trò chơi đó. | [GHI NHẬN TỪ CHAT CŨ — CẦN XÁC NHẬN LẠI] |
+| Thể loại chính | **ĐÃ XÁC NHẬN (mức tổng quan):** Zimbo.exe có hướng gameplay tương tự mô tả “sinh tồn trước nhiều Zimbo, lấy cảm hứng từ Vampire Survivors” **nhưng có nhiều điểm khác biệt**. Thể loại chi tiết và các điểm khác biệt vẫn **CHƯA CHỐT**. | [XÁC NHẬN KHÁI QUÁT — CẦN LÀM RÕ] |
 | Chơi đơn/đa người | Chưa được chốt | [CHƯA CHỐT] |
 | Mục tiêu của người chơi | Chưa được chốt | [CHƯA CHỐT] |
 | Độ dài một lượt chơi/chiến dịch | Chưa được chốt | [CHƯA CHỐT] |
@@ -34,7 +34,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 2. Tầm nhìn và đặc trưng của game
 
-**Elevator pitch một câu:** [CHƯA CHỐT]. **Manh mối trước đây:** người chơi sinh tồn khi bị nhiều Zimbo vây đuổi; cảm hứng nhịp chiến đấu kiểu *Vampire Survivors* (nguồn: hồ sơ kiểm kê Zimbo_Project_Audit_2026-10-29.md ghi nhận lời người dùng trong chat trước; không phải trích dẫn GDD chính thức). Chưa đủ dữ liệu để xác định điểm khác biệt của Zimbo.exe.
+**Elevator pitch một câu:** [CHƯA CHỐT]. **Định hướng đã xác nhận ở mức khái quát (2026-10-31):** Có nét tương tự ý tưởng sinh tồn trước nhiều Zimbo / *Vampire Survivors*, nhưng **nhiều khác biệt đáng kể**. Chưa đủ thông tin viết elevator pitch chính thức hoặc khẳng định các cơ chế giống *Vampire Survivors*.
 
 **Trải nghiệm cốt lõi:** [CHƯA CHỐT — người chơi làm gì phần lớn thời gian và thấy điều gì thú vị].
 
@@ -131,7 +131,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 14. Các câu hỏi thiết kế cần người dùng trả lời (ưu tiên từ cao xuống thấp)
 
-**Q1 [ƯU TIÊN CAO NHẤT]:** Bản ghi trước đây nói Zimbo.exe là game **sinh tồn trước đàn Zimbo**, có tham chiếu nhịp chơi của **Vampire Survivors**. **Đây có còn là hướng thiết kế bạn đang theo đuổi không?** Nếu có, mục tiêu thắng/thua và mức tự động/thủ công của chiến đấu vẫn cần làm rõ.
+**Q1 [ĐANG LÀM RÕ]:** Người dùng đã chọn **“Tương tự nhưng có nhiều điểm khác biệt”** khi được hỏi về game sinh tồn trước đàn Zimbo / tham chiếu *Vampire Survivors*. **Những khác biệt nào quyết định bản sắc Zimbo.exe?** Cần phân biệt nội dung người dùng chọn với các cơ chế do AI gợi ý; cho phép chọn nhiều mục và “Khác / Ghi chú”.
 
 Q2. Người chơi có khám phá một thế giới liên tục, vượt màn, sống theo ngày hay chiến đấu từng đợt? Cấu trúc một phiên chơi?
 
@@ -160,6 +160,7 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 ## 16. Nhật ký thay đổi / quyết định
 
 - **2026-10-31 — v0.1:** Khởi tạo bản GDD dựa trên nguồn kỹ thuật và các yêu cầu đã ghi nhận. Chưa có bản mô tả thể loại, game loop và điều kiện thắng/thua trực tiếp từ người dùng; các mục này để mở có chủ đích.
+- **2026-10-31 — Bổ sung xác nhận về định hướng:** Khi được hỏi game có còn là sinh tồn trước nhiều Zimbo, lấy cảm hứng từ Vampire Survivors không, người dùng chọn **“Tương tự nhưng có nhiều điểm khác biệt”**. Chỉ chốt mức *có tương đồng nhưng khác đáng kể*; chưa chốt chính xác những khác biệt, cơ chế tự động tấn công, progression, thể loại con hoặc mục tiêu thắng/thua.
 
 ## 17. Bổ sung chứng cứ từ lịch sử chat và tài liệu Project (2026-10-31)
 
@@ -173,6 +174,6 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 
 ### Hành động thiết kế
 
-- Đánh dấu hướng **sinh tồn trước đàn Zimbo, tham chiếu Vampire Survivors** là **cần người dùng tái xác nhận**, chưa chốt thể loại hoặc hệ thống auto-attack/level-up/loot.
+- Từ câu trả lời trực tiếp sau này (2026-10-31), hướng so sánh với *Vampire Survivors* **đã được người dùng xác nhận ở mức tương đồng khái quát nhưng có nhiều điểm khác biệt**. Những khác biệt, thể loại cụ thể, auto-attack, level-up và loot vẫn CHƯA được xác nhận.
 - Kiến trúc đường đi, crowd và năng lực hàng đàn được ghi như ràng buộc gameplay kỹ thuật có chứng cứ.
 - Sau khi người dùng xác nhận hướng game, hỏi tiếp core loop, mục tiêu thắng/thua, tiến trình và scope V1; cập nhật roadmap vốn mới là giả định.
