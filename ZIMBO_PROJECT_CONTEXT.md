@@ -487,3 +487,11 @@ Setup: replace both Player scripts, add material upgrade Editor script, Unity re
 - Người dùng yêu cầu **xóa thiết lập/script không còn tác dụng**, nhưng giữ API, component hoặc tham số vẫn có công dụng ở mode khác hoặc có khả năng tái sử dụng thực tế. Kiểm tra caller, serialization, prefab, scene và công cụ Editor trước khi loại bỏ. Quy tắc chung đã bổ sung trong AI_PROJECT_WORKING_RULES.md.
 - Bat Wave cần **preview luôn bật mặc định khi Play**, có chế độ **Loop** để xem liên tục và **Hold** để đứng yên ở một mức tiến độ hiệu ứng (0..1). Inspector cần chỉnh live mà hiệu ứng cập nhật ngay. Preview chỉ trực quan, không gây damage, impact hay trigger attack; di chuyển theo Weapon/Player/Offset và được hủy khi tắt.
 - Giữ API Visual cho fallback nếu còn cần, nhưng không hiện Arc Segments trong Inspector. Không chỉnh gameplay main; gửi nguyên file .cs trong chat. Chưa có xác nhận compile/test.
+
+## AN. Lưu cấu hình Bat Wave khi Play (2026-10-31 — requested, chưa chạy Unity)
+
+- Người dùng yêu cầu **nút lưu thông số chỉnh trong Unity Play Mode**, không mất sau khi thoát Play.
+- Chọn cách **một Custom Inspector Editor-only mới** cho ZimboBatWaveAttack, giữ nguyên runtime Bat Wave Attack/Visual scripts, không tạo hệ thống Save gameplay hoặc EditorWindow dư. Button trong Inspector lúc Play chụp cấu hình số/bool/enum/Vector3/LayerMask đang dùng và, nếu preview đang tồn tại, Gradient Color Over Lifetime + Real Pixel Cells settings của preview Visual.
+- Lưu snapshot tạm bằng EditorPrefs theo project khi nhấn. Khi Unity báo EnteredEditMode, tự áp dụng cấu hình vào đúng Player instance trong scene (GlobalObjectId + hierarchy fallback), ghi prefab instance overrides và SaveScene xuống đĩa; dùng LoadPrefabContents/SaveAsPrefabAsset để lưu Visual config vào source wave prefab độc lập. Nút fallback Restore khi Edit nếu có snapshot chưa áp dụng.
+- Không chụp hay ghi đè các UnityEngine.Object references bị sửa tạm trong Play; chúng giữ từ Edit Mode. Chỉ capture config khi người dùng nhấn; chỉnh tiếp trong Play cần nhấn lại. Nếu không có Visual preview, chỉ lưu Attack settings.
+- Chỉ gửi nguyên .cs Editor script inline với chú thích tiếng Việt, không thay gameplay main, chưa compile/test được trong Unity.
