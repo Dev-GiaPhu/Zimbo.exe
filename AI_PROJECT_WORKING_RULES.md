@@ -146,6 +146,28 @@ Không đánh đồng các trạng thái trên.
 - **CHỈ NHẮC KHI ĐÃ XÁC NHẬN:** Nếu người dùng mới nhận code, chỉ báo chạy được một phần, vẫn còn lỗi hoặc chưa kiểm thử, không mặc định công việc hoàn tất và không yêu cầu commit “thành công”. Nếu người dùng đã xác nhận commit mốc đó, không nhắc lại cùng mốc một cách máy móc. Khi không dùng Git hoặc người dùng có quy trình checkpoint khác, nhắc cách lưu phiên bản tương ứng.
 - **KHÔNG TỰ COMMIT:** Lời nhắc không phải quyền ghi repository. AI không được commit/push mã nguồn thay người dùng trừ khi có chỉ thị và quyền cụ thể; mọi thao tác Git phải tôn trọng quy tắc nhánh/quyền hiện hành.
 
+## 10A. Nhánh `ai-context` bắt buộc cho tài liệu AI — ÁP DỤNG MỌI DỰ ÁN
+
+**QUY TẮC CỐ ĐỊNH, BẮT BUỘC:** Khi làm việc trên **bất kỳ dự án nào có Git repository** và người dùng đã cấp quyền cập nhật tài liệu, **toàn bộ dữ liệu phục vụ AI** phải được **tạo, cập nhật và commit CHỈ trên nhánh riêng có tên chính xác `ai-context` của repository đó**. Không đưa các commit tài liệu AI sang `main`, `master`, `develop`, `dev`, `release`, nhánh feature, hay **bất kỳ nhánh nào người dùng đang làm việc**, bất kể tên gọi.
+
+**Các loại nội dung bắt buộc thuộc `ai-context` khi được lưu bằng Git:**
+- Bộ luật/quy tắc phối hợp AI, hướng dẫn cho chat mới và quy trình bàn giao.
+- Hồ sơ dự án, kiến trúc do AI tóm tắt để ghi nhớ, các quyết định kỹ thuật và nhật ký thay đổi bối cảnh.
+- Tiến độ, kế hoạch, checklist theo dõi, mốc kiểm thử, việc đã hoàn thành/chưa hoàn thành và hướng phát triển tiếp.
+- Nhật ký lỗi, ghi chú debug, phân tích, đánh giá và các tài liệu nội bộ **chỉ nhằm duy trì ngữ cảnh làm việc với AI**.
+
+**Quy trình bắt buộc trước mọi lần ghi tài liệu:**
+1. Xác định đúng **repository** của dự án hiện tại và kiểm tra sự tồn tại của nhánh **`ai-context`**. Đây là nhánh **riêng của mỗi repository**, không dùng chung nhánh giữa các dự án.
+2. Nếu chưa có nhánh `ai-context`, chỉ khởi tạo nhánh riêng **sau khi có quyền thực hiện thao tác Git phù hợp**; không tạo một commit tài liệu tạm trên `main` hoặc nhánh đang làm rồi mới chuyển nhánh.
+3. Đọc bản tài liệu và phiên bản/SHA mới nhất **trên `ai-context`**. Khi được phép cập nhật, ghi **đích rõ ràng vào `ai-context`**, không dựa vào checkout hiện tại hoặc default branch.
+4. Chỉ commit **những file tài liệu AI đã được cho phép** trên `ai-context`. Không đưa code/asset gameplay, ứng dụng, cấu hình build hoặc thay đổi khác của người dùng vào commit tài liệu AI.
+5. **Không merge, cherry-pick, rebase đưa commit tài liệu AI sang nhánh phát triển**, không mở Pull Request của `ai-context` vào nhánh người dùng đang làm nếu không có yêu cầu rõ ràng. Không tự thay đổi branch/check-out hoặc working tree của người dùng.
+6. Xác minh nhánh và commit đích sau thao tác; báo rõ **nhánh `ai-context` đã được cập nhật và nhánh làm việc không đổi**. Nếu không có quyền hoặc thiếu công cụ, chỉ cung cấp nội dung đề xuất để người dùng tự đưa lên `ai-context`, tuyệt đối không ghi tạm sang nhánh khác.
+
+**Phân biệt loại tài liệu:** Tài liệu **phục vụ sản phẩm/dự án thực tế** mà người dùng chủ động yêu cầu đưa vào codebase (ví dụ README phát hành, hướng dẫn cài đặt cho khách hàng, API docs của sản phẩm) **không mặc nhiên** là tài liệu AI. Chỉ các ghi chú/quy tắc/bàn giao/tiến độ **phục vụ chính AI** mới bắt buộc đặt ở `ai-context`. Với tài liệu sản phẩm, làm theo yêu cầu và quyền ghi riêng của người dùng, không tự ý đưa vào `ai-context`.
+
+**Quy tắc này không cấp quyền ghi tự động:** Có branch `ai-context` không có nghĩa AI được tự ý tạo/sửa mọi file, branch hoặc repository. Vẫn phải tuân thủ danh sách file và phạm vi người dùng đã ủy quyền. Nếu lịch sử trước đây từng có commit tài liệu AI trong `main`, **không tự sửa lại lịch sử Git**; quy tắc áp dụng cho mọi cập nhật mới về sau và việc dọn lịch sử cần chỉ thị riêng.
+
 ## 11. Quản lý hồ sơ bối cảnh của từng dự án
 
 - File này là **bộ quy tắc chung**, không phải nhật ký kỹ thuật của mọi dự án.
@@ -181,6 +203,7 @@ Không thêm một hệ thống hoặc công đoạn cài đặt không cần th
 - [ ] Đã nêu các thiết lập và kiểm tra cần thiết, không bỏ sót phụ thuộc.
 - [ ] Không tuyên bố đã compile/test/chạy nếu chưa thực hiện.
 - [ ] Nếu người dùng vừa xác nhận một tính năng hoạt động: **đã nhắc commit/checkpoint nổi bật ở đầu phản hồi và đề xuất commit message trước khi chuyển việc** (trừ khi đã commit).
+- [ ] Tất cả **quy tắc, tiến độ, hồ sơ, nhật ký và bàn giao phục vụ AI** (nếu được phép ghi) chỉ commit trên nhánh **`ai-context` của chính repository đó**; không vào `main` hoặc nhánh người dùng đang làm.
 - [ ] Không ghi repository hoặc tạo commit ngoài đúng quyền người dùng cấp.
 - [ ] Không đưa thông tin của dự án trước sang dự án mới.
 
