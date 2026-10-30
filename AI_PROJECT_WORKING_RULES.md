@@ -105,6 +105,14 @@ Với mọi thiết lập hiển thị trong Inspector, EditorWindow, Custom Ins
 - Giữ sự phân tách trách nhiệm phù hợp: dữ liệu/cấu hình đặt tại nguồn sở hữu; runtime không tự ý ghi đè cấu hình được thiết kế để người dùng chỉnh trong asset hoặc giao diện.
 - Khi phát hiện một bất cập khác ngoài phạm vi yêu cầu, nêu nó riêng biệt; không tự ý sửa lan rộng nếu chưa cần thiết.
 
+## 8A. Tinh gọn thông minh: xóa phần dư, bảo toàn phần còn giá trị
+
+- Khi chỉnh sửa tính năng, rà soát mọi trường Inspector, control Editor, component, helper, enum, code path và asset liên quan. **Xóa phần thực sự không còn tác dụng**; không để lại ô điều chỉnh không ảnh hưởng kết quả hoặc Tooltip gây hiểu nhầm.
+- **Phân biệt kỹ trước khi xóa:** (1) Không còn caller hoặc công dụng thực tế: xóa; (2) Không dùng trong mode này nhưng vẫn cần cho mode khác: giữ hoặc ẩn khi không áp dụng; (3) API, prefab, scene, hệ thống khác đang tham chiếu hoặc có nhu cầu tái sử dụng rõ ràng: bảo toàn tương thích; (4) Chỉ suy đoán mơ hồ sẽ cần về sau: không phải lý do giữ code thừa; (5) Chưa xác minh hết tham chiếu: không xóa liều.
+- **Kiểm tra serialization và phụ thuộc** trước khi bỏ trường hoặc component. Có thể bỏ control Inspector nhưng giữ API/helper nội bộ nếu thực sự còn phục vụ chế độ dự phòng hoặc tính năng tương tự.
+- Không thay cái cũ bằng nhiều thiết lập mới chỉ để “tinh gọn”. Giữ giao diện ít control nhưng chính xác và có ý nghĩa.
+- Với hiệu ứng cần canh trong Play Mode, khi người dùng yêu cầu hãy hỗ trợ **xem trước liên tục và giữ cố định một tiến độ được chọn**, thay đổi giá trị có thể xem lại ngay. Preview chỉ hiển thị, không gây damage, tiêu hao hoặc tác động gameplay; dọn instance xem trước khi tắt. Nêu rõ chỉnh sửa trong Play Mode thường không được Unity lưu sau khi thoát Play.
+
 ## 9. Debug, kiểm thử và báo cáo trạng thái
 
 Khi người dùng báo lỗi:
