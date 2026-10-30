@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 | Phối cảnh | **2.5D**, nhân vật là sprite trong môi trường 3D, gameplay trên XZ, Y là độ cao | [ĐÃ XÁC NHẬN/HIỆN CÓ] |
 | Mỹ thuật | **Pixel art**, ưu tiên đúng kích thước pixel, nhiều sprite và môi trường hậu tận thế | [ĐÃ XÁC NHẬN/HIỆN CÓ] |
 | Nền tảng | **PC trước**, di động có thể xem xét sau | [ĐÃ GHI NHẬN] |
-| Thể loại chính | **Chưa có mô tả chốt**: có chiến đấu với Zimbo nhưng chưa đủ dữ liệu để kết luận “survival”, “roguelite”, “nhiệm vụ”, “open world”, v.v. | [CHƯA CHỐT] |
+| Thể loại chính | **Manh mối từ hồ sơ chat cũ:** game sinh tồn trước số lượng lớn Zimbo, được so sánh với **Vampire Survivors**; chưa xác nhận đây vẫn là hướng thiết kế hiện tại hoặc các cơ chế cụ thể của trò chơi đó. | [GHI NHẬN TỪ CHAT CŨ — CẦN XÁC NHẬN LẠI] |
 | Chơi đơn/đa người | Chưa được chốt | [CHƯA CHỐT] |
 | Mục tiêu của người chơi | Chưa được chốt | [CHƯA CHỐT] |
 | Độ dài một lượt chơi/chiến dịch | Chưa được chốt | [CHƯA CHỐT] |
@@ -34,7 +34,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 2. Tầm nhìn và đặc trưng của game
 
-**Elevator pitch một câu:** [CHƯA CHỐT — cần lời mô tả của người dùng].
+**Elevator pitch một câu:** [CHƯA CHỐT]. **Manh mối trước đây:** người chơi sinh tồn khi bị nhiều Zimbo vây đuổi; cảm hứng nhịp chiến đấu kiểu *Vampire Survivors* (nguồn: hồ sơ kiểm kê Zimbo_Project_Audit_2026-10-29.md ghi nhận lời người dùng trong chat trước; không phải trích dẫn GDD chính thức). Chưa đủ dữ liệu để xác định điểm khác biệt của Zimbo.exe.
 
 **Trải nghiệm cốt lõi:** [CHƯA CHỐT — người chơi làm gì phần lớn thời gian và thấy điều gì thú vị].
 
@@ -78,12 +78,14 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 - **[HIỆN CÓ]** ZimboSmall có NavMeshAgent tìm đường và CharacterController đảm nhiệm di chuyển vật lý; phát hiện/đuổi Player, dừng ở khoảng cách cấu hình. Có HP, Knockback, Death animation và phản hồi trúng đòn.
 - **[HIỆN CÓ TRONG ASSET PACK, KHÔNG CÓ NGHĨA ĐÃ TRIỂN KHAI]** Các sprite enemy khác gồm Zombie_Big, Zombie_Axe và các nhóm asset khác.
 - **[ROADMAP ĐỀ XUẤT]** Zimbo Attack thực tế, canh damage theo frame, gây sát thương cho Player; rồi hệ thống sinh quái.
+- **[GHI NHẬN TỪ CHAT CŨ]** Người dùng đã yêu cầu Zimbo có va chạm vật lý, tìm đường vòng vật cản, hạn chế chồng lên nhau khi thành đàn và tối ưu cho số lượng quái lớn. Đây là ràng buộc gameplay/performance có bằng chứng trong hồ sơ kiểm kê cũ; CHƯA có số lượng mục tiêu/FPS chính thức.
 - **[CHƯA CHỐT]** Vai trò/tốc độ/độ khó từng loại Zimbo, Spawn Rules, AI ngoài combat, mật độ theo thời gian, miniboss/boss.
 
 ## 7. Thế giới, màn chơi và môi trường
 
 - **[HIỆN CÓ]** SampleScene, tilemap/mesh collider, môi trường cây cỏ/đồ vật, prefab Chunk; ánh sáng URP; nhiều asset thiên nhiên, xe cộ, công trình từ PostApocalypse Asset Pack.
 - **[HIỆN CÓ]** Tương tác hình ảnh với vật liệu: kim loại, gỗ, đá, mặt đất, Zimbo; bụi cây có lá văng.
+- **[GHI NHẬN TỪ LỊCH SỬ CODE VÀ CHAT]** Project có cấu trúc Chunk và một Chunk mẫu; đã từng trao đổi về khả năng tạo nhiều chunk và điều hướng NavMesh theo chunk. Nhưng chưa có bằng chứng rằng thế giới **vô hạn/procedural** là GDD đã chốt.
 - **[CHƯA CHỐT]** Kích thước bản đồ, map thủ công/procedural, mở rộng vô hạn hay chia màn, biome, tòa nhà có thể vào, vòng ngày đêm, thời tiết, phá hủy/thu thập môi trường.
 - **[CHƯA CHỐT]** Các địa điểm và bố cục mức độ hoàn thiện của V1.
 
@@ -129,7 +131,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 14. Các câu hỏi thiết kế cần người dùng trả lời (ưu tiên từ cao xuống thấp)
 
-**Q1 [ƯU TIÊN CAO NHẤT]:** Trải nghiệm và **mục tiêu chính** của Zimbo.exe là gì? Người chơi làm gì để tiến triển và cảm nhận thắng/thua?
+**Q1 [ƯU TIÊN CAO NHẤT]:** Bản ghi trước đây nói Zimbo.exe là game **sinh tồn trước đàn Zimbo**, có tham chiếu nhịp chơi của **Vampire Survivors**. **Đây có còn là hướng thiết kế bạn đang theo đuổi không?** Nếu có, mục tiêu thắng/thua và mức tự động/thủ công của chiến đấu vẫn cần làm rõ.
 
 Q2. Người chơi có khám phá một thế giới liên tục, vượt màn, sống theo ngày hay chiến đấu từng đợt? Cấu trúc một phiên chơi?
 
@@ -158,3 +160,19 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 ## 16. Nhật ký thay đổi / quyết định
 
 - **2026-10-31 — v0.1:** Khởi tạo bản GDD dựa trên nguồn kỹ thuật và các yêu cầu đã ghi nhận. Chưa có bản mô tả thể loại, game loop và điều kiện thắng/thua trực tiếp từ người dùng; các mục này để mở có chủ đích.
+
+## 17. Bổ sung chứng cứ từ lịch sử chat và tài liệu Project (2026-10-31)
+
+### Nguồn lịch sử đã truy cập
+
+- **Zimbo_Project_Audit_2026-10-29.md** — báo cáo hiện trạng được tạo ở một cuộc trò chuyện trước; người biên soạn ghi rằng người dùng đã mô tả hướng chơi "pixel art top-down 2.5D, ... sinh tồn trước nhiều Zimbo kiểu Vampire Survivors". Đây là **tường thuật thứ cấp về phát biểu của người dùng**, không phải toàn bộ lời chat gốc và không chứng minh các cơ chế đặc thù của Vampire Survivors đã được đồng ý.
+- Cùng báo cáo ghi yêu cầu đã nêu: quái có va chạm thật, biết tìm đường vòng vật cản, không đè nhau quá nhiều khi thành đàn, và tối ưu khi số quái tăng.
+- **Các bản handoff của Project** và mã GitHub chỉ cho biết kiến trúc/công việc thực tế, không chứng minh các mục thắng/thua, build nhân vật, item progression, hay world generation đã được quyết định.
+- **Bản tổng hợp báo cáo công việc cũ** trong Project có nhắc các thành viên từng chuẩn bị GDD, quy tắc chơi, core loop, input, thắng/thua, scoring, và lưu trên Drive. Tuy nhiên chưa có nội dung tài liệu GDD gốc hoặc đủ bằng chứng xác định từng báo cáo gắn đúng dự án Zimbo.exe. **Không sao chép các mục GDD đó làm thiết kế chính thức**.
+- **Giới hạn nguồn:** Không có công cụ đọc toàn văn mọi cuộc chat cùng Project. Chỉ có phần lịch sử được cung cấp trong phiên này, các file Project/Library cho phép đọc và các handoff đã lưu. Nếu có mô tả mới trong những cuộc chat chưa truy cập được, cần người dùng chia sẻ hoặc tải lên file GDD thực tế.
+
+### Hành động thiết kế
+
+- Đánh dấu hướng **sinh tồn trước đàn Zimbo, tham chiếu Vampire Survivors** là **cần người dùng tái xác nhận**, chưa chốt thể loại hoặc hệ thống auto-attack/level-up/loot.
+- Kiến trúc đường đi, crowd và năng lực hàng đàn được ghi như ràng buộc gameplay kỹ thuật có chứng cứ.
+- Sau khi người dùng xác nhận hướng game, hỏi tiếp core loop, mục tiêu thắng/thua, tiến trình và scope V1; cập nhật roadmap vốn mới là giả định.
