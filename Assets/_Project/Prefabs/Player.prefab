@@ -71,7 +71,7 @@ MonoBehaviour:
   weaponVisual: {fileID: 4108286900492116102}
   weaponRenderer: {fileID: 4726262214504098844}
   recordSeconds: 20
-  showOverlay: 1
+  showOverlay: 0
   logEveryFrameToConsole: 1
   logDirectionChanges: 1
 --- !u!1 &828380650443010199
@@ -85,6 +85,7 @@ GameObject:
   - component: {fileID: 2520938545849038435}
   - component: {fileID: 4726262214504098844}
   - component: {fileID: 4108286900492116102}
+  - component: {fileID: 2810859657498660991}
   m_Layer: 0
   m_Name: Weapon
   m_TagString: Untagged
@@ -178,10 +179,47 @@ MonoBehaviour:
   bodyAnimator: {fileID: 4669491349005375034}
   bodyRenderer: {fileID: 2285846127693983149}
   weaponRenderer: {fileID: 4726262214504098844}
-  equippedWeapon: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}
+  equippedWeapon: {fileID: 11400000, guid: cee15d001735e9649a706015671b2a94, type: 2}
   invertWeaponYaw: 0
+  playShootOnLeftClick: 0
+  logShootAnimation: 0
+  muzzlePoint: {fileID: 0}
+  muzzleDatabase: {fileID: 0}
   showAimGizmos: 1
   logAimErrors: 0
+--- !u!114 &2810859657498660991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828380650443010199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c4f2a89a9a684cc1ac2d2ed128d44eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponVisual: {fileID: 0}
+  playerMovement: {fileID: 0}
+  wavePrefab: {fileID: 4941377790998171490, guid: 4ee5432b02e794954b6ed53fee7cafd5, type: 3}
+  minRange: 0.25
+  maxRange: 1.6
+  arcAngle: 110
+  waveWidth: 0.18
+  travelTime: 0.22
+  waveHeight: 0.52
+  pixelStep: 0.045
+  arcSegments: 64
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  hitDetectionHeight: 0.5
+  impactOnMarkedSurfaces: 1
+  fallbackHitPrefab: {fileID: 0}
+  enableWaveDamage: 1
+  maxTargetsToProcess: 128
+  showAttackGizmos: 1
+  logWaveHits: 0
 --- !u!1 &2496200455153074066
 GameObject:
   m_ObjectHideFlags: 0
@@ -401,6 +439,7 @@ GameObject:
   - component: {fileID: 5770388122236234803}
   - component: {fileID: 2285846127693983149}
   - component: {fileID: 4669491349005375034}
+  - component: {fileID: 3258812947580115183}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -500,6 +539,26 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3258812947580115183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6106080435325624276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8aa5ffe00d37042619a8c276e4a6adea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameplayCamera: {fileID: 0}
+  playerMovement: {fileID: 1357920730838551796}
+  faceCamera: 1
+  usePlayerAimYaw: 1
+  minCameraPitchX: -10
+  maxCameraPitchX: 10
+  smoothBodyRotation: 1
+  bodySmoothTime: 0.05
 --- !u!1 &7690839421359051745
 GameObject:
   m_ObjectHideFlags: 0
@@ -512,6 +571,7 @@ GameObject:
   - component: {fileID: 5886667878175856307}
   - component: {fileID: 1357920730838551796}
   - component: {fileID: 1585707759944869619}
+  - component: {fileID: 1495888289133628511}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -578,9 +638,12 @@ MonoBehaviour:
   visual: {fileID: 7955831589798202785}
   bodyAnimator: {fileID: 4669491349005375034}
   moveSpeed: 4
+  shootingSpeedMultiplier: 0.85
+  shootingSlowDuration: 0.12
   maxVisualYaw: 30
   invertVisualYaw: 0
   directionSwitchMargin: 1
+  logAnimationChanges: 0
 --- !u!114 &1585707759944869619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -597,3 +660,48 @@ MonoBehaviour:
   weapon: {fileID: 828380650443010199}
   unarmed: {fileID: 9100000, guid: 22afb8a1300b63f4f9ce070b8ed60582, type: 2}
   armed: {fileID: 22100000, guid: c3c313b268802ce4699f06e0d0fc7ae6, type: 2}
+  startEquipped: 0
+  enableDebugToggleKey: 1
+  enableWeaponHotkeys: 1
+  slot1AK: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}
+  slot2Pistol: {fileID: 11400000, guid: 489df389260260747beb7634700b324d, type: 2}
+  slot3Shotgun: {fileID: 11400000, guid: 0e3396dc9bbf0b4469c2173fbdac15ce, type: 2}
+  slot4Bat: {fileID: 11400000, guid: cee15d001735e9649a706015671b2a94, type: 2}
+--- !u!114 &1495888289133628511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42dd07b27ad84477391ec747c77ad358, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerMovement: {fileID: 1357920730838551796}
+  weaponVisual: {fileID: 4108286900492116102}
+  gameplayCamera: {fileID: 0}
+  enableMouseAttack: 1
+  akProjectilePrefab: {fileID: 8308998945344038886, guid: ae75386e432bc470cba2a98ab7b1fb2b, type: 3}
+  pistolProjectilePrefab: {fileID: 4908960813871139836, guid: c1321ca09d5e14af9ad52872e18c7349, type: 3}
+  shotgunProjectilePrefab: {fileID: 3569040891950392757, guid: f59d502fc82b5467cab55366b45891a8, type: 3}
+  flashDownPrefab: {fileID: 494776690386985018, guid: b9a12585c110144eebd1f2888aca9bc6, type: 3}
+  flashUpPrefab: {fileID: 1038740840445875294, guid: 2a04d578c7b2146bb88d3f2c08c20fff, type: 3}
+  flashLeftPrefab: {fileID: 1413156015771811717, guid: a06f14686c72d43cc8ca89154c500160, type: 3}
+  flashRightPrefab: {fileID: 4106207212315281476, guid: 9fde18a27e14746fdaa3321ce1885089, type: 3}
+  enableAKProjectiles: 1
+  enablePistolProjectiles: 1
+  enableShotgunProjectiles: 1
+  enableMeleeHits: 0
+  meleeHitArc: 110
+  projectileSpeed: 15
+  projectileCollisionRadius: 0.045
+  projectileHitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  enableReload: 1
+  enableMuzzleFlash: 1
+  logProjectileHits: 0
+  logCombatSettings: 0
+  showAmmoDebugHUD: 1

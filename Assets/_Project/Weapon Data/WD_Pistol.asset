@@ -27,7 +27,7 @@ MonoBehaviour:
   rightRotationX: 75
   fireRate: 4
   magazineSize: 12
-  reloadTime: 1.5
+  reloadTime: 1
   projectilesPerShot: 1
   spreadAngle: 2
   projectileRange: 14

@@ -68,5 +68,35 @@
         "*.slnx": "*.csproj"
     },
     "dotnet.defaultSolution": "Zimbo.exe.slnx",
-    "dotnet.enableWorkspaceBasedDevelopment": false
+    "dotnet.enableWorkspaceBasedDevelopment": false,
+    "folder-color.pathColors": [
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Editor/",
+            "color": "foldercolorizer.color_ff0000"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Prefabs/",
+            "color": "foldercolorizer.color_00d7ff"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Scripts/",
+            "color": "foldercolorizer.color_00d700"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Scripts/Combat/",
+            "color": "foldercolorizer.color_af5f00"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Scripts/Debug/",
+            "color": "foldercolorizer.color_d7af00"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Scripts/Enemies/",
+            "color": "foldercolorizer.color_800000"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Scripts/Player/",
+            "color": "foldercolorizer.color_005fff"
+        }
+    ]
 }
