@@ -237,3 +237,13 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - `WeaponData.cs`, `ZimboProjectile.cs`, `ZimboEnemyVisual.cs` phải giữ từ bản chat trước gồm `ZimboDeathVariant`, `ConfigureWeaponImpact`, `PlayDeath(ZimboDeathVariant)`. Những file này trên GitHub main vẫn có thể LẠC HẬU với Unity local.
 - **Cách test**: play, kiểm tra HUD ammo, bắn giảm từng viên, chờ hết đạn KHÔNG tự nạp, nhấn R mới hiện RELOADING và sprite Reload rồi đầy băng; bắn một phần, đổi phím 1-4 rồi quay lại -> ammo cũ; đánh/bắn Zimbo chưa chết -> sprite đỏ nháy rồi trở về, Death/Camera Face và Knockback vẫn đúng.
 - **Chưa được người dùng test xác nhận**, KHÔNG tự đánh dấu hoàn tất, KHÔNG thúc commit milestone cho đến khi đã test. Sau khi hoạt động hãy nhắc người dùng commit thủ công, ví dụ: `Implement Manual Reload Animations and Zimbo Hit Flash`.
+
+
+## O. Shotgun reload shell-by-shell — kiểm tra WV và sửa hiểu nhầm (2026-10-30)
+
+- Người dùng lưu ý reload Shotgun KHÁC các súng khác và đã có animation trong WV. Phải kiểm tra nguyên cấu trúc WV trước khi viết tiếp. Đã đọc `WeaponVisualData.cs`, `WeaponVisualDataEditor.cs`, `WV_Shotgun.asset` trên GitHub.
+- `WeaponAnimationType`: Shoot=0, Reload=1, Reload1..4=2..5 (legacy), ReloadFirstPart=6, ReloadSecondPart=7, ReloadThirdPart=8, Racking=9, Attack=10, Death=11. `WeaponVisualDataEditor` cấu hình Shotgun bắt buộc `Shoot, Racking, ReloadFirstPart, ReloadSecondPart, ReloadThirdPart`; editor còn có logic loại bỏ `Reload1..4` đối với Shotgun. Tránh sử dụng các Reload1..4 cũ trong code mới.
+- Đã đọc trực tiếp `WV_Shotgun.asset`: mỗi hướng Down/Up/Left/Right đã có Shoot=3 frame, Racking=2, ReloadFirstPart=4, ReloadSecondPart=3, ReloadThirdPart=2; Left/Right còn có WeaponAnimationType.Death=6 thuộc WV (đừng nhầm Death enemy).
+- **LỖI của code assistant gần nhất**: ghép ba phase First->Second->Third rồi nạp đầy băng; không hỗ trợ kiểu nạp shotgun từng viên, và bỏ qua Racking. Người dùng nhắc riêng vấn đề này; sửa trước khi coi reload hoàn thành.
+- **Thiết kế đề xuất, CHƯA xác nhận chính sách gameplay của người dùng và CHƯA CODE/TEST:** FirstPart mở đầu, SecondPart lặp cho MỖI viên + tăng ammo mỗi chu kỳ, ThirdPart kết thúc, Racking là thao tác riêng khi thích hợp; ngắt reload hợp lệ khi còn đạn. WD.reloadTime phải được định nghĩa rõ là mỗi viên hay toàn bộ quá trình (cần chọn nhất quán); animation visual theo timeline nội bộ không nạp đầy ngay. Không khẳng định ý nghĩa phase được nhà sản xuất định nghĩa từ filename: đây là đề xuất game logic.
+- Trạng thái sau câu hỏi này: mới phân tích/giải thích, **CHƯA gửi code sửa**; khi sửa gửi toàn bộ mọi .cs thay trong chat, không ghi gameplay trên GitHub. Khi Unity test thành công nhắc người dùng tự commit.
