@@ -33,6 +33,7 @@
 - Giữ nguyên các hệ thống người dùng đã kiểm thử: di chuyển/aim/Camera Face 2.5D, Zimbo AI/NavMesh, logic đạn/weapon/muzzle, ánh sáng No Shadows, v.v. Không tái cấu trúc khi không cần.
 - **Tận dụng công cụ/asset đã có**, không tạo hệ thống trùng chức năng. Cụ thể Death Zimbo phải ở **ZV_ZimboSmall** và phối hợp với **ZimboEnemyVisual**, không gán danh sách Sprite chết riêng trên Health.
 - Khi sửa code, giải thích ngắn các file thay và Inspector cần thiết; bước nào chưa được người dùng xác nhận chạy trong Unity thì **KHÔNG được đánh dấu xong**.
+- **QUY TẮC MỚI (2026-10-30):** Khi một tính năng/milestone đã được người dùng kiểm thử và xác nhận hoạt động, **nhắc người dùng commit các thay đổi cục bộ của họ lên GitHub** để lưu checkpoint; tuyệt đối KHÔNG tự commit gameplay. Khi đang còn lỗi/chưa test, không thúc đẩy commit thành công. File handoff này là NGOẠI LỆ duy nhất AI được phép commit trực tiếp.
 - Người dùng muốn trình tự phát triển logic: hoàn thiện HP/Death/Hit/Knockback/Shooting Slowdown rồi mới chuyển Bullet Impact và những hệ thống lớn hơn.
 
 ## C. Game & kiến trúc cốt lõi
@@ -194,3 +195,14 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - Quy tắc/quyết định mới của người dùng:
 
 **Chốt:** Chat mới đọc file này để tiếp tục dự án, nhưng vẫn phải kiểm tra code mới nhất và không được khẳng định "đã hiểu/quét toàn bộ dự án" nếu thực tế mới chỉ xem tên file hoặc metadata.
+
+## L. Kiểm toán WD / Combat (2026-10-30, đang sửa — CHƯA xác nhận runtime)
+
+- Người dùng báo: chỉnh `WD_*` trong Inspector không ảnh hưởng Play, đặc biệt `WD_Shotgun.spreadAngle`. Người dùng xác nhận các chức năng đang làm trước đó hoạt động; tránh lùi code local đã test.
+- **Đã đối chiếu mã GitHub:** `Assets/_Project/Weapon Data/WD_AK.asset`, `WD_Pistol.asset`, `WD_Shotgun.asset`, `WD_Bat.asset` thật sự có trong repo (đừng chỉ tìm `Assets/_Project/Data/`).
+- Giá trị WD tại GitHub: AK fireRate=8, magazine=30, reload=2, perShot=1, spread=4°, range=18; Pistol 4,12,1.5,1,2°,14; Shotgun 100,6,3,3,90°,8; Bat fireRate=1.5, magazine=0, reload=0, meleeDamage=15, meleeRange=1.2.
+- Bug đã xác nhận bởi code: `WeaponVisualDirection.GetAttacksPerSecond()` dùng `rifleAttacksPerSecond=8`, `pistolAttacksPerSecond=3`, `shotgunAttacksPerSecond=1`, `meleeAttacksPerSecond=2` thay vì `WeaponData.fireRate`; `ZimboWeaponCombat` dùng `shotgunPelletCount`, `shotgunSpreadAngle`, `shotgunProjectileRange`, `projectileRange` trong component thay vì WD.projectilesPerShot/spreadAngle/projectileRange; với AK/Pistol không có WD.spreadAngle. `WD.magazineSize/reloadTime` lưu nhưng chưa có gameplay; `WD.meleeDamage/meleeRange` thuộc melee combat chưa tích hợp.
+- Scene lưu shotgunPelletCount=4, shotgunSpreadAngle=20, shotgunProjectileRange=3, trong khi WD_Shotgun=3/90/8; dẫn đến thay đổi WD không có tác dụng.
+- **Chính sách sửa:** WeaponData là nguồn thống nhất cho fireRate/projectilesPerShot/spreadAngle/projectileRange/magazineSize/reloadTime (một phát Shotgun tiêu hao 1 ammo nhưng bắn nhiều pellet, mỗi pellet spread random). Combat vẫn giữ projectileSpeed, spherecast radius/layer mask và flash prefab, projectile prefabs giữ Damage/Knockback local; muzzle database/F7 và Player CameraFace không thay. Shotgun vẫn semi-auto một lần mỗi click dù WD.fireRate cao.
+- Thay đổi đề xuất gửi nguyên file trong chat: `WeaponVisualDirection.cs` và `ZimboWeaponCombat.cs` (bảo toàn `ApplyShootingSlowdown()` ở bản local); KHÔNG sửa các gameplay script trên GitHub. Trạng thái CHƯA TEST; chờ người dùng thử WD trong Unity, báo kết quả rồi **NHẮC COMMIT** khi hoàn thành.
+- Nhắc người dùng kiểm tra `PlayerEquipmentVisual` đang chọn đúng WD slot và chọn lại súng, và lưu các sửa Inspector ở ngoài Play Mode. File `ZimboEnemyHealth`, Editor/Visual Death và Projectile có thể mới hơn GitHub.
