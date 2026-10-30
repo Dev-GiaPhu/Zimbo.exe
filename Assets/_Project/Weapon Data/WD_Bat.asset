@@ -31,5 +31,8 @@ MonoBehaviour:
   projectilesPerShot: 1
   spreadAngle: 0
   projectileRange: 0
+  projectileDamage: 50
+  knockbackForce: 5
+  deathVariant: 2
   meleeDamage: 15
   meleeRange: 1.2

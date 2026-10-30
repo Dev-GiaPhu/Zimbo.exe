@@ -27,6 +27,12 @@ MonoBehaviour:
     - {fileID: 701212588, guid: 4de1b473dda914018ade50e8c2841956, type: 3}
     - {fileID: -69166886, guid: 4de1b473dda914018ade50e8c2841956, type: 3}
     - {fileID: 2138572600, guid: 4de1b473dda914018ade50e8c2841956, type: 3}
+    firstDeath: []
+    secondDeath: []
+    idleSource: {fileID: 0}
+    walkSource: {fileID: 0}
+    firstDeathSource: {fileID: 0}
+    secondDeathSource: {fileID: 0}
   up:
     idle:
     - {fileID: 807756225, guid: c7e5abf95772a4f8c8904a229b7f9472, type: 3}
@@ -42,6 +48,12 @@ MonoBehaviour:
     - {fileID: -458079241, guid: 227d3ccac59f24f22a198298ef2e3940, type: 3}
     - {fileID: 1336223919, guid: 227d3ccac59f24f22a198298ef2e3940, type: 3}
     - {fileID: 717794768, guid: 227d3ccac59f24f22a198298ef2e3940, type: 3}
+    firstDeath: []
+    secondDeath: []
+    idleSource: {fileID: 0}
+    walkSource: {fileID: 0}
+    firstDeathSource: {fileID: 0}
+    secondDeathSource: {fileID: 0}
   left:
     idle:
     - {fileID: -441537257, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
@@ -57,6 +69,25 @@ MonoBehaviour:
     - {fileID: -476965975, guid: 909fc81baec864f6797518b0e0cf1b4b, type: 3}
     - {fileID: -1265670321, guid: 909fc81baec864f6797518b0e0cf1b4b, type: 3}
     - {fileID: 44712248, guid: 909fc81baec864f6797518b0e0cf1b4b, type: 3}
+    firstDeath:
+    - {fileID: -539477790, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    - {fileID: 701715184, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    - {fileID: -262110349, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    - {fileID: -2146037761, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    - {fileID: 642301415, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    - {fileID: -1199360375, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    secondDeath:
+    - {fileID: 1864498157, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    - {fileID: 1992973251, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    - {fileID: 161629316, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    - {fileID: -1316435551, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    - {fileID: -1682610222, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    - {fileID: 2009854174, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    - {fileID: -786859107, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
+    idleSource: {fileID: 0}
+    walkSource: {fileID: 0}
+    firstDeathSource: {fileID: 2800000, guid: 8610e114f04ad4138a8668c486468826, type: 3}
+    secondDeathSource: {fileID: 2800000, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
   right:
     idle:
     - {fileID: 1614357271, guid: 969563ff6b4934321a23ddf0b4536d1e, type: 3}
@@ -72,3 +103,22 @@ MonoBehaviour:
     - {fileID: -203779839, guid: ba16242a2d69e4f4092aaa72d9ef114a, type: 3}
     - {fileID: -390403936, guid: ba16242a2d69e4f4092aaa72d9ef114a, type: 3}
     - {fileID: 2096523922, guid: ba16242a2d69e4f4092aaa72d9ef114a, type: 3}
+    firstDeath:
+    - {fileID: -1075346055, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    - {fileID: -1554161538, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    - {fileID: 631719999, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    - {fileID: 1330611187, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    - {fileID: 75755730, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    - {fileID: 1242939360, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    secondDeath:
+    - {fileID: -274326835, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    - {fileID: -1324386849, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    - {fileID: 1124818495, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    - {fileID: 731637718, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    - {fileID: 1994023218, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    - {fileID: 71469371, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    - {fileID: 1752451289, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
+    idleSource: {fileID: 0}
+    walkSource: {fileID: 0}
+    firstDeathSource: {fileID: 2800000, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
+    secondDeathSource: {fileID: 2800000, guid: cb19f864a88324ccfae48150297b4a51, type: 3}

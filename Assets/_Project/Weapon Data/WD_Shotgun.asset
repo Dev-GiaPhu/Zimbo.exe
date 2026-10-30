@@ -25,11 +25,14 @@ MonoBehaviour:
   upRotationX: 80
   leftRotationX: 30
   rightRotationX: 30
-  fireRate: 100
+  fireRate: 0.8
   magazineSize: 6
   reloadTime: 3
-  projectilesPerShot: 3
-  spreadAngle: 90
-  projectileRange: 8
+  projectilesPerShot: 6
+  spreadAngle: 60
+  projectileRange: 3
+  projectileDamage: 10
+  knockbackForce: 5
+  deathVariant: 2
   meleeDamage: 15
   meleeRange: 1.2

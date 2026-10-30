@@ -6,127 +6,30 @@ using UnityEngine.InputSystem;
 public class WeaponVisualDirection : MonoBehaviour
 {
     [Header("1. References")]
-
-    [SerializeField]
-    private ZimboPlayerMovement playerMovement;
-
-    [SerializeField]
-    private Animator bodyAnimator;
-
-    [SerializeField]
-    private SpriteRenderer bodyRenderer;
-
-    [SerializeField]
-    private SpriteRenderer weaponRenderer;
+    [SerializeField] private ZimboPlayerMovement playerMovement;
+    [SerializeField] private Animator bodyAnimator;
+    [SerializeField] private SpriteRenderer bodyRenderer;
+    [SerializeField] private SpriteRenderer weaponRenderer;
 
     [Header("2. Weapon")]
-
-    [Tooltip(
-        "WeaponData hiện tại. Có thể đổi nhanh bằng " +
-        "phím 1-4 trong PlayerEquipmentVisual."
-    )]
-    [SerializeField]
-    private WeaponData equippedWeapon;
+    [SerializeField] private WeaponData equippedWeapon;
 
     [Header("3. Ngắm súng")]
-
-    [Tooltip(
-        "Đảo chiều xoay nếu nòng súng quay ngược chuột."
-    )]
-    [SerializeField]
-    private bool invertWeaponYaw = false;
+    [SerializeField] private bool invertWeaponYaw = false;
 
     [Header("4. Animation tấn công")]
+    [SerializeField] private bool playShootOnLeftClick = false;
+    [SerializeField] private bool logShootAnimation = false;
 
-    [Tooltip(
-        "BẬT: Chuột trái phát Shoot cho súng " +
-        "hoặc Attack cho Bat.\n\n" +
-        "AK: giữ chuột để bắn liên tục.\n" +
-        "Pistol/Shotgun/Bat: mỗi lần nhấn một lượt.\n\n" +
-        "Chưa tạo đạn hoặc sát thương."
-    )]
-    [SerializeField]
-    private bool playShootOnLeftClick = true;
+    [Header("5. MuzzlePoint")]
+    [SerializeField] private Transform muzzlePoint;
+    [SerializeField] private WeaponMuzzleDatabase muzzleDatabase;
 
-    [Tooltip(
-        "In Console khi bắt đầu lượt tấn công " +
-        "hoặc khi thiếu sprite Shoot/Attack."
-    )]
-    [SerializeField]
-    private bool logShootAnimation = false;
-
-    [Header("5. Tần suất tấn công (lần/giây)")]
-
-    [Tooltip(
-        "AK / Rifle: số lượt bắn mỗi giây " +
-        "khi giữ chuột trái.\n\n" +
-        "Ví dụ 8 = tối đa 8 lượt/giây."
-    )]
-    [Min(0.1f)]
-    [SerializeField]
-    private float rifleAttacksPerSecond = 8f;
-
-    [Tooltip(
-        "Pistol: số lượt bắn tối đa mỗi giây.\n" +
-        "Cần nhả và nhấn chuột lại cho lượt tiếp theo."
-    )]
-    [Min(0.1f)]
-    [SerializeField]
-    private float pistolAttacksPerSecond = 3f;
-
-    [Tooltip(
-        "Shotgun: số lượt bắn tối đa mỗi giây.\n" +
-        "Hiện tại chưa có logic lên đạn hoặc nạp đạn."
-    )]
-    [Min(0.1f)]
-    [SerializeField]
-    private float shotgunAttacksPerSecond = 1f;
-
-    [Tooltip(
-        "Bat: số lượt đánh tối đa mỗi giây.\n" +
-        "Mỗi lần nhấn chuột trái phát Attack."
-    )]
-    [Min(0.1f)]
-    [SerializeField]
-    private float meleeAttacksPerSecond = 2f;
-
-    [Header("6. MuzzlePoint")]
-
-    [Tooltip(
-        "Điểm đầu nòng, là object con của Weapon. " +
-        "Nếu để trống sẽ tự tìm hoặc tạo."
-    )]
-    [SerializeField]
-    private Transform muzzlePoint;
-
-    [Tooltip(
-        "Database lưu vị trí Muzzle theo WD và hướng. " +
-        "Để trống sẽ tự tìm trong Resources."
-    )]
-    [SerializeField]
-    private WeaponMuzzleDatabase muzzleDatabase;
-
-    [Header("7. Debug Scene View")]
-
-    [Tooltip(
-        "Hiện tia ngắm xanh lá, hướng nòng vàng " +
-        "và vị trí MuzzlePoint màu đỏ."
-    )]
-    [SerializeField]
-    private bool showAimGizmos = true;
-
-    [Tooltip(
-        "Cảnh báo khi hướng nòng lệch chuột hơn 2 độ."
-    )]
-    [SerializeField]
-    private bool logAimErrors = false;
-
-    // ==========================================
-    // PUBLIC PROPERTIES
-    // ==========================================
+    [Header("6. Debug")]
+    [SerializeField] private bool showAimGizmos = true;
+    [SerializeField] private bool logAimErrors = false;
 
     public WeaponData EquippedWeapon => equippedWeapon;
-
     public Transform MuzzlePoint => muzzlePoint;
 
     public Vector3 MuzzleWorldPosition =>
@@ -135,24 +38,20 @@ public class WeaponVisualDirection : MonoBehaviour
             : transform.position;
 
     public float CurrentWeaponYaw { get; private set; }
-
     public float CurrentBarrelAimError { get; private set; }
 
     public bool IsShootAnimationPlaying => attackPlaying;
-
     public int CurrentShootFrame { get; private set; } = -1;
 
+    public float NextAttackTime => nextAttackTime;
+    public float CurrentAttackEndTime { get; private set; }
+
+    public bool IsReloadAnimationPlaying => reloadPlaying;
+
     public bool IsPoseEditing => poseEditing;
-
-    public string PoseEditingDirection =>
-        poseEditingDirection;
-
-    public Vector3 PoseEditingPosition =>
-        poseEditingPosition;
-
-    public float PoseEditingRotationX =>
-        poseEditingRotationX;
-
+    public string PoseEditingDirection => poseEditingDirection;
+    public Vector3 PoseEditingPosition => poseEditingPosition;
+    public float PoseEditingRotationX => poseEditingRotationX;
     public Vector3 PoseEditingMuzzlePosition =>
         poseEditingMuzzlePosition;
 
@@ -165,9 +64,9 @@ public class WeaponVisualDirection : MonoBehaviour
         equippedWeapon &&
         equippedWeapon.weaponType != WeaponType.Melee;
 
-    // ==========================================
+    // ======================================
     // ATTACK STATE
-    // ==========================================
+    // ======================================
 
     private bool attackPlaying;
     private WeaponAnimationType activeAttackType;
@@ -175,15 +74,25 @@ public class WeaponVisualDirection : MonoBehaviour
     private float attackStartedAt;
     private float attackPlaybackFps;
     private float nextAttackTime;
-
     private string lastMissingAnimation;
 
-    // ==========================================
-    // POSE EDITOR STATE
-    // ==========================================
+    // ======================================
+    // RELOAD / SHOTGUN STAGE
+    // ======================================
+
+    private bool reloadPlaying;
+    private bool shotgunStagePlaying;
+
+    private WeaponAnimationType shotgunStageType;
+
+    private float reloadStartedAt;
+    private float reloadDuration;
+
+    // ======================================
+    // F7 POSE EDITING
+    // ======================================
 
     private bool poseEditing;
-
     private string poseEditingDirection;
     private WeaponData poseEditingWeapon;
 
@@ -195,10 +104,6 @@ public class WeaponVisualDirection : MonoBehaviour
     private bool pendingF7Toggle;
     private bool databaseSearched;
 
-    // ==========================================
-    // UNITY
-    // ==========================================
-
     private void Awake()
     {
         if (!playerMovement)
@@ -208,9 +113,7 @@ public class WeaponVisualDirection : MonoBehaviour
         }
 
         if (!bodyAnimator && playerMovement)
-        {
             bodyAnimator = playerMovement.BodyAnimator;
-        }
 
         if (!bodyRenderer && bodyAnimator)
         {
@@ -219,10 +122,7 @@ public class WeaponVisualDirection : MonoBehaviour
         }
 
         if (!weaponRenderer)
-        {
-            weaponRenderer =
-                GetComponent<SpriteRenderer>();
-        }
+            weaponRenderer = GetComponent<SpriteRenderer>();
 
         LoadMuzzleDatabase();
         EnsureMuzzlePoint();
@@ -245,19 +145,15 @@ public class WeaponVisualDirection : MonoBehaviour
             return;
         }
 
-        // Rifle: giữ chuột để bắn liên tục.
-        // Pistol / Shotgun / Bat: mỗi lần nhấn một lượt.
-        bool isAutomatic =
+        bool automatic =
             equippedWeapon.weaponType == WeaponType.Rifle;
 
-        bool attackInput = isAutomatic
+        bool attackInput = automatic
             ? Mouse.current.leftButton.isPressed
             : Mouse.current.leftButton.wasPressedThisFrame;
 
         if (attackInput)
-        {
             TryPlayAttackAnimation();
-        }
     }
 
     private void LateUpdate()
@@ -285,6 +181,7 @@ public class WeaponVisualDirection : MonoBehaviour
             !equippedWeapon.visualData)
         {
             ResetAttackAnimation();
+            StopReloadAnimation();
 
             weaponRenderer.enabled = false;
 
@@ -304,6 +201,7 @@ public class WeaponVisualDirection : MonoBehaviour
         if (visual == null)
         {
             ResetAttackAnimation();
+            StopReloadAnimation();
 
             weaponRenderer.enabled = false;
 
@@ -321,9 +219,9 @@ public class WeaponVisualDirection : MonoBehaviour
         UpdateMuzzlePoint(direction);
     }
 
-    // ==========================================
+    // ======================================
     // SHOOT / ATTACK
-    // ==========================================
+    // ======================================
 
     public bool TryPlayAttackAnimation()
     {
@@ -333,6 +231,7 @@ public class WeaponVisualDirection : MonoBehaviour
             !playerMovement.enabled ||
             !equippedWeapon ||
             !equippedWeapon.visualData ||
+            reloadPlaying ||
             poseEditing ||
             pendingF7Toggle ||
             Time.time < nextAttackTime)
@@ -349,7 +248,6 @@ public class WeaponVisualDirection : MonoBehaviour
         if (directionData == null)
             return false;
 
-        // Bat = Attack, các súng = Shoot.
         WeaponAnimationType type =
             equippedWeapon.weaponType == WeaponType.Melee
                 ? WeaponAnimationType.Attack
@@ -358,9 +256,7 @@ public class WeaponVisualDirection : MonoBehaviour
         WeaponAnimation animation =
             directionData.GetAnimation(type);
 
-        if (animation == null ||
-            animation.frames == null ||
-            animation.frames.Length == 0)
+        if (!HasFrames(animation))
         {
             string missing =
                 equippedWeapon.name + "/" +
@@ -383,32 +279,42 @@ public class WeaponVisualDirection : MonoBehaviour
 
         lastMissingAnimation = null;
 
-        float rate = Mathf.Max(
-            0.1f,
-            GetAttacksPerSecond()
-        );
+        float rate =
+            Mathf.Max(0.1f, equippedWeapon.fireRate);
 
         float interval = 1f / rate;
-
         nextAttackTime = Time.time + interval;
 
-        // Bảo đảm animation có thể phát trọn vẹn
-        // trong khoảng thời gian giữa hai lượt.
-        // Quan trọng khi AK có Fire Rate cao.
         float sourceFps = Mathf.Max(
             0.1f,
             animation.framesPerSecond
         );
 
-        float minFpsToFitInterval =
-            animation.frames.Length / interval;
+        if (equippedWeapon.weaponType == WeaponType.Shotgun)
+        {
+            // Shotgun phát trọn Shoot ở FPS của WV.
+            // Racking sẽ kiểm soát phát tiếp theo.
+            // Không ép 3 frames vào 0.01s nếu
+            // WD.fireRate đặt rất cao.
+            attackPlaybackFps = sourceFps;
+        }
+        else
+        {
+            float minimumFps =
+                animation.frames.Length / interval;
 
-        attackPlaybackFps = Mathf.Max(
-            sourceFps,
-            minFpsToFitInterval
-        );
+            attackPlaybackFps = Mathf.Max(
+                sourceFps,
+                minimumFps
+            );
+        }
 
         attackStartedAt = Time.time;
+
+        CurrentAttackEndTime =
+            attackStartedAt +
+            animation.frames.Length / attackPlaybackFps;
+
         activeAttackType = type;
         attackPlaying = true;
 
@@ -418,11 +324,10 @@ public class WeaponVisualDirection : MonoBehaviour
         {
             Debug.Log(
                 "[Zimbo Attack] " +
-                equippedWeapon.name +
+                equippedWeapon.weaponName +
                 " | " + type +
                 " | " + direction +
-                " | " + rate.ToString("F1") +
-                " lần/giây",
+                " | WD Fire Rate: " + rate,
                 this
             );
         }
@@ -430,44 +335,163 @@ public class WeaponVisualDirection : MonoBehaviour
         return true;
     }
 
-    // Giữ tên hàm cũ để các script khác vẫn tương thích.
     public bool TryPlayShootAnimation()
     {
         return TryPlayAttackAnimation();
     }
 
-    private float GetAttacksPerSecond()
+    // ======================================
+    // RELOAD / SHOTGUN
+    // ======================================
+
+    public float GetAnimationDuration(
+        WeaponAnimationType type)
     {
-        switch (equippedWeapon.weaponType)
+        if (!equippedWeapon ||
+            !equippedWeapon.visualData)
         {
-            case WeaponType.Rifle:
-                return rifleAttacksPerSecond;
-
-            case WeaponType.Pistol:
-                return pistolAttacksPerSecond;
-
-            case WeaponType.Shotgun:
-                return shotgunAttacksPerSecond;
-
-            case WeaponType.Melee:
-                return meleeAttacksPerSecond;
-
-            default:
-                return pistolAttacksPerSecond;
+            return 0f;
         }
+
+        string direction = playerMovement
+            ? playerMovement.FacingDirection
+            : "Down";
+
+        WeaponDirectionVisual data =
+            equippedWeapon.visualData.GetDirection(direction);
+
+        if (data == null)
+            return 0f;
+
+        WeaponAnimation animation =
+            data.GetAnimation(type);
+
+        if (!HasFrames(animation))
+            return 0f;
+
+        return animation.frames.Length /
+            Mathf.Max(0.1f, animation.framesPerSecond);
     }
+
+    // AK/Pistol: Reload đầy băng.
+    public void BeginReloadAnimation(float duration)
+    {
+        if (!equippedWeapon ||
+            !equippedWeapon.visualData ||
+            equippedWeapon.IsMelee)
+        {
+            return;
+        }
+
+        FinishAttackAnimation();
+
+        reloadPlaying = true;
+        shotgunStagePlaying = false;
+
+        reloadStartedAt = Time.time;
+        reloadDuration = Mathf.Max(0.01f, duration);
+    }
+
+    // Shotgun: Combat điều khiển từng giai đoạn.
+    public void BeginShotgunStage(
+        WeaponAnimationType type,
+        float duration)
+    {
+        if (!equippedWeapon ||
+            equippedWeapon.weaponType != WeaponType.Shotgun ||
+            !equippedWeapon.visualData)
+        {
+            return;
+        }
+
+        FinishAttackAnimation();
+
+        shotgunStageType = type;
+        shotgunStagePlaying = true;
+        reloadPlaying = true;
+
+        reloadStartedAt = Time.time;
+        reloadDuration = Mathf.Max(0.01f, duration);
+    }
+
+    public void StopReloadAnimation()
+    {
+        reloadPlaying = false;
+        shotgunStagePlaying = false;
+        reloadDuration = 0f;
+    }
+
+    private bool TryUpdateReloadSprite(
+        WeaponDirectionVisual data)
+    {
+        if (!reloadPlaying)
+            return false;
+
+        WeaponAnimationType type =
+            shotgunStagePlaying
+                ? shotgunStageType
+                : WeaponAnimationType.Reload;
+
+        WeaponAnimation animation =
+            data.GetAnimation(type);
+
+        if (!HasFrames(animation))
+            return false;
+
+        float progress = Mathf.Clamp01(
+            (Time.time - reloadStartedAt) /
+            Mathf.Max(0.01f, reloadDuration)
+        );
+
+        int frame = Mathf.Clamp(
+            Mathf.FloorToInt(
+                progress * animation.frames.Length
+            ),
+            0,
+            animation.frames.Length - 1
+        );
+
+        if (!animation.frames[frame])
+            return false;
+
+        weaponRenderer.sprite = animation.frames[frame];
+
+        return true;
+    }
+
+    private static bool HasFrames(
+        WeaponAnimation animation)
+    {
+        return animation != null &&
+            animation.frames != null &&
+            animation.frames.Length > 0;
+    }
+
+    // ======================================
+    // SPRITE DISPLAY
+    // ======================================
 
     private void UpdateWeaponSprite(
         WeaponDirectionVisual data)
     {
+        if (reloadPlaying)
+        {
+            if (Time.time >= reloadStartedAt + reloadDuration)
+            {
+                StopReloadAnimation();
+            }
+            else if (TryUpdateReloadSprite(data))
+            {
+                return;
+            }
+        }
+
         if (attackPlaying)
         {
             WeaponAnimation animation =
                 data.GetAnimation(activeAttackType);
 
-            if (animation == null ||
-                animation.frames == null ||
-                animation.frames.Length == 0)
+            if (!HasFrames(animation))
             {
                 FinishAttackAnimation();
             }
@@ -494,7 +518,6 @@ public class WeaponVisualDirection : MonoBehaviour
             }
         }
 
-        // Không tấn công: trở về Idle/Run.
         Sprite[] frames = data.idleRun;
 
         if (frames == null || frames.Length == 0)
@@ -511,10 +534,8 @@ public class WeaponVisualDirection : MonoBehaviour
             AnimatorStateInfo state =
                 bodyAnimator.GetCurrentAnimatorStateInfo(0);
 
-            float progress = Mathf.Repeat(
-                state.normalizedTime,
-                1f
-            );
+            float progress =
+                Mathf.Repeat(state.normalizedTime, 1f);
 
             frameIndex = Mathf.Clamp(
                 Mathf.FloorToInt(
@@ -537,12 +558,14 @@ public class WeaponVisualDirection : MonoBehaviour
     private void ResetAttackAnimation()
     {
         FinishAttackAnimation();
+
         nextAttackTime = 0f;
+        CurrentAttackEndTime = 0f;
     }
 
-    // ==========================================
-    // POSITION / ROTATION
-    // ==========================================
+    // ======================================
+    // WEAPON POSITION / ROTATION
+    // ======================================
 
     private void GetDefaultPose(
         string direction,
@@ -670,9 +693,7 @@ public class WeaponVisualDirection : MonoBehaviour
         );
 
         if (invertWeaponYaw)
-        {
             CurrentWeaponYaw = -CurrentWeaponYaw;
-        }
 
         transform.rotation =
             Quaternion.AngleAxis(
@@ -751,9 +772,9 @@ public class WeaponVisualDirection : MonoBehaviour
             (direction == "Up" ? -1 : 1);
     }
 
-    // ==========================================
+    // ======================================
     // MUZZLE POINT
-    // ==========================================
+    // ======================================
 
     private void LoadMuzzleDatabase()
     {
@@ -822,9 +843,7 @@ public class WeaponVisualDirection : MonoBehaviour
         bool active = SupportsMuzzlePoint;
 
         if (muzzlePoint.gameObject.activeSelf != active)
-        {
             muzzlePoint.gameObject.SetActive(active);
-        }
 
         if (!active)
             return;
@@ -854,9 +873,9 @@ public class WeaponVisualDirection : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // F7 - POSE EDITOR
-    // ==========================================
+    // ======================================
+    // F7 POSE EDITOR
+    // ======================================
 
     public bool BeginPoseEditing()
     {
@@ -885,13 +904,12 @@ public class WeaponVisualDirection : MonoBehaviour
             GetSavedMuzzlePosition(poseEditingDirection);
 
         playerWasEnabled = playerMovement.enabled;
-
         playerMovement.enabled = false;
 
         FinishAttackAnimation();
+        StopReloadAnimation();
 
         poseEditing = true;
-
         return true;
     }
 
@@ -953,12 +971,13 @@ public class WeaponVisualDirection : MonoBehaviour
     private void OnDisable()
     {
         ResetAttackAnimation();
+        StopReloadAnimation();
         EndPoseEditing();
     }
 
-    // ==========================================
+    // ======================================
     // DEBUG GIZMOS
-    // ==========================================
+    // ======================================
 
     private void OnDrawGizmosSelected()
     {
@@ -984,7 +1003,6 @@ public class WeaponVisualDirection : MonoBehaviour
         if (aim.sqrMagnitude > 0.000001f)
         {
             Gizmos.color = Color.green;
-
             Gizmos.DrawRay(
                 origin,
                 aim.normalized * 2f
@@ -997,7 +1015,6 @@ public class WeaponVisualDirection : MonoBehaviour
         if (barrel.sqrMagnitude > 0.000001f)
         {
             Gizmos.color = Color.yellow;
-
             Gizmos.DrawRay(
                 origin,
                 barrel * 2f
@@ -1023,14 +1040,15 @@ public class WeaponVisualDirection : MonoBehaviour
         }
     }
 
-    // ==========================================
+    // ======================================
     // EQUIPMENT
-    // ==========================================
+    // ======================================
 
     public void EquipWeapon(WeaponData weapon)
     {
         EndPoseEditing();
         ResetAttackAnimation();
+        StopReloadAnimation();
 
         equippedWeapon = weapon;
         lastMissingAnimation = null;
@@ -1040,6 +1058,7 @@ public class WeaponVisualDirection : MonoBehaviour
     {
         EndPoseEditing();
         ResetAttackAnimation();
+        StopReloadAnimation();
 
         equippedWeapon = null;
 

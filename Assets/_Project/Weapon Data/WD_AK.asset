@@ -29,7 +29,10 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 2
   projectilesPerShot: 1
-  spreadAngle: 4
+  spreadAngle: 5
   projectileRange: 18
+  projectileDamage: 15
+  knockbackForce: 3
+  deathVariant: 1
   meleeDamage: 15
   meleeRange: 1.2

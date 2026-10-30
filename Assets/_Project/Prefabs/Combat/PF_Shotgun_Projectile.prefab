@@ -260,6 +260,7 @@ MonoBehaviour:
   billboardToCamera: 1
   rotateToTravelDirection: 1
   headingOffsetDegrees: 0
+  damage: 30
 --- !u!1 &3640466697021055314
 GameObject:
   m_ObjectHideFlags: 0

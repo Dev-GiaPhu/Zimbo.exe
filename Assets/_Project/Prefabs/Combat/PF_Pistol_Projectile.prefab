@@ -347,3 +347,4 @@ MonoBehaviour:
   billboardToCamera: 1
   rotateToTravelDirection: 1
   headingOffsetDegrees: 0
+  damage: 15

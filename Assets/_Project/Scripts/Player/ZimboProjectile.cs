@@ -4,42 +4,21 @@ using UnityEngine;
 public class ZimboProjectile : MonoBehaviour
 {
     [Header("1. Prefab Visual")]
-
-    [Tooltip(
-        "Transform con tên Visual, chứa SpriteRenderer.\n" +
-        "Chỉ Visual xoay theo hướng bay.\n" +
-        "Object gốc giữ rotation ổn định."
-    )]
     [SerializeField] private Transform visualRoot;
-
-    [Tooltip(
-        "SpriteRenderer được tạo sẵn trong Prefab.\n" +
-        "Có thể thay sprite, Material và Sorting trong Prefab."
-    )]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("2. Hướng hiển thị")]
-
-    [Tooltip(
-        "BẬT: sprite đạn luôn hướng mặt phẳng về camera 2.5D.\n" +
-        "TẮT: giữ rotation đã thiết lập trong Prefab."
-    )]
     [SerializeField] private bool billboardToCamera = true;
-
-    [Tooltip(
-        "BẬT: sprite đạn quay theo hướng di chuyển " +
-        "được chiếu lên màn hình.\n\n" +
-        "Dùng cho sprite đạn hình ngang.\n" +
-        "TẮT: sprite giữ góc đã thiết lập."
-    )]
     [SerializeField] private bool rotateToTravelDirection = true;
-
-    [Tooltip(
-        "Bù góc sprite đạn quanh trục Z của camera.\n" +
-        "Nếu hình đạn bị ngược hoặc quay sai, " +
-        "thử 90, -90 hoặc 180 độ."
-    )]
     [SerializeField] private float headingOffsetDegrees = 0f;
+
+    [Header("3. Fallback Damage")]
+    [Tooltip(
+        "Chỉ dùng khi Projectile không được tạo từ WD.\n" +
+        "Đạn bắn từ Player sử dụng Damage trong WeaponData."
+    )]
+    [Min(0f)]
+    [SerializeField] private float damage = 20f;
 
     private Camera gameplayCamera;
     private Vector3 moveDirection;
@@ -57,6 +36,12 @@ public class ZimboProjectile : MonoBehaviour
     private bool initialized;
     private bool logHits;
 
+    private float impactDamage;
+    private float impactKnockbackForce;
+
+    private ZimboDeathVariant impactDeathVariant =
+        ZimboDeathVariant.Auto;
+
     private void Awake()
     {
         if (!spriteRenderer)
@@ -66,13 +51,30 @@ public class ZimboProjectile : MonoBehaviour
         }
 
         if (!visualRoot && spriteRenderer)
-        {
             visualRoot = spriteRenderer.transform;
-        }
 
         initialVisualLocalRotation = visualRoot
             ? visualRoot.localRotation
             : Quaternion.identity;
+
+        impactDamage = damage;
+        impactKnockbackForce = 0f;
+    }
+
+    public void ConfigureWeaponImpact(WeaponData weapon)
+    {
+        if (!weapon)
+            return;
+
+        // Chụp giá trị ngay tại thời điểm bắn.
+        impactDamage =
+            Mathf.Max(0f, weapon.projectileDamage);
+
+        impactKnockbackForce =
+            Mathf.Max(0f, weapon.knockbackForce);
+
+        impactDeathVariant =
+            weapon.ResolveDeathVariant();
     }
 
     public void Initialize(
@@ -90,7 +92,7 @@ public class ZimboProjectile : MonoBehaviour
         if (!spriteRenderer || !spriteRenderer.sprite)
         {
             Debug.LogError(
-                "[Zimbo Projectile] Prefab thiếu SpriteRenderer " +
+                "[Zimbo Projectile] Thiếu SpriteRenderer " +
                 "hoặc chưa gán Sprite.",
                 this
             );
@@ -116,6 +118,7 @@ public class ZimboProjectile : MonoBehaviour
 
         hitLayers = collisionMask;
         shooterRoot = owner ? owner.root : null;
+
         gameplayCamera = camera;
         logHits = enableHitLogs;
 
@@ -161,7 +164,21 @@ public class ZimboProjectile : MonoBehaviour
                 );
             }
 
-            // Damage được triển khai ở bước sau.
+            ZimboEnemyHealth health =
+                hit.collider.GetComponentInParent<
+                    ZimboEnemyHealth
+                >();
+
+            if (health)
+            {
+                health.TakeDamage(
+                    impactDamage,
+                    moveDirection,
+                    impactKnockbackForce,
+                    impactDeathVariant
+                );
+            }
+
             Destroy(gameObject);
             return;
         }
@@ -172,9 +189,7 @@ public class ZimboProjectile : MonoBehaviour
         UpdateVisualOrientation();
 
         if (traveledDistance >= maxDistance)
-        {
             Destroy(gameObject);
-        }
     }
 
     private bool TryFindHit(
@@ -200,7 +215,6 @@ public class ZimboProjectile : MonoBehaviour
             if (!hit.collider)
                 continue;
 
-            // Bỏ qua Player đã bắn Projectile.
             if (shooterRoot &&
                 hit.collider.transform.IsChildOf(shooterRoot))
             {
@@ -220,10 +234,7 @@ public class ZimboProjectile : MonoBehaviour
 
     private void UpdateVisualOrientation()
     {
-        if (!visualRoot)
-            return;
-
-        if (!billboardToCamera)
+        if (!visualRoot || !billboardToCamera)
             return;
 
         if (!gameplayCamera)
@@ -256,9 +267,8 @@ public class ZimboProjectile : MonoBehaviour
                 Mathf.Atan2(y, x) * Mathf.Rad2Deg;
         }
 
-        // Chỉ Visual quay theo camera.
-        // LightAnchor có thể là object con riêng
-        // của Projectile, không bị rotation này ảnh hưởng.
+        // Chỉ xoay Visual.
+        // LightAnchor giữ Transform riêng.
         visualRoot.rotation =
             gameplayCamera.transform.rotation *
             Quaternion.Euler(
