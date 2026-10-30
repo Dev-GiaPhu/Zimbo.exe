@@ -142,7 +142,9 @@ Không đánh đồng các trạng thái trên.
 - Trước khi cập nhật file tài liệu đã được cho phép: đọc bản mới nhất và SHA/phiên bản của file, giữ nguyên nội dung có giá trị, cập nhật có kiểm soát và xác minh kết quả.
 - Không dùng ghi đè, force push hoặc hành động phá hủy lịch sử nếu chưa được phép.
 - Không đưa token, mật khẩu, API key, khóa bí mật hay dữ liệu nhạy cảm vào file bối cảnh/commit/log.
-- Khi milestone gameplay thực sự đã được người dùng kiểm thử và xác nhận, có thể **nhắc người dùng tự commit checkpoint**, không tự commit thay. Không thúc đẩy gọi tính năng “hoàn thành” khi còn lỗi hoặc chưa kiểm thử.
+- **BẮT BUỘC — NHẮC COMMIT NGAY KHI HOÀN THÀNH TÍNH NĂNG:** Khi người dùng xác nhận một chức năng hoặc một mốc thay đổi đã **chạy đúng/kiểm thử thành công** (ví dụ “oke hoạt động”, “ổn rồi”, “đã xong”, “đã sửa được”), AI **PHẢI nhắc người dùng tự lưu/commit checkpoint trước khi chuyển sang đề xuất hoặc bắt đầu tính năng tiếp theo**. Lời nhắc phải nằm **ở đầu phản hồi**, dễ thấy, không chôn ở cuối câu trả lời; nêu rõ phần vừa hoàn thành và gợi ý **commit message cụ thể**, phù hợp dự án. Trường hợp nhiều chỉnh sửa liên quan vừa được xác nhận cùng lúc, có thể gom thành một commit có tên rõ ràng.
+- **CHỈ NHẮC KHI ĐÃ XÁC NHẬN:** Nếu người dùng mới nhận code, chỉ báo chạy được một phần, vẫn còn lỗi hoặc chưa kiểm thử, không mặc định công việc hoàn tất và không yêu cầu commit “thành công”. Nếu người dùng đã xác nhận commit mốc đó, không nhắc lại cùng mốc một cách máy móc. Khi không dùng Git hoặc người dùng có quy trình checkpoint khác, nhắc cách lưu phiên bản tương ứng.
+- **KHÔNG TỰ COMMIT:** Lời nhắc không phải quyền ghi repository. AI không được commit/push mã nguồn thay người dùng trừ khi có chỉ thị và quyền cụ thể; mọi thao tác Git phải tôn trọng quy tắc nhánh/quyền hiện hành.
 
 ## 11. Quản lý hồ sơ bối cảnh của từng dự án
 
@@ -178,6 +180,7 @@ Không thêm một hệ thống hoặc công đoạn cài đặt không cần th
 - [ ] Không tự áp giới hạn UI vô lý; các bảo vệ runtime có giải thích.
 - [ ] Đã nêu các thiết lập và kiểm tra cần thiết, không bỏ sót phụ thuộc.
 - [ ] Không tuyên bố đã compile/test/chạy nếu chưa thực hiện.
+- [ ] Nếu người dùng vừa xác nhận một tính năng hoạt động: **đã nhắc commit/checkpoint nổi bật ở đầu phản hồi và đề xuất commit message trước khi chuyển việc** (trừ khi đã commit).
 - [ ] Không ghi repository hoặc tạo commit ngoài đúng quyền người dùng cấp.
 - [ ] Không đưa thông tin của dự án trước sang dự án mới.
 
