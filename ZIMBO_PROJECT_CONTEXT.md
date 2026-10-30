@@ -257,3 +257,11 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - Chỉ nhấn R mới khởi động reload; KHÔNG auto-reload hết băng. Ammo giữ riêng theo từng WD khi đổi súng; đổi súng khi đang nạp hủy tiến trình và giữ các viên đã nạp xong.
 - Giải pháp kiến trúc: Combat state machine authoritative ammo & timing (shot rack pending, reload first/insert/third/final rack), WeaponVisualDirection chỉ render đúng clip WV theo từng phase và expose duration theo frame count/FPS; lưu ý WD_Shotgun.fireRate=100 trên GitHub => không ép Shotgun Shoot clip chạy ở FPS quá cao chỉ để khớp fire rate, Racking quyết định thời điểm được bắn phát tiếp theo. Rifle/Pistol reload whole-mag giữ nguyên.
 - **Trạng thái:** Người dùng vừa bổ sung đặc tả, **chưa xác nhận bản sửa state machine chạy thành công**. Mọi file gameplay gửi nguyên file trong chat; chỉ cập nhật GitHub file handoff này. Sau khi user xác nhận test nhắc họ tự commit gameplay.
+
+
+## Q. Quyết định về FPS Reload vs WD Reload Time và bước tiếp theo (2026-10-30)
+
+- Người dùng nhận thấy thời gian phát frame reload trong WV và thông số WD.reloadTime có thể không đồng nhất, **chủ động yêu cầu GIỮ NGUYÊN hiện trạng**, không sửa đồng bộ FPS/Reload Time ở thời điểm này. Đừng tự ý "fix" phần reload Shotgun hiện hành; chỉ đổi khi người dùng yêu cầu.
+- Reload Shotgun đã được mô tả: First/Third/Racking dựa trên frames/FPS của WV, Second Part mỗi viên theo WD.reloadTime, có thể hủy nạp để bắn khi còn >=1 viên; người dùng chưa xác nhận kiểm thử tất cả các case, nên tránh tuyên bố toàn bộ hoàn tất.
+- Người dùng hỏi bước tiếp theo; ưu tiên: (1) nếu gameplay reload/knockback/death/hit flash đã chạy ổn, **nhắc người dùng commit thủ công** checkpoint `Complete Weapon Combat, Reload and Enemy Hit Feedback`; (2) triển khai **Bullet Impact System** theo bề mặt Zimbo, ground/grass, wood, metal, stone/concrete dùng Particle System và dữ liệu vật liệu phù hợp; (3) sau đó **Zimbo Attack / Player HP / Player damage / Player Death**; sau đó Enemy Spawning. Không cần viết code Bullet Impact cho đến khi người dùng yêu cầu bắt đầu chức năng.
+- Quy tắc chỉ file context này được sửa trên GitHub giữ nguyên. Nếu người dùng nói đã hoàn tất và kiểm thử, ghi xác nhận cụ thể và nhắc commit.
