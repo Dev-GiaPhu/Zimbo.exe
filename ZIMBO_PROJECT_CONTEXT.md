@@ -1,0 +1,196 @@
+# ZIMBO.EXE — PROJECT HANDOFF / LIVING CONTEXT FOR NEW CHATGPT CHATS
+
+> **MỤC ĐÍCH:** Đây là hồ sơ bàn giao có cấu trúc cho mọi chat tiếp theo về dự án game Unity Zimbo.exe. Hãy đọc **toàn bộ file này trước khi trả lời hoặc viết code**, rồi đối chiếu với code/asset mới nhất và thông tin người dùng xác nhận. Không suy đoán rằng bản GitHub chính là bản Unity đang chạy.
+>
+> **PHẠM VI QUYỀN GHI GITHUB (CỰC KỲ QUAN TRỌNG):** Người dùng chỉ cho phép AI **tạo và cập nhật DUY NHẤT file ZIMBO_PROJECT_CONTEXT.md** trong repository. Tuyệt đối không sửa, tạo, xóa, commit, push hay mở PR làm thay đổi các file khác trên GitHub nếu chưa có chỉ thị mới, rõ ràng của người dùng. Mọi script gameplay/Editor được gửi **nguyên file trực tiếp trong chat**, để người dùng tự thay vào Unity.
+>
+> **CẬP NHẬT LIÊN TỤC:** Khi đang làm việc với người dùng và có thông tin mới, tính năng được kiểm thử, yêu cầu thay đổi, lỗi mới, hoặc thay đổi kiến trúc, hãy đọc bản mới nhất của file này và **cập nhật chính file này sau bước làm việc**, không cập nhật bất kỳ file GitHub nào khác. Không có khả năng tự ý cập nhật ngoài các phiên làm việc hay khi không có công cụ; không hứa cập nhật nền/24-7 nếu chưa có automation thật sự. Trong chat mới, AI cần kết nối GitHub nếu repository riêng tư chưa truy cập được. Nếu không cập nhật được, báo rõ và cung cấp nội dung cần đồng bộ.
+
+## A. Ảnh chụp hiện trạng & mức tin cậy
+
+- Repository: **Dev-GiaPhu/Zimbo.exe** (private), branch **main**.
+- URL repo: https://github.com/Dev-GiaPhu/Zimbo.exe
+- Lần đối chiếu: **2026-10-30**. HEAD trước khi tạo hồ sơ: **513ec24c001cdf5994a7fa3123298f45afa7a953**, thông điệp **Enemy Movement And Camera Face**. Việc tạo/cập nhật chính hồ sơ này sẽ làm HEAD thay đổi; **đừng nhầm đó là thay đổi gameplay**.
+- Unity: **6000.0.70f1** (ProjectSettings/ProjectVersion.txt); URP **17.0.4**; Input System **1.19.0**; AI Navigation **2.0.16**, Cinemachine **3.1.7** (Packages/manifest.json).
+- Thống kê cây GitHub tại thời điểm quét: **10.193 blob** gồm **5.162 .meta**, **3.550 .asset**, **1.117 PNG**, **273 GIF**, **24 C#**, **18 prefab**, **17 .anim**, **2 .controller**, **1 .unity**. Số này là **kiểm kê đường dẫn**, KHÔNG phải tuyên bố đã đọc nội dung của hơn 10.000 asset.
+- **ĐÃ đọc thật**: các script Gameplay quan trọng; các script Enemy, Weapon/Player, Editor liên quan; dữ liệu ZV_ZimboSmall.asset, prefab Player/Zimbo/Projectile, scene và manifest ở mức phục vụ cấu trúc; metadata Death Sprite Sheet. **CHƯA chứng minh** đã đọc toàn văn mọi file asset/binary và chưa chạy Unity từ công cụ. Bất cứ chi tiết chưa xác minh phải đánh dấu là suy luận/kế hoạch.
+- Thông tin từ chat cũ có thể chỉ là tóm tắt ngữ cảnh, **không đồng nghĩa có toàn bộ transcript cũ**. Đừng nói đã đọc hết những cuộc chat không có quyền truy cập.
+
+### Nguồn sự thật và xung đột phiên bản
+
+1. **Yêu cầu/xác nhận mới nhất trực tiếp của người dùng** là nguồn quyết định về ý định và trạng thái đã kiểm thử.
+2. **File Unity/C# cục bộ mới nhất người dùng cung cấp trong chat** là nguồn code để sửa, đặc biệt với những file chưa push.
+3. **GitHub main** là nguồn để đọc cấu trúc và code đã lưu, nhưng thường LẠC HẬU SO VỚI UNITY CỤC BỘ.
+4. File handoff này là **bản ghi định hướng**, không chứng minh code đã được import/compile/kiểm thử.
+5. Khi hai nguồn mâu thuẫn, phải nêu rõ và không tự ý ghi đè phần người dùng xác nhận đang chạy ổn.
+
+## B. Quy tắc phối hợp BẮT BUỘC của người dùng
+
+- Ngôn ngữ trao đổi: **tiếng Việt**; tập trung thực hiện, hạn chế diễn giải lặp lại kế hoạch khi người dùng muốn code.
+- **Khi gửi code: gửi TOÀN BỘ nội dung của MỖI file .cs cần thay**, từ using đến dấu đóng cuối. Không bao giờ chỉ yêu cầu "tìm dòng X, chèn đoạn Y". Gửi code **trực tiếp trong chat**, **không chỉ gửi file tải xuống**.
+- **Chỉ đọc** GitHub cho phần gameplay; **chỉ được GHI file hồ sơ handoff này**.
+- Trước mỗi thay đổi hãy đọc: script chính + script tương tác + prefab liên quan + ScriptableObject liên quan + công cụ Editor liên quan + asset sẵn có. Nếu code GitHub không phản ánh code Unity cục bộ đã thay, phải tránh vô tình làm mất những tính năng chưa push.
+- Giữ nguyên các hệ thống người dùng đã kiểm thử: di chuyển/aim/Camera Face 2.5D, Zimbo AI/NavMesh, logic đạn/weapon/muzzle, ánh sáng No Shadows, v.v. Không tái cấu trúc khi không cần.
+- **Tận dụng công cụ/asset đã có**, không tạo hệ thống trùng chức năng. Cụ thể Death Zimbo phải ở **ZV_ZimboSmall** và phối hợp với **ZimboEnemyVisual**, không gán danh sách Sprite chết riêng trên Health.
+- Khi sửa code, giải thích ngắn các file thay và Inspector cần thiết; bước nào chưa được người dùng xác nhận chạy trong Unity thì **KHÔNG được đánh dấu xong**.
+- Người dùng muốn trình tự phát triển logic: hoàn thiện HP/Death/Hit/Knockback/Shooting Slowdown rồi mới chuyển Bullet Impact và những hệ thống lớn hơn.
+
+## C. Game & kiến trúc cốt lõi
+
+- Zimbo.exe là game **Unity 2.5D**, sprite quay hướng camera, di chuyển thế giới trên mặt phẳng **XZ** (trục Y cao độ); ưu tiên **PC trước, Android/iOS sau**.
+- Player: keyboard WASD/mũi tên; mouse screen ray -> ground plane XZ, aim về chuột; body sprite 4 hướng, yaw 2.5D; Camera Face có giới hạn **min/max pitch X**, **KHÔNG phá xử lý xoay ngang theo chuột**. Player chuyển animation Body qua Animator state; code không gọi Animator.Play lại mỗi frame.
+- Enemy: Zimbo có **CharacterController + NavMeshAgent**; **NavMeshAgent dùng tìm đường** (updatePosition=false, updateRotation=false, updateUpAxis=false); **CharacterController thực hiện di chuyển**. AI phát hiện Player, đuổi, tính lại đường theo interval, dừng ở stoppingDistance. Visual sprite billboard camera, yaw theo hướng di chuyển, pitch X giới hạn. Trước khi sửa knockback/death phải lưu ý đồng bộ agent.nextPosition và không can thiệp NavMesh logic đã kiểm thử.
+- Vũ khí: PlayerEquipmentVisual quản lý trang bị; WeaponData, WeaponVisualData, WeaponVisualDirection lo visual/animation/FPS/pose/muzzle; ZimboWeaponCombat tiếp nhận bắn, áp dụng Fire Rate qua TryPlayAttackAnimation, spawn projectile của Rifle/AK, Pistol, Shotgun; Bat/Melee dùng animation, chưa có damage melee được xác nhận.
+- Projectile hiện tại trên GitHub: dùng Physics.SphereCastAll/LayerMask, loại bỏ collider của chủ bắn, chọn va chạm gần nhất; Visual của đạn billboard, bám hướng bay; LightAnchor là con riêng, không xoay cùng Visual. Mỗi loại AK/Pistol/Shotgun có projectile prefab riêng. **Trên GH phiên bản cũ vẫn có TODO Damage**, không phải bản cục bộ đã xác nhận.
+- Shotgun: pelletCount và spread ngẫu nhiên quanh XZ, tầm riêng; AK/Pistol tầm thường; weapon/muzzle flash có prefab theo 4 hướng.
+- Scene build hiện tại: Assets/_Project/Scenes/SampleScene.unity. Scene có Main Camera, ZimboNavigation, Chunk, Global Volume, Base/Objects/Grass, Directional Light, Ground (và prefab instances). Project cũng có tilemap -> mesh 3D collider.
+
+## D. Danh mục CODE thật trên GitHub (main tại mốc quét)
+
+### Enemy
+- Assets/_Project/Scripts/Enemies/ZimboEnemyMovement.cs — AI/NavMesh/CharacterController.
+- Assets/_Project/Scripts/Enemies/ZimboEnemyVisual.cs — Idle/Walk sprite, hướng Left/Right/Up/Down, Camera Face, giới hạn Pitch X/Yaw.
+- Assets/_Project/Scripts/Enemies/ZimboEnemyVisualData.cs — ScriptableObject lưu nhóm Idle/Walk cho từng hướng. **Bản GH gốc chưa chứa Death**.
+- Assets/_Project/Data/Enemies/ZV_ZimboSmall.asset — asset Visual Data đang chứa Idle/Walk, được prefab tham chiếu.
+- Assets/_Project/Prefabs/Enemies/PF_ZimboSmall.prefab — root Enemy có Visual con và tham chiếu ZimboEnemyMovement/VisualData.
+
+### Player & vũ khí
+- Assets/_Project/Scripts/Player/ZimboPlayerMovement.cs — chạy/aim/Animator Body/yaw.
+- Assets/_Project/Scripts/Player/ZimboPlayerBodyFaceCamera.cs — Camera Face Body và giới hạn Pitch X.
+- Assets/_Project/Scripts/Player/PlayerVisualAim.cs — helper player visual aim.
+- Assets/_Project/Scripts/Player/PlayerEquipmentVisual.cs — equip/unequip/switch slot.
+- Assets/_Project/Scripts/Player/WeaponData.cs — weapon type & settings.
+- Assets/_Project/Scripts/Player/WeaponVisualData.cs — animation/pose data từng hướng, WeaponAnimationType bao gồm **Death** (visual weapon).
+- Assets/_Project/Scripts/Player/WeaponVisualDirection.cs — sprite vũ khí, FPS bắn, attack animation, sorting, hướng theo chuột, MuzzlePoint/F7 pose tool.
+- Assets/_Project/Scripts/Player/ZimboWeaponCombat.cs — nhận input bắn, spawn bullet/muzzle.
+- Assets/_Project/Scripts/Player/ZimboProjectile.cs — projectile/spherecast/hit.
+- Assets/_Project/Scripts/Player/ZimboMuzzleFlash.cs — animation fire/sorting/rotation.
+- Assets/_Project/Scripts/WeaponMuzzleDatabase.cs — vị trí muzzle và góc fire các hướng.
+
+### Editor tools (KHÔNG BỎ QUA khi thiết kế Inspector)
+- Assets/_Project/Editor/ZimboEnemySetupEditor.cs — Tools/Zimbo/Enemies/Create Zombie Small Setup: tìm 8 sheet Idle/Walk, **yêu cầu mỗi sheet slice 6 frame**, tạo VisualData + prefab MỚI. **Nếu ZV_ZimboSmall hoặc PF_ZimboSmall đã tồn tại thì GIỮ NGUYÊN, KHÔNG GHI ĐÈ/KHÔNG AUTO CẬP NHẬT asset cũ**.
+- Assets/_Project/Editor/WeaponVisualDataEditor.cs — Custom Inspector kéo thả Sprite Sheet, tự fill Sprite đã slice, xem/chỉnh frame, apply FPS. Logic **Death chỉ thêm vào Left/Right**, không phải Up/Down. Là mẫu UX để tạo Enemy Visual Data Editor nếu cần.
+- Assets/_Project/Editor/WeaponVisualDirectionEditor.cs — tool chỉnh pose, muzzle position & Fire rotation; F7 context/preview.
+- Assets/_Project/Editor/ZimboWeaponCombatEditor.cs — tạo/cập nhật prefab Projectile/MuzzleFlash.
+- Assets/_Project/Editor/ZimboPivotBatch_FIXED.cs — chỉnh Sprite Pivot theo batch.
+- Assets/_Project/Editor/ZimboSpriteShadows.cs — helper shadows.
+- Assets/_Project/Editor/ZimboTilemapGridGuideMenu.cs — thêm lưới trực quan Tilemap.
+
+### Các script khác
+- Assets/_Project/Scripts/Debug/ZimboAimDebug.cs — debug/gỡ lỗi aim và góc quay.
+- Assets/_Project/Scripts/EditorHelpers/ZimboTilemapGridGuide.cs — Scene View grid guide.
+- Assets/_Project/Scripts/TilemapToMeshCollider/TilemapToMeshCollider.cs — tạo 3D mesh collider từ Tilemap.
+
+### Prefab & asset quan trọng
+- Assets/_Project/Prefabs/Player.prefab — Player, Visual, Body, Weapon, shadow, Light.
+- Assets/_Project/Prefabs/Combat/PF_AK_Projectile.prefab
+- Assets/_Project/Prefabs/Combat/PF_Pistol_Projectile.prefab
+- Assets/_Project/Prefabs/Combat/PF_Shotgun_Projectile.prefab
+- Assets/_Project/Prefabs/Combat/PF_MuzzleFlash_Down.prefab, PF_MuzzleFlash_Up.prefab, PF_MuzzleFlash_Left.prefab, PF_MuzzleFlash_Right.prefab.
+- Assets/_Project/Art/Animation/Body.controller + Idle_*/Run_* clip và _NoHands. **GitHub controller hiện chỉ quan sát thấy Idle/Run**, không được tự giả định Death body đã được dựng.
+
+## E. Asset pack — kết quả quét cây đường dẫn & metadata
+
+Root: Assets/_Project/Art/PostApocalypse_AssetPack_v1.1.2/
+
+- **Character**: Main (Idle, Run, Death tùy hướng, NoHands, các nhóm animation); Guns (AK/Gun, Pistol, Shotgun...), Bat, Helmet. 
+- **Enemies**: Zombie_Small, Zombie_Big, Zombie_Axe, Shot. Các zombie có Idle/Walk, Attack, Death tùy loại/hướng trong PNG/GIF.
+- **Objects**: Nature (cây, bụi, thân cây...), Vehicles, Buildings, Buildable, Container, Windows, Pickable (đồ nhặt...), đồ trang trí.
+- **Tiles**: grass/background, buildings, fences, walls, roof, garbage, wire-fence... Có số lượng lớn tile palette .asset trong Assets/_Project/Art/Tile Palette/ (đừng nhầm chúng với các asset animation).
+- **UI**: Inventory, Menu, Crafting, Bullet Indicators, HP, Hunger.
+- Asset đã có KHÔNG đồng nghĩa chức năng gameplay đã được triển khai.
+
+### Zombie_Small — DANH SÁCH THẬT
+
+Trong thư mục Assets/_Project/Art/PostApocalypse_AssetPack_v1.1.2/Enemies/Zombie_Small/ có 20 PNG Sprite Sheet + 20 GIF:
+- Down: Idle-Sheet6, walk-Sheet6, First-Attack-Sheet4, Second-Attack-Sheet11.
+- Up: Idle-Sheet6, Walk-Sheet6, First-Attack-Sheet4, Second-Attack-Sheet11.
+- Side-left (Left): Idle-Sheet6, Walk-Sheet6, First-Attack-Sheet4, Second-Attack-Sheet11, **First-Death-Sheet6**, **Second-Death-Sheet7**.
+- Side (Right): Idle-Sheet6, Walk-Sheet6, First-Attack-Sheet4, Second-Attack-Sheet11, **First-Death-Sheet6**, **Second-Death-Sheet7**.
+- Các tệp Death chính xác:
+  - Zombie_Small_Side-left_First-Death-Sheet6.png
+  - Zombie_Small_Side-left_Second-Death-Sheet7.png
+  - Zombie_Small_Side_First-Death-Sheet6.png
+  - Zombie_Small_Side_Second-Death-Sheet7.png
+- Đã kiểm tra .png.meta: bốn sheet trên **Sprite Mode Multiple** và lần lượt được slice thành **6, 7, 6, 7** sprite.
+- **KHÔNG có Death Up/Down** trong Zombie_Small. KHÔNG thêm Death Up/Down vào data hoặc Inspector.
+- First Death và Second Death là **hai animation thay thế**, không tự động ghép thành một chuỗi. Có thể chọn First/Second/Random trong Inspector **đây là phương án do assistant đề xuất, CHƯA được người dùng xác nhận thực tế**.
+- Nếu hướng hiện tại là Up/Down, chọn một bên Left/Right dựa vào horizontal aim hoặc lastSide theo thuật toán đã thống nhất trong phiên làm việc; không giả vờ có clip Up/Down.
+- Các sheet Attack chưa được tích hợp vào logic Zimbo Attack, nhưng có thể tận dụng khi thực hiện bước đó.
+
+## F. Trạng thái thực tế — cần phân biệt nghiêm ngặt
+
+### ĐÃ được người dùng xác nhận trong Unity
+- Player movement, mouse aim và 2.5D Player Camera Face hoạt động đúng.
+- Zimbo AI/NavMesh movement và Zimbo Camera Face hoạt động đúng.
+- Bullet light đã chọn **No Shadows** (không phá thiết lập này).
+- **Zimbo HP & Bullet Damage hoạt động đúng**: người dùng trực tiếp nói **"oke nó hoạt động"** sau khi nhận ZimboEnemyHealth.cs và bản ZimboProjectile.cs tích hợp damage trong chat.
+
+### ĐÃ GỬI CODE trong chat nhưng CHƯA được xác nhận hoạt động
+- Knockback Zimbo khi trúng Projectile, chỉnh lực riêng từng prefab.
+- Player giảm nhẹ tốc độ khi bắn (Shooting Speed Multiplier và Duration).
+- Death Animation Zimbo, Scale/Blink, thời gian giữ frame, hủy object sau animation.
+- Các bản chat sau đã gửi code cho **ZimboEnemyVisualData.cs, ZimboEnemyVisual.cs, ZimboEnemyHealth.cs**, và một **ZimboEnemyVisualDataEditor.cs** mới (auto-find sheet, chỉ Death Left/Right, 2 variants). **Chưa có bằng chứng người dùng đã copy/compile/test thành công**. Không gắn nhãn hoàn tất.
+- Phần code trong chat **KHÔNG tự động nằm trên GitHub**. Bản GH tại thời điểm quét không có ZimboEnemyHealth.cs và ZimboEnemyVisualDataEditor.cs. Không được dựa vào code GH cũ để ghi đè bộ local đã nâng cấp.
+- Trong các lượt trước assistant từng đưa sai cấu trúc Death 4 hướng và DeathFrames ở Health; **các bản thiết kế đó đã bị bác bỏ, KHÔNG DÙNG LẠI**.
+
+### CHƯA triển khai/CHƯA xác nhận
+- Zimbo Attack gây sát thương và Player HP/Damage.
+- Hit reaction/surface impact đúng từng bề mặt: Zimbo, gỗ, kim loại, đất, đá; VFX Particle System, surface identifier/database và pooling dự kiến.
+- Zimbo spawn waves/progression.
+- Infinite Map/Chunks/Seed.
+- Game Loop, UI hoàn thiện, save, optimization PC/mobile.
+
+### BƯỚC ĐANG LÀM / ƯU TIÊN TỨC THỜI
+**Hoàn thiện và kiểm thử Death Animation/Death Disappear, Knockback Zimbo và Player Shooting Slowdown**. Death đúng **Left/Right, First/Second**, nguồn frame trong **ZV_ZimboSmall**, tool gán spritesheet trong Inspector theo phong cách tool vũ khí, không tách data sang Health. Không nhảy sang Bullet Impact cho đến khi người dùng xác nhận phần này ổn.
+
+## G. Luồng tích hợp mong đợi (chưa xác nhận runtime)
+
+1. ZimboWeaponCombat tạo projectile prefab theo súng; ZimboProjectile dùng SphereCast hit vào collider enemy; tìm ZimboEnemyHealth trên parent và gọi TakeDamage với damage + hướng bay + lực knockback.
+2. Nếu HP còn: knockback qua CharacterController; AI vẫn chạy theo NavMesh nhưng phải tránh giật/đè vận tốc; test với nhiều Zimbo.
+3. Nếu HP=0: Health đánh dấu dead, dừng EnemyMovement/agent và vô hiệu collider; **EnemyVisual vẫn BẬT** để tự phát animation Death side đúng hướng (First hoặc Second).
+4. EnemyVisual không được tiếp tục thay Sprite bằng Idle/Walk khi chết; Camera Face còn hoạt động; khi cuối clip kết thúc, Health đợi, giữ frame, Scale/Blink tùy mode và Destroy.
+5. Player shooting slowdown: chỉ khi bắn hợp lệ thành công theo fire-rate/weapon visual, giảm nhẹ tốc độ trong thời gian ngắn, không sửa hướng input hay aim.
+6. Inspector Enemy Visual Data: gán Sprite Sheet bằng drag/drop và auto-fill frame theo thứ tự rect (trên xuống dưới, trái sang phải), preview, nút cập nhật, auto-find sheet **không ghi đè dữ liệu đã có**.
+7. Đặc biệt: script ZimboEnemySetupEditor gốc **không cập nhật ZV_ZimboSmall khi đã tồn tại**; muốn làm chức năng gán sheet phải mở rộng Editor VisualData riêng, không dùng lại menu Create Setup để mong nó cập nhật asset.
+
+## H. Roadmap đã thống nhất ở các chat trước (định hướng, không phải % tiến độ đo chính xác)
+
+1. Movement, camera/weapon base, Zimbo AI + camera face — confirmed.
+2. Zimbo Health & projectile damage — confirmed.
+3. Zimbo Death Animation/Disappear + knockback + shooting slowdown — đang triển khai/chờ test.
+4. Surface bullet impact (Particle System Shuriken cho PC và mobile, pooled; wood/metal/soil/stone/Zimbo).
+5. Zimbo Attack, Player HP/damage, death/player reactions.
+6. Enemy spawning.
+7. Infinite Map gồm **các chunk prefab ĐƯỢC THIẾT KẾ SẴN nguyên khối** (đã có vật cản + decor), tải/unload chunk vô hạn theo **seed**; **Unity Editor trực quan** chỉnh luật adjacency/chunk nào kề chunk nào; KHÔNG procedural spawn từng món decor.
+8. Game loop, UI, performance/optimization; PC first, Android/iOS later.
+
+## I. Quy trình khởi động cho CHAT MỚI — hành động bắt buộc
+
+Khi người dùng gửi link hoặc nội dung file handoff này, hãy:
+1. Đọc toàn bộ file. Xác nhận rõ các vấn đề đang triển khai & các phần chưa xác minh; **không hỏi lại những gì đã ghi rõ**.
+2. Kết nối và **chỉ đọc** GitHub repo trên main; kiểm tra HEAD, tree, script, asset, prefab và Editor liên quan. Nếu không có quyền đọc repo private, nói rõ; không giả vờ đã đọc.
+3. Với các script đã được sửa CHỈ Ở UNITY/CHAT mà GH còn cũ, phải đối chiếu bản mới nhất có trong chat, hoặc lấy bản local khi việc sửa đòi hỏi độ chính xác. **Không viết lại từ bản GH cũ làm mất tính năng.**
+4. Lập danh sách phụ thuộc trước khi đổi code (Player/EnemyVisual/EnemyHealth/Projectile/Editor/Prefab/Data).
+5. Gửi **nguyên file C#** cho TẤT CẢ file được thay; code trực tiếp trong chat; hướng dẫn Inspector ngắn, chính xác. Không tạo download artifact thay cho code.
+6. Khi người dùng nói đã test xong hoặc thay đổi yêu cầu: cập nhật duy nhất **ZIMBO_PROJECT_CONTEXT.md** tại GitHub (read current content SHA rồi update). Ghi ngày, kết quả, thay đổi, phần chưa kiểm thử. **Không ghi các file khác**.
+7. Cập nhật khi cần **ngay trong phiên làm việc**, không tuyên bố có thể tự chạy nền nếu chưa thiết lập automation thực sự.
+8. Nếu người dùng yêu cầu không được động GitHub trong một lượt, ưu tiên yêu cầu mới nhất; không tự ý sync file lúc đó.
+
+## J. Changelog của hồ sơ
+
+- **2026-10-30 — Tạo file handoff lần đầu:** Đưa bối cảnh từ chat Zimbo.exe, kiểm kê repo/asset hiện tại, phân biệt code GH với local đã xác nhận; ghi quy tắc **chỉ file này được ghi trên GitHub**; ưu tiên Death Editor/Left-Right First-Second + Knockback/Shooting Slowdown chờ test.
+
+## K. Chỗ để bổ sung sau mỗi milestone
+
+Mỗi cập nhật mới, ghi ngắn theo khuôn:
+- Ngày:
+- Commit HEAD GitHub mã gameplay đã đối chiếu (không nhầm commit hồ sơ):
+- Yêu cầu mới:
+- Những file gửi trong chat / những file người dùng đã áp dụng:
+- Kết quả test Unity: **CONFIRMED / UNCONFIRMED / FAILED**:
+- Rủi ro/hạn chế và phụ thuộc:
+- Bước tiếp theo:
+- Quy tắc/quyết định mới của người dùng:
+
+**Chốt:** Chat mới đọc file này để tiếp tục dự án, nhưng vẫn phải kiểm tra code mới nhất và không được khẳng định "đã hiểu/quét toàn bộ dự án" nếu thực tế mới chỉ xem tên file hoặc metadata.
