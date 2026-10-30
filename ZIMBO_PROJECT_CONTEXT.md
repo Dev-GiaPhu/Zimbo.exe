@@ -286,3 +286,12 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - User must create `Assets/_Project/Scripts/Combat/` and prefab `PF_Impact_Test` with non-looping, PlayOnAwake off, Burst and URP particle material; put one `ZimboImpactEffects` manager in Scene; set Default/Zimbo/Ground prefab slots; add Surface marker to Wood/Metal/Stone colliders. For reliable test shoot an upright 3D Cube at muzzle height, not horizontal floor (bullets travel XZ). Verify collision layers include targets.
 - On Scene GameObject `ZimboImpactManager`: Inspector `Log Impacts` optional; particle prefabs MUST Looping Off, Play On Awake Off, Stop Action None, Simulation Space World. No lights to avoid shadow atlas warning. Effects added only on actual hits.
 - **NOT YET tested or confirmed in Unity**; after user confirms functioning, remind user to manually commit with `Add Pooled Surface Bullet Impacts`. Keep all documentation updates strictly on branch `ai-context`, preserving clean main.
+
+
+## T. One-click Unity Editor Particle prefab setup (2026-10-30)
+
+- User asked if Particle System test prefab can be generated with a script instead of manual Inspector work. Provided complete Unity Editor-only `Assets/_Project/Scripts/Editor/ZimboImpactSetupEditor.cs` (not written to gameplay repository) with menu `Tools > Zimbo > Generate Impact Effects`.
+- Editor generator requires `ZimboImpactEffects.cs` already present/compiled; creates folders `Assets/_Project/Prefabs/Combat/Impacts/`, material `M_ImpactParticle.mat` using `Universal Render Pipeline/Particles/Unlit`, six distinct prefabs `PF_Impact_{Default,Zimbo,Ground,Wood,Metal,Stone}`, shapes/colors/burst/count/lifetime/material. It creates or reuses Scene `ZimboImpactManager` and fills all six serialized prefab fields automatically.
+- **Important**: ParticleSystem Cone emits along local +Z; generator sets `shape.rotation=(-90,0,0)` to align emitted direction with local +Y, because runtime manager defaults `prefabEmissionAxis=Vector3.up` and uses Quaternion.FromToRotation to align with hit normal. Does not add lights.
+- Script **does not overwrite existing prefab/material assets** on subsequent runs; Scene manager refs may be reassigned. Save Scene after generation. User must still add `ZimboImpactSurface` to test Cube, test under Unity; script not yet installed, tested, or committed by user.
+- Do not generate such assets in GitHub or commit them; user pastes code manually, tests, then commits gameplay when confirmed. Never write docs to main; `ai-context` only.
