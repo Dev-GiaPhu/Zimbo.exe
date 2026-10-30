@@ -577,3 +577,8 @@ Setup: replace both Player scripts, add material upgrade Editor script, Unity re
 - Treat as **user-confirmed broad resemblance AND significant differences**, NOT affirmation of any individual Vampire Survivors mechanism. Precise defining differences, manual/auto combat, progression, map structure, and win/loss are OPEN until user answers.
 - Updated ZIMBO_GAME_DESIGN_DOCUMENT.md main genre table, one-line vision, Q1, and change log on ai-context; all gameplay and user branches unaffected.
 - Next GDD question: let user CHECK MULTIPLE likely differences (e.g. manual mouse-aim shooting, world exploration/chunks, inventory/crafting/survival, quests/story, enemy AI/physics, character progression), with Other and freeform notes. These are EXAMPLES only; do not record as GDD decisions until selected by user.
+
+
+## AZ. GDD định hướng thế giới và sinh tồn (31/10/2026)
+
+User confirmed free mouse aim, exploration of large multi-Chunk world, pathfinding/physical/vision-aware Zimbo, and some character/gear/skill progression. Zimbo occur scattered during normal world exploration, not routine continuous waves. Day/night clock and weather are in scope as direction; Blood Moon is the special mass-encounter event. Destructible containers may yield ammo, supplies, medical items, weapons or upgrades. Online multiplayer via join code/password/public and eating/drinking survival are being considered, NOT finalized. Updated GDD section 18 on ai-context. AI suggested A sandbox, B safehouse expeditions, C hybrid; none chosen. Revisit 47.8% roadmap after game scope is decided. Next ask user a single-choice design direction with Other and optional note. Do not modify main.
