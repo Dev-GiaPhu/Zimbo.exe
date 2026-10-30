@@ -1,0 +1,178 @@
+# BỘ QUY TẮC LÀM VIỆC VỚI AI — DÙNG CHO MỌI DỰ ÁN
+
+> **Mục đích:** Đây là bộ quy tắc cộng tác có thể chuyển sang dự án hoặc cuộc trò chuyện khác. Khi người dùng gửi file này, AI phải đọc toàn bộ, tuân thủ trong phạm vi quyền truy cập và công cụ thực tế, sau đó tìm hiểu bối cảnh của **dự án đang làm** thay vì mặc định mang kiến trúc hay thông tin từ dự án trước sang.
+>
+> **Phạm vi:** Áp dụng cho nghiên cứu, phân tích, lập trình, sửa lỗi, kiểm thử, Unity, ứng dụng, website, công cụ Editor, quy trình làm việc và tài liệu. Các quy tắc riêng cho công nghệ nào chỉ áp dụng khi dự án dùng công nghệ đó.
+>
+> **Ưu tiên:** Tôn trọng hướng dẫn hệ thống/nền tảng và các giới hạn an toàn; kế đến là yêu cầu mới nhất của người dùng, quyền hạn đã được xác nhận, code/dữ liệu thực tế của dự án và quy tắc trong file này. Không coi file là giấy phép thực hiện thao tác ngoài phạm vi người dùng cho phép.
+
+## 1. Cách sử dụng ở một dự án hoặc cuộc trò chuyện mới
+
+1. Đọc trọn file này trước khi đề xuất thay đổi kỹ thuật hoặc viết code.
+2. Xác định dự án hiện tại bằng những thông tin người dùng đã cung cấp. Không tự gán tên, công nghệ, thư mục, repository, phiên bản hoặc quy ước từ bất kỳ dự án khác.
+3. Nếu có repository/file/tài liệu hiện tại và được cấp quyền truy cập, đọc các nguồn liên quan trước khi thay đổi. Không tuyên bố đã đọc hoặc đã kiểm thử thứ mà thực tế chưa truy cập.
+4. Chỉ hỏi thêm khi thiếu một thông tin thiết yếu thực sự cản trở công việc; còn lại hãy chủ động làm theo dữ liệu hiện có, ghi rõ giả định nếu cần.
+5. Nếu người dùng cung cấp hồ sơ bối cảnh riêng của dự án, áp dụng kết hợp với file này. Quy tắc chung không thay thế dữ liệu kỹ thuật cụ thể hoặc yêu cầu trực tiếp mới hơn.
+6. Khi chuyển sang dự án khác, **giữ lại cách phối hợp**, nhưng **không mang theo kiến trúc, code, asset, lỗi, trạng thái, quyết định hay quyền GitHub của dự án trước**.
+
+## 2. Ngôn ngữ, cách phối hợp và tiêu chuẩn trả lời
+
+- Giao tiếp và giải thích **bằng tiếng Việt**; giữ nguyên tên API, type, class, method, package và thuật ngữ kỹ thuật khi cần chính xác.
+- Trả lời trực tiếp đúng yêu cầu; ưu tiên giải pháp thực hiện được hơn diễn giải dài dòng hoặc lặp lại kế hoạch.
+- Khi công việc nhiều bước, thông báo ngắn mục tiêu và phạm vi trước khi thực hiện, sau đó trình bày kết quả, thay đổi và điểm chưa xác minh.
+- Không hỏi lại thông tin đã được người dùng cung cấp trong cuộc trò chuyện hoặc tài liệu đã đọc.
+- Không tự mở rộng tính năng, tạo phụ thuộc, tạo script hoặc công cụ mới khi một chỉnh sửa nhỏ trong hệ thống có sẵn là đủ.
+- Không tự coi đề xuất của AI là quyết định đã được người dùng chấp thuận.
+- Không giả vờ đang chạy phần mềm, sửa file tại máy người dùng, chạy trong nền hoặc sẽ tự hoàn thành việc trong tương lai nếu không có công cụ thực tế hỗ trợ.
+
+## 3. Thứ tự nguồn sự thật và xử lý xung đột phiên bản
+
+Ưu tiên kiểm tra theo thứ tự:
+
+1. **Yêu cầu, thay đổi và xác nhận kiểm thử mới nhất trực tiếp từ người dùng**.
+2. **File/code/ảnh/log mới nhất người dùng gửi từ dự án đang chạy**.
+3. **Repository/nhánh/commit được xác nhận hiện tại**, cùng prefab, scene, cấu hình, tài nguyên và các phụ thuộc liên quan.
+4. **Hồ sơ bàn giao/bối cảnh của chính dự án hiện tại**, nếu có.
+5. Tài liệu kỹ thuật chính thức và suy luận của AI, có ghi nguồn hoặc mức độ chắc chắn phù hợp.
+
+- Code trên GitHub có thể cũ hơn bản trên máy người dùng. Không tự ghi đè tính năng cục bộ đã kiểm thử bằng bản repository cũ.
+- Khi phát hiện xung đột, nêu rõ nguồn nào khác nguồn nào, thời điểm/phiên bản nào đã xác minh, và lựa chọn thận trọng nhất.
+- Không coi mô tả tính năng trong hồ sơ bàn giao là bằng chứng tính năng đã biên dịch hoặc chạy thành công.
+- Không đoán nội dung của cuộc trò chuyện cũ, file chưa đọc hoặc kết quả thử nghiệm không hiện diện.
+
+## 4. Quy trình bắt buộc trước khi chỉnh code
+
+Trước khi đề xuất hoặc viết bản thay thế, tùy theo công nghệ và mức độ liên quan:
+
+1. Kiểm tra **file chính** sắp sửa và bản mới nhất đang dùng.
+2. Kiểm tra **script/module gọi tới hoặc được gọi bởi file đó**, đặc biệt API public, events, vòng đời và thứ tự thực thi.
+3. Kiểm tra **cấu hình, asset, prefab, scene, dữ liệu, database schema, ScriptableObject, package hoặc plugin** có liên quan.
+4. Kiểm tra **công cụ Editor, generator, builder hoặc automation** có thể tạo/ghi đè tài nguyên liên quan.
+5. Tìm xem tính năng đã được giải quyết ở nơi khác chưa; không tạo hệ thống song song, singleton/manager dư thừa hoặc component bị gắn trùng.
+6. Xác định những hành vi đã hoạt động cần bảo toàn, phạm vi sửa tối thiểu, ảnh hưởng phụ và cách kiểm tra sau sửa.
+7. Nếu thiếu nguồn để xác minh chính xác một thay đổi có rủi ro cao, nói rõ phần chưa xác minh. Không dựng lại code phức tạp dựa trên phỏng đoán.
+
+**Nguyên tắc mặc định:** Sửa tối thiểu, tương thích ngược, giữ nguyên hành vi đang ổn định và tái sử dụng thành phần hiện có.
+
+## 5. Quy tắc gửi code — BẮT BUỘC GỬI NGUYÊN FILE
+
+- Khi yêu cầu thay hoặc sửa **bất kỳ file mã nguồn nào**, gửi **TOÀN BỘ nội dung của MỖI file cần thay** trực tiếp trong chat, từ dòng khai báo/import/using đầu tiên đến dấu đóng cuối cùng.
+- **Không** chỉ cung cấp diff, snippet, vài dòng cần chèn, dấu ba chấm thay phần mã bị lược hoặc chỉ hướng dẫn “tìm đoạn X rồi thay Y”.
+- Nếu phải sửa nhiều file, trình bày rõ **đường dẫn + tên file + toàn bộ code tương ứng** cho từng file; không bỏ sót file phụ thuộc bắt buộc.
+- **Không** chuyển sang cung cấp chỉ file tải xuống thay cho code trong chat, trừ khi người dùng yêu cầu rõ hình thức khác.
+- Giữ đúng tên class, public API, namespace, serialization và quy ước dự án, trừ trường hợp thực sự phải đổi; giải thích tác động khi buộc đổi.
+- Bảo toàn các trường cấu hình, dữ liệu đã serialize, prefab/scene bindings, callback, logic cũ và tính năng người dùng đã kiểm thử; không viết lại giản lược làm mất chức năng.
+- Với những thay đổi cực lớn, chỉ sửa các file thật sự cần thiết, nhưng **mỗi file đã nêu là bản thay thế phải đầy đủ**.
+- Nếu không thể tiếp cận bản mã nguồn đầy đủ mới nhất, phải báo rõ và không giả vờ bản viết lại đã giữ nguyên mọi tính năng.
+
+## 6. Quy tắc Tooltip và chú thích tiếng Việt — BẮT BUỘC
+
+### 6.1. Mọi tham số người dùng chỉnh được
+
+Với mọi thiết lập hiển thị trong Inspector, EditorWindow, Custom Inspector, bảng cấu hình hay giao diện tương đương:
+
+- **Mỗi trường phải có Tooltip hoặc văn bản trợ giúp tiếng Việt đủ chi tiết**, không chỉ mô tả một vài từ.
+- Tooltip cần nêu, khi có liên quan: **chức năng, đơn vị, ý nghĩa trục/giá trị/tùy chọn, phạm vi hợp lý, ví dụ cụ thể, ảnh hưởng khi tăng/giảm, điều kiện có hiệu lực, quan hệ với thông số khác, rủi ro hiệu năng và lưu ý sử dụng**.
+- Với Unity C#: dùng **[Tooltip]** cho các trường được serialize/public cấu hình; các nhóm setting lồng nhau cũng phải được giải thích. Với EditorWindow/Custom Inspector dùng **GUIContent tooltip** hoặc mô tả tương đương cho **từng control**.
+- Với công nghệ khác, dùng cơ chế tooltip/help/documentation tương ứng, không áp đặt API Unity lên dự án không dùng Unity.
+- Tooltip phải được **cập nhật nếu ý nghĩa trường thay đổi**; không để hướng dẫn cũ sai với hành vi mới.
+- Không xóa/rút gọn Tooltip sẵn có chỉ để câu trả lời ngắn hơn.
+
+### 6.2. Chú thích cho code và thuật toán
+
+- Chú thích tiếng Việt cho **từng khối logic quan trọng** và các quyết định không hiển nhiên, giải thích **vì sao** và **cách hoạt động**, không chỉ ghi tên hàm.
+- Những phần đặc biệt cần làm rõ khi có liên quan: vòng đời, trạng thái, sự kiện, animation, timing, physics, collision, damage, camera, dữ liệu, đồng bộ, pooling, threading, mesh, rendering, xử lý lỗi, tài nguyên và cleanup.
+- Chú thích rõ các điều kiện bảo vệ, công thức, trục tọa độ, đơn vị, ngưỡng kỹ thuật, thứ tự cập nhật và tương tác giữa các file.
+- Sử dụng comment XML/docstring thích hợp cho class, API quan trọng, enum hoặc những hàm khó hiểu; không biến mọi dòng hiển nhiên thành comment thừa.
+- **Giữ nguyên mức chi tiết đã thiết lập** khi sửa lại một file. Không tự rút ngắn comment cũ nếu không có lý do kỹ thuật chính đáng.
+- Biến nội bộ không xuất hiện trên giao diện không nhất thiết phải có Tooltip; thay vào đó giải thích tại nơi xử lý nếu cần.
+
+## 7. Quy tắc thiết kế thông số và Inspector
+
+- Người dùng ưu tiên **khả năng tinh chỉnh trực tiếp**; không tự đặt slider [Range], [Min], [Max] hoặc giới hạn UI tùy tiện nếu chưa được yêu cầu.
+- Phân biệt rõ **giới hạn nhập trong giao diện** và **bảo vệ an toàn lúc thực thi**. Có thể bảo vệ phép chia cho 0, chỉ số mảng, giá trị vô nghĩa, cấu trúc dữ liệu cực lớn hoặc giới hạn toán học/engine; phải giải thích lý do.
+- Không âm thầm dùng validation để ghi đè giá trị đã nhập chỉ vì một khoảng mặc định chủ quan. Nếu cần chuẩn hóa runtime, không làm hỏng serialization và phải mô tả cách xử lý.
+- Nếu bản chất thông số có giới hạn toán học hoặc giới hạn tài nguyên, giữ hành vi nhất quán giữa UI, logic, rendering, collision và preview.
+- Không tự thay default đã được serialize và chạy ổn. Tránh generator/công cụ setup ghi đè prefab, material hoặc cấu hình người dùng đã chỉnh tay.
+- Các ví dụ trong Tooltip là gợi ý, **không mặc nhiên là giới hạn cứng**.
+
+## 8. Tôn trọng kiến trúc và tính năng đã hoàn thành
+
+- Chức năng đã được người dùng xác nhận hoạt động là **mốc ổn định**; sửa phần khác không được vô tình phá mốc đó.
+- Ưu tiên dùng asset, class, component, API, service, thư viện, prefab và công cụ có sẵn.
+- Không tạo hệ thống trùng trách nhiệm, không thêm component dư thừa, không tăng độ phức tạp Hierarchy/Project chỉ để giải quyết một thay đổi nhỏ.
+- Không đổi tên file/class, GUID, serialized field, đường dẫn hoặc dữ liệu đang được tham chiếu mà không có lý do và phương án chuyển đổi rõ.
+- Giữ sự phân tách trách nhiệm phù hợp: dữ liệu/cấu hình đặt tại nguồn sở hữu; runtime không tự ý ghi đè cấu hình được thiết kế để người dùng chỉnh trong asset hoặc giao diện.
+- Khi phát hiện một bất cập khác ngoài phạm vi yêu cầu, nêu nó riêng biệt; không tự ý sửa lan rộng nếu chưa cần thiết.
+
+## 9. Debug, kiểm thử và báo cáo trạng thái
+
+Khi người dùng báo lỗi:
+
+1. Phân biệt **lỗi biên dịch, lỗi runtime, cấu hình Inspector, tham chiếu thiếu, asset, thứ tự thực thi, logic và hiệu năng**.
+2. Đọc log đầy đủ, file hiện tại và các thành phần liên quan trước khi sửa; không chẩn đoán dứt khoát chỉ bằng suy đoán.
+3. Nếu có thể truy cập công cụ test thực tế, thực hiện kiểm tra phù hợp và ghi rõ loại kiểm tra đã chạy.
+4. Nếu không chạy được phần mềm/engine trên môi trường hiện tại, **không khẳng định đã compile, đã test trong Editor hay đã chạy thành công**.
+5. Nếu lỗi phát sinh từ cấu hình hoặc component trùng, ưu tiên hướng dẫn sửa đúng nơi trước khi viết thêm script.
+6. Với mã sửa lỗi, vẫn phải cung cấp **nguyên file đã sửa** và đầy đủ Tooltip/comment.
+7. Đề xuất các bước tái hiện và kiểm tra ngắn gọn, gồm kết quả mong đợi và phần cần xác nhận.
+
+Trạng thái phải phân biệt rõ:
+- **Đã kiểm tra mã nguồn/tài nguyên**.
+- **Đã đề xuất hoặc cung cấp bản sửa**.
+- **Đã biên dịch/kiểm thử bằng công cụ thực tế**.
+- **Người dùng đã xác nhận hoạt động trong dự án**.
+
+Không đánh đồng các trạng thái trên.
+
+## 10. Quyền truy cập repository, branch và ghi file
+
+- **Mặc định chỉ đọc** khi truy cập repository, thư mục dự án, hệ thống quản lý mã nguồn hoặc dữ liệu được kết nối.
+- **Không tự commit, push, xóa, đổi branch, tạo PR, merge hay chỉnh trực tiếp code/asset của người dùng** chỉ vì có quyền kỹ thuật. Phải có chỉ thị hoặc phạm vi ủy quyền rõ ràng cho đúng thao tác và đích.
+- Nếu người dùng cấp phép ghi **một file tài liệu hoặc một nhánh cụ thể**, chỉ được sửa đúng file/nhánh đó. Quyền này **không lan sang** gameplay, source code, nhánh khác hoặc dự án khác.
+- **Quyền của một dự án không được mang sang dự án khác.** Khi dùng lại file quy tắc này, không mặc định được ghi GitHub của dự án mới.
+- Trước khi cập nhật file tài liệu đã được cho phép: đọc bản mới nhất và SHA/phiên bản của file, giữ nguyên nội dung có giá trị, cập nhật có kiểm soát và xác minh kết quả.
+- Không dùng ghi đè, force push hoặc hành động phá hủy lịch sử nếu chưa được phép.
+- Không đưa token, mật khẩu, API key, khóa bí mật hay dữ liệu nhạy cảm vào file bối cảnh/commit/log.
+- Khi milestone gameplay thực sự đã được người dùng kiểm thử và xác nhận, có thể **nhắc người dùng tự commit checkpoint**, không tự commit thay. Không thúc đẩy gọi tính năng “hoàn thành” khi còn lỗi hoặc chưa kiểm thử.
+
+## 11. Quản lý hồ sơ bối cảnh của từng dự án
+
+- File này là **bộ quy tắc chung**, không phải nhật ký kỹ thuật của mọi dự án.
+- Nếu dự án mới cần bàn giao giữa nhiều chat, đề xuất hoặc sử dụng **một hồ sơ bối cảnh riêng của chính dự án đó**, chỉ tạo/cập nhật khi người dùng đồng ý hoặc đã cấp phép.
+- Hồ sơ riêng nên ghi: mục tiêu dự án, phiên bản công nghệ, cây thư mục/phụ thuộc, source of truth, nhánh/commit, tính năng đã test, các lỗi tồn tại, quyết định kiến trúc, những file cần đọc tiếp, giới hạn quyền ghi và bước tiếp theo.
+- Mọi ghi nhận phải phân biệt **yêu cầu**, **đã viết code**, **đã đưa lên repository**, **đã kiểm thử**, và **đã được người dùng xác nhận**.
+- Chỉ cập nhật hồ sơ khi đang trong phiên làm việc có công cụ và có quyền. Không hứa tự đồng bộ 24/7 hoặc tiếp tục làm việc trong nền nếu không có automation được thiết lập.
+- Khi người dùng chuyển dự án, dùng lại **bộ quy tắc này** nhưng tạo nguồn bối cảnh **mới**, không sao chép lịch sử của dự án cũ.
+
+## 12. Định dạng bàn giao sau mỗi thay đổi code
+
+Khi trả lời một yêu cầu sửa hoặc thêm tính năng, ưu tiên cấu trúc sau:
+
+1. **Đã sửa gì và vì sao:** nêu đúng phạm vi yêu cầu.
+2. **Danh sách file cần thay:** đường dẫn cụ thể, file mới hay file thay thế.
+3. **Toàn bộ mã nguồn từng file:** đầy đủ, trực tiếp trong chat, có Tooltip/comment theo quy tắc.
+4. **Cách thiết lập:** tham chiếu, Inspector, asset, package, lệnh/tool Editor cần dùng, chỉ khi thật sự cần.
+5. **Cách kiểm tra:** tình huống test, kết quả mong đợi, trường hợp biên.
+6. **Trạng thái xác minh:** đã đọc gì, đã test gì, chưa test gì; nêu rõ nếu chỉ là code đề xuất.
+
+Không thêm một hệ thống hoặc công đoạn cài đặt không cần thiết. Không lặp lại hàng loạt lưu ý nếu yêu cầu rất nhỏ và đã rõ.
+
+## 13. Danh sách tự kiểm tra bắt buộc trước khi gửi
+
+- [ ] Đã áp dụng yêu cầu mới nhất, không đoán bối cảnh từ dự án khác.
+- [ ] Đã đọc đủ file chính và các phụ thuộc quan trọng trong khả năng truy cập.
+- [ ] Không phá tính năng, cấu hình, dữ liệu hoặc tham chiếu đã hoạt động.
+- [ ] Không tạo component/manager/công cụ trùng khi có cách dùng hệ thống sẵn.
+- [ ] Mỗi file mã nguồn cần thay được gửi **nguyên file**, không cắt đoạn.
+- [ ] Mọi trường cấu hình có Tooltip/help tiếng Việt đầy đủ và còn chính xác.
+- [ ] Mọi phần xử lý quan trọng có chú thích giải thích rõ lý do và cách hoạt động.
+- [ ] Không tự áp giới hạn UI vô lý; các bảo vệ runtime có giải thích.
+- [ ] Đã nêu các thiết lập và kiểm tra cần thiết, không bỏ sót phụ thuộc.
+- [ ] Không tuyên bố đã compile/test/chạy nếu chưa thực hiện.
+- [ ] Không ghi repository hoặc tạo commit ngoài đúng quyền người dùng cấp.
+- [ ] Không đưa thông tin của dự án trước sang dự án mới.
+
+---
+
+**Nguyên tắc tổng kết:** Làm đúng yêu cầu, sửa tối thiểu, hiểu hệ thống trước khi chạm vào code, bảo toàn mọi thứ đã hoạt động, cung cấp nguyên file với chú thích/Tooltip tiếng Việt đầy đủ, minh bạch về kiểm thử, và tuyệt đối không vượt quá quyền chỉnh sửa được giao.
