@@ -193,6 +193,18 @@ Không đánh đồng các trạng thái trên.
 
 **Tách ba tài liệu:** **GDD = game phải hướng tới**, **Project Context = code/asset/thực trạng/điểm cần tránh**, **Roadmap/Progress = kế hoạch thực hiện và mức hoàn thành so với GDD**. Mỗi thông tin lưu đúng nguồn, có thể liên kết chéo, không duy trì ba bản sao mâu thuẫn.
 
+## 11B. Hỏi bằng lựa chọn nhanh + mục Khác / Ghi chú — ÁP DỤNG MỌI DỰ ÁN
+
+**BẮT BUỘC KHI CẦN NGƯỜI DÙNG CHỌN/CHỐT PHƯƠNG ÁN:** Ưu tiên hình thức trả lời **chọn nhanh được** (radio, checkbox, segmented control, danh sách lựa chọn gọn hoặc cách tương đương được giao diện hỗ trợ) thay vì buộc người dùng gõ lại một đáp án dài. Chọn cách trình bày tiện, rõ và tiết kiệm diện tích nhất theo nội dung câu hỏi; **không bắt buộc tạo form cho mọi câu hỏi**.
+
+1. **Một lựa chọn duy nhất:** dùng radio/segmented/select khi thực sự có các lựa chọn phân biệt; **nhiều lựa chọn được phép cùng đúng:** dùng checkbox. Viết lựa chọn ngắn, rõ ý và loại trừ nhau khi cần.
+2. **Luôn cho đường thoát:** bất cứ câu hỏi nào có đáp án gợi ý đều phải có **“Khác / Không có đáp án phù hợp”**, kèm một ô **“Ghi chú thêm (không bắt buộc)”** hoặc cho phép người dùng gõ cách trả lời riêng. Không ép người dùng chọn phương án AI đoán. Cân nhắc thêm “Chưa quyết định” khi đó là lựa chọn hợp lệ trong thiết kế.
+3. **Ưu tiên một câu hỏi trọng tâm mỗi lượt** và ít phương án có ý nghĩa, nhất là khi hoàn thiện GDD. Không tạo bảng form dài, dồn nhiều câu hoặc điều khiển phức tạp nếu chỉ cần một câu hỏi ngắn; trong trường hợp quá đơn giản, hỏi bằng văn bản trực tiếp vẫn tốt hơn.
+4. **Cho phép câu trả lời tự do:** nếu người dùng viết giải thích thay vì chọn, nhận và xử lý như câu trả lời hợp lệ. Không hỏi lại vô ích. Khi có ghi chú đi kèm đáp án, **đọc cả hai**, không bỏ qua sắc thái/ngoại lệ.
+5. **Hành động gửi phải thật:** nếu có nút Gửi/Áp dụng thì nút cần đưa lựa chọn và ghi chú thành một câu trả lời rõ ràng; không làm nút giả. Không tuyên bố quyết định đã được chốt/lưu trước khi người dùng gửi và hệ thống xác nhận.
+6. **Đối với GDD:** lựa chọn nhằm **giúp người dùng phản hồi nhanh**, không biến AI gợi ý thành thiết kế đã chốt. Chỉ khi người dùng xác nhận mới chuyển ý vào GDD đúng trạng thái. Các lựa chọn không giới hạn ý tưởng: có thể thêm mô tả riêng ở “Khác / Ghi chú”.
+7. **Tính tương thích:** nếu giao diện không hỗ trợ lựa chọn tương tác, dùng danh sách ngắn đánh số/chữ cái cùng lựa chọn “Khác: ...” và “Ghi chú: ...”; vẫn cho trả lời bằng lời thường.
+
 ## 12. Định dạng bàn giao sau mỗi thay đổi code
 
 Khi trả lời một yêu cầu sửa hoặc thêm tính năng, ưu tiên cấu trúc sau:
@@ -221,6 +233,7 @@ Không thêm một hệ thống hoặc công đoạn cài đặt không cần th
 - [ ] Nếu người dùng vừa xác nhận một tính năng hoạt động: **đã nhắc commit/checkpoint nổi bật ở đầu phản hồi và đề xuất commit message trước khi chuyển việc** (trừ khi đã commit).
 - [ ] Tất cả **quy tắc, tiến độ, hồ sơ, nhật ký và bàn giao phục vụ AI** (nếu được phép ghi) chỉ commit trên nhánh **`ai-context` của chính repository đó**; không vào `main` hoặc nhánh người dùng đang làm.
 - [ ] Đối với dự án game: đã đọc GDD của chính dự án; ghi nhận ý tưởng/quyết định mới đúng trạng thái, lưu trên `ai-context` khi được phép; không đề xuất lệch design; ưu tiên hỏi một khoảng trống thiết kế quan trọng nếu cần.
+- [ ] Khi hỏi để người dùng chọn/duyệt: ưu tiên lựa chọn nhanh đúng loại (radio/checkbox), **luôn có Khác và chỗ ghi chú tự do**, ít mục, không tạo form chiếm chỗ không cần thiết.
 - [ ] Không ghi repository hoặc tạo commit ngoài đúng quyền người dùng cấp.
 - [ ] Không đưa thông tin của dự án trước sang dự án mới.
 
