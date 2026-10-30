@@ -34,7 +34,7 @@
 - Giữ nguyên các hệ thống người dùng đã kiểm thử: di chuyển/aim/Camera Face 2.5D, Zimbo AI/NavMesh, logic đạn/weapon/muzzle, ánh sáng No Shadows, v.v. Không tái cấu trúc khi không cần.
 - **Tận dụng công cụ/asset đã có**, không tạo hệ thống trùng chức năng. Cụ thể Death Zimbo phải ở **ZV_ZimboSmall** và phối hợp với **ZimboEnemyVisual**, không gán danh sách Sprite chết riêng trên Health.
 - Khi sửa code, giải thích ngắn các file thay và Inspector cần thiết; bước nào chưa được người dùng xác nhận chạy trong Unity thì **KHÔNG được đánh dấu xong**.
-- **QUY TẮC MỚI (2026-10-30):** Khi một tính năng/milestone đã được người dùng kiểm thử và xác nhận hoạt động, **nhắc người dùng commit các thay đổi cục bộ của họ lên GitHub** để lưu checkpoint; tuyệt đối KHÔNG tự commit gameplay. Khi đang còn lỗi/chưa test, không thúc đẩy commit thành công. File handoff này là NGOẠI LỆ duy nhất AI được phép commit trực tiếp.
+- **BẮT BUỘC — NHẮC COMMIT NGAY KHI NGƯỜI DÙNG XÁC NHẬN TÍNH NĂNG HOẠT ĐỘNG (2026-10-31):** Ngay khi người dùng nói “oke đã hoạt động”, “ổn rồi”, “xong rồi”, “đã sửa được” hoặc xác nhận hoàn tất/kiểm thử thành công một chức năng, **PHẢI nhắc người dùng tự commit/push checkpoint lên GitHub trước khi chuyển sang phần việc tiếp theo**; đặt lời nhắc **ở đầu câu trả lời, nổi bật, không giấu trong đoạn cuối**, ghi rõ tính năng vừa hoàn thành và gợi ý commit message cụ thể. Có thể gộp các thay đổi cùng milestone vào một commit. **Không đòi commit hoàn thành khi còn lỗi/chưa test**; không nhắc trùng nếu user vừa xác nhận commit milestone đó. Tuyệt đối **không tự commit gameplay/main**; việc cập nhật tài liệu AI trên ai-context không thay thế commit gameplay của người dùng.
 - Người dùng muốn trình tự phát triển logic: hoàn thiện HP/Death/Hit/Knockback/Shooting Slowdown rồi mới chuyển Bullet Impact và những hệ thống lớn hơn.
 
 ## C. Game & kiến trúc cốt lõi
@@ -522,3 +522,11 @@ Setup: replace both Player scripts, add material upgrade Editor script, Unity re
 - This is a new locally validated milestone, but NOT YET confirmed committed/pushed to GitHub main. Latest code in chat includes local Bat Wave enhancements (Arc Angle 360, actual pixel cells, Gradient, Live Preview, Play Mode Save, and Grass interaction); GitHub main can lag and must not be treated as current local for future code changes.
 - Assistant recommended a user-executed commit checkpoint: "Complete Bat Wave Attack and Grass Interaction". Never commit gameplay/main on user's behalf.
 - Next logical feature group as agreed development sequence: Player HP & damage reception, then Zimbo actual Attack Animation + hit timing/range, then Player Death + Game Over/Respawn, then Enemy Spawning. Inspect freshest repo and/or local scripts before proposing any concrete code, preserve existing NavMeshAgent + CharacterController behavior.
+
+## AS. Người dùng yêu cầu nâng quy tắc nhắc commit thành BẮT BUỘC (2026-10-31)
+
+- User phản ánh lần xác nhận Bat Wave + Grass Interaction hoạt động, AI không đặt lời nhắc commit đủ nổi bật trước lộ trình bước tiếp theo.
+- Quy tắc gốc tại mục B đã được sửa từ "nhắc" thành **PHẢI nhắc ngay ở đầu phản hồi khi user xác nhận một chức năng đã kiểm thử thành công**, trước khi đề xuất tính năng tiếp; gợi ý tên commit cụ thể và không lặp khi người dùng đã commit.
+- Đã cập nhật cả bộ quy tắc mang sang dự án khác tại AI_PROJECT_WORKING_RULES.md với cùng nguyên tắc.
+- Milestone **Bat Wave + Grass Interaction** đã được người dùng xác nhận hoạt động; gameplay commit mới nhất chưa được người dùng báo đã push. Gợi ý: `Complete Bat Wave Attack and Grass Interaction`.
+- Các thay đổi tài liệu nằm trên branch `ai-context`, không viết gameplay/main.
