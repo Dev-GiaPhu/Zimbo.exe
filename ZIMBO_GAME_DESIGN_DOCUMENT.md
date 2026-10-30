@@ -1,0 +1,160 @@
+# ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
+
+> **Phiên bản:** 0.1 — bản khởi tạo, CHƯA HOÀN CHỈNH
+> **Cập nhật:** 2026-10-31
+> **Vị trí bắt buộc:** Nhánh \`ai-context\` của repository \`Dev-GiaPhu/Zimbo.exe\`.
+> **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
+> **Lưu ý:** Đây là tài liệu thiết kế nội bộ phục vụ AI và người phát triển; không phải bằng chứng mọi tính năng đã hoạt động trong Unity.
+
+## 0. Cách đọc và quy tắc xác thực
+
+- **[ĐÃ XÁC NHẬN]**: Người dùng đã phát biểu rõ yêu cầu hoặc xác nhận thiết kế/hành vi.
+- **[HIỆN CÓ]**: Có bằng chứng trong code/asset/GitHub hoặc do người dùng xác nhận đã chạy; KHÔNG tự suy ra đó là thiết kế game cuối cùng.
+- **[ĐỀ XUẤT]**: Gợi ý của AI để người dùng duyệt, KHÔNG tự biến thành quyết định.
+- **[CHƯA CHỐT]**: Chưa được người dùng mô tả đủ để quyết định. Không mặc định theo game zombie/survival thông thường.
+
+**Nguồn ưu tiên:** Mô tả mới nhất của người dùng > file/tài liệu GDD do người dùng cung cấp > những quyết định đã được chốt tại GDD này > mã/asset/nhật ký kỹ thuật hiện tại > suy luận của AI. Nếu có mâu thuẫn, ghi rõ, hỏi đúng điểm quyết định thay vì lặng lẽ thay thiết kế.
+
+Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệm hoặc cảm hứng: trích xuất thông tin có liên quan và cập nhật GDD khi được phép. Không đưa tài liệu AI vào \`main\` hay nhánh gameplay. Không hỏi dồn nhiều câu; ưu tiên **một câu thiết kế quan trọng nhất mỗi lượt** khi thật sự cần.
+
+## 1. Thông tin tổng quan
+
+| Trường | Giá trị | Trạng thái |
+|---|---|---|
+| Tên dự án | **Zimbo.exe** | [ĐÃ XÁC NHẬN] |
+| Engine | Unity 6000.0.70f1, URP 17 | [HIỆN CÓ] |
+| Phối cảnh | **2.5D**, nhân vật là sprite trong môi trường 3D, gameplay trên XZ, Y là độ cao | [ĐÃ XÁC NHẬN/HIỆN CÓ] |
+| Mỹ thuật | **Pixel art**, ưu tiên đúng kích thước pixel, nhiều sprite và môi trường hậu tận thế | [ĐÃ XÁC NHẬN/HIỆN CÓ] |
+| Nền tảng | **PC trước**, di động có thể xem xét sau | [ĐÃ GHI NHẬN] |
+| Thể loại chính | **Chưa có mô tả chốt**: có chiến đấu với Zimbo nhưng chưa đủ dữ liệu để kết luận “survival”, “roguelite”, “nhiệm vụ”, “open world”, v.v. | [CHƯA CHỐT] |
+| Chơi đơn/đa người | Chưa được chốt | [CHƯA CHỐT] |
+| Mục tiêu của người chơi | Chưa được chốt | [CHƯA CHỐT] |
+| Độ dài một lượt chơi/chiến dịch | Chưa được chốt | [CHƯA CHỐT] |
+| Đối tượng người chơi và cảm xúc trọng tâm | Chưa được chốt | [CHƯA CHỐT] |
+
+## 2. Tầm nhìn và đặc trưng của game
+
+**Elevator pitch một câu:** [CHƯA CHỐT — cần lời mô tả của người dùng].
+
+**Trải nghiệm cốt lõi:** [CHƯA CHỐT — người chơi làm gì phần lớn thời gian và thấy điều gì thú vị].
+
+**3–5 trụ cột thiết kế (design pillars):** [CHƯA CHỐT]. Không tự biến “có Bat, súng, Zombie và Crafting asset” thành trụ cột thiết kế.
+
+**Điểm khác biệt/USP:** [CHƯA CHỐT].
+
+**Các điều không muốn game trở thành (anti-goals):** [CHƯA CHỐT].
+
+## 3. Vòng lặp gameplay
+
+### 3.1 Core loop (từng phút)
+[CHƯA CHỐT]. Những cơ chế đã có như di chuyển, ngắm, tấn công và phản hồi trúng đòn là **công cụ** để xây dựng loop, chưa chứng minh loop cuối cùng.
+
+### 3.2 Session loop (mỗi lượt/đợt chơi)
+[CHƯA CHỐT]. Chưa quyết định tự do khám phá, vượt màn, chuỗi wave, nhiệm vụ hay kiểu khác.
+
+### 3.3 Meta loop (tiến độ dài hạn)
+[CHƯA CHỐT]. Chưa quyết định unlock, đồ nghề, xây dựng, checkpoint, tiến trình cốt truyện, v.v.
+
+### 3.4 Trạng thái thắng/thua/tái chơi
+[CHƯA CHỐT]. Game Over/Respawn mới là **hạng mục roadmap dự kiến**, không phải thiết kế đã duyệt.
+
+## 4. Nhân vật và điều khiển
+
+- **[HIỆN CÓ]** Player đi WASD/phím mũi tên, ngắm theo con trỏ chuột qua ray lên XZ; các sprite nhân vật theo 4 hướng. Camera Face điều khiển góc nhìn và giới hạn pitch X; yaw theo hệ thống ngắm hiện hành.
+- **[HIỆN CÓ]** Trang bị/đổi vũ khí bằng các slot; animation được điều khiển theo WeaponVisualData.
+- **[CHƯA CHỐT]** Tốc độ/độ thử thách mục tiêu cuối cùng, stamina, né, chạy nước rút, tương tác E, đeo đồ, khả năng mang vật phẩm, HP tối đa, hồi máu, đói/khát, skill/progression.
+- **[ĐỀ XUẤT TECHNICAL MILESTONE, CHƯA PHẢI GDD CHỐT]** Player HP, nhận sát thương, hit feedback và Player Death trước khi mở rộng enemy spawn.
+
+## 5. Chiến đấu và vũ khí
+
+- **[HIỆN CÓ, ĐÃ ĐƯỢC KIỂM THỬ THEO CÁC MỐC]** AK, Pistol, Shotgun và Bat; điều khiển bắn theo input, fire rate theo dữ liệu vũ khí, ammo/reload; animation vũ khí và projectile.
+- **[HIỆN CÓ]** Đạn có impact riêng theo bề mặt; phản hồi trúng Zimbo gồm damage, knockback, animation death.
+- **[HIỆN CÓ, NGƯỜI DÙNG ĐÃ XÁC NHẬN]** Bat phát sóng dạng cung Pixel Cells, cho phép điều chỉnh góc tới 360°, Gradient/lifetime và tham số khi Play, gây sát thương theo vệt lan.
+- **[HIỆN CÓ, NGƯỜI DÙNG ĐÃ XÁC NHẬN]** Đạn xuyên qua bụi cây trang trí và Bat quét tới bụi cây đều kích hoạt lá bay; bụi cây không chặn đạn chỉ vì có Trigger hiệu ứng.
+- **[CHƯA CHỐT]** Danh sách vũ khí cuối cùng, hiếm/độ bền/upgrade, ammo economy, balancing mức khó, PvP/multiplayer, vai trò của từng súng trong vòng lặp.
+
+## 6. Zimbo và AI kẻ địch
+
+- **[HIỆN CÓ]** ZimboSmall có NavMeshAgent tìm đường và CharacterController đảm nhiệm di chuyển vật lý; phát hiện/đuổi Player, dừng ở khoảng cách cấu hình. Có HP, Knockback, Death animation và phản hồi trúng đòn.
+- **[HIỆN CÓ TRONG ASSET PACK, KHÔNG CÓ NGHĨA ĐÃ TRIỂN KHAI]** Các sprite enemy khác gồm Zombie_Big, Zombie_Axe và các nhóm asset khác.
+- **[ROADMAP ĐỀ XUẤT]** Zimbo Attack thực tế, canh damage theo frame, gây sát thương cho Player; rồi hệ thống sinh quái.
+- **[CHƯA CHỐT]** Vai trò/tốc độ/độ khó từng loại Zimbo, Spawn Rules, AI ngoài combat, mật độ theo thời gian, miniboss/boss.
+
+## 7. Thế giới, màn chơi và môi trường
+
+- **[HIỆN CÓ]** SampleScene, tilemap/mesh collider, môi trường cây cỏ/đồ vật, prefab Chunk; ánh sáng URP; nhiều asset thiên nhiên, xe cộ, công trình từ PostApocalypse Asset Pack.
+- **[HIỆN CÓ]** Tương tác hình ảnh với vật liệu: kim loại, gỗ, đá, mặt đất, Zimbo; bụi cây có lá văng.
+- **[CHƯA CHỐT]** Kích thước bản đồ, map thủ công/procedural, mở rộng vô hạn hay chia màn, biome, tòa nhà có thể vào, vòng ngày đêm, thời tiết, phá hủy/thu thập môi trường.
+- **[CHƯA CHỐT]** Các địa điểm và bố cục mức độ hoàn thiện của V1.
+
+## 8. Tài nguyên, Inventory, Crafting, Survival
+
+- **[CÓ ASSET]** Asset pack có icon/ảnh Inventory, Crafting, Hunger và các nhóm đồ nhặt/Buildable.
+- **[CHƯA CHỐT]** Liệu Inventory, Crafting, Hunger, Loot, Xây dựng, tài nguyên và sinh tồn **có thực sự thuộc GDD**; asset không phải quyết định gameplay.
+- **[CHƯA CHỐT]** Nếu được duyệt: công thức chế tạo, tài nguyên, giới hạn mang, lưu đồ và tiến trình cần được mô tả cụ thể sau.
+
+## 9. Nhiệm vụ, tiến triển và nội dung
+
+- **[CHƯA CHỐT]** Cốt truyện, bối cảnh chi tiết, nhân vật/NPC, nhiệm vụ, các loại mục tiêu, ngưỡng mở khóa, phần thưởng, tiến trình và kết thúc.
+- **[CHƯA CHỐT]** Cấu trúc level, chapter, wave hoặc sandbox.
+- **[ROADMAP DỰ KIẾN]** Cần một vòng gameplay chơi được từ đầu đến cuối cho bản V1 trước khi đạt mốc phát hành.
+
+## 10. Giao diện và trải nghiệm (UI/UX)
+
+- **[HIỆN CÓ TRONG ASSET PACK]** Các hình UI dành cho Inventory, Menu, Crafting, Bullet Indicators, HP và Hunger.
+- **[CHƯA CHỐT]** HUD thực sự cần những thành phần nào, inventory dùng kiểu gì, nhịp mở menu/pause, gamepad và hỗ trợ cảm ứng nếu có.
+- **[ROADMAP ĐỀ XUẤT]** HUD máu/đạn, các màn hình cơ bản, feedback lỗi và hướng dẫn tân thủ.
+
+## 11. Âm thanh và bầu không khí
+
+- **[CHƯA CHỐT]** Phong cách âm thanh, nhạc nền, hiệu ứng âm thanh môi trường và chiến đấu, dynamic audio, mức đáng sợ.
+- **[CHƯA CHỐT]** Mục tiêu về tone: rùng rợn, căng thẳng sinh tồn, hành động arcade, hài hước hoặc pha trộn.
+
+## 12. Save/Load, cấu trúc phiên chơi và phát hành
+
+- **[ROADMAP ĐỀ XUẤT]** Lưu/tiếp tục tiến độ gameplay, QA, tối ưu và phát hành bản PC V1.
+- **[CHƯA CHỐT]** Điều gì được lưu, khi nào lưu, một hay nhiều slot, checkpoint/respawn, độ dài chiến dịch hoặc session.
+- **[CHƯA CHỐT]** Cấu hình máy mục tiêu, FPS, độ phân giải và phân phối game; Mobile sau PC chỉ là định hướng đã ghi nhận.
+
+## 13. Những quyết định đã chốt có ảnh hưởng thiết kế/triển khai
+
+| Quyết định / sở thích đã ghi nhận | Tác động |
+|---|---|
+| Game 2.5D, chiến đấu theo XZ | Giữ collider/hit testing phù hợp trục gameplay |
+| Ưu tiên pixel art và pixel-scale rõ ràng | Bat Wave dùng Real Pixel Cells phù hợp phong cách |
+| Hiệu ứng phải đúng vật liệu, lá màu hợp bụi | Định hướng phản hồi môi trường nhất quán |
+| Tận dụng asset/script sẵn có, không dựng hệ trùng | Cơ chế mới tích hợp vào hệ thống hiện hành |
+| Mỗi tính năng cần kiểm thử trước khi chốt | Không đồng nhất “đã có code” với “đã hoàn thành” |
+| Mọi tài liệu AI ở nhánh \`ai-context\` | GDD không bị trộn vào commit gameplay |
+
+## 14. Các câu hỏi thiết kế cần người dùng trả lời (ưu tiên từ cao xuống thấp)
+
+**Q1 [ƯU TIÊN CAO NHẤT]:** Trải nghiệm và **mục tiêu chính** của Zimbo.exe là gì? Người chơi làm gì để tiến triển và cảm nhận thắng/thua?
+
+Q2. Người chơi có khám phá một thế giới liên tục, vượt màn, sống theo ngày hay chiến đấu từng đợt? Cấu trúc một phiên chơi?
+
+Q3. Game có mục tiêu cốt truyện/NPC/nhiệm vụ không? Nếu có, đâu là cốt lõi?
+
+Q4. Inventory, Loot, Crafting, Hunger, Building là cơ chế bắt buộc, tùy chọn hay hoàn toàn không muốn?
+
+Q5. Mức độ khó, hồi sinh/chết mất đồ, lưu tiến độ và các hình thức tăng tiến sức mạnh?
+
+Q6. Các loại Zimbo, cách sinh quái và nhịp độ tấn công nào là trọng tâm?
+
+Q7. Mỹ thuật/bầu không khí và điểm khác biệt đặc trưng mà người chơi sẽ nhớ?
+
+Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đơn/đa người, độ dài chơi và nền tảng phát hành?
+
+**Quy tắc hỏi:** Chỉ hỏi một câu trọng tâm mỗi lần nếu thông tin chưa đủ; tích lũy câu trả lời vào tài liệu, đánh dấu nguồn và ngày, hỏi tiếp đúng khoảng trống khi thích hợp, không cản việc kỹ thuật đã rõ.
+
+## 15. Trạng thái hoàn chỉnh GDD
+
+**Trạng thái: ĐANG XÂY DỰNG — v0.1, KHÔNG ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
+
+Để đánh dấu \`GDD v1.0 — ĐÃ CHỐT\`, cần tối thiểu: (1) genre và elevator pitch do người dùng xác nhận; (2) 3–5 design pillars; (3) core/session/meta gameplay loops; (4) thắng/thua và tiến triển; (5) hệ thống gameplay nào trong/ngoài phạm vi; (6) kẻ địch/độ khó; (7) map/content structure; (8) UI/audio/tone; (9) save/replay; (10) scope V1 và điều kiện phát hành. Với mục không áp dụng, phải ghi rõ **KHÔNG CÓ** chứ không để AI đoán.
+
+**Roadmap và dashboard phải được hiệu chỉnh theo GDD đã chốt.** Tiến độ 47,8% trước đây chỉ là ước tính cho scope tạm thời, sẽ được tính lại khi thiết kế thật được duyệt.
+
+## 16. Nhật ký thay đổi / quyết định
+
+- **2026-10-31 — v0.1:** Khởi tạo bản GDD dựa trên nguồn kỹ thuật và các yêu cầu đã ghi nhận. Chưa có bản mô tả thể loại, game loop và điều kiện thắng/thua trực tiếp từ người dùng; các mục này để mở có chủ đích.
