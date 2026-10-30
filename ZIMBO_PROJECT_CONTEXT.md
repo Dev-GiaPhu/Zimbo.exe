@@ -219,3 +219,21 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - Bat/Melee: cần nhớ `ZimboWeaponCombat` trước đây chỉ để Bat phát animation, KHÔNG tạo hit; để WD_Bat.Second thực sự kích hoạt, cần tích hợp melee hit trong Combat bằng WD.meleeDamage/meleeRange/knockbackForce/deathVariant. Phải giữ nguyên attack animation, không vô tình bỏ Bat khi sửa Combat. Thời điểm áp dụng hit có thể khởi đầu mỗi lần attack thành công, nên kiểm thử cảm giác/timing sau.
 - KHI GỬI CODE: nguyên toàn bộ file `WeaponData.cs`, `ZimboWeaponCombat.cs`, `ZimboProjectile.cs`, `ZimboEnemyHealth.cs`, `ZimboEnemyVisual.cs`. `WeaponVisualDirection.cs` theo bản chat trước đã dùng `equippedWeapon.fireRate`; chỉ sửa tiếp nếu cần nhưng không làm mất F7/muzzle/camera. Chưa có bất kỳ xác nhận chạy được sau lần sửa này.
 - Người dùng muốn QUY TẮC NHẮC COMMIT sau khi hoàn thành chức năng và xác nhận test; chỉ được GitHub-write file handoff; người dùng tự commit các gameplay files. Không được đòi commit trước khi test thành công.
+
+
+## N. Manual Reload animation / Ammo debug / Enemy Hit Flash (2026-10-30 — CODE ĐÃ GỬI, CHƯA TEST)
+
+- Người dùng phản hồi: code trước đó dường như **tự nạp đạn**, khó test phím R và ammo nhớ theo WD khi đổi súng; reload chưa hiện animation; Zombie Small nhận damage chưa có hit feedback.
+- **Đã đối chiếu asset pack và Weapon VisualData trên GitHub**: không có Sprite Sheet Hit/Hurt riêng trong thư mục `Enemies/Zombie_Small/` (20 PNG + 20 GIF, chỉ Idle/Walk/First/Second Attack và First/Second Death); các sheet **Reload đã tồn tại** và **WV_AK, WV_Pistol, WV_Shotgun đã gán frame**:
+  - AK: Reload 8 frame theo 4 hướng.
+  - Pistol: Reload 11 frame theo 4 hướng.
+  - Shotgun: Reload First Part 4 frame + Second Part 3 + Third Part 2 (có Racking/khác), các hướng đã gán trong WV_Shotgun.
+  - Body.controller hiện chỉ ghi nhận Idle/Run; ở bước này chỉ phát Reload **sprite vũ khí**, không giả nhận Body reload animation.
+- **Nguyên nhân tự nạp**: bản Combat trước có `autoReloadOnEmpty = true` (có thể còn lưu serialized trên Scene); giải pháp **loại bỏ hẳn tự reload**, chỉ `R` gọi `StartReload`, tôn trọng `WD.reloadTime` và `WD.magazineSize`, lock firing trong lúc reload. Không phải cứ hết đạn là tự nạp.
+- 3 FILE ĐẦY ĐỦ đã gửi trong chat để người dùng copy vào Unity (KHÔNG ghi gameplay lên GitHub):
+  1. `Assets/_Project/Scripts/Player/ZimboWeaponCombat.cs`: manual R-only reload, ammo Dictionary<WeaponData,int> giữ ammo giữa equip swap; khi đổi súng đang reload sẽ hủy reload mà không reset ammo; có `showAmmoDebugHUD=true` hiển thị Weapon/AMMO/RELOADING thời gian ở Game View trong Unity Editor để test, console log begin/complete; tiếp tục WD damage, knockback, Death First/Second, Bat melee; giữ speed slow.
+  2. `Assets/_Project/Scripts/Player/WeaponVisualDirection.cs`: `BeginReloadAnimation(duration)` và `StopReloadAnimation()`, sprite Reload theo progress suốt `WD.reloadTime`, AK/Pistol dùng `WeaponAnimationType.Reload`, Shotgun ghép **ba giai đoạn reload** FirstPart->SecondPart->ThirdPart theo đúng sprite đã có trong WV; không chỉnh asset, tiếp tục F7, muzzle, aim/camera, sorting, FireRate từ WD; `playShootOnLeftClick` phải TẮT nếu Combat điều khiển.
+  3. `Assets/_Project/Scripts/Enemies/ZimboEnemyHealth.cs`: `enableHitFlash`, `Hit Color` (mặc định đỏ), `Hit Color Time` [0..2s] (mặc định 0.15s), đổi SpriteRenderer.color tức thì khi damage không chí mạng, lerp về originalColor, mỗi hit reset timer, trước Death reset màu rồi phát Death từ WD; giữ Knockback, HP, Scale/Blink, Destroy.
+- `WeaponData.cs`, `ZimboProjectile.cs`, `ZimboEnemyVisual.cs` phải giữ từ bản chat trước gồm `ZimboDeathVariant`, `ConfigureWeaponImpact`, `PlayDeath(ZimboDeathVariant)`. Những file này trên GitHub main vẫn có thể LẠC HẬU với Unity local.
+- **Cách test**: play, kiểm tra HUD ammo, bắn giảm từng viên, chờ hết đạn KHÔNG tự nạp, nhấn R mới hiện RELOADING và sprite Reload rồi đầy băng; bắn một phần, đổi phím 1-4 rồi quay lại -> ammo cũ; đánh/bắn Zimbo chưa chết -> sprite đỏ nháy rồi trở về, Death/Camera Face và Knockback vẫn đúng.
+- **Chưa được người dùng test xác nhận**, KHÔNG tự đánh dấu hoàn tất, KHÔNG thúc commit milestone cho đến khi đã test. Sau khi hoạt động hãy nhắc người dùng commit thủ công, ví dụ: `Implement Manual Reload Animations and Zimbo Hit Flash`.
