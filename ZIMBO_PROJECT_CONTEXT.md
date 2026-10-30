@@ -570,3 +570,10 @@ Setup: replace both Player scripts, add material upgrade Editor script, Unity re
 - Luôn đưa **“Khác / Không có ý đúng”** và ô **“Ghi chú thêm (tùy chọn)”** hoặc cách trả lời tự do, để người dùng diễn giải hoặc sửa ý AI gợi ý. Chọn radio cho một đáp án, checkbox cho nhiều đáp án, câu đơn giản không ép dùng form chiếm chỗ.
 - GDD: hỏi **một điểm trọng tâm mỗi lượt**, có thể có “Chưa quyết định”. Ghi nhận cả đáp án và ghi chú; chỉ biến thành quyết định GDD khi người dùng đã xác nhận. Không cần bảng form dài cho câu hỏi đơn.
 - Quy tắc này đã được thêm vào **AI_PROJECT_WORKING_RULES.md mục 11B + checklist**, áp dụng **mọi dự án**. Hai bản tài liệu chỉ commit trên `ai-context`, không đưa vào gameplay/main.
+
+## AY. Xác nhận định hướng GDD: tương tự nhưng khác Vampire Survivors (2026-10-31)
+
+- User submitted interactive GDD choice: **"Tương tự nhưng có nhiều điểm khác biệt"** to question whether Zimbo.exe is still horde-survival against Zimbo, with inspiration comparable to *Vampire Survivors*.
+- Treat as **user-confirmed broad resemblance AND significant differences**, NOT affirmation of any individual Vampire Survivors mechanism. Precise defining differences, manual/auto combat, progression, map structure, and win/loss are OPEN until user answers.
+- Updated ZIMBO_GAME_DESIGN_DOCUMENT.md main genre table, one-line vision, Q1, and change log on ai-context; all gameplay and user branches unaffected.
+- Next GDD question: let user CHECK MULTIPLE likely differences (e.g. manual mouse-aim shooting, world exploration/chunks, inventory/crafting/survival, quests/story, enemy AI/physics, character progression), with Other and freeform notes. These are EXAMPLES only; do not record as GDD decisions until selected by user.
