@@ -177,3 +177,10 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 - Từ câu trả lời trực tiếp sau này (2026-10-31), hướng so sánh với *Vampire Survivors* **đã được người dùng xác nhận ở mức tương đồng khái quát nhưng có nhiều điểm khác biệt**. Những khác biệt, thể loại cụ thể, auto-attack, level-up và loot vẫn CHƯA được xác nhận.
 - Kiến trúc đường đi, crowd và năng lực hàng đàn được ghi như ràng buộc gameplay kỹ thuật có chứng cứ.
 - Sau khi người dùng xác nhận hướng game, hỏi tiếp core loop, mục tiêu thắng/thua, tiến trình và scope V1; cập nhật roadmap vốn mới là giả định.
+
+
+## 18. Xác nhận thiết kế mới (31/10/2026)
+
+Người dùng chọn bốn nét riêng: ngắm thủ công bằng chuột; khám phá nhiều khu vực/Chunk; Zimbo có AI, vật lý và tầm nhìn; progression cho nhân vật/trang bị/kỹ năng (chi tiết chưa chọn). Zimbo thường phân bố rải rác thay vì các đợt liên tục. Thời gian, chu kỳ ngày/đêm và thời tiết định hình thế giới; Blood Moon là sự kiện đông Zimbo đặc biệt. Các thùng/vật thể tương tác có thể rơi tiếp tế, hồi phục, trang bị hoặc vật phẩm nâng cấp.
+
+Đang cân nhắc: multiplayer qua mã phòng, phòng riêng mật khẩu hoặc public; cơ chế ăn/uống. Không tự coi các mục này là đã chốt. Ba phương án AI gợi ý cần người dùng chọn: A sandbox tự do, B thám hiểm từ nơi trú ẩn, C hybrid thế giới mở + nơi trú ẩn + sự kiện Blood Moon. GDD v0.2 vẫn đang xây dựng; roadmap cũ cần định lại phạm vi.
