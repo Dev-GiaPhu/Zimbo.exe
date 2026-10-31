@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.35 — thu hồi vật gắn trên vách chung khi mở rộng HouseCell; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.36 — hoàn trả một phần vật liệu khi tháo HouseCell; tỷ lệ CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục mới nhất đã trả lời là **§48: khi MỞ RỘNG HouseCell làm vách chung bị ẩn, vật gắn trên vách đó tự thu hồi vào túi Player; phần vượt sức chứa rơi ra đất**. **Câu hỏi thiết kế tiếp theo còn mở:** khi tháo một HouseCell, vật liệu xây dựng đã tiêu hao được hoàn lại toàn bộ, một phần, hay không hoàn lại? **CHƯA CHỐT**. Đọc các mục mới nhất trong GDD trước khi hỏi, tránh hỏi lại vật gắn trên vách chung.
+6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục mới nhất đã trả lời là **§49: tháo HouseCell hoàn trả MỘT PHẦN vật liệu xây dựng; chưa chọn tỷ lệ. Áp dụng cả khi tháo ô cuối để phá nhà, trừ khi người dùng đổi ý**. **Câu hỏi thiết kế tiếp theo còn mở:** tỷ lệ hoàn trả nên được xác định bằng một mức chung, theo từng loại vật liệu hay theo từng loại prefab HouseCell? **CHƯA CHỐT**. Đọc mục mới nhất trong GDD trước khi hỏi; không tự gán một phần trăm cụ thể.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -673,7 +673,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Khi căn nhà chỉ còn **một HouseCell**, người chơi dùng **thao tác tháo HouseCell thông thường**. Nếu thao tác hợp lệ, ô cuối cùng và **toàn bộ căn nhà** bị xóa ngay **không cần hộp thoại xác nhận hoặc bước xác nhận riêng**.
 - Đây **không phải lệnh phá cả nhà độc lập**. Khi nhà không còn HouseCell, không cần giữ cửa chính hay dời cửa sang ô kề bên. Nếu sau thao tác vẫn còn ít nhất một HouseCell, áp dụng đầy đủ quy tắc liên thông, giữ cửa chính và di chuyển cửa tại các mục 39, 42–44.
 - **Đồ vật không tự biến mất:** vật IndoorOnly thu hồi về túi trong sức chứa, phần vượt sức chứa trở thành vật phẩm rơi; vật đặt được cả trong nhà và ngoài nhà giữ nguyên vị trí (mục 40–41). Không tự suy diễn có xác nhận bổ sung cho các vật dụng.
-- **[ĐÃ TRẢ LỜI — MỤC 47]** Khi vật đang gắn trên vách/mái bị xóa do tháo HouseCell, vật tự về túi Player, phần vượt sức chứa trở thành vật phẩm rơi. **[CHƯA CHỐT]** Tài nguyên hoàn trả, vị trí vật phẩm rơi, kỹ thuật lưu/xóa dữ liệu căn nhà. Không tự đưa cảnh báo trước khi tháo ô cuối cùng dưới một tên gọi khác.
+- **[ĐÃ TRẢ LỜI — MỤC 47]** Khi vật đang gắn trên vách/mái bị xóa do tháo HouseCell, vật tự về túi Player, phần vượt sức chứa trở thành vật phẩm rơi. **[CHƯA CHỐT]** Tỷ lệ hoàn trả vật liệu (mục 49), vị trí vật phẩm rơi, kỹ thuật lưu/xóa dữ liệu căn nhà. Không tự đưa cảnh báo trước khi tháo ô cuối cùng dưới một tên gọi khác.
 
 **[ĐÃ TRẢ LỜI — MỤC 47]** Vật gắn trên vách hoặc mái bị mất do tháo HouseCell được tự thu hồi vào túi Player; nếu không đủ sức chứa thì phần vượt sức chứa rơi ra đất. Câu hỏi khi mở rộng làm ẩn vách chung vẫn chưa chốt.
 
@@ -707,6 +707,22 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **[CHƯA CHỐT]** Vị trí chính xác của vật rơi, giới hạn số lượng vật phẩm rơi, trình tự xử lý khi nhiều vách chung cùng bị ẩn, xử lý các vật chỉ che một phần vách hoặc các phần gắn phức tạp. Không tự giả định có inventory/drop đã triển khai.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Chỉ sau khi kiểm tra mở rộng hợp lệ, xác định mọi vách sắp ẩn và vật gắn; xử lý thu hồi/rơi đồ trước khi vô hiệu vách để tránh mất tham chiếu hoặc mất vật. Không thêm code tại giai đoạn thiết kế này.
 
-**[CÂU HỎI TIẾP THEO]** Khi tháo HouseCell đã xây, vật liệu đã dùng để xây ô đó nên **hoàn lại toàn bộ**, **hoàn một phần**, hay **không hoàn**? Nếu xóa ô cuối cùng thì áp dụng quy tắc nào? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 49]** Tháo HouseCell hoàn lại **một phần vật liệu xây dựng**, chưa xác định tỷ lệ. Quy tắc cũng áp dụng khi xóa ô cuối cùng để phá toàn bộ nhà; chưa chốt vật liệu được chuyển vào túi hay rơi khi đầy.
 
 **Trạng thái:** Quy tắc nằm trong **ý tưởng HouseCell đang cân nhắc**, không phê duyệt xây nhà cho V1, không triển khai Unity và không chỉnh nhánh `main` hoặc roadmap.
+
+
+## 49. Hoàn lại một phần vật liệu khi tháo HouseCell (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Hoàn trả một phần vật liệu, tỷ lệ chưa chốt”** khi tháo HouseCell.
+
+- Khi một HouseCell xây dựng trước đó được **tháo hợp lệ**, người chơi nhận lại **một phần những vật liệu xây dựng đã sử dụng** cho HouseCell bị tháo; không mặc định hoàn 100% và cũng không mất toàn bộ. **Tỷ lệ hoàn trả cụ thể chưa được quyết định**, không tự điền số phần trăm hay làm tròn.
+- **Trường hợp HouseCell cuối cùng:** Vì câu hỏi trước đó đã nói cùng quy tắc áp dụng khi xóa ô cuối, trừ khi người dùng ghi chú ngoại lệ (lượt này không có ngoại lệ), **tháo ô cuối cùng để phá cả nhà cũng hoàn một phần vật liệu của ô cuối**. Giữ nguyên việc **không cần xác nhận** khi tháo ô cuối (mục 45–46).
+- Việc hoàn vật liệu xây dựng là **một luồng khác** với tự thu hồi đồ nội thất/đồ gắn trên vách hoặc mái (mục 40–41, 47–48): không coi vật liệu hoàn trả là vật dụng trang trí đã đặt và không tự suy ra cách xử lý tràn túi của đồ đạc áp dụng luôn cho vật liệu hoàn trả.
+- Điều kiện tháo dỡ vẫn giữ: nếu còn ô nhà phải liên thông qua cạnh và có cửa chính hợp lệ; nếu ô cuối cùng bị xóa thì căn nhà biến mất. **Không hoàn vật liệu khi thao tác tháo bị từ chối**.
+- **[CHƯA CHỐT]** Tỷ lệ hoàn trả và cấp cấu hình (một mức chung/toàn nhà, theo loại vật liệu, theo loại HouseCell prefab hay phương án khác); nguyên tắc làm tròn cho vật liệu dạng số lượng; vật liệu xây dựng nào được tính; cách trả vào túi nếu đầy; trường hợp nhà xây sẵn không do Player tự chế tạo.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Lưu chi phí xây dựng của ô để tính phần hoàn lại sau khi kiểm tra tháo hợp lệ. Chưa chọn công thức, inventory API, UI hay triển khai Unity.
+
+**[CÂU HỎI TIẾP THEO]** Tỷ lệ hoàn trả một phần vật liệu nên được thiết lập như **một tỷ lệ chung cho mọi HouseCell**, **tỷ lệ riêng theo từng loại vật liệu**, **tỷ lệ riêng theo prefab/loại HouseCell**, hay phương án khác? Chưa quyết định.
+
+**Trạng thái:** Quy tắc là lựa chọn trong **ý tưởng HouseCell đang cân nhắc**, chưa phê duyệt tính năng cho V1, chưa triển khai Unity và không sửa `main`, code hoặc roadmap.
