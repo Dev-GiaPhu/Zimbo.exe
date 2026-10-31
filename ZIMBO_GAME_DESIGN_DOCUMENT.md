@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.20 — hai chế độ trở về độ đục qua Inspector; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.21 — bật hiệu ứng tức thì/chuyển mượt với tốc độ riêng; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -476,6 +476,23 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Giữ toàn bộ điều kiện đã chọn: vật chỉ trong suốt nếu **nằm trong bán kính cấu hình VÀ chắn đường nhìn Camera–Player**; object mặc định tham gia nhưng có thể opt-out; chế độ một/nhiều đường kiểm tra, độ trong suốt cố định/theo khoảng cách và toàn object/chỉ vùng tròn đều có các lựa chọn Inspector độc lập.
 - **[ĐỀ XUẤT KỸ THUẬT — CHƯA DUYỆT]** Theo dõi mức alpha hiện tại rồi đưa về alpha gốc khi hết che; không đổi Collider hay trạng thái mái nhà. Tình huống Player di chuyển khiến trạng thái che đổi liên tục cần thử độ ổn định và cách hủy/chuyển tiếp hiệu ứng.
 
-**[CÂU HỎI TIẾP THEO]** Khi vật **bắt đầu che** Player, có cần cho phép hai chế độ **trong suốt tức thì** và **chuyển mượt** qua Inspector (với tốc độ độc lập với lúc trở lại độ đục), hay chỉ dùng một cách cố định? Chưa chốt.
+**[ĐÃ TRẢ LỜI — MỤC 35]** Hỗ trợ cả hai chế độ khi vật bắt đầu che Player (tức thì hoặc chuyển mượt) trong Inspector; tốc độ chuyển vào trong suốt và tốc độ trở lại độ đục được điều chỉnh độc lập.
 
 **Trạng thái:** Chỉ là lựa chọn thiết kế trong hệ thống xây dựng/hiển thị đang cân nhắc; chưa triển khai Unity, không tự đưa vào phạm vi V1 hay thay đổi tiến độ.
+
+
+## 35. Chế độ bắt đầu trong suốt và tốc độ hai chiều độc lập (31/10/2026)
+
+**[SỞ THÍCH ĐÃ XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Hỗ trợ cả hai qua Inspector, tốc độ xuất hiện và khôi phục độc lập”**.
+
+- **Khi object BẮT ĐẦU che Player:** cho phép chọn **Instant** (chuyển tới mức trong suốt đã cấu hình ngay) hoặc **Smooth** (chuyển dần tới mức đó), bằng Unity Inspector.
+- **Khi object KHÔNG CÒN che Player:** giữ lựa chọn mục 34, **Instant** (trả độ đục ngay) hoặc **Smooth** (trả độ đục dần).
+- **Thời gian hoặc tốc độ chuyển vào trong suốt và khôi phục độ đục phải có hai thông số điều chỉnh riêng**, để hai chiều có thể nhanh/chậm khác nhau; các giá trị mặc định chưa chốt.
+- Chế độ cho mỗi chiều được cấu hình độc lập. Không tự giả định chiều vào và chiều ra luôn giống nhau.
+- Giữ các lựa chọn đã ghi ở mục 29–33: kiểm tra vật thực sự chắn đường nhìn Camera–Player và nằm trong bán kính; chọn một/nhiều tia; mức alpha cố định/theo khoảng cách; toàn object/chỉ phần trong vòng tròn; có quyền tắt hiệu ứng trên từng object; mái nhà ẩn toàn bộ khi Player đứng trên HouseCell.
+
+**[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Đổi đích alpha và nội suy từ giá trị hiện tại khi trạng thái che thay đổi, tránh bật ngược giật hình; bảo toàn trạng thái gốc Renderer và Collider. Phương pháp shader, hiệu năng, xử lý gián đoạn chưa được chốt.
+
+**[CÂU HỎI TIẾP THEO]** Vòng tròn giới hạn hiệu ứng nên được tính theo **mặt phẳng thế giới XZ quanh Player** hay là **vòng tròn trên màn hình, tâm ở vị trí hiển thị của Player**? Có thể cho phép lựa chọn khác hoặc chưa quyết định.
+
+**Trạng thái:** Lựa chọn nằm trong hệ thống HouseCell/hiển thị đang cân nhắc; chưa triển khai Unity, chưa phê duyệt hoặc tính vào tiến độ V1.
