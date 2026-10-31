@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.8 — làm rõ ví dụ vách HouseCell không giới hạn hướng; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.9 — ý tưởng cửa chính và vách thay thế; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -313,3 +313,20 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 ### 23.1 Làm rõ ví dụ các hướng vách (31/10/2026)
 
 **[GIẢI THÍCH TRỰC TIẾP CỦA NGƯỜI DÙNG — Ý TƯỞNG CHƯA CHỐT]** Khi mô tả một Prefab có sàn, mái và vách `Down/Right/Left`, người dùng xác nhận đó **chỉ là ví dụ chưa đầy đủ**. Không suy ra hướng `Up` bị loại bỏ hoặc được xử lý theo cơ chế đặc biệt. Quy tắc đúng là **kiểm tra các cạnh tiếp giáp của HouseCell trên lưới bốn hướng**, ẩn các vách tương ứng ở cạnh chung và giữ vách ở cạnh ngoài theo thiết kế. Bộ phận/vật liệu cụ thể của Prefab, cách xử lý mái và cửa còn phải thiết kế tiếp. **Chưa chốt triển khai xây dựng, không đánh dấu đã làm hoặc cộng vào V1.**
+
+
+## 24. Cửa chính và thay vách bằng cửa hoặc cửa sổ — 31/10/2026
+
+**[SỞ THÍCH ĐƯỢC NGƯỜI DÙNG CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]**
+
+- Nhà ban đầu có **sẵn cửa chính trong prefab** khi xây lần đầu; không phải đặt từng cánh cửa.
+- Sau này người chơi **tự chọn vị trí** và có thể **thay một vách tường bằng prefab vách có cửa hoặc prefab vách có cửa sổ** khi mở rộng hay tùy chỉnh nhà.
+- Mỗi ngôi nhà **bắt buộc duy trì tối thiểu một cửa chính**. Không được thao tác làm mất cửa chính cuối cùng.
+- Định hướng HouseCell trước đó vẫn giữ: ô nhà riêng biệt với MapChunk, liên thông bằng cạnh 4 hướng, vách chung tự ẩn và hình dạng nhà tự do.
+- Đây **chưa phải tính năng xây dựng đã chốt**, không mặc định làm trong V1 hoặc đánh dấu đã có code.
+
+**[ĐỀ XUẤT KỸ THUẬT — CHƯA DUYỆT]** Mỗi cạnh HouseCell có thể có nhiều biến thể vách: nguyên, có cửa, có cửa sổ; Manager thay module vách và cập nhật collider/đường đi. Cần đảm bảo số cửa chính không giảm xuống 0. Cửa sổ không mặc định là lối đi.
+
+**[CÂU HỎI CẦN LÀM RÕ TIẾP]** Nếu mở rộng nhà ở phía có cửa chính, vị trí cửa cũ trở thành vách chung nội bộ: hệ thống tự chuyển cửa ra biên ngoài, yêu cầu người chơi chọn vị trí mới, giữ cửa cũ và bổ sung cửa chính, hay cách khác? Chưa chốt.
+
+**Nhật ký 31/10/2026:** ghi nhận câu trả lời trực tiếp của người dùng về cửa trong prefab ban đầu, quyền thay vách bằng cửa/cửa sổ và điều kiện ít nhất một cửa chính; mức quyết định là ý tưởng đang cân nhắc.
