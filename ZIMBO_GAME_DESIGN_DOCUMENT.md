@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.6 — ghi nhận HouseCell liên thông bằng cạnh (4 hướng); hệ thống xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.7 — HouseCell prefab ẩn vách chung; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -289,7 +289,7 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 - **Dựng tường/mái:** tự cập nhật bằng prefab sàn/tường/mái theo biên ô, hay tạo mesh/pixel art procedural; xử lý mái nghiêng, cửa ra vào và hành lang.
 - **Phá vật cản:** cái gì phá được, công cụ/sát thương gì, vật phẩm rơi, lưu thay đổi sau reload, có thể hoàn nguyên hay không.
 - **Phạm vi V1:** có/không đưa xây nhà theo ô vào bản đầu; online cũng đang cân nhắc. Chưa có quyết định về tài nguyên/crafting.
-- **Câu hỏi tiếp theo nên hỏi:** muốn hệ thống tự lắp các thành phần prefab sàn/vách/mái/cửa theo đường biên mỗi lần tăng HouseCell, hay chỉ dựng từng Cell prefab nguyên khối rồi ẩn cạnh chung, hay chưa quyết định? Cho phép Khác/Ghi chú.
+- **Đã làm rõ ở mục 23:** một HouseCell prefab chứa sàn, mái, các nhóm vách; ẩn vách chung với ô kề. Chưa chốt mặt Up, kiểu mái và cửa.
 
 ### 21.5 Changelog
 
