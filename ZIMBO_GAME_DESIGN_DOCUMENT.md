@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.7 — HouseCell prefab ẩn vách chung; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.8 — làm rõ ví dụ vách HouseCell không giới hạn hướng; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -289,7 +289,7 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 - **Dựng tường/mái:** tự cập nhật bằng prefab sàn/tường/mái theo biên ô, hay tạo mesh/pixel art procedural; xử lý mái nghiêng, cửa ra vào và hành lang.
 - **Phá vật cản:** cái gì phá được, công cụ/sát thương gì, vật phẩm rơi, lưu thay đổi sau reload, có thể hoàn nguyên hay không.
 - **Phạm vi V1:** có/không đưa xây nhà theo ô vào bản đầu; online cũng đang cân nhắc. Chưa có quyết định về tài nguyên/crafting.
-- **Đã làm rõ ở mục 23:** một HouseCell prefab chứa sàn, mái, các nhóm vách; ẩn vách chung với ô kề. Chưa chốt mặt Up, kiểu mái và cửa.
+- **Đã làm rõ ở mục 23:** một HouseCell prefab chứa sàn, mái, các nhóm vách; ẩn vách chung với ô kề. Danh sách các hướng vách người dùng nêu chỉ là ví dụ chưa đầy đủ, không hàm ý bỏ Up. Kiểu mái và vị trí cửa vẫn chưa chốt.
 
 ### 21.5 Changelog
 
@@ -305,6 +305,11 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 
 ## 23. Prefab HouseCell ẩn vách tiếp giáp — 31/10/2026
 
-**[SỞ THÍCH ĐƯỢC CHỌN, Ý TƯỞNG TỔNG THỂ CHƯA CHỐT]** Người dùng chọn cách dựng nhà bằng các **Prefab ô nhỏ**. Ví dụ một Prefab HouseCell chứa sàn, mái và các vách Down/Right/Left. Khi các ô nhà ghép chung cạnh, hệ thống tùy điều kiện tiếp giáp mà **ẩn vách ở cạnh chung**, giữ vách ở biên ngoài. Người chơi không phải tự đặt từng sàn, vách, mái. Ví dụ chưa đề cập vách **Up**: không mặc định có hay không; cần hỏi tiếp.
+**[SỞ THÍCH ĐƯỢC CHỌN, Ý TƯỞNG TỔNG THỂ CHƯA CHỐT]** Người dùng chọn cách dựng nhà bằng các **Prefab ô nhỏ**. Ví dụ một Prefab HouseCell chứa sàn, mái và các vách Down/Right/Left. Khi các ô nhà ghép chung cạnh, hệ thống tùy điều kiện tiếp giáp mà **ẩn vách ở cạnh chung**, giữ vách ở biên ngoài. Người chơi không phải tự đặt từng sàn, vách, mái. **Người dùng đã làm rõ:** danh sách `Down/Right/Left` chỉ là **ví dụ chưa đầy đủ**, không phải chủ ý bỏ vách `Up`. Không xem mặt `Up` là ngoại lệ hay tiếp tục hỏi vì thiếu tên trong ví dụ.
 
-Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng liên thông bằng cạnh bốn hướng; số ô ban đầu do Manager cấu hình; phá vật cản trước khi mở rộng. **Đề xuất kỹ thuật của AI (chưa được duyệt):** mỗi nhóm vách có Renderer và Collider riêng để ẩn/hiện đúng cả hình lẫn va chạm; mái quản lý riêng để không chắn Player; hình dạng mái, cửa ra vào và mặt Up còn mở. Không code tính năng hoặc cộng vào V1 khi chưa chốt.
+Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng liên thông bằng cạnh bốn hướng; số ô ban đầu do Manager cấu hình; phá vật cản trước khi mở rộng. **Đề xuất kỹ thuật của AI (chưa được duyệt):** mỗi nhóm vách có Renderer và Collider riêng để ẩn/hiện đúng cả hình lẫn va chạm; mái quản lý riêng để không chắn Player; hình dạng mái và vị trí cửa ra vào còn mở; ví dụ thiếu tên mặt Up đã được làm rõ, không phải quyết định bỏ mặt Up. Không code tính năng hoặc cộng vào V1 khi chưa chốt.
+
+
+### 23.1 Làm rõ ví dụ các hướng vách (31/10/2026)
+
+**[GIẢI THÍCH TRỰC TIẾP CỦA NGƯỜI DÙNG — Ý TƯỞNG CHƯA CHỐT]** Khi mô tả một Prefab có sàn, mái và vách `Down/Right/Left`, người dùng xác nhận đó **chỉ là ví dụ chưa đầy đủ**. Không suy ra hướng `Up` bị loại bỏ hoặc được xử lý theo cơ chế đặc biệt. Quy tắc đúng là **kiểm tra các cạnh tiếp giáp của HouseCell trên lưới bốn hướng**, ẩn các vách tương ứng ở cạnh chung và giữ vách ở cạnh ngoài theo thiết kế. Bộ phận/vật liệu cụ thể của Prefab, cách xử lý mái và cửa còn phải thiết kế tiếp. **Chưa chốt triển khai xây dựng, không đánh dấu đã làm hoặc cộng vào V1.**
