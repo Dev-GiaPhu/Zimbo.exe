@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.94 — Q106: item vách-cửa mới vừa craft vừa loot; chuyển ưu tiên hỏi GDD cốt lõi thay vì hỏi vi mô HouseCell
+> **Phiên bản:** 0.95 — Q107: Sandbox không có kết thúc bắt buộc, Zimbo rơi XP, lên cấp nhận thẻ nâng cấp và thẻ hiếm có thể nhặt
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** **GDD v0.94 §106** — Người dùng đã chọn **ITEM PREFAB VÁCH+CỬA MỚI CÓ CẢ HAI NGUỒN: chế tạo bằng nguyên liệu VÀ tìm được qua khám phá/loot trong thế giới**. Không xác định recipe, tỉ lệ/địa điểm loot, UI chế tạo hay trạm craft vì chưa được hỏi/duyệt. Chỉ áp dụng cho item vách-cửa *mới*; lắp lại item cửa-vách đã thu hồi chỉ tiêu chính item, không trừ nguyên liệu thêm (§95), còn item vách kín cần craft trước (§100). Giữ §105 nhà đặt trước trên map được xây từ HouseCell ngay từ đầu; §104 click 1 lần thay vách kín bằng prefab cửa-vách; §§102–103 thu hồi prefab cũ và vật gắn, quá tải rơi đất. Các luật HouseCell còn lại (lưới XZ, vách ngoài, refund, giá toàn map, Inspector cân bằng, preview/UX) không đổi (§§23–25,39–48,61,77–105). **NGƯỜI DÙNG HỎI SAU Q106: “hỏi bao nhiêu câu nữa mới hoàn thành GDD”** — ưu tiên trả lời trạng thái, **KHÔNG hỏi ngay Q107**. AI ước tính **khoảng 10–15 câu hỏi THIẾT KẾ LỚN** để đạt GDD v1.0 mức đủ định hướng, nhưng đây chỉ là **ước lượng có điều kiện**, không cam kết số lượng. Đã hỏi quá sâu hơn 100 câu chủ yếu ở HouseCell trong khi các phần cốt lõi (high concept/core-session-meta loops, goals/win/loss, progression, survival scope, world structure, multiplayer V1, save, UI/audio, release scope) chưa chốt. Từ đây ưu tiên các quyết định cấp hệ thống trong §15; các recipe, thông số cân bằng, trường hợp vi mô HouseCell có thể để backlog triển khai, **không bắt buộc trả lời hết để đánh dấu GDD đủ thiết kế**. Khi hỏi tiếp, chỉ một vấn đề trọng tâm và lựa chọn nhanh kèm Khác/Chưa quyết định/ghi chú. **HouseCell vẫn là ý tưởng CHƯA DUYỆT V1, chưa code/test Unity**. Chỉ cập nhật GDD + Project Context trên `ai-context`, không đụng `main`, gameplay hoặc roadmap.
+6. **Tiếp tục ở đâu:** **GDD v0.95 §107** — User chọn hướng **SINH TỒN TỰ DO (SANDBOX), KHÔNG CÓ MỤC TIÊU KẾT THÚC BẮT BUỘC**. Ghi chú tự do bổ sung quan trọng: **thẻ nâng cấp** lấy cảm hứng từ *Vampire Survivors*; Zimbo bị tiêu diệt **rơi kinh nghiệm (XP)**, Player tích lũy XP để **lên cấp và nhận nâng cấp/thẻ nâng cấp**; ngoài ra **có thể nhặt được thẻ nâng cấp trong thế giới nhưng HIẾM**. Không tự chốt XP tự hút hay phải nhặt, lựa chọn ngẫu nhiên, số thẻ đưa ra mỗi cấp, kiểu chỉ số, thời điểm reset, giới hạn level, tỷ lệ loot hay tính chất vĩnh viễn của thẻ. Sandbox không đồng nghĩa tự động cấm nhiệm vụ phụ, sự kiện Blood Moon hay kết thúc tùy chọn; chỉ không ép một kết thúc bắt buộc. Giữ các xác nhận trước (thế giới mở, aiming chuột, Zimbo rải rác, Blood Moon, Item/HouseCell nếu được duyệt V1) mà không tự duyệt HouseCell. **Q108 CHƯA TRẢ LỜI (TRỌNG TÂM VÒNG CHƠI):** Khi Player chết trong Sandbox, tiến trình nào tiếp tục: (A) hồi sinh giữ cấp và thẻ nâng cấp cùng thế giới, (B) hồi sinh giữ thế giới/công trình nhưng cấp và thẻ nâng cấp của lượt chơi được làm mới, hay (C) bắt đầu lượt chơi mới làm lại thế giới và sức mạnh? Có Chưa quyết định, Khác/ghi chú; chi tiết vật phẩm rơi khi chết hỏi sau khi cần. Các recipe, thông số cân bằng và edge case HouseCell chưa cần chốt cho GDD v1.0. **HouseCell vẫn CHƯA DUYỆT V1, chưa code/test Unity**; chỉ GDD+Context nhánh `ai-context`, không đụng main/gameplay/roadmap.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 8. **[ĐÃ XÁC NHẬN — §77] Nguyên tắc chung cho thông số cân bằng:** Các giá trị số phục vụ **cân bằng gameplay của Zimbo.exe** mà người dùng đưa ra là **giá trị MẶC ĐỊNH BAN ĐẦU để test**, **phải chỉnh được trong Unity Inspector khi triển khai**, không hard-code thành hằng số bất biến. Ví dụ HouseCell: 8/4/2 nguyên liệu, tăng 10%, mốc 5 HouseCell/bậc, hoàn 50%; những con số cân bằng gameplay khác cũng tuân theo nguyên tắc này. **KHÔNG tiếp tục hỏi từng thông số có chỉnh được trong Inspector không**. Hỏi cơ chế gameplay/UX thực sự chưa quyết định; nếu cần kiểm tra phạm vi min/max an toàn thì đó là vấn đề kỹ thuật khác, không tự ấn định. Quy tắc này không có nghĩa đã phê duyệt hoặc triển khai HouseCell hay tự đổi các logic gameplay phi tham số.
 
@@ -51,9 +51,9 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 2. Tầm nhìn và đặc trưng của game
 
-**Elevator pitch một câu:** [CHƯA CHỐT]. **Định hướng đã xác nhận ở mức khái quát (2026-10-31):** Có nét tương tự ý tưởng sinh tồn trước nhiều Zimbo / *Vampire Survivors*, nhưng **nhiều khác biệt đáng kể**. Chưa đủ thông tin viết elevator pitch chính thức hoặc khẳng định các cơ chế giống *Vampire Survivors*.
+**Elevator pitch một câu:** [CHƯA CHỐT CÁCH DIỄN ĐẠT CUỐI]. **[ĐÃ XÁC NHẬN — §107]** Zimbo.exe là trải nghiệm **sinh tồn Sandbox trong thế giới mở, không có mục tiêu kết thúc bắt buộc**; Player chiến đấu với Zimbo để nhận XP, lên cấp nhận thẻ nâng cấp; có thể nhặt thẻ nâng cấp hiếm trong thế giới. Cơ chế thẻ lấy cảm hứng từ *Vampire Survivors* nhưng **không suy ra** auto-attack, vòng chơi roguelite hay các quy tắc khác của trò đó. Các nét riêng đã xác nhận gồm ngắm/bắn thủ công bằng chuột và khám phá thế giới mở (§18).
 
-**Trải nghiệm cốt lõi:** [CHƯA CHỐT — người chơi làm gì phần lớn thời gian và thấy điều gì thú vị].
+**Trải nghiệm cốt lõi:** **[ĐÃ XÁC NHẬN Ở MỨC ĐỊNH HƯỚNG — §107]** Tự do khám phá và sinh tồn, đối phó Zimbo, thu thập XP từ Zimbo bị tiêu diệt, lên cấp nhận nâng cấp, săn tìm thẻ hiếm trong thế giới; những việc như xây nhà/loot/crafting có phạm vi V1 còn cần duyệt riêng. Sự lựa chọn hoạt động cụ thể trong từng phiên và mức quan trọng tương đối còn mở.
 
 **3–5 trụ cột thiết kế (design pillars):** [CHƯA CHỐT]. Không tự biến “có Bat, súng, Zombie và Crafting asset” thành trụ cột thiết kế.
 
@@ -64,16 +64,16 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 ## 3. Vòng lặp gameplay
 
 ### 3.1 Core loop (từng phút)
-[CHƯA CHỐT]. Những cơ chế đã có như di chuyển, ngắm, tấn công và phản hồi trúng đòn là **công cụ** để xây dựng loop, chưa chứng minh loop cuối cùng.
+**[KHUNG ĐÃ XÁC NHẬN — §107]:** khám phá/chiến đấu với Zimbo → Zimbo bị tiêu diệt **rơi XP** → Player tích lũy XP và lên cấp → nhận nâng cấp/thẻ nâng cấp giúp mạnh hơn → tiếp tục sinh tồn và khám phá. Thẻ nâng cấp có thể được **nhặt hiếm** ngoài thế giới, là nguồn khác với lên cấp. Cách thu XP, loại thẻ, UI chọn nâng cấp, quy tắc hiệu lực và xác suất nhặt chưa chốt, không tự sao chép nguyên xi cơ chế *Vampire Survivors*.
 
 ### 3.2 Session loop (mỗi lượt/đợt chơi)
-[CHƯA CHỐT]. Chưa quyết định tự do khám phá, vượt màn, chuỗi wave, nhiệm vụ hay kiểu khác.
+**[ĐÃ CHỌN — §107]:** sinh tồn **Sandbox trong thế giới mở**, **không bắt buộc phải hoàn thành mục tiêu kết thúc/cốt truyện**. Player có thể chủ động tiếp tục khám phá, chiến đấu và phát triển sức mạnh; sự kiện Blood Moon đã được ghi nhận (§18). Cấu trúc chết/hồi sinh, session/save và nhiệm vụ phụ chưa chốt.
 
 ### 3.3 Meta loop (tiến độ dài hạn)
-[CHƯA CHỐT]. Chưa quyết định unlock, đồ nghề, xây dựng, checkpoint, tiến trình cốt truyện, v.v.
+**[ĐÃ CHỌN MỘT NHÁNH PROGRESSION — §107]:** XP từ Zimbo → lên cấp → nhận nâng cấp/thẻ; tìm thẻ nâng cấp hiếm qua khám phá. Có thể tiếp tục phát triển trang bị/vật phẩm theo hệ thống đã ghi nhận nhưng **cách giữ hay reset cấp/thẻ khi Player chết, load hoặc bắt đầu phiên khác chưa được chọn**. Không mặc định nâng cấp là vĩnh viễn, lựa chọn random, hoặc có skill tree.
 
 ### 3.4 Trạng thái thắng/thua/tái chơi
-[CHƯA CHỐT]. Game Over/Respawn mới là **hạng mục roadmap dự kiến**, không phải thiết kế đã duyệt.
+**[ĐÃ CHỌN — §107]:** không có mục tiêu kết thúc **bắt buộc** để hoàn thành Sandbox. **[CHƯA CHỐT — Q108]:** hậu quả khi Player chết, hồi sinh, reset XP/thẻ, reset vật phẩm hoặc thế giới và lưu tiến trình. Roadmap Game Over/Respawn không đồng nghĩa đã chọn cách xử lý.
 
 ## 4. Nhân vật và điều khiển
 
@@ -114,7 +114,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 9. Nhiệm vụ, tiến triển và nội dung
 
-- **[CHƯA CHỐT]** Cốt truyện, bối cảnh chi tiết, nhân vật/NPC, nhiệm vụ, các loại mục tiêu, ngưỡng mở khóa, phần thưởng, tiến trình và kết thúc.
+- **[ĐÃ CHỌN — §107]** Sandbox **không yêu cầu kết thúc bắt buộc**, XP từ Zimbo giúp lên cấp và nhận thẻ nâng cấp; tìm thẻ hiếm khi khám phá. **[CHƯA CHỐT]** Bối cảnh/cốt truyện tùy chọn, NPC, nhiệm vụ phụ, danh sách nâng cấp, tiến triển dài hạn và điều kiện reset.
 - **[CHƯA CHỐT]** Cấu trúc level, chapter, wave hoặc sandbox.
 - **[ROADMAP DỰ KIẾN]** Cần một vòng gameplay chơi được từ đầu đến cuối cho bản V1 trước khi đạt mốc phát hành.
 
@@ -168,7 +168,7 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 
 ## 15. Trạng thái hoàn chỉnh GDD
 
-**Trạng thái: ĐANG XÂY DỰNG — GDD v0.94, CHƯA ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
+**Trạng thái: ĐANG XÂY DỰNG — GDD v0.95, CHƯA ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
 
 Để đánh dấu `GDD v1.0 — ĐÃ CHỐT`, cần tối thiểu: (1) genre và elevator pitch do người dùng xác nhận; (2) 3–5 design pillars; (3) core/session/meta gameplay loops; (4) thắng/thua và tiến triển; (5) hệ thống gameplay nào trong/ngoài phạm vi; (6) kẻ địch/độ khó; (7) map/content structure; (8) UI/audio/tone; (9) save/replay; (10) scope V1 và điều kiện phát hành. Với mục không áp dụng, phải ghi rõ **KHÔNG CÓ** chứ không để AI đoán.
 
@@ -1625,3 +1625,17 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Câu hỏi tiếp theo:** Chưa cần ép người dùng chọn ngay khi họ chỉ hỏi số câu. Khi người dùng muốn tiếp tục GDD, ưu tiên **mục tiêu cốt lõi và vòng lặp gameplay của toàn game**, rà soát quyết định đã có để tránh hỏi lại. Chỉ đặt một câu nhỏ có ý nghĩa cùng các phương án chọn nhanh/Khác/Chưa quyết định/ghi chú.
 
 **Trạng thái:** HouseCell mới là ý tưởng đang cân nhắc, **CHƯA ĐƯỢC DUYỆT V1, CHƯA triển khai hoặc test Unity**. Chỉ cập nhật GDD và Project Context trên `ai-context`, không ghi `main`, gameplay, prefab, asset hoặc roadmap.
+
+
+## 107. Sandbox tự do không kết thúc bắt buộc; XP từ Zimbo và thẻ nâng cấp (31/10/2026)
+
+**[NGƯỜI DÙNG ĐÃ XÁC NHẬN Ý ĐỊNH GAME]** Người dùng chọn phương án **“Sinh tồn tự do (Sandbox), không có mục tiêu kết thúc bắt buộc”** và ghi chú **“có cơ chế nhận các tẻ nâng cấp như vamper survival nữa, có thể nhặt nhưng hiếm hoặc giết zimbo rơi kinh nghiệm và lên cấp nhận nâng cấp”**. Hiểu “tẻ” theo ngữ cảnh là **thẻ nâng cấp**, tham chiếu *Vampire Survivors* ở riêng cơ chế nâng cấp, **KHÔNG mặc định sao chép auto-attack, random card selection, session reset hoặc các cơ chế không được nói rõ**.
+
+- **Thể loại/vòng chơi:** Zimbo.exe theo mô hình **sinh tồn Sandbox trên thế giới mở**. Người chơi **không bắt buộc đạt mục tiêu kết thúc** để thắng/xong game; tiếp tục sống sót, chiến đấu, khám phá và phát triển sức mạnh theo nhịp riêng. Không kết thúc bắt buộc **không phủ định** khả năng có nhiệm vụ phụ, bí mật, Blood Moon, cốt truyện tùy chọn hoặc sự kiện trong thế giới, những phần này chưa chốt.
+- **XP từ tiêu diệt Zimbo:** Zimbo chết **rơi kinh nghiệm (XP)**; Player có thể tích lũy XP, **lên cấp** và **nhận nâng cấp/thẻ nâng cấp**. Người dùng chưa chọn XP tự cộng khi hạ Zimbo hay phải nhặt vật XP rơi, chưa đặt ngưỡng XP, cách cộng hoặc giữ XP; không tự quyết định.
+- **Hai con đường nhận thẻ:** (1) **nhận nâng cấp/thẻ khi lên cấp** nhờ XP khi chiến đấu; (2) **có thể nhặt trực tiếp thẻ nâng cấp trong thế giới, nhưng hiếm**. “Hiếm” là tính chất tương đối, không phải một tỷ lệ số đã được chốt. Không giả định phần thưởng khi lên cấp ngẫu nhiên, số lá lựa chọn, tier thẻ, buff là vĩnh viễn, hay giới hạn số thẻ; chi tiết đó để backlog.
+- **Không thay đổi những quyết định khác:** Giữ thế giới mở, Zimbo thường rải rác thay vì wave liên tục, ngoại lệ đông Zimbo vào Blood Moon (§18); Player chủ động ngắm/bắn bằng chuột, không biến combat thành tự động. Hệ thống HouseCell có thiết kế chi tiết §§20–106 nhưng **chưa được phê duyệt để triển khai V1**; câu 107 không tự duyệt Inventory/Crafting/Building cho V1.
+- **Câu hỏi GDD tiếp theo Q108 — CHƯA TRẢ LỜI:** Khi Player chết trong sandbox, hậu quả **đối với tiến trình sức mạnh và thế giới** nên là (A) hồi sinh và giữ cấp/thẻ cùng thế giới đã thay đổi; (B) hồi sinh trong thế giới vẫn giữ công trình/địa điểm, nhưng XP/cấp/thẻ được làm mới cho một lượt sinh tồn mới; (C) bắt đầu lượt mới với tiến trình sức mạnh và thế giới được làm lại; hoặc Khác/Chưa quyết định. Câu hỏi này chỉ là cấp hệ thống, **không mặc định** cách rơi/giữ các vật phẩm trong Inventory, save slot hoặc loại checkpoint.
+- **Trạng thái kỹ thuật:** Đây là quyết định **thiết kế GDD**, **chưa có xác nhận đã viết/test hệ thống XP-level-card trong Unity**. Mọi số cân bằng về XP, thẻ đều là Inspector-editable defaults nếu được triển khai (§77).
+
+**Nhắc phạm vi:** Không có kết thúc bắt buộc không đồng nghĩa game không có thử thách/tử vong. Chỉ sửa GDD và Project Context trên `ai-context`; không chỉnh `main`, code, assets, prefabs hoặc roadmap.
