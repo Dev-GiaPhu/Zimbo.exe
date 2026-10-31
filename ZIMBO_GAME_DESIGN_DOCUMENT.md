@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.33 — bổ sung quy trình thiết kế GDD và điểm tiếp tục cho chat mới; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.34 — thu hồi vật gắn trên vách/mái khi tháo HouseCell; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục gần nhất đã trả lời là **§46: tháo HouseCell cuối cùng để xóa toàn bộ nhà, không cần xác nhận**. **Câu hỏi kế tiếp đang chờ người dùng trả lời:** Khi vách/mái của HouseCell bị tháo mà có vật đang gắn lên đó, xử lý vật gắn thế nào (thu hồi vào túi, rơi ra đất, tháo trước, theo loại vật hoặc phương án riêng)? **CHƯA CÓ LỰA CHỌN CHO CÂU NÀY**. Không tự nhảy sang câu khác hoặc ghi đáp án giả định.
+6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục gần nhất người dùng đã trả lời là **§47: nếu vật đang gắn trên vách/mái bị mất do tháo HouseCell, tự thu hồi vật vào túi Player; phần vượt sức chứa rơi ra đất**. **Câu hỏi kế tiếp đang mở:** Khi **MỞ RỘNG nhà**, một vách có vật gắn trên đó bị ẩn vì hai HouseCell thành láng giềng, xử lý vật gắn ra sao? **CHƯA CHỐT**. Không áp dụng tự động quy tắc THÁO DỠ cho trường hợp MỞ RỘNG; đọc mục mới nhất trong GDD nếu sau này đã có trả lời.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -673,8 +673,23 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Khi căn nhà chỉ còn **một HouseCell**, người chơi dùng **thao tác tháo HouseCell thông thường**. Nếu thao tác hợp lệ, ô cuối cùng và **toàn bộ căn nhà** bị xóa ngay **không cần hộp thoại xác nhận hoặc bước xác nhận riêng**.
 - Đây **không phải lệnh phá cả nhà độc lập**. Khi nhà không còn HouseCell, không cần giữ cửa chính hay dời cửa sang ô kề bên. Nếu sau thao tác vẫn còn ít nhất một HouseCell, áp dụng đầy đủ quy tắc liên thông, giữ cửa chính và di chuyển cửa tại các mục 39, 42–44.
 - **Đồ vật không tự biến mất:** vật IndoorOnly thu hồi về túi trong sức chứa, phần vượt sức chứa trở thành vật phẩm rơi; vật đặt được cả trong nhà và ngoài nhà giữ nguyên vị trí (mục 40–41). Không tự suy diễn có xác nhận bổ sung cho các vật dụng.
-- **[CHƯA CHỐT]** Cách xử lý vật đang gắn với vách/mái bị xóa, tài nguyên hoàn trả, vị trí vật phẩm rơi, kỹ thuật lưu/xóa dữ liệu căn nhà. Không tự đưa cảnh báo trước khi tháo ô cuối cùng dưới một tên gọi khác.
+- **[ĐÃ TRẢ LỜI — MỤC 47]** Khi vật đang gắn trên vách/mái bị xóa do tháo HouseCell, vật tự về túi Player, phần vượt sức chứa trở thành vật phẩm rơi. **[CHƯA CHỐT]** Tài nguyên hoàn trả, vị trí vật phẩm rơi, kỹ thuật lưu/xóa dữ liệu căn nhà. Không tự đưa cảnh báo trước khi tháo ô cuối cùng dưới một tên gọi khác.
 
-**[CÂU HỎI TIẾP THEO]** Nếu một vật được gắn vào **vách hoặc mái** của HouseCell, khi vách/mái biến mất do tháo ô thì vật đó được **tự thu hồi vào túi (vượt sức chứa thì rơi)**, **rơi trực tiếp xuống đất**, hay **buộc tháo vật trước khi tháo ô**? Các điều kiện chi tiết chưa được quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 47]** Vật gắn trên vách hoặc mái bị mất do tháo HouseCell được tự thu hồi vào túi Player; nếu không đủ sức chứa thì phần vượt sức chứa rơi ra đất. Câu hỏi khi mở rộng làm ẩn vách chung vẫn chưa chốt.
 
 **Trạng thái:** Chỉ ghi nhận lựa chọn trong hệ thống HouseCell **đang cân nhắc**; chưa phê duyệt cho V1, chưa triển khai Unity, không sửa gameplay, roadmap hoặc nhánh `main`.
+
+
+## 47. Thu hồi vật gắn trên vách/mái khi tháo HouseCell (31/10/2026)
+
+**[LỰA CHỌN ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Tự thu hồi vào túi, phần vượt sức chứa rơi ra đất”** cho vật dụng đang **gắn trên vách hoặc mái** bị mất khi tháo một HouseCell.
+
+- Khi thao tác **tháo HouseCell hợp lệ** khiến vách/mái đang giữ vật dụng bị xóa, **tự động thu hồi vật gắn đó vào túi đồ Player** trong phạm vi sức chứa còn lại; **phần không chứa được rơi ra đất thành vật phẩm có thể nhặt lại**, không tự xóa vật và không chặn tháo chỉ vì túi đầy.
+- Quy tắc thu hồi này áp dụng do **điểm gắn của vật bị xóa**; vì vậy **không để một vật tiếp tục treo tại vị trí không còn vách/mái**. Đây là trường hợp riêng, **kể cả vật loại Both** (được đặt cả trong và ngoài nhà) cũng cần thu hồi nếu nó mất điểm gắn. Điều này **không thay đổi** quy tắc mục 40: vật Both **đứng độc lập, không mất điểm gắn**, vẫn giữ nguyên vị trí trong thế giới khi tháo ô.
+- Việc thu hồi vật gắn **không yêu cầu người chơi tháo vật thủ công trước** khi tháo HouseCell. Điều kiện tháo chung (liên thông, cửa chính nếu còn HouseCell, ngoại lệ phá nhà khi xóa ô cuối) vẫn áp dụng như mục 39 và 45–46.
+- **[CHƯA CHỐT]** Cụ thể vật gắn trên **vách chung được ẩn khi MỞ RỘNG** được xử lý thế nào; không tự suy diễn việc vách bị ẩn do ghép HouseCell giống với vách/mái **bị xóa do THÁO**. Vị trí vật phẩm rơi, việc thu hồi khi nhiều vật gắn, chủ sở hữu trong multiplayer và cách biểu diễn inventory/drop chưa được quyết định.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Trước khi tháo, thu thập danh sách vật gắn vào các module vách/mái sẽ biến mất; đưa vật vào inventory nếu đủ chỗ, phần còn lại vào hệ thống vật phẩm rơi; chỉ sau đó mới hủy module để tránh mất tham chiếu. Không coi đây là phê duyệt code Unity.
+
+**[CÂU HỎI TIẾP THEO]** Nếu Player **mở rộng** nhà bằng HouseCell mới làm cho một vách chung **bị ẩn** trong khi trên vách cũ có vật gắn, nên **tự thu hồi như khi tháo**, **buộc gỡ vật trước khi mở rộng**, **tự chuyển vật sang vách ngoài khác**, hay cách khác? Chưa chọn.
+
+**Trạng thái:** Ghi nhận sở thích trong **ý tưởng xây nhà đang cân nhắc**, không xác nhận thuộc V1, đã được triển khai Unity, hoặc thay đổi gameplay/`main`.
