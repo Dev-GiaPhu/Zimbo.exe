@@ -600,4 +600,4 @@ Người dùng đưa ý tưởng CHƯA CHỐT: chế tạo và đặt một căn
 
 ## BD. Door and HouseCell rules (2026-10-31)
 
-HouseCell grid uses four-edge connectivity; player prefers cell prefabs with shared walls hidden. User proposed initial home prefab includes one main door. Players can choose to replace an exterior wall with a door-wall or window-wall prefab. Every home must retain at least one main door. Full house-building remains unapproved design exploration. See GDD section 24. Next question: what happens to main door if extending into its side? No main gameplay changes.
+HouseCell grid uses four-edge connectivity; player prefers cell prefabs with shared walls hidden. User proposed initial home prefab includes one main door. Players can choose to replace a wall with a door-wall or window-wall prefab; whether this is restricted to exterior walls is not yet decided. Every home must retain at least one main door. Full house-building remains unapproved design exploration. See GDD section 24. Next question: what happens to main door if extending into its side? No main gameplay changes.
