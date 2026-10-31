@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.18 — chọn một hoặc nhiều tia Camera–Player trong Inspector; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.19 — hai phạm vi trong suốt object qua Inspector; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -446,6 +446,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Quy tắc trước vẫn giữ: vật phải nằm trong **bán kính điều chỉnh** và **chắn đường nhìn** mới có thể trong suốt; vật gần nhưng không che vẫn giữ nguyên. Các object mặc định được phép trong suốt, có ngoại lệ opt-out. Hai chế độ độ trong suốt **cố định/theo khoảng cách** trong Inspector vẫn độc lập với lựa chọn số đường kiểm tra.
 - **[CHƯA CHỐT]** Kỹ thuật raycast/shape cast, số điểm kiểm tra của chế độ nhiều đường, cách xét đối tượng che một phần, phạm vi renderer bị làm trong suốt (cả object hay chỉ khu vực gần Player), hiệu năng và danh sách ngoại lệ.
 
-**[CÂU HỎI TIẾP THEO]** Với vách hoặc object lớn thực sự chắn Player, hiệu ứng nên làm trong suốt **toàn bộ object/renderer** hay **chỉ phần nằm trong vùng tròn quanh Player**? Có thể cho phép cả hai qua Inspector; chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 33]** Người dùng chọn hỗ trợ **cả hai phạm vi làm trong suốt** (cả object hoặc chỉ phần trong vòng tròn) và chuyển đổi được trong Unity Inspector.
 
 **Trạng thái:** Chỉ ghi nhận lựa chọn trong ý tưởng, chưa chốt xây nhà/hiệu ứng cho V1 và chưa triển khai gameplay.
+
+
+## 33. Hai phạm vi hiệu ứng trong suốt qua Inspector (31/10/2026)
+
+**[SỞ THÍCH NGƯỜI DÙNG ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Hỗ trợ cả hai qua Inspector”** về phạm vi làm trong suốt object/vách đang che Player.
+
+- **Chế độ toàn bộ object:** Khi object thỏa điều kiện trong bán kính và thực sự chắn đường nhìn Camera–Player, làm trong suốt **toàn bộ object hoặc Renderer** của object ấy, kể cả phần kéo dài ngoài vùng tròn.
+- **Chế độ chỉ vùng tròn:** Khi object thỏa điều kiện trên, chỉ **phần hình ảnh của object nằm trong vùng tròn quanh Player** được làm trong suốt; phần ngoài vùng tròn giữ độ đục bình thường. Đây là hiệu ứng cục bộ trên hình ảnh, **không** đồng nghĩa ẩn nguyên Renderer.
+- Phải cho phép **chuyển giữa hai chế độ bằng Unity Inspector** để so sánh trực tiếp. **Chưa chọn chế độ mặc định** hoặc kỹ thuật shader/material cụ thể.
+- Giữ tất cả các luật đã được chọn: object phải **vừa nằm trong vùng ảnh hưởng vừa thực sự chắn đường nhìn Camera–Player**; gần mà không che thì không trong suốt. Kiểm tra một/nhiều tia Camera–Player có thể chọn qua Inspector. Độ trong suốt **cố định hoặc theo khoảng cách** cũng chọn độc lập qua Inspector; bán kính và độ trong suốt có thông số điều chỉnh. Object tham gia mặc định nhưng có quyền opt-out; không thay đổi Collider.
+- **[AI ĐỀ XUẤT — CHƯA DUYỆT]** Chế độ chỉ vùng tròn có thể cần shader mask theo vị trí hoặc giải pháp render cục bộ; chỉnh alpha toàn Renderer sẽ không đáp ứng chế độ này nếu tường dài. Cần làm rõ mặt bằng vùng tròn trong world/screen space, cách nhận biết Renderer đủ điều kiện và tối ưu hiệu năng sau.
+
+**[CÂU HỎI TIẾP THEO]** Khi vật thôi che Player, hiệu ứng trong suốt **trả về bình thường ngay lập tức**, **chuyển mượt theo thời gian** (có thông số tốc độ), hay **hỗ trợ cả hai qua Inspector**? Chưa chọn.
+
+**Trạng thái:** Lựa chọn nằm trong bản thiết kế HouseCell/hiển thị **đang cân nhắc**, không tự triển khai vào Unity hoặc tính vào phạm vi/tiến độ V1.
