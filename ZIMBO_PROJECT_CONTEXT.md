@@ -596,3 +596,8 @@ User confirmed free mouse aim, exploration of large multi-Chunk world, pathfindi
 ## BB. Ý tưởng nhà trọn bộ và ba loại vị trí đặt (31/10/2026)
 
 Người dùng đưa ý tưởng CHƯA CHỐT: chế tạo và đặt một căn nhà nhỏ nguyên khối gồm cửa, vách, sàn và mái thay vì ghép từng mảnh. Người chơi về sau chọn mở rộng nhà khi khu vực kế bên không bị cản. Đồ vật có ba loại vị trí hợp lệ: chỉ ngoài trời, chỉ trong nhà, cả hai. Bản đồ có một số ít kiểu nhà khác nhau về kích thước và hình dáng. Chi tiết nhà có sẵn trên bản đồ, quy tắc nâng cấp, crafting và tiến độ V1 còn mở. Đã ghi nhận toàn bộ ở mục 20 của ZIMBO_GAME_DESIGN_DOCUMENT.md trên ai-context. Đề xuất AI: thử prefab nhà hoàn chỉnh, renderer mái riêng và kiểm tra footprint trước khi đặt/mở rộng. Câu hỏi tiếp theo: mở rộng bằng thay toàn bộ nhà lớn hơn, ghép module phòng mẫu, kết hợp, hoặc chưa quyết định. Không sửa main.
+
+
+## BD. Door and HouseCell rules (2026-10-31)
+
+HouseCell grid uses four-edge connectivity; player prefers cell prefabs with shared walls hidden. User proposed initial home prefab includes one main door. Players can choose to replace an exterior wall with a door-wall or window-wall prefab. Every home must retain at least one main door. Full house-building remains unapproved design exploration. See GDD section 24. Next question: what happens to main door if extending into its side? No main gameplay changes.
