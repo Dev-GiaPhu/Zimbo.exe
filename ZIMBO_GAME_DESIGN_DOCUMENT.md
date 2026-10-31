@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.43 — gộp vật phẩm cùng loại thành một chồng hiển thị x số lượng; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.44 — nhặt phần chồng vật phẩm vừa sức chứa và giữ phần dư dưới đất; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell chưa duyệt cho V1**. **§56 vừa trả lời:** khi nhiều vật phẩm CÙNG LOẠI rơi do tràn túi trong thao tác HouseCell, **gộp toàn bộ thành một vật phẩm/chồng rơi trong thế giới** với nhãn text **`x` + số lượng**, ví dụ **`x10`**; không tạo 10 vật thể rơi cho 10 đơn vị. Khác loại vẫn là những chồng riêng. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** Khi Player nhặt chồng vật phẩm rơi mà túi chỉ còn chỗ cho một phần, tự nhặt phần vừa chỗ và giữ số dư trên chồng, chỉ nhặt khi đủ chỗ cho cả chồng, hay cách khác? Fallback nếu cả vùng HouseCell và Player không có điểm rơi vẫn CHƯA CHỐT. Đọc phần mới nhất trước khi hỏi.
+6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell chưa duyệt cho V1**. **§57 vừa được trả lời:** Khi Player nhặt một chồng world pickup `xN` và túi chỉ đủ chỗ chứa một phần, **tự lấy đúng phần còn chứa được, giữ phần dư ở chồng dưới đất và cập nhật text xN** (ví dụ `x10` → nhận 3, còn `x7`). Không yêu cầu đủ chỗ cho cả chồng hay hỏi chọn số lượng. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** có giới hạn số lượng tối đa của một chồng trong inventory không, và nếu có là một mức chung hay theo loại ItemData? Không áp đặt giới hạn cho world pickup. Fallback nếu cả vùng HouseCell và Player không có điểm rơi vẫn CHƯA CHỐT. Đọc GDD mới nhất trước khi hỏi.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -816,7 +816,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Các quy tắc trước vẫn giữ: chỉ phát sinh vật phẩm rơi khi thao tác hợp lệ; phần vật liệu hoàn trả vượt sức chứa rơi thành vật nhặt được; IndoorOnly và đồ mất điểm gắn được xử lý theo mục 40–41, 47–48, 53–54. Không chặn tháo dỡ **chỉ vì túi đầy**.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Xét ứng viên trong footprint HouseCell vừa tháo và quanh ô, chọn điểm rơi hợp lệ; nếu không có mới kiểm tra quanh Player. Đây chỉ là ý tưởng kiểm tra vị trí, chưa chốt thuật toán hoặc triển khai code.
 
-**[ĐÃ TRẢ LỜI — MỤC 56]** Các vật phẩm cùng loại được **gộp thành một chồng rơi** hiển thị text `x` số lượng (ví dụ `x10`), không tạo từng vật phẩm riêng lẻ. Hành vi khi nhặt chồng lúc túi còn thiếu chỗ chưa chốt.
+**[ĐÃ TRẢ LỜI — MỤC 56–57]** Các vật phẩm cùng loại được **gộp thành một chồng rơi** hiển thị text `x` số lượng (ví dụ `x10`). Khi nhặt mà túi chỉ đủ chỗ cho một phần, tự lấy phần vừa chỗ, giữ phần dư tại chỗ và cập nhật text `xN`.
 
 **Trạng thái:** Chỉ là lựa chọn trong **thiết kế HouseCell đang cân nhắc**; không phê duyệt hệ thống xây dựng cho V1, chưa triển khai Unity và không sửa `main`, code gameplay hoặc roadmap.
 
@@ -830,9 +830,26 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Phân biệt **chồng vật phẩm rơi trong thế giới** với **giới hạn stack trong inventory**: yêu cầu hiện tại là **một pickup chứa toàn bộ vật phẩm cùng loại trong đợt rơi**, chưa chọn mức stack tối đa trong túi hoặc có phải tách chồng khi nhặt hay không. Không tự áp dụng giới hạn stack inventory cho vật phẩm rơi.
 - Giữ các quy tắc **vị trí rơi** tại mục 54–55: ưu tiên vị trí trống hợp lệ gần HouseCell vừa tác động (bao gồm xem xét vùng ô vừa tháo), không có mới tìm gần Player; không đẩy vật phẩm vào vật cản. Nếu không tìm được cả hai nơi, cách xử lý vẫn chưa chốt.
 - Áp dụng cho vật dụng/vật liệu tràn túi khi HouseCell được tháo hoặc mở rộng: IndoorOnly được thu hồi, vật mất vách/mái gắn, vật gắn trên vách chung bị ẩn, và vật liệu xây dựng hoàn trả. Chỉ gom **cùng loại**, không gộp vật phẩm khác loại hoặc tự hủy phần dư.
-- **[CHƯA CHỐT]** Khi Player nhặt một chồng mà túi chỉ còn chỗ cho một phần, nhặt một phần hay đòi đủ chỗ; quy tắc gộp giữa các chồng đã tồn tại trên mặt đất, giới hạn hiển thị text và thời gian tồn tại. Chưa duyệt hệ thống vật phẩm, Inventory hoặc Unity code.
+- **[ĐÃ TRẢ LỜI — MỤC 57]** Khi Player nhặt một chồng mà túi chỉ còn chỗ cho một phần, **tự nhặt phần chứa được, giữ phần dư trên chồng dưới đất**, cập nhật số `xN`. **[CHƯA CHỐT]** Quy tắc gộp giữa các chồng đã tồn tại trên mặt đất, giới hạn stack trong túi, giới hạn hiển thị text và thời gian tồn tại. Chưa duyệt hệ thống vật phẩm, Inventory hoặc Unity code.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Có thể gom các phần dư theo ID vật phẩm trước khi tạo world pickup và truyền số lượng tới nhãn text; chi tiết prefab/cấu hình không được phê duyệt.
 
-**[CÂU HỎI TIẾP THEO]** Nếu Player đến nhặt **một chồng vật phẩm rơi** (ví dụ `x10`) nhưng túi chỉ chứa thêm được 3 món, nên **nhặt 3 và chồng còn `x7`**, **chỉ cho nhặt khi đủ chỗ cho cả chồng**, hay cách khác? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 57]** Khi Player nhặt chồng `x10` mà túi chỉ đủ 3, **tự nhận 3**, chồng dưới đất giữ `x7`. Không cần đủ chỗ cho cả chồng.
 
 **Trạng thái:** Đây là lựa chọn trong **ý tưởng HouseCell đang cân nhắc**, không phải xác nhận tính năng thuộc V1/đã triển khai Unity. Chỉ cập nhật GDD trên nhánh `ai-context`, không sửa code, gameplay hoặc nhánh `main`.
+
+
+## 57. Nhặt một phần chồng vật phẩm khi túi còn thiếu chỗ (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Tự nhặt phần chứa được và cập nhật số lượng còn lại trên chồng”** khi nhặt world pickup dạng `xN` mà túi Player không đủ chỗ chứa toàn bộ số lượng.
+
+- Khi Player **thực hiện thao tác nhặt** một vật phẩm rơi theo chồng (§56), hệ thống **tự lấy lượng mà túi hiện còn chứa được** và chuyển phần đó vào inventory, **không bắt buộc túi chứa được cả chồng** và **không yêu cầu giao diện chọn thủ công số lượng** cho tình huống này.
+- **Ví dụ rõ ràng:** Chồng gỗ hiển thị `x10`, túi chỉ có sức chứa cho 3 gỗ → Player nhận 3 gỗ; **cùng chồng rơi vẫn ở đúng vị trí** với số lượng còn lại **7 gỗ**, nhãn số lượng cập nhật thành **`x7`**. Không tự sinh thêm 7 vật thể gỗ riêng.
+- Khi Player còn đủ chỗ nhận hết, chồng có thể được nhặt hết và biến mất khỏi thế giới. Nếu không còn chỗ nhận bất kỳ đơn vị nào, **không được tự xóa chồng hoặc làm mất vật phẩm**; quy tắc UI thông báo cụ thể chưa chốt.
+- Đây là **cách xử lý số lượng khi Player nhặt một world pickup**; không có nghĩa vật phẩm tự động bay vào túi khi Player chỉ đứng gần. **Cách kích hoạt nhặt** (phím tương tác, tự nhặt khi đi qua, v.v.) chưa được quyết định.
+- Cách nhóm pickup cùng loại theo một chồng và nhãn `xN` ở mục 56 vẫn giữ nguyên. Không suy từ luật này ra **giới hạn mỗi stack trong inventory**; nếu inventory có giới hạn từng slot, hệ thống phải tôn trọng sức chứa thực tế nhưng chưa duyệt thông số.
+- **[CHƯA CHỐT]** Mức stack tối đa trong inventory (toàn cục, theo loại vật phẩm hay không giới hạn riêng), gộp các chồng có sẵn ngoài thế giới, cách biểu thị khi nhặt được 0 và hiệu ứng UI/âm thanh. Việc thiếu vị trí rơi hợp lệ quanh cả HouseCell lẫn Player vẫn là tình huống khác chưa được xử lý.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Lấy `min(số lượng trong world pickup, sức chứa hợp lệ còn lại của inventory)`; chỉ sau khi inventory xác nhận đã thêm số lượng đó mới trừ khỏi pickup và cập nhật nhãn `xN`/xóa pickup khi về 0. Chưa triển khai code.
+
+**[CÂU HỎI TIẾP THEO]** Với vật phẩm trong **túi Player** (khác chồng rơi ngoài thế giới), nên có **giới hạn số lượng mỗi chồng riêng theo loại vật phẩm/ItemData**, **một giới hạn chung cho mọi vật phẩm**, hay **không có giới hạn riêng theo chồng** mà chỉ bị giới hạn bởi sức chứa túi? Chưa quyết định.
+
+**Trạng thái:** Đây là quy tắc bên trong **ý tưởng HouseCell và inventory đang cân nhắc**; không phê duyệt tính năng xây nhà hay inventory cho V1, chưa triển khai Unity, không thay đổi gameplay, roadmap hoặc nhánh `main`.
