@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.14 — ẩn toàn bộ mái khi Player vào nhà; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.15 — hai trạng thái trong/ngoài nhà, mái và vách trong suốt; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -334,6 +334,8 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 ## 25. Cửa chính và sân trong donut — ghi nhận 31/10/2026
 
+**[HIỆU CHỈNH 31/10 — ĐỌC MỤC 29]** Từ “sân trong” trong các thảo luận cũ chỉ mô tả một khoảng trống về hình học; không phải loại khu vực/gameplay thứ ba. Khoảng trống không có ô HouseCell là **ngoài nhà**. Các lựa chọn về cửa phụ và việc khép vòng vẫn được giữ ở mức ý tưởng.
+
 **[LỰA CHỌN CỦA NGƯỜI DÙNG TRONG Ý TƯỞNG CHƯA CHỐT]** Khi mở rộng nhà qua vị trí cửa chính, hệ thống tự chuyển cửa chính ra vách ngoài cùng theo đúng hướng và đường thẳng của vách cửa cũ. Với nhà hình donut có khoảng trống ở giữa, cửa không dừng tại biên trong mà cần tới biên ngoài cùng; luôn giữ ít nhất một cửa chính.
 
 **[LỰA CHỌN MỚI: SÂN TRONG NGOÀI TRỜI KHÔNG MÁI]** Khi các HouseCell bao quanh một vùng trống tạo hình donut, vùng trống đó là sân trong ngoài trời, **không có mái che**, chịu mưa và thời tiết và **không tính là phòng trong nhà**. Đây vẫn là phương án thiết kế chưa phê duyệt triển khai.
@@ -377,9 +379,27 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 - Khi Player đi vào **không gian trong nhà**, **toàn bộ phần mái của ngôi nhà đó** được ẩn đồng loạt; không chỉ ẩn một HouseCell đang che Player.
 - Khi Player **ra ngoài nhà**, mái được hiện lại. Đây là quy tắc hiển thị, không phải quyết định xóa mái hoặc tháo dỡ công trình.
-- Cách áp dụng cho **sân trong donut** vẫn **CHƯA CHỐT**: sân trong đã được xác định là khu vực ngoài trời không mái, nhưng chưa xác nhận đứng ở sân có khiến mái của các HouseCell bao quanh hiện lại hay tiếp tục ẩn để nhìn rõ nội thất.
+- **[ĐÃ LÀM RÕ TẠI MỤC 29]** Không có trạng thái riêng tên “sân trong”: khoảng trống không có HouseCell là **ngoài nhà** dù có bị nhà bao quanh. Khi Player ở ngoài nhà, không ẩn toàn bộ mái; dùng vùng vách bán trong suốt quanh Player nếu tường che.
 - **[ĐỀ XUẤT KỸ THUẬT, CHƯA DUYỆT]** Quản lý Renderer mái của từng nhà như một nhóm riêng; theo dõi trạng thái Player đang ở nhà nào. Khi ẩn phần nhìn thấy của mái, nên giữ tách biệt logic che mưa, vùng trong nhà và va chạm để không làm mất chức năng trú mưa. Cách xét Player ở vùng cửa/ranh giới và xử lý nhiều Player chưa chốt.
 
-**[CÂU HỎI TIẾP THEO]** Khi Player bước từ nhà ra sân trong donut (khu vực ngoài trời không mái), nên hiện lại mái nhà bao quanh ngay, tiếp tục ẩn mái để dễ quan sát, hay theo điều kiện khác? Chưa chọn.
+**[ĐÃ TRẢ LỜI — MỤC 29]** Khi Player không ở trên ô HouseCell thì là ngoài nhà, mái hiện lại; vùng vách bán trong suốt quanh Player vẫn hoạt động.
 
 **Trạng thái:** Chỉ ghi nhận lựa chọn trong ý tưởng đang cân nhắc; không tự phê duyệt hệ thống xây nhà, không tính vào V1, không triển khai Unity hoặc thay đổi roadmap.
+
+
+## 29. Phân loại Trong/Ngoài và hiển thị mái/vách (31/10/2026)
+
+**[NGƯỜI DÙNG ĐÍNH CHÍNH TRỰC TIẾP — LỰA CHỌN TRONG Ý TƯỞNG XÂY NHÀ CHƯA CHỐT]** Không có loại khu vực riêng mang tên "sân trong". Chỉ có **TRONG NHÀ** và **NGOÀI NHÀ**. Xác định bằng cách kiểm tra tại vị trí Player **có ô HouseCell hay không** (mặt bằng XZ). Có ô nhà ở vị trí đó thì TRONG; không có ô thì NGOÀI, kể cả khoảng trống nằm giữa một vòng ô nhà kiểu donut. Không dùng vùng bao hình chữ nhật hoặc hình vòng để tự gán nhãn indoor.
+
+**Hai cơ chế hiển thị cùng hoạt động, theo trạng thái:**
+
+1. **Player TRONG NHÀ:** Ẩn **toàn bộ mái của ngôi nhà** đang đứng. Nếu vách tường che Player, các **vách nằm trong vùng hình tròn quanh Player** được làm **bán trong suốt** để không che nhân vật. Phải có thông số chỉnh **kích thước/bán kính vùng tròn** và **độ trong suốt của vách** để thử tìm cấu hình phù hợp.
+2. **Player NGOÀI NHÀ:** **Không ẩn toàn bộ mái** ngôi nhà. Nếu vách che Player thì **vẫn áp dụng vùng hình tròn làm trong suốt vách quanh Player**, với các thông số chỉnh bán kính/độ trong suốt như trên.
+3. Hai cơ chế độc lập: trạng thái trong/ngoài quyết định bật/tắt hiển thị **mái toàn nhà**; hiệu ứng **vách bán trong suốt quanh Player** không bị giới hạn chỉ trong nhà. Khi đổi trạng thái phải cập nhật mái tương ứng, không làm mất chức năng vật lý hoặc che mưa.
+4. **Giữ nguyên** các sở thích trước về hình dạng HouseCell tự do liên thông 4 hướng, tự ẩn vách tiếp giáp giữa các ô, prefab vách có cửa/cửa sổ, ít nhất một cửa chính, và quyền tự tạo cửa phụ/khép vòng trước khi đặt cửa. Riêng từ "sân trong" trong mục 25–27 là lối gọi cũ cho khoảng trống **NGOÀI NHÀ**, không còn là hệ thống hay phân loại riêng.
+
+**[AI GỢI Ý KỸ THUẬT — CHƯA ĐƯỢC CHỐT]** RoofRenderer của ngôi nhà được điều khiển theo kết quả xác định ô HouseCell dưới Player; WallRenderer có thể dùng khoảng cách trên mặt bằng XZ từ Player để điều chỉnh alpha/dither của từng vách ở trong bán kính, vẫn giữ Collider. Các ngưỡng chuyển đổi, cách làm mờ, độ mượt vùng tròn, xử lý góc camera/ngưỡng tường và nhiều Player chưa có quyết định. Chưa viết code hay xác nhận cấu trúc prefab thực tế.
+
+**[CÂU HỎI THIẾT KẾ TIẾP THEO]** Khi dùng vùng tròn quanh Player, các vách nằm trong bán kính sẽ có **cùng một độ trong suốt cố định**, hay **mờ mạnh dần khi càng gần Player** (fade mềm theo khoảng cách)? Người dùng chưa chọn.
+
+**Trạng thái:** Toàn bộ thiết kế nhà/HouseCell đang cân nhắc, không mặc định thuộc V1 hoặc đã triển khai trong Unity.
