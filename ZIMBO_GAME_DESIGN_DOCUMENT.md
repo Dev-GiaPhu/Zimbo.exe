@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.25 — cho phép tháo dỡ HouseCell nếu liên thông và giữ cửa chính; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.26 — xử lý đồ theo loại vị trí được phép đặt khi tháo HouseCell; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -548,8 +548,24 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Thao tác chỉ hợp lệ nếu **tất cả HouseCell còn lại của căn nhà vẫn liên thông theo 4 hướng qua cạnh**. Không chấp nhận các mảng nhà chỉ tiếp xúc chéo; không được tháo ô làm căn nhà tách thành hai hoặc nhiều nhóm HouseCell rời nhau.
 - Sau khi tháo, căn nhà phải **vẫn có ít nhất một cửa chính hợp lệ**. Không được làm mất cửa chính cuối cùng. Nếu ô bị tháo chứa hoặc ảnh hưởng cửa chính, cách giữ/chuyển cửa hoặc từ chối thao tác phải bảo đảm quy tắc trên; **chi tiết tự chuyển cửa khi THÁO DỠ chưa được chốt**, không mặc định đồng nhất với quy tắc dời cửa khi MỞ RỘNG.
 - Các quy tắc hiện có về hiển thị vách tiếp giáp, biên mái và hình dạng HouseCell cần được cập nhật tương ứng sau khi thao tác tháo hợp lệ. **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** House Manager có thể mô phỏng đồ thị các ô còn lại trước khi cho phép xóa và làm mới vách/mái; chưa xác nhận code hoặc UI.
-- **[CHƯA CHỐT]** Số lượng HouseCell tối thiểu, tài nguyên hoàn lại, thời gian tháo dỡ, xử lý đồ đạc/người chơi/vật đang đứng trong ô, cửa phụ, phần mái/vách đặc biệt và thông báo khi tháo thất bại. Không tự coi các việc này đã được quyết định.
+- **[CHƯA CHỐT]** Số lượng HouseCell tối thiểu, tài nguyên hoàn lại, thời gian tháo dỡ, trường hợp túi không đủ chỗ nhận vật trong nhà, người chơi/vật đặc biệt đứng trong ô, cửa phụ, phần mái/vách đặc biệt và thông báo khi tháo thất bại. Quy tắc vật đặt trong ô được làm rõ tại mục 40.
 
-**[CÂU HỎI TIẾP THEO]** Nếu một HouseCell có **đồ nội thất/vật dụng do Player đặt** bên trong, người chơi muốn (A) buộc dọn đồ trước khi tháo, (B) tháo được và tự động trả đồ về túi/ kho, (C) tháo được và đồ rơi ra đất, hay chọn cách khác? Chưa quyết định.
+**[ĐÃ ĐƯỢC LÀM RÕ — MỤC 40]** Người dùng chọn nhãn “Bắt buộc dọn đồ trước” nhưng ghi chú quy định cụ thể rằng vật **chỉ đặt được trong nhà** tự về túi Player, còn vật **đặt được cả trong và ngoài nhà** giữ nguyên tại chỗ. Ghi chú chi tiết được ưu tiên; không diễn giải thành bắt buộc dọn thủ công tất cả đồ.
 
 **Trạng thái:** Chỉ là lựa chọn trong hệ thống HouseCell **đang cân nhắc**; không phê duyệt hệ thống xây nhà cho V1, không đổi gameplay, roadmap hay nhánh `main`.
+
+
+## 40. Xử lý vật dụng theo phạm vi được phép đặt khi tháo HouseCell (31/10/2026)
+
+**[SỞ THÍCH ĐÃ ĐƯỢC NGƯỜI DÙNG LÀM RÕ TRONG Ý TƯỞNG XÂY NHÀ ĐANG CÂN NHẮC]** Trả lời qua lựa chọn **“Bắt buộc dọn đồ trước”**, nhưng người dùng nêu quy tắc cụ thể bằng ghi chú; **ghi chú được ưu tiên** để tránh hiểu nhầm rằng mọi vật phải được dọn thủ công trước khi tháo.
+
+- Khi HouseCell bị tháo và bên trong có vật **chỉ được phép đặt TRONG NHÀ**, vật đó **tự động được thu hồi về túi đồ của Player**, vì sau khi tháo ô thì vị trí đó trở thành ngoài nhà, không hợp lệ cho loại vật này.
+- Vật **được phép đặt CẢ TRONG NHÀ LẪN NGOÀI NHÀ** thì **giữ nguyên tại vị trí trong thế giới**, không tự chuyển vào túi đồ; nó tiếp tục tồn tại sau khi ô nhà bị tháo.
+- **Không áp quy tắc “phải dọn hết tất cả đồ bằng tay trước khi tháo”** cho hai loại vừa nêu. Với các loại khác hoặc trường hợp không xử lý được việc thu hồi, người dùng **chưa chốt** cách ứng xử.
+- Vẫn phải đáp ứng hai điều kiện tháo dỡ HouseCell đã xác nhận ở mục 39: **các HouseCell còn lại liên thông qua cạnh theo 4 hướng** và **ngôi nhà vẫn còn ít nhất một cửa chính hợp lệ**. Không tháo dỡ nếu vi phạm hai điều kiện đó.
+- **[CHƯA CHỐT]** Hệ thống túi đồ có giới hạn chỗ hay không; nếu không đủ chỗ để thu hồi vật chỉ-đặt-trong-nhà thì chặn tháo, để lại vật hay xử lý khác; xử lý vật gắn vào tường/mái bị tháo; vật được phép chỉ đặt ngoài nhà; quyền sở hữu/vị trí túi Player trong trường hợp nhiều Player.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Mỗi vật đặt có thể có thông tin vùng đặt hợp lệ (IndoorOnly / OutdoorOnly / Both). Trước khi xóa ô, kiểm tra kết nối nhà, cửa chính, phân loại vật; thu hồi IndoorOnly bằng giao dịch an toàn và giữ nguyên Both. Chưa phê duyệt code hay kiến trúc Inventory.
+
+**[CÂU HỎI TIẾP THEO]** Nếu túi đồ có giới hạn và **không đủ chỗ** để nhận các vật chỉ-đặt-trong-nhà khi tháo HouseCell, nên **chặn thao tác cho tới khi có chỗ**, **để vật rơi ra thế giới**, hay phương án khác? Chưa quyết định.
+
+**Trạng thái:** Quy tắc được ghi nhận trong hệ thống HouseCell **đang cân nhắc**, chưa phê duyệt triển khai Unity, chưa xác nhận vào V1 hoặc thay đổi nhánh `main`.
