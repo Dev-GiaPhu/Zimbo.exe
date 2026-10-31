@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.12 — cửa phụ sân trong do người chơi tự đặt; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.13 — cho phép đóng kín sân trong rồi thêm cửa phụ sau; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -353,6 +353,19 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Sân trong vẫn là vùng **ngoài trời, không mái, chịu thời tiết**, không biến thành phòng trong nhà chỉ vì đặt cửa phụ.
 - **[ĐỀ XUẤT KỸ THUẬT, CHƯA CHỐT]** Quy tắc thay vách cần kiểm tra vách tiếp giáp sân ngoài trời, cập nhật collider/lối đi, không xóa cửa chính. Cần phân biệt biên ngoài nhà và biên sân trong.
 
-**[CÂU HỎI TIẾP THEO]** Có cho phép người chơi khép kín HouseCell thành sân trong trước khi tự đặt cửa phụ, hay phải có lối vào trước khi hoàn tất vòng ô nhà? Chưa chốt và chưa tự thêm quy tắc.
+**[ĐÃ CÓ CÂU TRẢ LỜI — MỤC 27]** Người dùng cho phép khép kín sân trong ngay cả khi chưa có cửa phụ; cửa phụ được người chơi đặt sau. Không bắt buộc tạo lối đi trước khi hoàn thành vòng HouseCell.
 
 **Trạng thái:** Chỉ là lựa chọn trong thiết kế xây dựng đang cân nhắc; không xác nhận có code, không tự đưa vào V1 hay điều chỉnh tiến độ.
+
+
+## 27. Cho phép khép kín sân trong trước khi đặt cửa phụ (31/10/2026)
+
+**[LỰA CHỌN ĐÃ XÁC NHẬN TRONG Ý TƯỞNG XÂY NHÀ ĐANG CÂN NHẮC]** Người dùng chọn **“Cho phép xây, đặt cửa sau”** khi được hỏi có được tạo nhà dạng vòng donut với sân trong chưa có cửa phụ không.
+
+- Cho phép đặt HouseCell hoàn tất một vòng bao quanh khoảng trống **dù chưa có cửa vào sân**.
+- Không tự tạo cửa phụ, không chặn thao tác mở rộng chỉ vì sân trong tạm thời không có lối tiếp cận. Người chơi có thể **tự thay vách trong bằng vách có cửa phụ sau đó**.
+- Vẫn áp dụng các quy tắc khác: HouseCell liên thông 4 hướng qua cạnh, không xây đè vật cản không hợp lệ, nhà phải duy trì ít nhất một cửa chính ở biên ngoài, sân trong không mái và chịu ảnh hưởng thời tiết.
+- **[CHƯA CHỐT]** Có cảnh báo/nhắc người chơi khi sân chưa có lối vào hay không; không coi lựa chọn này là đồng ý tự động cảnh báo. Chưa chốt cơ chế tương tác với vật phẩm bị kẹt trong sân.
+- **[GỢI Ý THIẾT KẾ, CHƯA DUYỆT]** Thuật toán kiểm tra hợp lệ khi mở rộng nên tách điều kiện **nhà có ít nhất một lối ra ngoài** khỏi điều kiện **mỗi sân trong phải có cửa**, vì điều kiện thứ hai không bắt buộc. Đánh dấu vùng sân trong để xử lý thời tiết/roof độc lập với các HouseCell có mái.
+
+**Trạng thái:** Đây là quyết định lựa chọn trong một hệ thống thiết kế còn đang cân nhắc, không phải xác nhận đã triển khai vào Unity hay thuộc phạm vi V1. **Câu hỏi tiếp theo:** Khi mái HouseCell che khuất Player trong góc nhìn 2.5D, người chơi mong muốn tự động ẩn mái cả nhà, chỉ ô che Player hay hiển thị kiểu khác?
