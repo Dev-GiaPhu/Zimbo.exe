@@ -606,3 +606,8 @@ HouseCell grid uses four-edge connectivity; player prefers cell prefabs with sha
 ## BE. Courtyard open-air and outward door movement (2026-10-31)
 
 Design ideas, NOT final: a completed house has at least one main entrance; expansion moves that entrance automatically in a straight line along its original facing direction to the outermost external wall, including donut-like layouts. The hole enclosed by a donut-shaped HouseCell footprint is an **unroofed outdoor courtyard** exposed to rain/weather and not an indoor room. Door and indoor/outdoor placement details remain under design, including access to courtyard from the surrounding home. GDD updated in section 25 on ai-context; main/gameplay not modified. Next question: whether the courtyard gets a manually chosen secondary interior door, automatic door, or other access. The house system remains tentative and not committed V1 scope.
+
+
+## BF. Courtyard secondary door manual placement (2026-10-31)
+
+User explicitly chose player-placed secondary door onto open-air donut courtyard, as a choice within the TENTATIVE HouseCell building design (not approved scope or implemented). Player replaces a courtyard-facing wall module with a door-wall prefab; this is not an automatically inserted door on courtyard enclosure. The exterior main door remains required and keeps its outward alignment/automatic relocation behavior from GDD section 25. The courtyard stays uncovered outdoor space exposed to weather. Recorded as GDD section 26, version 0.12. Next unresolved decision: whether closing the HouseCell ring without any courtyard access is allowed until the player places a door, or must be prevented. No changes to main or gameplay and no new completed roadmap scope.
