@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.30 — tự chọn vị trí cửa theo ưu tiên cố định khi tháo HouseCell; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.31 — cho phép tháo HouseCell cuối cùng để phá cả nhà; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -545,8 +545,8 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 **[SỞ THÍCH ĐƯỢC NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG XÂY NHÀ ĐANG CÂN NHẮC]** Người dùng chọn: **“Cho phép tháo dỡ nếu nhà vẫn liên thông và còn cửa chính.”**
 
 - Người chơi **được phép tháo dỡ một HouseCell đã xây** để thu nhỏ hoặc điều chỉnh hình dạng căn nhà.
-- Thao tác chỉ hợp lệ nếu **tất cả HouseCell còn lại của căn nhà vẫn liên thông theo 4 hướng qua cạnh**. Không chấp nhận các mảng nhà chỉ tiếp xúc chéo; không được tháo ô làm căn nhà tách thành hai hoặc nhiều nhóm HouseCell rời nhau.
-- Sau khi tháo, căn nhà phải **vẫn có ít nhất một cửa chính hợp lệ**. Không được làm mất cửa chính cuối cùng. Nếu ô bị tháo chứa hoặc ảnh hưởng cửa chính, cách giữ/chuyển cửa hoặc từ chối thao tác phải bảo đảm quy tắc trên; **quy tắc tự chuyển cửa sang ô HouseCell kế bên đã được làm rõ tại mục 42; hướng cửa và ưu tiên khi có nhiều ô kế bên vẫn chưa chốt**, không mặc định đồng nhất với quy tắc dời cửa khi MỞ RỘNG.
+- **Nếu còn HouseCell sau khi tháo**, thao tác chỉ hợp lệ nếu **tất cả HouseCell còn lại của căn nhà vẫn liên thông theo 4 hướng qua cạnh**. Không chấp nhận các mảng nhà chỉ tiếp xúc chéo; không được tháo ô làm căn nhà tách thành hai hoặc nhiều nhóm HouseCell rời nhau.
+- **Nếu sau khi tháo vẫn còn HouseCell**, căn nhà phải **vẫn có ít nhất một cửa chính hợp lệ**. **Ngoại lệ tại mục 45:** nếu xóa HouseCell cuối cùng, **cả căn nhà chấm dứt tồn tại** nên không yêu cầu giữ cửa chính. Nếu ô bị tháo chứa hoặc ảnh hưởng cửa chính, cách giữ/chuyển cửa hoặc từ chối thao tác phải bảo đảm quy tắc trên; **quy tắc tự chuyển cửa sang ô HouseCell kế bên đã được làm rõ tại mục 42; hướng cửa và ưu tiên khi có nhiều ô kế bên vẫn chưa chốt**, không mặc định đồng nhất với quy tắc dời cửa khi MỞ RỘNG.
 - Các quy tắc hiện có về hiển thị vách tiếp giáp, biên mái và hình dạng HouseCell cần được cập nhật tương ứng sau khi thao tác tháo hợp lệ. **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** House Manager có thể mô phỏng đồ thị các ô còn lại trước khi cho phép xóa và làm mới vách/mái; chưa xác nhận code hoặc UI.
 - **[CHƯA CHỐT]** Số lượng HouseCell tối thiểu, tài nguyên hoàn lại, thời gian tháo dỡ, trường hợp vị trí và cách rơi vật ngoài túi khi quá sức chứa (mục 41), người chơi/vật đặc biệt đứng trong ô, cửa phụ, phần mái/vách đặc biệt và thông báo khi tháo thất bại. Quy tắc vật đặt trong ô được làm rõ tại mục 40.
 
@@ -630,6 +630,22 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Sau khi tháo, các HouseCell còn lại phải **liên thông qua cạnh** và nhà phải **còn cửa chính hợp lệ**. Trạng thái mở rộng nhà, vách/mái và vật dụng theo các mục trước không đổi.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Thu thập các ứng viên hợp lệ, phân nhóm theo ưu tiên giữ/đổi hướng rồi dùng khóa sắp xếp ổn định để chọn một ứng viên duy nhất; chưa ấn định khóa sắp xếp hoặc code cụ thể.
 
-**[CÂU HỎI TIẾP THEO]** Người chơi có được phép **phá bỏ toàn bộ căn nhà** khi chỉ còn **một HouseCell cuối cùng** không? Có thể tách hành động phá cả nhà khỏi hành động tháo từng HouseCell, vì quy tắc tháo từng ô hiện yêu cầu vẫn còn cửa chính. Chưa chốt.
+**[ĐÃ TRẢ LỜI — MỤC 45]** Người chơi được phép tháo **HouseCell cuối cùng bằng thao tác tháo ô thông thường**; thao tác này xóa toàn bộ căn nhà, không cần lệnh phá nhà riêng. Điều kiện duy trì cửa chính và liên thông chỉ áp dụng khi sau tháo **vẫn còn ô nhà**.
 
 **Trạng thái:** Chỉ là lựa chọn trong thiết kế HouseCell **đang cân nhắc**; chưa duyệt tính năng xây nhà cho V1, chưa triển khai Unity và chưa sửa nhánh `main`.
+
+
+## 45. Cho phép tháo HouseCell cuối cùng để xóa toàn bộ nhà (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Cho phép tháo HouseCell cuối cùng để phá cả nhà”**.
+
+- Người chơi có thể sử dụng **thao tác tháo HouseCell thông thường** để tháo **ô cuối cùng** của một căn nhà. Khi ô cuối cùng bị tháo, **toàn bộ căn nhà bị xóa**, không cần một lệnh hay chế độ **phá toàn bộ nhà** riêng.
+- **Ngoại lệ rõ ràng cho quy tắc duy trì cửa chính:** Các điều kiện ở mục 39, 42–44 (nhà vẫn liên thông, còn cửa chính, chuyển cửa sang ô kế bên) áp dụng **khi sau khi tháo vẫn còn ít nhất một HouseCell**. Nếu không còn HouseCell nào thì **không còn nhà để giữ cửa**, và **không yêu cầu dời cửa chính**; cửa chính của căn nhà đó bị xóa cùng ngôi nhà.
+- Tháo một ô khi **vẫn còn các HouseCell khác** tiếp tục phải thỏa điều kiện: ô còn lại liên thông **qua cạnh theo bốn hướng**, có **ít nhất một cửa chính hợp lệ**, và nếu ô bị tháo đang mang cửa chính thì dời cửa sang ô kề bên theo ưu tiên đã chọn (mục 42–44).
+- **Đồ vật được xử lý theo quy tắc đã ghi ở mục 40–41:** IndoorOnly tự chuyển vào túi Player trong sức chứa, phần vượt sức chứa thành vật phẩm rơi; vật được phép đặt cả trong nhà và ngoài nhà tiếp tục giữ vị trí trong thế giới. Không tự cho rằng tất cả vật dụng biến mất cùng căn nhà.
+- **[CHƯA CHỐT]** Có cần bước xác nhận trước khi tháo ô cuối cùng hay không; tài nguyên được hoàn trả; cách xóa thông tin House Manager/save data và xử lý object gắn trên tường/mái. Không tự triển khai cơ chế phá cả nhà riêng.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Kiểm tra số ô còn lại sau hành động: nếu bằng 0 thì xử lý xóa căn nhà hoàn toàn; nếu lớn hơn 0 thì áp dụng kiểm tra liên thông/cửa và các quy tắc dời cửa đã xác nhận. Việc thực thi Unity vẫn chưa được duyệt.
+
+**[CÂU HỎI TIẾP THEO]** Khi Player tháo **HouseCell cuối cùng** khiến cả căn nhà biến mất, có cần **hiện hộp thoại xác nhận** để tránh thao tác nhầm không? Chưa quyết định.
+
+**Trạng thái:** Ghi nhận lựa chọn trong ý tưởng HouseCell **đang cân nhắc**; chưa phê duyệt hệ thống xây dựng cho V1, không sửa gameplay, roadmap hay `main`.
