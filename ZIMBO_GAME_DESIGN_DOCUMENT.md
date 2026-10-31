@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.11 — cửa ngoài cùng và sân trong trời mở; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.12 — cửa phụ sân trong do người chơi tự đặt; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -340,4 +340,19 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 **[ĐỀ XUẤT KỸ THUẬT — CHƯA CHỐT]** House Manager phân biệt ô nhà có mái, vùng rỗng sân trong và vùng thế giới ngoài nhà; không dùng chỉ một phép kiểm tra hình chữ nhật bao ngoài. Việc xác định biên ngoài cho cửa phải bỏ qua biên của sân trong. Sân trong có thể là vùng Outside để áp dụng ba quy tắc đặt đồ, nhưng cách phân vùng/đặt nền còn cần xác nhận.
 
-**[CHƯA CHỐT]** Lối vào sân trong từ phần nhà bao quanh, cửa phụ ở vách trong, cửa có thể đổi hướng hay không nếu gặp ngõ cụt, chi phí xây và phạm vi V1. Câu hỏi tiếp theo: người chơi có thể tạo cửa phụ ở vách trong để đi ra sân không, có bắt buộc cửa tự xuất hiện, hay phương án khác?
+**[ĐÃ CÓ CÂU TRẢ LỜI — mục 26]** Người chơi **tự đặt cửa phụ** trên vách hướng vào sân trong; Manager không tự động tạo cửa sân. Vẫn chưa chốt việc có cho khép kín sân khi chưa đặt cửa hay không, chi phí, vật phẩm và phạm vi V1.
+
+
+## 26. Cửa phụ sân trong do người chơi tự bố trí (31/10/2026)
+
+**[LỰA CHỌN ĐƯỢC XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Người chơi tự đặt cửa phụ”** cho sân trong không mái của nhà có hình dạng donut.
+
+- Khi muốn đi từ phần nhà có mái ra sân trong, người chơi tự chọn một đoạn vách hướng vào sân rồi **đổi vách thường thành prefab vách có cửa phụ**, theo nguyên lý thay vách bằng cửa/cửa sổ đã ghi nhận tại mục 24.
+- **Không tự tạo cửa sân** khi các HouseCell khép thành vòng. Chỉ ghi nhận quyền đặt cửa phụ, chưa suy ra sân trong bắt buộc phải luôn có lối vào hoặc việc đặt cửa có tự động miễn phí.
+- Cửa phụ sân trong **không thay thế yêu cầu tối thiểu một cửa chính** ở phía ngoài nhà. Cửa chính vẫn theo luật dịch ra biên ngoài cùng, thẳng hướng vách cửa khi mở rộng (mục 25).
+- Sân trong vẫn là vùng **ngoài trời, không mái, chịu thời tiết**, không biến thành phòng trong nhà chỉ vì đặt cửa phụ.
+- **[ĐỀ XUẤT KỸ THUẬT, CHƯA CHỐT]** Quy tắc thay vách cần kiểm tra vách tiếp giáp sân ngoài trời, cập nhật collider/lối đi, không xóa cửa chính. Cần phân biệt biên ngoài nhà và biên sân trong.
+
+**[CÂU HỎI TIẾP THEO]** Có cho phép người chơi khép kín HouseCell thành sân trong trước khi tự đặt cửa phụ, hay phải có lối vào trước khi hoàn tất vòng ô nhà? Chưa chốt và chưa tự thêm quy tắc.
+
+**Trạng thái:** Chỉ là lựa chọn trong thiết kế xây dựng đang cân nhắc; không xác nhận có code, không tự đưa vào V1 hay điều chỉnh tiến độ.
