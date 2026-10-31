@@ -471,52 +471,58 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - Việc cập nhật này chỉ đổi file hồ sơ trên nhánh `ai-context`; `main` và gameplay không bị ghi hay kiểm thử trong lượt này.
 
 
-## AL. Remove Arc Segments from Bat Wave Inspector (2026-10-31, requested; runtime NOT tested)
 
-- User noted that after switching Bat wave rendering to **real pixel-cell mesh**, `Arc Segments` Inspector parameter does not control the pixel look, and requested removing this redundant field. Do not keep unnecessary settings merely for old fallback modes.
-- Correct minimal change: remove serialized `arcSegments` field, its Tooltip and slider from **`ZimboBatWaveAttack.cs`**. Keep the existing `ZimboBatArcWaveVisual.SetArc(..., int segments, ...)` API and `BuildArcMesh(..., int segments)` editor compatibility (the setup generator uses the static API). Derive **automatic fallback strip segment count** internally from effective angle only for polygon fallback modes `None` or `CameraScreenPixels`; real pixel-cell modes `MatchSpritePPU` and `ManualWorldStep` ignore the derived count and use `Pixel Step`, `PPU`, `Max Pixel Cells`. Do not introduce a new Inspector parameter to replace the redundant one.
-- Use current conversation's most recent FULL `ZimboBatWaveAttack.cs` version, which includes 360 degree support, detailed Vietnamese tooltips and comments, serialized fields and previous functionality; GitHub `main` may be older and must not be used to silently roll back local revisions. Supply **FULL revised .cs inline**, not a short patch. `ZimboBatArcWaveVisual.cs`, `ZimboBatWaveSetupEditor.cs`, prefabs and other gameplay files should remain unchanged. Do not write gameplay to main. Runtime compile/test unverified.
+## AL. Bỏ Arc Segments dư thừa khỏi Inspector Bat Wave (31/10/2026 — chưa test runtime)
 
-## AM. Tinh gọn chọn lọc và Bat Wave Play Mode preview (2026-10-31)
+- User phát hiện khi Bat Wave chuyển sang **mesh Pixel Cell thật**, Arc Segments trong Inspector **không còn quyết định hình ảnh pixel**, yêu cầu xóa trường thừa, không giữ setting cũ chỉ vì fallback khác.
+- Sửa tối thiểu: xóa serialized **arcSegments**, Tooltip và slider khỏi **ZimboBatWaveAttack.cs**. **Giữ API** ZimboBatArcWaveVisual.SetArc(..., int segments, ...) và BuildArcMesh(..., int segments) để Editor generator cũ còn hoạt động. Tính segment fallback **tự động theo góc thực tế** khi PixelSnapMode None hoặc CameraScreenPixels (polygon fallback); các chế độ **MatchSpritePPU / ManualWorldStep** dùng Pixel Step, PPU, Max Pixel Cells và **không dựa vào segments**. Không tự tạo tham số Inspector mới thay trường vừa bỏ.
+- Phải dùng **bản ZimboBatWaveAttack.cs đầy đủ mới nhất trong cuộc chat** (đã hỗ trợ **360°**, Tooltip/comment Việt, mọi serialized field/tính năng cũ); GitHub main có thể lạc hậu, không lấy main ghi đè local. Gửi toàn file .cs trong chat, không patch ngắn hoặc link tải; Visual/SetupEditor/prefabs/gameplay khác giữ nguyên, không ghi main. **CHƯA XÁC NHẬN COMPILE/TEST**.
 
-- Người dùng yêu cầu **xóa thiết lập/script không còn tác dụng**, nhưng giữ API, component hoặc tham số vẫn có công dụng ở mode khác hoặc có khả năng tái sử dụng thực tế. Kiểm tra caller, serialization, prefab, scene và công cụ Editor trước khi loại bỏ. Quy tắc chung đã bổ sung trong AI_PROJECT_WORKING_RULES.md.
-- Bat Wave cần **preview luôn bật mặc định khi Play**, có chế độ **Loop** để xem liên tục và **Hold** để đứng yên ở một mức tiến độ hiệu ứng (0..1). Inspector cần chỉnh live mà hiệu ứng cập nhật ngay. Preview chỉ trực quan, không gây damage, impact hay trigger attack; di chuyển theo Weapon/Player/Offset và được hủy khi tắt.
-- Giữ API Visual cho fallback nếu còn cần, nhưng không hiện Arc Segments trong Inspector. Không chỉnh gameplay main; gửi nguyên file .cs trong chat. Chưa có xác nhận compile/test.
 
-## AN. Lưu cấu hình Bat Wave khi Play (2026-10-31 — requested, chưa chạy Unity)
+## AM. Tinh gọn chọn lọc và Live Preview Bat Wave khi Play (31/10/2026)
 
-- Người dùng yêu cầu **nút lưu thông số chỉnh trong Unity Play Mode**, không mất sau khi thoát Play.
-- Chọn cách **một Custom Inspector Editor-only mới** cho ZimboBatWaveAttack, giữ nguyên runtime Bat Wave Attack/Visual scripts, không tạo hệ thống Save gameplay hoặc EditorWindow dư. Button trong Inspector lúc Play chụp cấu hình số/bool/enum/Vector3/LayerMask đang dùng và, nếu preview đang tồn tại, Gradient Color Over Lifetime + Real Pixel Cells settings của preview Visual.
-- Lưu snapshot tạm bằng EditorPrefs theo project khi nhấn. Khi Unity báo EnteredEditMode, tự áp dụng cấu hình vào đúng Player instance trong scene (GlobalObjectId + hierarchy fallback), ghi prefab instance overrides và SaveScene xuống đĩa; dùng LoadPrefabContents/SaveAsPrefabAsset để lưu Visual config vào source wave prefab độc lập. Nút fallback Restore khi Edit nếu có snapshot chưa áp dụng.
-- Không chụp hay ghi đè các UnityEngine.Object references bị sửa tạm trong Play; chúng giữ từ Edit Mode. Chỉ capture config khi người dùng nhấn; chỉnh tiếp trong Play cần nhấn lại. Nếu không có Visual preview, chỉ lưu Attack settings.
-- Chỉ gửi nguyên .cs Editor script inline với chú thích tiếng Việt, không thay gameplay main, chưa compile/test được trong Unity.
+- User muốn loại script/setting **thực sự vô dụng**, nhưng giữ API, component, tham số còn phục vụ mode khác hoặc có giá trị tái sử dụng; đối chiếu callers, serialization, prefab, Scene và Editor tools trước khi xóa. Đã ghi vào luật chung.
+- Bat Wave cần **Preview ON mặc định khi Play**, **Loop** để xem liên tục, **Hold** tại mức tiến độ **0..1**. Inspector chỉnh trực tiếp khi Play, hình phải cập nhật ngay; Preview chỉ hình ảnh, **không gây damage, impact hoặc attack trigger**, theo Weapon/Player/offset, tắt preview thì dọn instance.
+- Giữ API Visual dùng cho fallback nếu cần, nhưng không lộ Arc Segments trong Inspector. C# phải gửi nguyên file inline, không sửa main; **chưa xác nhận compile/test**.
 
-## AO. Bat Wave preview OFF, no attack visual: diagnose and fix (2026-10-31)
 
-- User reports that disabling Live Preview causes no Bat wave to appear during Play. Preview OFF is intended to hide only continuously shown review visual; a valid melee LMB attack must still spawn an actual gameplay wave.
-- Latest code examined: WeaponVisualDirection.TryPlayAttackAnimation requires valid melee weapon/Attack animation; ZimboWeaponCombat handles LMB; BatWaveAttack detects IsShootAnimationPlaying and NextAttackTime. Turn on Log Wave Hits temporarily: a [Bat Wave] START message proves real wave instantiated. Without it check Attack animation, equipped Bat, input settings, prefab references, duplicate Combat in scene. When START exists but wave not visible, inspect Mesh/material, short travelTime and Gradient.
-- Concrete error in previously supplied true-pixel-cell Visual source: AddPixelCell quad corners x0z0 -> x1z0 -> x1z1 -> x0z1 and triangles 0-1-2 / 0-2-3 create normal -Y; gameplay wave sits on XZ and should have normal +Y. Reversing winding to triangles 0-2-1 and 0-3-2 fixes normal lighting. Current GitHub material _Cull=0 so incorrect winding does not guarantee culling, but can cause weak/dark lighting under URP Lit.
-- Real wave default travelTime=0.22 sec, much shorter than persistent preview, and Fade gradient can make endpoints faint; testing 0.5 seconds is useful. Do not claim root cause confirmed until runtime test. Keep full C# script, detailed Vietnamese tooltip/comment, source API and existing prefab support. Main untouched.
+## AN. Nút lưu cấu hình Bat Wave chỉnh trong Play Mode (31/10/2026 — chưa test)
 
-## AP. Screenshot shows partial Bat pixel wave (2026-10-31, investigation not yet Unity-tested)
+- User yêu cầu **lưu các tham số chỉnh khi Unity Play**, không mất sau thoát Play. Giải pháp **một Custom Inspector Editor-only mới** cho ZimboBatWaveAttack, giữ runtime Attack/Visual, không dựng gameplay Save hoặc EditorWindow dư.
+- Nút Inspector trong Play chụp các setting số/bool/enum/Vector3/LayerMask đang dùng; nếu preview tồn tại thì lấy cả **Gradient Color Over Lifetime** và Real Pixel Cells settings của Visual. Lưu snapshot vào **EditorPrefs theo project**. Khi Unity phát **EnteredEditMode**, tự áp dụng cho **đúng Player instance** trong Scene theo GlobalObjectId và hierarchy fallback, ghi prefab-instance overrides và SaveScene. Đối với Visual prefab source độc lập, dùng **LoadPrefabContents/SaveAsPrefabAsset**; có nút Restore ở Edit Mode nếu còn snapshot chưa áp dụng.
+- Không tự ghi những **UnityEngine.Object refs** bị đổi tạm trong Play, giữ refs của Edit Mode. Chỉ chụp cấu hình khi bấm nút; nếu chỉnh thêm cần bấm lại; thiếu Visual preview thì chỉ lưu Attack settings.
+- Gửi nguyên Editor script inline với Tooltip/chú thích Việt, không đổi gameplay main, **chưa compile/test Unity**.
 
-- User screenshot 456x378 shows a bright yellow Bat Wave crescent occupying only part of the projected ring near Player; asks why only half remains and how to inspect. Screenshot alone does not establish inspector values.
-- Concrete possible code bug in assistant's latest real-pixel-cell Visual: loop scans Z rows sequentially from negative to positive, adds pixel quads until cellCount >= maxCells, then breaks early. When Max Pixel Cells is reached, only first spatial portion is generated, which in a 360-degree ring can look like a half-ring. Default 4096 cap; estimated cells ~2*pi*radius*waveWidth/(pixelStep squared). r5, width1, step .0625 => ~8042 >4096; r1.6,width.18,step.0625 => ~463 <4096.
-- Recommended tests in Unity: enable Log Pixel Mesh Warnings on active preview instance (prefab edit may not propagate to running instance); set HoldAtProgress .5 and Arc Angle 360; compare Max Pixel Cells 4096 vs 16384 / 32768; toggle PixelSnapMode None for polygon fallback. If full ring with increased budget then cap confirmed. Otherwise inspect actual angle (110/180 means sector), Origin and WaveHeight plus depth occlusion/material.
-- Permanent fix if confirmed: do not stop constructing ring half-way; evenly adapt pixel resolution with explanation or combine adjacent cells into runs preserving blocky silhouette and resource safety. Provide whole script in chat with Vietnamese Tooltips; do not write gameplay main. Unity runtime untested.
 
-## AQ. Max Pixel Cells confirmed as partial wave cause (2026-10-31)
+## AO. Tắt Preview khiến Bat Wave đánh thật không hiện: kiểm tra và sửa (31/10/2026)
 
-- User confirmed the previously half-missing Bat Arc Wave became complete after increasing Max Pixel Cells **on PF_BatArcWave prefab**. This confirms **pixel-cell count cap** was reached in their tested settings; scanline-based generation prematurely stopped and left remaining ring undrawn. No need to assume depth occlusion or normal orientation caused that observed half-ring.
-- Recommend starting Max Pixel Cells 8192, raising to 16384 for wider/full-360 rings if necessary, 32768 only if actually needed and performance tested. Every cell generates 4 mesh vertices and 2 triangles; high counts and per-frame regeneration cost CPU and allocation. Required approximate cells for a 360 annular band: 2*pi*radius*waveWidth/(pixelStep*pixelStep). Values are estimates; user's actual radius/width/step not known.
-- This is a **workaround**, not full resolution of underlying bug. Future visual generation should never truncate half the shape when cell cap reached; must adapt to budget gracefully or combine cells while preserving pixel edges. User has confirmed result in their own Unity, so remind them to manually commit an appropriate tested gameplay milestone; assistant still must not commit to main.
+- User báo **tắt Live Preview thì khi Play không thấy Bat Wave**. Preview OFF chỉ nên ẩn hình xem liên tục; một cú LMB Bat hợp lệ vẫn phải sinh sóng gameplay thật.
+- Kiểm: WeaponVisualDirection.TryPlayAttackAnimation cần Bat hợp lệ và Attack animation; ZimboWeaponCombat đọc LMB; BatWaveAttack xem IsShootAnimationPlaying, NextAttackTime. Tạm bật **Log Wave Hits**: log **[Bat Wave] START** xác nhận wave đã được tạo. Nếu không có log, xem animation, Bat được trang bị, input, prefab refs, Scene có Combat trùng. Nếu START có mà không thấy hình, xem Mesh/Material, travelTime ngắn và Gradient.
+- Phát hiện lỗi hình học có thể có ở source Visual Pixel Cell đã gửi: AddPixelCell tạo 4 điểm x0z0→x1z0→x1z1→x0z1, triangle **0-1-2/0-2-3** cho normal **-Y**; mặt XZ cần normal **+Y**, đổi winding thành **0-2-1/0-3-2**. Trên main material có **_Cull=0**, nên winding sai không nhất thiết bị cull nhưng có thể làm ánh sáng URP Lit tối.
+- Sóng thật mặc định **travelTime=0.22 giây**, ngắn hơn Preview chạy liên tục; Gradient fade đầu/cuối khiến khó thấy, có thể thử **0.5 giây**. Không tuyên bố nguyên nhân chắc chắn trước khi runtime test. Giữ script nguyên file, Tooltip/chú thích Việt và prefab/API cũ; main không đổi.
 
-## AR. Bat Grass interaction confirmed by user (2026-10-31)
 
-- User explicitly confirmed **new Bat Wave grass interaction successfully works in Unity**: the real Bat wave triggers the existing pass-through bush leaf effect, reuses ZimboGrassBulletPassThrough and leaf particle pooling, while visual-only Live Preview should not emit leaves. User said "oke đã hoạt động tiếp theo làm gì".
-- This is a new locally validated milestone, but NOT YET confirmed committed/pushed to GitHub main. Latest code in chat includes local Bat Wave enhancements (Arc Angle 360, actual pixel cells, Gradient, Live Preview, Play Mode Save, and Grass interaction); GitHub main can lag and must not be treated as current local for future code changes.
-- Assistant recommended a user-executed commit checkpoint: "Complete Bat Wave Attack and Grass Interaction". Never commit gameplay/main on user's behalf.
-- Next logical feature group as agreed development sequence: Player HP & damage reception, then Zimbo actual Attack Animation + hit timing/range, then Player Death + Game Over/Respawn, then Enemy Spawning. Inspect freshest repo and/or local scripts before proposing any concrete code, preserve existing NavMeshAgent + CharacterController behavior.
+## AP. Ảnh Bat Wave chỉ hiện một phần cung Pixel (31/10/2026 — đang điều tra)
+
+- Ảnh user **456×378** cho thấy cung sáng vàng Bat Wave chỉ chiếm một phần vòng cung quanh Player; hỏi vì sao mất nửa và cách kiểm tra. Chỉ ảnh không chứng minh setting Inspector thật.
+- Nghi vấn code Pixel Cell Visual: vòng lặp duyệt các hàng Z từ âm đến dương, thêm quad pixel đến **cellCount >= maxCells**, rồi ngắt sớm. Nếu chạm Max Pixel Cells chỉ phần đầu được dựng, vòng 360° trông như mất nửa. Default maxCells **4096**. Số ô ước lượng ~**2π × radius × waveWidth / pixelStep²**. Ví dụ radius **5**, width **1**, step **0.0625** → **~8042 >4096**; radius **1.6**, width **0.18**, step **0.0625** → **~463 <4096**.
+- Cách kiểm Unity: bật **Log Pixel Mesh Warnings** ở preview instance đang chạy (đổi prefab không nhất thiết cập nhật instance); đặt **HoldAtProgress 0.5**, **Arc Angle 360°**; so Max Pixel Cells **4096** với **16384/32768**; đổi PixelSnapMode None để thử polygon fallback. Nếu tăng ngân sách thấy đủ vòng, xác nhận cap; nếu vẫn thiếu kiểm góc thực **110/180** (chỉ là quạt), Origin, WaveHeight, occlusion/material.
+- Nếu đúng nguyên nhân, sửa triệt để không được ngắt dựng giữa vòng gây mất một nửa; tự giảm độ phân giải hợp lý hoặc gộp các ô cạnh nhau giữ viền pixel và an toàn tài nguyên. Gửi full Visual script inline, Tooltip Việt, không sửa main. Lúc ghi **chưa runtime-test bản sửa**.
+
+
+## AQ. Đã xác nhận Max Pixel Cells làm Bat Wave bị thiếu cung (31/10/2026)
+
+- User trực tiếp xác nhận tăng **Max Pixel Cells trên prefab PF_BatArcWave** thì cung thiếu trước đó **đã xuất hiện đầy đủ**. Đây là bằng chứng cap Pixel Cell bị chạm ở cấu hình đang test, vòng lặp scanline dừng sớm; không cần mặc định lỗi depth hoặc normal gây hiện tượng đó.
+- Gợi ý ban đầu **8192**, tăng đến **16384** cho vòng rộng/360° nếu cần, **32768** chỉ nếu test hiệu suất. Mỗi ô tạo **4 mesh vertices và 2 triangles**; dựng lại mỗi frame và quá nhiều ô tốn CPU/bộ nhớ. Công thức ước lượng vòng vành khăn 360°: **2π×radius×waveWidth/(pixelStep²)**. Bán kính/width/step thật user đang đặt chưa biết.
+- Tăng Max Pixel Cells là **giải pháp tạm**, không sửa lỗi ngắt nửa vòng. Về sau cần điều chỉnh độ phân giải thích ứng hoặc gộp ô mà vẫn giữ biên pixel; không sinh một nửa sóng. User đã test thành công phần quan sát ở Unity, phải nhắc user tự commit milestone gameplay thích hợp, AI không commit main.
+
+
+## AR. Bat Wave kích hoạt lá bụi đã được người dùng test thành công (31/10/2026)
+
+- User đã trực tiếp xác nhận **Bat Wave mới kích hoạt đúng hiệu ứng lá của bụi cây trong Unity**, tái sử dụng **ZimboGrassBulletPassThrough** và pool Particle lá; **Live Preview chỉ xem hình KHÔNG phát lá**. User nói **“oke đã hoạt động tiếp theo làm gì”**.
+- Đây là milestone **đã được user kiểm thử tại local**, **chưa có xác nhận commit/push main lúc đó**. Code local trong chat có Arc Angle 360°, Pixel Cells thật, Gradient, Live Preview, Save Settings in Play và Grass interaction; GitHub main có thể lạc hậu, không dùng nó ghi đè code Unity local mới.
+- AI nhắc user tự commit checkpoint **Complete Bat Wave Attack and Grass Interaction**; không tự commit gameplay/main.
+- Thứ tự gợi ý kế tiếp: Player HP + nhận damage → Zimbo Attack animation/sát thương đúng frame/range → Player Death/Game Over/Respawn → Enemy Spawner. Phải đọc script repo/local mới nhất trước khi sửa code, giữ nguyên cơ chế Zimbo NavMeshAgent tìm đường + CharacterController di chuyển.
 
 ## AS. Người dùng yêu cầu nâng quy tắc nhắc commit thành BẮT BUỘC (2026-10-31)
 
