@@ -666,3 +666,8 @@ User selected **Screen Space** for the Player-centered circular transparency mas
 ## BQ. No camera zoom assumption (2026-10-31)
 
 User corrected a mistaken GDD question about Screen Space fade radius during camera zoom: **there is no camera zoom in the currently described Zimbo.exe gameplay**. Do NOT presume a camera zoom feature or require zoom-based scaling. Screen Space circular fade remains Player-centered with editable radius in Inspector; resolution/pixel-scale choices are not yet decided and need not be raised until relevant. Prior choices on sight-line occlusion, opacity effects, HouseCell classification and roof visuals remain tentative and intact. Updated GDD v0.23 section 37 on ai-context. Suggested next GDD question: whether per-object transparency opt-out is configured per object/prefab, per Layer/category, or both. No edits to main or gameplay.
+
+
+## BR. Per-object transparency opt-out (2026-10-31)
+
+User chose a per-object or per-prefab Inspector checkbox named Allow Transparency (conceptual name), default enabled. Unchecking it prevents that specific object from becoming transparent even when it is inside the screen-space radius and blocks Camera-to-Player sight. The checkbox may be set on prefab assets or on individual Scene instances, without requiring Layer filtering. When enabled, all previous radius-and-occlusion requirements and configurable modes remain in force. Implementation/component layout for nested renderers is not yet chosen. Record: GDD v0.24 section 38, on ai-context. HouseCell and transparency features remain unapproved design; no code/main changes or V1 progress. Next meaningful question: whether player may remove an already built HouseCell, and under what connectivity/entrance constraints.
