@@ -294,3 +294,10 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 ### 21.5 Changelog
 
 - **31/10/2026:** Người dùng đã làm rõ cụm từ “Chunk nhà”: đó là đơn vị lưới riêng của căn nhà, mở rộng **từng ô**, initial footprint tùy **House Manager Setup**; không phải Chunk thế giới. Việc phá/dọn cây, thùng, vật cản là điều kiện tiên quyết nếu triển khai cơ chế mở rộng. GDD v0.5 **chưa chốt**.
+
+
+## 22. Hình dạng HouseCell mở rộng — phản hồi ngày 31/10/2026
+
+**[SỞ THÍCH ĐÃ XÁC NHẬN TRONG Ý TƯỞNG CHƯA CHỐT]** Người dùng chọn mở rộng HouseCell **tự do, bất kỳ hình dạng liên thông nào**. Không bắt nhà giữ hình chữ nhật hoặc đi theo bố cục cố định. Đây là lưới ô nhà riêng, không phải Chunk bản đồ. Số ô khởi đầu vẫn do House Manager/Setup định nghĩa và có thể khác nhau; nhà được tạo đầy đủ mái, cửa, sàn, vách trong một lần xây; các ô mở rộng cần chỗ trống hợp lệ. Nếu có cây, thùng hay vật thể có thể phá cản chỗ thì người chơi cần dọn bằng gameplay trước. Quy tắc vật dụng đặt chỉ trong nhà, chỉ ngoài trời hoặc cả hai vẫn giữ.
+
+**[CHƯA CHỐT]** Sự liên thông được xác định bằng các ô chung cạnh hay cho phép chỉ chạm góc; thuật toán tạo tường/mái theo biên ô; kích thước ô; chi phí và điều kiện bản V1. AI đề xuất nối bằng cạnh để nội thất có lối đi, nhưng chưa được duyệt. **Không tự bắt đầu code, không đánh dấu hoàn thành.**
