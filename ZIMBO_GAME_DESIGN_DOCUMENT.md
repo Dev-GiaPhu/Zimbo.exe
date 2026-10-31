@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.17 — kiểm tra vật che bằng đường nhìn Camera–Player; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.18 — chọn một hoặc nhiều tia Camera–Player trong Inspector; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -431,6 +431,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Mặc định các object tham gia hiệu ứng, nhưng mỗi object có thể **tắt quyền làm trong suốt**. Collider và quy tắc mái/trong-ngoài nhà không bị thay đổi vì hiệu ứng vách/vật che.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Có thể dùng một hoặc nhiều phép cast từ Camera đến các điểm trên Player để xác định vật chắn; cần tránh chọn nhầm Player collider hay bỏ sót tường che một phần. Đây là vấn đề triển khai chưa được người dùng chọn.
 
-**[CÂU HỎI TIẾP THEO]** Dùng một đường kiểm tra từ Camera đến điểm giữa Player (nhanh, có thể bỏ sót che một phần), hay nhiều đường đến các phần khác nhau của Player (bao quát che một phần)? Cho phép chưa quyết định/khác.
+**[ĐÃ TRẢ LỜI — MỤC 32]** Hỗ trợ cả hai chế độ kiểm tra đường nhìn Camera–Player (một đường hoặc nhiều đường), có thể chuyển bằng Unity Inspector. Số điểm và vị trí lấy mẫu chưa chốt.
 
 **Trạng thái:** Lựa chọn trong hệ thống xây dựng/hiển thị đang cân nhắc; chưa triển khai Unity, chưa phê duyệt cho V1 và chưa đánh dấu hoàn thành.
+
+
+## 32. Chọn một hoặc nhiều đường kiểm tra Camera–Player trong Inspector (31/10/2026)
+
+**[SỞ THÍCH ĐÃ XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Hỗ trợ cả hai chế độ qua Inspector”** cho số đường kiểm tra Camera–Player.
+
+- **Chế độ một đường:** kiểm tra từ Camera đến một điểm tham chiếu trên Player (ví dụ điểm giữa); phù hợp để thử phương án đơn giản, ít phép kiểm tra.
+- **Chế độ nhiều đường:** kiểm tra từ Camera đến một số điểm tham chiếu trên Player để có cơ hội phát hiện vật chỉ che một phần nhân vật. **Số tia, các điểm lấy mẫu và điều kiện gộp kết quả chưa chốt.** Không tự giả định luôn là ba tia hoặc mặc định phải dùng chế độ nào.
+- **Công tắc chọn chế độ trong Unity Inspector**, để dễ thử nghiệm và so sánh độ chính xác/hiệu năng; vẫn dùng phương pháp phát hiện vật chắn qua đường nhìn Camera–Player, không tự thêm screen-overlap.
+- Quy tắc trước vẫn giữ: vật phải nằm trong **bán kính điều chỉnh** và **chắn đường nhìn** mới có thể trong suốt; vật gần nhưng không che vẫn giữ nguyên. Các object mặc định được phép trong suốt, có ngoại lệ opt-out. Hai chế độ độ trong suốt **cố định/theo khoảng cách** trong Inspector vẫn độc lập với lựa chọn số đường kiểm tra.
+- **[CHƯA CHỐT]** Kỹ thuật raycast/shape cast, số điểm kiểm tra của chế độ nhiều đường, cách xét đối tượng che một phần, phạm vi renderer bị làm trong suốt (cả object hay chỉ khu vực gần Player), hiệu năng và danh sách ngoại lệ.
+
+**[CÂU HỎI TIẾP THEO]** Với vách hoặc object lớn thực sự chắn Player, hiệu ứng nên làm trong suốt **toàn bộ object/renderer** hay **chỉ phần nằm trong vùng tròn quanh Player**? Có thể cho phép cả hai qua Inspector; chưa quyết định.
+
+**Trạng thái:** Chỉ ghi nhận lựa chọn trong ý tưởng, chưa chốt xây nhà/hiệu ứng cho V1 và chưa triển khai gameplay.
