@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.48 — nhà có sẵn trên bản đồ được cải tạo/mở rộng bằng HouseCell như nhà tự xây; HouseCell vẫn CHƯA CHỐT
+> **Phiên bản:** 0.49 — chi phí mở rộng HouseCell tăng theo tổng số ô nhà hiện có; HouseCell vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell chưa duyệt cho V1**. **§61 vừa trả lời:** Player được **CẢI TẠO và MỞ RỘNG các căn nhà CÓ SẴN TRÊN BẢN ĐỒ bằng HouseCell NHƯ nhà Player tự xây**, không cần bước tiếp quản/sở hữu riêng như điều kiện tiên quyết. Giữ nguyên các điều kiện kiểm tra HouseCell hợp lệ (liên thông, cửa chính, vật cản, tháo dỡ). **Chưa chốt** cách biểu diễn/đưa nhà có sẵn về lưới HouseCell, cách tính hoàn vật liệu cho ô nhà được tạo sẵn không có chi phí Player thanh toán. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** Chi phí nguyên liệu **THÊM một HouseCell khi mở rộng nhà** nên cố định theo từng ô hay tăng theo tổng số HouseCell đã có? Cũng áp dụng cho việc mở rộng nhà có sẵn theo quy tắc tương ứng; chưa chọn mức tài nguyên cụ thể. Không quay lại giả định hiếm về vị trí đồ rơi; đọc GDD mới nhất trước.
+6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell chưa duyệt cho V1**. **§62 vừa trả lời:** Khi Player **thêm HouseCell để mở rộng**, chi phí nguyên liệu **TĂNG THEO TỔNG SỐ HOUSECELL HIỆN CÓ trong CĂN NHÀ**, không cố định mỗi ô; nhà có sẵn trên bản đồ được mở rộng theo cùng nguyên tắc (§61). **CHƯA CHỐT** dạng tăng (mỗi ô thêm là tăng, theo mốc số ô hay tỷ lệ %), hệ số/công thức, vật liệu/recipe và cách làm tròn chi phí. Không tự thay đổi chi phí các ô đã xây, không suy ra hoàn vật liệu với ô nhà có sẵn không do Player xây. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** Chi phí tăng theo **mỗi ô đã có** hay **theo các mốc diện tích** (ví dụ cứ thêm 5 ô mới tăng một bậc), hoặc cách khác? Đọc mục GDD mới nhất; không hỏi lại quy tắc tăng theo tổng ô.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -910,9 +910,25 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Không yêu cầu **tiếp quản/nhận quyền sở hữu** như một bước khóa quyền cải tạo bắt buộc: đây là phương án khác mà người dùng **không** chọn. Quy tắc sở hữu, NPC, nhiệm vụ hoặc ngoại lệ cho một công trình đặc biệt **chưa được thiết kế**, không được tự bổ sung thành điều kiện mới.
 - **Giữ các quy tắc HouseCell đã chọn:** chỉ mở rộng ở vị trí trống hợp lệ và liền cạnh, cập nhật vách chung/mái/cửa; khi tháo phải giữ các ô còn lại liên thông cạnh và có cửa chính hợp lệ (trừ thao tác tháo ô cuối xóa toàn bộ nhà), xử lý thu hồi đồ/vật liệu theo các mục tương ứng. Không cho phép sửa nhà vượt qua các điều kiện chỉ vì đó là nhà có sẵn.
 - **[CHƯA CHỐT — KHÔNG TỰ SUY DIỄN]** Cách thể hiện nhà có sẵn bằng dữ liệu HouseCell để có thể thao tác đồng nhất; liệu mọi prefab nhà có sẵn đều được cấu thành từ HouseCell từ đầu hay phải chuyển đổi; cách tính/hoàn vật liệu của những HouseCell đặt sẵn mà Player **chưa từng trả nguyên liệu xây** (trước đó chỉ chốt 50% hoàn phần nguyên liệu đã dùng để xây). Không giả định mỗi căn nhà có sẵn đã có lịch sử chi phí xây dựng hợp lệ.
-- **[CHƯA CHỐT]** Chi phí cụ thể và quy tắc cân bằng chi phí mở rộng HouseCell; ngoại lệ hợp lý cho công trình đặc biệt; UI nhận diện nhà có thể sửa, và cơ chế lưu dữ liệu sau khi sửa nhà có sẵn. Không tự tạo hệ thống claim/ownership, kho vật liệu hoặc mã Unity.
+- **[ĐÃ TRẢ LỜI — MỤC 62]** Chi phí **mở rộng thêm HouseCell tăng theo tổng số ô nhà hiện có**, áp dụng cả nhà có sẵn và tự xây. **[CHƯA CHỐT]** Mức/công thức tăng, nguyên liệu cụ thể, ngoại lệ công trình đặc biệt, UI và cách lưu dữ liệu; không tự tạo hệ thống claim/ownership hoặc code Unity.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Nếu triển khai, có thể lưu chung mô hình dữ liệu HouseCell cho nhà khởi tạo sẵn và nhà Player xây để dùng cùng công cụ chỉnh sửa; quyết định cấu trúc prefab, lưu game và tương thích nhà hiện có phải dựa trên assets thực tế khi được duyệt.
 
-**[CÂU HỎI TIẾP THEO]** Khi Player **thêm một HouseCell để mở rộng nhà** (dù là nhà tự xây hay nhà có sẵn), **chi phí nguyên liệu cho mỗi ô mới** nên **cố định theo ô**, **tăng dần theo tổng số ô của căn nhà**, hay **quy tắc khác**? **Chưa chốt** công thức và lượng vật liệu cụ thể.
+**[ĐÃ TRẢ LỜI — MỤC 62]** Chi phí thêm mỗi HouseCell **tăng theo tổng số ô của căn nhà**; chưa chọn tăng từng ô hay theo từng ngưỡng, công thức và nguyên liệu cụ thể.
 
 **Trạng thái:** Đây là **quyết định trong ý tưởng HouseCell đang cân nhắc**, chưa đưa xây nhà vào V1, không triển khai Unity và không chỉnh `main`, code gameplay hay roadmap.
+
+
+## 62. Chi phí thêm HouseCell tăng theo số ô nhà hiện có (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Chi phí mỗi HouseCell mới tăng theo tổng số ô nhà”** khi mở rộng nhà.
+
+- Khi Player **thêm một HouseCell mới vào căn nhà**, chi phí nguyên liệu **phụ thuộc và tăng theo số lượng HouseCell đã có trong chính căn nhà đó**. Nhà càng lớn thì việc mở rộng thêm ô mới có xu hướng **tốn nguyên liệu hơn**; **không áp dụng chi phí bằng nhau bất kể kích thước nhà**.
+- Cùng nguyên tắc áp dụng cho **nhà Player tự xây và nhà đã có sẵn trên bản đồ** mà Player có quyền cải tạo (§61). Việc tính tăng dựa vào **tổng số ô của căn nhà được mở rộng**, không mặc định cộng dồn tổng số HouseCell trên toàn bản đồ hay mọi nhà của Player.
+- Chỉ **chi phí mở rộng của ô mới** được xét theo quy mô nhà tại lúc xây; **không tự định nghĩa việc tính lại chi phí của các ô đã xây**. Quy tắc hoàn vật liệu khi tháo hợp lệ vẫn là **một tỷ lệ chung mặc định 50%, làm tròn xuống** (§49–53), nhưng cách lưu **chi phí thực đã trả** cho ô để tính hoàn trả cần thiết kế riêng; **không lấy giá xây mới của nhà lớn để hoàn trả cho một ô cũ** nếu chưa xác minh chi phí thực của ô đó.
+- **[CHƯA CHỐT]** Tăng theo từng ô hay theo các mốc tổng số ô; tuyến tính, phần trăm hay quy tắc khác; hệ số/mức tăng, mức chi phí cơ sở, danh sách nguyên liệu, cách làm tròn số vật liệu phải trả, giới hạn giá, chi phí xây căn nhà đầu tiên, xử lý ô nhà có sẵn trên map chưa từng được Player trả chi phí xây.
+- Quy tắc liên thông 4 cạnh, kiểm tra vật cản, cửa chính và các điều kiện mở rộng khác vẫn giữ nguyên; **chưa phê duyệt hệ thống cho V1** hay yêu cầu chỉnh sửa gameplay.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Nếu sau này triển khai, có thể lưu cơ sở chi phí và cấu hình điều chỉnh theo số ô hiện có; chỉ trừ nguyên liệu khi kiểm tra mở rộng hợp lệ và ghi chi phí của ô mới để hỗ trợ hoàn trả sau này. Đây không phải công thức hoặc mã được phê duyệt.
+
+**[CÂU HỎI TIẾP THEO]** Chi phí mở rộng HouseCell nên **tăng sau mỗi ô mới** (chi phí tăng đều theo quy mô) hay **tăng theo các mốc số ô** (ví dụ mỗi 5 ô lên một bậc giá), hoặc theo cách khác? **Chưa chọn mức tăng cụ thể.**
+
+**Trạng thái:** Quyết định chỉ thuộc **ý tưởng HouseCell đang cân nhắc**, chưa phê duyệt đưa vào V1, chưa viết/sửa Unity code, gameplay, roadmap hoặc nhánh `main`.
