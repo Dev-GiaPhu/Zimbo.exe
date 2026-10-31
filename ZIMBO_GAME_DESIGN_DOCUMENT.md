@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.29 — ưu tiên giữ hướng cửa khi dời sang HouseCell kế bên; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.30 — tự chọn vị trí cửa theo ưu tiên cố định khi tháo HouseCell; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -612,9 +612,24 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Bước ưu tiên 2 — cho phép đổi hướng:** Chỉ khi **không tìm được vị trí hợp lệ giữ hướng cũ** trong các HouseCell kế bên, hệ thống mới được chọn một **vách ngoài hợp lệ ở hướng khác** thuộc các ô kế bên.
 - **Không có vị trí hợp lệ:** **Chặn thao tác tháo**, không dịch cửa tới HouseCell ở xa và không để căn nhà mất cửa chính cuối cùng.
 - Giữ nguyên quy tắc tháo dỡ ở mục 39 và 42: các HouseCell còn lại **liên thông qua cạnh** và **còn ít nhất một cửa chính hợp lệ**. Đây là quy tắc cho **THÁO DỠ**; không thay đổi quy tắc dời cửa theo hàng/hướng khi **MỞ RỘNG** đã nêu trước đó.
-- **[CHƯA CHỐT]** Nếu có từ hai ô HouseCell kế bên hoặc nhiều vách hợp lệ **cùng mức ưu tiên**, cách chọn vị trí (tự chọn theo thứ tự hay cho người chơi chọn) chưa được quyết định. Chưa xác định ưu tiên xoay trái/phải, vật cản trước cửa, animation, và xử lý nhiều cửa.
+- **[ĐÃ ĐƯỢC TRẢ LỜI — MỤC 44]** Nếu nhiều ô/vách ngoài hợp lệ cùng mức ưu tiên, **hệ thống tự chọn bằng một thứ tự cố định**; không yêu cầu Player quyết định từng lần. **[CHƯA CHỐT]** Thứ tự chi tiết dùng để phá hòa, ưu tiên xoay trái/phải, vật cản trước cửa, animation, xử lý nhiều cửa.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Có thể kiểm tra tất cả vị trí kề cạnh hợp lệ theo hai lượt, lượt đầu giữ hướng cũ và lượt sau cho các hướng khác; xác nhận kết quả cùng với kiểm tra liên thông trước khi thực sự xóa ô hoặc thay prefab cửa. Không triển khai code.
 
-**[CÂU HỎI TIẾP THEO]** Nếu có **nhiều vách ngoài hợp lệ cùng mức ưu tiên** trong các ô kề bên, hệ thống tự chọn một vị trí theo quy tắc cố định, hay hiển thị các vị trí để Player chọn? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 44]** Khi nhiều vị trí đặt cửa chính đều hợp lệ cùng mức ưu tiên, hệ thống tự chọn theo thứ tự ưu tiên cố định. Chưa chọn chính xác thứ tự các ô/hướng.
 
 **Trạng thái:** Ghi nhận sở thích bên trong thiết kế xây nhà còn **đang cân nhắc**, không xác nhận hệ thống này thuộc V1, đã được triển khai trong Unity, hay thay đổi roadmap/nhánh `main`.
+
+
+## 44. Tự chọn vị trí dời cửa theo thứ tự ưu tiên cố định (31/10/2026)
+
+**[SỞ THÍCH NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Hệ thống tự chọn theo thứ tự ưu tiên cố định”** khi có nhiều vị trí cửa chính hợp lệ ngang nhau sau thao tác tháo HouseCell.
+
+- **Tự động hoàn toàn trong trường hợp trùng mức ưu tiên:** Khi nhiều ô HouseCell tiếp giáp qua cạnh và vách ngoài hợp lệ ở cùng mức ưu tiên, hệ thống chọn một vị trí theo **quy tắc nhất quán/cố định**; không buộc Player phải chọn thủ công.
+- **Thứ bậc đã xác nhận vẫn áp dụng trước:** (1) tìm vách ngoài hợp lệ trên HouseCell kế bên **giữ hướng cửa cũ**; (2) chỉ khi không có vị trí giữ hướng thì **cho phép đổi hướng**; (3) nếu không có vị trí hợp lệ tại ô kế bên thì **chặn tháo**, không chuyển cửa sang ô xa.
+- **[CHƯA CHỐT] Thứ tự cố định CỤ THỂ** để chọn giữa các ô/vách **cùng mức ưu tiên** (ví dụ thứ tự hướng trên/phải/dưới/trái, vị trí gần cửa cũ, tọa độ ô); người dùng chỉ xác nhận **phải có quy tắc cố định**, không chọn một thứ tự hay thuật toán nhất định. Không tự coi thứ tự ví dụ là quy tắc đã phê duyệt.
+- Sau khi tháo, các HouseCell còn lại phải **liên thông qua cạnh** và nhà phải **còn cửa chính hợp lệ**. Trạng thái mở rộng nhà, vách/mái và vật dụng theo các mục trước không đổi.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Thu thập các ứng viên hợp lệ, phân nhóm theo ưu tiên giữ/đổi hướng rồi dùng khóa sắp xếp ổn định để chọn một ứng viên duy nhất; chưa ấn định khóa sắp xếp hoặc code cụ thể.
+
+**[CÂU HỎI TIẾP THEO]** Người chơi có được phép **phá bỏ toàn bộ căn nhà** khi chỉ còn **một HouseCell cuối cùng** không? Có thể tách hành động phá cả nhà khỏi hành động tháo từng HouseCell, vì quy tắc tháo từng ô hiện yêu cầu vẫn còn cửa chính. Chưa chốt.
+
+**Trạng thái:** Chỉ là lựa chọn trong thiết kế HouseCell **đang cân nhắc**; chưa duyệt tính năng xây nhà cho V1, chưa triển khai Unity và chưa sửa nhánh `main`.
