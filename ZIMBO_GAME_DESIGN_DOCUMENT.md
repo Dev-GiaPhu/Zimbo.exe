@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.31 — cho phép tháo HouseCell cuối cùng để phá cả nhà; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.32 — tháo HouseCell cuối cùng không cần xác nhận; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -643,9 +643,23 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Ngoại lệ rõ ràng cho quy tắc duy trì cửa chính:** Các điều kiện ở mục 39, 42–44 (nhà vẫn liên thông, còn cửa chính, chuyển cửa sang ô kế bên) áp dụng **khi sau khi tháo vẫn còn ít nhất một HouseCell**. Nếu không còn HouseCell nào thì **không còn nhà để giữ cửa**, và **không yêu cầu dời cửa chính**; cửa chính của căn nhà đó bị xóa cùng ngôi nhà.
 - Tháo một ô khi **vẫn còn các HouseCell khác** tiếp tục phải thỏa điều kiện: ô còn lại liên thông **qua cạnh theo bốn hướng**, có **ít nhất một cửa chính hợp lệ**, và nếu ô bị tháo đang mang cửa chính thì dời cửa sang ô kề bên theo ưu tiên đã chọn (mục 42–44).
 - **Đồ vật được xử lý theo quy tắc đã ghi ở mục 40–41:** IndoorOnly tự chuyển vào túi Player trong sức chứa, phần vượt sức chứa thành vật phẩm rơi; vật được phép đặt cả trong nhà và ngoài nhà tiếp tục giữ vị trí trong thế giới. Không tự cho rằng tất cả vật dụng biến mất cùng căn nhà.
-- **[CHƯA CHỐT]** Có cần bước xác nhận trước khi tháo ô cuối cùng hay không; tài nguyên được hoàn trả; cách xóa thông tin House Manager/save data và xử lý object gắn trên tường/mái. Không tự triển khai cơ chế phá cả nhà riêng.
+- **[ĐÃ TRẢ LỜI — MỤC 46]** Tháo HouseCell cuối cùng **không cần hộp thoại xác nhận**, thực hiện trực tiếp khi lệnh tháo hợp lệ. **[CHƯA CHỐT]** Tài nguyên được hoàn trả; cách xóa thông tin House Manager/save data và xử lý object gắn trên tường/mái. Không tự triển khai cơ chế phá cả nhà riêng.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Kiểm tra số ô còn lại sau hành động: nếu bằng 0 thì xử lý xóa căn nhà hoàn toàn; nếu lớn hơn 0 thì áp dụng kiểm tra liên thông/cửa và các quy tắc dời cửa đã xác nhận. Việc thực thi Unity vẫn chưa được duyệt.
 
-**[CÂU HỎI TIẾP THEO]** Khi Player tháo **HouseCell cuối cùng** khiến cả căn nhà biến mất, có cần **hiện hộp thoại xác nhận** để tránh thao tác nhầm không? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 46]** Không cần hiện hộp thoại xác nhận khi tháo HouseCell cuối cùng: thao tác hợp lệ sẽ phá cả căn nhà ngay, theo cùng lệnh tháo ô.
 
 **Trạng thái:** Ghi nhận lựa chọn trong ý tưởng HouseCell **đang cân nhắc**; chưa phê duyệt hệ thống xây dựng cho V1, không sửa gameplay, roadmap hay `main`.
+
+
+## 46. Không yêu cầu xác nhận khi tháo HouseCell cuối cùng (31/10/2026)
+
+**[LỰA CHỌN ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Không cần xác nhận”** trước khi tháo HouseCell cuối cùng.
+
+- Khi căn nhà chỉ còn **một HouseCell**, người chơi dùng **thao tác tháo HouseCell thông thường**. Nếu thao tác hợp lệ, ô cuối cùng và **toàn bộ căn nhà** bị xóa ngay **không cần hộp thoại xác nhận hoặc bước xác nhận riêng**.
+- Đây **không phải lệnh phá cả nhà độc lập**. Khi nhà không còn HouseCell, không cần giữ cửa chính hay dời cửa sang ô kề bên. Nếu sau thao tác vẫn còn ít nhất một HouseCell, áp dụng đầy đủ quy tắc liên thông, giữ cửa chính và di chuyển cửa tại các mục 39, 42–44.
+- **Đồ vật không tự biến mất:** vật IndoorOnly thu hồi về túi trong sức chứa, phần vượt sức chứa trở thành vật phẩm rơi; vật đặt được cả trong nhà và ngoài nhà giữ nguyên vị trí (mục 40–41). Không tự suy diễn có xác nhận bổ sung cho các vật dụng.
+- **[CHƯA CHỐT]** Cách xử lý vật đang gắn với vách/mái bị xóa, tài nguyên hoàn trả, vị trí vật phẩm rơi, kỹ thuật lưu/xóa dữ liệu căn nhà. Không tự đưa cảnh báo trước khi tháo ô cuối cùng dưới một tên gọi khác.
+
+**[CÂU HỎI TIẾP THEO]** Nếu một vật được gắn vào **vách hoặc mái** của HouseCell, khi vách/mái biến mất do tháo ô thì vật đó được **tự thu hồi vào túi (vượt sức chứa thì rơi)**, **rơi trực tiếp xuống đất**, hay **buộc tháo vật trước khi tháo ô**? Các điều kiện chi tiết chưa được quyết định.
+
+**Trạng thái:** Chỉ ghi nhận lựa chọn trong hệ thống HouseCell **đang cân nhắc**; chưa phê duyệt cho V1, chưa triển khai Unity, không sửa gameplay, roadmap hoặc nhánh `main`.
