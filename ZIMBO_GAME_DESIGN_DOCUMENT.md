@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.5 — làm rõ nhà mở rộng theo ô lưới riêng với số ô đầu tùy chỉnh; hệ thống xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.6 — ghi nhận HouseCell liên thông bằng cạnh (4 hướng); hệ thống xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -285,7 +285,7 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 
 ### 21.4 Những phần vẫn cần chốt
 
-- **Lưới ô nhà:** kích thước mỗi ô theo world-unit, quy tắc thêm ô kề cạnh, hình dạng ban đầu do Manager chọn thủ công/tuỳ prefab, hỗ trợ nhiều tầng hay chỉ một tầng.
+- **Lưới ô nhà:** quy tắc chung cạnh (4 hướng) đã được người dùng lựa chọn trong ý tưởng ở mục 22; kích thước ô theo world-unit, bố cục ban đầu do Manager chọn, và số tầng vẫn chưa chốt.
 - **Dựng tường/mái:** tự cập nhật bằng prefab sàn/tường/mái theo biên ô, hay tạo mesh/pixel art procedural; xử lý mái nghiêng, cửa ra vào và hành lang.
 - **Phá vật cản:** cái gì phá được, công cụ/sát thương gì, vật phẩm rơi, lưu thay đổi sau reload, có thể hoàn nguyên hay không.
 - **Phạm vi V1:** có/không đưa xây nhà theo ô vào bản đầu; online cũng đang cân nhắc. Chưa có quyết định về tài nguyên/crafting.
@@ -300,4 +300,4 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 
 **[SỞ THÍCH ĐÃ XÁC NHẬN TRONG Ý TƯỞNG CHƯA CHỐT]** Người dùng chọn mở rộng HouseCell **tự do, bất kỳ hình dạng liên thông nào**. Không bắt nhà giữ hình chữ nhật hoặc đi theo bố cục cố định. Đây là lưới ô nhà riêng, không phải Chunk bản đồ. Số ô khởi đầu vẫn do House Manager/Setup định nghĩa và có thể khác nhau; nhà được tạo đầy đủ mái, cửa, sàn, vách trong một lần xây; các ô mở rộng cần chỗ trống hợp lệ. Nếu có cây, thùng hay vật thể có thể phá cản chỗ thì người chơi cần dọn bằng gameplay trước. Quy tắc vật dụng đặt chỉ trong nhà, chỉ ngoài trời hoặc cả hai vẫn giữ.
 
-**[CHƯA CHỐT]** Sự liên thông được xác định bằng các ô chung cạnh hay cho phép chỉ chạm góc; thuật toán tạo tường/mái theo biên ô; kích thước ô; chi phí và điều kiện bản V1. AI đề xuất nối bằng cạnh để nội thất có lối đi, nhưng chưa được duyệt. **Không tự bắt đầu code, không đánh dấu hoàn thành.**
+**[SỞ THÍCH ĐÃ XÁC NHẬN, THIẾT KẾ TỔNG THỂ CHƯA CHỐT]** HouseCell chỉ được xem là liên thông khi **chung một cạnh theo 4 hướng (trái/phải/trước/sau trên lưới XZ)**. Hai ô chỉ chạm góc không tạo kết nối hợp lệ. Mỗi ô mở rộng cần chung cạnh với ít nhất một ô thuộc nhà hiện có, để tổng thể nhà luôn là một vùng liên thông; bố cục ô ban đầu do Manager cấu hình cũng cần liên thông. **[CHƯA CHỐT]** Cách tạo tường/mái, kích thước ô, chi phí, giới hạn mở rộng và việc đưa hệ thống xây nhà vào V1. Không tự bắt đầu code hoặc tính là tính năng đã hoàn thành.
