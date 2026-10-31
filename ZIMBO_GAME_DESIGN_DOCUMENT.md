@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.27 — vật IndoorOnly vượt sức chứa túi sẽ rơi ra đất; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.28 — tự dời cửa chính sang HouseCell kế bên khi tháo; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -546,7 +546,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 - Người chơi **được phép tháo dỡ một HouseCell đã xây** để thu nhỏ hoặc điều chỉnh hình dạng căn nhà.
 - Thao tác chỉ hợp lệ nếu **tất cả HouseCell còn lại của căn nhà vẫn liên thông theo 4 hướng qua cạnh**. Không chấp nhận các mảng nhà chỉ tiếp xúc chéo; không được tháo ô làm căn nhà tách thành hai hoặc nhiều nhóm HouseCell rời nhau.
-- Sau khi tháo, căn nhà phải **vẫn có ít nhất một cửa chính hợp lệ**. Không được làm mất cửa chính cuối cùng. Nếu ô bị tháo chứa hoặc ảnh hưởng cửa chính, cách giữ/chuyển cửa hoặc từ chối thao tác phải bảo đảm quy tắc trên; **chi tiết tự chuyển cửa khi THÁO DỠ chưa được chốt**, không mặc định đồng nhất với quy tắc dời cửa khi MỞ RỘNG.
+- Sau khi tháo, căn nhà phải **vẫn có ít nhất một cửa chính hợp lệ**. Không được làm mất cửa chính cuối cùng. Nếu ô bị tháo chứa hoặc ảnh hưởng cửa chính, cách giữ/chuyển cửa hoặc từ chối thao tác phải bảo đảm quy tắc trên; **quy tắc tự chuyển cửa sang ô HouseCell kế bên đã được làm rõ tại mục 42; hướng cửa và ưu tiên khi có nhiều ô kế bên vẫn chưa chốt**, không mặc định đồng nhất với quy tắc dời cửa khi MỞ RỘNG.
 - Các quy tắc hiện có về hiển thị vách tiếp giáp, biên mái và hình dạng HouseCell cần được cập nhật tương ứng sau khi thao tác tháo hợp lệ. **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** House Manager có thể mô phỏng đồ thị các ô còn lại trước khi cho phép xóa và làm mới vách/mái; chưa xác nhận code hoặc UI.
 - **[CHƯA CHỐT]** Số lượng HouseCell tối thiểu, tài nguyên hoàn lại, thời gian tháo dỡ, trường hợp vị trí và cách rơi vật ngoài túi khi quá sức chứa (mục 41), người chơi/vật đặc biệt đứng trong ô, cửa phụ, phần mái/vách đặc biệt và thông báo khi tháo thất bại. Quy tắc vật đặt trong ô được làm rõ tại mục 40.
 
@@ -582,6 +582,23 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **[CHƯA CHỐT]** Vị trí vật rơi (tâm ô cũ, sát Player hay điểm trống an toàn), xử lý vật rơi chồng lấp, địa hình/vật cản, quy tắc xếp chồng, thời gian tồn tại và chi tiết hệ thống túi đồ; không giả định game đã triển khai inventory hoặc drop system.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Tính trước lượng vật IndoorOnly và chỗ còn lại trong inventory, trả vật có chỗ vào túi và đưa phần còn lại vào hệ thống vật phẩm rơi; cần tránh thất lạc/nhân đôi trong quá trình tháo. Không tự thêm mã nguồn.
 
-**[CÂU HỎI TIẾP THEO]** Khi người chơi muốn tháo một HouseCell **đang mang cửa chính**, nên **chặn tháo cho đến khi người chơi chuyển cửa thủ công**, **tự động dời cửa chính sang vách ngoài hợp lệ của nhà còn lại**, hay cách khác? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 42]** Khi tháo HouseCell mang cửa chính, hệ thống tự chuyển cửa sang **ô HouseCell kế bên** còn lại và đặt ở **vách ngoài hợp lệ**. Nếu không thể đặt hợp lệ tại ô kế bên thì chặn thao tác tháo; chưa chốt hướng cửa trong trường hợp phải xoay.
 
 **Trạng thái:** Chỉ ghi nhận sở thích bên trong thiết kế HouseCell đang cân nhắc, **chưa duyệt cho V1, chưa triển khai Unity và chưa sửa nhánh `main`**.
+
+
+## 42. Dời cửa chính sang HouseCell kế bên khi tháo (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG XÂY NHÀ ĐANG CÂN NHẮC]** Khi tháo HouseCell chứa cửa chính, người dùng chọn **tự động chuyển cửa chính sang vách ngoài hợp lệ**, **nếu không thể thì chặn tháo**. Ghi chú làm rõ cụ thể: **“cửa sẽ di chuyển về ô kế đó”**.
+
+- **Đích di chuyển:** một **HouseCell kế bên** ô bị tháo, hiểu là ô còn lại tiếp giáp **qua cạnh theo 4 hướng**, không phải ô chéo hoặc một ô bất kỳ ở xa.
+- Cửa được gắn vào **vách ngoài hợp lệ của ô HouseCell kế bên**; bảo đảm sau khi tháo nhà vẫn có **ít nhất một cửa chính hợp lệ**.
+- Nếu **không có ô HouseCell kề cạnh còn lại với vị trí vách ngoài hợp lệ để chuyển cửa**, **không cho tháo** ô mang cửa chính; không tự chuyển cửa sang một ô xa để lách điều kiện.
+- Quy tắc tháo dỡ chung vẫn giữ: **toàn bộ ô nhà còn lại liên thông qua cạnh** (mục 39); kiểm tra cả tính hợp lệ của cửa trước khi xác nhận tháo. Các vật dụng trong ô được xử lý theo mục 40–41.
+- Quy tắc **giữ nguyên hàng/hướng cửa khi MỞ RỘNG nhà** đã được ghi trong các mục trước. **Chưa tự suy ra cùng giới hạn đó cho THÁO DỠ** nếu nó mâu thuẫn với việc dời cửa sang ô kế bên.
+- **[CHƯA CHỐT]** Trường hợp có nhiều ô kề cạnh hoặc nhiều vách ngoài hợp lệ: chọn ô/vách nào, có cho phép quay hướng cửa hay bắt buộc giữ hướng cũ, trường hợp cửa bị chắn bởi vật khác.
+- **[ĐỀ XUẤT KỸ THUẬT, CHƯA DUYỆT]** Trước khi tháo, kiểm tra các HouseCell còn lại và tìm vách ngoài hợp lệ trong các ô kề cạnh; chỉ thực hiện thao tác tháo và chuyển cửa cùng nhau sau khi cả hai đều hợp lệ, tránh tình trạng mất cửa. Không triển khai code tại thời điểm này.
+
+**[CÂU HỎI TIẾP THEO]** Khi cửa chính tự chuyển sang HouseCell kề bên, cửa có **bắt buộc giữ nguyên hướng ban đầu** hay **được phép đổi hướng** để nằm trên một vách ngoài hợp lệ? Chưa quyết định.
+
+**Trạng thái:** Lựa chọn thiết kế trong hệ thống HouseCell đang cân nhắc; **không phê duyệt cho V1, không thay đổi Unity/gameplay hoặc nhánh `main`**.
