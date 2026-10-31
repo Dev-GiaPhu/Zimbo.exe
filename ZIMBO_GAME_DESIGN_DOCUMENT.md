@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.15 — hai trạng thái trong/ngoài nhà, mái và vách trong suốt; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.16 — chỉ làm trong suốt vật thực sự che Player; hai chế độ Inspector; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -393,13 +393,30 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 **Hai cơ chế hiển thị cùng hoạt động, theo trạng thái:**
 
-1. **Player TRONG NHÀ:** Ẩn **toàn bộ mái của ngôi nhà** đang đứng. Nếu vách tường che Player, các **vách nằm trong vùng hình tròn quanh Player** được làm **bán trong suốt** để không che nhân vật. Phải có thông số chỉnh **kích thước/bán kính vùng tròn** và **độ trong suốt của vách** để thử tìm cấu hình phù hợp.
-2. **Player NGOÀI NHÀ:** **Không ẩn toàn bộ mái** ngôi nhà. Nếu vách che Player thì **vẫn áp dụng vùng hình tròn làm trong suốt vách quanh Player**, với các thông số chỉnh bán kính/độ trong suốt như trên.
+1. **Player TRONG NHÀ:** Ẩn **toàn bộ mái của ngôi nhà** đang đứng. Nếu vách tường che Player, chỉ **vách thực sự che Player và thuộc vùng hình tròn quanh Player** được làm **bán trong suốt**; vách ở gần mà không che Player thì giữ nguyên. Chi tiết ở mục 30. Phải có thông số chỉnh **kích thước/bán kính vùng tròn** và **độ trong suốt của vách** để thử tìm cấu hình phù hợp.
+2. **Player NGOÀI NHÀ:** **Không ẩn toàn bộ mái** ngôi nhà. Nếu vách thực sự che Player và nằm trong vùng tròn thì **vẫn làm trong suốt vách đó**, còn vách gần nhưng không che Player thì giữ nguyên, với các thông số chỉnh bán kính/độ trong suốt như trên.
 3. Hai cơ chế độc lập: trạng thái trong/ngoài quyết định bật/tắt hiển thị **mái toàn nhà**; hiệu ứng **vách bán trong suốt quanh Player** không bị giới hạn chỉ trong nhà. Khi đổi trạng thái phải cập nhật mái tương ứng, không làm mất chức năng vật lý hoặc che mưa.
 4. **Giữ nguyên** các sở thích trước về hình dạng HouseCell tự do liên thông 4 hướng, tự ẩn vách tiếp giáp giữa các ô, prefab vách có cửa/cửa sổ, ít nhất một cửa chính, và quyền tự tạo cửa phụ/khép vòng trước khi đặt cửa. Riêng từ "sân trong" trong mục 25–27 là lối gọi cũ cho khoảng trống **NGOÀI NHÀ**, không còn là hệ thống hay phân loại riêng.
 
-**[AI GỢI Ý KỸ THUẬT — CHƯA ĐƯỢC CHỐT]** RoofRenderer của ngôi nhà được điều khiển theo kết quả xác định ô HouseCell dưới Player; WallRenderer có thể dùng khoảng cách trên mặt bằng XZ từ Player để điều chỉnh alpha/dither của từng vách ở trong bán kính, vẫn giữ Collider. Các ngưỡng chuyển đổi, cách làm mờ, độ mượt vùng tròn, xử lý góc camera/ngưỡng tường và nhiều Player chưa có quyết định. Chưa viết code hay xác nhận cấu trúc prefab thực tế.
+**[AI GỢI Ý KỸ THUẬT — CHƯA ĐƯỢC CHỐT]** RoofRenderer của ngôi nhà được điều khiển theo kết quả xác định ô HouseCell dưới Player; WallRenderer/ObjectRenderer có thể dùng kiểm tra vật chắn đường nhìn Camera–Player kết hợp bán kính mặt bằng XZ để điều chỉnh alpha/dither; **không được chỉ dựa trên khoảng cách**. Collider vẫn giữ nguyên. Các ngưỡng chuyển đổi, cách làm mờ, độ mượt vùng tròn, xử lý góc camera/ngưỡng tường và nhiều Player chưa có quyết định. Chưa viết code hay xác nhận cấu trúc prefab thực tế.
 
-**[CÂU HỎI THIẾT KẾ TIẾP THEO]** Khi dùng vùng tròn quanh Player, các vách nằm trong bán kính sẽ có **cùng một độ trong suốt cố định**, hay **mờ mạnh dần khi càng gần Player** (fade mềm theo khoảng cách)? Người dùng chưa chọn.
+**[ĐÃ ĐƯỢC TRẢ LỜI — MỤC 30]** Inspector phải hỗ trợ cả hai chế độ: độ trong suốt cố định và thay đổi theo khoảng cách; chỉ có vật thực sự che Player mới được áp dụng.
 
 **Trạng thái:** Toàn bộ thiết kế nhà/HouseCell đang cân nhắc, không mặc định thuộc V1 hoặc đã triển khai trong Unity.
+
+
+## 30. Vật che Player và hai chế độ trong suốt (31/10/2026)
+
+**[NGƯỜI DÙNG XÁC NHẬN SỞ THÍCH TRONG Ý TƯỞNG CHƯA CHỐT]**
+
+- **Có hai chế độ chọn qua Unity Inspector:** (A) độ trong suốt đồng đều cho các vật đủ điều kiện, và (B) độ trong suốt thay đổi theo khoảng cách tới Player. Người phát triển được chuyển đổi giữa hai chế độ để thử nghiệm, không phải chỉ triển khai một cách.
+- **Hai điều kiện đồng thời để áp dụng:** vật thể/vách nằm trong vùng ảnh hưởng hình tròn quanh Player **VÀ** vật **thực sự chắn/che khuất Player theo góc nhìn camera**. Ở gần Player nhưng **không che Player** thì không được làm trong suốt.
+- **Mặc định tất cả object đủ điều kiện** được phép tham gia hiệu ứng làm trong suốt khi che Player; tuy nhiên phải có cách đánh dấu **một số object không bao giờ trong suốt (opt-out)**. Không mặc định loại trừ bất kỳ loại vật thể cụ thể nào khi chưa được người dùng chỉ định.
+- Các thông số chỉnh được đã xác nhận: **bán kính/kích thước vùng tròn**, **độ trong suốt**, **chế độ cố định hay theo khoảng cách**. Chưa khẳng định cấu trúc code, shader hoặc danh sách đối tượng loại trừ.
+- **Tương thích mục 29:** Nếu Player đứng trên ô HouseCell thì ẩn toàn bộ mái ngôi nhà hiện tại; nếu không có HouseCell ở vị trí Player thì mái nhà hiện bình thường. Ở cả hai trường hợp, **chỉ những vách/vật thực sự che Player** mới có thể bị làm trong suốt trong vùng ảnh hưởng. Không thay đổi Collider hay công năng che mưa chỉ vì Renderers đổi độ trong suốt.
+
+**[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Phát hiện vật che bằng truy vấn từ Camera tới Player kết hợp kiểm tra giao cắt phần hình ảnh Player trên màn hình; dùng bán kính như vùng giới hạn, không dùng khoảng cách làm điều kiện đủ. Có thể cấu hình từng object bằng cờ allowTransparency mặc định bật; tách tính chất collider khỏi Renderer/Material để chuyển alpha không làm mất va chạm. Lựa chọn thuật toán thực tế, xử lý tường dài/renderer gộp, độ mượt và hiệu năng vẫn chưa chốt.
+
+**[CÂU HỎI TIẾP THEO]** Thế nào được xem là vật che Player: chỉ khi vật nằm trên đường nhìn Camera–Player (raycast/shape cast), hay khi phần hình ảnh của vật chồng lên hình ảnh Player trên màn hình (screen overlap), hoặc kết hợp? Chưa chọn.
+
+**Trạng thái:** Quy tắc trong ý tưởng đang cân nhắc; chưa phê duyệt code, chưa chốt triển khai V1. Những diễn đạt trước đây kiểu “mọi vách nằm trong bán kính đều trong suốt” được thay bằng **“trong bán kính VÀ thực sự che Player”**.
