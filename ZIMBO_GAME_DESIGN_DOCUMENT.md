@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.16 — chỉ làm trong suốt vật thực sự che Player; hai chế độ Inspector; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.17 — kiểm tra vật che bằng đường nhìn Camera–Player; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -415,8 +415,22 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Các thông số chỉnh được đã xác nhận: **bán kính/kích thước vùng tròn**, **độ trong suốt**, **chế độ cố định hay theo khoảng cách**. Chưa khẳng định cấu trúc code, shader hoặc danh sách đối tượng loại trừ.
 - **Tương thích mục 29:** Nếu Player đứng trên ô HouseCell thì ẩn toàn bộ mái ngôi nhà hiện tại; nếu không có HouseCell ở vị trí Player thì mái nhà hiện bình thường. Ở cả hai trường hợp, **chỉ những vách/vật thực sự che Player** mới có thể bị làm trong suốt trong vùng ảnh hưởng. Không thay đổi Collider hay công năng che mưa chỉ vì Renderers đổi độ trong suốt.
 
-**[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Phát hiện vật che bằng truy vấn từ Camera tới Player kết hợp kiểm tra giao cắt phần hình ảnh Player trên màn hình; dùng bán kính như vùng giới hạn, không dùng khoảng cách làm điều kiện đủ. Có thể cấu hình từng object bằng cờ allowTransparency mặc định bật; tách tính chất collider khỏi Renderer/Material để chuyển alpha không làm mất va chạm. Lựa chọn thuật toán thực tế, xử lý tường dài/renderer gộp, độ mượt và hiệu năng vẫn chưa chốt.
+**[GỢI Ý KỸ THUẬT — ĐÃ ĐIỀU CHỈNH THEO LỰA CHỌN MỤC 31]** Phát hiện vật che bằng kiểm tra đường nhìn Camera–Player (raycast/shape cast); **không thêm kiểm tra chồng lấp hình ảnh trên màn hình** như điều kiện bắt buộc. Dùng bán kính như vùng giới hạn, không dùng khoảng cách làm điều kiện đủ. Có thể cấu hình từng object bằng cờ allowTransparency mặc định bật; tách tính chất collider khỏi Renderer/Material để chuyển alpha không làm mất va chạm. Lựa chọn thuật toán thực tế, xử lý tường dài/renderer gộp, độ mượt và hiệu năng vẫn chưa chốt.
 
-**[CÂU HỎI TIẾP THEO]** Thế nào được xem là vật che Player: chỉ khi vật nằm trên đường nhìn Camera–Player (raycast/shape cast), hay khi phần hình ảnh của vật chồng lên hình ảnh Player trên màn hình (screen overlap), hoặc kết hợp? Chưa chọn.
+**[ĐÃ ĐƯỢC NGƯỜI DÙNG LỰA CHỌN — MỤC 31]** Sử dụng kiểm tra đường nhìn Camera–Player để phát hiện vật che, không chọn screen-overlap hay kết hợp hai phương pháp.
 
 **Trạng thái:** Quy tắc trong ý tưởng đang cân nhắc; chưa phê duyệt code, chưa chốt triển khai V1. Những diễn đạt trước đây kiểu “mọi vách nằm trong bán kính đều trong suốt” được thay bằng **“trong bán kính VÀ thực sự che Player”**.
+
+
+## 31. Kiểm tra đường nhìn Camera–Player để phát hiện vật che (31/10/2026)
+
+**[LỰA CHỌN ĐÃ XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **kiểm tra đường nhìn Camera–Player** để xác định object có thực sự che Player. Không chọn kiểm tra vật chồng hình Player trên màn hình hoặc kết hợp hai phương pháp. Chưa chốt chi tiết raycast hay shape cast, số điểm kiểm tra trên nhân vật hay thuật toán cụ thể.
+
+- Vật chỉ được xét làm trong suốt khi **cùng lúc ở trong bán kính điều chỉnh quanh Player** và **chắn đường nhìn từ Camera tới Player**. Gần nhưng không chắn thì giữ nguyên độ đục.
+- Hỗ trợ hai chế độ alpha qua Inspector: **mức cố định** và **chuyển dần theo khoảng cách**, cùng tham số bán kính và độ trong suốt có thể chỉnh.
+- Mặc định các object tham gia hiệu ứng, nhưng mỗi object có thể **tắt quyền làm trong suốt**. Collider và quy tắc mái/trong-ngoài nhà không bị thay đổi vì hiệu ứng vách/vật che.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Có thể dùng một hoặc nhiều phép cast từ Camera đến các điểm trên Player để xác định vật chắn; cần tránh chọn nhầm Player collider hay bỏ sót tường che một phần. Đây là vấn đề triển khai chưa được người dùng chọn.
+
+**[CÂU HỎI TIẾP THEO]** Dùng một đường kiểm tra từ Camera đến điểm giữa Player (nhanh, có thể bỏ sót che một phần), hay nhiều đường đến các phần khác nhau của Player (bao quát che một phần)? Cho phép chưa quyết định/khác.
+
+**Trạng thái:** Lựa chọn trong hệ thống xây dựng/hiển thị đang cân nhắc; chưa triển khai Unity, chưa phê duyệt cho V1 và chưa đánh dấu hoàn thành.
