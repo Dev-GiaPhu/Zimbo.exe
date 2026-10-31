@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.4 — bổ sung phương án nhà nguyên khối/mở rộng; mọi chi tiết của cơ chế xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.5 — làm rõ nhà mở rộng theo ô lưới riêng với số ô đầu tùy chỉnh; hệ thống xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -243,7 +243,7 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 
 ### 20.3 Rủi ro và các quyết định còn mở
 
-1. **Mở rộng kiểu nào?** A nâng cấp thay trọn mẫu nhà lớn hơn; B nối phòng module đã làm sẵn vào cạnh trống; C cho cả hai; D chưa quyết định/khác. Đây là câu hỏi ưu tiên tiếp theo.
+1. **ĐÃ CÓ CÂU TRẢ LỜI MỚI — ĐỌC MỤC 21:** mở rộng nhà bằng thêm từng **ô lưới của nhà (house-cell)**, không phải thay toàn nhà hoặc nối phòng prefab cố định. Cần làm rõ cách cập nhật tường/mái/cửa theo biên các ô; không hỏi lại câu hỏi A/B/C cũ.
 2. Quy tắc nhà có sẵn trên map: có cho người chơi chiếm dụng, sửa hoặc nâng cấp không?
 3. Khi không có vùng trống: chặn thao tác, báo lý do, hoàn trả tài nguyên; xử lý vật thể nằm trong vùng bị mở rộng?
 4. Quy tắc mái/độ cao/entrance, vùng “trong nhà”, mái che thời tiết và tác động của Trăng Máu.
@@ -252,3 +252,45 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 ### 20.4 Nhật ký
 
 **31/10/2026:** Người dùng chọn **“Chỉ có ghi chú”**, mô tả nhà hoàn chỉnh tạo trong một bước, mở rộng khi có chỗ, ba loại vật dụng đặt theo trong/ngoài nhà, và một số ít nhà nhiều kiểu/kích thước trên bản đồ. **Chưa chốt** làm tính năng này, phương án mở rộng hay phạm vi V1.
+
+
+## 21. Nhà mở rộng theo ô lưới riêng (house-cell), không phải Chunk bản đồ — ngày 31/10/2026
+
+### 21.1 Ý tưởng của người dùng — ĐANG CÂN NHẮC, CHƯA PHÊ DUYỆT
+
+- **[ĐÃ LÀM RÕ Ý TƯỞNG]** Người dùng **không** muốn mở rộng bằng cách đổi toàn bộ prefab nhà lớn hơn hay ghép cả phòng xây sẵn. Họ muốn cơ chế **mở rộng theo từng ô, tương tự cách hệ thống chunk hoạt động**, nhưng với đơn vị **ô của riêng ngôi nhà**, nhỏ hơn và **tách biệt hoàn toàn** khỏi Chunk bản đồ/mặt đất.
+- **[ĐANG CÂN NHẮC]** Khi người chơi xây nhà lần đầu, toàn bộ căn nhà (cửa, sàn, vách, mái) có thể xuất hiện trong **một thao tác xây dựng** trên một vùng ô khởi đầu. Số ô ban đầu **do hệ thống Manager/Setup cấu hình**, ví dụ **1, 4, 5–10 ô nhà hoặc con số khác**, không mặc định 4 và không đồng nhất 1 ô nhà = 1 Chunk địa hình.
+- **[ĐANG CÂN NHẮC]** Người chơi mở rộng nhà bằng **thêm từng ô nhà mới** ở phần rìa/vùng liền kề hợp lệ; mỗi ô mở rộng phải được kiểm tra vật cản/vùng chiếm chỗ. Không buộc người chơi đặt từng mảnh tường, mái hay sàn thủ công. Chi phí, tốc độ, giới hạn, hình dạng và việc chỉ được thêm ô kề cạnh hay cho ô chéo **chưa chốt**.
+- **[PHỤ THUỘC THIẾT KẾ BẮT BUỘC NẾU TRIỂN KHAI]** Cần có cơ chế **đập/phá/dọn vật thể cản trở**, ví dụ cây cối, thùng, đồ vật có thể phá, để người chơi giải phóng vùng muốn mở rộng; không mặc định tất cả các loại vật cản đều phá được. Vật thể không thể phá, đất không hợp lệ hay công trình khác vẫn có thể chặn mở rộng.
+- **[GIỮ NGUYÊN Ý TƯỞNG TRƯỚC]** Ba loại vật dụng: chỉ đặt ngoài trời, chỉ trong nhà, đặt được cả hai. Ngoài ra có ít kiểu nhà trên bản đồ với hình dạng/kích thước khác nhau.
+- **TẤT CẢ vẫn là ý tưởng GDD đang cân nhắc.** Không mặc định tính năng đã được quyết định đưa vào V1, không xem như đã có script/prefab, không điều chỉnh % hoàn thành đến khi scope được chốt.
+
+### 21.2 Phân biệt ba lớp không gian, tuyệt đối không nhầm lẫn
+
+| Khái niệm | Vai trò | Quan hệ |
+|---|---|---|
+| **MapChunk / Chunk bản đồ** | Chia vùng đất thế giới mở, terrain, streaming, navigation | Độc lập với nhà |
+| **HouseCell / Ô nhà** | Đơn vị nhỏ tạo footprint/hình dạng của một nhà và cho phép mở rộng | Nhiều ô nhà có thể nằm trong một Chunk bản đồ; không lấy kích thước map chunk làm kích thước nhà |
+| **Placement zone** | Kiểm tra nơi đặt đồ là indoor/outdoor dựa trên footprint/volume nhà | Theo hình dạng nhà sau mỗi lần thêm ô; không dựa vào việc roof đang render hay bị ẩn |
+
+### 21.3 Phương án kỹ thuật AI ĐỀ XUẤT, KHÔNG PHẢI QUYẾT ĐỊNH ĐÃ CHỐT
+
+- **HouseManager/HouseGrid** lưu **houseCellSize (theo world units)**, **initialCellCount hoặc initial layout**, tập tọa độ lưới ô chiếm dụng và dữ liệu thuộc về ngôi nhà. Bắt đầu 1/4/5–10 ô là ví dụ có thể chỉnh qua Manager/Setup; **cần layout có liên kết hợp lệ**, không tự chọn ngẫu nhiên ô tách rời.
+- **Xây nhà trong một lượt:** tạo vùng gồm N ô nhà, tự lắp nền và **tạo tường ở biên ngoài**; khi thêm ô vào cạnh, bỏ tường nội bộ ở cạnh chung, tạo tường mới ở mép ngoài, và cập nhật mái/định nghĩa trong nhà mà không cần người chơi đặt tường thủ công.
+- **Visual mái:** riêng nhóm Renderers để có thể ẩn/mờ khi camera che người chơi; vùng che mưa/indoor logic vẫn tồn tại không phụ thuộc độ hiển thị mái.
+- **Kiểm tra cell trước khi xây:** kiểm tra ground phù hợp, vật cản overlap, kết nối footprint, chiếm chỗ của nhà/vật thể, quyền sở hữu và (nếu có) chi phí. Cây/thùng phá được **phải dọn bằng gameplay** theo luật, không tự âm thầm xóa khi bấm mở rộng. Khi không hợp lệ, hiển thị lý do.
+- **Hệ thống phá vật thể riêng:** component damage/health hoặc độ bền cho các vật cản **được phép phá**, kết hợp Drop/Loot đã định hướng từ trước. Cần phân loại destructible vs indestructible và dữ liệu vật thể bền vững để không hồi sinh lại vô lý khi tải Chunk/save. Chưa chọn công cụ, thời gian phá, loot, respawn.
+- **Dynamic navigation:** khi nhà hoặc vật cản bị phá/xây ở runtime, xem cách cập nhật các vùng tránh đường NavMesh phù hợp kiến trúc Zimbo (Agent tìm đường, CharacterController di chuyển) và tình huống nhiều Zimbo; tránh giả định mọi Collider cần NavMesh rebuild toàn bộ.
+- **Tiến độ prototype đề xuất:** thử lưới house-cell 1/4 ô ban đầu, add 1 ô vào biên, kiểm tra vật cản, dựng visual biên và mái, rule Indoor/Outdoor. Chỉ xây crafting đầy đủ sau khi hệ thống đặt, dọn vật cản, và phép mở rộng được kiểm chứng.
+
+### 21.4 Những phần vẫn cần chốt
+
+- **Lưới ô nhà:** kích thước mỗi ô theo world-unit, quy tắc thêm ô kề cạnh, hình dạng ban đầu do Manager chọn thủ công/tuỳ prefab, hỗ trợ nhiều tầng hay chỉ một tầng.
+- **Dựng tường/mái:** tự cập nhật bằng prefab sàn/tường/mái theo biên ô, hay tạo mesh/pixel art procedural; xử lý mái nghiêng, cửa ra vào và hành lang.
+- **Phá vật cản:** cái gì phá được, công cụ/sát thương gì, vật phẩm rơi, lưu thay đổi sau reload, có thể hoàn nguyên hay không.
+- **Phạm vi V1:** có/không đưa xây nhà theo ô vào bản đầu; online cũng đang cân nhắc. Chưa có quyết định về tài nguyên/crafting.
+- **Câu hỏi tiếp theo nên hỏi:** muốn hệ thống tự lắp các thành phần prefab sàn/vách/mái/cửa theo đường biên mỗi lần tăng HouseCell, hay chỉ dựng từng Cell prefab nguyên khối rồi ẩn cạnh chung, hay chưa quyết định? Cho phép Khác/Ghi chú.
+
+### 21.5 Changelog
+
+- **31/10/2026:** Người dùng đã làm rõ cụm từ “Chunk nhà”: đó là đơn vị lưới riêng của căn nhà, mở rộng **từng ô**, initial footprint tùy **House Manager Setup**; không phải Chunk thế giới. Việc phá/dọn cây, thùng, vật cản là điều kiện tiên quyết nếu triển khai cơ chế mở rộng. GDD v0.5 **chưa chốt**.
