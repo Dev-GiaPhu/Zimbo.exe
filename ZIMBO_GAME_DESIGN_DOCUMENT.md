@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.19 — hai phạm vi trong suốt object qua Inspector; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.20 — hai chế độ trở về độ đục qua Inspector; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -461,6 +461,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Giữ tất cả các luật đã được chọn: object phải **vừa nằm trong vùng ảnh hưởng vừa thực sự chắn đường nhìn Camera–Player**; gần mà không che thì không trong suốt. Kiểm tra một/nhiều tia Camera–Player có thể chọn qua Inspector. Độ trong suốt **cố định hoặc theo khoảng cách** cũng chọn độc lập qua Inspector; bán kính và độ trong suốt có thông số điều chỉnh. Object tham gia mặc định nhưng có quyền opt-out; không thay đổi Collider.
 - **[AI ĐỀ XUẤT — CHƯA DUYỆT]** Chế độ chỉ vùng tròn có thể cần shader mask theo vị trí hoặc giải pháp render cục bộ; chỉnh alpha toàn Renderer sẽ không đáp ứng chế độ này nếu tường dài. Cần làm rõ mặt bằng vùng tròn trong world/screen space, cách nhận biết Renderer đủ điều kiện và tối ưu hiệu năng sau.
 
-**[CÂU HỎI TIẾP THEO]** Khi vật thôi che Player, hiệu ứng trong suốt **trả về bình thường ngay lập tức**, **chuyển mượt theo thời gian** (có thông số tốc độ), hay **hỗ trợ cả hai qua Inspector**? Chưa chọn.
+**[ĐÃ TRẢ LỜI — MỤC 34]** Người dùng chọn hỗ trợ cả hai chế độ trở về độ đục khi vật không còn che Player: ngay lập tức hoặc chuyển mượt, lựa chọn được trong Unity Inspector.
 
 **Trạng thái:** Lựa chọn nằm trong bản thiết kế HouseCell/hiển thị **đang cân nhắc**, không tự triển khai vào Unity hoặc tính vào phạm vi/tiến độ V1.
+
+
+## 34. Trả độ đục object ngay hoặc chuyển mượt (31/10/2026)
+
+**[SỞ THÍCH ĐÃ XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Hỗ trợ cả hai qua Inspector”** cho cách vật thể trở lại trạng thái hiển thị bình thường khi **không còn chắn đường nhìn Camera–Player**.
+
+- **Instant:** vật trở lại độ đục bình thường **ngay lập tức** sau khi không còn thuộc diện cần trong suốt.
+- **Smooth:** vật **chuyển dần** từ độ trong suốt hiện tại về độ đục bình thường, với **thông số tốc độ/thời gian điều chỉnh được trong Inspector** để thử nghiệm.
+- Có **công tắc chọn hai chế độ trong Unity Inspector**; chưa xác nhận chế độ mặc định hoặc giá trị tốc độ cụ thể. Lựa chọn này chỉ áp dụng cho chiều **khôi phục độ đục khi hết che**; chưa được suy diễn áp dụng tương tự khi vật **bắt đầu che** Player.
+- Giữ toàn bộ điều kiện đã chọn: vật chỉ trong suốt nếu **nằm trong bán kính cấu hình VÀ chắn đường nhìn Camera–Player**; object mặc định tham gia nhưng có thể opt-out; chế độ một/nhiều đường kiểm tra, độ trong suốt cố định/theo khoảng cách và toàn object/chỉ vùng tròn đều có các lựa chọn Inspector độc lập.
+- **[ĐỀ XUẤT KỸ THUẬT — CHƯA DUYỆT]** Theo dõi mức alpha hiện tại rồi đưa về alpha gốc khi hết che; không đổi Collider hay trạng thái mái nhà. Tình huống Player di chuyển khiến trạng thái che đổi liên tục cần thử độ ổn định và cách hủy/chuyển tiếp hiệu ứng.
+
+**[CÂU HỎI TIẾP THEO]** Khi vật **bắt đầu che** Player, có cần cho phép hai chế độ **trong suốt tức thì** và **chuyển mượt** qua Inspector (với tốc độ độc lập với lúc trở lại độ đục), hay chỉ dùng một cách cố định? Chưa chốt.
+
+**Trạng thái:** Chỉ là lựa chọn thiết kế trong hệ thống xây dựng/hiển thị đang cân nhắc; chưa triển khai Unity, không tự đưa vào phạm vi V1 hay thay đổi tiến độ.
