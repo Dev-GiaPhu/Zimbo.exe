@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.9 — ý tưởng cửa chính và vách thay thế; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.11 — cửa ngoài cùng và sân trong trời mở; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -327,6 +327,17 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 **[ĐỀ XUẤT KỸ THUẬT — CHƯA DUYỆT]** Mỗi cạnh HouseCell có thể có nhiều biến thể vách: nguyên, có cửa, có cửa sổ; Manager thay module vách và cập nhật collider/đường đi. Cần đảm bảo số cửa chính không giảm xuống 0. Cửa sổ không mặc định là lối đi.
 
-**[CÂU HỎI CẦN LÀM RÕ TIẾP]** Nếu mở rộng nhà ở phía có cửa chính, vị trí cửa cũ trở thành vách chung nội bộ: hệ thống tự chuyển cửa ra biên ngoài, yêu cầu người chơi chọn vị trí mới, giữ cửa cũ và bổ sung cửa chính, hay cách khác? Chưa chốt.
+**[ĐÃ ĐƯỢC TRẢ LỜI — xem mục 25]** Khi mở rộng HouseCell, cửa chính tự chuyển tới vách ngoài cùng theo cùng đường thẳng/hướng với vách cửa gốc, kể cả nhà dạng donut.
 
 **Nhật ký 31/10/2026:** ghi nhận câu trả lời trực tiếp của người dùng về cửa trong prefab ban đầu, quyền thay vách bằng cửa/cửa sổ và điều kiện ít nhất một cửa chính; mức quyết định là ý tưởng đang cân nhắc.
+
+
+## 25. Cửa chính và sân trong donut — ghi nhận 31/10/2026
+
+**[LỰA CHỌN CỦA NGƯỜI DÙNG TRONG Ý TƯỞNG CHƯA CHỐT]** Khi mở rộng nhà qua vị trí cửa chính, hệ thống tự chuyển cửa chính ra vách ngoài cùng theo đúng hướng và đường thẳng của vách cửa cũ. Với nhà hình donut có khoảng trống ở giữa, cửa không dừng tại biên trong mà cần tới biên ngoài cùng; luôn giữ ít nhất một cửa chính.
+
+**[LỰA CHỌN MỚI: SÂN TRONG NGOÀI TRỜI KHÔNG MÁI]** Khi các HouseCell bao quanh một vùng trống tạo hình donut, vùng trống đó là sân trong ngoài trời, **không có mái che**, chịu mưa và thời tiết và **không tính là phòng trong nhà**. Đây vẫn là phương án thiết kế chưa phê duyệt triển khai.
+
+**[ĐỀ XUẤT KỸ THUẬT — CHƯA CHỐT]** House Manager phân biệt ô nhà có mái, vùng rỗng sân trong và vùng thế giới ngoài nhà; không dùng chỉ một phép kiểm tra hình chữ nhật bao ngoài. Việc xác định biên ngoài cho cửa phải bỏ qua biên của sân trong. Sân trong có thể là vùng Outside để áp dụng ba quy tắc đặt đồ, nhưng cách phân vùng/đặt nền còn cần xác nhận.
+
+**[CHƯA CHỐT]** Lối vào sân trong từ phần nhà bao quanh, cửa phụ ở vách trong, cửa có thể đổi hướng hay không nếu gặp ngõ cụt, chi phí xây và phạm vi V1. Câu hỏi tiếp theo: người chơi có thể tạo cửa phụ ở vách trong để đi ra sân không, có bắt buộc cửa tự xuất hiện, hay phương án khác?
