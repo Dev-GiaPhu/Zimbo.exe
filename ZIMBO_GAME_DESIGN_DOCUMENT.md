@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.1 — bản khởi tạo, CHƯA HOÀN CHỈNH
+> **Phiên bản:** 0.3 — thu thập quyết định thế giới mở và ràng buộc trú ẩn; CHƯA HOÀN CHỈNH
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -184,3 +184,38 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 Người dùng chọn bốn nét riêng: ngắm thủ công bằng chuột; khám phá nhiều khu vực/Chunk; Zimbo có AI, vật lý và tầm nhìn; progression cho nhân vật/trang bị/kỹ năng (chi tiết chưa chọn). Zimbo thường phân bố rải rác thay vì các đợt liên tục. Thời gian, chu kỳ ngày/đêm và thời tiết định hình thế giới; Blood Moon là sự kiện đông Zimbo đặc biệt. Các thùng/vật thể tương tác có thể rơi tiếp tế, hồi phục, trang bị hoặc vật phẩm nâng cấp.
 
 Đang cân nhắc: multiplayer qua mã phòng, phòng riêng mật khẩu hoặc public; cơ chế ăn/uống. Không tự coi các mục này là đã chốt. Ba phương án AI gợi ý cần người dùng chọn: A sandbox tự do, B thám hiểm từ nơi trú ẩn, C hybrid thế giới mở + nơi trú ẩn + sự kiện Blood Moon. GDD v0.2 vẫn đang xây dựng; roadmap cũ cần định lại phạm vi.
+
+**Cập nhật trực tiếp 31/10/2026:** Người dùng CHƯA CHỌN A/B/C, đã xác nhận mong muốn thế giới mở; cơ chế trú ẩn, nhà cửa và xây dựng vẫn để mở do vướng năng lực làm model và thời gian lập trình. Xem mục 19.
+
+
+## 19. Thế giới mở và ràng buộc trú ẩn — phản hồi trực tiếp ngày 31/10/2026
+
+### 19.1 Quyết định và vấn đề thực tế
+
+- **[ĐÃ XÁC NHẬN]** Người dùng muốn Zimbo.exe đặt trong **thế giới mở** để khám phá; chưa chọn thiết kế gameplay A/B/C được đề xuất trước đó.
+- **[CHƯA CHỐT]** Nơi trú ẩn có bắt buộc không; có cần nhà hoàn chỉnh không; có xây căn cứ không; vai trò của việc trú mưa, nghỉ qua đêm và phòng thủ Trăng Máu.
+- **[RÀNG BUỘC SẢN XUẤT DO NGƯỜI DÙNG NÊU]** Không đủ khả năng/nguồn lực làm nhà với nhiều model. Có thể tạo **một vài model vật dụng, công cụ, thiết bị và hàng rào gai để đặt ngoài trời**.
+- **[VƯỚNG MẮC THIẾT KẾ/KỸ THUẬT]** Đặt đồ ngoài trời thì không có mái trú khi mưa; mái che có thể chắn Player trong phối cảnh 2.5D; crafting đòi công thức, thu thập tài nguyên và hệ thống đặt đồ đúng vị trí trong môi trường 3D.
+- **Không diễn giải câu “tôi không thể làm một ngôi nhà” thành người dùng bác bỏ mọi căn nhà hoặc mọi cơ chế shelter**: đây là ràng buộc thực thi, còn lựa chọn thiết kế chưa chốt.
+
+### 19.2 Các giải pháp AI đề xuất — KHÔNG PHẢI GDD ĐÃ CHỐT
+
+A. **Trú ẩn không cần xây nhà:** dùng điểm trú mưa có sẵn (mái hiên, trạm dừng, thùng container, chòi) hoặc cơ chế chống chịu thời tiết bằng vật dụng; bỏ crafting xây dựng trong V1.
+
+B. **Trại ngoài trời có mái nhỏ:** vài prefab có thể đặt (lều, bạt căng, mái nhỏ, bàn công cụ, rương, hàng rào), thay vì tường và nhà hoàn chỉnh. Mái (visual) tách khỏi ShelterZone (trigger gameplay); mái có thể ẩn/alpha/dither khi che Player, trong khi ShelterZone vẫn bảo vệ khi mưa.
+
+C. **Kết hợp:** thế giới mở, các điểm trú cố định có sẵn và một số dụng cụ đặt ngoài trời. Crafting căn bản và xây dựng phức tạp là mở rộng sau, nếu người dùng muốn.
+
+D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hưởng tầm nhìn, chuyển động, phát hiện hoặc tài nguyên nhưng không phạt người chơi chỉ vì không có mái; tránh buộc game trở thành simulator xây nhà.
+
+### 19.3 Hướng kỹ thuật tối giản được đề xuất để bảo toàn kiến trúc
+
+- Unity 2.5D XZ/Y-up: prefab có Renderers mái riêng, trigger vùng trú và collider cho phần vật thể thật. Chỉ ẩn hoặc thay hiển thị mái chứ không vô hiệu hóa toàn bộ GameObject; vẫn xác định Player trong vùng trú mưa.
+- V1 đặt vật thể: chọn prefab vật dụng -> raycast tới ground XZ -> hiển thị bóng xem trước -> kiểm tra va chạm/layer -> đặt; có thể xoay 90 độ và snap grid, không cần thuật toán xây tường/mái. Khi phát sinh vật cản cố định phải xem lại NavMeshAgent/CharacterController của Zimbo và cập nhật đường đi thích hợp, tránh NavMesh obstacle không được xử lý.
+- Cơ chế loot/vật phẩm có thể đi trước crafting; chỉ thêm recipe khi đã chốt nhu cầu. Multiplayer đang cân nhắc: tránh gắn kiến trúc không thể đồng bộ, nhưng KHÔNG bắt triển khai online ngay.
+
+### 19.4 Câu hỏi kế tiếp
+
+**Trong bản game đầu tiên, vai trò của việc trú ẩn bạn muốn là gì?** Chọn một: (1) không cần trú ẩn, (2) tìm nơi che mưa có sẵn trên bản đồ, (3) đặt các công trình nhỏ ngoài trời, (4) kết hợp 2+3, (5) chưa quyết định, (6) khác. Luôn có ô Ghi chú thêm tùy chọn.
+
+**Trạng thái GDD:** v0.3 đang xây dựng. **Roadmap trước đó là phạm vi giả định**, không tự thêm xây nhà/crafting đầy đủ vào V1 trước khi người dùng đồng ý.
