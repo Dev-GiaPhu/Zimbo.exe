@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.40 — vật liệu hoàn trả vượt sức chứa sẽ rơi ra đất; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.41 — vật phẩm tràn túi rơi ở vị trí trống hợp lệ gần HouseCell; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt cho V1**. Mục gần nhất đã trả lời là **§53: nếu túi Player không đủ chỗ nhận vật liệu xây dựng hoàn trả khi tháo HouseCell, phần chứa được vào túi, phần dư rơi ra đất; không chặn tháo chỉ vì túi đầy**. Tỷ lệ chung mặc định **50%**, làm tròn xuống (mục 50–52), áp dụng cả ô cuối. **Câu hỏi tiếp theo CHƯA TRẢ LỜI:** Các vật phẩm rơi do tràn túi trong thao tác HouseCell nên xuất hiện gần ô nhà vừa tác động, gần Player hay tại điểm trống hợp lệ gần ô đó? **Chưa quyết định vị trí rơi.** Đọc mục mới nhất trong GDD trước khi hỏi.
+6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt cho V1**. Mục gần nhất đã trả lời là **§54: vật phẩm tràn túi khi THÁO/MỞ RỘNG HouseCell tự rơi tại một vị trí TRỐNG HỢP LỆ GẦN HOUSECELL VỪA TÁC ĐỘNG**, tránh vật cản; không mặc định rơi sát Player hoặc tại tâm ô. **Câu hỏi tiếp theo CHƯA TRẢ LỜI:** Nếu không có vị trí trống hợp lệ trong vùng tìm gần HouseCell, hệ thống nên tìm mở rộng vùng, chuyển sang vị trí trống gần Player hay xử lý khác? **Chưa ấn định bán kính tìm, cách phá hòa hay fallback.** Đọc mục mới nhất trong GDD trước khi hỏi.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -594,7 +594,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Phần vật IndoorOnly không thể chứa trong túi sẽ rơi ra đất trong thế giới**, không mất đi và **không tự ngăn thao tác tháo HouseCell chỉ vì túi đầy**. Vật rơi là vật có thể thu nhặt về sau, **không có nghĩa vật IndoorOnly được đặt hợp lệ ngoài nhà**. Cơ chế tạo vật phẩm rơi chính xác chưa được duyệt.
 - Vật **được phép đặt cả trong nhà và ngoài nhà (Both)** vẫn **giữ nguyên vị trí** khi tháo HouseCell, theo mục 40; không chuyển vào túi và không biến thành vật rơi chỉ vì ô nhà biến mất.
 - Hai điều kiện tháo dỡ đã xác nhận vẫn ưu tiên: **các HouseCell còn lại liên thông qua cạnh ở 4 hướng** và **nhà vẫn còn ít nhất một cửa chính hợp lệ** (mục 39). Không lách các điều kiện này bằng quy tắc rơi đồ.
-- **[CHƯA CHỐT]** Vị trí vật rơi (tâm ô cũ, sát Player hay điểm trống an toàn), xử lý vật rơi chồng lấp, địa hình/vật cản, quy tắc xếp chồng, thời gian tồn tại và chi tiết hệ thống túi đồ; không giả định game đã triển khai inventory hoặc drop system.
+- **[ĐÃ TRẢ LỜI — MỤC 54]** Vật rơi do tràn túi trong thao tác HouseCell phải xuất hiện ở **điểm trống hợp lệ gần HouseCell vừa tác động**. **[CHƯA CHỐT]** Bán kính tìm, xử lý khi không có điểm hợp lệ gần đó, vật rơi chồng lấp, địa hình/vật cản cụ thể, quy tắc xếp chồng, thời gian tồn tại và chi tiết hệ thống túi đồ; không giả định đã triển khai inventory/drop.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Tính trước lượng vật IndoorOnly và chỗ còn lại trong inventory, trả vật có chỗ vào túi và đưa phần còn lại vào hệ thống vật phẩm rơi; cần tránh thất lạc/nhân đôi trong quá trình tháo. Không tự thêm mã nguồn.
 
 **[ĐÃ TRẢ LỜI — MỤC 42–43]** Khi tháo HouseCell mang cửa chính, hệ thống tự chuyển cửa sang **HouseCell kế bên**, ưu tiên vách ngoài giữ nguyên hướng cũ; nếu không có thì được đổi hướng sang vách ngoài hợp lệ. Nếu không có vị trí hợp lệ ở các ô kế bên thì chặn tháo.
@@ -782,9 +782,24 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Phần vật liệu hoàn trả mà túi Player còn chứa được** sẽ được tự động thêm vào túi. **Phần vượt sức chứa** sẽ **rơi ra đất dưới dạng vật phẩm trong thế giới để nhặt lại**; không mất đi và **không từ chối tháo HouseCell chỉ vì túi đồ đầy**.
 - Quy tắc này **được người dùng xác nhận riêng cho vật liệu hoàn trả**, thay vì suy ra từ quy tắc đã chọn cho đồ nội thất IndoorOnly và vật gắn trên vách/mái. Áp dụng cả khi tháo **HouseCell cuối cùng** làm toàn bộ nhà biến mất (mục 45–46).
 - Chỉ thực hiện trả vào túi hoặc rơi vật liệu **sau khi thao tác tháo dỡ được xác nhận hợp lệ**. Nếu còn HouseCell khác, vẫn phải giữ liên thông và ít nhất một cửa chính hợp lệ; thao tác bị từ chối thì không hoàn vật liệu.
-- **[CHƯA CHỐT]** Vị trí vật liệu rơi và cách chọn chỗ rơi an toàn khi có vật cản; cách xếp chồng vật phẩm, trường hợp nhiều loại vật liệu cùng rơi, thiết kế Inventory/Drop và nơi lưu tỷ lệ chung. Không mặc định vật rơi ngay tại Player hay tâm HouseCell cũ.
+- **[ĐÃ TRẢ LỜI — MỤC 54]** Vật liệu hoàn trả tràn túi rơi ở **điểm trống hợp lệ gần HouseCell vừa tác động**, tránh vật cản, không mặc định sát Player hoặc tâm ô. **[CHƯA CHỐT]** Bán kính tìm, trường hợp không có chỗ rơi hợp lệ, cách xếp chồng vật phẩm, nhiều loại vật liệu cùng rơi, thiết kế Inventory/Drop và nơi lưu tỷ lệ chung.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Tính lượng hoàn, phân bổ phần vừa sức chứa và tạo vật phẩm rơi cho phần còn lại như một giao dịch nhất quán để tránh thất thoát hoặc nhân đôi. Đây không phải phê duyệt thực hiện code Unity.
 
-**[CÂU HỎI TIẾP THEO]** Khi vật phẩm **tự rơi vì túi Player đầy** trong thao tác tháo/mở rộng HouseCell, hệ thống nên cho chúng xuất hiện **tại vùng ô HouseCell vừa tác động**, **gần Player**, hay **ở điểm trống hợp lệ gần ô HouseCell đó**? Chưa chọn vị trí rơi.
+**[ĐÃ TRẢ LỜI — MỤC 54]** Vật phẩm tự rơi do túi đầy trong thao tác HouseCell xuất hiện tại **vị trí trống hợp lệ gần HouseCell vừa tác động**; chưa chọn cách xử lý nếu gần ô không có điểm trống hợp lệ.
 
 **Trạng thái:** Chỉ ghi nhận lựa chọn trong **hệ thống HouseCell đang cân nhắc**; chưa phê duyệt xây nhà cho V1, chưa triển khai Unity và không đổi `main`, gameplay hay roadmap.
+
+
+## 54. Vật phẩm tràn túi rơi ở vị trí trống hợp lệ gần HouseCell (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Tại vị trí trống hợp lệ gần HouseCell vừa tác động”** cho vật phẩm tự rơi khi túi Player không đủ chỗ trong thao tác HouseCell.
+
+- Khi **tháo hoặc mở rộng HouseCell hợp lệ** khiến đồ vật/vật liệu cần thu hồi về túi mà **vượt sức chứa**, phần vật phẩm dư được tạo thành **vật phẩm có thể nhặt lại** tại **vị trí trống hợp lệ ở gần HouseCell vừa tác động**. Vị trí rơi được chọn theo **HouseCell liên quan đến thao tác**, không mặc định gần Player và không cố định tại tâm ô.
+- **“Trống hợp lệ”** ở mức thiết kế nghĩa là vị trí cho phép đặt vật phẩm rơi **không bị vật cản chiếm chỗ**; không đưa vật vào bên trong collider, vách, đối tượng chặn hoặc vị trí làm vật phẩm không thể nhặt lại. **[CHƯA CHỐT]** Các loại vật cản/layer, giới hạn địa hình, kích thước vùng kiểm tra, độ cao mặt đất, cách chọn điểm khi có nhiều vị trí phù hợp.
+- Áp dụng nhất quán cho phần tràn túi của: **vật IndoorOnly** ở HouseCell bị tháo (§40–41); **đồ gắn trên vách/mái bị tháo** (§47); **đồ gắn trên vách chung bị ẩn khi mở rộng** (§48); và **vật liệu xây dựng hoàn trả khi tháo** (§49–53). Vật Both độc lập không mất điểm gắn tiếp tục ở nguyên vị trí theo quy tắc trước đó.
+- Chỉ tạo vật phẩm rơi **sau khi thao tác HouseCell hợp lệ** và đã xác định phần túi không chứa được; không làm mất đồ và không chặn tháo/mở rộng **chỉ vì túi đầy** theo các lựa chọn đã ghi. Trường hợp không có chỗ rơi hợp lệ gần ô tác động **chưa được quyết định**, không tự dùng một fallback có thể mất đồ.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Xem xét các điểm đặt rơi hợp lệ quanh vùng ô được thao tác, loại điểm có cản trở, chọn một điểm trống có thể nhặt. Đây không phải lựa chọn thuật toán, bán kính cố định, cơ chế pooling hay code đã triển khai.
+
+**[CÂU HỎI TIẾP THEO]** Nếu **không tìm được vị trí trống hợp lệ gần HouseCell** vừa tác động để đặt vật phẩm tràn túi, hệ thống nên **mở rộng dần phạm vi tìm kiếm cho đến khi có điểm hợp lệ**, **thử vị trí trống hợp lệ gần Player**, hay phương án khác? Chưa chọn fallback và bán kính tìm.
+
+**Trạng thái:** Chỉ là lựa chọn trong **hệ thống HouseCell đang cân nhắc**, chưa duyệt tính năng xây dựng cho V1, chưa triển khai Unity và không sửa gameplay, roadmap hoặc nhánh `main`.
