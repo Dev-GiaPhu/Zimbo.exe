@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.24 — ngoại lệ trong suốt theo checkbox từng object/prefab; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.25 — cho phép tháo dỡ HouseCell nếu liên thông và giữ cửa chính; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -535,6 +535,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Các chế độ Inspector độc lập trước đó vẫn giữ: một/nhiều đường kiểm tra; alpha cố định/theo khoảng cách; trong suốt toàn object/chỉ vùng tròn Screen Space; Instant/Smooth lúc bắt đầu và khôi phục, với tốc độ từng chiều chỉnh riêng.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Một component/thuộc tính trên Prefab có thể chứa cờ và cho phép object instance ghi đè trong Scene. Chưa chọn cách gắn component lên object lồng nhau, nhiều Renderer hay cách xử lý vật không có component; không tự bắt đầu code.
 
-**[CÂU HỎI TIẾP THEO]** Sau khi xây một căn nhà, người chơi có thể **tháo dỡ HouseCell đã xây** không? Nếu cho phép, cần đảm bảo không chia căn nhà thành các phần rời và không làm mất cửa chính cuối cùng; đây chỉ là gợi ý điều kiện để hỏi, chưa được chốt.
+**[ĐÃ TRẢ LỜI — MỤC 39]** Người dùng chọn **cho phép tháo dỡ HouseCell có điều kiện**: phần nhà sau khi tháo vẫn phải liên thông qua cạnh và còn ít nhất một cửa chính.
 
 **Trạng thái:** Ý tưởng về HouseCell và hiệu ứng hiển thị vẫn **đang cân nhắc**, chưa quyết định đưa vào V1 và chưa triển khai trong Unity.
+
+
+## 39. Tháo dỡ HouseCell có điều kiện (31/10/2026)
+
+**[SỞ THÍCH ĐƯỢC NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG XÂY NHÀ ĐANG CÂN NHẮC]** Người dùng chọn: **“Cho phép tháo dỡ nếu nhà vẫn liên thông và còn cửa chính.”**
+
+- Người chơi **được phép tháo dỡ một HouseCell đã xây** để thu nhỏ hoặc điều chỉnh hình dạng căn nhà.
+- Thao tác chỉ hợp lệ nếu **tất cả HouseCell còn lại của căn nhà vẫn liên thông theo 4 hướng qua cạnh**. Không chấp nhận các mảng nhà chỉ tiếp xúc chéo; không được tháo ô làm căn nhà tách thành hai hoặc nhiều nhóm HouseCell rời nhau.
+- Sau khi tháo, căn nhà phải **vẫn có ít nhất một cửa chính hợp lệ**. Không được làm mất cửa chính cuối cùng. Nếu ô bị tháo chứa hoặc ảnh hưởng cửa chính, cách giữ/chuyển cửa hoặc từ chối thao tác phải bảo đảm quy tắc trên; **chi tiết tự chuyển cửa khi THÁO DỠ chưa được chốt**, không mặc định đồng nhất với quy tắc dời cửa khi MỞ RỘNG.
+- Các quy tắc hiện có về hiển thị vách tiếp giáp, biên mái và hình dạng HouseCell cần được cập nhật tương ứng sau khi thao tác tháo hợp lệ. **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** House Manager có thể mô phỏng đồ thị các ô còn lại trước khi cho phép xóa và làm mới vách/mái; chưa xác nhận code hoặc UI.
+- **[CHƯA CHỐT]** Số lượng HouseCell tối thiểu, tài nguyên hoàn lại, thời gian tháo dỡ, xử lý đồ đạc/người chơi/vật đang đứng trong ô, cửa phụ, phần mái/vách đặc biệt và thông báo khi tháo thất bại. Không tự coi các việc này đã được quyết định.
+
+**[CÂU HỎI TIẾP THEO]** Nếu một HouseCell có **đồ nội thất/vật dụng do Player đặt** bên trong, người chơi muốn (A) buộc dọn đồ trước khi tháo, (B) tháo được và tự động trả đồ về túi/ kho, (C) tháo được và đồ rơi ra đất, hay chọn cách khác? Chưa quyết định.
+
+**Trạng thái:** Chỉ là lựa chọn trong hệ thống HouseCell **đang cân nhắc**; không phê duyệt hệ thống xây nhà cho V1, không đổi gameplay, roadmap hay nhánh `main`.
