@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.23 — sửa giả định zoom camera; vòng tròn vẫn có bán kính chỉnh được; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.24 — ngoại lệ trong suốt theo checkbox từng object/prefab; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -520,6 +520,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Giữ lựa chọn Screen Space: tâm vòng tròn theo hình Player trên màn hình, có **bán kính điều chỉnh được trong Inspector**; chỉ các object thực sự chắn đường nhìn Camera–Player mới bị ảnh hưởng.
 - Không ép người dùng chọn bán kính cố định theo pixel hay bám tỷ lệ theo Player **trên cơ sở zoom không tồn tại**. Chi tiết thích ứng độ phân giải nếu cần vẫn để mở, nhưng không phải nhiệm vụ phải giải quyết ngay.
 - Các tùy chọn trước đó về số tia kiểm tra, alpha, vùng ảnh hưởng, bật/tắt tức thì hoặc chuyển mượt, opt-out object, và ẩn mái nhà theo ô HouseCell đều giữ nguyên.
-- **[CÂU HỎI THIẾT KẾ TIẾP THEO]** Ngoại lệ object không bao giờ trong suốt sẽ cấu hình theo từng object/prefab, theo Layer/nhóm, hay kết hợp cả hai? Chưa quyết định.
+- **[ĐÃ TRẢ LỜI — MỤC 38]** Người dùng chọn cấu hình ngoại lệ trong suốt bằng checkbox trên từng object hoặc prefab, không chọn lọc Layer làm cơ chế bắt buộc.
 
 **Trạng thái:** Chỉ chỉnh lại tài liệu thiết kế đang cân nhắc; không thay đổi camera, gameplay, code hoặc phạm vi V1.
+
+
+## 38. Checkbox Allow Transparency cho từng object hoặc prefab (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn phương án **“Checkbox trên từng object hoặc prefab”** để loại trừ các vật không được làm trong suốt.
+
+- Mỗi object/prefab có một checkbox dạng **Allow Transparency**, **mặc định bật (true)**. Khi tắt, object đó **không tham gia hiệu ứng làm trong suốt**, kể cả khi nằm trong vòng tròn Screen Space và chắn đường nhìn Camera–Player.
+- Có thể cấu hình trên **Prefab** và trên **object cụ thể trong Scene**, để chỉ loại trừ những đối tượng cần thiết; không yêu cầu quản lý ngoại lệ bằng Layer/nhóm như lựa chọn người dùng.
+- Khi checkbox bật, object vẫn chỉ trong suốt nếu đáp ứng các điều kiện đã chốt trong ý tưởng: **thực sự chắn đường nhìn Camera–Player** và thỏa điều kiện vùng ảnh hưởng. Chỉ ở gần Player không đủ.
+- Các chế độ Inspector độc lập trước đó vẫn giữ: một/nhiều đường kiểm tra; alpha cố định/theo khoảng cách; trong suốt toàn object/chỉ vùng tròn Screen Space; Instant/Smooth lúc bắt đầu và khôi phục, với tốc độ từng chiều chỉnh riêng.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Một component/thuộc tính trên Prefab có thể chứa cờ và cho phép object instance ghi đè trong Scene. Chưa chọn cách gắn component lên object lồng nhau, nhiều Renderer hay cách xử lý vật không có component; không tự bắt đầu code.
+
+**[CÂU HỎI TIẾP THEO]** Sau khi xây một căn nhà, người chơi có thể **tháo dỡ HouseCell đã xây** không? Nếu cho phép, cần đảm bảo không chia căn nhà thành các phần rời và không làm mất cửa chính cuối cùng; đây chỉ là gợi ý điều kiện để hỏi, chưa được chốt.
+
+**Trạng thái:** Ý tưởng về HouseCell và hiệu ứng hiển thị vẫn **đang cân nhắc**, chưa quyết định đưa vào V1 và chưa triển khai trong Unity.
