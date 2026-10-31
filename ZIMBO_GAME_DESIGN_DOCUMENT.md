@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.39 — làm tròn xuống lượng vật liệu hoàn trả cho HouseCell; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.40 — vật liệu hoàn trả vượt sức chứa sẽ rơi ra đất; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt cho V1**. Mục mới nhất đã trả lời là **§52: vật liệu xây dựng hoàn trả sau khi tháo HouseCell được LÀM TRÒN XUỐNG**, với tỷ lệ mặc định **50% chung cho mọi HouseCell** (mục 50–51). Ví dụ tốn 5 gỗ thì hoàn 2 gỗ, tốn 1 gỗ thì hoàn 0 gỗ; không tự áp dụng tối thiểu 1. **Câu hỏi tiếp theo CHƯA TRẢ LỜI:** nếu túi Player không đủ chỗ chứa vật liệu xây dựng hoàn trả, phần vượt sức chứa nên rơi ra đất, chặn tháo, hay xử lý khác? Đây là vấn đề riêng với đồ nội thất. Đọc mục mới nhất trong GDD trước khi hỏi.
+6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt cho V1**. Mục gần nhất đã trả lời là **§53: nếu túi Player không đủ chỗ nhận vật liệu xây dựng hoàn trả khi tháo HouseCell, phần chứa được vào túi, phần dư rơi ra đất; không chặn tháo chỉ vì túi đầy**. Tỷ lệ chung mặc định **50%**, làm tròn xuống (mục 50–52), áp dụng cả ô cuối. **Câu hỏi tiếp theo CHƯA TRẢ LỜI:** Các vật phẩm rơi do tràn túi trong thao tác HouseCell nên xuất hiện gần ô nhà vừa tác động, gần Player hay tại điểm trống hợp lệ gần ô đó? **Chưa quyết định vị trí rơi.** Đọc mục mới nhất trong GDD trước khi hỏi.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -751,7 +751,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Khi tháo hợp lệ một HouseCell, dự kiến hoàn trả **50% lượng vật liệu xây dựng từng dùng cho ô đó** theo quy tắc chung; **cùng mức mặc định này áp dụng cho HouseCell cuối cùng** nếu tháo ô cuối làm căn nhà biến mất (mục 45–46, 49).
 - **[ĐÃ TRẢ LỜI — MỤC 52]** Ví dụ khi dùng tỷ lệ mặc định 50%: tốn 10 gỗ thì hoàn 5 gỗ, tốn 5 gỗ thì kết quả danh nghĩa 2,5 được **làm tròn xuống còn 2 gỗ**. Không có quy tắc mặc định nâng lên 1 đơn vị khi phần tính nhỏ hơn 1.
 - Chỉ hoàn vật liệu khi tháo HouseCell hợp lệ. Điều kiện nhà liên thông và còn cửa chính (nếu vẫn còn ô), xử lý đồ nội thất/vật gắn, và ngoại lệ tháo ô cuối không cần xác nhận vẫn giữ nguyên.
-- **[ĐÃ TRẢ LỜI — MỤC 52]** Vật liệu hoàn trả dạng số lượng **làm tròn xuống**. **[CHƯA CHỐT]** Nơi cấu hình phần trăm chung (Inspector hay data), hành vi khi túi không đủ chỗ nhận **vật liệu hoàn trả**; các chi phí đặc biệt, nhà xây sẵn và cách lưu chi phí. Không tự dùng quy tắc đồ nội thất tràn túi để quyết định cho vật liệu hoàn trả.
+- **[ĐÃ TRẢ LỜI — MỤC 52–53]** Vật liệu hoàn trả dạng số lượng **làm tròn xuống**; **phần vật liệu vượt sức chứa túi rơi ra đất**, không chặn tháo chỉ vì túi đầy. **[CHƯA CHỐT]** Nơi cấu hình phần trăm chung (Inspector hay data), vị trí vật phẩm rơi; các chi phí đặc biệt, nhà xây sẵn và cách lưu chi phí. Quy tắc vật liệu hoàn trả được xác nhận riêng ở mục 53.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Một biến tỷ lệ refund chung mặc định 0.5 có thể dùng khi tính lượng vật liệu hoàn lại sau kiểm tra tháo; chưa chọn chi tiết Inspector, cách làm tròn hay triển khai Unity.
 
 **[ĐÃ TRẢ LỜI — MỤC 52]** Khi phần vật liệu hoàn trả không nguyên, **làm tròn xuống** (ví dụ 5 gỗ × 50% = 2,5 → 2 gỗ).
@@ -766,9 +766,25 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Với mỗi số lượng vật liệu đếm theo đơn vị cần hoàn trả khi **tháo HouseCell hợp lệ**, lấy phần nguyên **bằng cách làm tròn xuống** kết quả từ lượng vật liệu được tính hoàn theo **tỷ lệ chung của hệ thống**, mặc định **50%** (mục 49–51). Không làm tròn lên hoặc dùng quy tắc 0,5 thành 1.
 - **Ví dụ ở mức mặc định 50%:** tốn **10 gỗ → hoàn 5 gỗ**; tốn **5 gỗ → hoàn 2 gỗ** (2,5 làm tròn xuống); tốn **1 gỗ → hoàn 0 gỗ** (0,5 làm tròn xuống). Không tự thêm điều kiện **tối thiểu được hoàn 1 vật liệu** khi kết quả làm tròn là 0.
 - Áp dụng nhất quán khi tháo từng ô và khi **tháo HouseCell cuối cùng** để phá cả nhà. Các điều kiện nhà phải liên thông, còn cửa chính khi vẫn có ô, ngoại lệ xóa ô cuối không cần xác nhận, và xử lý đồ nội thất/vật gắn vẫn giữ nguyên.
-- **[CHƯA CHỐT]** Nếu túi đồ của Player **không đủ chỗ** cho các vật liệu xây dựng được hoàn, vật liệu vượt sức chứa sẽ **rơi ra đất, chặn tháo**, hay xử lý khác; chưa áp dụng mặc định hành vi thu hồi vật dụng IndoorOnly. Cách lưu tỷ lệ refund và nguồn chi phí xây dựng cũng chưa được duyệt.
+- **[ĐÃ TRẢ LỜI — MỤC 53]** Nếu túi Player không đủ chỗ, vật liệu xây dựng hoàn trả **vừa sức chứa sẽ vào túi, phần vượt sức chứa rơi ra đất**; không chặn tháo chỉ vì túi đầy. **[CHƯA CHỐT]** Vị trí vật rơi, cách lưu tỷ lệ refund và nguồn chi phí xây dựng.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Với một loại vật liệu có số lượng n và tỷ lệ r, tính `floor(n * r)` để ra số lượng hoàn; chỉ thực hiện sau khi xác nhận tháo HouseCell hợp lệ. Không tự viết/sửa mã Unity.
 
-**[CÂU HỎI TIẾP THEO]** Nếu túi Player **không đủ chỗ nhận vật liệu xây dựng hoàn trả** sau khi tháo HouseCell, hệ thống nên **để phần vượt sức chứa rơi ra đất**, **không cho tháo đến khi túi đủ chỗ**, hay chọn phương án khác? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 53]** Nếu túi Player không đủ chỗ nhận vật liệu hoàn trả, phần vượt sức chứa **rơi ra đất**, không chặn thao tác tháo HouseCell chỉ vì túi đầy.
 
 **Trạng thái:** Đây là lựa chọn bên trong **ý tưởng HouseCell đang cân nhắc**; không phê duyệt tính năng này cho V1, chưa triển khai Unity và không thay đổi `main`, gameplay hay roadmap.
+
+
+## 53. Vật liệu hoàn trả vượt sức chứa túi rơi ra đất (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Phần vượt sức chứa rơi ra đất”** khi tháo HouseCell và túi Player không đủ chỗ cho **vật liệu xây dựng được hoàn trả**.
+
+- Khi **tháo HouseCell hợp lệ**, tính số vật liệu xây dựng được hoàn theo **một tỷ lệ chung mặc định 50%**, **làm tròn xuống** theo từng số lượng vật liệu đã dùng (mục 49–52).
+- **Phần vật liệu hoàn trả mà túi Player còn chứa được** sẽ được tự động thêm vào túi. **Phần vượt sức chứa** sẽ **rơi ra đất dưới dạng vật phẩm trong thế giới để nhặt lại**; không mất đi và **không từ chối tháo HouseCell chỉ vì túi đồ đầy**.
+- Quy tắc này **được người dùng xác nhận riêng cho vật liệu hoàn trả**, thay vì suy ra từ quy tắc đã chọn cho đồ nội thất IndoorOnly và vật gắn trên vách/mái. Áp dụng cả khi tháo **HouseCell cuối cùng** làm toàn bộ nhà biến mất (mục 45–46).
+- Chỉ thực hiện trả vào túi hoặc rơi vật liệu **sau khi thao tác tháo dỡ được xác nhận hợp lệ**. Nếu còn HouseCell khác, vẫn phải giữ liên thông và ít nhất một cửa chính hợp lệ; thao tác bị từ chối thì không hoàn vật liệu.
+- **[CHƯA CHỐT]** Vị trí vật liệu rơi và cách chọn chỗ rơi an toàn khi có vật cản; cách xếp chồng vật phẩm, trường hợp nhiều loại vật liệu cùng rơi, thiết kế Inventory/Drop và nơi lưu tỷ lệ chung. Không mặc định vật rơi ngay tại Player hay tâm HouseCell cũ.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Tính lượng hoàn, phân bổ phần vừa sức chứa và tạo vật phẩm rơi cho phần còn lại như một giao dịch nhất quán để tránh thất thoát hoặc nhân đôi. Đây không phải phê duyệt thực hiện code Unity.
+
+**[CÂU HỎI TIẾP THEO]** Khi vật phẩm **tự rơi vì túi Player đầy** trong thao tác tháo/mở rộng HouseCell, hệ thống nên cho chúng xuất hiện **tại vùng ô HouseCell vừa tác động**, **gần Player**, hay **ở điểm trống hợp lệ gần ô HouseCell đó**? Chưa chọn vị trí rơi.
+
+**Trạng thái:** Chỉ ghi nhận lựa chọn trong **hệ thống HouseCell đang cân nhắc**; chưa phê duyệt xây nhà cho V1, chưa triển khai Unity và không đổi `main`, gameplay hay roadmap.
