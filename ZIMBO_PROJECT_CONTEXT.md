@@ -538,59 +538,62 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 - Đã nâng lên mục 10A và checklist của **`AI_PROJECT_WORKING_RULES.md`**, phân biệt tài liệu AI nội bộ với README/API docs sản phẩm và yêu cầu quyền ghi riêng. Nếu repo mới chưa có nhánh `ai-context`, tạo nhánh riêng khi được ủy quyền mà không tạo commit tài liệu tạm trên main; kiểm tra nhánh trước/sau; không merge tài liệu AI vào nhánh gameplay. Không tự rewrite lịch sử cũ nếu main từng chứa tài liệu AI.
 - Các bản cập nhật ở lượt này **chỉ áp dụng trên `ai-context`**; `main` và nhánh gameplay không chỉnh sửa. Phạm vi quyền ghi vẫn chỉ gồm những tài liệu cụ thể mà người dùng đã cho phép.
 
-## AU. Roadmap dashboard V1 — 15 hệ thống, 59 đầu việc, baseline 47.775% (2026-10-31)
 
-- User requested a durable visual progress tracker from current state to 100% complete V1. AI created downloadable workbook Zimbo_Game_Progress_Roadmap_V1.xlsx as a conversation artifact only, NOT committed into repo. Sheets: Dashboard with formulas and phase chart; Cong viec with 59 task rows, editable completion column G; Lo trinh with milestones and definition of done.
-- **Verified latest GitHub main HEAD d7a6cc427a86f0af32f64de695d58f95f1719730** with message Complete Bat Wave Attack and Grass Interaction (2026-10-30 21:14:10Z). User already committed the Bat/Grass milestone; do not repeatedly remind same commit. Check code commit includes Bat Wave visuals and Attack, prefabs/scene; Editor Play Mode Save script does NOT appear in main Editor folder, so do not claim saved there.
-- **47.775% is an ESTIMATE derived from agreed provisional V1 scope, not measured release readiness.** Modules with weight -> current progress: A Foundation 7%->80%; B Player/Aim/Camera 7%->85%; C Weapons/Reload 9%->90%; D Projectile/Impact/Grass 6%->92.5%; E Bat Wave 6%->77.5%; F Zimbo AI 8%->85%; G Zimbo HP/Death 6%->92.5%; H Zimbo Attack + Player HP 9%->0%; I Enemy Spawner 7%->0%; J Gameplay loop/objectives 8%->0%; K UI/HUD/Menu 5%->10%; L Audio 4%->0%; M Gameplay Save/Load 4%->0%; N Level/World content 7%->60%; O Optimization/QA/Release 7%->12.5%. Sum weights 100 and weighted progress ~47.8.
-- 59 task weights within each module sum 100. Overall = sum(module weight × module completion). **100%** means planned tasks tested and a coherent PC V1 playable beginning-to-end with enemy attacking Player, HP/death, spawn, objectives, UI, audio, save/continue, content, optimization and build QA. This roadmap is provisional until the user decides game design/target release scope; extra features can change weights and denominator.
-- Priority next milestone M1 = Player HP + Zimbo Attack; then Death/Game Over; Enemy Spawner/waves; goals & gameplay loop; HUD menus, audio; content; actual gameplay Save/Load; QA and PC build. Existing main has Zimbo movement/health but no PlayerHealth or EnemyAttack code evident; do not equate code presence with Unity test success.
-- On future confirmed milestones, suggest gameplay commits if not already committed, update this running roadmap in ZIMBO_PROJECT_CONTEXT.md **only on ai-context** under allowed write permissions; never commit AI progress docs on main. For detailed Excel edits, user can re-upload workbook or regenerate within conversation. No automatic monitoring outside active chat.
+## AU. Dashboard Roadmap V1 — 15 hệ thống, 59 đầu việc, ước tính ban đầu 47.775% (31/10/2026)
 
-## AV. Living GDD v0.1 — thiết kế game và tiếp nối xuyên cuộc trò chuyện (2026-10-31)
-
-- User explicitly asks for a **persistent, gradually completed Game Design Document** for Zimbo.exe, including capturing all design descriptions in future messages, asking focused clarification questions when necessary, and maintaining continuity across chats.
-- New file **ZIMBO_GAME_DESIGN_DOCUMENT.md** created on **ai-context** (not main), starting v0.1 **draft/incomplete**, with confirmed/current features distinguished from hypotheses, unanswered design issues, and approval criteria for v1.0. It is a game-vision/intent source of truth rather than a retrospective of code implementation.
-- Universal rule added to **AI_PROJECT_WORKING_RULES.md** (section 11A): for all game projects read and maintain GDD; identify player-confirmed decisions versus discussed ideas, implementation facts, AI proposals and open questions; gently ask one meaningful open design question per turn; track decisions and align roadmap/features with GDD; read GDD on every new chat. All AI documents must be in each repository's **ai-context**, within explicit file-write authorizations.
-- Existing facts from project context include 2.5D XZ pixel-art Unity gameplay, WASD and mouse aim, AK/Pistol/Shotgun/Bat, ZimboSmall AI and hit/death, material impacts and bush leaves, PC priority. Actual genre/high concept, core/session/meta loops, win/loss, survival systems, crafting/inventory role, narrative, world structure and full V1 target **HAVE NOT YET been approved by user**; must not guess or claim a fully specified GDD.
-- Critical first clarification to user: **What is the central player fantasy / objective and gameplay loop of Zimbo.exe?** Next questions should depend on the answer. The previous 47.8% roadmap baseline is provisional and must be revised based on approved GDD. Game code main unchanged.
-
-## AW. Khôi phục định hướng game từ Project files (2026-10-31)
-
-- User asked whether AI can inspect **other chats of this same Project** to recover earlier GDD statements. AI **cannot directly open all complete chat transcripts**; only partial Project conversation context provided in current session, Project files, Library-accessible sources and GitHub handoff can be checked.
-- Found earlier Project file **Zimbo_Project_Audit_2026-10-29.md** via Project/Library search, which explicitly states that prior user chat described game as **2.5D top-down pixel-art survival against many Zimbo, like Vampire Survivors**. This is **secondary evidence of prior user intent**, NOT an original GDD or a currently reconfirmed design decision.
-- Same audit records player-requested Zimbo physics/crowd requirements: real collision, obstacle-aware routing, reduce overlap as swarms gather, optimize high enemy counts. This supports core design direction, but enemy count/FPS and spawn mechanics remain unspecified.
-- A separate old daily-report Project file mentions a team having drafted GDD sections on core loop, win/loss, input and scoring, but there is no actual GDD content accessible and insufficient evidence that this report's GDD is definitely Zimbo.exe. Do not transplant details or assert document was read.
-- Added archive discoveries and provenance/status to **ZIMBO_GAME_DESIGN_DOCUMENT.md** at section 17 and updated Q1 to confirm current survival-horde direction. Users can provide actual old GDD or explicit descriptions to refine. Main gameplay branch unchanged.
-
-## AX. Quy tắc chọn nhanh khi hỏi + Khác / Ghi chú (2026-10-31)
-
-- Người dùng yêu cầu khi AI hỏi/đề nghị chốt thiết kế, nhất là GDD, nên ưu tiên **mẫu chọn nhanh/tích chọn**, để người dùng không phải gõ lại dài dòng.
-- Luôn đưa **“Khác / Không có ý đúng”** và ô **“Ghi chú thêm (tùy chọn)”** hoặc cách trả lời tự do, để người dùng diễn giải hoặc sửa ý AI gợi ý. Chọn radio cho một đáp án, checkbox cho nhiều đáp án, câu đơn giản không ép dùng form chiếm chỗ.
-- GDD: hỏi **một điểm trọng tâm mỗi lượt**, có thể có “Chưa quyết định”. Ghi nhận cả đáp án và ghi chú; chỉ biến thành quyết định GDD khi người dùng đã xác nhận. Không cần bảng form dài cho câu hỏi đơn.
-- Quy tắc này đã được thêm vào **AI_PROJECT_WORKING_RULES.md mục 11B + checklist**, áp dụng **mọi dự án**. Hai bản tài liệu chỉ commit trên `ai-context`, không đưa vào gameplay/main.
-
-## AY. Xác nhận định hướng GDD: tương tự nhưng khác Vampire Survivors (2026-10-31)
-
-- User submitted interactive GDD choice: **"Tương tự nhưng có nhiều điểm khác biệt"** to question whether Zimbo.exe is still horde-survival against Zimbo, with inspiration comparable to *Vampire Survivors*.
-- Treat as **user-confirmed broad resemblance AND significant differences**, NOT affirmation of any individual Vampire Survivors mechanism. Precise defining differences, manual/auto combat, progression, map structure, and win/loss are OPEN until user answers.
-- Updated ZIMBO_GAME_DESIGN_DOCUMENT.md main genre table, one-line vision, Q1, and change log on ai-context; all gameplay and user branches unaffected.
-- Next GDD question: let user CHECK MULTIPLE likely differences (e.g. manual mouse-aim shooting, world exploration/chunks, inventory/crafting/survival, quests/story, enemy AI/physics, character progression), with Other and freeform notes. These are EXAMPLES only; do not record as GDD decisions until selected by user.
+- User yêu cầu dashboard tiến độ trực quan, theo dõi từ hiện trạng đến 100% Game V1. AI tạo file Excel **Zimbo_Game_Progress_Roadmap_V1.xlsx** là artifact của cuộc trò chuyện, **CHƯA commit repo**. Các sheet: Dashboard có công thức và biểu đồ pha; Cong viec có **59 dòng** task và cột G điều chỉnh % hoàn thành; Lo trinh có các milestone và điều kiện hoàn thành.
+- Đã kiểm tra main HEAD **d7a6cc427a86f0af32f64de695d58f95f1719730**, commit message **Complete Bat Wave Attack and Grass Interaction**, lúc **2026-10-30 21:14:10Z**. User **đã commit milestone Bat/Grass**, không nhắc lại. Commit chứa Wave Attack/Visual, prefab và Scene; **script Editor Play Mode Save không thấy trong thư mục Editor của main**, không khẳng định đã commit nó.
+- **47.775% CHỈ LÀ ƯỚC TÍNH theo phạm vi V1 tạm trước khi chốt GDD**, không phải độ sẵn sàng phát hành đã đo. Trọng số→mức hoàn thành tại mốc: **A Foundation 7%→80%; B Player/Aim/Camera 7%→85%; C Weapons/Reload 9%→90%; D Projectile/Impact/Grass 6%→92.5%; E Bat Wave 6%→77.5%; F Zimbo AI 8%→85%; G Zimbo HP/Death 6%→92.5%; H Zimbo Attack + Player HP 9%→0%; I Enemy Spawner 7%→0%; J Gameplay loop/objectives 8%→0%; K UI/HUD/Menu 5%→10%; L Audio 4%→0%; M Gameplay Save/Load 4%→0%; N Level/World content 7%→60%; O Optimization/QA/Release 7%→12.5%.** Tổng trọng số **100%**, tiến độ quy đổi **~47.8%**.
+- Các phần việc trong mỗi module tổng trọng số 100%; tiến độ toàn game = tổng (trọng số module × % hoàn thành). **100%** chỉ khi các đầu việc đã test và PC V1 có thể chơi xuyên suốt với Zimbo tấn công, Player HP/chết, Spawner, mục tiêu gameplay, UI, audio, Save/Continue, content, QA/tối ưu và PC build. Roadmap **tạm**, cần tính lại khi user chốt GDD; tính năng mới đổi mẫu số/trọng số.
+- Ưu tiên đề xuất lúc đó: **M1 Player HP + Zimbo Attack** → Death/Game Over → Enemy Spawner/waves → gameplay loop → HUD/Menu/Audio → Content → Save/Load gameplay thật → QA/PC build. Main có Zimbo movement/health, chưa thấy PlayerHealth hoặc EnemyAttack code; có code không đồng nghĩa Unity test thành công.
+- Khi milestone mới được user xác nhận, nhắc gameplay commit nếu chưa commit; cập nhật hồ sơ tiến độ **chỉ trên ai-context khi được phép**, không commit tài liệu AI lên main. Nếu cần sửa workbook Excel, user có thể tải lại file hoặc tạo lại trong chat. Không giám sát tiến độ tự động ngoài phiên.
 
 
-## AZ. GDD định hướng thế giới và sinh tồn (31/10/2026)
+## AV. Bắt đầu GDD sống v0.1 và duy trì xuyên các cuộc trò chuyện (31/10/2026)
 
-User confirmed free mouse aim, exploration of large multi-Chunk world, pathfinding/physical/vision-aware Zimbo, and some character/gear/skill progression. Zimbo occur scattered during normal world exploration, not routine continuous waves. Day/night clock and weather are in scope as direction; Blood Moon is the special mass-encounter event. Destructible containers may yield ammo, supplies, medical items, weapons or upgrades. Online multiplayer via join code/password/public and eating/drinking survival are being considered, NOT finalized. Updated GDD section 18 on ai-context. AI suggested A sandbox, B safehouse expeditions, C hybrid; none chosen. Revisit 47.8% roadmap after game scope is decided. Next ask user a single-choice design direction with Other and optional note. Do not modify main.
+- User muốn **Game Design Document được duy trì lâu dài, hoàn thiện dần**, lưu mọi mô tả game mới, hỏi điều quan trọng còn thiếu và tiếp tục giữa các chat.
+- Đã tạo file **ZIMBO_GAME_DESIGN_DOCUMENT.md** trên **ai-context**, GDD v0.1 ban đầu **DRAFT/CHƯA ĐỦ**, tách tính năng đã được user chốt, hiện trạng code và giả định; có câu hỏi mở và tiêu chí đạt GDD v1.0. Đây là **nguồn định hướng game muốn trở thành gì**, không phải bảng liệt kê code đã viết.
+- Đã thêm mục **11A** vào **AI_PROJECT_WORKING_RULES.md** dùng cho mọi game: đọc/duy trì GDD, phân biệt user-confirmed và ý tưởng/triển khai/AI đề xuất/chưa chốt, hỏi mỗi lượt một câu lớn có ý nghĩa, theo dõi quyết định và đối chiếu roadmap; chat mới đọc GDD. Tài liệu AI chỉ ở nhánh **ai-context** mỗi repo, trong quyền ghi.
+- Hiện trạng được biết tại mốc AV: Unity 2.5D XZ pixel art; WASD và ngắm chuột; AK/Pistol/Shotgun/Bat; ZimboSmall AI/hit/death; material Impact và lá bụi; ưu tiên PC. **LÚC ĐÓ CHƯA CHỐT** genre/high concept, core/session/meta loop, thắng/thua, sinh tồn, crafting/inventory, narrative, map structure và V1 scope; các quyết định **Q107–123 về sau đã lần lượt chốt nhiều mục** nên không lấy trạng thái cũ để phủ quyết.
+- Câu hỏi mở đầu từng đặt: **mục tiêu/trải nghiệm/vòng lặp gameplay trung tâm của Zimbo.exe là gì?** Dashboard ~47.8% là baseline tạm, phải tính lại theo GDD được chốt; không sửa main gameplay.
 
-## BA. Open world shelter undecided; capability constraints and design alternatives (2026-10-31)
 
-- User did **NOT choose** proposed gameplay models A/B/C. **Confirmed**: wants an open world and exploration; do not pretend user settled on an expedition hub or fixed base.
-- User struggles with full house modelling; can make a limited set of outdoor items, tools, devices and spiked fences. Pure outdoor setup has no rain shelter; physical roof blocks Player in existing inclined 2.5D camera; full crafting requires recipes, resource gathering, 3D placement code.
-- **Shelter/building/crafting remain undecided**, rather than confirmed features or explicitly rejected ones. Do not insist building complete house interiors or full crafting as a prerequisite to reaching gameplay milestone.
-- Updated living ZIMBO_GAME_DESIGN_DOCUMENT.md section 19, v0.3, documenting user facts, production limits, and AI-proposed paths: found shelter (no player-built house), small placeable outdoor camp with simple roof, mixed sites + placeables, or no mandatory shelter/hunger penalty. Treat as suggestions until chosen.
-- Proposed minimal technical split: hide/fade only ROOF visual when occluding Player while ShelterZone weather-protection trigger remains active; world placement using ground-plane XZ raycast, preview/validation, prefab and collider; check Zimbo NavMesh when dynamic obstacles placed. Crafting and multiplayer should be carefully scoped, not assumed.
-- Next GDD question, ONE multiple-choice with Other and optional notes: V1 shelter role (none / found world shelters / placeable simple outdoor structures / combination / undecided / other). Do not revise previous 47.8% weighted game progress as if new gameplay scope had been approved.
+## AW. Khôi phục ý định GDD từ các file Project (31/10/2026)
 
+- User hỏi AI có thể đọc các cuộc chat khác trong cùng Project để khôi phục câu GDD trước đó không. AI **không thể tự mở toàn bộ nội dung mọi chat**; chỉ thấy phần Project conversation context được cung cấp ở phiên, file Project/Library đọc được và hồ sơ GitHub.
+- Từ Project/Library tìm thấy **Zimbo_Project_Audit_2026-10-29.md** ghi rằng chat cũ mô tả **Zimbo.exe là game 2.5D top-down pixel-art, sinh tồn trước nhiều Zimbo, có nét giống Vampire Survivors**. Đây là **bằng chứng gián tiếp về ý định trước đây**, không phải bản GDD gốc hay lựa chọn thiết kế user mới xác nhận lúc đọc.
+- Audit còn ghi yêu cầu Zimbo có va chạm vật lý thật, tìm đường tránh vật cản, giảm chồng nhau khi thành đàn, tối ưu số lượng địch lớn. Tuy nhiên chưa có mục tiêu FPS/số lượng địch/spawn cụ thể.
+- File báo cáo ngày cũ của Project nhắc nhóm từng viết GDD về core loop, thắng/thua, input, scoring, nhưng **không truy cập được nội dung GDD gốc và chưa đủ căn cứ gắn báo cáo chắc chắn với Zimbo.exe**. Không tự sao chép chi tiết hoặc nói đã đọc tài liệu không truy cập được.
+- Đã ghi nguồn/bằng chứng và trạng thái vào GDD §17, chỉnh Q1 làm rõ hướng survival-horde. User có thể cung cấp GDD gốc nếu muốn. Main gameplay không đổi.
+
+
+## AX. Quy tắc hỏi bằng lựa chọn nhanh và ghi chú tự do (31/10/2026)
+
+- User muốn AI hỏi GDD bằng **chọn nhanh/radio/checkbox**, tránh gõ dài; luôn có **Khác / Không có ý phù hợp** và **Ghi chú thêm** không bắt buộc, đồng thời chấp nhận phản hồi tự do.
+- Chỉ **một câu hỏi có giá trị mỗi lượt**, có **Chưa quyết định** khi hợp lý; radio cho lựa chọn duy nhất, checkbox cho đa lựa chọn; không lạm dụng form. Ghi nhận cả đáp án và ghi chú, ghi chú trực tiếp của user ưu tiên và chỉ chốt sau khi user xác nhận.
+- Đã thêm quy tắc vào **AI_PROJECT_WORKING_RULES.md §11B** + checklist, dùng cho mọi dự án; tài liệu chỉ commit ai-context, không main.
+
+
+## AY. Định hướng tương tự nhưng khác Vampire Survivors (31/10/2026)
+
+- User chọn **“Tương tự nhưng có nhiều điểm khác biệt”** cho câu hỏi Zimbo.exe có còn hướng horde-survival tương tự *Vampire Survivors* không. Chỉ xác nhận **giống ở mức khái quát và có khác biệt lớn**, **không** tự xác nhận auto-attack, lựa chọn thẻ, reset run hoặc bất kỳ cơ chế cụ thể của game tham khảo.
+- Thời điểm này chi tiết khác biệt, cách đánh tay/tự động, progression, map và thắng/thua còn mở; **Q107–120 sau đó đã làm rõ phần đáng kể**. Đã cập nhật bảng genre, vision một câu, Q1 và changelog GDD trên ai-context, không ảnh hưởng gameplay/nhánh người dùng.
+- Câu hỏi theo sau lúc đó là chọn nhiều điểm khác biệt (ví dụ bắn ngắm chuột, khám phá Chunk, inventory/crafting/survival, quest/story, AI vật lý và progression), có Khác/Ghi chú; **ví dụ không phải quyết định đã duyệt** nếu chưa chọn.
+
+
+## AZ. Định hướng GDD về thế giới và sinh tồn (31/10/2026)
+
+- User xác nhận ngắm chuột tự do, khám phá thế giới rộng nhiều Chunk, Zimbo biết tìm đường, có va chạm vật lý/tầm nhìn, có progression nhân vật/trang bị/kỹ năng. Zimbo thường **rải rác trong thế giới**, không wave liên tục; **Blood Moon** là sự kiện đặc biệt đông địch, còn ngày/đêm và thời tiết là định hướng thế giới. Thùng/vật thể phá được có thể cho đạn, tiếp tế, đồ hồi phục, vũ khí, upgrade.
+- Lúc đó **multiplayer qua join code/password/public** và ăn/uống mới đang cân nhắc, **chưa chốt**; về sau §110 duyệt Single-player V1/multiplayer sau, §112 duyệt đói/khát. GDD §18 được cập nhật trên ai-context. Các đề xuất AI A sandbox, B trú ẩn làm trung tâm thám hiểm, C kết hợp **lúc đó chưa chọn**; §107 về sau đã chốt Sandbox. Baseline roadmap 47.8% cần điều chỉnh theo scope sau khi duyệt. Không sửa main.
+
+
+## BA. Thế giới mở, hệ trú ẩn chưa chốt và giới hạn năng lực tạo asset lúc đó (31/10/2026)
+
+- User **KHÔNG chọn** các mô hình A/B/C được đề xuất lúc đó; **đã chốt mong muốn thế giới mở/khám phá**, chưa quyết kiểu hub thám hiểm hay căn cứ cố định.
+- User gặp khó khi làm model nhà hoàn chỉnh, chỉ tạo được số lượng hạn chế vật dụng ngoài trời, thiết bị, công cụ, hàng rào gai. Đồ ngoài trời thuần túy không có mái trú mưa; mái vật lý có thể che Player dưới camera 2.5D nghiêng; hệ Crafting toàn diện cần recipe, resource gathering và code placement 3D.
+- **TẠI THỜI ĐIỂM BA**, hệ trú ẩn/xây nhà/Crafting chưa chốt hoặc loại bỏ; không được ép nội thất nhà phức tạp làm tiền đề milestone. **Đã được thay thế về phạm vi sau này** bởi Q111 (HouseCell thuộc V1) và Q123 (Crafting rộng V1), không dùng cảnh báo lịch sử này để giảm scope.
+- GDD §19 v0.3 ghi nhận giới hạn sản xuất và các đề xuất AI: trú ẩn có sẵn không xây, điểm cắm trại nhỏ có mái, kết hợp nơi sẵn+đồ đặt, hoặc không có yêu cầu trú mưa/penalty bắt buộc. Đây **chỉ là phương án AI lúc đó**, không được tự coi đã chọn.
+- Đề xuất kỹ thuật tối giản lúc đó: chỉ ẩn/fade **visual mái** khi che Player, nhưng **ShelterZone trigger bảo vệ thời tiết** vẫn tồn tại; đặt object theo XZ raycast, preview/validation, prefab/collider, tính đến NavMesh Zimbo khi đặt vật cản động. Đây là **đề xuất lịch sử**, không chứng minh đã code hay user duyệt đầy đủ. Lúc đó câu hỏi tiếp theo gợi ý vai trò trú ẩn V1 bằng lựa chọn; GDD §111 đã làm rõ HouseCell về sau. Không dùng baseline roadmap 47.8% như tiến độ đo sau khi scope đổi.
 
 ## BB. Ý tưởng nhà trọn bộ và ba loại vị trí đặt (31/10/2026)
 
