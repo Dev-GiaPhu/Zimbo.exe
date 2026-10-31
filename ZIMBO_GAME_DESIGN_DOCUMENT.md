@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.3 — thu thập quyết định thế giới mở và ràng buộc trú ẩn; CHƯA HOÀN CHỈNH
+> **Phiên bản:** 0.4 — bổ sung phương án nhà nguyên khối/mở rộng; mọi chi tiết của cơ chế xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -219,3 +219,36 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 **Trong bản game đầu tiên, vai trò của việc trú ẩn bạn muốn là gì?** Chọn một: (1) không cần trú ẩn, (2) tìm nơi che mưa có sẵn trên bản đồ, (3) đặt các công trình nhỏ ngoài trời, (4) kết hợp 2+3, (5) chưa quyết định, (6) khác. Luôn có ô Ghi chú thêm tùy chọn.
 
 **Trạng thái GDD:** v0.3 đang xây dựng. **Roadmap trước đó là phạm vi giả định**, không tự thêm xây nhà/crafting đầy đủ vào V1 trước khi người dùng đồng ý.
+
+
+## 20. Ý tưởng nhà nguyên khối và mở rộng tự động (31/10/2026) — ĐANG CÂN NHẮC, CHƯA CHỐT
+
+### 20.1 Nguyên văn ý tưởng được diễn giải trung thành
+
+- Người dùng không chọn phương án trú ẩn có sẵn, thay vào đó đưa **ý tưởng riêng** về căn nhà được chế tạo/đặt như **một công trình hoàn chỉnh**: sàn, vách, mái, cửa có sẵn trong một mẫu. **Không bắt người chơi đặt từng mảnh tường/sàn/mái**.
+- Khi muốn căn nhà rộng hơn, người chơi ra lệnh **mở rộng nhà**; hệ thống chỉ cho phép mở rộng vào **vùng không bị cản**, không bắt xây thủ công từng phần. Quy tắc kích thước, hình dáng, mức nâng cấp, cách nối và chi phí chưa chốt.
+- Vật thể đặt được chia theo **ba nhóm vị trí hợp lệ**: **(1) chỉ ngoài trời, (2) chỉ trong nhà, (3) cả hai**. Danh sách vật thể/ngoại lệ chưa chốt.
+- Trên bản đồ có **một số ít nhà với kích thước và hình dạng khác nhau**. Chưa chốt nhà có sẵn là nhà tự nhiên/bỏ hoang, công trình được xây bởi người chơi, hay cả hai; chưa chốt khả năng sở hữu/cải tạo nhà có sẵn.
+- Toàn bộ mục 20 là **ý tưởng đang cân nhắc**, chưa phải hệ thống đã phê duyệt, chưa yêu cầu bắt đầu code và không tự cộng vào tiến độ hoàn thiện.
+
+### 20.2 Đề xuất AI để biến ý tưởng thành hệ thống khả thi — CHƯA ĐƯỢC CHỌN
+
+- **HousePrefab**: mỗi kiểu nhà là một prefab gốc chứa floor, wall, door, roof (roof có renderer riêng), collider/entry và dữ liệu vùng nội thất. Người dùng chế tạo hoặc thu được một “bản thiết kế/công trình”, xem trước nguyên căn rồi đặt một lần.
+- **ExpansionFootprint**: nhà giữ lưới ô trên mặt đất XZ làm vùng chiếm chỗ. Nút mở rộng kiểm tra biên theo 4 hướng/ô kề và đất có vật cản; nếu hợp lệ, có thể nâng cấp nguyên prefab theo cấp nhà hoặc nối một module mở rộng định hình sẵn. Đây là **hai phương án kỹ thuật**, chưa chọn. Chỉ dùng các hình/mẫu đã thiết kế để tránh phải dựng mái/tường tự động với hàng chục tổ hợp phức tạp.
+- **PlacementRule**: OutsideOnly / InsideOnly / Anywhere, được lưu ở dữ liệu item/placeable. Kiểm tra cả **vùng đặt** và **vùng nhà**, tránh chỉ dựa vào collider mái có thể đã bị tắt render.
+- **Roof visibility**: tách mái làm renderer/nhóm visual riêng, ẩn/hiển thị khi camera che người chơi hoặc người chơi vào nhà; collider/logic che mưa vẫn hoạt động dù mái ẩn. Cần thử pixel-art URP và độ nhìn rõ Player.
+- **Ít kiểu nhà**: ưu tiên 2–3 mẫu prefab dễ tái sử dụng/kích thước khác nhau trước, dùng decor/texture để tạo đa dạng, tránh model lượng lớn.
+- **Nhà và vật cản runtime**: kiểm tra vị trí dự kiến, không đè lên Player, vật cản, vật thể đã đặt, nhà khác; đồng bộ NavMesh/đường đi Zimbo khi công trình mới xuất hiện. Multiplayer chỉ đang cân nhắc: không triển khai mạng lúc này, nhưng cần lưu dữ liệu vị trí/cấp nhà độc lập với renderer.
+- **Crafting tối giản**: có thể chế tạo “gói xây nhà” từ nhóm nguyên liệu; chưa cần recipe từng mảnh tường/sàn/mái. Nâng cấp/mở rộng có thể trừ tài nguyên một lần. Các yêu cầu này đều chỉ là hướng AI gợi ý.
+
+### 20.3 Rủi ro và các quyết định còn mở
+
+1. **Mở rộng kiểu nào?** A nâng cấp thay trọn mẫu nhà lớn hơn; B nối phòng module đã làm sẵn vào cạnh trống; C cho cả hai; D chưa quyết định/khác. Đây là câu hỏi ưu tiên tiếp theo.
+2. Quy tắc nhà có sẵn trên map: có cho người chơi chiếm dụng, sửa hoặc nâng cấp không?
+3. Khi không có vùng trống: chặn thao tác, báo lý do, hoàn trả tài nguyên; xử lý vật thể nằm trong vùng bị mở rộng?
+4. Quy tắc mái/độ cao/entrance, vùng “trong nhà”, mái che thời tiết và tác động của Trăng Máu.
+5. Bản đầu tiên có xây nhà không, hay chỉ prototype đặt prefab? Không mặc định scope để ảnh hưởng % roadmap.
+
+### 20.4 Nhật ký
+
+**31/10/2026:** Người dùng chọn **“Chỉ có ghi chú”**, mô tả nhà hoàn chỉnh tạo trong một bước, mở rộng khi có chỗ, ba loại vật dụng đặt theo trong/ngoài nhà, và một số ít nhà nhiều kiểu/kích thước trên bản đồ. **Chưa chốt** làm tính năng này, phương án mở rộng hay phạm vi V1.
