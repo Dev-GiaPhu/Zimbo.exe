@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.99 — Q111: phê duyệt hệ thống HouseCell thuộc phạm vi Game V1; chưa triển khai hoặc test Unity
+> **Phiên bản:** 0.100 — Q112: Game V1 bắt buộc có cả chỉ số đói và khát (không phải GDD v1.0)
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** **GDD v0.99 §111** — Người dùng trực tiếp chọn **“Đưa hệ thống HouseCell vào phạm vi V1”** (không có ghi chú). Đây là **QUYẾT ĐỊNH MỚI NHẤT VỀ PHẠM VI PHÁT HÀNH**: **GAME V1 SẼ CÓ HỆ THỐNG XÂY NHÀ HOUSECELL**, bao gồm thiết kế xây/mở rộng/tháo dỡ nhà và chỉnh sửa prefab vách/cửa, quản lý các ô nhà có sẵn, chi phí, Inventory và những quy tắc đã được xác nhận ở §§20–106. **ĐÁNH DẤU RÕ HOUSECELL ĐÃ DUYỆT VÀO PHẠM VI GAME V1, thay thế mọi dòng lịch sử trước §111 nói HouseCell 'CHƯA DUYỆT V1'**, nhưng **KHÔNG TỰ TUYÊN BỐ ĐÃ TRIỂN KHAI, COMPILE, TEST UNITY, HOẶC TOÀN BỘ ĐIỀU KIỆN THỰC THI ĐÃ XONG**. Các chi tiết còn bỏ ngỏ vẫn chưa tự chốt, và việc đưa vào V1 không làm V1/GDD hoàn tất. §110: Game V1 chỉ Single-player nhưng code cần được thiết kế sẵn để thêm Multiplayer sau, tránh phải viết lại toàn bộ; HouseCell cũng chịu ràng buộc kiến trúc tương lai này. §107: Sandbox thế giới mở, XP từ Zimbo lên cấp nhận thẻ, nhặt thẻ hiếm. §§108–109: hậu quả chết tùy preset độ khó. **Q112 CHƯA TRẢ LỜI — CORE V1 SURVIVAL SCOPE:** V1 có cơ chế **đói và/hoặc khát** ảnh hưởng trực tiếp đến sinh tồn không? (A) có cả đói và khát; (B) chỉ có đói, không bắt quản lý khát; (C) không có thanh đói/khát bắt buộc, thực phẩm/đồ uống có thể là vật phẩm hồi phục/buff nếu người dùng muốn; Chưa quyết định/Khác/ghi chú. Không tự chọn cách số liệu/hiệu ứng của meter. **Hỏi các quyết định V1 lớn**, không quay lại vi mô HouseCell. Chỉ GDD+Context trên ai-context, không sửa main/gameplay/roadmap.
+6. **Tiếp tục ở đâu:** **GDD v0.100 §112** — Người dùng chọn **“V1 có cả chỉ số đói và khát bắt buộc”** (không có ghi chú khác). **HAI CHỈ SỐ SINH TỒN ĐÓI và KHÁT ĐỀU THUỘC PHẠM VI GAME V1**: Player phải quản lý thức ăn và nước uống; không còn là ý tưởng chỉ cân nhắc hay buff tùy chọn. **CHƯA CHỐT** cách tụt, mức ảnh hưởng khi cạn, cơ chế dùng/kiếm đồ ăn nước uống, độ khó điều chỉnh mức nào, số liệu, UI và chế biến; không tự đặt penalty hay khẳng định Player chết tức thì. Các thông số cân bằng của hệ thống khi triển khai phải chỉnh được Unity Inspector (§77), không hỏi lại. **Q111 ĐÃ DUYỆT HOUSECELL TRONG GAME V1** và các luật §§20–106 vẫn áp dụng; chưa code/test Unity HouseCell/Hunger/Thirst. §110: Game V1 single-player nhưng kiến trúc chuẩn bị multiplayer sau để tránh viết lại toàn bộ. §107: Sandbox mở không kết thúc bắt buộc, Zimbo rơi XP/lên cấp nhận thẻ nâng cấp, có thẻ hiếm trong thế giới. §§108–109: chết phụ thuộc preset độ khó. **Q113 CHƯA TRẢ LỜI — SCOPE V1 NPC/NHIỆM VỤ:** (A) V1 có NPC và nhiệm vụ tự chọn; (B) V1 có nhiệm vụ/mục tiêu khám phá tự chọn không cần NPC giao; (C) V1 không có hệ nhiệm vụ, tập trung Sandbox sinh tồn tự do; Chưa quyết định/Khác/ghi chú. Không nhầm với end-game bắt buộc đã loại ở §107. Ưu tiên các câu trọng tâm để GDD v1.0 đủ định hướng; **v0.100 KHÔNG có nghĩa đã đạt v1.0**. Chỉ ghi GDD + Project Context trên `ai-context`, không sửa `main`/gameplay/roadmap.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 8. **[ĐÃ XÁC NHẬN — §77] Nguyên tắc chung cho thông số cân bằng:** Các giá trị số phục vụ **cân bằng gameplay của Zimbo.exe** mà người dùng đưa ra là **giá trị MẶC ĐỊNH BAN ĐẦU để test**, **phải chỉnh được trong Unity Inspector khi triển khai**, không hard-code thành hằng số bất biến. Ví dụ HouseCell: 8/4/2 nguyên liệu, tăng 10%, mốc 5 HouseCell/bậc, hoàn 50%; những con số cân bằng gameplay khác cũng tuân theo nguyên tắc này. **KHÔNG tiếp tục hỏi từng thông số có chỉnh được trong Inspector không**. Hỏi cơ chế gameplay/UX thực sự chưa quyết định; nếu cần kiểm tra phạm vi min/max an toàn thì đó là vấn đề kỹ thuật khác, không tự ấn định. Quy tắc này không có nghĩa đã phê duyệt hoặc triển khai HouseCell hay tự đổi các logic gameplay phi tham số.
 
@@ -79,7 +79,8 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 - **[HIỆN CÓ]** Player đi WASD/phím mũi tên, ngắm theo con trỏ chuột qua ray lên XZ; các sprite nhân vật theo 4 hướng. Camera Face điều khiển góc nhìn và giới hạn pitch X; yaw theo hệ thống ngắm hiện hành.
 - **[HIỆN CÓ]** Trang bị/đổi vũ khí bằng các slot; animation được điều khiển theo WeaponVisualData.
-- **[CHƯA CHỐT]** Tốc độ/độ thử thách mục tiêu cuối cùng, stamina, né, chạy nước rút, tương tác E, đeo đồ, khả năng mang vật phẩm, HP tối đa, hồi máu, đói/khát, skill/progression.
+- **[ĐÃ CHỐT PHẠM VI GAME V1 — §112]** Player có **cả đói và khát bắt buộc**, cần quản lý thức ăn và nước uống. Chưa quyết định cách giảm/chế tài khi thiếu và chi tiết cân bằng/UI.
+- **[CHƯA CHỐT]** Tốc độ/độ thử thách mục tiêu cuối cùng, stamina, né, chạy nước rút, tương tác E, đeo đồ, khả năng mang vật phẩm, HP tối đa, hồi máu, chi tiết skill/progression.
 - **[ĐỀ XUẤT TECHNICAL MILESTONE, CHƯA PHẢI GDD CHỐT]** Player HP, nhận sát thương, hit feedback và Player Death trước khi mở rộng enemy spawn.
 
 ## 5. Chiến đấu và vũ khí
@@ -110,7 +111,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 - **[ĐÃ CHỐT PHẠM VI GAME V1 — §111]** **Hệ HouseCell thuộc V1**, bao gồm việc chế tạo/sử dụng item cấu kiện, dùng tài nguyên và tương tác Inventory/loot như các lựa chọn HouseCell đã xác nhận. Đây là phạm vi **thiết kế phải phát triển**, chưa phải tính năng đã có ở Unity; không mặc định toàn bộ hệ sinh tồn/crafting ngoài HouseCell thuộc V1.
 - **[CÓ ASSET]** Asset pack có icon/ảnh Inventory, Crafting, Hunger và các nhóm đồ nhặt/Buildable.
-- **[ĐÃ CHỌN MỘT PHẦN — §111]** **Xây dựng HouseCell và phần tài nguyên/Inventory/Crafting phục vụ HouseCell thuộc phạm vi Game V1**. **[CHƯA CHỐT]** Hunger/Thirst và những hệ thống sinh tồn ngoài HouseCell thuộc phạm vi V1 đến đâu; asset không phải bằng chứng code đã triển khai.
+- **[ĐÃ CHỐT PHẠM VI GAME V1 — §§111–112]** **Xây dựng HouseCell** và phần tài nguyên/Inventory/Crafting để vận hành HouseCell thuộc Game V1; **cả HUNGER (ĐÓI) và THIRST (KHÁT) đều là chỉ số sinh tồn BẮT BUỘC ở Game V1**. Player phải quản lý thức ăn và nước uống, không được thay bằng hai loại buff tùy chọn. Chưa xác định tốc độ tụt, phạt khi thiếu, danh mục thức ăn/nước, UI hay nguyên tắc theo preset độ khó (§§108–109). Asset không chứng minh code hoạt động.
 - **[CHƯA CHỐT]** Nếu được duyệt: công thức chế tạo, tài nguyên, giới hạn mang, lưu đồ và tiến trình cần được mô tả cụ thể sau.
 
 ## 9. Nhiệm vụ, tiến triển và nội dung
@@ -170,7 +171,7 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 
 ## 15. Trạng thái hoàn chỉnh GDD
 
-**Trạng thái: ĐANG XÂY DỰNG — GDD v0.99, CHƯA ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
+**Trạng thái: ĐANG XÂY DỰNG — GDD v0.100 (CHƯA PHẢI v1.0), CHƯA ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
 
 Để đánh dấu `GDD v1.0 — ĐÃ CHỐT`, cần tối thiểu: (1) genre và elevator pitch do người dùng xác nhận; (2) 3–5 design pillars; (3) core/session/meta gameplay loops; (4) thắng/thua và tiến triển; (5) hệ thống gameplay nào trong/ngoài phạm vi; (6) kẻ địch/độ khó; (7) map/content structure; (8) UI/audio/tone; (9) save/replay; (10) scope V1 và điều kiện phát hành. Với mục không áp dụng, phải ghi rõ **KHÔNG CÓ** chứ không để AI đoán.
 
@@ -1694,6 +1695,20 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Kiến trúc hướng tới multiplayer tương lai là bắt buộc đối với HouseCell:** Q110 đã chốt V1 Single-player, multiplayer sau V1, nhưng **thiết kế hệ thống và dữ liệu V1 để khi bổ sung mạng không phải viết lại toàn bộ**. Vì vậy dữ liệu HouseCell/biên vách/thay đổi công trình cần ranh giới logic rõ ràng cho lưu trạng thái và khả năng đồng bộ sau này; không tự bật thư viện network, server hay lobby trong Game V1 chỉ vì điều này.
 - **Không kéo dài GDD bằng câu hỏi vi mô:** Đây là một quyết định về **scope** quan trọng, đủ để chuyển sang các mục còn mở như phạm vi sinh tồn, chu kỳ save/load, nội dung thế giới và thiết kế V1 tổng thể. Các recipe, độ hiếm item và trường hợp biên chưa chốt có thể quyết định khi triển khai hoặc làm backlog, không tự phong chúng là điều kiện để GDD đạt v1.0.
 
-**[CÂU HỎI GDD TIẾP THEO — CHƯA TRẢ LỜI: Q112]** Vì cơ chế ăn/uống từng **đang cân nhắc** (§18) và phạm vi sinh tồn V1 chưa chốt (§8), Player có cần **theo dõi đói/khát như nhu cầu sống còn** trong Game V1 không? (A) có cả đói và khát; (B) chỉ đói; (C) không có đói/khát bắt buộc, vật phẩm ăn/uống có thể dùng với tác dụng hồi phục/hỗ trợ nếu phù hợp; hoặc Chưa quyết định / Khác / Ghi chú. Không tự suy ra tốc độ giảm, hình phạt, công thức đồ ăn hay tác dụng buff.
+**[Q112 ĐÃ TRẢ LỜI — XEM §112]** Cả hai chỉ số **đói và khát BẮT BUỘC trong Game V1**. Không hỏi lại V1 có Hunger/Thirst hay không; chi tiết cân bằng để lúc triển khai. Câu hỏi tiếp theo Q113 chuyển qua lựa chọn NPC/nhiệm vụ tự chọn thuộc phạm vi Game V1.
 
 **Trạng thái:** **HOUSECELL ĐÃ ĐƯỢC DUYỆT THUỘC PHẠM VI GAME V1**, nhưng **CHƯA XÁC NHẬN CÓ CODE/TEST UNITY**; GDD v0.99 chưa phải GDD v1.0 đã chốt. Chỉ sửa GDD + Project Context trên nhánh ai-context, không sửa main/gameplay/scripts/asset/prefab/roadmap.
+
+
+## 112. Game V1 bắt buộc có cả hai chỉ số đói và khát (31/10/2026)
+
+**[NGƯỜI DÙNG PHÊ DUYỆT PHẠM VI GAME V1]** Q112 người dùng chọn trực tiếp: **“V1 có cả chỉ số đói và khát bắt buộc”**, không kèm ghi chú. Đây là quyết định mới nhất thay thế mọi trạng thái “đang cân nhắc cơ chế ăn/uống” trước đó (§§8,18,19,111).
+
+- **Hai nhu cầu sinh tồn bắt buộc:** Game V1 có **chỉ số ĐÓI (Hunger)** và **chỉ số KHÁT (Thirst)** riêng biệt. Player cần **quản lý nguồn thức ăn và nước uống** để duy trì tình trạng sinh tồn, thay vì coi đồ ăn/nước chỉ là đồ hồi HP hay các buff tự chọn. Không tự suy ra chúng đã hoạt động trong Unity chỉ vì asset UI Hunger sẵn có.
+- **Thiết kế tiếp tục còn mở:** Tốc độ tụt Hunger/Thirst, trạng thái thấp/cạn, hậu quả và các điều kiện nguy hiểm, lượng bù từ mỗi item, nguồn thức ăn/nước, nấu/chế biến, HUD cụ thể, ảnh hưởng ngày đêm/thời tiết và tương tác preset độ khó đều **CHƯA CHỐT**. Không tự khẳng định chỉ số bằng không giết Player hoặc làm giảm HP theo cách nhất định trước khi user quyết. Các giá trị số cân bằng nếu triển khai phải có cấu hình Unity Inspector theo §77; không cần hỏi mọi số để hoàn thành khung GDD v1.0.
+- **Hài hòa với thiết kế đã chọn:** Giữ **thế giới mở Sandbox không có ending bắt buộc** (§107), XP/thẻ nâng cấp, hậu quả Player chết theo preset độ khó (§§108–109), Game V1 chơi đơn nhưng thiết kế kiến trúc dễ mở rộng multiplayer sau (§110), và **hệ xây dựng HouseCell đã được duyệt thuộc V1** (§111). Logic Hunger/Thirst khi triển khai cũng cần tách state/đầu vào phù hợp định hướng dễ thêm multiplayer về sau; **không có yêu cầu triển khai networking thực trong V1**.
+- **Phân biệt kế hoạch và hiện trạng:** Đây là phê duyệt **phạm vi tính năng của GAME V1**, **chưa xác nhận đã code, compile hay kiểm thử hệ thống đói/khát trong Unity**. Vẫn chưa phải **GDD v1.0** hoặc Game V1 đã hoàn tất.
+
+**[CÂU HỎI GDD TIẾP THEO — CHƯA TRẢ LỜI: Q113]** Game V1 có **hệ nhiệm vụ/cốt truyện tùy chọn và NPC** như thế nào, trong khi người chơi vẫn tự do Sandbox (§107)? Chọn **A. Có NPC giao nhiệm vụ tùy chọn**, **B. Có nhiệm vụ/mục tiêu tùy chọn nhưng không cần NPC giao**, **C. Không có hệ nhiệm vụ trong V1, chỉ tập trung Sandbox**, **Chưa quyết định**, hoặc **Khác / Ý tưởng riêng + ghi chú**. Đây chỉ là quyết định scope cấp hệ thống, **không tự thêm ending bắt buộc, NPC hoặc số lượng quest** khi chưa chọn.
+
+**Trạng thái:** Game V1 có cả HouseCell (§111) và đói/khát (§112) trong phạm vi đã duyệt. **Các hệ thống này chưa được xác nhận triển khai/test Unity**, GDD v0.100 chưa phải v1.0. Chỉ cập nhật GDD + Context trên nhánh `ai-context`, không sửa `main`, code, prefab, assets hoặc roadmap.
