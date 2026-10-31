@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.36 — hoàn trả một phần vật liệu khi tháo HouseCell; tỷ lệ CHƯA CHỐT
+> **Phiên bản:** 0.37 — một tỷ lệ hoàn vật liệu chung cho mọi HouseCell; giá trị % CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục mới nhất đã trả lời là **§49: tháo HouseCell hoàn trả MỘT PHẦN vật liệu xây dựng; chưa chọn tỷ lệ. Áp dụng cả khi tháo ô cuối để phá nhà, trừ khi người dùng đổi ý**. **Câu hỏi thiết kế tiếp theo còn mở:** tỷ lệ hoàn trả nên được xác định bằng một mức chung, theo từng loại vật liệu hay theo từng loại prefab HouseCell? **CHƯA CHỐT**. Đọc mục mới nhất trong GDD trước khi hỏi; không tự gán một phần trăm cụ thể.
+6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục mới nhất đã trả lời là **§50: dùng MỘT TỶ LỆ HOÀN TRẢ VẬT LIỆU CHUNG, có thể điều chỉnh, cho mọi HouseCell**, kể cả khi tháo ô cuối; **GIÁ TRỊ PHẦN TRĂM CHƯA CHỐT**. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** tỷ lệ chung mặc định là bao nhiêu phần trăm (ví dụ 25%, 50%, 75% hoặc giá trị riêng)? Chưa chốt làm tròn/tràn túi vật liệu hoàn trả. Đọc phần mới nhất trong GDD trước khi hỏi.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -720,9 +720,24 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Trường hợp HouseCell cuối cùng:** Vì câu hỏi trước đó đã nói cùng quy tắc áp dụng khi xóa ô cuối, trừ khi người dùng ghi chú ngoại lệ (lượt này không có ngoại lệ), **tháo ô cuối cùng để phá cả nhà cũng hoàn một phần vật liệu của ô cuối**. Giữ nguyên việc **không cần xác nhận** khi tháo ô cuối (mục 45–46).
 - Việc hoàn vật liệu xây dựng là **một luồng khác** với tự thu hồi đồ nội thất/đồ gắn trên vách hoặc mái (mục 40–41, 47–48): không coi vật liệu hoàn trả là vật dụng trang trí đã đặt và không tự suy ra cách xử lý tràn túi của đồ đạc áp dụng luôn cho vật liệu hoàn trả.
 - Điều kiện tháo dỡ vẫn giữ: nếu còn ô nhà phải liên thông qua cạnh và có cửa chính hợp lệ; nếu ô cuối cùng bị xóa thì căn nhà biến mất. **Không hoàn vật liệu khi thao tác tháo bị từ chối**.
-- **[CHƯA CHỐT]** Tỷ lệ hoàn trả và cấp cấu hình (một mức chung/toàn nhà, theo loại vật liệu, theo loại HouseCell prefab hay phương án khác); nguyên tắc làm tròn cho vật liệu dạng số lượng; vật liệu xây dựng nào được tính; cách trả vào túi nếu đầy; trường hợp nhà xây sẵn không do Player tự chế tạo.
+- **[ĐÃ TRẢ LỜI — MỤC 50]** Dùng **một tỷ lệ hoàn trả có thể điều chỉnh chung cho mọi HouseCell**, không tách tỷ lệ theo vật liệu hoặc từng prefab/loại ô trong quy tắc hiện tại. **[CHƯA CHỐT]** Giá trị phần trăm chung, nguyên tắc làm tròn cho vật liệu dạng số lượng, vật liệu nào được tính, cách trả vào túi nếu đầy và nhà xây sẵn không do Player chế tạo.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Lưu chi phí xây dựng của ô để tính phần hoàn lại sau khi kiểm tra tháo hợp lệ. Chưa chọn công thức, inventory API, UI hay triển khai Unity.
 
-**[CÂU HỎI TIẾP THEO]** Tỷ lệ hoàn trả một phần vật liệu nên được thiết lập như **một tỷ lệ chung cho mọi HouseCell**, **tỷ lệ riêng theo từng loại vật liệu**, **tỷ lệ riêng theo prefab/loại HouseCell**, hay phương án khác? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 50]** Một tỷ lệ hoàn trả chung có thể điều chỉnh cho mọi HouseCell; giá trị phần trăm cụ thể chưa được chọn.
 
 **Trạng thái:** Quy tắc là lựa chọn trong **ý tưởng HouseCell đang cân nhắc**, chưa phê duyệt tính năng cho V1, chưa triển khai Unity và không sửa `main`, code hoặc roadmap.
+
+
+## 50. Một tỷ lệ hoàn vật liệu chung cho mọi HouseCell (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Một tỷ lệ chung cho mọi HouseCell”** để tính phần vật liệu xây dựng hoàn lại khi tháo HouseCell.
+
+- Dùng **một tỷ lệ phần trăm hoàn trả chung cho mọi HouseCell**, không áp dụng tỷ lệ khác nhau theo từng loại vật liệu hoặc từng HouseCell/Prefab trong thiết kế hiện tại. Tỷ lệ này **có thể điều chỉnh** phục vụ cân bằng game theo mô tả phương án đã chọn.
+- Quy tắc hoàn **một phần** đã xác nhận ở mục 49 vẫn giữ: tháo HouseCell hợp lệ sẽ nhận lại một phần vật liệu từng dùng để xây ô đó, kể cả **HouseCell cuối cùng** khi phá toàn bộ nhà.
+- **[CHƯA CHỐT]** Giá trị **% cụ thể** của tỷ lệ chung, giá trị mặc định khi khởi tạo, cách làm tròn vật liệu đếm theo đơn vị, nơi lưu/cấu hình tỷ lệ chung (Inspector hay data cấu hình), xử lý khi túi không đủ chỗ nhận vật liệu hoàn trả, và xử lý nhà xây sẵn không có chi phí Player đã thanh toán.
+- Không tự sinh tỷ lệ riêng hay Inspector override từng prefab, và **không tự chọn 25%, 50%, 75%** trước khi người dùng xác nhận. Vật liệu hoàn trả cần được phân biệt với vật dụng IndoorOnly hoặc vật gắn trên vách/mái tự thu hồi (mục 40–41, 47–48).
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Một tham số phần trăm chung cho hệ thống HouseCell, dùng khi xác định vật liệu hoàn trả sau khi thao tác tháo hợp lệ; nơi lưu và thuật toán tính/làm tròn sẽ cần chốt sau. Không thay đổi Unity/code/roadmap.
+
+**[CÂU HỎI TIẾP THEO]** Mức hoàn trả vật liệu **mặc định** cho tỷ lệ chung này nên là bao nhiêu phần trăm (ví dụ **25% / 50% / 75%**), hay chưa quyết định/giá trị khác? Chưa được chọn.
+
+**Trạng thái:** Đây chỉ là lựa chọn thiết kế trong **hệ thống HouseCell đang cân nhắc**; không phê duyệt xây nhà vào V1, không triển khai Unity và không sửa `main`.
