@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.32 — tháo HouseCell cuối cùng không cần xác nhận; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.33 — bổ sung quy trình thiết kế GDD và điểm tiếp tục cho chat mới; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -16,6 +16,21 @@
 **Nguồn ưu tiên:** Mô tả mới nhất của người dùng > file/tài liệu GDD do người dùng cung cấp > những quyết định đã được chốt tại GDD này > mã/asset/nhật ký kỹ thuật hiện tại > suy luận của AI. Nếu có mâu thuẫn, ghi rõ, hỏi đúng điểm quyết định thay vì lặng lẽ thay thiết kế.
 
 Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệm hoặc cảm hứng: trích xuất thông tin có liên quan và cập nhật GDD khi được phép. Không đưa tài liệu AI vào `main` hay nhánh gameplay. Không hỏi dồn nhiều câu; ưu tiên **một câu thiết kế quan trọng nhất mỗi lượt** khi thật sự cần.
+
+## 0A. QUY TRÌNH GDD SỐNG VÀ BÀN GIAO CHAT MỚI (31/10/2026)
+
+**[QUY TRÌNH ĐANG SỬ DỤNG — KHÔNG PHẢI QUYẾT ĐỊNH TRIỂN KHAI TÍNH NĂNG]** Dành cho AI tiếp nhận dự án Zimbo.exe ở cuộc trò chuyện mới. Đọc phần này trước khi tự chọn câu hỏi hoặc khẳng định trạng thái phát triển.
+
+1. **Nguồn dữ liệu:** Đọc phiên bản mới nhất của **`ZIMBO_GAME_DESIGN_DOCUMENT.md` trên nhánh `ai-context`**, tiếp đến **`ZIMBO_PROJECT_CONTEXT.md`**, và **`AI_PROJECT_WORKING_RULES.md`** cùng nhánh. Nếu làm code, mới đọc code/roadmap và ưu tiên file Unity local mới nhất người dùng cung cấp. `main` không phải nơi lấy GDD hiện hành.
+2. **Đang thực hiện:** Cùng người dùng **xây dựng GDD sống qua những lựa chọn nhỏ, từng lượt một**. Hỏi **CHỈ MỘT câu** cụ thể, có các phương án ngắn, **“Chưa quyết định”**, **“Khác / Ý tưởng riêng”**, ô ghi chú tùy chọn và thao tác gửi lựa chọn dễ dùng nếu giao diện hỗ trợ. Không ép người dùng trả lời GDD nếu họ đang hỏi thông tin hoặc có yêu cầu khác.
+3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
+4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
+5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
+6. **Tiếp tục ở đâu:** Hiện đang làm rõ **ý tưởng xây nhà bằng HouseCell, chưa duyệt là hệ thống V1**. Mục gần nhất đã trả lời là **§46: tháo HouseCell cuối cùng để xóa toàn bộ nhà, không cần xác nhận**. **Câu hỏi kế tiếp đang chờ người dùng trả lời:** Khi vách/mái của HouseCell bị tháo mà có vật đang gắn lên đó, xử lý vật gắn thế nào (thu hồi vào túi, rơi ra đất, tháo trước, theo loại vật hoặc phương án riêng)? **CHƯA CÓ LỰA CHỌN CHO CÂU NÀY**. Không tự nhảy sang câu khác hoặc ghi đáp án giả định.
+7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
+
+**Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
+
 
 ## 1. Thông tin tổng quan
 
@@ -131,7 +146,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 ## 14. Các câu hỏi thiết kế cần người dùng trả lời (ưu tiên từ cao xuống thấp)
 
-**Q1 [ĐANG LÀM RÕ]:** Người dùng đã chọn **“Tương tự nhưng có nhiều điểm khác biệt”** khi được hỏi về game sinh tồn trước đàn Zimbo / tham chiếu *Vampire Survivors*. **Những khác biệt nào quyết định bản sắc Zimbo.exe?** Cần phân biệt nội dung người dùng chọn với các cơ chế do AI gợi ý; cho phép chọn nhiều mục và “Khác / Ghi chú”.
+**Q1 [BACKLOG TỔNG QUAN — KHÔNG PHẢI ĐIỂM DỪNG HIỆN TẠI]:** Người dùng đã chọn **“Tương tự nhưng có nhiều điểm khác biệt”** khi được hỏi về game sinh tồn trước đàn Zimbo / tham chiếu *Vampire Survivors*. **Những khác biệt nào quyết định bản sắc Zimbo.exe?** Cần phân biệt nội dung người dùng chọn với các cơ chế do AI gợi ý; cho phép chọn nhiều mục và “Khác / Ghi chú”.
 
 Q2. Người chơi có khám phá một thế giới liên tục, vượt màn, sống theo ngày hay chiến đấu từng đợt? Cấu trúc một phiên chơi?
 
