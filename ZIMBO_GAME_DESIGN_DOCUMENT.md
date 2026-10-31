@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.47 — mở rộng tìm chỗ rơi khi cần, ưu tiên vùng ô vừa tháo và gần Player; HouseCell vẫn CHƯA CHỐT
+> **Phiên bản:** 0.48 — nhà có sẵn trên bản đồ được cải tạo/mở rộng bằng HouseCell như nhà tự xây; HouseCell vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell và Inventory chưa duyệt cho V1**. **§60 vừa trả lời:** Nếu chưa tìm được chỗ rơi hợp lệ gần HouseCell và gần Player, **tiếp tục mở rộng phạm vi tìm kiếm ra xa** để đặt đồ rơi; đây là giải pháp dự phòng, không phải tình huống thông thường cần xoáy sâu. Người dùng nhấn mạnh **tháo HouseCell tạo khoảng trống tại vùng ô vừa tháo, Player đứng được cũng có vùng đất đứng hợp lệ**: ưu tiên nơi vừa tháo và vị trí trống quanh Player, không tự dựng giả định luôn bị chặn. Không bắt rơi ngay trên collider Player. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** Nhà có sẵn trên bản đồ có được Player cải tạo/mở rộng bằng HouseCell như nhà tự xây không? Đọc mục mới nhất trước khi tiếp tục; không hỏi lại ngoại lệ vị trí rơi.
+6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell chưa duyệt cho V1**. **§61 vừa trả lời:** Player được **CẢI TẠO và MỞ RỘNG các căn nhà CÓ SẴN TRÊN BẢN ĐỒ bằng HouseCell NHƯ nhà Player tự xây**, không cần bước tiếp quản/sở hữu riêng như điều kiện tiên quyết. Giữ nguyên các điều kiện kiểm tra HouseCell hợp lệ (liên thông, cửa chính, vật cản, tháo dỡ). **Chưa chốt** cách biểu diễn/đưa nhà có sẵn về lưới HouseCell, cách tính hoàn vật liệu cho ô nhà được tạo sẵn không có chi phí Player thanh toán. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** Chi phí nguyên liệu **THÊM một HouseCell khi mở rộng nhà** nên cố định theo từng ô hay tăng theo tổng số HouseCell đã có? Cũng áp dụng cho việc mở rộng nhà có sẵn theo quy tắc tương ứng; chưa chọn mức tài nguyên cụ thể. Không quay lại giả định hiếm về vị trí đồ rơi; đọc GDD mới nhất trước.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -243,7 +243,7 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 - Người dùng không chọn phương án trú ẩn có sẵn, thay vào đó đưa **ý tưởng riêng** về căn nhà được chế tạo/đặt như **một công trình hoàn chỉnh**: sàn, vách, mái, cửa có sẵn trong một mẫu. **Không bắt người chơi đặt từng mảnh tường/sàn/mái**.
 - Khi muốn căn nhà rộng hơn, người chơi ra lệnh **mở rộng nhà**; hệ thống chỉ cho phép mở rộng vào **vùng không bị cản**, không bắt xây thủ công từng phần. Quy tắc kích thước, hình dáng, mức nâng cấp, cách nối và chi phí chưa chốt.
 - Vật thể đặt được chia theo **ba nhóm vị trí hợp lệ**: **(1) chỉ ngoài trời, (2) chỉ trong nhà, (3) cả hai**. Danh sách vật thể/ngoại lệ chưa chốt.
-- Trên bản đồ có **một số ít nhà với kích thước và hình dạng khác nhau**. Chưa chốt nhà có sẵn là nhà tự nhiên/bỏ hoang, công trình được xây bởi người chơi, hay cả hai; chưa chốt khả năng sở hữu/cải tạo nhà có sẵn.
+- Trên bản đồ có **một số ít nhà với kích thước và hình dạng khác nhau**. **[ĐÃ TRẢ LỜI — MỤC 61]** Player **được cải tạo/mở rộng nhà có sẵn bằng HouseCell như nhà tự xây**; không yêu cầu tiếp quản/sở hữu trước như điều kiện mở quyền cải tạo. **[CHƯA CHỐT]** Nguồn gốc từng loại nhà, chi tiết quyền sở hữu và cách chuyển cấu trúc nhà dựng sẵn sang dữ liệu HouseCell.
 - Toàn bộ mục 20 là **ý tưởng đang cân nhắc**, chưa phải hệ thống đã phê duyệt, chưa yêu cầu bắt đầu code và không tự cộng vào tiến độ hoàn thiện.
 
 ### 20.2 Đề xuất AI để biến ý tưởng thành hệ thống khả thi — CHƯA ĐƯỢC CHỌN
@@ -259,7 +259,7 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 ### 20.3 Rủi ro và các quyết định còn mở
 
 1. **ĐÃ CÓ CÂU TRẢ LỜI MỚI — ĐỌC MỤC 21:** mở rộng nhà bằng thêm từng **ô lưới của nhà (house-cell)**, không phải thay toàn nhà hoặc nối phòng prefab cố định. Cần làm rõ cách cập nhật tường/mái/cửa theo biên các ô; không hỏi lại câu hỏi A/B/C cũ.
-2. Quy tắc nhà có sẵn trên map: có cho người chơi chiếm dụng, sửa hoặc nâng cấp không?
+2. **[ĐÃ TRẢ LỜI — MỤC 61]** Cho phép Player cải tạo/mở rộng các căn nhà có sẵn trên map bằng HouseCell như nhà tự xây, không yêu cầu bước tiếp quản/sở hữu trước. Chi tiết cách dữ liệu nhà có sẵn tương thích HouseCell và phần hoàn vật liệu chưa chốt.
 3. Khi không có vùng trống: chặn thao tác, báo lý do, hoàn trả tài nguyên; xử lý vật thể nằm trong vùng bị mở rộng?
 4. Quy tắc mái/độ cao/entrance, vùng “trong nhà”, mái che thời tiết và tác động của Trăng Máu.
 5. Bản đầu tiên có xây nhà không, hay chỉ prototype đặt prefab? Không mặc định scope để ảnh hưởng % roadmap.
@@ -897,6 +897,22 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - Quy tắc gộp vật phẩm cùng loại thành một world pickup với text `xN`, nhặt một phần chồng, Max Stack inventory 25 với item thường / 1 với công cụ vẫn giữ theo §§56–59. Chỉ thu hồi/trả vật liệu khi thao tác HouseCell hợp lệ.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Nếu sau này triển khai, có thể bắt đầu thử đặt pickup trên nền ô vừa tháo hoặc sát ô; kiểm tra vị trí đó có hợp lệ, rồi mới mở rộng vị trí tìm trong thế giới. Không coi đây là yêu cầu viết Unity code ở giai đoạn này.
 
-**[CÂU HỎI TIẾP THEO — QUAY LẠI THIẾT KẾ HOUSECELL]** **Những căn nhà có sẵn trên bản đồ** có được Player **mở rộng/cải tạo bằng HouseCell giống nhà tự xây** hay không? Có thể lựa chọn cho phép, không cho phép, chỉ cho phép sau khi tiếp quản/sở hữu, hoặc phương án khác. Chưa chốt; câu hỏi này đã tồn tại trong danh sách mở ở mục 20.
+**[ĐÃ TRẢ LỜI — MỤC 61]** Các căn nhà có sẵn trên bản đồ được Player **cải tạo/mở rộng bằng HouseCell như nhà tự xây**, không cần tiếp quản trước. Câu hỏi HouseCell tiếp theo chuyển sang nguyên tắc **chi phí mở rộng mỗi ô**.
 
 **Trạng thái:** Chỉ ghi nhận lựa chọn trong **ý tưởng xây nhà HouseCell đang cân nhắc**, chưa xác nhận đưa vào V1, chưa triển khai Unity, không sửa `main`, gameplay hay roadmap.
+
+
+## 61. Cải tạo và mở rộng nhà có sẵn trên bản đồ như nhà tự xây (31/10/2026)
+
+**[LỰA CHỌN NGƯỜI DÙNG ĐÃ XÁC NHẬN TRONG Ý TƯỞNG HOUSECELL ĐANG CÂN NHẮC]** Người dùng chọn **“Cho phép cải tạo và mở rộng như nhà tự xây”** cho những căn nhà **có sẵn trên bản đồ**.
+
+- **Player có thể cải tạo và mở rộng bằng HouseCell đối với nhà có sẵn** theo **cùng các quy tắc gameplay cơ bản như nhà Player tự xây**, không coi nhà dựng sẵn là cấu trúc chỉ để ngắm hoặc trú ẩn không thể sửa.
+- Không yêu cầu **tiếp quản/nhận quyền sở hữu** như một bước khóa quyền cải tạo bắt buộc: đây là phương án khác mà người dùng **không** chọn. Quy tắc sở hữu, NPC, nhiệm vụ hoặc ngoại lệ cho một công trình đặc biệt **chưa được thiết kế**, không được tự bổ sung thành điều kiện mới.
+- **Giữ các quy tắc HouseCell đã chọn:** chỉ mở rộng ở vị trí trống hợp lệ và liền cạnh, cập nhật vách chung/mái/cửa; khi tháo phải giữ các ô còn lại liên thông cạnh và có cửa chính hợp lệ (trừ thao tác tháo ô cuối xóa toàn bộ nhà), xử lý thu hồi đồ/vật liệu theo các mục tương ứng. Không cho phép sửa nhà vượt qua các điều kiện chỉ vì đó là nhà có sẵn.
+- **[CHƯA CHỐT — KHÔNG TỰ SUY DIỄN]** Cách thể hiện nhà có sẵn bằng dữ liệu HouseCell để có thể thao tác đồng nhất; liệu mọi prefab nhà có sẵn đều được cấu thành từ HouseCell từ đầu hay phải chuyển đổi; cách tính/hoàn vật liệu của những HouseCell đặt sẵn mà Player **chưa từng trả nguyên liệu xây** (trước đó chỉ chốt 50% hoàn phần nguyên liệu đã dùng để xây). Không giả định mỗi căn nhà có sẵn đã có lịch sử chi phí xây dựng hợp lệ.
+- **[CHƯA CHỐT]** Chi phí cụ thể và quy tắc cân bằng chi phí mở rộng HouseCell; ngoại lệ hợp lý cho công trình đặc biệt; UI nhận diện nhà có thể sửa, và cơ chế lưu dữ liệu sau khi sửa nhà có sẵn. Không tự tạo hệ thống claim/ownership, kho vật liệu hoặc mã Unity.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Nếu triển khai, có thể lưu chung mô hình dữ liệu HouseCell cho nhà khởi tạo sẵn và nhà Player xây để dùng cùng công cụ chỉnh sửa; quyết định cấu trúc prefab, lưu game và tương thích nhà hiện có phải dựa trên assets thực tế khi được duyệt.
+
+**[CÂU HỎI TIẾP THEO]** Khi Player **thêm một HouseCell để mở rộng nhà** (dù là nhà tự xây hay nhà có sẵn), **chi phí nguyên liệu cho mỗi ô mới** nên **cố định theo ô**, **tăng dần theo tổng số ô của căn nhà**, hay **quy tắc khác**? **Chưa chốt** công thức và lượng vật liệu cụ thể.
+
+**Trạng thái:** Đây là **quyết định trong ý tưởng HouseCell đang cân nhắc**, chưa đưa xây nhà vào V1, không triển khai Unity và không chỉnh `main`, code gameplay hay roadmap.
