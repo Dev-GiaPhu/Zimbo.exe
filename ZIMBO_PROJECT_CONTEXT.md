@@ -621,3 +621,8 @@ User picked **allow construction; add door later**. A donut-shaped house may for
 ## BH. Whole-house roof hide (2026-10-31)
 
 User selected a tentative HouseCell design rule: when Player is inside a house, hide ALL roof visuals belonging to that house, not only roofs of nearby cells. When Player exits the house, restore the roof visuals. Only render visibility is intended; AI suggests shelter/rain protection must remain independently functional (not yet approved technical specification). The donut courtyard is an outdoor unroofed area, and whether stepping into it should restore or keep hidden the surrounding house roof is not yet determined. See GDD v0.14 section 28 on ai-context. Full building system remains unapproved / not implemented V1 scope; main and gameplay files unchanged. Next question: roof visibility while Player stands in donut courtyard.
+
+
+## BI. HouseCell roof and wall visibility update (31/10/2026)
+
+User clarified that there are only two area types: indoors if Player is on a HouseCell, outdoors otherwise, including open gaps inside donut-shaped layouts. No special courtyard type. When indoors, hide all roofs of the current house; when outdoors, do not hide all roofs. In BOTH states, walls around Player within a circular radius are made translucent so they do not obstruct Player. Both radius and wall opacity must be adjustable. Earlier courtyard references are historical terminology, not a separate state. See updated GDD v0.15, section 29; full building feature still tentative, no code or V1 approval. Next question: uniform wall alpha versus distance-based alpha falloff.
