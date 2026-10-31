@@ -301,3 +301,10 @@ D. **Không có hệ thống trú mưa bắt buộc:** thời tiết ảnh hư�
 **[SỞ THÍCH ĐÃ XÁC NHẬN TRONG Ý TƯỞNG CHƯA CHỐT]** Người dùng chọn mở rộng HouseCell **tự do, bất kỳ hình dạng liên thông nào**. Không bắt nhà giữ hình chữ nhật hoặc đi theo bố cục cố định. Đây là lưới ô nhà riêng, không phải Chunk bản đồ. Số ô khởi đầu vẫn do House Manager/Setup định nghĩa và có thể khác nhau; nhà được tạo đầy đủ mái, cửa, sàn, vách trong một lần xây; các ô mở rộng cần chỗ trống hợp lệ. Nếu có cây, thùng hay vật thể có thể phá cản chỗ thì người chơi cần dọn bằng gameplay trước. Quy tắc vật dụng đặt chỉ trong nhà, chỉ ngoài trời hoặc cả hai vẫn giữ.
 
 **[SỞ THÍCH ĐÃ XÁC NHẬN, THIẾT KẾ TỔNG THỂ CHƯA CHỐT]** HouseCell chỉ được xem là liên thông khi **chung một cạnh theo 4 hướng (trái/phải/trước/sau trên lưới XZ)**. Hai ô chỉ chạm góc không tạo kết nối hợp lệ. Mỗi ô mở rộng cần chung cạnh với ít nhất một ô thuộc nhà hiện có, để tổng thể nhà luôn là một vùng liên thông; bố cục ô ban đầu do Manager cấu hình cũng cần liên thông. **[CHƯA CHỐT]** Cách tạo tường/mái, kích thước ô, chi phí, giới hạn mở rộng và việc đưa hệ thống xây nhà vào V1. Không tự bắt đầu code hoặc tính là tính năng đã hoàn thành.
+
+
+## 23. Prefab HouseCell ẩn vách tiếp giáp — 31/10/2026
+
+**[SỞ THÍCH ĐƯỢC CHỌN, Ý TƯỞNG TỔNG THỂ CHƯA CHỐT]** Người dùng chọn cách dựng nhà bằng các **Prefab ô nhỏ**. Ví dụ một Prefab HouseCell chứa sàn, mái và các vách Down/Right/Left. Khi các ô nhà ghép chung cạnh, hệ thống tùy điều kiện tiếp giáp mà **ẩn vách ở cạnh chung**, giữ vách ở biên ngoài. Người chơi không phải tự đặt từng sàn, vách, mái. Ví dụ chưa đề cập vách **Up**: không mặc định có hay không; cần hỏi tiếp.
+
+Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng liên thông bằng cạnh bốn hướng; số ô ban đầu do Manager cấu hình; phá vật cản trước khi mở rộng. **Đề xuất kỹ thuật của AI (chưa được duyệt):** mỗi nhóm vách có Renderer và Collider riêng để ẩn/hiện đúng cả hình lẫn va chạm; mái quản lý riêng để không chắn Player; hình dạng mái, cửa ra vào và mặt Up còn mở. Không code tính năng hoặc cộng vào V1 khi chưa chốt.
