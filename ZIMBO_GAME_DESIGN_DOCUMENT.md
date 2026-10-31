@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.103 — Q115: mỗi thế giới độc lập có cả tự động lưu và lưu thủ công
+> **Phiên bản:** 0.104 — Q116: kết hợp sinh tồn căng thẳng với chiến đấu hành động; Blood Moon tăng nguy hiểm
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** **GDD v0.103 §115** — Người dùng chọn **“Mỗi thế giới có cả tự động lưu và lưu thủ công”** (không ghi chú thêm). **ĐÃ CHỐT KẾT HỢP AUTO-SAVE + MANUAL SAVE TRONG MỖI THẾ GIỚI** (thay vì chỉ một trong hai). Tuân thủ §114: Player có thể **tạo nhiều thế giới độc lập**, mỗi thế giới giữ riêng **tiến trình Player và mọi thay đổi world/HouseCell** qua tải lại; tạo thế giới mới = khởi đầu riêng không ghi đè thế giới cũ. **KHÔNG ĐƯỢC TỰ CHỐT** khi nào autosave, autosave có xảy ra khi thoát không, nút save / thời gian interval, cơ chế ghi đè, các snapshot/backups, autosave bị tắt ở preset khó hay không, save khi chết hoặc rollback để né hình phạt chết. Chết/respawn vẫn phụ thuộc preset độ khó §§108–109; lựa chọn lưu KHÔNG được dùng để vô hiệu hóa các luật còn chưa định đó. §107 Sandbox tự do không ending bắt buộc, Zimbo rơi XP và thẻ nâng cấp khi lên cấp/có thẻ nhặt hiếm; §110 V1 chơi đơn nhưng gameplay/data thiết kế sẵn cho multiplayer sau; §111 HouseCell được DUYỆT V1; §112 Hunger + Thirst bắt buộc V1; §113 V1 KHÔNG quest. **Q116 CHƯA TRẢ LỜI — CẢM XÚC/TONE CHỦ ĐẠO V1:** (A) kinh dị/căng thẳng sinh tồn, (B) hành động arcade nhanh và vui, (C) kết hợp căng thẳng sinh tồn + chiến đấu hành động thú vị (Blood Moon nổi bật), hoặc Chưa quyết định/Khác/ghi chú. Đây là quyết định tone lớn trong §§2,11,15, không phải chi tiết save hoặc hệ thống nhà. **GDD v0.103 không phải GDD v1.0**; chỉ cập nhật GDD + Project Context trên nhánh ai-context, không thay main/gameplay/roadmap.
+6. **Tiếp tục ở đâu:** **GDD v0.104 §116** — User chọn **“Kết hợp sinh tồn căng thẳng với chiến đấu hành động, Blood Moon tăng độ nguy hiểm”**, không kèm ghi chú. **ĐÃ CHỐT CẢM XÚC / TONE CHỦ ĐẠO V1**: cân bằng **căng thẳng sinh tồn** (khám phá, đối phó nguy hiểm, tài nguyên, Hunger/Thirst và xây dựng HouseCell) với **cảm giác chiến đấu hành động thú vị/đã tay**, phát triển sức mạnh qua Zimbo XP và thẻ nâng cấp; **Blood Moon là sự kiện đẩy mức nguy hiểm lên cao**. Đây là định hướng kết hợp, KHÔNG chọn chỉ kinh dị thuần, chỉ arcade, KHÔNG tự thiết lập game phải luôn đáng sợ hay tốc độ combat cực nhanh. **KHÔNG tự chốt** nhạc nền, loại âm thanh, màu sắc, jumpscare, mức gore/horror, thời lượng Blood Moon, quy tắc spawn/độ mạnh khi Blood Moon. Vẫn giữ §18 Zimbo thường phân bố rải rác thay vì các wave liên tục, Blood Moon đặc biệt đông/đe dọa hơn. §107 sandbox thế giới mở không ending bắt buộc, XP→thẻ nâng cấp/có thẻ loot hiếm; §§108–109 chết theo preset độ khó, §110 Game V1 chơi đơn với kiến trúc chuẩn bị multiplayer sau, §111 HouseCell V1, §112 đói và khát bắt buộc, §113 không có Quest System, §114 nhiều world saves độc lập, §115 mỗi thế giới autosave + manual save. **Q117 CHƯA TRẢ LỜI — PHẠM VI LOẠI ZIMBO Ở GAME V1:** (A) chỉ một loại Zimbo thường (có thể đa dạng sprite/thông số, không có nhóm chiến thuật riêng), (B) nhiều biến thể Zimbo với cách chiến đấu/hành vi khác nhau nhưng chưa cần boss, (C) nhiều biến thể Zimbo cộng kẻ địch đặc biệt và boss/miniboss trong V1, hoặc Chưa quyết định/Khác/ghi chú. Các asset Big/Axe đã có không tự động chứng minh thuộc Game V1. Tiếp tục các câu cấp hệ thống, không hỏi vi mô. GDD v0.104 CHƯA phải GDD v1.0 hoàn tất. Chỉ ghi hai docs trên `ai-context`, không sửa main/gameplay/roadmap.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 8. **[ĐÃ XÁC NHẬN — §77] Nguyên tắc chung cho thông số cân bằng:** Các giá trị số phục vụ **cân bằng gameplay của Zimbo.exe** mà người dùng đưa ra là **giá trị MẶC ĐỊNH BAN ĐẦU để test**, **phải chỉnh được trong Unity Inspector khi triển khai**, không hard-code thành hằng số bất biến. Ví dụ HouseCell: 8/4/2 nguyên liệu, tăng 10%, mốc 5 HouseCell/bậc, hoàn 50%; những con số cân bằng gameplay khác cũng tuân theo nguyên tắc này. **KHÔNG tiếp tục hỏi từng thông số có chỉnh được trong Inspector không**. Hỏi cơ chế gameplay/UX thực sự chưa quyết định; nếu cần kiểm tra phạm vi min/max an toàn thì đó là vấn đề kỹ thuật khác, không tự ấn định. Quy tắc này không có nghĩa đã phê duyệt hoặc triển khai HouseCell hay tự đổi các logic gameplay phi tham số.
 
@@ -47,7 +47,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 | Chơi đơn/đa người | **Game V1 chơi đơn; multiplayer dự kiến sau V1**, kiến trúc chơi đơn chuẩn bị khả năng mở rộng mạng (§110) | [ĐÃ CHỐT SCOPE V1] |
 | Mục tiêu của người chơi | **Sinh tồn Sandbox thế giới mở, không có kết thúc bắt buộc; chiến đấu lấy XP/lên cấp nhận thẻ và khám phá** (§107) | [ĐÃ CHỐT KHUNG] |
 | Độ dài một lượt chơi/chiến dịch | Chưa được chốt | [CHƯA CHỐT] |
-| Đối tượng người chơi và cảm xúc trọng tâm | Chưa được chốt | [CHƯA CHỐT] |
+| Đối tượng người chơi và cảm xúc trọng tâm | **Cảm xúc trọng tâm:** kết hợp sinh tồn căng thẳng và chiến đấu hành động; Blood Moon làm nguy hiểm tăng cao (§116). **Đối tượng người chơi:** chưa chốt | [ĐÃ CHỐT TONE, CHƯA CHỐT ĐỐI TƯỢNG] |
 
 ## 2. Tầm nhìn và đặc trưng của game
 
@@ -55,7 +55,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 
 **Trải nghiệm cốt lõi:** **[ĐÃ XÁC NHẬN Ở MỨC ĐỊNH HƯỚNG — §§107,111]** Tự do khám phá và sinh tồn, đối phó Zimbo, thu thập XP từ Zimbo bị tiêu diệt, lên cấp nhận nâng cấp, săn tìm thẻ hiếm trong thế giới. **Xây dựng/cải tạo nhà bằng HouseCell đã được duyệt thuộc phạm vi GAME V1 (§111)**; những cơ chế crafting/Inventory liên quan đến HouseCell phải được tích hợp ở phạm vi phù hợp với các quy tắc đã ghi nhận, nhưng không tự suy ra mọi loại crafting/loot khác đã được duyệt V1. Sự lựa chọn hoạt động cụ thể trong từng phiên và mức quan trọng tương đối còn mở.
 
-**3–5 trụ cột thiết kế (design pillars):** [CHƯA CHỐT]. Không tự biến “có Bat, súng, Zombie và Crafting asset” thành trụ cột thiết kế.
+**3–5 trụ cột thiết kế (design pillars):** [CHƯA CHỐT DANH SÁCH CUỐI]. **Định hướng cảm xúc đã xác nhận (§116):** sinh tồn có áp lực + chiến đấu hành động hấp dẫn; Blood Moon là đỉnh điểm nguy hiểm. Đây là dữ liệu để xây dựng các pillars, **không tự coi một danh sách pillars cụ thể đã được người dùng duyệt**. Không tự biến “có Bat, súng, Zombie và Crafting asset” thành trụ cột thiết kế.
 
 **Điểm khác biệt/USP:** [CHƯA CHỐT].
 
@@ -67,7 +67,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 **[KHUNG ĐÃ XÁC NHẬN — §107]:** khám phá/chiến đấu với Zimbo → Zimbo bị tiêu diệt **rơi XP** → Player tích lũy XP và lên cấp → nhận nâng cấp/thẻ nâng cấp giúp mạnh hơn → tiếp tục sinh tồn và khám phá. Thẻ nâng cấp có thể được **nhặt hiếm** ngoài thế giới, là nguồn khác với lên cấp. Cách thu XP, loại thẻ, UI chọn nâng cấp, quy tắc hiệu lực và xác suất nhặt chưa chốt, không tự sao chép nguyên xi cơ chế *Vampire Survivors*.
 
 ### 3.2 Session loop (mỗi lượt/đợt chơi)
-**[ĐÃ CHỌN — §107]:** sinh tồn **Sandbox trong thế giới mở**, **không bắt buộc phải hoàn thành mục tiêu kết thúc/cốt truyện**. Player có thể chủ động tiếp tục khám phá, chiến đấu và phát triển sức mạnh; sự kiện Blood Moon đã được ghi nhận (§18). Cấu trúc chết/hồi sinh, session/save và nhiệm vụ phụ chưa chốt.
+**[ĐÃ CHỌN — §§107,113–116]:** sinh tồn **Sandbox trong thế giới mở**, **không bắt buộc hoàn thành kết thúc/cốt truyện** và **Game V1 không có hệ thống nhiệm vụ**. Player tự khám phá, thu thập tài nguyên, xây dựng, phát triển sức mạnh và chiến đấu; trong **Blood Moon**, mức nguy hiểm tăng cao, tương phản với nhịp sinh tồn thường ngày. **Tone:** kết hợp áp lực sinh tồn và chiến đấu hành động (§116). Tạo nhiều thế giới độc lập với Autosave+Manual Save (§§114–115); luật chết tùy preset độ khó (§§108–109) còn chưa chốt cụ thể.
 
 ### 3.3 Meta loop (tiến độ dài hạn)
 **[ĐÃ CHỌN NHÁNH PROGRESSION — §107]:** XP từ Zimbo → lên cấp → nhận nâng cấp/thẻ; tìm thẻ nâng cấp hiếm qua khám phá. **[ĐÃ CHỌN TÁCH BIỆT CÁC THẾ GIỚI — §114]:** trong mỗi thế giới được tạo, tiến trình Player được lưu và khôi phục khi tiếp tục thế giới đó; tạo thế giới mới bắt đầu tiến trình riêng từ đầu. **[CHƯA CHỐT]** Xử lý tiến trình khi Player **chết** tùy preset độ khó (§§108–109); không nhầm với việc load hoặc tạo thế giới mới. Không mặc định thẻ là vĩnh viễn ngoài quy tắc save đã chọn, lựa chọn random hay skill tree.
@@ -129,7 +129,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 ## 11. Âm thanh và bầu không khí
 
 - **[CHƯA CHỐT]** Phong cách âm thanh, nhạc nền, hiệu ứng âm thanh môi trường và chiến đấu, dynamic audio, mức đáng sợ.
-- **[CHƯA CHỐT]** Mục tiêu về tone: rùng rợn, căng thẳng sinh tồn, hành động arcade, hài hước hoặc pha trộn.
+- **[ĐÃ CHỐT — §116]** **Tone chủ đạo của Game V1 là KẾT HỢP SINH TỒN CĂNG THẲNG VÀ CHIẾN ĐẤU HÀNH ĐỘNG HẤP DẪN**. Blood Moon là thời điểm nguy hiểm tăng cao/đỉnh điểm áp lực. Không coi game chỉ là kinh dị thuần hoặc hành động arcade không có sinh tồn. Các phần cụ thể về mức rùng rợn, hài hước, nhịp/cường độ âm nhạc, loại âm thanh và cách phối cảnh vẫn chưa chốt.
 
 ## 12. Save/Load, cấu trúc phiên chơi và phát hành
 
@@ -173,7 +173,7 @@ Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đ
 
 ## 15. Trạng thái hoàn chỉnh GDD
 
-**Trạng thái: ĐANG XÂY DỰNG — GDD v0.103 (CHƯA PHẢI v1.0), CHƯA ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
+**Trạng thái: ĐANG XÂY DỰNG — GDD v0.104 (CHƯA PHẢI v1.0), CHƯA ĐẠT TIÊU CHÍ HOÀN CHỈNH.**
 
 Để đánh dấu `GDD v1.0 — ĐÃ CHỐT`, cần tối thiểu: (1) genre và elevator pitch do người dùng xác nhận; (2) 3–5 design pillars; (3) core/session/meta gameplay loops; (4) thắng/thua và tiến triển; (5) hệ thống gameplay nào trong/ngoài phạm vi; (6) kẻ địch/độ khó; (7) map/content structure; (8) UI/audio/tone; (9) save/replay; (10) scope V1 và điều kiện phát hành. Với mục không áp dụng, phải ghi rõ **KHÔNG CÓ** chứ không để AI đoán.
 
@@ -1758,6 +1758,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Kiến trúc về sau:** §110 yêu cầu thiết kế gameplay/data để V1 chơi đơn và sau này có thể bổ sung multiplayer mà không viết lại toàn bộ. Hệ Save/Load của các thế giới độc lập cần tách state/data rõ ràng, nhưng người dùng chưa phê duyệt loại file, framework save, cloud save hay networking.
 - **Trạng thái kỹ thuật:** Đây là **quyết định thiết kế**, không xác nhận hệ thống Auto-save/Manual Save đã được lập trình, compile hoặc kiểm thử trong Unity. Không sửa code/roadmap khi đang cập nhật GDD.
 
-**[CÂU HỎI GDD TIẾP THEO — CHƯA TRẢ LỜI: Q116]** **Bầu không khí/cảm xúc chủ đạo của Game V1** là gì? (A) kinh dị và căng thẳng sinh tồn, (B) hành động arcade nhịp nhanh, tập trung cảm giác chiến đấu, (C) pha trộn thử thách sinh tồn căng thẳng và chiến đấu hành động, Blood Moon là điểm nhấn, hoặc **Chưa quyết định / Khác / ghi chú**. Câu hỏi này không đổi phạm vi đã duyệt về Sandbox, XP/thẻ, HouseCell, Hunger/Thirst, Multiplayer tương lai, Save/Load.
+**[Q116 ĐÃ TRẢ LỜI — XEM §116]** Chọn **sinh tồn căng thẳng kết hợp chiến đấu hành động**, Blood Moon tăng độ nguy hiểm. Q117 chuyển sang phạm vi loại Zimbo/kẻ địch trong Game V1.
 
 **Trạng thái:** GDD v0.103 tiếp tục xây dựng, CHƯA chốt v1.0. Chỉ sửa GDD + Project Context trên `ai-context`, không đụng main/gameplay/scripts/asset/roadmap.
+
+
+## 116. Tone kết hợp sinh tồn căng thẳng và hành động; Blood Moon nguy hiểm hơn (31/10/2026)
+
+**[NGƯỜI DÙNG CHỐT CẢM XÚC GAME V1]** User trả lời **“GDD câu 116: Kết hợp sinh tồn căng thẳng với chiến đấu hành động, Blood Moon tăng độ nguy hiểm”**, không có ghi chú bổ sung.
+
+- **Bầu không khí chủ đạo:** Zimbo.exe là trải nghiệm **sinh tồn có áp lực, căng thẳng** nhưng cũng có **cảm giác chiến đấu hành động tích cực, hấp dẫn**, không phải lựa chọn độc quyền kinh dị căng thẳng hay lựa chọn chỉ arcade nhanh với việc sinh tồn đóng vai trò thứ yếu. Cân bằng nhịp khám phá, quản lý tài nguyên, đói/khát và xây nhà HouseCell với việc trực tiếp ngắm/bắn, đánh Zimbo để nhận XP, lên cấp và thẻ nâng cấp.
+- **Blood Moon:** Sự kiện **làm tăng mức nguy hiểm rõ ràng**, là đỉnh điểm áp lực trong quá trình sinh tồn. Giữ thiết kế trước đây (§18): Zimbo thường **rải rác trong thế giới**, không biến toàn bộ gameplay thành các đợt wave liên tục; ngoại lệ là Blood Moon nguy hiểm/đông Zimbo hơn. **Chưa chọn** ngày/chu kỳ, thời lượng, công thức tăng khó, spawn density, hiệu ứng hình/nhạc, phần thưởng hoặc điều kiện bắt đầu/kết thúc; không tự chốt những điều này qua câu hỏi tone.
+- **Tác động tới định hướng trải nghiệm:** UI/audio/visual/phản hồi gameplay nên hỗ trợ cả hai cảm giác: **sinh tồn có rủi ro** và **chiến đấu có phản hồi hấp dẫn**. Đây là **định hướng thiết kế**, không phải người dùng đã chọn nhạc nền, âm lượng/nhạc cụ, jumpscare, mức kinh dị cụ thể, hệ thống ánh sáng, thời tiết hoặc danh mục hiệu ứng.
+- **Các hệ thống đã được quyết định vẫn giữ:** Sandbox thế giới mở không kết thúc bắt buộc, XP/thẻ nâng cấp và loot thẻ hiếm (§107); preset độ khó với hậu quả chết thay đổi theo preset (§§108–109); V1 Single-player, kiến trúc dễ mở multiplayer sau (§110); HouseCell đã duyệt vào V1 (§111); Hunger và Thirst bắt buộc V1 (§112); V1 không có nhiệm vụ (§113); nhiều save thế giới độc lập và có cả autosave/manual save (§§114–115). **Chưa có xác nhận hệ thống Blood Moon/hunger/HouseCell/Save đã được triển khai/test trong Unity**, không tuyên bố thêm.
+- **Không tự quyết định phạm vi quái:** Việc các sprite Zimbo Big/Axe xuất hiện trong asset pack không chứng minh loại nào thuộc phạm vi Game V1. Chưa chốt có boss hay không và số lượng/hành vi từng biến thể.
+
+**[CÂU HỎI GDD TIẾP THEO — CHƯA TRẢ LỜI: Q117]** Trong Game V1, muốn **những loại Zimbo nào là trọng tâm**? (A) một loại Zimbo thường là chính, (B) nhiều biến thể Zimbo với hành vi/kiểu tấn công khác nhau, chưa bắt buộc boss, (C) nhiều biến thể kèm boss/miniboss hoặc Zimbo đặc biệt ngay V1, hoặc **Chưa quyết định / Khác / Ghi chú**. Đây là lựa chọn cấp hệ thống để định hình quy mô kẻ địch, **không tự đưa asset hiện có thành kẻ địch đã code/test**.
+
+**Trạng thái:** GDD v0.104 vẫn đang xây dựng, chưa xác nhận hoàn thành v1.0. Chỉ sửa GDD và Project Context trên nhánh `ai-context`; không đụng `main`, gameplay, assets, prefabs, roadmap.
