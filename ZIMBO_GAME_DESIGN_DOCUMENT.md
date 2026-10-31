@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.21 — bật hiệu ứng tức thì/chuyển mượt với tốc độ riêng; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.22 — vùng tròn che khuất theo Screen Space; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -459,7 +459,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Chế độ chỉ vùng tròn:** Khi object thỏa điều kiện trên, chỉ **phần hình ảnh của object nằm trong vùng tròn quanh Player** được làm trong suốt; phần ngoài vùng tròn giữ độ đục bình thường. Đây là hiệu ứng cục bộ trên hình ảnh, **không** đồng nghĩa ẩn nguyên Renderer.
 - Phải cho phép **chuyển giữa hai chế độ bằng Unity Inspector** để so sánh trực tiếp. **Chưa chọn chế độ mặc định** hoặc kỹ thuật shader/material cụ thể.
 - Giữ tất cả các luật đã được chọn: object phải **vừa nằm trong vùng ảnh hưởng vừa thực sự chắn đường nhìn Camera–Player**; gần mà không che thì không trong suốt. Kiểm tra một/nhiều tia Camera–Player có thể chọn qua Inspector. Độ trong suốt **cố định hoặc theo khoảng cách** cũng chọn độc lập qua Inspector; bán kính và độ trong suốt có thông số điều chỉnh. Object tham gia mặc định nhưng có quyền opt-out; không thay đổi Collider.
-- **[AI ĐỀ XUẤT — CHƯA DUYỆT]** Chế độ chỉ vùng tròn có thể cần shader mask theo vị trí hoặc giải pháp render cục bộ; chỉnh alpha toàn Renderer sẽ không đáp ứng chế độ này nếu tường dài. Cần làm rõ mặt bằng vùng tròn trong world/screen space, cách nhận biết Renderer đủ điều kiện và tối ưu hiệu năng sau.
+- **[AI ĐỀ XUẤT — CHƯA DUYỆT]** Chế độ chỉ vùng tròn có thể cần shader mask theo vị trí hoặc giải pháp render cục bộ; chỉnh alpha toàn Renderer sẽ không đáp ứng chế độ này nếu tường dài. Đã chọn Screen Space cho vòng tròn hiệu ứng (mục 36); vẫn cần làm rõ đơn vị/khả năng đổi kích thước theo zoom, cách nhận biết Renderer đủ điều kiện và tối ưu hiệu năng.
 
 **[ĐÃ TRẢ LỜI — MỤC 34]** Người dùng chọn hỗ trợ cả hai chế độ trở về độ đục khi vật không còn che Player: ngay lập tức hoặc chuyển mượt, lựa chọn được trong Unity Inspector.
 
@@ -493,6 +493,21 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Đổi đích alpha và nội suy từ giá trị hiện tại khi trạng thái che thay đổi, tránh bật ngược giật hình; bảo toàn trạng thái gốc Renderer và Collider. Phương pháp shader, hiệu năng, xử lý gián đoạn chưa được chốt.
 
-**[CÂU HỎI TIẾP THEO]** Vòng tròn giới hạn hiệu ứng nên được tính theo **mặt phẳng thế giới XZ quanh Player** hay là **vòng tròn trên màn hình, tâm ở vị trí hiển thị của Player**? Có thể cho phép lựa chọn khác hoặc chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 36]** Vòng tròn làm trong suốt được tính theo **Screen Space**, tâm ở vị trí hiển thị Player trên màn hình; không chọn vòng tròn theo tọa độ XZ.
 
 **Trạng thái:** Lựa chọn nằm trong hệ thống HouseCell/hiển thị đang cân nhắc; chưa triển khai Unity, chưa phê duyệt hoặc tính vào tiến độ V1.
+
+
+## 36. Vùng tròn trong suốt theo Screen Space (31/10/2026)
+
+**[LỰA CHỌN ĐƯỢC XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Screen Space — vòng tròn trên màn hình quanh Player”**, thay vì World Space theo tọa độ XZ. Khi hiển thị, tâm vùng tròn theo **vị trí hình ảnh của Player trên màn hình**; vùng làm trong suốt cục bộ có dạng tròn trong không gian màn hình, kể cả camera 2.5D đang nghiêng.
+
+- **Bán kính vùng tròn được chỉnh qua Inspector** như trước; cách diễn giải bán kính theo pixel hay tỷ lệ theo kích thước Player/resolution/zoom **chưa chốt**.
+- Vùng tròn Screen Space áp dụng khi chọn chế độ **chỉ trong suốt phần object trong vùng tròn** (mục 33). Chế độ còn lại là làm trong suốt **toàn bộ object/Renderer** khi đủ điều kiện (vẫn được chọn qua Inspector).
+- **Độc lập với phát hiện che khuất:** vẫn dùng **đường nhìn Camera–Player** với chế độ một/nhiều tia (mục 31–32), không thay bằng phương pháp screen-overlap. Gần Player về mặt màn hình **không đủ điều kiện nếu không thực sự chặn đường nhìn**.
+- Hai chế độ độ trong suốt (cố định/theo khoảng cách), thời gian bật/tắt (Instant/Smooth với tốc độ riêng), object được quyền opt-out và chức năng mái khi Player đứng trên HouseCell vẫn giữ.
+- **[ĐỀ XUẤT KỸ THUẬT CHƯA DUYỆT]** Có thể chiếu vị trí Player lên màn hình để định tâm mask theo pixel/screen UV, và giới hạn mask trên vật thực sự được raycast xác nhận che khuất. Không tự chốt shader, phương pháp chiếu điểm Player, lọc đối tượng hoặc giá trị mặc định. Đặc biệt tránh hiểu rằng chỉ cần vật xuất hiện trong vòng tròn thì sẽ tự mờ.
+
+**[CÂU HỎI TIẾP THEO]** Khi camera zoom hoặc độ phân giải thay đổi, bán kính vòng tròn Screen Space sẽ **giữ số pixel cố định**, **tỷ lệ theo kích thước Player trên màn hình**, hay **cho phép cả hai chế độ qua Inspector**? Chưa chọn.
+
+**Trạng thái:** Sở thích đã xác nhận bên trong thiết kế HouseCell/hiệu ứng hiển thị còn cân nhắc; chưa triển khai Unity, chưa phê duyệt phạm vi V1 hay cập nhật tiến độ.
