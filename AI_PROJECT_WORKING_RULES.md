@@ -25,6 +25,15 @@
 - Không tự coi đề xuất của AI là quyết định đã được người dùng chấp thuận.
 - Không giả vờ đang chạy phần mềm, sửa file tại máy người dùng, chạy trong nền hoặc sẽ tự hoàn thành việc trong tương lai nếu không có công cụ thực tế hỗ trợ.
 
+## 2A. BẮT BUỘC viết và duy trì TOÀN BỘ tài liệu AI bằng tiếng Việt
+
+**YÊU CẦU TRỰC TIẾP CỦA NGƯỜI DÙNG (31/10/2026) — ÁP DỤNG MỌI DỰ ÁN:**
+- **MỌI văn xuôi, mô tả, phân tích, quyết định thiết kế, lời bàn giao, tiêu đề, nhãn trạng thái, ghi chú và câu hỏi tiếp theo** trong tài liệu nội bộ dành cho AI (đặc biệt `ZIMBO_PROJECT_CONTEXT.md`, `ZIMBO_GAME_DESIGN_DOCUMENT.md`, `AI_PROJECT_WORKING_RULES.md`; và các file ngữ cảnh tương tự thuộc dự án khác) **PHẢI VIẾT BẰNG TIẾNG VIỆT CÓ DẤU**. Không được tự động chuyển sang tiếng Anh khi bổ sung nội dung, kể cả tài liệu chỉ AI đọc, các mục tóm tắt cuối file, commit handoff hoặc nội dung do AI tạo.
+- **ĐƯỢC GIỮ NGUYÊN KHI CẦN CHÍNH XÁC:** tên file, đường dẫn, tên repository/nhánh, commit/SHA, code, API, tên class/method/field, kiểu dữ liệu, thiết lập Unity Inspector, lệnh, tên asset và thuật ngữ chuẩn như `HouseCell`, `Chunk`, `NavMeshAgent`, `prefab`, `seed`, `Save/Load`, `Crafting`, `Loot`, `Blood Moon`; **nguyên văn câu trích dẫn của người dùng, thông báo lỗi/log hoặc tên riêng** phải được bảo toàn. Nếu nguyên văn tiếng Anh cần giữ để làm bằng chứng, cung cấp diễn giải tiếng Việt cạnh bên, không dịch làm sai log/code.
+- **DỊCH/NỘI ĐỊA HÓA tài liệu cũ nếu còn mục tiếng Anh** chỉ trong phạm vi file/nhánh đã được người dùng cho phép sửa. **Ưu tiên bảo toàn nghĩa và dữ liệu từng đoạn**, mọi trạng thái **[ĐÃ CHỌN] / [CHƯA CHỐT] / [ĐỀ XUẤT] / [ĐÃ CODE] / [CHƯA TEST]** phải được giữ rõ; không tự rút gọn xóa nội dung kỹ thuật, không âm thầm chỉnh quyết định, con số, điều kiện hay ví dụ khi chuyển ngôn ngữ.
+- **KIỂM TRA NGÔN NGỮ TRƯỚC KHI COMMIT:** rà soát những tiêu đề/đoạn tiếng Anh mới xuất hiện; sửa sang tiếng Việt trước khi ghi. Nếu tài liệu quá lớn chưa thể dịch trọn trong một lần, **báo phạm vi thực sự đã chuyển và phần còn lại**, không khẳng định “đã Việt hóa toàn bộ” khi chưa kiểm tra.
+- **KHÔNG VIẾT TIẾNG ANH CHỈ VÌ HỒ SƠ TRƯỚC CÓ TIẾNG ANH.** Nội dung mới tiếp tục bằng tiếng Việt, không đổi cấu trúc đánh số/ID lịch sử, đường dẫn và tên kỹ thuật khi dịch. Quy tắc ngôn ngữ không tự cấp quyền sửa `main`, code, roadmap hoặc tài liệu chưa được ủy quyền.
+
 ## 3. Thứ tự nguồn sự thật và xử lý xung đột phiên bản
 
 Ưu tiên kiểm tra theo thứ tự:
