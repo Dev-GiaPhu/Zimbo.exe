@@ -600,105 +600,105 @@ Mỗi cập nhật mới, ghi ngắn theo khuôn:
 Người dùng đưa ý tưởng CHƯA CHỐT: chế tạo và đặt một căn nhà nhỏ nguyên khối gồm cửa, vách, sàn và mái thay vì ghép từng mảnh. Người chơi về sau chọn mở rộng nhà khi khu vực kế bên không bị cản. Đồ vật có ba loại vị trí hợp lệ: chỉ ngoài trời, chỉ trong nhà, cả hai. Bản đồ có một số ít kiểu nhà khác nhau về kích thước và hình dáng. Chi tiết nhà có sẵn trên bản đồ, quy tắc nâng cấp, crafting và tiến độ V1 còn mở. Đã ghi nhận toàn bộ ở mục 20 của ZIMBO_GAME_DESIGN_DOCUMENT.md trên ai-context. Đề xuất AI: thử prefab nhà hoàn chỉnh, renderer mái riêng và kiểm tra footprint trước khi đặt/mở rộng. Câu hỏi tiếp theo: mở rộng bằng thay toàn bộ nhà lớn hơn, ghép module phòng mẫu, kết hợp, hoặc chưa quyết định. Không sửa main.
 
 
-## BD. Door and HouseCell rules (2026-10-31)
 
-HouseCell grid uses four-edge connectivity; player prefers cell prefabs with shared walls hidden. User proposed initial home prefab includes one main door. Players can choose to replace a wall with a door-wall or window-wall prefab; whether this is restricted to exterior walls is not yet decided. Every home must retain at least one main door. Full house-building remains unapproved design exploration. See GDD section 24. Next question: what happens to main door if extending into its side? No main gameplay changes.
+## BD. Quy tắc cửa và HouseCell ban đầu (31/10/2026)
 
-
-## BE. Courtyard open-air and outward door movement (2026-10-31)
-
-Design ideas, NOT final: a completed house has at least one main entrance; expansion moves that entrance automatically in a straight line along its original facing direction to the outermost external wall, including donut-like layouts. The hole enclosed by a donut-shaped HouseCell footprint is an **unroofed outdoor courtyard** exposed to rain/weather and not an indoor room. Door and indoor/outdoor placement details remain under design, including access to courtyard from the surrounding home. GDD updated in section 25 on ai-context; main/gameplay not modified. Next question: whether the courtyard gets a manually chosen secondary interior door, automatic door, or other access. The house system remains tentative and not committed V1 scope.
+Lưới HouseCell liên thông theo **bốn cạnh**, các prefab ô che vách chung khi hai ô kề nhau. User đề xuất nhà khởi tạo có **một cửa chính**; Player có thể thay vách bằng prefab vách-cửa hoặc vách-cửa sổ. **Tại mốc này chưa chọn** chỉ cho thay vách biên ngoài hay không; §§101–104 về sau đã xác định rõ. Nhà luôn cần ít nhất một cửa chính. Đây là ghi nhận lúc hệ nhà mới nghiên cứu, **Q111 sau đó phê duyệt HouseCell thuộc V1**. Xem GDD §24. Câu hỏi lúc đó: mở rộng đúng phía cửa chính thì cửa đi đâu. Không sửa gameplay/main.
 
 
-## BF. Courtyard secondary door manual placement (2026-10-31)
+## BE. Sân trong ngoài trời và cửa chính dịch ra biên khi mở rộng (31/10/2026)
 
-User explicitly chose player-placed secondary door onto open-air donut courtyard, as a choice within the TENTATIVE HouseCell building design (not approved scope or implemented). Player replaces a courtyard-facing wall module with a door-wall prefab; this is not an automatically inserted door on courtyard enclosure. The exterior main door remains required and keeps its outward alignment/automatic relocation behavior from GDD section 25. The courtyard stays uncovered outdoor space exposed to weather. Recorded as GDD section 26, version 0.12. Next unresolved decision: whether closing the HouseCell ring without any courtyard access is allowed until the player places a door, or must be prevented. No changes to main or gameplay and no new completed roadmap scope.
-
-
-## BG. Courtyard may be enclosed before adding door (2026-10-31)
-
-User picked **allow construction; add door later**. A donut-shaped house may form a completely enclosed open-air courtyard even when no secondary access door exists yet. Do not auto-create a door or block the last HouseCell solely for missing courtyard access. Later player may replace a courtyard-facing wall with a secondary door-wall prefab. Still require at least one main door on the outer boundary; courtyard remains roofless and exposed to rain/weather. This is a preference within the tentative, NOT-YET-APPROVED HouseCell construction system. Recorded in ZIMBO_GAME_DESIGN_DOCUMENT.md v0.13 section 27 on ai-context. Future GDD question: visibility of HouseCell roof when it occludes Player in tilted 2.5D camera (whole roof vs per-cell vs fade), with Other and notes. No main branch or gameplay edits; 47.8% roadmap remains provisional.
+**[Ý TƯỞNG THỜI ĐIỂM NÀY, CHƯA DUYỆT V1 LÚC GHI]** Nhà hoàn chỉnh phải có ít nhất một cửa chính. Khi mở rộng, cửa chính **tự di chuyển thẳng theo hướng đang quay ra** đến vách ngoài cùng, kể cả nhà có bố cục hình donut. Phần rỗng nằm giữa vòng HouseCell là **sân trong ngoài trời không mái**, chịu mưa/thời tiết, **không phải phòng trong nhà**. Quy tắc cửa và đặt đồ trong/ngoài lúc đó còn thảo luận, kể cả lối vào sân từ phần nhà bao quanh. GDD §25 trên ai-context, không sửa main. Câu hỏi tiếp theo lúc đó là cửa phụ sân trong do user lắp, tự tạo hoặc cách khác. **Q111 về sau đã chốt V1**.
 
 
-## BH. Whole-house roof hide (2026-10-31)
+## BF. Cửa phụ ở sân trong do Player tự đặt (31/10/2026)
 
-User selected a tentative HouseCell design rule: when Player is inside a house, hide ALL roof visuals belonging to that house, not only roofs of nearby cells. When Player exits the house, restore the roof visuals. Only render visibility is intended; AI suggests shelter/rain protection must remain independently functional (not yet approved technical specification). The donut courtyard is an outdoor unroofed area, and whether stepping into it should restore or keep hidden the surrounding house roof is not yet determined. See GDD v0.14 section 28 on ai-context. Full building system remains unapproved / not implemented V1 scope; main and gameplay files unchanged. Next question: roof visibility while Player stands in donut courtyard.
-
-
-## BI. HouseCell roof and wall visibility update (31/10/2026)
-
-User clarified that there are only two area types: indoors if Player is on a HouseCell, outdoors otherwise, including open gaps inside donut-shaped layouts. No special courtyard type. When indoors, hide all roofs of the current house; when outdoors, do not hide all roofs. In BOTH states, walls around Player within a circular radius are made translucent so they do not obstruct Player. Both radius and wall opacity must be adjustable. Earlier courtyard references are historical terminology, not a separate state. See updated GDD v0.15, section 29; full building feature still tentative, no code or V1 approval. Next question: uniform wall alpha versus distance-based alpha falloff.
+User chọn **tự lắp cửa phụ quay vào sân trong ngoài trời** trong thiết kế HouseCell. Player **thay một prefab vách quay về sân bằng prefab vách-cửa**; cửa **không tự xuất hiện** khi vòng sân được khép kín. Vẫn bắt buộc cửa chính ở biên ngoài, giữ luật tự dời thẳng ra ngoài khi mở rộng theo §25. Sân trong không mái, chịu thời tiết. GDD §26 v0.12. Lúc đó còn mở liệu có được khép vòng HouseCell khi sân chưa có cửa phụ hay phải chặn (Q27 giải đáp). **Tại thời điểm ghi là ý tưởng tạm, về sau Q111 đã duyệt HouseCell V1**; chưa khẳng định triển khai Unity, main không đổi.
 
 
-## BJ. Occlusion-triggered transparency with two Inspector modes (31/10/2026)
+## BG. Cho khép kín sân trong trước, thêm cửa phụ sau (31/10/2026)
 
-User clarified HouseCell design: translucent walls/objects only when BOTH (1) within adjustable circular radius near Player AND (2) actually occluding Player in camera view. Nearby objects that do not cover Player stay opaque. Unity Inspector should allow switching between uniform opacity and distance-based falloff, with adjustable radius and opacity. Default behavior allows all eligible objects to fade, but individual objects may be marked never-transparent (opt out); the user has not specified which. Applies both indoors and outdoors. The independent house roof rule remains hide all roof visuals if Player stands on a HouseCell; otherwise restore roof. This corrects previous shorthand saying every wall in range becomes transparent. GDD v0.16 section 30 is authoritative on ai-context. Open question: how to detect actual occlusion (camera-to-Player raycast vs on-screen overlap vs hybrid). Full building design remains unapproved; no gameplay code, V1 approval or main branch edits.
-
-
-## BK. Camera-to-Player line-of-sight selected (2026-10-31)
-
-User chose **Camera-to-Player line-of-sight** for object occlusion instead of screen-overlap or a combined technique. An object may fade only when within the adjustable circular range AND blocking the camera's view of Player; nearby objects not in the sight line stay opaque. Two Inspector opacity modes remain: uniform opacity or distance-dependent fade. Default objects participate but individual objects can opt out. The number of casts/sample points, exact Raycast vs ShapeCast and partial occlusion behavior are not decided. GDD v0.17 section 31 on ai-context records the choice. This remains an unapproved house/visibility design; do not claim it exists in Unity, add V1 progress, or edit main. Next design question: single camera-center cast versus multiple casts to Player sample points for partial cover.
+User chọn **cho xây khép vòng, đặt cửa sau**. Nhà hình donut được tạo sân trong ngoài trời **kín xung quanh và chưa có cửa phụ** mà vẫn hợp lệ; **không tự thêm cửa**, không chặn đặt HouseCell cuối chỉ vì thiếu lối vào sân. Về sau Player có thể thay vách hướng sân bằng vách-cửa phụ. Nhà vẫn có tối thiểu một cửa chính hợp lệ ở biên ngoài; sân trong không mái và chịu mưa. GDD v0.13 §27, tại thời điểm này scope V1 HouseCell chưa được duyệt, **Q111 về sau đã thay đổi**. Câu hỏi tiếp theo khi đó: mái phải ẩn toàn nhà, từng ô hay fade khi camera 2.5D che Player. Không chỉnh main, roadmap ~47.8% chỉ ước tính tạm.
 
 
-## BL. Single and multiple camera rays in Inspector (2026-10-31)
+## BH. Khi Player ở trong nhà, ẩn mái toàn nhà (31/10/2026)
 
-User chose **both Single Ray and Multiple Rays modes selectable via Unity Inspector** to find objects blocking Camera-to-Player sight line. Single checks one Player point; multiple checks several Player sample points for partial occlusion. No number/locations of sample points or default mode has been approved. This is independent of the earlier two Inspector alpha modes (uniform opacity or distance-based fade). Existing conditions remain: object must both be inside configurable Player-radius and actually block sight; nearby unblocking objects remain opaque; objects opt in by default with individual opt-out capability. GDD v0.18 section 32 records this TENTATIVE design. No gameplay implementation or V1 decision. Next question: for large obstructing objects, fade entire renderer vs only area around Player inside the circle, or Inspector-selectable both. No main branch edits.
-
-
-## BM. Full object or circular only fade in Inspector (2026-10-31)
-
-User explicitly chose **both fade coverage modes selectable in Unity Inspector**: (1) make the entire occluding object/renderer translucent, or (2) make only the area of the object inside the Player-centered circle translucent while the remainder stays opaque. This choice is independent of both one/multiple camera rays and fixed/distance-varying alpha Inspector modes. All existing conditions apply: object inside configurable radius AND actually blocks Camera-to-Player sight line, otherwise leave opaque; default objects eligible with opt-out. Partial-object fade likely requires shader/mask, but this is unapproved AI implementation advice, not a decided code feature. See GDD v0.19 section 33. Next question: restore transparency immediately vs smooth fade vs configurable both. HouseCell still an unapproved design; main and gameplay unchanged.
+User chọn **khi Player trong nhà thì ẩn TOÀN BỘ hình mái của căn nhà**, không chỉ các ô sát Player; khi ra ngoài mái xuất hiện lại. Đây là **ẩn renderer/visual**, không mặc định xóa mái/collider/che mưa. AI đề xuất tính năng trú thời tiết vẫn hoạt động độc lập, lúc đó chưa duyệt kỹ thuật. Sân donut vẫn ngoài trời, không mái; lúc này chưa xác định bước vào sân có hiện lại mái không, **§29 về sau giải đáp**. GDD v0.14 §28. Đây là ghi chú lịch sử trước Q111, không phải đã code; main không đổi.
 
 
-## BN. Opacity restore modes (2026-10-31)
+## BI. Phân loại trong/ngoài và cách hiển thị mái/vách HouseCell (31/10/2026)
 
-User selected BOTH options in Unity Inspector for restoring object opacity once an object no longer blocks Camera-to-Player sight: (1) instantaneous reset to opaque, and (2) smooth fade back to opaque with configurable transition speed/time. This is specifically for the END of occlusion, not a confirmed behavior for BEGINNING occlusion. Existing HouseCell screen visibility decisions remain: objects fade only when inside configured Player radius AND actually blocking sight, with configurable single/multi rays, fixed/distance alpha, whole-object/circular-region coverage, and per-object opt-out. Updated tentative GDD v0.20 section 34 on ai-context. Next design question: what happens when an object starts occluding Player (instant, smooth or both; whether speed independently adjustable). No change to main or gameplay and not approved V1.
-
-
-## BO. Independent fade-in and fade-out modes (2026-10-31)
-
-User explicitly chose BOTH Instant and Smooth transition modes selectable via Unity Inspector when an object BEGINS occluding Player; this is in addition to the previously selected Instant/Smooth restoration once occlusion ends. The fade-in (toward transparency) and fade-out (back to opaque) transition speeds/durations must be independently adjustable in Inspector; individual mode selection is also independent for each direction. No exact speeds or defaults chosen. Keep all earlier conditions: object both in Player-radius and on Camera-to-Player sight line, optional single/multiple rays, uniform/distance-dependent alpha, whole-object/circle-only transparency, and object-level opt-out. No gameplay code was changed or V1 approved. Authoritative GDD is v0.21 section 35 on ai-context. Next unresolved question: Player-centered transparency circle expressed in world XZ or on-screen space.
+User xác định **chỉ có hai trạng thái vùng**: **trong nhà khi Player đứng trên một HouseCell**, còn lại **ngoài trời** kể cả khe/sân rỗng trong vòng HouseCell, không có trạng thái sân riêng. Khi trong nhà **ẩn toàn bộ mái nhà đang ở**; ngoài nhà không ẩn toàn mái. Ở **cả hai trạng thái**, các vách quanh Player trong một bán kính tròn **được xem xét làm trong suốt** để tránh che Player; có giá trị bán kính/alpha chỉnh được. GDD v0.15 §29; ghi chú “mọi vách gần đều trong suốt” được **§30 sửa thêm điều kiện phải thực sự che tầm nhìn**. Lúc này thiết kế còn tạm, Q111 sau đã duyệt V1; không xác nhận có code.
 
 
-## BP. Screen-space circular transparency region (2026-10-31)
+## BJ. Chỉ làm trong suốt khi vật vừa gần Player vừa che tầm nhìn (31/10/2026)
 
-User selected **Screen Space** for the Player-centered circular transparency mask, not World Space XZ. Center the visual effect on Player's image position on screen; circle remains circular in screen space with tilted 2.5D camera. Radius is adjustable in Inspector; whether it is fixed pixels or scales with apparent Player size/zoom/resolution is not yet selected. This affects circular-only portion of object transparency; whole-renderer transparency remains an independent Inspector mode. Continue detecting actual obstruction through Camera-to-Player ray(s), NOT screen-overlap detection and NOT mere screen proximity. Single/multiple ray mode, constant/distance-based transparency and independent instant/smooth fade-in/out options remain as selected. All building/visibility decisions are tentative, no V1 approval or Unity implementation. GDD v0.22 section 36 on ai-context is authoritative. Next question: fixed screen-pixel radius vs Player-size-relative radius vs both options in Inspector.
-
-
-## BQ. No camera zoom assumption (2026-10-31)
-
-User corrected a mistaken GDD question about Screen Space fade radius during camera zoom: **there is no camera zoom in the currently described Zimbo.exe gameplay**. Do NOT presume a camera zoom feature or require zoom-based scaling. Screen Space circular fade remains Player-centered with editable radius in Inspector; resolution/pixel-scale choices are not yet decided and need not be raised until relevant. Prior choices on sight-line occlusion, opacity effects, HouseCell classification and roof visuals remain tentative and intact. Updated GDD v0.23 section 37 on ai-context. Suggested next GDD question: whether per-object transparency opt-out is configured per object/prefab, per Layer/category, or both. No edits to main or gameplay.
+User làm rõ **đồng thời 2 điều kiện**: vật trong **vòng bán kính quanh Player có thể chỉnh** VÀ thực sự **che Player qua camera**. Vật gần nhưng không che Player **giữ nguyên opaque**, sửa phát biểu khái quát ở §29. Inspector có **2 chế độ opacity**: alpha cố định đồng đều hoặc alpha giảm theo khoảng cách; bán kính và alpha chỉnh được. Mặc định vật hợp lệ cho phép mờ, từng object có thể opt-out (danh sách cụ thể chưa chọn). Áp dụng trong/ngoài; quy tắc mái độc lập: Player đứng trên HouseCell ẩn mái toàn nhà, ra ngoài hiện lại. GDD v0.16 §30; lúc đó chưa duyệt V1/code. Câu hỏi khi đó: phát hiện occlusion bằng camera ray, màn hình chồng phủ hay kết hợp; §31 đã chọn ray.
 
 
-## BR. Per-object transparency opt-out (2026-10-31)
+## BK. Phát hiện vật che bằng đường ngắm Camera đến Player (31/10/2026)
 
-User chose a per-object or per-prefab Inspector checkbox named Allow Transparency (conceptual name), default enabled. Unchecking it prevents that specific object from becoming transparent even when it is inside the screen-space radius and blocks Camera-to-Player sight. The checkbox may be set on prefab assets or on individual Scene instances, without requiring Layer filtering. When enabled, all previous radius-and-occlusion requirements and configurable modes remain in force. Implementation/component layout for nested renderers is not yet chosen. Record: GDD v0.24 section 38, on ai-context. HouseCell and transparency features remain unapproved design; no code/main changes or V1 progress. Next meaningful question: whether player may remove an already built HouseCell, and under what connectivity/entrance constraints.
-
-
-## BS. Conditional HouseCell demolition (2026-10-31)
-
-User selected **ALLOW removal of already-built HouseCells, but only if all remaining cells of that house stay connected by four-edge adjacency AND at least one valid main door remains**. A removal that disconnects the house or deletes its last main door is invalid. Deleting a cell may require recomputing external walls and roofs; graph validation is AI implementation advice only, not approved code. Automatic main-door relocation upon REMOVAL has not been selected (earlier behavior for EXPANSION does not automatically apply). Furniture/placed items inside a deleted cell, refunds, remaining minimum house size and occupied tiles remain unresolved. GDD v0.25 section 39 on ai-context is the definitive tentative design. The full house-building system is still not approved for V1; no Unity code or main branch changes. Next question: what happens to furniture/placed objects when attempting to dismantle their HouseCell (block until cleared, inventory transfer, drop to ground, or other).
+User chọn **Camera-to-Player line-of-sight**, không dùng chỉ screen overlap hay giải pháp lai. Vật chỉ mờ nếu nằm trong vòng bán kính quanh Player **VÀ thực sự cắt đường nhìn Camera–Player**; vật gần không chắn nhìn giữ opaque. Inspector vẫn có alpha đều hoặc falloff theo khoảng cách; từng object có thể opt-out, mặc định cho phép. **[CHƯA CHỐT LÚC ĐÓ]** số ray/điểm lấy mẫu, Raycast hay ShapeCast và che một phần; §32 sau đã chọn cả Single/Multiple Rays. GDD v0.17 §31. Chưa có bằng chứng code/V1 tại thời điểm đó, không sửa main.
 
 
-## BT. Furniture placement eligibility on HouseCell removal (2026-10-31)
+## BL. Inspector cho chọn Single Ray hoặc Multiple Rays (31/10/2026)
 
-User selected the answer label 'must clear furniture before removal', BUT provided a more specific overriding note: when a HouseCell is dismantled, furniture/items flagged **indoor-only** must be **automatically returned to the Player's inventory**; items flagged **placeable indoors AND outdoors** **remain at their current world position** when the cell disappears. Do NOT interpret the answer label as a universal mandatory manual clear: the user's specific placement-type rules govern. HouseCell removal must still preserve edge-connected remaining HouseCells and at least one valid main entrance (GDD section 39). Behavior when there is insufficient inventory room, wall-mounted objects, outdoor-only objects, multiplayer ownership etc. has NOT been approved. Do not assume unlimited inventory. This is tentative design only, not implemented and not V1 approved. See GDD v0.26 section 40 on ai-context. Next question: if inventory cannot accept all indoor-only furniture, block removal, drop overflow or other.
-
-
-## BU. IndoorOnly inventory overflow drops on HouseCell removal (2026-10-31)
-
-User chose **overflow items drop to the ground** when dismantling a HouseCell and the Player's inventory lacks room to receive all IndoorOnly placed items. IndoorOnly items are recovered to inventory up to available capacity; only items that cannot fit become world drops available for later pickup, NOT valid outdoor-placed IndoorOnly furniture. HouseCell removal is NOT blocked solely by a full inventory. Items placeable in BOTH indoor and outdoor areas remain in their existing world positions (GDD section 40). HouseCell demolition must still preserve four-edge connectivity and one valid main door (section 39). Exact item drop position, collision avoidance, item stacking and inventory mechanics remain unapproved. See tentative GDD v0.27 section 41, branch ai-context. House building and inventory remain unapproved V1 scope, no Unity or main branch changes. Next question: when removing a HouseCell containing the main door, block until the door is manually moved versus auto-relocate to a valid remaining exterior wall.
+User chọn **CẢ HAI chế độ Single Ray và Multiple Rays**, chuyển được trong Unity Inspector khi phát hiện vật chắn Camera–Player. Single Ray xem một điểm Player; Multiple Rays xem nhiều điểm trên Player để phát hiện che một phần. **Chưa chọn** số/vị trí các điểm mẫu hoặc mode mặc định. Đây là thiết lập **độc lập** với alpha đều/alpha theo khoảng cách. Giữ điều kiện nằm trong bán kính và che tầm nhìn, gần không che giữ opaque; object mặc định có thể mờ và opt-out từng object. GDD v0.18 §32. Ý tưởng tạm lúc đó, chưa chứng minh code/V1; sau §33 chọn có thể mờ toàn renderer hoặc chỉ vùng trong vòng.
 
 
-## BV. Main door moves to adjacent HouseCell upon demolition (2026-10-31)
+## BM. Có thể làm mờ cả object hoặc chỉ phần trong vòng Player (31/10/2026)
 
-User confirmed that when a HouseCell holding the main entrance is demolished, the system **automatically moves the door to a neighboring remaining HouseCell** (user's note: "cửa sẽ di chuyển về ô kế đó"). Neighbor means **four-direction edge-adjacent cell**, not diagonal or an arbitrary distant cell. Door must occupy a valid exterior wall on that adjacent cell; **block demolition if no valid adjacent exterior-wall placement exists**. The remaining house must stay four-edge connected and retain at least one main door (GDD section 39). Do not generalize the prior expansion rule (same door line/direction) automatically to removal: whether relocation can rotate the door or must keep its old direction, and tie-breaking among multiple adjacent cells, are NOT selected. Tentative GDD v0.28 section 42 on ai-context. No Unity/main/gameplay changes, HouseCell still unapproved for V1. Next question: retain original door direction or permit rotation to a different valid exterior wall during demolition.
+User chọn **CẢ HAI mode Inspector**: (1) cả renderer của vật che trở nên trong suốt, hoặc (2) chỉ vùng của vật **nằm trong vòng tròn tâm Player**, bên ngoài giữ nguyên opaque. Độc lập với Single/Multiple Rays và alpha đều/alpha theo khoảng cách. Vật chỉ mờ nếu trong bán kính VÀ che Camera-to-Player, mặc định eligible có opt-out. Mờ một phần object có thể cần Shader/Mask, **mới là gợi ý kỹ thuật AI, không phải đã duyệt code**. GDD v0.19 §33. Câu hỏi tiếp theo khi đó: trả opacity ngay hay smooth; §34–35 giải đáp. Không sửa main.
 
 
-## BW. Prioritize retaining original main-door direction (2026-10-31)
+## BN. Chế độ khôi phục opacity khi hết che Player (31/10/2026)
 
-User chose **prioritize keeping the original main door orientation when relocating the door following HouseCell removal; if no adjacent valid exterior wall supports that orientation, allow rotation to another direction**. Check only surviving HouseCells sharing an edge with the deleted one (not diagonals or more distant cells). If no valid exterior wall on those adjacent cells exists, block removal. All remaining HouseCells must still be four-edge connected and a valid main entrance must survive. This does NOT change previously selected expansion behavior (main door moves outward along its original line and orientation); the rotation fallback applies specifically on removal. Tie-breaking if multiple adjacent door positions of the same priority are possible remains undecided. See GDD v0.29 section 43 on ai-context; tentative building design only, no gameplay or main branch edits and no V1 approval. Next question: automatically choose among equally eligible adjacent placements or let Player choose.
+User chọn **cả hai lựa chọn Inspector cho lúc VẬT KHÔNG CÒN CHE Player**: (1) lập tức opaque hoặc (2) fade dần về opaque, chỉnh tốc độ/thời lượng. Lúc đó **chưa chọn cách bắt đầu mờ**, §35 sau đã giải đáp. Giữ hai điều kiện cự ly + occlusion, Single/Multi Ray, alpha đều/khác theo distance, toàn vật/vùng tròn, opt-out per object. GDD v0.20 §34, thời điểm đó là thiết kế tạm/chưa code/V1. Câu tiếp theo: lúc bắt đầu chắn nhìn có mờ ngay hay smooth và tốc độ riêng.
 
+
+## BO. Chế độ mờ đi và hiện lại được cấu hình độc lập (31/10/2026)
+
+User chọn **CẢ Instant và Smooth khi vật BẮT ĐẦU che Player**, bổ sung lựa chọn Instant/Smooth lúc **KẾT THÚC che** đã có (§34). Tốc độ/thời gian fade-in hướng tới trong suốt và fade-out trở lại opaque **cấu hình RIÊNG** trong Inspector; mode mỗi chiều chọn độc lập. Chưa chốt tốc độ/mặc định số. Giữ: vừa trong bán kính Player vừa chắn Camera–Player; có Single/Multiple Rays, alpha đều/falloff theo khoảng cách, toàn renderer/vòng tròn, opt-out từng object. GDD v0.21 §35. Chưa code/duyệt V1 ở thời điểm đó. Câu hỏi kế: vòng mờ tính theo không gian World XZ hay Screen Space; §36 đã chốt màn hình.
+
+
+## BP. Vòng tròn mờ quanh Player tính theo Screen Space (31/10/2026)
+
+User chọn **Screen Space**, KHÔNG chọn World Space XZ cho mask tròn tâm Player. Căn vòng trên **vị trí hình ảnh Player trên màn hình**, giữ hình tròn dù camera 2.5D nghiêng. Bán kính chỉnh Inspector; lúc đó chưa chốt bán kính pixel cố định hay theo kích thước Player/zoom/resolution; Q37 về sau sửa giả định camera có zoom. Mode chỉ mờ vùng trong vòng là độc lập với mode mờ cả renderer. Việc xác định vật chắn vẫn theo **ray Camera–Player**, KHÔNG qua screen overlap hoặc chỉ vật gần trên màn hình. Giữ Single/Multi ray, alpha đều/falloff, Instant/Smooth độc lập 2 chiều. GDD v0.22 §36; lúc đó thiết kế chưa code/duyệt V1.
+
+
+## BQ. Đính chính: game không có Camera Zoom (31/10/2026)
+
+User sửa câu hỏi GDD không đúng về bán kính vòng mờ khi zoom: **Zimbo.exe không có chức năng zoom camera trong gameplay đang mô tả**. **KHÔNG tự giả định có camera zoom hoặc ép bán kính mờ đổi theo zoom**. Vòng mờ Screen Space vẫn tâm Player, radius chỉnh Inspector; lựa chọn theo resolution/pixel scale chưa chốt và chưa cần hỏi nếu không thiết yếu. Các luật Camera-to-Player occlusion, alpha, trạng thái HouseCell/mái vẫn giữ. GDD v0.23 §37, tại thời điểm này chưa code/duyệt V1. Câu hỏi tiếp theo lúc đó về opt-out theo object/prefab, Layer hoặc cả hai; §38 đã chọn per-object.
+
+
+## BR. Checkbox không cho mờ từng object/prefab (31/10/2026)
+
+User chọn checkbox Inspector **Allow Transparency** (tên ý tưởng) **mặc định bật** trên mỗi object/prefab; tắt thì vật **không mờ**, ngay cả khi nằm trong vòng Screen Space và che Camera-to-Player. Có thể cấu hình trên asset prefab hoặc scene instance, không bắt buộc lọc Layer. Khi bật vẫn tuân điều kiện bán kính + che tầm nhìn và mọi mode đã chọn. Chưa chốt kiến trúc component xử lý nested renderers. GDD v0.24 §38. Lúc đó là scope thiết kế tạm/chưa triển khai, không chỉnh main. Câu hỏi tiếp: có cho tháo ô HouseCell đã xây hay không; §39 đã trả lời.
+
+
+## BS. Cho phép tháo HouseCell nhưng phải giữ nhà hợp lệ (31/10/2026)
+
+User chọn **ĐƯỢC THÁO các HouseCell đã xây**, với **2 điều kiện**: tất cả các ô nhà còn lại vẫn liên thông **theo 4 cạnh**, **VÀ** còn **ít nhất một cửa chính hợp lệ**. Nếu tháo làm nhà đứt hoặc mất cửa chính cuối thì thao tác không hợp lệ. Có thể cần cập nhật vách ngoài/mái; kiểm tra graph là **gợi ý kỹ thuật AI**, chưa duyệt code. Lúc này **chưa chọn** tự dời cửa chính khi THÁO (không mặc định theo luật khi MỞ RỘNG); §42 sau đã chọn dời sang ô kế. Cách xử lý furniture, hoàn vật tư, mức nhà nhỏ nhất, ô đang có đồ lúc đó còn mở; đã quyết dần các mục sau. GDD v0.25 §39. **Trạng thái tạm chỉ của thời điểm ghi; Q111 về sau duyệt HouseCell vào V1**. Không chỉnh Unity/main.
+
+
+## BT. Xử lý đồ trong ô khi tháo HouseCell (31/10/2026)
+
+User chọn nhãn “phải dọn furniture trước” nhưng ghi chú **chi tiết hơn và có ưu tiên cao hơn**: khi tháo HouseCell, item **IndoorOnly** phải **tự thu hồi vào Inventory của Player**, item **dùng được cả trong nhà và ngoài trời** thì **giữ nguyên tọa độ thế giới** sau khi ô mất. **KHÔNG hiểu nhãn radio thành bắt buộc mọi món đều dọn thủ công**. Việc tháo vẫn phải giữ liên thông 4 cạnh và một cửa chính (§39). Lúc này chưa quyết khi Inventory thiếu chỗ, đồ gắn vách, OutdoorOnly, quyền sở hữu multiplayer; **không mặc định túi vô hạn**. §41 về sau đã chọn đồ tràn rơi đất. GDD v0.26 §40, thời điểm đó còn tạm/chưa code; Q111 về sau duyệt V1.
+
+
+## BU. Đồ IndoorOnly tràn túi khi tháo HouseCell rơi xuống đất (31/10/2026)
+
+User chọn **đồ tràn Inventory rơi xuống đất** khi tháo ô HouseCell, dành cho các vật **IndoorOnly** không đủ chỗ chứa. Thu về túi tới sức chứa còn lại; phần dư thành **world pickups để nhặt sau**, **không** biến IndoorOnly thành furniture được đặt ngoài trời. Không chặn tháo chỉ vì túi đầy. Vật dùng được **cả trong/ngoài** giữ nguyên vị trí (§40). Thao tác tháo vẫn phải giữ liên thông 4 cạnh và cửa chính (§39). Vị trí drop, tránh collider, gộp stack và logic Inventory lúc đó chưa chốt; các § sau xử lý tiếp. GDD v0.27 §41. Thời điểm này HouseCell chưa duyệt V1/code; Q111 về sau đã duyệt.
+
+
+## BV. Tháo HouseCell có cửa chính: cửa tự dời sang ô kề (31/10/2026)
+
+User chốt khi tháo **ô HouseCell đang có cửa chính**, hệ thống **tự dời cửa sang một ô HouseCell CÒN LẠI KỀ CẠNH**, ghi chú nguyên văn **“cửa sẽ di chuyển về ô kế đó”**. Kề cạnh là **4 hướng chung cạnh**, không tính chéo/ô xa. Cửa phải gắn vào **vách biên ngoài hợp lệ** của ô kề; nếu không có vị trí biên ngoài phù hợp thì **CHẶN THÁO**. Phần nhà còn lại phải liên thông và có cửa chính (§39). Không tự áp luật khi mở rộng (giữ hướng cửa cũ) cho thao tác tháo: lúc Q42 chưa chốt có xoay cửa hay ưu tiên hướng nào; §43 sau đã chọn. GDD v0.28 §42, lúc đó thiết kế tạm, Q111 về sau duyệt V1; không sửa main.
+
+
+## BW. Dời cửa chính khi tháo: ưu tiên giữ hướng cũ (31/10/2026)
+
+User chọn **ưu tiên giữ hướng cửa chính ban đầu** khi dời sang ô kề sau tháo HouseCell; nếu không có vách ngoài hợp lệ ở ô kề theo hướng đó thì **cho phép xoay sang hướng khác hợp lệ**. Chỉ tìm ô còn tồn tại **kề cạnh trực tiếp** ô bị tháo, không ô chéo/xa. Không có vị trí vách ngoài hợp lệ ở các ô đó thì **chặn tháo**. Nhà còn lại vẫn liên thông theo 4 cạnh và còn cửa chính. **Không thay luật mở rộng nhà**: khi mở rộng cửa tiếp tục dời thẳng theo hướng ban đầu; xoay dự phòng chỉ áp dụng tháo. Trường hợp nhiều vị trí có cùng ưu tiên lúc Q43 còn mở, §44 sau đã chọn thứ tự tự động. GDD v0.29 §43, thời điểm đó thiết kế tạm/chưa code, Q111 về sau duyệt HouseCell.
 
 ## BX. Deterministic tie-break for relocated main door (2026-10-31)
 
