@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.44 — nhặt phần chồng vật phẩm vừa sức chứa và giữ phần dư dưới đất; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.45 — Max Stack chung cho vật phẩm thông thường, công cụ chỉ 1; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -26,7 +26,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
-6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell chưa duyệt cho V1**. **§57 vừa được trả lời:** Khi Player nhặt một chồng world pickup `xN` và túi chỉ đủ chỗ chứa một phần, **tự lấy đúng phần còn chứa được, giữ phần dư ở chồng dưới đất và cập nhật text xN** (ví dụ `x10` → nhận 3, còn `x7`). Không yêu cầu đủ chỗ cho cả chồng hay hỏi chọn số lượng. **Câu hỏi GDD tiếp theo CHƯA TRẢ LỜI:** có giới hạn số lượng tối đa của một chồng trong inventory không, và nếu có là một mức chung hay theo loại ItemData? Không áp đặt giới hạn cho world pickup. Fallback nếu cả vùng HouseCell và Player không có điểm rơi vẫn CHƯA CHỐT. Đọc GDD mới nhất trước khi hỏi.
+6. **Tiếp tục ở đâu:** Đang làm rõ **ý tưởng HouseCell và Inventory chưa duyệt cho V1**. **§58 vừa trả lời:** người dùng chọn giới hạn stack theo ItemData, nhưng ghi chú ưu tiên: **vật phẩm thông thường đều dùng MỘT Max Stack chung, còn công cụ/vũ khí như súng, bat chỉ 1 món/chồng**. Chưa chốt **giá trị số** Max Stack chung. Không áp giới hạn stack túi cho chồng rơi ngoài thế giới (`xN`), và khi nhặt nếu túi không đủ chỗ thì nhận phần vừa chỗ, để dư dưới đất (§57). **Câu hỏi tiếp theo CHƯA TRẢ LỜI:** Max Stack chung cho các vật phẩm có thể xếp chồng là bao nhiêu (20, 50, 99, mức khác, hoặc chưa quyết định)? Cách xử lý nếu cả vùng HouseCell và Player đều không có chỗ rơi vẫn chưa chốt. Đọc mục mới nhất trong GDD trước khi hỏi.
 7. **Danh sách câu hỏi tổng quan ở §14** chỉ là backlog thiết kế, không có nghĩa câu Q1 cũ vẫn là bước tiếp theo trong chuỗi HouseCell. Khi user đổi chủ đề, đáp ứng chủ đề họ chọn; khi muốn tiếp tục GDD thì dựa trên **câu hỏi còn mở mới nhất**, không dựa vào câu hỏi lịch sử đã thay thế.
 
 **Ghi chú chuyển ngữ cảnh:** Một cuộc trò chuyện mới không tự bảo đảm đã đọc GitHub. Hãy yêu cầu AI mở các tài liệu bằng đường dẫn `.../blob/ai-context/...`; `ai-context` là nhánh lưu tài liệu AI, không phải nhánh để merge GDD vào `main`.
@@ -827,7 +827,7 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 - Khi cùng một thao tác THÁO/MỞ RỘNG HouseCell làm phát sinh nhiều vật phẩm tràn túi **cùng loại**, hệ thống tạo **một vật phẩm/chồng rơi duy nhất** đại diện cho toàn bộ số lượng cùng loại, thay vì sinh mỗi đơn vị thành một vật thể riêng. **Mỗi loại vật phẩm khác nhau** được thể hiện bằng chồng tương ứng riêng.
 - **Cách thể hiện được người dùng chọn:** Vật phẩm rơi có **một hình ảnh/vật thể item** kèm **text biểu thị số lượng theo dạng `xN`**, ví dụ **`x10`** cho 10 gỗ. Không tự suy ra font, màu sắc, kích thước, vị trí text, hay hiệu ứng nhặt đồ.
-- Phân biệt **chồng vật phẩm rơi trong thế giới** với **giới hạn stack trong inventory**: yêu cầu hiện tại là **một pickup chứa toàn bộ vật phẩm cùng loại trong đợt rơi**, chưa chọn mức stack tối đa trong túi hoặc có phải tách chồng khi nhặt hay không. Không tự áp dụng giới hạn stack inventory cho vật phẩm rơi.
+- Phân biệt **chồng vật phẩm rơi trong thế giới** với **giới hạn stack trong inventory**: một pickup chứa toàn bộ vật phẩm cùng loại trong đợt rơi. **[ĐÃ TRẢ LỜI — MỤC 58]** Trong túi, vật phẩm thông thường có **một mức Max Stack chung**, còn công cụ/vũ khí (ví dụ súng, bat) có **Max Stack = 1**; chưa chọn giá trị số của mức chung. Không tự áp dụng giới hạn stack inventory cho vật phẩm rơi.
 - Giữ các quy tắc **vị trí rơi** tại mục 54–55: ưu tiên vị trí trống hợp lệ gần HouseCell vừa tác động (bao gồm xem xét vùng ô vừa tháo), không có mới tìm gần Player; không đẩy vật phẩm vào vật cản. Nếu không tìm được cả hai nơi, cách xử lý vẫn chưa chốt.
 - Áp dụng cho vật dụng/vật liệu tràn túi khi HouseCell được tháo hoặc mở rộng: IndoorOnly được thu hồi, vật mất vách/mái gắn, vật gắn trên vách chung bị ẩn, và vật liệu xây dựng hoàn trả. Chỉ gom **cùng loại**, không gộp vật phẩm khác loại hoặc tự hủy phần dư.
 - **[ĐÃ TRẢ LỜI — MỤC 57]** Khi Player nhặt một chồng mà túi chỉ còn chỗ cho một phần, **tự nhặt phần chứa được, giữ phần dư trên chồng dưới đất**, cập nhật số `xN`. **[CHƯA CHỐT]** Quy tắc gộp giữa các chồng đã tồn tại trên mặt đất, giới hạn stack trong túi, giới hạn hiển thị text và thời gian tồn tại. Chưa duyệt hệ thống vật phẩm, Inventory hoặc Unity code.
@@ -846,10 +846,26 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **Ví dụ rõ ràng:** Chồng gỗ hiển thị `x10`, túi chỉ có sức chứa cho 3 gỗ → Player nhận 3 gỗ; **cùng chồng rơi vẫn ở đúng vị trí** với số lượng còn lại **7 gỗ**, nhãn số lượng cập nhật thành **`x7`**. Không tự sinh thêm 7 vật thể gỗ riêng.
 - Khi Player còn đủ chỗ nhận hết, chồng có thể được nhặt hết và biến mất khỏi thế giới. Nếu không còn chỗ nhận bất kỳ đơn vị nào, **không được tự xóa chồng hoặc làm mất vật phẩm**; quy tắc UI thông báo cụ thể chưa chốt.
 - Đây là **cách xử lý số lượng khi Player nhặt một world pickup**; không có nghĩa vật phẩm tự động bay vào túi khi Player chỉ đứng gần. **Cách kích hoạt nhặt** (phím tương tác, tự nhặt khi đi qua, v.v.) chưa được quyết định.
-- Cách nhóm pickup cùng loại theo một chồng và nhãn `xN` ở mục 56 vẫn giữ nguyên. Không suy từ luật này ra **giới hạn mỗi stack trong inventory**; nếu inventory có giới hạn từng slot, hệ thống phải tôn trọng sức chứa thực tế nhưng chưa duyệt thông số.
-- **[CHƯA CHỐT]** Mức stack tối đa trong inventory (toàn cục, theo loại vật phẩm hay không giới hạn riêng), gộp các chồng có sẵn ngoài thế giới, cách biểu thị khi nhặt được 0 và hiệu ứng UI/âm thanh. Việc thiếu vị trí rơi hợp lệ quanh cả HouseCell lẫn Player vẫn là tình huống khác chưa được xử lý.
+- Cách nhóm pickup cùng loại theo một chồng và nhãn `xN` ở mục 56 vẫn giữ nguyên. **[ĐÃ TRẢ LỜI — MỤC 58]** Inventory có giới hạn số lượng theo chồng: vật phẩm thông thường dùng mức Max Stack chung chưa chọn số, còn công cụ/vũ khí (súng, bat,...) có Max Stack = 1. Khi nhặt, phải tôn trọng sức chứa thực tế và vẫn giữ số dư ở chồng rơi.
+- **[ĐÃ TRẢ LỜI — MỤC 58]** Trong inventory, vật phẩm thông thường cùng giới hạn Max Stack, còn công cụ/vũ khí Max Stack = 1. **[CHƯA CHỐT]** Giá trị số Max Stack chung, gộp các chồng có sẵn ngoài thế giới, cách biểu thị khi nhặt được 0 và hiệu ứng UI/âm thanh. Việc thiếu vị trí rơi hợp lệ quanh cả HouseCell lẫn Player vẫn là tình huống khác chưa được xử lý.
 - **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Lấy `min(số lượng trong world pickup, sức chứa hợp lệ còn lại của inventory)`; chỉ sau khi inventory xác nhận đã thêm số lượng đó mới trừ khỏi pickup và cập nhật nhãn `xN`/xóa pickup khi về 0. Chưa triển khai code.
 
-**[CÂU HỎI TIẾP THEO]** Với vật phẩm trong **túi Player** (khác chồng rơi ngoài thế giới), nên có **giới hạn số lượng mỗi chồng riêng theo loại vật phẩm/ItemData**, **một giới hạn chung cho mọi vật phẩm**, hay **không có giới hạn riêng theo chồng** mà chỉ bị giới hạn bởi sức chứa túi? Chưa quyết định.
+**[ĐÃ TRẢ LỜI — MỤC 58]** Vật phẩm thông thường có **cùng một Max Stack**, công cụ/vũ khí như súng, bat có **Max Stack = 1**; thông số chung vẫn chưa chọn số.
 
 **Trạng thái:** Đây là quy tắc bên trong **ý tưởng HouseCell và inventory đang cân nhắc**; không phê duyệt tính năng xây nhà hay inventory cho V1, chưa triển khai Unity, không thay đổi gameplay, roadmap hoặc nhánh `main`.
+
+
+## 58. Max Stack chung cho vật phẩm thường và bằng 1 cho công cụ (31/10/2026)
+
+**[LỰA CHỌN CỦA NGƯỜI DÙNG TRONG Ý TƯỞNG HOUSECELL/INVENTORY ĐANG CÂN NHẮC]** Người dùng chọn **“Giới hạn riêng theo từng loại vật phẩm/ItemData”**, nhưng kèm ghi chú cụ thể cần được ưu tiên: **“các vật phẩm đều có max stack giống nhau nhưng công cụ thì chỉ 1 như súng ,bat,...”**. Vì vậy **không diễn giải lựa chọn chung thành việc mỗi vật phẩm thông thường có một mức khác nhau**.
+
+- **Vật phẩm thông thường có thể xếp chồng** (ví dụ vật liệu gỗ/đá) đều dùng **cùng một mức Max Stack cho mỗi chồng trong inventory**. **Giá trị số của mức chung chưa được người dùng chọn**; không tự gán 20/50/99 hay giá trị khác.
+- **Công cụ/vũ khí** không xếp nhiều cái trong cùng một chồng: **Max Stack = 1**, ví dụ **súng**, **bat**; mỗi công cụ là một món riêng trong inventory. Đây là ngoại lệ đã được người dùng xác nhận.
+- **Ý nghĩa ItemData:** Mỗi loại item có thể thể hiện quy tắc stack tương ứng (vật phẩm thông thường dùng mức chung, công cụ/vũ khí chỉ 1). **Không mặc định mỗi ItemData thông thường có mức riêng khác nhau**, hoặc code hiện có đã hỗ trợ sẵn cấu hình này.
+- **Phân biệt các chồng:** Max Stack **trong inventory** không giới hạn lượng của **một world pickup** khi đồ rơi do HouseCell; pickup cùng loại vẫn gộp thành một vật thể hiển thị `xN` (§56). Khi Player nhặt, chỉ đưa vào túi lượng thực tế còn chứa được và để số dư dưới đất, cập nhật `xN` (§57).
+- **[CHƯA CHỐT]** Giá trị Max Stack chung cho vật phẩm thông thường; số ô/slot và tổng sức chứa inventory; các ngoại lệ cho item đặc biệt khác; cơ chế nhặt; fallback khi cả vùng HouseCell và Player đều không có điểm rơi hợp lệ.
+- **[GỢI Ý KỸ THUẬT — CHƯA DUYỆT]** Có thể cho ItemData tham chiếu tới một Max Stack chung đối với item stackable, còn loại công cụ/vũ khí sử dụng giới hạn 1. Đây không phải quyết định kiến trúc hay chỉnh sửa inventory hiện tại.
+
+**[CÂU HỎI TIẾP THEO]** **Max Stack chung** cho vật phẩm thông thường có thể xếp chồng trong túi nên mặc định là bao nhiêu (ví dụ **20, 50, 99**) hay giá trị khác/chưa quyết định? **Công cụ/vũ khí vẫn Max Stack = 1**.
+
+**Trạng thái:** Chỉ là lựa chọn trong **ý tưởng HouseCell và Inventory đang cân nhắc**, chưa duyệt cho V1, chưa triển khai Unity; không sửa `main`, code gameplay hoặc roadmap.
