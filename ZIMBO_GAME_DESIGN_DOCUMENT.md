@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.13 — cho phép đóng kín sân trong rồi thêm cửa phụ sau; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.14 — ẩn toàn bộ mái khi Player vào nhà; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -368,4 +368,18 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 - **[CHƯA CHỐT]** Có cảnh báo/nhắc người chơi khi sân chưa có lối vào hay không; không coi lựa chọn này là đồng ý tự động cảnh báo. Chưa chốt cơ chế tương tác với vật phẩm bị kẹt trong sân.
 - **[GỢI Ý THIẾT KẾ, CHƯA DUYỆT]** Thuật toán kiểm tra hợp lệ khi mở rộng nên tách điều kiện **nhà có ít nhất một lối ra ngoài** khỏi điều kiện **mỗi sân trong phải có cửa**, vì điều kiện thứ hai không bắt buộc. Đánh dấu vùng sân trong để xử lý thời tiết/roof độc lập với các HouseCell có mái.
 
-**Trạng thái:** Đây là quyết định lựa chọn trong một hệ thống thiết kế còn đang cân nhắc, không phải xác nhận đã triển khai vào Unity hay thuộc phạm vi V1. **Câu hỏi tiếp theo:** Khi mái HouseCell che khuất Player trong góc nhìn 2.5D, người chơi mong muốn tự động ẩn mái cả nhà, chỉ ô che Player hay hiển thị kiểu khác?
+**Trạng thái:** Đây là lựa chọn trong hệ thống xây nhà còn đang cân nhắc, không phải xác nhận đã triển khai vào Unity hay thuộc phạm vi V1. **Câu hỏi về mái đã được trả lời tại mục 28.**
+
+
+## 28. Ẩn toàn bộ mái nhà khi Player ở trong nhà (31/10/2026)
+
+**[SỞ THÍCH ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN TRONG Ý TƯỞNG XÂY NHÀ ĐANG CÂN NHẮC]** Người dùng chọn: **“Ẩn toàn bộ mái nhà khi Player ở bên trong”**.
+
+- Khi Player đi vào **không gian trong nhà**, **toàn bộ phần mái của ngôi nhà đó** được ẩn đồng loạt; không chỉ ẩn một HouseCell đang che Player.
+- Khi Player **ra ngoài nhà**, mái được hiện lại. Đây là quy tắc hiển thị, không phải quyết định xóa mái hoặc tháo dỡ công trình.
+- Cách áp dụng cho **sân trong donut** vẫn **CHƯA CHỐT**: sân trong đã được xác định là khu vực ngoài trời không mái, nhưng chưa xác nhận đứng ở sân có khiến mái của các HouseCell bao quanh hiện lại hay tiếp tục ẩn để nhìn rõ nội thất.
+- **[ĐỀ XUẤT KỸ THUẬT, CHƯA DUYỆT]** Quản lý Renderer mái của từng nhà như một nhóm riêng; theo dõi trạng thái Player đang ở nhà nào. Khi ẩn phần nhìn thấy của mái, nên giữ tách biệt logic che mưa, vùng trong nhà và va chạm để không làm mất chức năng trú mưa. Cách xét Player ở vùng cửa/ranh giới và xử lý nhiều Player chưa chốt.
+
+**[CÂU HỎI TIẾP THEO]** Khi Player bước từ nhà ra sân trong donut (khu vực ngoài trời không mái), nên hiện lại mái nhà bao quanh ngay, tiếp tục ẩn mái để dễ quan sát, hay theo điều kiện khác? Chưa chọn.
+
+**Trạng thái:** Chỉ ghi nhận lựa chọn trong ý tưởng đang cân nhắc; không tự phê duyệt hệ thống xây nhà, không tính vào V1, không triển khai Unity hoặc thay đổi roadmap.
