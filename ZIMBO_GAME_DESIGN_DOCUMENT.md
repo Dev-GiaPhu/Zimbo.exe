@@ -1,6 +1,6 @@
 # ZIMBO.EXE — GAME DESIGN DOCUMENT (GDD) SỐNG
 
-> **Phiên bản:** 0.22 — vùng tròn che khuất theo Screen Space; xây dựng vẫn CHƯA CHỐT
+> **Phiên bản:** 0.23 — sửa giả định zoom camera; vòng tròn vẫn có bán kính chỉnh được; xây dựng vẫn CHƯA CHỐT
 > **Cập nhật:** 2026-10-31
 > **Vị trí bắt buộc:** Nhánh `ai-context` của repository `Dev-GiaPhu/Zimbo.exe`.
 > **Vai trò:** Nguồn định hướng *game muốn trở thành gì* cho mọi cuộc trò chuyện, quyết định tính năng và cập nhật roadmap.
@@ -502,12 +502,24 @@ Giữ nguyên quy tắc HouseCell khác Map Chunk, mở rộng tự do nhưng li
 
 **[LỰA CHỌN ĐƯỢC XÁC NHẬN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** Người dùng chọn **“Screen Space — vòng tròn trên màn hình quanh Player”**, thay vì World Space theo tọa độ XZ. Khi hiển thị, tâm vùng tròn theo **vị trí hình ảnh của Player trên màn hình**; vùng làm trong suốt cục bộ có dạng tròn trong không gian màn hình, kể cả camera 2.5D đang nghiêng.
 
-- **Bán kính vùng tròn được chỉnh qua Inspector** như trước; cách diễn giải bán kính theo pixel hay tỷ lệ theo kích thước Player/resolution/zoom **chưa chốt**.
+- **Bán kính vùng tròn vẫn chỉnh được qua Inspector**. Cách quy đổi đơn vị theo pixel hoặc độ phân giải chưa được quyết định, nhưng **không có cơ chế zoom camera trong thiết kế hiện tại** (xem mục 37); không thêm hành vi bám theo zoom khi chưa được yêu cầu.
 - Vùng tròn Screen Space áp dụng khi chọn chế độ **chỉ trong suốt phần object trong vùng tròn** (mục 33). Chế độ còn lại là làm trong suốt **toàn bộ object/Renderer** khi đủ điều kiện (vẫn được chọn qua Inspector).
 - **Độc lập với phát hiện che khuất:** vẫn dùng **đường nhìn Camera–Player** với chế độ một/nhiều tia (mục 31–32), không thay bằng phương pháp screen-overlap. Gần Player về mặt màn hình **không đủ điều kiện nếu không thực sự chặn đường nhìn**.
 - Hai chế độ độ trong suốt (cố định/theo khoảng cách), thời gian bật/tắt (Instant/Smooth với tốc độ riêng), object được quyền opt-out và chức năng mái khi Player đứng trên HouseCell vẫn giữ.
 - **[ĐỀ XUẤT KỸ THUẬT CHƯA DUYỆT]** Có thể chiếu vị trí Player lên màn hình để định tâm mask theo pixel/screen UV, và giới hạn mask trên vật thực sự được raycast xác nhận che khuất. Không tự chốt shader, phương pháp chiếu điểm Player, lọc đối tượng hoặc giá trị mặc định. Đặc biệt tránh hiểu rằng chỉ cần vật xuất hiện trong vòng tròn thì sẽ tự mờ.
 
-**[CÂU HỎI TIẾP THEO]** Khi camera zoom hoặc độ phân giải thay đổi, bán kính vòng tròn Screen Space sẽ **giữ số pixel cố định**, **tỷ lệ theo kích thước Player trên màn hình**, hay **cho phép cả hai chế độ qua Inspector**? Chưa chọn.
+**[ĐÃ ĐƯỢC NGƯỜI DÙNG ĐÍNH CHÍNH — MỤC 37]** Camera hiện không có zoom. Câu hỏi bán kính khi camera zoom bị loại bỏ vì dựa trên giả định sai; giữ giá trị bán kính được chỉnh trong Inspector và chưa áp đặt kiểu tự thay đổi theo zoom.
 
 **Trạng thái:** Sở thích đã xác nhận bên trong thiết kế HouseCell/hiệu ứng hiển thị còn cân nhắc; chưa triển khai Unity, chưa phê duyệt phạm vi V1 hay cập nhật tiến độ.
+
+
+## 37. Không có zoom camera — đính chính câu hỏi bán kính Screen Space (31/10/2026)
+
+**[NGƯỜI DÙNG ĐÍNH CHÍNH, Ý TƯỞNG HỆ THỐNG VẪN CHƯA CHỐT]** Khi AI hỏi vòng tròn trong suốt phải đổi kích thước thế nào nếu camera zoom, người dùng phản hồi: **“có zoom đâu?”**. Do đó **không có chức năng zoom camera trong cơ chế gameplay/camera hiện tại được người dùng mô tả**. Không giả định Zimbo.exe có zoom hoặc tự đề xuất thêm xử lý bám theo zoom như một yêu cầu đã chốt.
+
+- Giữ lựa chọn Screen Space: tâm vòng tròn theo hình Player trên màn hình, có **bán kính điều chỉnh được trong Inspector**; chỉ các object thực sự chắn đường nhìn Camera–Player mới bị ảnh hưởng.
+- Không ép người dùng chọn bán kính cố định theo pixel hay bám tỷ lệ theo Player **trên cơ sở zoom không tồn tại**. Chi tiết thích ứng độ phân giải nếu cần vẫn để mở, nhưng không phải nhiệm vụ phải giải quyết ngay.
+- Các tùy chọn trước đó về số tia kiểm tra, alpha, vùng ảnh hưởng, bật/tắt tức thì hoặc chuyển mượt, opt-out object, và ẩn mái nhà theo ô HouseCell đều giữ nguyên.
+- **[CÂU HỎI THIẾT KẾ TIẾP THEO]** Ngoại lệ object không bao giờ trong suốt sẽ cấu hình theo từng object/prefab, theo Layer/nhóm, hay kết hợp cả hai? Chưa quyết định.
+
+**Trạng thái:** Chỉ chỉnh lại tài liệu thiết kế đang cân nhắc; không thay đổi camera, gameplay, code hoặc phạm vi V1.
