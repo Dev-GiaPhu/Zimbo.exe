@@ -3049,7 +3049,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** “Mở rộng danh sách” cụ thể theo lớp thẻ nào (ví dụ rarity, loại nâng cấp, tiến trình, điều kiện xuất hiện) và **nếu đã mở rộng mà vẫn không tồn tại thẻ khác thẻ đang roll và tất cả thẻ đang hiển thị thì xử lý nút roll/lượt roll thế nào**. Không tự vượt các giới hạn chưa duyệt, không tự gán xác suất, không ép ra kết quả trùng hoặc tuyên bố chắc chắn luôn có ứng viên.
 - **[TRẠNG THÁI]** Đây là quyết định GDD mới nhất, chưa có bằng chứng code/test Unity. Khi triển khai cần bảo toàn trạng thái thẻ, roll và các cấp nâng cấp theo yêu cầu Save/Load từng World đã được chốt.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** **Nâng cấp đã sở hữu được chọn lại sẽ tăng cấp**: cần làm rõ **cấp tối đa của mỗi nâng cấp** (giới hạn chung, tùy từng thẻ hoặc không giới hạn), vì lựa chọn này quyết định khi nào một thẻ còn hợp lệ để xuất hiện và được roll. Chưa tự chọn đáp án; riêng tình huống pool mở rộng vẫn cạn cũng còn mở.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Giới hạn cấp được cấu hình riêng cho mỗi loại nâng cấp, hỗ trợ một cấp, nhiều cấp hoặc không giới hạn theo thiết kế từng thẻ. Xem quyết định dưới đây.
+
+**[ĐÃ CHỐT — B + GHI CHÚ: GIỚI HẠN CẤP TÙY TỪNG LOẠI NÂNG CẤP, 02/11/2026]** Người dùng xác nhận: “GDD — Giới hạn cấp thẻ nâng cấp: B. Mỗi nâng cấp có giới hạn riêng cấu hình Inspector. Ghi chú: chắc là sẽ tùy theo mỗi loại năng cấp và tính thực dụng, sức mạnh của nó là sẽ có nâng cấp vô hạn hay không hay giới hạn hay chỉ 1.” **Ghi chú mở rộng lựa chọn B:** quy tắc không phải mọi thẻ bắt buộc có MaxLevel hữu hạn; giới hạn phụ thuộc tính thực dụng và sức mạnh từng nâng cấp.
+
+- **[ĐÃ CHỐT]** **Mỗi loại nâng cấp** có cấu hình giới hạn cấp **riêng trong Unity Inspector**; có thể là **chỉ một cấp**, **một giới hạn hữu hạn nhiều cấp**, hoặc **không giới hạn cấp**. Không áp chung một giá trị MaxLevel cho toàn bộ thẻ.
+- **[ĐÃ CHỐT Ở MỨC NGUYÊN TẮC]** Việc chọn mô hình giới hạn của từng thẻ dựa vào **đặc điểm sử dụng, tính thực dụng và sức mạnh của chính nâng cấp đó**. Người dùng chưa chỉ rõ thẻ cụ thể thuộc nhóm nào; **không tự gán danh mục, giá trị MaxLevel, chỉ số tăng hay công thức scaling**.
+- **[GIỮ NGUYÊN]** Khi chọn lại một nâng cấp đang sở hữu **và nâng cấp đó vẫn có thể tăng cấp**, nâng cấp hiện có được tăng cấp chứ không tạo bản sao. Quy tắc reroll không trùng thẻ cũ/các thẻ đang hiển thị nhưng không loại tất cả nâng cấp đang sở hữu vẫn được giữ, với điều kiện hợp lệ và cấp tối đa còn cần chi tiết hóa.
+- **[CHƯA CHỐT]** Cách xử lý **thẻ đã đạt cấp tối đa hữu hạn** trong pool thẻ ban đầu và pool mở rộng khi roll lại; thẻ một cấp sau khi đã chọn có thể xuất hiện lại không; nếu pool cạn dù mở rộng, cách thông báo/giữ lượt roll; số thẻ mỗi lượt, cấp độ tăng, rarity và giá trị cân bằng. Không tự quyết định rằng chọn thẻ max level vẫn có tác dụng hoặc bỏ lọc max level.
+- **[TRẠNG THÁI]** Đây là quyết định GDD, **chưa chứng minh đã code/test Unity**. Inspector là yêu cầu cấu hình theo từng nâng cấp, không phải tuyên bố dữ liệu thẻ đã tồn tại.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi **một nâng cấp hữu hạn đã đạt cấp tối đa**, thẻ tương ứng có còn được đưa vào danh sách lựa chọn/roll lại không? Cần chốt điều này trước khi quy định pool ứng viên cạn hoặc làm rõ cấu hình rarity; không tự chọn một quy tắc.
+
 
 
 
