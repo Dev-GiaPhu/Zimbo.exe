@@ -3028,7 +3028,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Một lần roll lại tạo thẻ mới theo quy tắc nào; có được trùng thẻ trong cùng bộ hoặc trùng thẻ cũ không; roll lại có bắt buộc thay sang thẻ khác không; cách hiển thị nút và trạng thái roll đã dùng; khi đã chọn một thẻ, các quyền roll chưa dùng có chuyển sang lượt nâng cấp sau không (không tự mặc định); số lượng thẻ trong bộ. Không biến những điều này thành yêu cầu V1 đã duyệt nếu chưa hỏi người dùng.
 - **[TRẠNG THÁI]** Quyết định GDD; chưa có bằng chứng code hoặc kiểm thử Unity. Khi triển khai cần đối chiếu các cơ chế Save/Load và Upgrade UI hiện có.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi Player dùng lượt **roll lại riêng trên một thẻ**, kết quả có được **trùng thẻ cũ hoặc trùng thẻ khác đang hiển thị** hay phải chọn thẻ khác chưa xuất hiện? Cần chốt quy tắc tránh tình trạng dùng lượt roll lại nhưng không thay đổi lựa chọn; không tự áp xác suất hay lọc trùng.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Roll lại không trùng thẻ cũ hoặc bất kỳ thẻ đang hiển thị; xem quyết định dưới đây.
+
+**[ĐÃ CHỐT — B: ROLL LẠI KHÔNG TRÙNG THẺ CŨ HOẶC BẤT KỲ THẺ ĐANG HIỂN THỊ, 02/11/2026]** Người dùng xác nhận: “GDD — Quy tắc trùng thẻ khi roll lại: B. Không trùng thẻ cũ và bất kỳ thẻ đang hiển thị.”
+
+- **[ĐÃ CHỐT]** Khi Player dùng **một lượt roll lại riêng của một thẻ**, kết quả bắt buộc là **thẻ khác thẻ ngay trước khi roll tại vị trí đó**, đồng thời **không trùng với bất kỳ thẻ nào khác đang xuất hiện trong cùng bộ lựa chọn hiện hành**. Không chọn từ toàn bộ pool rồi chấp nhận kết quả trùng.
+- **[ĐÃ CHỐT TỪ TRƯỚC, GIỮ NGUYÊN]** Mỗi thẻ có **một lượt roll lại riêng**; bộ thẻ và trạng thái roll giữ nguyên khi đóng/mở UI chưa chọn. Lượt lựa chọn thẻ chưa sử dụng được tích lũy, Player chủ động mở qua icon hoặc phần level; UI không Pause World; khi chọn thẻ cho một lượt, các lượt nâng cấp còn lại được giữ.
+- **[CHƯA CHỐT — QUAN TRỌNG]** Nếu pool thẻ hợp lệ **không còn thẻ nào khác với thẻ cũ và tất cả thẻ đang hiển thị**, chưa chọn có ẩn/khóa nút roll, cho thao tác nhưng không trừ lượt, hay cách xử lý khác. Không tự cho ra thẻ trùng để thay thế luật đã chốt, không tự tiêu hao lượt roll khi không có kết quả hợp lệ.
+- **[CHƯA CHỐT]** Phạm vi pool thẻ theo rarity/điều kiện đủ điều kiện, số thẻ hiển thị mỗi lượt, cách thông báo không có thẻ hợp lệ, việc chuyển lượt roll chưa dùng sang lượt chọn tiếp theo và cấu trúc lưu trạng thái Save/Load. Quyết định này **chỉ nói về điều kiện trùng**, không chốt những cơ chế đó.
+- **[TRẠNG THÁI]** Đây là thiết kế đã duyệt, chưa xác minh code hoặc test Unity. Thiết kế dữ liệu cần bảo toàn lựa chọn và trạng thái roll qua đóng/mở và Save/Load theo các quy tắc World Save đã có.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi **không còn thẻ hợp lệ để roll lại** sau khi loại trừ thẻ cũ và tất cả thẻ đang hiển thị, UI phải xử lý lượt roll thế nào? Cần một quy tắc rõ, không tạo thẻ trùng hoặc làm mất lượt roll vô ích. Không tự chọn phương án.
+
 
 
 
