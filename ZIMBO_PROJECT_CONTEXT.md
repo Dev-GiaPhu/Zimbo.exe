@@ -2116,3 +2116,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[SAVE/LOAD]** Cần bảo toàn bộ thẻ và trạng thái roll theo vị trí khi đóng/mở và phù hợp Save/Load; đây là yêu cầu thiết kế, chưa xác nhận đã code/test Unity.
 
 **[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`, không thay main, code Unity, prefab, asset hoặc roadmap.
+
+## HT. Bàn giao GDD — Mở rộng ứng viên roll và thẻ đã sở hữu tăng cấp khi chọn lại (02/11/2026)
+
+**[ĐÃ CHỐT — C + GHI CHÚ ƯU TIÊN]** Người dùng chọn **mở rộng danh sách thẻ hợp lệ khi không còn ứng viên roll**, nhưng **vẫn không cho kết quả trùng thẻ đang roll hoặc các thẻ khác đang hiển thị**. Ghi chú đính chính giới hạn chống trùng: **không cần khác tất cả nâng cấp Player đang sở hữu**. Thẻ của nâng cấp đã có vẫn được đưa vào ứng viên nếu không trùng bộ thẻ trên màn hình; **chọn lại thẻ đã sở hữu sẽ tăng cấp nâng cấp đó**.
+
+**[GIỮ NGUYÊN]** Mỗi thẻ có một lượt roll riêng; đóng/mở UI chưa chọn giữ nguyên thẻ và lượt roll; các lượt chọn thẻ chưa dùng tích lũy; màn thẻ mở khi Player nhấn icon/level và không Pause World. Không tự tạo bản sao nâng cấp đã sở hữu khi chọn lại.
+
+**[CHƯA CHỐT]** Cấp tối đa của nâng cấp, mức tăng khi lên cấp, pool/điều kiện mở rộng, xử lý nếu ngay cả pool mở rộng vẫn không có ứng viên không trùng, tỷ lệ rarity và cách lưu trạng thái. **Ưu tiên tiếp theo hỏi giới hạn cấp nâng cấp**, không tự gán max level hay coi luôn có ứng viên mới. Chưa có bằng chứng code/test Unity.
+
+**[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`, không chỉnh `main`, code Unity, prefab, asset hoặc roadmap.
