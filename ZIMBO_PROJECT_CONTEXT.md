@@ -2182,3 +2182,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN KẾ TIẾP]** Có ba thẻ hợp lệ là **đủ để hiển thị**, nhưng nếu cả ba đang hiện thì chưa có **thẻ thứ tư khác** để reroll. Cần hỏi liệu danh mục thẻ vô hạn có phải đủ phong phú để luôn còn ít nhất một ứng viên reroll tại endgame, hay xử lý nút reroll nếu cạn. Không tự chốt con số loại thẻ thực tế hoặc tự phá luật chống trùng. Chưa code/test Unity.
 
 **[PHẠM VI]** Chỉ GDD và Project Context trên `ai-context`, không thay đổi `main`, code Unity, asset, prefab hoặc roadmap.
+
+## IA. Bàn giao GDD — Thẻ dự phòng reroll cuối game (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Thẻ dự phòng reroll cuối game: A. Bảo đảm luôn có ít nhất một loại thẻ dự phòng ngoài ba thẻ đang hiển thị.” Cần **thiết kế danh mục nâng cấp vô hạn** để sau khi nâng cấp hữu hạn đã đạt Max Level, màn nâng cấp vẫn có **ba loại thẻ khác nhau đang hiển thị và ít nhất một loại hợp lệ khác để reroll**. Với ba ô không trùng, hệ quả tối thiểu là **bốn loại thẻ hợp lệ tại thời điểm đó**, không đồng nghĩa game chỉ có đúng bốn nâng cấp vô hạn. Đây là yêu cầu danh mục nội dung, **không tự sinh thẻ khi runtime thiếu**.
+
+**[GIỮ NGUYÊN]** Không hiển thị nâng cấp hữu hạn đã Max Level, vẫn cho chọn lại nâng cấp vô hạn để tăng cấp. Một lần reroll riêng trên mỗi vị trí, kết quả không trùng thẻ cũ hoặc thẻ khác đang hiển thị; bộ thẻ và trạng thái reroll giữ qua đóng/mở khi chưa chọn; Player tích lũy lượt chọn, mở UI chủ động, World không Pause.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Khi Player chọn một thẻ xong nhưng vẫn còn lượt nâng cấp tích lũy, lượt tiếp theo có sinh **bộ ba thẻ mới và quyền reroll mới cho từng vị trí** không? Chưa tự đặt hành vi reset reroll giữa các lượt. Danh mục cụ thể và tình huống dữ liệu lỗi khiến pool không đủ dự phòng vẫn mở. Chưa code/test Unity.
+
+**[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`; không chỉnh sửa main, Unity code, prefab, asset hay roadmap.
