@@ -37,7 +37,7 @@ def git(*args: str, check: bool = True) -> str:
     )
     if result.returncode and check:
         raise RuntimeError(f"Git {args[0]} thất bại (exit={result.returncode}). Kiểm tra Git/auth/nhánh cục bộ.")
-    return result.stdout.strip()
+    return result.stdout.rstrip("\n")
 
 
 def guard_branch_and_remote() -> None:
