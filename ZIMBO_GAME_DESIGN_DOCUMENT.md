@@ -2986,5 +2986,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỚI HẠN PHẠM VI]** Quy đổi áp dụng lúc World đang chạy bình thường, không Pause. Chưa chốt đồng hồ game chạy khi mở Inventory/Crafting/menu chọn thẻ hay các loại pause khác; không tự giả định hệ thống khác (Crafting, cây, đói khát, hiệu ứng, cooldown) sử dụng cùng thang thời gian nếu GDD chưa nói rõ. Chưa chọn giờ bình minh/hoàng hôn, độ dài phần sáng/tối, xác suất chọn ngày Blood Moon, cách thực thi seed/save hay cách hiển thị giờ/năm.
 - **[TRẠNG THÁI]** Đây là **quyết định GDD**, chưa xác nhận đã triển khai hoặc test trên Unity. Khi thực hiện cho phép cấu hình thời lượng ngày trong Inspector theo §77; giá trị thiết kế đã duyệt là 15 phút, không tự sửa thành 24/48/60 phút.
 
-**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Cần quyết định **mốc giờ bắt đầu ban đêm và kết thúc ban đêm theo giờ World**, vì Blood Moon đã chốt diễn ra từ tối tới sáng, và tốc độ đồng hồ vừa được quyết định. Không đồng nhất việc World bắt đầu 06:00 với khẳng định mặt trời mọc lúc 06:00; có thể chốt giờ sáng/tối cố định hoặc thay đổi theo mùa/thời tiết. Chưa chọn phương án nào.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Mốc sáng/tối đã chốt cố định: 05:00 bắt đầu ban ngày và 19:00 bắt đầu ban đêm. Xem quyết định chi tiết ngay dưới.
+
+**[ĐÃ CHỐT — B: SÁNG 05:00, TỐI 19:00 CỐ ĐỊNH, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Chu kỳ sáng/tối World: B. Cố định sáng 05:00 tối 19:00.” Đây là quyết định cuối cùng hiện hành về mốc chuyển sáng/tối, thay thế trạng thái “chưa chọn giờ” trong các ghi chú lịch sử phía trên.
+
+- **[ĐÃ CHỐT]** Theo đồng hồ World, **05:00 bắt đầu ban ngày**, **19:00 bắt đầu ban đêm** mỗi ngày, cố định; không đổi giờ theo mùa. Ban ngày tính từ 05:00 đến trước 19:00 (**14 giờ World**), ban đêm từ 19:00 đến trước 05:00 hôm sau (**10 giờ World**).
+- **[HỆ QUẢ SỐ HỌC, KHÔNG PHẢI LỰA CHỌN MỚI]** Với quy tắc đã chốt 24 giờ World = 15 phút thực khi World chạy bình thường không Pause: ban ngày tương ứng **8 phút 45 giây thực**, ban đêm **6 phút 15 giây thực**. Đây là quy đổi thời lượng, không mặc định làm thay đổi thời tiết hay độ sáng cụ thể.
+- **[LIÊN KẾT BLOOD MOON]** Blood Moon đã chốt là **một đêm trăng tròn duy nhất** trong từng tháng, chọn ngày 14/15/16; vì sự kiện diễn ra **từ tối tới sáng**, cửa sổ theo đồng hồ là **19:00 ngày Blood Moon → 05:00 ngày kế tiếp**. Giữ toàn bộ luật cảnh báo, spawn, buff và kết thúc vào sáng của Phụ lục A; không tự chốt thêm số lượng spawn hoặc hệ số buff.
+- **[KHÔNG MÂU THUẪN VỚI WORLD START]** World mới vẫn mở đầu **06:00 ngày 01/01/2050**, tức là đã vào thời gian ban ngày 1 giờ World sau mốc 05:00. Không đổi giờ khởi đầu World thành 05:00.
+- **[CHƯA CHỐT]** Cách ánh sáng/bầu trời chuyển tiếp (chuyển ngay hay fade, độ dài bình minh/hoàng hôn), tương tác thời tiết với ánh sáng, đồng hồ có chạy khi mở các UI/menu/không Pause hay không và cách hiển thị giờ trên HUD. Không tự thêm cơ chế thay đổi giờ theo mùa. Các giá trị cấu hình kỹ thuật nếu triển khai tuân theo §77. **Đây là quyết định thiết kế, chưa xác minh code/test Unity.**
+
+**[KHOẢNG TRỐNG THIẾT KẾ ƯU TIÊN TIẾP THEO]** Cần làm rõ **khi mở Inventory, Crafting, Build UI và màn chọn thẻ nâng cấp thì World Time/gameplay có tiếp tục chạy hay tạm dừng**. Điều này ảnh hưởng trực tiếp tới khả năng bị Zimbo tấn công, tiến trình Crafting, thời tiết và Blood Moon; không tự mặc định mọi UI giống nhau. Khi hỏi người dùng, ưu tiên một vấn đề trọng tâm, có phương án “Khác/Chưa quyết định” và ghi chú tự do.
+
 
