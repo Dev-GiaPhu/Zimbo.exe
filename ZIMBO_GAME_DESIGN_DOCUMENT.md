@@ -3069,7 +3069,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Khi đã lọc thẻ Max Level, chống trùng và mở rộng pool mà vẫn không còn ứng viên hợp lệ, xử lý lượt roll thế nào? Khi số ứng viên nhỏ hơn số ô hiển thị hoặc hết toàn bộ thẻ hợp lệ thì xử lý thế nào? Chưa tự đặt quy tắc.
 - **[TRẠNG THÁI]** Quy tắc tài liệu, chưa xác minh code hoặc test Unity.
 
-**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Nếu pool mở rộng vẫn không có thẻ hợp lệ để roll, nút roll và lượt roll phải được xử lý như thế nào?
+**[ĐÃ PHÂN TÁCH VÀ GIẢI QUYẾT MỘT PHẦN 02/11/2026]** Endgame chỉ còn nâng cấp vô hạn đủ điều kiện; trường hợp không còn ứng viên thay thế khi reroll vẫn chưa chốt. Xem giải thích mới nhất.
+
+**[ĐÃ CHỐT MỘT PHẦN — D + GHI CHÚ: VỀ LÂU DÀI CHỈ CÒN NÂNG CẤP VÔ HẠN, 02/11/2026]** Người dùng trả lời: “GDD — Xử lý khi pool mở rộng vẫn hết thẻ roll hợp lệ: D. Khác / Chưa quyết định. Ghi chú: tôi cần bạn nói rõ cụ thẻ trường hợp. còn nếu khi mà người chơi thật sự chơi đủ lâu và chọn tất cả các nâng cấp và các nâng cấp có giới hạn đã max thì chỉ ra các nâng cấp không giới hạn.” **Ghi chú là quyết định cho trường hợp endgame, còn câu hỏi về roll không có ứng viên vẫn chưa được giải quyết.**
+
+- **[ĐÃ CHỐT]** Khi Player đã sở hữu tất cả nâng cấp liên quan và **mọi nâng cấp có giới hạn đều đạt Max Level**, danh sách nâng cấp còn có thể được đề xuất **chỉ gồm các nâng cấp không giới hạn cấp**. Những nâng cấp đã Max Level vẫn không quay lại pool, kể cả khi reroll/mở rộng danh sách.
+- **[GIỮ NGUYÊN]** Thẻ vô hạn đã sở hữu vẫn có thể xuất hiện và khi chọn lại sẽ tiếp tục tăng cấp. Luật chống trùng của một lượt reroll vẫn áp dụng giữa thẻ bị thay thế và các thẻ khác đang hiển thị; quyết định endgame không bãi bỏ nó.
+- **[LÀM RÕ HAI TRƯỜNG HỢP KHÁC NHAU]** (1) **Cạn loại nâng cấp do tiến trình lâu dài**: chỉ còn thẻ vô hạn đủ điều kiện — đã chốt cách lọc. (2) **Cạn ứng viên thay thế tại một vị trí reroll**: ví dụ giả định pool hiện chỉ còn 3 loại vô hạn A/B/C và cả 3 đang hiển thị; muốn roll thẻ A phải tìm loại khác A/B/C, nhưng không có. Trường hợp (2) **chưa được chốt** về nút roll, số slot thẻ hoặc hoàn/giữ lượt; không thể giải quyết chỉ bằng việc cho phép thẻ vô hạn xuất hiện.
+- **[CHƯA CHỐT]** Nếu số loại nâng cấp vô hạn đủ điều kiện ít hơn số thẻ cần hiển thị thì game giảm số slot, cho trùng, hay giải pháp khác? Nếu không có ứng viên reroll dù đã mở rộng pool, nút roll xử lý thế nào? Không mặc định nâng cấp vô hạn đảm bảo luôn đủ số loại thẻ khác nhau. Chưa chốt danh mục thẻ hoặc số thẻ xuất hiện mỗi lượt.
+- **[TRẠNG THÁI]** Đây là quyết định GDD về lựa chọn endgame, chưa xác minh code/test Unity.
+
+**[KHOẢNG TRỐNG GDD TIẾP THEO — VÍ DỤ CỤ THỂ]** Giả sử pool hợp lệ chỉ có **3 nâng cấp vô hạn A, B, C**, và màn lựa chọn đang hiển thị **A, B, C**. Player muốn roll lại A, nhưng luật đã duyệt cấm tạo lại A/B/C. Cần hỏi đúng cách xử lý nút roll trong tình huống này (không tự nới luật chống trùng). Đây là ví dụ giả định, không phải chốt ba thẻ hay số slot.
+
 
 
 
