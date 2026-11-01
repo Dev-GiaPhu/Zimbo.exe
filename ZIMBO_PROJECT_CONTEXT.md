@@ -2152,3 +2152,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — PHÂN BIỆT]** Hết nâng cấp hữu hạn **khác** hết ứng viên hợp lệ để reroll. Ví dụ thuần giả định: pool chỉ còn A/B/C vô hạn, màn đang hiện A/B/C, reroll A không được cho A/B/C vì quy tắc chống trùng. Không rõ nên khóa nút roll, giữ lượt, hay một cơ chế khác; cũng chưa chốt khi pool ít hơn số slot. Không coi ví dụ A/B/C là nội dung thực tế.
 
 **[ƯU TIÊN GDD TIẾP THEO]** Hỏi cách xử lý reroll trong ví dụ A/B/C cụ thể, không hỏi lại quyết định endgame vừa xác nhận. Chưa xác minh code/test Unity. Chỉ cập nhật GDD và Context trên `ai-context`, không sửa `main` hoặc asset/code/roadmap.
+
+## HX. Bàn giao GDD — Danh mục thẻ đa dạng hơn ví dụ ba thẻ (02/11/2026)
+
+**[ĐÃ XÁC NHẬN — D + GHI CHÚ]** Người dùng trả lời: “GDD — Khi mọi thẻ hợp lệ đều đang hiển thị và không còn ứng viên reroll: D. Khác / Chưa quyết định. Ghi chú: thì làm nhiều hơn 3 thẻ là được.” **Không coi ví dụ A/B/C do AI tự đưa ra là thiết kế game chỉ có ba loại thẻ**. Định hướng là tạo **nhiều hơn ba loại nâng cấp/thẻ** nhằm tăng đa dạng lựa chọn và reroll; chưa chốt tổng số, số thẻ vô hạn hay danh mục chi tiết.
+
+**[GIỮ LUẬT CŨ]** Khi tất cả nâng cấp hữu hạn đã Max Level thì chỉ thẻ nâng cấp vô hạn còn đủ điều kiện; reroll không trùng thẻ bị thay thế hoặc những thẻ khác đang hiển thị. Lượt roll riêng từng thẻ, UI không Pause, bộ thẻ giữ nguyên khi đóng/mở chưa chọn.
+
+**[CHƯA CHỐT]** “Nhiều hơn 3 thẻ” không xác định rõ **có bao nhiêu loại thẻ trong game** so với **bao nhiêu thẻ hiển thị trong một lượt**; không tự mặc định hiện bốn ô hoặc chỉ có bốn thẻ vô hạn. Nếu sau lọc Max Level/chống trùng vẫn thực sự hết ứng viên, xử lý nút roll vẫn chưa được chốt. **Ưu tiên tiếp theo: số thẻ hiển thị đồng thời trong mỗi lượt nâng cấp.** Quyết định GDD, chưa code/test Unity.
+
+**[PHẠM VI]** Chỉ đồng bộ GDD và Project Context trên nhánh `ai-context`; không sửa nhánh gameplay, code, asset hoặc roadmap.
