@@ -2096,3 +2096,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Player mở bộ thẻ nhưng đóng UI **chưa chọn**, lần mở sau giữ nguyên bộ thẻ hay sinh lại? Cũng chưa quyết định cách hiển thị số lượt chưa dùng, cơ chế chọn khi UI đang mở, và cấu trúc lưu dữ liệu. Không tự giả định.
 
 **[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`; không sửa main, code, prefab, asset hay roadmap.
+
+## HR. Bàn giao GDD — Giữ bộ thẻ qua đóng/mở, mỗi thẻ được roll lại một lần (02/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng chọn “A. Giữ nguyên bộ thẻ đến khi chọn một thẻ” và ghi chú rõ: “các thẻ giữ nguyên dù tắt mở lại. và mỗi thẻ đều có 1 lần roll lại.” **Giữ nguyên bộ thẻ đang chờ khi Player đóng/mở giao diện mà chưa chọn**, không tạo ngẫu nhiên bộ mới chỉ vì đóng/mở. **Mỗi thẻ đang hiển thị có một lượt roll lại riêng**, không phải một lần roll chung toàn bộ bộ thẻ. Mọi lượt nâng cấp chưa dùng vẫn tích lũy, có thể dùng từng lượt rồi đóng UI; giao diện chỉ mở thủ công và không Pause World.
+
+**[CẦN BẢO TOÀN DỮ LIỆU]** Nội dung/ID bộ thẻ đang chờ và lượt roll đã dùng theo từng thẻ phải được bảo toàn qua việc đóng/mở và phù hợp yêu cầu Save/Load tiến trình Player/World. Chưa duyệt schema hay cách lưu cụ thể; chưa xác nhận tính năng đã code/test Unity.
+
+**[CHƯA CHỐT — ƯU TIÊN KẾ TIẾP]** Khi roll lại một thẻ, có cho trùng thẻ cũ hoặc trùng thẻ khác trong bộ không? Quy tắc lọc trùng, số thẻ mỗi lượt, chuyển/không chuyển quyền roll còn dư sang lượt tiếp theo, cách hiển thị trạng thái roll là các vấn đề riêng chưa chốt.
+
+**[PHẠM VI]** Chỉ GDD và Project Context trên `ai-context`; không sửa `main`, code Unity, prefab, asset hoặc roadmap.
