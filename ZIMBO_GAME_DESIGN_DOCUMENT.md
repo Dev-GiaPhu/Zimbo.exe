@@ -2853,4 +2853,10 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[CÂU HỎI TRƯỚC — ĐÃ TRẢ LỜI B]** Blood Moon có thể sớm hoặc muộn vài đêm quanh đêm trăng tròn; xem quyết định B ở trên.
 
-**[CÂU HỎI TIẾP THEO — CHƯA TRẢ LỜI]** Người chơi nên **nhận biết Blood Moon sắp đến** như thế nào: cảnh báo trước rõ ràng (HUD/thông báo), chỉ có dấu hiệu từ bầu trời/môi trường, kết hợp cả hai, hay không báo trước? Đừng tự chốt UI, thời lượng báo trước, ngưỡng nguy hiểm hoặc nội dung hiệu ứng khi chưa được duyệt. Không tự áp dụng vào gameplay/main.
+**[ĐÃ CHỐT — C + GHI CHÚ, 01/11/2026: CẢNH BÁO BLOOD MOON]** Người dùng chọn: **“C. Dấu hiệu môi trường rồi cảnh báo rõ ràng”**, bổ sung nguyên văn: **“Hiện thông báo chỉ là 1 tab nhỏ không ảnh hưởng người chơi khi trời bắt đầu tối”**.
+
+- **Thứ tự thông báo:** Trước tiên người chơi nhận thấy các **dấu hiệu thay đổi từ môi trường** báo hiệu Blood Moon sắp xảy ra; tiếp theo, **khi trời bắt đầu tối** ở thời điểm sự kiện sắp đến, giao diện hiển thị một **tab thông báo nhỏ** về Blood Moon.
+- **Yêu cầu trải nghiệm đã chốt:** Tab cảnh báo **không được làm gián đoạn gameplay, không cản điều khiển người chơi**. Không biến thành pop-up chiếm màn hình, hộp thoại buộc xác nhận, hoặc làm ngừng game; ưu tiên HUD tối giản đã duyệt ở §182. Vị trí/định dạng/hiệu ứng của tab chưa chốt.
+- **Chưa chốt:** Loại dấu hiệu môi trường cụ thể, chúng báo trước bao lâu, tab xuất hiện trong bao lâu, điều kiện một lần hay nhiều lần khi tối, thời điểm cảnh báo chính xác so với giờ bắt đầu Blood Moon, và mức độ tác động nếu người chơi đang ở nơi kín. Không suy diễn rằng **mọi lần trời tối** đều có cảnh báo; chỉ dùng thông báo này khi liên quan tới kỳ Blood Moon.
+
+**[CÂU HỎI TIẾP THEO — CHƯA TRẢ LỜI]** Một kỳ Blood Moon **kéo dài bao lâu**: trọn một đêm từ tối đến sáng, chỉ một khoảng thời gian trong đêm, hay kéo dài qua nhiều đêm? Đây là quyết định về nhịp độ sinh tồn, khác với số ngày/chu kỳ hoặc độ lệch quanh trăng tròn. Không tự mặc định trước câu trả lời; chưa code/test.
