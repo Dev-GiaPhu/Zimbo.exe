@@ -3109,7 +3109,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Danh sách những thẻ vô hạn cần bổ sung, cơ chế cấp sức mạnh, rarity, số loại dự phòng nhằm reroll và quy tắc nếu tất cả ứng viên reroll vẫn bị loại bởi các điều kiện khác. Không tự suy diễn mức tối thiểu tuyệt đối 4 thẻ hoặc bảo đảm 100% reroll nếu chưa được duyệt.
 - **[TRẠNG THÁI]** Quyết định GDD, chưa được triển khai hoặc test Unity.
 
-**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Vì mỗi lượt hiện 3 thẻ và mỗi thẻ có thể reroll sang thẻ khác không trùng, cần chốt **có bắt buộc thiết kế đủ loại nâng cấp vô hạn để luôn có ít nhất một lựa chọn thay thế cho reroll ở endgame hay không**. Ba loại đủ lấp 3 ô, nhưng không đủ cung cấp thẻ thứ tư để roll. Không tự chốt số loại thẻ hoặc cách xử lý khi đã cạn.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Endgame cần có một loại thẻ hợp lệ dự phòng ngoài ba thẻ đang hiện. Xem quyết định mới bên dưới.
+
+**[ĐÃ CHỐT — A: LUÔN CÓ ÍT NHẤT MỘT LOẠI THẺ DỰ PHÒNG CHO REROLL CUỐI GAME, 02/11/2026]** Người dùng xác nhận: “GDD — Thẻ dự phòng reroll cuối game: A. Bảo đảm luôn có ít nhất một loại thẻ dự phòng ngoài ba thẻ đang hiển thị.”
+
+- **[ĐÃ CHỐT]** Thiết kế danh mục **nâng cấp vô hạn đủ điều kiện** phải bảo đảm trong giai đoạn endgame vẫn có ít nhất **một loại thẻ dự phòng hợp lệ, khác ba thẻ đang hiển thị**. Vì ba ô lựa chọn hiển thị ba loại khác nhau và reroll không được trùng thẻ cũ hoặc hai thẻ còn lại, một loại dự phòng độc lập là yêu cầu bắt buộc để reroll có thể tìm ứng viên.
+- **[HỆ QUẢ LOGIC, KHÔNG PHẢI CHỐT DANH MỤC THẺ]** Theo quy tắc ba ô và không trùng, tại thời điểm lựa chọn/reroll phải có **ít nhất bốn loại nâng cấp hợp lệ khác nhau** trong pool endgame (ba đang hiển thị và ít nhất một dự phòng). Đây là **ngưỡng tối thiểu suy ra**, không phải giới hạn tối đa, cũng không có nghĩa game chỉ thiết kế đúng bốn nâng cấp vô hạn.
+- **[GIỮ NGUYÊN]** Các thẻ hữu hạn đã Max Level vẫn bị loại; thẻ vô hạn đã sở hữu vẫn đủ điều kiện chọn lại để lên cấp; mỗi vị trí có một lần reroll riêng; khi đóng/mở giao diện chưa chọn vẫn giữ bộ thẻ và trạng thái reroll; UI không Pause World. Không phát sinh thẻ runtime tự động khi thiếu — cần thiết kế trước đủ loại thẻ theo yêu cầu.
+- **[CHƯA CHỐT]** Danh mục/thống kê thẻ vô hạn cụ thể, rarity, điều kiện đủ điều kiện làm pool nhỏ lại, phân phối xác suất, và cách xử lý lỗi dữ liệu/mod hoặc điều kiện đặc biệt khiến không còn loại dự phòng trên thực tế. Không tự xác nhận hệ thống Unity đã bảo đảm invariant này.
+- **[TRẠNG THÁI]** Đây là quyết định GDD, chưa có bằng chứng code/test Unity.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi Player **dùng reroll trên một thẻ rồi đóng UI mà chưa chọn**, trạng thái **đã dùng reroll trên từng vị trí** đã chốt phải giữ nguyên. Nhưng khi Player **chọn một thẻ và chuyển sang lượt nâng cấp kế tiếp** (vẫn còn lượt tích lũy), có tạo **một bộ ba thẻ mới với quyền reroll một lần cho mỗi vị trí**, hay một cách khác? Cần chốt cách reset lượt reroll theo từng lượt nâng cấp, không tự mặc định.
+
 
 
 
