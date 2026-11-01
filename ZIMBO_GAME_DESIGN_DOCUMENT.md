@@ -3017,7 +3017,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Việc đóng giao diện **trước khi chọn bất kỳ thẻ nào**, bộ thẻ ngẫu nhiên đã hiện có được giữ hay tạo lại khi mở, cách hiển thị số lượt chưa dùng trên icon/level, và quy tắc cụ thể lưu/khôi phục các lượt qua Save/Load. Không tự quyết định các hành vi này từ lựa chọn B.
 - **[TRẠNG THÁI]** Quyết định ở mức GDD, chưa có bằng chứng code/test Unity; khi triển khai cần bảo toàn số lượt chưa dùng trong tiến trình Player/World theo nguyên tắc Save/Load đã chốt (§§114–115), không coi chi tiết schema đã được duyệt.
 
-**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Cần xác định **khi Player mở một lượt thẻ ngẫu nhiên rồi đóng giao diện mà không chọn**, lần mở sau giữ nguyên bộ thẻ hay tạo bộ thẻ mới. Đây là quy tắc ảnh hưởng trực tiếp tới tính ngẫu nhiên và khả năng người chơi đổi lựa chọn bằng cách mở/đóng UI. Không tự chọn phương án.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Đóng/mở UI chưa chọn giữ nguyên bộ thẻ; mỗi thẻ có một lượt roll lại riêng. Xem quyết định mới nhất ngay dưới.
+
+**[ĐÃ CHỐT — A + GHI CHÚ: GIỮ NGUYÊN BỘ THẺ QUA ĐÓNG/MỞ, MỖI THẺ CÓ MỘT LƯỢT ROLL LẠI, 02/11/2026]** Người dùng trả lời: “GDD — Bộ thẻ nâng cấp khi đóng giao diện mà chưa chọn: A. Giữ nguyên bộ thẻ đến khi chọn một thẻ. Ghi chú: các thẻ giữ nguyên dù tắt mở lại. và mỗi thẻ đều có 1 lần roll lại.” Ghi chú là phần bắt buộc của quyết định, không chỉ xác nhận lựa chọn A.
+
+- **[ĐÃ CHỐT]** Khi Player mở một lượt chọn nâng cấp mà chưa chọn thẻ nào rồi đóng giao diện, **bộ thẻ đã xuất hiện giữ nguyên khi mở lại**, không ngẫu nhiên hóa lại toàn bộ chỉ vì đóng/mở UI. Quy tắc áp dụng cho một lượt chọn đang chờ đến lúc Player chọn thẻ cho lượt đó.
+- **[ĐÃ CHỐT]** **Mỗi thẻ được hiển thị có đúng một lần roll lại riêng** (reroll một lần trên chính thẻ đó). Không đánh đồng với một lượt roll lại chung cho cả bộ; không tự chuyển sang cơ chế mở UI nhiều lần để reroll miễn phí.
+- **[ĐÃ CHỐT TỪ TRƯỚC]** Player tích lũy toàn bộ lượt nâng cấp chưa dùng, có thể chọn một thẻ rồi đóng UI và tiếp tục chọn lượt còn lại sau. Giao diện nâng cấp chỉ mở khi chủ động bấm icon/phần level và **không Pause World**. §186 vẫn yêu cầu mỗi lượt có một số thẻ ngẫu nhiên, Player chọn một.
+- **[ĐỀ XUẤT TRIỂN KHAI, CHƯA DUYỆT CHI TIẾT]** Để giữ đúng trạng thái qua đóng/mở, hệ thống cần duy trì ID/nội dung bộ thẻ đang chờ và trạng thái đã roll lại riêng từng vị trí thẻ; việc lưu các trạng thái này qua Save/Load là hệ quả cần bảo đảm theo §§114–115 nhưng cấu trúc dữ liệu chưa chốt.
+- **[CHƯA CHỐT]** Một lần roll lại tạo thẻ mới theo quy tắc nào; có được trùng thẻ trong cùng bộ hoặc trùng thẻ cũ không; roll lại có bắt buộc thay sang thẻ khác không; cách hiển thị nút và trạng thái roll đã dùng; khi đã chọn một thẻ, các quyền roll chưa dùng có chuyển sang lượt nâng cấp sau không (không tự mặc định); số lượng thẻ trong bộ. Không biến những điều này thành yêu cầu V1 đã duyệt nếu chưa hỏi người dùng.
+- **[TRẠNG THÁI]** Quyết định GDD; chưa có bằng chứng code hoặc kiểm thử Unity. Khi triển khai cần đối chiếu các cơ chế Save/Load và Upgrade UI hiện có.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi Player dùng lượt **roll lại riêng trên một thẻ**, kết quả có được **trùng thẻ cũ hoặc trùng thẻ khác đang hiển thị** hay phải chọn thẻ khác chưa xuất hiện? Cần chốt quy tắc tránh tình trạng dùng lượt roll lại nhưng không thay đổi lựa chọn; không tự áp xác suất hay lọc trùng.
+
 
 
 
