@@ -3130,7 +3130,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Khi Player có nhiều lượt tích lũy và vừa chọn xong một lượt, **giao diện tự chuyển sang bộ ba thẻ mới ngay lúc đó hay đóng/quay về UI danh sách để Player chủ động mở lượt kế tiếp**? Quy tắc về tạo bộ thẻ mới **không tự quyết định** quy tắc điều hướng UI. Chưa chốt cấu trúc lưu/khôi phục trạng thái thẻ qua Save/Load, rarity hoặc danh sách thẻ cụ thể.
 - **[TRẠNG THÁI]** Quyết định tài liệu GDD; chưa xác minh code/test Unity.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Sau khi Player vừa chọn một thẻ nhưng còn **lượt nâng cấp tích lũy**, UI có **hiện ngay bộ ba thẻ của lượt kế tiếp** trong màn đang mở, hay **đóng giao diện để Player chủ động mở lại**? Cần quyết định điều hướng phù hợp nguyên tắc không ép màn nâng cấp bật khi lên level.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Khi còn lượt tích lũy, UI đang mở tự hiển thị bộ ba thẻ mới; Player có thể đóng bất cứ lúc nào. Xem quyết định mới nhất dưới đây.
+
+**[ĐÃ CHỐT — A: TỰ HIỆN BỘ THẺ LƯỢT KẾ TIẾP TRONG UI ĐANG MỞ, ĐƯỢC ĐÓNG BẤT CỨ LÚC NÀO, 02/11/2026]** Người dùng xác nhận: “GDD — Điều hướng UI giữa các lượt nâng cấp tích lũy: A. Tự hiện bộ ba thẻ mới trong UI đang mở, có thể đóng bất cứ lúc nào.”
+
+- **[ĐÃ CHỐT]** Nếu Player vừa **chọn một thẻ và hoàn tất một lượt nâng cấp** nhưng vẫn còn lượt nâng cấp chưa sử dụng, **giao diện đang mở tự chuyển ngay sang bộ 3 thẻ mới của lượt tiếp theo**, không bắt Player đóng rồi nhấn lại icon/level hoặc bấm nút “Tiếp tục nâng cấp”.
+- **[ĐÃ CHỐT]** Player **có thể tự đóng giao diện bất cứ lúc nào**, kể cả khi còn lượt nâng cấp tích lũy và đang xem bộ thẻ mới, không bị ép chọn đến hết. Khi mở lại, **bộ thẻ hiện hành và các trạng thái reroll trên từng vị trí được giữ nguyên** nếu chưa chọn thẻ ở lượt đó.
+- **[PHÂN BIỆT]** Khi **lên cấp trong gameplay**, màn chọn thẻ **không tự bật**. Tự chuyển bộ thẻ chỉ xảy ra **bên trong giao diện mà Player đã chủ động mở**, sau khi hoàn thành một lượt chọn và vẫn còn lượt tiếp theo. Giao diện và World Time/gameplay **không Pause** trong khi chọn.
+- **[GIỮ NGUYÊN]** Mỗi lượt nâng cấp mới tạo 3 thẻ ngẫu nhiên hợp lệ và cấp một lượt reroll mới cho mỗi vị trí; lượt reroll chưa dùng của lượt trước không chuyển sang lượt sau. Thẻ hữu hạn Max Level bị loại, thẻ đã sở hữu nhưng còn cấp có thể tăng tiếp; endgame phải bảo đảm ít nhất một loại thẻ dự phòng ngoài ba thẻ đang hiện.
+- **[CHƯA CHỐT]** Khi vừa chọn **lượt nâng cấp cuối cùng** không còn lượt tích lũy, UI **tự đóng hay giữ màn kết thúc/xác nhận**; cách hiển thị icon/số lượt đang chờ; chi tiết lưu bộ thẻ và lượt reroll vào Save/Load; âm thanh/animation chuyển thẻ. Không tự đặt những điều này.
+- **[TRẠNG THÁI]** Đây là quyết định GDD, chưa xác minh triển khai hoặc kiểm thử Unity.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi Player **chọn xong thẻ của lượt nâng cấp cuối cùng và không còn lượt nâng cấp đang chờ**, giao diện lựa chọn nên **tự đóng về gameplay**, **giữ mở với trạng thái hoàn tất**, hay xử lý khác? Cần chốt mà không tự áp dụng quy tắc chuyển lượt (vốn chỉ áp dụng khi còn lượt).
+
 
 
 
