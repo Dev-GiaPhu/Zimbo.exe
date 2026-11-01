@@ -2172,3 +2172,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Nếu pool **thẻ hợp lệ chỉ còn 1–2 loại** trong khi giao diện bình thường hiển thị 3 thẻ, cần quy tắc xử lý số ô thẻ và việc trùng thẻ. Nếu không còn ứng viên khác để reroll dù đã mở rộng pool, cách xử lý nút/lượt reroll vẫn chưa chốt. Không mặc định tổng số loại thẻ >3 luôn bảo đảm đủ ứng viên ở cuối game.
 
 **[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`; không sửa `main`, code Unity, prefab, asset hoặc roadmap. Chưa xác nhận code/test Unity.
+
+## HZ. Bàn giao GDD — Bổ sung thẻ vô hạn để đủ ba lựa chọn hợp lệ (02/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng chọn “GDD — Xử lý khi pool chỉ còn 1–2 loại thẻ hợp lệ: C. Bổ sung loại nâng cấp vô hạn mới để luôn đủ ít nhất 3.” Đây là **yêu cầu thiết kế danh mục thẻ**, không phải tự sinh thẻ mới trong runtime khi thiếu. Cần xây dựng đủ **loại nâng cấp không giới hạn cấp** để kể cả sau khi mọi nâng cấp hữu hạn đạt Max Level vẫn còn **ít nhất ba thẻ khác nhau hợp lệ**, duy trì ba ô lựa chọn. Chưa chốt danh mục hoặc giá trị từng thẻ.
+
+**[GIỮ NGUYÊN]** Max Level hữu hạn bị loại, thẻ vô hạn đã sở hữu vẫn có thể tăng cấp; mỗi ô có một reroll, kết quả không trùng thẻ bị thay và các thẻ khác đang hiển thị. UI chỉ mở thủ công và không Pause; các lượt nâng cấp chưa chọn tích lũy.
+
+**[CHƯA CHỐT — ƯU TIÊN KẾ TIẾP]** Có ba thẻ hợp lệ là **đủ để hiển thị**, nhưng nếu cả ba đang hiện thì chưa có **thẻ thứ tư khác** để reroll. Cần hỏi liệu danh mục thẻ vô hạn có phải đủ phong phú để luôn còn ít nhất một ứng viên reroll tại endgame, hay xử lý nút reroll nếu cạn. Không tự chốt con số loại thẻ thực tế hoặc tự phá luật chống trùng. Chưa code/test Unity.
+
+**[PHẠM VI]** Chỉ GDD và Project Context trên `ai-context`, không thay đổi `main`, code Unity, asset, prefab hoặc roadmap.
