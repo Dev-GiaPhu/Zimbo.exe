@@ -3089,7 +3089,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Xử lý tình huống hiếm mà **toàn bộ ứng viên hợp lệ còn lại đều đang hiển thị** dù đã tăng sự đa dạng: nút reroll, lượt reroll và số slot vẫn chưa có quy tắc cuối cùng. Không tự áp phương án A/B/C trước đó; không tự loại bỏ tình huống biên khỏi GDD.
 - **[TRẠNG THÁI]** Đây là định hướng GDD, chưa xác minh code hoặc nội dung thẻ Unity đã có. Không tạo thông số hoặc danh mục thẻ khi chưa được duyệt.
 
-**[KHOẢNG TRỐNG GDD TIẾP THEO]** Cần xác định **số thẻ được hiển thị đồng thời trong mỗi lượt chọn nâng cấp** (khác với tổng số loại thẻ của game), vì điều này ảnh hưởng trực tiếp tới UI, trải nghiệm chọn thẻ, số lượt reroll và điều kiện chống trùng. Không mặc định là ba thẻ chỉ vì ví dụ trước.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Mỗi lượt đề xuất ba thẻ, không đồng nghĩa chỉ có ba loại nâng cấp toàn game. Xem quyết định mới nhất dưới đây.
+
+**[ĐÃ CHỐT — A: MỖI LƯỢT HIỂN THỊ 3 THẺ NÂNG CẤP, 02/11/2026]** Người dùng trả lời trực tiếp: “GDD — Số thẻ hiển thị mỗi lượt nâng cấp: A. 3 thẻ.”
+
+- **[ĐÃ CHỐT]** Trong **mỗi lượt chọn nâng cấp**, giao diện đề xuất **3 thẻ nâng cấp** để Player **chọn một**, phù hợp §186. Không diễn giải thành toàn game chỉ có ba loại nâng cấp; danh mục tổng thể vẫn được định hướng **nhiều hơn 3 loại thẻ** theo ghi chú mới nhất trước đó.
+- **[GIỮ NGUYÊN]** Mỗi thẻ trong bộ có một lượt reroll riêng; reroll không trùng thẻ vừa bị thay thế hoặc các thẻ khác đang hiển thị. Đóng/mở UI chưa chọn giữ nguyên bộ thẻ và trạng thái reroll; các lượt nâng cấp chưa dùng được tích lũy. UI chỉ mở khi Player nhấn icon/phần level và **không Pause World**.
+- **[GIỮ NGUYÊN]** Thẻ hữu hạn đã đạt Max Level không được xuất hiện; thẻ đang sở hữu nhưng chưa Max Level và thẻ vô hạn vẫn có thể xuất hiện, chọn lại để tăng cấp. Về endgame, nếu mọi thẻ hữu hạn đã Max Level thì chỉ còn thẻ vô hạn hợp lệ.
+- **[CHƯA CHỐT]** Nếu pool ứng viên hợp lệ có **ít hơn 3 loại thẻ khác nhau**, xử lý việc lấp đủ ba vị trí ra sao (giảm số thẻ tạm thời, cho trùng hoặc cách khác) chưa được quyết định. Nếu pool mở rộng vẫn không có ứng viên mới để reroll, xử lý nút/lượt reroll cũng chưa chốt. Không tự suy ra rằng danh mục tổng thể >3 bảo đảm mọi thời điểm có đủ ba thẻ hợp lệ hoặc có ứng viên reroll.
+- **[TRẠNG THÁI]** Đây là quyết định GDD, chưa phải bằng chứng triển khai/test Unity. Mọi thông số chưa chốt không được tự gán mặc định.
+
+**[KHOẢNG TRỐNG GDD TIẾP THEO]** Khi số loại thẻ **đang hợp lệ** còn ít hơn **3** (ví dụ chỉ còn 2 nâng cấp vô hạn chưa bị loại theo các điều kiện), giao diện lựa chọn có hiển thị ít hơn 3 thẻ, cho phép lặp thẻ hay có giải pháp khác? Đây là tình huống hiếm khác với tổng số loại thẻ đã thiết kế; cần quyết định mà không tự phá luật chống trùng reroll.
+
 
 
 
