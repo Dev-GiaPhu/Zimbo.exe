@@ -2234,3 +2234,21 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Khi Player **chọn thẻ cuối cùng và hết lượt nâng cấp tích lũy**, UI nên tự đóng về gameplay hay hiển thị trạng thái kết thúc? Chưa chốt cách báo số lượt đang chờ, Save/Load trạng thái thẻ và hiệu ứng UI. Chưa xác minh code/test Unity.
 
 **[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`, không sửa `main`, Unity code, prefab, asset hoặc roadmap.
+
+## ID. Bàn giao GDD — Tự đóng UI sau lượt nâng cấp cuối cùng (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Xử lý UI khi hoàn tất lượt nâng cấp cuối cùng: A. Tự động đóng UI.” Sau khi Player chọn thẻ ở lượt cuối và không còn lượt đang chờ, **UI chọn nâng cấp tự động đóng về gameplay**, không cần Player đóng thủ công hay xác nhận thêm. **Nếu vẫn còn lượt**, UI đang mở tự chuyển sang bộ ba thẻ kế tiếp. Player có thể đóng UI thủ công bất cứ lúc nào khi còn lượt; đóng/mở trong cùng lượt chưa chọn không đổi bộ ba thẻ hoặc trạng thái reroll.
+
+**[GIỮ NGUYÊN]** Lên level không tự mở UI, World không Pause; mỗi lượt mới có ba thẻ hợp lệ với một reroll riêng trên từng thẻ. Những chi tiết animation/âm thanh, Save/Load bộ thẻ và số lượt chờ vẫn chưa chốt. Đây là **quyết định GDD, chưa được code/test Unity**.
+
+**[PHẠM VI]** Quyết định chi tiết thuộc GDD chính thức trên nhánh `ai-context`; Context là bản bàn giao. Không sửa `main`/code/prefab/asset.
+
+## IE. Bắt đầu áp dụng lưu lịch sử hội thoại — ghi nhận yêu cầu và giới hạn kỹ thuật (02/11/2026)
+
+**[YÊU CẦU MỚI TỪ NGƯỜI DÙNG]** Đây là **lần đầu** áp dụng hệ thống lưu lịch sử hội thoại; người dùng xác nhận **chưa có lịch sử chat trong kho trước thời điểm này** và yêu cầu **từ bây giờ mỗi tin nhắn/lượt trao đổi đều được lưu**. Không giả tạo các phiên trước đó, không gộp dữ liệu lịch sử tự suy đoán.
+
+**[QUY TẮC ĐÃ CÓ]** Áp dụng `AI_PROJECT_WORKING_RULES.md` §§10A–10C: nhánh `feature/ai-project-memory` lưu sự kiện hội thoại, **một lượt hoàn chỉnh/một commit sau khi host có phản hồi AI cuối cùng**, với dữ liệu có nguồn và phần thiếu được đánh dấu. GDD/Context/Rules vẫn thuộc `ai-context`, không chép transcript vào đây hay `main`.
+
+**[CHƯA KÍCH HOẠT — KHÔNG ĐƯỢC KHẲNG ĐỊNH ĐÃ LƯU TỰ ĐỘNG]** Kiểm tra ngày 02/11/2026: `AI-Memory/project.json` còn `automatic_chat_capture: false`, `per_turn_commit.automatic_capture_available: false`; chưa tìm thấy `AI-Memory/indexes/sessions.json`. Chỉ riêng quyền GitHub/connector hiện có **không cung cấp sự kiện `message.completed` để tự ghi chính xác câu trả lời cuối và các tool events sau mỗi lượt**. Phải có adapter/bộ ghi hợp lệ hoặc quy trình nhập xuất dữ liệu rồi **xác minh SHA commit đã push** trước khi báo “đã đồng bộ”. Nếu thiếu adapter phải báo chưa đồng bộ, không ghi commit giả hoặc hứa lưu ngầm sau khi kết thúc chat.
+
+**[PHẠM VI]** Ghi nhận yêu cầu vận hành ở Context để chat mới biết điểm bắt đầu; không sửa Rules (đã có quy tắc tương ứng), không thay đổi cấu hình bộ nhớ khi chưa có năng lực thu thập và không tự tạo transcript giả.

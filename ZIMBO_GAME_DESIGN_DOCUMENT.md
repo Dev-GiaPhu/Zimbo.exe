@@ -3141,20 +3141,13 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Khi vừa chọn **lượt nâng cấp cuối cùng** không còn lượt tích lũy, UI **tự đóng hay giữ màn kết thúc/xác nhận**; cách hiển thị icon/số lượt đang chờ; chi tiết lưu bộ thẻ và lượt reroll vào Save/Load; âm thanh/animation chuyển thẻ. Không tự đặt những điều này.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa xác minh triển khai hoặc kiểm thử Unity.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi Player **chọn xong thẻ của lượt nâng cấp cuối cùng và không còn lượt nâng cấp đang chờ**, giao diện lựa chọn nên **tự đóng về gameplay**, **giữ mở với trạng thái hoàn tất**, hay xử lý khác? Cần chốt mà không tự áp dụng quy tắc chuyển lượt (vốn chỉ áp dụng khi còn lượt).
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Khi hết lượt nâng cấp tích lũy sau khi chọn thẻ cuối, UI tự đóng về gameplay. Xem quyết định mới nhất dưới đây.
 
+**[ĐÃ CHỐT — A: TỰ ĐÓNG UI KHI HOÀN TẤT LƯỢT NÂNG CẤP CUỐI CÙNG, 02/11/2026]** Người dùng xác nhận trực tiếp: “GDD — Xử lý UI khi hoàn tất lượt nâng cấp cuối cùng: A. Tự động đóng UI.” Ghi chú bổ sung về lịch sử chat là yêu cầu vận hành bộ nhớ AI riêng, không thuộc cơ chế gameplay này.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+- **[ĐÃ CHỐT]** Khi Player chọn thành công một thẻ ở **lượt nâng cấp cuối cùng đang chờ**, khiến số lượt nâng cấp tích lũy còn lại **bằng 0**, **giao diện chọn thẻ tự động đóng và trả Player về gameplay**. Không yêu cầu Player bấm nút đóng, xác nhận hoàn tất hoặc tự thoát khỏi màn kết thúc.
+- **[PHÂN NHÁNH RÕ RÀNG]** Nếu sau lựa chọn vẫn **còn ít nhất một lượt nâng cấp đang chờ**, giữ UI đang mở và tự hiển thị **bộ ba thẻ mới** cho lượt kế tiếp theo quyết định ngay trước đó; **không** đóng UI ở trường hợp này.
+- **[GIỮ NGUYÊN]** Player có thể tự đóng UI bất cứ lúc nào khi còn lượt; mở lại trong lượt đang chờ chưa chọn thì giữ nguyên bộ ba thẻ và trạng thái reroll. Lên level trong gameplay không tự mở UI; chỉ mở thủ công qua icon/phần level. World/gameplay không Pause khi đang ở màn chọn thẻ.
+- **[GIỮ NGUYÊN]** Mỗi lượt mới có ba thẻ hợp lệ khác nhau, mỗi vị trí có một lượt reroll riêng mới; endgame cần còn ít nhất một loại thẻ dự phòng hợp lệ ngoài ba thẻ đang hiện; không tự phá các luật thẻ hữu hạn Max Level hoặc thẻ vô hạn.
+- **[CHƯA CHỐT]** Chi tiết animation và âm thanh khi đóng/chuyển UI, hiển thị số lượt chờ và việc Save/Load bộ thẻ/trạng thái reroll, danh mục thẻ và rarity. Quyết định “tự đóng” không tự chốt những thông số đó.
+- **[TRẠNG THÁI]** Quyết định GDD đã duyệt; chưa có bằng chứng code hoặc kiểm thử Unity. Chỉ cập nhật tài liệu trên `ai-context`, không sửa `main` hay gameplay.
