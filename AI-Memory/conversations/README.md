@@ -1,11 +1,11 @@
-# Conversation sessions
+# Hội thoại thực tế
 
-Tạo thư mục `YYYY/MM/DD/<session-id>/` cho mỗi phiên.
+Đường dẫn: `conversations/YYYY/MM/DD/<session-id>/`
 
-`summary.md`: mục tiêu, thay đổi, quyết định được chốt, câu hỏi còn mở, tài liệu tham chiếu.
+Một phiên nên gồm `summary.md` và `metadata.json`. `messages.jsonl` và `attachments/` **tùy chọn**, chỉ khi có dữ liệu thật và quyền chia sẻ. Không tự sinh nhật ký toàn văn từ một bản summary.
 
-`metadata.json`: session_id, project_id, started_at, source, author, summary_path.
+Dùng `python3 AI-Memory/tools/memory_session.py new --source codex --title "Tên việc"` hoặc sao chép mẫu trong `templates/`.
 
-`messages.jsonl` (tùy chọn): từng JSON object gồm timestamp, role, content và danh sách attachment references. Chỉ lưu khi được phép.
+**Múi giờ:** `Asia/Ho_Chi_Minh` (+07:00). Session ID chứa timestamp và UUID ngắn để tránh trùng khi nhiều thành viên/AI làm việc đồng thời.
 
-Không giả định AI có thể xuất toàn bộ lịch sử ChatGPT tự động.
+Commit phiên đúng nhánh khi được phép, không đẩy sang `main` hoặc `ai-context` trong đợt thử nghiệm bộ nhớ này.

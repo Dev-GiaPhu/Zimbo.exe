@@ -1,16 +1,23 @@
-# Zimbo.exe — File bàn giao bộ nhớ AI
+# Zimbo.exe — File bàn giao cho thành viên nhóm
 
-**Project ID:** `zimbo-exe`
+**Dự án:** Zimbo.exe (`zimbo-exe`)
+**Repository dự án:** `Dev-GiaPhu/Zimbo.exe` (private)
+**Nhánh GDD/Context chính thức:** `ai-context`
+**Nhánh bộ nhớ thử nghiệm:** `feature/ai-project-memory`
+**Thư mục bộ nhớ:** `AI-Memory/`
+**Code Unity đã push:** `main`
 
-**Memory repository:** `Dev-GiaPhu/Zimbo.exe`
-**Memory root:** `AI-Memory/`
-**Working branch:** `feature/ai-project-memory`
+## Cách dùng
+1. Chủ repo mời bạn vào repository GitHub này; link/file bàn giao **không tự cấp quyền**.
+2. Trong ChatGPT/Codex có kết nối GitHub phù hợp, gửi file **`ZIMBO_NEW_CHAT_PROMPT.md`** (nằm cùng thư mục này) hoặc sao chép nội dung vào cuộc chat mới.
+3. AI đọc GDD và Context từ `ai-context` trước, sau đó đọc `AI-Memory/MEMORY_INDEX.md` từ `feature/ai-project-memory`. Nếu thiếu kết nối, tải file nguồn và gửi vào chat.
+4. Khi hoàn thành một tác vụ, yêu cầu AI tạo bản tóm tắt và chỉ commit nếu được chủ dự án cho phép, đúng branch.
+5. Không đẩy transcript cá nhân/secret lên repository nhóm.
 
-## Hướng dẫn dành cho AI
-1. Khi được cung cấp kết nối GitHub và quyền hợp lệ, đọc `AI-Memory/MEMORY_INDEX.md`.
-2. Đọc trạng thái và các quyết định trước khi đề xuất thay đổi.
-3. Chỉ sử dụng bộ nhớ thuộc dự án Zimbo.exe, không suy đoán nội dung chưa tải.
-4. Nếu có quyền ghi, đề xuất/commit cập nhật bộ nhớ theo yêu cầu người dùng, không ghi mọi hội thoại nếu chưa được đồng ý.
-5. Nếu không có quyền đọc/ghi, nói rõ giới hạn và xin người dùng cung cấp tệp hoặc thực hiện commit.
+## Khởi động nhanh
+> Tôi đang làm Zimbo.exe. Hãy đọc `AI-Memory/handoffs/ZIMBO_NEW_CHAT_PROMPT.md` trên nhánh `feature/ai-project-memory`, sau đó các nguồn được hướng dẫn. Nêu rõ file nào đọc được và tiếp tục tác vụ tôi giao.
 
-Lưu ý: file này chỉ là hướng dẫn; không tự kết nối GitHub, không thay thế quyền truy cập và không cấp quyền cho người nhận.
+## Giới hạn
+- ChatGPT thường không tự ghi mọi tin nhắn lên GitHub chỉ vì nhận file này.
+- Codex có thể đọc/ghi khi được kết nối và cấp quyền, nhưng phải đúng branch/phạm vi.
+- Thành viên có quyền repo sẽ thấy toàn bộ repo Zimbo.exe, **không có quyền theo thư mục**; không được chia sẻ repo chứa dữ liệu cá nhân ngoài phạm vi nhóm.

@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "REPLACE_WITH_ID",
+  "project_id": "zimbo-exe",
+  "kind": "code|image|document|other",
+  "source_session": "REPLACE_WITH_SESSION_ID",
+  "stored_path": null,
+  "source_repo_path": null,
+  "source_commit": null,
+  "description": "REPLACE_WITH_DESCRIPTION",
+  "share_approved": false
+}
