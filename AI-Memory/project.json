@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "project_id": "zimbo-exe",
+  "project_name": "Zimbo.exe",
+  "source_repository": "Dev-GiaPhu/Zimbo.exe",
+  "memory_root": "AI-Memory",
+  "sharing": "github-repository-permissions",
+  "status": "initialized"
+}
