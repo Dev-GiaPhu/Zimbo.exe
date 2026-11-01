@@ -2134,3 +2134,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[GIỮ NGUYÊN]** Chọn lại nâng cấp đang sở hữu để tăng cấp nếu còn khả năng lên cấp; không tạo bản sao. Chống trùng lúc roll chỉ dựa vào thẻ bị roll và các thẻ đang hiển thị, không loại tất cả thẻ Player đang sở hữu. Các lượt chọn chưa dùng tích lũy; mỗi thẻ có một reroll; UI không Pause và chỉ mở thủ công.
 
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** **Thẻ đã đạt cấp tối đa hữu hạn** hoặc chỉ một cấp đã được chọn có còn xuất hiện trong bộ thẻ để chọn/roll lại không? Chưa duyệt điều kiện pool, tỷ lệ rarity, mức tăng cấp, xử lý khi pool mở rộng vẫn cạn. Không suy diễn mỗi thẻ đều có MaxLevel hữu hạn. Chỉ ghi tài liệu trên nhánh `ai-context`; chưa kiểm chứng code Unity.
+
+## HV. Bàn giao GDD — Lọc thẻ đã đạt Max Level khỏi lựa chọn và reroll (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn “GDD — Xử lý thẻ nâng cấp đã đạt Max Level: A. Không xuất hiện trong lựa chọn hoặc roll lại.” Thẻ Player đã sở hữu và đạt **giới hạn cấp hữu hạn** không được xuất hiện trong bộ thẻ ban đầu hoặc kết quả reroll, kể cả pool mở rộng. Thẻ chỉ một cấp cũng bị loại sau khi nhận.
+
+**[GIỮ NGUYÊN]** Thẻ vô hạn không có Max Level nên không bị loại theo quy tắc này. Thẻ đã sở hữu nhưng còn cấp vẫn được phép xuất hiện; chọn lại sẽ tăng cấp. Giới hạn cấu hình riêng Inspector từng nâng cấp. Reroll không trùng thẻ vừa bị thay thế và các thẻ đang hiển thị, mỗi vị trí một lượt; bộ thẻ giữ nguyên khi đóng/mở, UI mở thủ công và không Pause World; lượt nâng cấp chưa dùng tích lũy.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Nếu đã loại Max Level, chống trùng và mở rộng pool mà vẫn hết thẻ hợp lệ để roll, nút roll và lượt roll phải xử lý ra sao? Việc thiếu thẻ để lấp số slot cũng chưa chốt. Chưa xác nhận code/test Unity.
+
+**[PHẠM VI]** Chỉ GDD và Project Context trên `ai-context`, không sửa `main`, code Unity, prefab, asset hoặc roadmap.
