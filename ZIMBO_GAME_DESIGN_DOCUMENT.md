@@ -3038,7 +3038,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Phạm vi pool thẻ theo rarity/điều kiện đủ điều kiện, số thẻ hiển thị mỗi lượt, cách thông báo không có thẻ hợp lệ, việc chuyển lượt roll chưa dùng sang lượt chọn tiếp theo và cấu trúc lưu trạng thái Save/Load. Quyết định này **chỉ nói về điều kiện trùng**, không chốt những cơ chế đó.
 - **[TRẠNG THÁI]** Đây là thiết kế đã duyệt, chưa xác minh code hoặc test Unity. Thiết kế dữ liệu cần bảo toàn lựa chọn và trạng thái roll qua đóng/mở và Save/Load theo các quy tắc World Save đã có.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi **không còn thẻ hợp lệ để roll lại** sau khi loại trừ thẻ cũ và tất cả thẻ đang hiển thị, UI phải xử lý lượt roll thế nào? Cần một quy tắc rõ, không tạo thẻ trùng hoặc làm mất lượt roll vô ích. Không tự chọn phương án.
+**[ĐÃ GIẢI QUYẾT MỘT PHẦN 02/11/2026]** Khi hết ứng viên ban đầu, mở rộng danh sách ứng viên nhưng tiếp tục không trùng thẻ trên giao diện. Vấn đề cạn ứng viên sau mở rộng vẫn chưa chốt. Xem quyết định dưới đây.
+
+**[ĐÃ CHỐT — C + ĐÍNH CHÍNH: MỞ RỘNG DANH SÁCH THẺ CÓ THỂ ROLL, KHÔNG CẤM NÂNG CẤP ĐÃ SỞ HỮU, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Xử lý khi không còn thẻ hợp lệ để roll: C. Mở rộng danh sách thẻ hợp lệ, vẫn không cho trùng. Ghi chú: chỉ không trùng các thẻ đang hiển thị và thẻ được roll chứ không nhất thiết phải khác tất cả nâng cấp đang có. khi chọn thẻ đã có rồi thì sẽ nâng cấp nó lên.” **Ghi chú mới nhất làm rõ phạm vi chống trùng**, không được diễn giải thành loại trừ toàn bộ nâng cấp Player đã sở hữu.
+
+- **[ĐÃ CHỐT]** Khi danh sách thẻ ứng viên ban đầu không còn kết quả roll hợp lệ, **mở rộng danh sách thẻ có thể xem xét để roll**, nhưng **vẫn phải loại kết quả trùng thẻ ở vị trí đang roll và mọi thẻ còn lại đang hiển thị**. Việc mở rộng không phải giấy phép bỏ quy tắc chống trùng hiện hành.
+- **[ĐÃ CHỐT — ĐÍNH CHÍNH QUAN TRỌNG]** Bộ lọc chống trùng **chỉ đối chiếu với thẻ đang bị roll và các thẻ đang hiện trong lượt lựa chọn**, **KHÔNG tự loại thẻ nâng cấp đã sở hữu của Player**. Một nâng cấp Player đã có vẫn có thể xuất hiện trong bộ thẻ, nếu không vi phạm quy tắc chống trùng trên màn hình và các điều kiện hợp lệ khác (nếu có) chưa chốt.
+- **[ĐÃ CHỐT]** Nếu Player **chọn thẻ của nâng cấp đã sở hữu**, thay vì coi là lựa chọn vô hiệu hoặc thêm bản sao độc lập, **nâng cấp tương ứng được tăng cấp**. Chưa chốt mức tăng chi tiết, giới hạn cấp và cách cân bằng từng thẻ; không tự đặt giá trị.
+- **[GIỮ NGUYÊN]** Mỗi vị trí thẻ có một lượt roll lại riêng; bộ thẻ và trạng thái roll đã dùng giữ nguyên qua đóng/mở UI; mỗi lượt nâng cấp cho phép chọn một thẻ, có thể giữ các lượt khác cho sau; UI không tự mở khi lên cấp và không Pause World.
+- **[CHƯA CHỐT]** “Mở rộng danh sách” cụ thể theo lớp thẻ nào (ví dụ rarity, loại nâng cấp, tiến trình, điều kiện xuất hiện) và **nếu đã mở rộng mà vẫn không tồn tại thẻ khác thẻ đang roll và tất cả thẻ đang hiển thị thì xử lý nút roll/lượt roll thế nào**. Không tự vượt các giới hạn chưa duyệt, không tự gán xác suất, không ép ra kết quả trùng hoặc tuyên bố chắc chắn luôn có ứng viên.
+- **[TRẠNG THÁI]** Đây là quyết định GDD mới nhất, chưa có bằng chứng code/test Unity. Khi triển khai cần bảo toàn trạng thái thẻ, roll và các cấp nâng cấp theo yêu cầu Save/Load từng World đã được chốt.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** **Nâng cấp đã sở hữu được chọn lại sẽ tăng cấp**: cần làm rõ **cấp tối đa của mỗi nâng cấp** (giới hạn chung, tùy từng thẻ hoặc không giới hạn), vì lựa chọn này quyết định khi nào một thẻ còn hợp lệ để xuất hiện và được roll. Chưa tự chọn đáp án; riêng tình huống pool mở rộng vẫn cạn cũng còn mở.
+
 
 
 
