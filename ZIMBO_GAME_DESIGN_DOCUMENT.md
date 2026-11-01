@@ -3007,7 +3007,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHÂN BIỆT PAUSE CHỦ ĐỘNG]** Quy tắc không tự Pause khi mở giao diện gameplay không đồng nghĩa người dùng đã bãi bỏ cơ chế **Pause game chủ động/thoát World/lưu game** nếu được định nghĩa riêng. Chưa chốt chi tiết menu Pause riêng; vẫn giữ quy tắc §145: thoát World chơi đơn thì lưu và tạm dừng tiến độ Crafting.
 - **[TRẠNG THÁI]** Đây là thiết kế được người dùng phê duyệt, **chưa xác minh triển khai/test Unity**. Khi code cần đảm bảo lựa chọn không chặn tiếp diễn World và không tự mở lúc level tăng.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Nếu Player **lên nhiều level trước khi nhấn icon/level để chọn nâng cấp**, các lượt chọn thẻ chưa dùng được xử lý thế nào? Cần chốt quy tắc cấp lượt chọn theo level mà không tự làm mất phần thưởng, không tự quyết định gộp/rút thẻ, và vẫn giữ §186 đề xuất thẻ ngẫu nhiên để chọn một khi UI được mở.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Các lượt chọn thẻ chưa sử dụng được tích lũy đầy đủ; Player được chọn một lượt, đóng UI và để các lượt còn lại chọn sau. Xem quyết định dưới đây.
+
+**[ĐÃ CHỐT — B: TÍCH LŨY TOÀN BỘ LƯỢT CHỌN THẺ, CÓ THỂ ĐÓNG UI ĐỂ CHỌN SAU, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý lượt chọn thẻ chưa sử dụng: B. Tích lũy toàn bộ, có thể chọn một lượt rồi đóng giao diện và để lượt còn lại sau.”
+
+- **[ĐÃ CHỐT]** Mỗi lượt chọn thẻ nâng cấp mà Player được hưởng khi lên level nhưng chưa sử dụng **được tích lũy đầy đủ**, không mất các lượt trước chỉ vì Player tiếp tục lên level hoặc không mở màn chọn thẻ ngay.
+- **[ĐÃ CHỐT]** Khi chủ động nhấn icon hoặc phần level để mở màn nâng cấp, Player **có thể dùng một lượt để chọn một thẻ**, sau đó **đóng giao diện mà không bắt buộc chọn hết**; các lượt còn lại vẫn được giữ để chọn trong lần mở sau. Không tự động ép chọn liên tục đến hết.
+- **[GIỮ NGUYÊN]** §186: mỗi lượt mở lựa chọn cung cấp một số thẻ nâng cấp ngẫu nhiên để Player chọn một; số thẻ và cách sinh ngẫu nhiên chưa chốt. UI không tự mở khi lên cấp và **không Pause World** (§ phụ lục quyết định liền trước).
+- **[CHƯA CHỐT]** Việc đóng giao diện **trước khi chọn bất kỳ thẻ nào**, bộ thẻ ngẫu nhiên đã hiện có được giữ hay tạo lại khi mở, cách hiển thị số lượt chưa dùng trên icon/level, và quy tắc cụ thể lưu/khôi phục các lượt qua Save/Load. Không tự quyết định các hành vi này từ lựa chọn B.
+- **[TRẠNG THÁI]** Quyết định ở mức GDD, chưa có bằng chứng code/test Unity; khi triển khai cần bảo toàn số lượt chưa dùng trong tiến trình Player/World theo nguyên tắc Save/Load đã chốt (§§114–115), không coi chi tiết schema đã được duyệt.
+
+**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Cần xác định **khi Player mở một lượt thẻ ngẫu nhiên rồi đóng giao diện mà không chọn**, lần mở sau giữ nguyên bộ thẻ hay tạo bộ thẻ mới. Đây là quy tắc ảnh hưởng trực tiếp tới tính ngẫu nhiên và khả năng người chơi đổi lựa chọn bằng cách mở/đóng UI. Không tự chọn phương án.
+
 
 
 
