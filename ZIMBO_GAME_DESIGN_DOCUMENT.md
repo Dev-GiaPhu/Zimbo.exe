@@ -23,7 +23,7 @@ Mỗi lần người dùng kể về game, cơ chế mong muốn, trải nghiệ
 **[QUY TRÌNH ĐANG SỬ DỤNG — KHÔNG PHẢI QUYẾT ĐỊNH TRIỂN KHAI TÍNH NĂNG]** Dành cho AI tiếp nhận dự án Zimbo.exe ở cuộc trò chuyện mới. Đọc phần này trước khi tự chọn câu hỏi hoặc khẳng định trạng thái phát triển.
 
 1. **Nguồn dữ liệu:** Đọc phiên bản mới nhất của **`ZIMBO_GAME_DESIGN_DOCUMENT.md` trên nhánh `ai-context`**, tiếp đến **`ZIMBO_PROJECT_CONTEXT.md`**, và **`AI_PROJECT_WORKING_RULES.md`** cùng nhánh. Nếu làm code, mới đọc code/roadmap và ưu tiên file Unity local mới nhất người dùng cung cấp. `main` không phải nơi lấy GDD hiện hành.
-2. **Sau Q188 A:** Khung GDD v1.0 đã chốt. **Không tự đặt chuỗi câu hỏi liên tục/Q189 bắt buộc**; ưu tiên việc phát triển và kiểm thử người dùng đang yêu cầu. Backlog còn mở không phải cơ chế đã duyệt. Chỉ hỏi một quyết định khi nó thật sự cản công việc, có thể trả lời Khác/Chưa quyết định; không ép hỏi những chi tiết phụ thuộc code/asset/prefab người dùng.
+2. **Sau Q188 A — đính chính trực tiếp ngày 01/11/2026:** Khung GDD v1.0 đã chốt nhưng **KHÔNG phải điểm dừng làm rõ thiết kế**. Không tự tạo chuỗi Q189 bắt buộc hoặc hỏi dồn cho đủ số; **chủ động phát hiện và hỏi tiếp các khoảng trống thiết kế có giá trị nhằm củng cố GDD đầy đủ, nhất quán nhất có thể, kể cả khi câu hỏi không trực tiếp chặn công việc Unity hiện tại**. Ưu tiên vấn đề ảnh hưởng lớn đến vòng chơi, trải nghiệm, tương tác hệ thống, tính khả thi và phạm vi V1 trước thông số nhỏ. Mỗi lượt hỏi tối đa một vấn đề thiết kế trọng tâm khi phù hợp; không hỏi lặp điều đã chốt, không bịa phần chưa quyết; luôn cho phép Khác/Ghi chú thêm/Chưa quyết định. Khi người dùng đang yêu cầu thực hiện công việc rõ ràng, không dùng câu hỏi phụ làm cản trở việc đó.
 3. **Sau khi người dùng chọn:** Đọc lại GDD hiện hành, giải thích ngắn lựa chọn mới; **ưu tiên ghi chú tự do và lời sửa của người dùng hơn tên đáp án** nếu hai phần khác nhau; sửa các phát biểu cũ đã bị thay thế, bổ sung mục thiết kế mới và cập nhật phiên bản/ngày/điểm chưa quyết định. Không trộn **[ĐÃ CHỌN TRONG Ý TƯỞNG ĐANG CÂN NHẮC]** với **[TÍNH NĂNG ĐÃ DUYỆT V1]** hay **[ĐÃ TRIỂN KHAI/TEST]**.
 4. **Đồng bộ đúng hai nơi:** Lưu lựa chọn chi tiết vào GDD và thêm ghi chú bàn giao ngắn vào Project Context **CHỈ trên nhánh `ai-context`**, sau khi đọc SHA hiện hành; ghi nhận commit thực tế. Không sửa `main`, nhánh gameplay, code Unity hoặc roadmap khi chỉ đang bàn ý tưởng. Nếu thao tác GitHub thất bại, nói thật rằng chưa lưu được.
 5. **Bảo toàn quyết định:** Thông tin trực tiếp mới nhất của người dùng có ưu tiên cao nhất. Không tự tạo cơ chế chưa được hỏi/duyệt, không đặt thông số mặc định như thể đã xác nhận. Phân biệt các nhánh quyết định riêng (mở rộng vs tháo dỡ, trong/ngoài nhà, xử lý vật trong túi v.v.).
@@ -180,7 +180,7 @@ Q7. Mỹ thuật/bầu không khí và điểm khác biệt đặc trưng mà ng
 
 Q8. Tính năng bắt buộc của bản V1 so với game cuối cùng, chơi đơn/đa người, độ dài chơi và nền tảng phát hành?
 
-**Quy tắc sau GDD v1.0:** Không có câu hỏi bắt buộc; chỉ hỏi khi thiếu quyết định cản trở yêu cầu hiện tại. Thông số cân bằng và asset cần đối chiếu Unity/kiểm thử, không tự bịa.
+**Quy tắc sau GDD v1.0 (đính chính 01/11/2026):** Không có câu hỏi theo số thứ tự bắt buộc, nhưng **AI được yêu cầu chủ động hỏi khi phát hiện khoảng trống thiết kế quan trọng giúp GDD hoàn thiện hơn**, không chỉ khi quyết định đó đang chặn một yêu cầu code. Hỏi có chọn lọc, mỗi lượt một vấn đề đáng giá, không lặp câu đã giải đáp; cho phép Khác/Ghi chú/Chưa quyết định. Thông số cân bằng và asset cần đối chiếu Unity/kiểm thử, không tự bịa.
 
 ## 15. Trạng thái hoàn chỉnh GDD
 
@@ -2836,7 +2836,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 - **ĐÃ CHỐT**: quyết định của người dùng có nguồn §/Q. **CHƯA CHỐT**: backlog. **ĐÃ TRIỂN KHAI/TEST**: chỉ khi có bằng chứng từ Unity, code, log hoặc người dùng.
 - **GDD v1.0 là khung thiết kế**, không phải xác nhận Game V1 hoàn thành hoặc đặc tả kỹ thuật toàn bộ. Tài liệu vẫn được cập nhật nếu người dùng chỉnh thiết kế.
-- **Không có Q189 bắt buộc.** Ưu tiên yêu cầu code, kiểm thử, bổ sung nội dung GDD hoặc xử lý backlog khi người dùng chọn công việc cụ thể.
+- **Không có Q189 bắt buộc; không có nghĩa ngừng hỏi về GDD.** Theo đính chính trực tiếp ngày 01/11/2026, khi phát hiện khoảng trống thiết kế đáng giá để GDD hoàn chỉnh hơn, **AI chủ động đặt một câu hỏi có chọn lọc** dù chưa cản công việc Unity; ưu tiên nội dung quan trọng, không hỏi dồn/nhắc lại điều đã duyệt. Vẫn ưu tiên thực hiện yêu cầu code, kiểm thử hoặc công việc cụ thể của người dùng và không để các câu hỏi phụ làm chậm việc đã rõ.
 - Chỉ đồng bộ hai tài liệu AI trên nhánh ai-context; không tự sửa main, code gameplay, prefab, asset, roadmap hay dashboard.
 
 **Trạng thái cuối Q188: GDD v1.0 — KHUNG THIẾT KẾ ĐÃ CHỐT; Game V1 chưa được xác nhận hoàn thành.**
