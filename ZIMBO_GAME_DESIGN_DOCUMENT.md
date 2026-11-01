@@ -2824,7 +2824,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 | Mức | Nhóm còn mở | Nguyên tắc xử lý |
 |---|---|---|
-| **P1** | Danh sách và cân bằng Zimbo, spawn, vũ khí/đạn, thẻ ngẫu nhiên, preset độ khó và hậu quả còn lại; nhu cầu HP/đói/khát, chu kỳ Blood Moon (§§108–109,117,127–131,176–179,186) | Theo cơ chế được duyệt; quyết định khi cần, thông số balance chỉnh bằng Unity Inspector theo §77, không tự gán giá trị |
+| **P1** | Danh sách và cân bằng Zimbo, spawn, vũ khí/đạn, thẻ ngẫu nhiên, preset độ khó và hậu quả còn lại; nhu cầu HP/đói/khát, thông số chu kỳ trăng tròn/Blood Moon và độ lệch thời điểm đã chọn khung trong Phụ lục A (§§108–109,117,127–131,176–179,186) | Theo cơ chế được duyệt; quyết định khi cần, thông số balance chỉnh bằng Unity Inspector theo §77, không tự gán giá trị |
 | **P1** | Save dữ liệu Chunk, đồ rơi/công trình/tiến trình, các biên Save/Load; tích hợp World streaming với Crafting (§§114–115,118,132–174) | Kiểm tra code/asset và từng quy tắc đã chốt, rồi test; không suy diễn từ một câu tóm tắt |
 | **P2** | Thành phần/layout HUD, UI Inventory, số thẻ đề xuất, pause lúc chọn, ngưỡng HP và fade/chờ không bị damage, âm thanh cụ thể (§§182,185–186) | Thiết kế chi tiết và kiểm thử UX theo nhu cầu, chưa đặt giá trị |
 | **P2** | Asset/Chunk/prefab/biome thực tế, loot table, cây, công thức, vật phẩm, HouseCell, Zimbo và vũ khí (§§111,118,120–126,132–174,183) | Phụ thuộc asset và prefab người dùng chọn/làm, không ép nhãn hoặc bịa danh mục |
@@ -2840,3 +2840,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - Chỉ đồng bộ hai tài liệu AI trên nhánh ai-context; không tự sửa main, code gameplay, prefab, asset, roadmap hay dashboard.
 
 **Trạng thái cuối Q188: GDD v1.0 — KHUNG THIẾT KẾ ĐÃ CHỐT; Game V1 chưa được xác nhận hoàn thành.**
+
+
+## PHỤ LỤC A — Bổ sung GDD v1.0: Blood Moon gắn với chu kỳ trăng tròn (01/11/2026)
+
+**[NGƯỜI DÙNG ĐÃ LỰA CHỌN — C + GHI CHÚ ƯU TIÊN]** Sau khi đã chốt khung GDD v1.0 tại §188, người dùng trả lời câu hỏi về quy luật xuất hiện Blood Moon: **“C. Chu kỳ có dao động ngẫu nhiên. Ghi chú: như ngày rằm vậy á theo trăng tròn”**.
+
+- **Định hướng đã xác nhận:** Blood Moon có **tính chu kỳ và gắn với trăng tròn**, lấy hình dung **ngày rằm / chu kỳ trăng** làm cơ sở. Đây không phải hệ ngẫu nhiên hoàn toàn không liên hệ đến chu kỳ trăng. Trong lựa chọn C, người dùng cũng chọn yếu tố **dao động ngẫu nhiên quanh chu kỳ**; không được bỏ qua phần này chỉ vì ghi chú nhấn mạnh trăng tròn.
+- **Cần phân biệt trước khi đặc tả chi tiết:** Hiện chưa rõ (A) Blood Moon **luôn đúng đêm trăng tròn** và dao động nằm ở độ dài chu kỳ / lịch trăng, hay (B) chu kỳ trăng tròn được xác định trước, còn **đêm Blood Moon có thể lệch ngẫu nhiên quanh đêm trăng tròn**. Vì ghi chú trăng tròn có ưu tiên, không được tự mặc định B làm sự kiện rơi vào đêm trăng chưa tròn; phải hỏi làm rõ một điểm này.
+- **Chưa chốt:** một chu kỳ trăng dài bao nhiêu **ngày trong game**, có mô phỏng đủ các pha trăng và hiển thị trăng trên trời/HUD hay không, khoảng dao động tính theo ngày/đêm, sự kiện bắt đầu/kết thúc giờ nào, đêm trăng tròn đầu tiên khi tạo World, mức độ hiếm, tương tác với thời tiết, seed, và cách lưu/khôi phục lịch trăng qua Save/Load. **Không tự quy đổi “ngày rằm” thành đúng 15 ngày game, hoặc gán mặc định 29–30 ngày trong game.** Mọi số cân bằng chốt sau phải chỉnh được Inspector theo §77.
+- **Kế thừa §176:** Độ nguy hiểm Zimbo vẫn tăng dần theo thời gian sống, Blood Moon là đỉnh khó hơn. Bổ sung lịch trăng **không thay đổi** quy tắc Blood Moon về độ khó, không biến thành nhiệm vụ, không tự khẳng định đã có hệ trăng/Blood Moon trong Unity.
+
+**[CÂU HỎI TIẾP THEO — CHƯA TRẢ LỜI]** Trăng tròn xảy ra theo lịch của World thì Blood Moon phải xảy ra **đúng đêm trăng tròn**, hay **có thể lệch vài đêm quanh trăng tròn**? Ưu tiên ghi chú tự do của người dùng hơn nhãn lựa chọn. Khi xác nhận, cập nhật Phụ lục này và tóm tắt trong Project Context trên `ai-context`. Không tự áp dụng vào gameplay/main.
