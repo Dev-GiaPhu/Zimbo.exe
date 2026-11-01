@@ -3059,7 +3059,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Cách xử lý **thẻ đã đạt cấp tối đa hữu hạn** trong pool thẻ ban đầu và pool mở rộng khi roll lại; thẻ một cấp sau khi đã chọn có thể xuất hiện lại không; nếu pool cạn dù mở rộng, cách thông báo/giữ lượt roll; số thẻ mỗi lượt, cấp độ tăng, rarity và giá trị cân bằng. Không tự quyết định rằng chọn thẻ max level vẫn có tác dụng hoặc bỏ lọc max level.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, **chưa chứng minh đã code/test Unity**. Inspector là yêu cầu cấu hình theo từng nâng cấp, không phải tuyên bố dữ liệu thẻ đã tồn tại.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi **một nâng cấp hữu hạn đã đạt cấp tối đa**, thẻ tương ứng có còn được đưa vào danh sách lựa chọn/roll lại không? Cần chốt điều này trước khi quy định pool ứng viên cạn hoặc làm rõ cấu hình rarity; không tự chọn một quy tắc.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Thẻ đạt Max Level bị loại khỏi lựa chọn và reroll; xem quyết định mới nhất.
+
+**[ĐÃ CHỐT — A: LỌC THẺ ĐẠT MAX LEVEL, 02/11/2026]** Người dùng chọn: “GDD — Xử lý thẻ nâng cấp đã đạt Max Level: A. Không xuất hiện trong lựa chọn hoặc roll lại.”
+
+- **[ĐÃ CHỐT]** Thẻ nâng cấp đã sở hữu đạt **giới hạn cấp hữu hạn** không xuất hiện khi tạo bộ thẻ ban đầu và không là kết quả reroll, kể cả khi mở rộng pool. Thẻ chỉ một cấp cũng bị loại sau khi đã nhận.
+- **[GIỮ NGUYÊN]** Nâng cấp vô hạn không có Max Level; nâng cấp đã sở hữu nhưng chưa đạt giới hạn vẫn được phép xuất hiện và khi chọn lại sẽ tăng cấp. Mỗi nâng cấp có giới hạn riêng tùy thiết kế, cấu hình Inspector.
+- **[GIỮ NGUYÊN]** Reroll không trùng thẻ bị roll và thẻ đang hiển thị, mỗi vị trí một lượt roll. Bộ thẻ giữ nguyên khi đóng/mở chưa chọn; lượt nâng cấp còn lại được tích lũy; màn chọn thẻ mở thủ công, không Pause World.
+- **[CHƯA CHỐT]** Khi đã lọc thẻ Max Level, chống trùng và mở rộng pool mà vẫn không còn ứng viên hợp lệ, xử lý lượt roll thế nào? Khi số ứng viên nhỏ hơn số ô hiển thị hoặc hết toàn bộ thẻ hợp lệ thì xử lý thế nào? Chưa tự đặt quy tắc.
+- **[TRẠNG THÁI]** Quy tắc tài liệu, chưa xác minh code hoặc test Unity.
+
+**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Nếu pool mở rộng vẫn không có thẻ hợp lệ để roll, nút roll và lượt roll phải được xử lý như thế nào?
+
 
 
 
