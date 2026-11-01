@@ -2076,3 +2076,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** Chuyển cảnh ánh sáng/fade, hiệu ứng thời tiết, cách hiện giờ trên HUD; ưu tiên tiếp theo là **World Time/gameplay có Pause khi người chơi mở Inventory/Crafting/Build UI/chọn thẻ nâng cấp hay không**. Đây là tài liệu thiết kế, chưa kiểm chứng code/test Unity.
 
 **[PHẠM VI]** Chỉ GDD và Project Context trên ai-context, không sửa main, code, prefab, asset hay roadmap.
+
+## HP. Bàn giao GDD — UI không Pause; chủ động mở chọn thẻ nâng cấp (02/11/2026)
+
+**[ĐÃ CHỐT — C + GHI CHÚ]** Người dùng chọn **“Không giao diện nào Pause World”**, đồng thời nêu rõ khi lên cấp **màn chọn thẻ không hiện tự động**, chỉ mở khi Player chủ động **nhấn icon hoặc phần level**. Inventory, Crafting, Build UI và giao diện chọn thẻ nâng cấp không tự tạm dừng World Time, Zimbo hay các diễn biến gameplay khi mở.
+
+**[GIỮ §186]** Lúc vào lựa chọn thẻ, Player được đề xuất một số thẻ nâng cấp ngẫu nhiên và chọn một. Không tự trao thẻ, không tự bật UI khi level tăng; tránh gián đoạn combat. Không suy rộng việc không tự Pause sang hủy quyền Pause chủ động hoặc quy tắc thoát World §145.
+
+**[CHƯA CHỐT — ƯU TIÊN KẾ TIẾP]** Nếu Player lên nhiều level mà chưa bấm icon/level, số lượt nâng cấp đang chờ được lưu/truy xuất/chọn như thế nào? Cách hiển thị icon có lượt chưa dùng, đóng UI chưa chọn, số thẻ xuất hiện và trạng thái Input khi UI mở cũng chưa chốt. Đây là quyết định GDD, **chưa code/test Unity**.
+
+**[PHẠM VI]** Chỉ hai file tài liệu trên `ai-context`; không sửa `main`, code, prefab, asset hoặc roadmap.
