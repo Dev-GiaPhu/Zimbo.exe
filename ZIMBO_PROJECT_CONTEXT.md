@@ -2106,3 +2106,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN KẾ TIẾP]** Khi roll lại một thẻ, có cho trùng thẻ cũ hoặc trùng thẻ khác trong bộ không? Quy tắc lọc trùng, số thẻ mỗi lượt, chuyển/không chuyển quyền roll còn dư sang lượt tiếp theo, cách hiển thị trạng thái roll là các vấn đề riêng chưa chốt.
 
 **[PHẠM VI]** Chỉ GDD và Project Context trên `ai-context`; không sửa `main`, code Unity, prefab, asset hoặc roadmap.
+
+## HS. Bàn giao GDD — Roll lại không trùng thẻ cũ hay thẻ đang hiển thị (02/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng trả lời: “GDD — Quy tắc trùng thẻ khi roll lại: B. Không trùng thẻ cũ và bất kỳ thẻ đang hiển thị.” Khi roll lại một thẻ, kết quả **phải khác thẻ trước khi roll ở vị trí đó và tất cả các thẻ khác đang hiển thị trong bộ hiện tại**. Mỗi thẻ vẫn có một lượt roll lại riêng; đóng/mở UI không làm mới bộ thẻ, mọi lượt nâng cấp chưa dùng được tích lũy, màn thẻ chỉ mở thủ công và không Pause World.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Khi không còn thẻ hợp lệ trong pool sau lọc trùng, xử lý nút roll/lượt roll như thế nào? Chưa có quy tắc về pool đủ điều kiện, rarity, số thẻ mỗi lượt và lượt roll còn lại khi hoàn thành một lượt chọn. Không tự cho phép trùng hoặc tự trừ lượt roll vô ích; cần hỏi người dùng để chốt tình huống này.
+
+**[SAVE/LOAD]** Cần bảo toàn bộ thẻ và trạng thái roll theo vị trí khi đóng/mở và phù hợp Save/Load; đây là yêu cầu thiết kế, chưa xác nhận đã code/test Unity.
+
+**[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`, không thay main, code Unity, prefab, asset hoặc roadmap.
