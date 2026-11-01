@@ -1,16 +1,13 @@
-# Chỉ mục kho dữ liệu — dạng máy
+# MEMORY INDEX — Sơ đồ truy xuất dữ liệu, không chứa nội dung dự án
 
-**Không chứa bản sao GDD, Context, luật hay kết luận gameplay.**
+| Dữ liệu | Vị trí |
+|---|---|
+| Cấu hình kho và nhánh | `project.json` |
+| Danh mục phiên | `indexes/sessions.json` (sinh sau khi có phiên) |
+| Metadata phiên, mức độ đầy đủ | `conversations/**/session.json` |
+| Dòng sự kiện nguyên gốc | `conversations/**/segments/*.jsonl`, sau đó `events.jsonl` |
+| File gốc/chunk bytes | `objects/sha256/` |
+| Hợp đồng cấu trúc | `schemas/` |
+| Bộ ghi, tìm và tái phát | `tools/` |
 
-- `project.json`: cấu hình nguồn định danh, tên nhánh, phiên bản định dạng.
-- `indexes/sessions.json`: index sinh bằng `tools/record_cli.py index --approved`.
-- `conversations/**/session.json`: ID, thời gian, nguồn, trạng thái thu thập, khoảng trống dữ liệu.
-- `conversations/**/events.jsonl`: sự kiện có thứ tự + hash chain.
-- `conversations/**/segments/*.jsonl`: các phần trước của sự kiện khi file được phân đoạn.
-- `objects/sha256/`: bytes nhị phân theo checksum, hỗ trợ tệp chia thành nhiều chunks.
-- `schemas/`: hợp đồng định dạng máy cho AI và công cụ.
-- `tools/`: append/import/search/replay/verify.
-- `docs/ARCHIVE_FORMAT.md`: đặc tả chuẩn.
-- `docs/CAPTURE_LIMITS.md`: các giới hạn thực tế.
-
-**Truy xuất theo hai lớp:** tìm trong index → tìm event có liên quan → đọc JSONL nguyên gốc, liên kết tool call/result và object hash. Không coi một summary là dữ liệu gốc. Chỉ đọc được phạm vi dữ liệu có quyền và thực sự đã được ghi.
+Đọc đúng `turn_id`, `tool_call_id`, `source_event_id`, thời gian và checksum trước khi phục dựng hoạt động. Nếu không có nguồn chat/tool/tệp hoặc quá giới hạn context của AI, báo phần còn thiếu. **GDD, Context, Rules và roadmap chỉ đọc từ `ai-context`; không có bản sao ở đây.**

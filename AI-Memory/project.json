@@ -16,5 +16,13 @@
   "automatic_chat_capture": false,
   "auto_sync_canonical_design": false,
   "repository_history_isolated": false,
-  "status": "archive-v2-prototype"
+  "status": "archive-v2-prototype",
+  "per_turn_commit": {
+    "target": "memory_branch",
+    "turn_key": "session_id+turn_id",
+    "requires_final_event": "message.completed",
+    "strategy": "one_complete_turn_one_commit",
+    "push": "non_force_verify_remote_sha",
+    "automatic_capture_available": false
+  }
 }

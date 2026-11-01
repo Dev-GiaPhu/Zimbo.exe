@@ -186,7 +186,8 @@ def _save_object(root: Path, data: bytes) -> dict:
 
 
 def attach_file(root: Path, session: Path, filepath: Path,
-                label: str | None = None, media_type: str | None = None) -> dict:
+                label: str | None = None, media_type: str | None = None,
+                turn_id: str | None = None) -> dict:
     """Tự chia các tệp lớn thành khối <=8 MiB; không giới hạn tổng theo kích thước file Git."""
     if not filepath.is_file():
         raise FileNotFoundError(filepath)
@@ -219,7 +220,7 @@ def attach_file(root: Path, session: Path, filepath: Path,
         if not any(a.get("sha256") == original_hash for a in manifest["attachments"]):
             manifest["attachments"].append(obj)
             save_json_atomic(session / "session.json", manifest)
-    append_event(session, kind="attachment.imported", actor="recorder", payload=obj)
+    append_event(session, kind="attachment.imported", actor="recorder", payload=obj, turn_id=turn_id)
     return obj
 
 

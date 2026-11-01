@@ -79,7 +79,7 @@ def command_attach(args) -> None:
     ensure_memory_branch()
     if not args.approved:
         raise ValueError("Yêu cầu --approved")
-    attachment = attach_file(ROOT, session_path(args.session), Path(args.file), args.name)
+    attachment = attach_file(ROOT, session_path(args.session), Path(args.file), args.name, turn_id=args.turn_id)
     print(json.dumps(attachment, ensure_ascii=False))
 
 
@@ -217,6 +217,7 @@ def main() -> None:
     attach.add_argument("--session", required=True)
     attach.add_argument("--file", required=True)
     attach.add_argument("--name")
+    attach.add_argument("--turn-id", help="ID lượt để đưa attachment vào commit của lượt đó")
     attach.add_argument("--approved", action="store_true")
     attach.set_defaults(run=command_attach)
 

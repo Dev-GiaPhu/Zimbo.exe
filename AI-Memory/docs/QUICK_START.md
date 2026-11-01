@@ -1,42 +1,42 @@
-# Lưu nhật ký AI thật — thao tác cục bộ
+# Sử dụng kho bộ nhớ theo lượt (CLI local)
 
-Cần Python 3.11+ và một Git checkout **đang ở đúng nhánh bộ nhớ**. Các lệnh ghi bị khóa trên nhánh khác.
+**Điều kiện:** Python 3.11+, Git checkout trên đúng nhánh `feature/ai-project-memory`, remote `origin` trỏ chính xác đến `Dev-GiaPhu/Zimbo.exe`, dữ liệu được phép lưu, đã đăng nhập GitHub với quyền ghi nhánh bộ nhớ.
 
-## 1. Tạo phiên
+## Tạo một phiên
 ```bash
-git switch feature/ai-project-memory
-python3 AI-Memory/tools/record_cli.py new --platform codex --title "Tác vụ của nhóm" --approved
+python3 AI-Memory/tools/record_cli.py new --platform codex --title "Tên tác vụ" --approved
 ```
-CLI in ra đường dẫn `conversations/YYYY/MM/DD/SESSION_ID`. Thay biến `SESSION` dưới đây bằng đường dẫn đó.
+Lệnh in `conversations/YYYY/MM/DD/SESSION-ID`; đặt biến `SESSION` bằng đường dẫn đó. `TURN` là ID **duy nhất trong phiên** do bộ thu thập hoặc người điều khiển cấp.
 
-## 2. Ghi từng sự kiện
+## Trong một lượt chat
 ```bash
-python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind message.created --actor user --text-file user-message.txt --approved
-python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind tool.call --actor assistant --tool-call-id call-001 --json-file tool-request.json --approved
-python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind tool.result --actor tool --tool-call-id call-001 --json-file tool-result.json --approved
-python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind message.created --actor assistant --text-file assistant-response.md --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --turn-id "$TURN" --kind message.created --actor user --text-file user.txt --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --turn-id "$TURN" --kind tool.call --actor assistant --tool-call-id c1 --json-file tool-request.json --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --turn-id "$TURN" --kind tool.result --actor tool --tool-call-id c1 --json-file tool-result.json --approved
+python3 AI-Memory/tools/record_cli.py attach --session "$SESSION" --turn-id "$TURN" --file uploaded.pdf --approved
 ```
-`--json-file -` đọc JSON trực tiếp từ stdin. Có thể ghi các loại event khác theo `docs/ARCHIVE_FORMAT.md`. Đây là thao tác **do nguồn ghi chủ động cung cấp**, không phải ChatGPT tự động chạy CLI.
+Dữ liệu structured giữ nguyên trong `--json-file`. **Không tự chế lệnh tool hoặc tệp nếu thực tế không có.**
 
-## 3. Lưu ảnh, PDF, ZIP, file AI tạo (chỉ sau khi kiểm duyệt)
+## Sau khi AI phản hồi hoàn tất
 ```bash
-python3 AI-Memory/tools/record_cli.py attach --session "$SESSION" --file example.pdf --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --turn-id "$TURN" --kind message.completed --actor assistant --text-file assistant-final.md --approved
+python3 AI-Memory/tools/commit_turn.py --session "$SESSION" --turn-id "$TURN" --approved
 ```
-Tệp lớn được chia thành các object 8 MiB; binary nguyên vẹn được bảo đảm bằng checksum và danh sách chunks.
+Bước thứ hai **là một commit cho cả lượt**, bao gồm mọi event/tool/tệp được thu thập. Công cụ sẽ tự push non-force lên đúng nhánh bộ nhớ và đối chiếu SHA. Nếu chỉ muốn thử nghiệm local thêm `--no-push`, nhưng lúc đó **chưa đồng bộ GitHub**. Lặp lại lệnh với cùng turn ID không tạo commit thứ hai.
 
-## 4. Nhập hội thoại ChatGPT đã export (chọn đúng một cuộc chat)
-```bash
-python3 AI-Memory/tools/import_chatgpt.py ChatGPT-export.zip --list
-python3 AI-Memory/tools/import_chatgpt.py ChatGPT-export.zip --conversation-id "<ID_THỰC>" --approved
-```
-Có thể dùng `conversations.json` thay ZIP. Đừng commit cả ZIP export vì có thể chứa dữ liệu riêng không thuộc dự án. Import giữ nhánh/nodes và dữ liệu message trong export, đồng thời đánh dấu phần tool/attachment còn thiếu.
-
-## 5. Tìm, phát lại, kiểm tra
+## Tra cứu/khôi phục
 ```bash
 python3 AI-Memory/tools/record_cli.py verify
-python3 AI-Memory/tools/record_cli.py index --approved
 python3 AI-Memory/tools/record_cli.py search --query "từ khóa"
 python3 AI-Memory/tools/record_cli.py replay --session "$SESSION" --all
-python3 AI-Memory/tools/validate_memory.py
+python3 AI-Memory/tools/record_cli.py restore --session "$SESSION" --sha256 "<SHA256>" --output "/ngoai/repo/ten-tep.pdf"
 ```
-Chỉ sau khi kiểm tra, commit/push **đúng nhánh bộ nhớ**. Lệnh không tự commit/push, không chạm `main` hoặc `ai-context`.
+
+## Nhập lịch sử ChatGPT cũ
+```bash
+python3 AI-Memory/tools/import_chatgpt.py ChatGPT-export.zip --list
+python3 AI-Memory/tools/import_chatgpt.py ChatGPT-export.zip --conversation-id "<ID_THẬT>" --approved
+```
+Việc nhập lịch sử **khác** bộ ghi lượt trực tiếp: export có thể thiếu dữ liệu tool/file và chưa thể tự chia chính xác từng lượt. Đừng đưa cả ZIP chứa nhiều cuộc trò chuyện riêng tư vào Git. Chỉ nhập các cuộc chat thuộc dự án và có quyền chia sẻ.
+
+**Không có adapter/host có thể ghi sau câu trả lời cuối thì ChatGPT không tự chạy những lệnh trên.** Bản CLI hiện là thành phần của hệ thống, chưa phải kết nối tự động đang hoạt động.

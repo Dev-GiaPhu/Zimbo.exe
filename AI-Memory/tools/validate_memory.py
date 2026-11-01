@@ -10,7 +10,7 @@ from event_store import PROJECT_ID, verify_session
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
-    "README.md", "project.json", "MEMORY_INDEX.md", "SOURCE_OF_TRUTH.md",
+    "README.md", "project.json", "MEMORY_INDEX.md",
     "docs/ARCHIVE_FORMAT.md", "tools/event_store.py", "tools/record_cli.py",
     "tools/import_chatgpt.py", "schemas/event.schema.json",
     "schemas/session.schema.json", "conversations/README.md"

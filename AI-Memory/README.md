@@ -1,41 +1,41 @@
-# AI Memory — Kho lưu trữ sự kiện (Archive v2)
+# PAM Archive v2 — Bộ nhớ sự kiện Zimbo.exe
 
-**Nhiệm vụ duy nhất của nhánh bộ nhớ:** lưu và truy xuất dữ liệu phiên làm việc AI, không thay GDD, luật làm việc hoặc code Unity.
+Đây là **kho dữ liệu máy đọc được**, không phải nơi duy trì GDD, quy tắc làm việc, tiến độ, hồ sơ kỹ thuật hay prompt bàn giao.
 
-## Nguồn dữ liệu và tính đầy đủ
-- **Nguồn chính:** sự kiện có thật từ các bộ ghi được tích hợp hoặc từ dữ liệu xuất/nhập mà nền tảng cung cấp.
-- **Không giả định tự động:** GitHub, ChatGPT và Codex không tự đẩy tất cả hội thoại vào nhánh này. Phải có bộ ghi, adapter hoặc nhập export.
-- **Không chứa:** private chain-of-thought, hướng dẫn nội bộ hoặc nội dung mà nền tảng không cho truy xuất; không được tạo giả.
-- **Không ghi bí mật:** phải kiểm duyệt và được phép chia sẻ trước khi nhập dữ liệu lên repository nhóm.
+- Nguồn luật và GDD: `ai-context` (đọc trực tiếp khi bắt đầu chat mới).
+- Code Unity thật: `main` (không được công cụ bộ nhớ sửa).
+- Kho này: `feature/ai-project-memory/AI-Memory/` (chỉ dữ liệu sự kiện và công cụ lưu/truy xuất).
 
-## Định dạng gốc (machine-first)
+## Cấu trúc dữ liệu
 ```text
 AI-Memory/
-  project.json               # Định danh nơi lưu và nhánh
+  project.json
   conversations/YYYY/MM/DD/<session-id>/
-    session.json              # Metadata, tính đầy đủ, số sự kiện, checksum cuối
-    events.jsonl              # Sự kiện mới nhất theo thứ tự, không thay bằng tóm tắt
-    segments/000001.jsonl     # Các phân đoạn đã đầy (khi nhiều sự kiện)
-  objects/sha256/ab/<sha256>  # Bytes tệp nhỏ/khối của tệp lớn
-  indexes/sessions.json       # Chỉ mục máy đọc được, sinh theo yêu cầu
-  schemas/                   # JSON Schema cho event/session
-  imports/                   # Nơi tập hợp file export trước khi nhập (tránh commit file cá nhân)
-  tools/                     # Bộ ghi, nhập, kiểm tra, truy xuất
-  tests/                     # Kiểm thử trên dữ liệu giả
-  docs/                      # Đặc tả lưu trữ, không phải luật/GDD dự án
+    session.json
+    events.jsonl
+    segments/*.jsonl
+  objects/sha256/<prefix>/<hash>
+  indexes/sessions.json
+  schemas/{event,session}.schema.json
+  imports/
+  tools/{event_store,record_cli,commit_turn,import_chatgpt,validate_memory}.py
+  tests/
+  docs/
 ```
 
-**GDD, quy tắc, tiến độ, ngữ cảnh và hồ sơ bàn giao chính thức** vẫn thuộc nhánh `ai-context`. **Code game và assets** thuộc `main`. Bộ nhớ không có quyền tự cập nhật hai nhánh đó.
+**Đơn vị lưu lịch sử là event; đơn vị commit là một lượt trao đổi hoàn chỉnh.** Một lượt bao gồm tin người dùng, câu trả lời AI hoàn tất và mọi sự kiện có thể quan sát của lượt đó. `commit_turn.py` từ chối commit khi thiếu hai đầu mút, khi có dữ liệu lẫn lượt khác hoặc khi đang ở nhánh sai. Commit được đẩy và kiểm tra SHA remote; không force-push.
 
-**Lưu ý di sản:** Một số file tóm tắt/handoff từ phiên bản thử nghiệm trước vẫn còn trong nhánh này, chưa dọn hoặc tách lịch sử khi chủ dự án chưa chốt phương án làm sạch. Chúng **không phải nguồn chính thức**. Archive v2 chỉ dùng `session.json`, `events*.jsonl`, `objects/` và `indexes/` làm dữ liệu nguyên gốc.
+## Trình tự tối thiểu
+1. Có nguồn dữ liệu chat thật (host Codex có tích hợp, dữ liệu người dùng đưa, hoặc file ChatGPT export).
+2. Dùng `record_cli.py` ghi `message.created`, `tool.*`, `attachment.*`, `ui.*` theo `turn_id`; sau khi **AI đã trả lời xong** ghi `message.completed`.
+3. Gọi `commit_turn.py --session ... --turn-id ... --approved`; công cụ push đúng nhánh khi có Git credentials và kết nối.
+4. Chat mới tra `indexes/sessions.json` và các event gốc, không suy đoán đã nạp hết lịch sử.
 
-## Dùng nhanh (local checkout đã chọn đúng nhánh)
-```bash
-python3 AI-Memory/tools/record_cli.py new --platform codex --title "Phiên thử" --approved
-python3 AI-Memory/tools/record_cli.py append --session conversations/YYYY/MM/DD/SESSION-ID --kind message.created --actor user --text-file message.txt --approved
-python3 AI-Memory/tools/record_cli.py verify
-python3 AI-Memory/tools/record_cli.py index --approved
-```
-Xem `docs/QUICK_START.md` để biết cú pháp thật, `docs/ARCHIVE_FORMAT.md` để đọc schema và `docs/CAPTURE_LIMITS.md` để biết phạm vi mà một nền tảng cho phép lưu.
+Xem [Hướng dẫn thực thi](docs/QUICK_START.md), [hợp đồng dữ liệu](docs/ARCHIVE_FORMAT.md), [giới hạn thu thập](docs/CAPTURE_LIMITS.md), [quy trình vận hành](docs/SYNC_PROTOCOL.md).
 
-Bản ghi được tạo **trên máy**. Phải kiểm tra quyền, nội dung và commit/push đúng nhánh thì AI khác mới truy xuất được. CLI cố tình từ chối ghi khi HEAD không phải nhánh bộ nhớ được khai báo.
+## Trạng thái
+**Đã có:** lưu event dạng JSONL, lưu file theo hash/chia khối, đọc/tìm/kiểm tra, nhập ChatGPT export, lệnh commit theo lượt, bài kiểm thử.
+
+**Chưa có:** dịch vụ/adapter đang chạy và quan sát **mọi** lượt ChatGPT chính thức ngay sau khi phản hồi kết thúc; kết nối Codex tự động hoàn thiện. Vì vậy không tuyên bố bộ nhớ đã tự ghi mọi lần chat. Không thể phục dựng dữ liệu nền tảng không cung cấp.
+
+Không lưu API key, mật khẩu, dữ liệu cá nhân hoặc transcript của nhóm chưa được phép chia sẻ. Một GitHub repository private không phân quyền đọc theo branch.

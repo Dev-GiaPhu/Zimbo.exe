@@ -73,3 +73,11 @@ Khi ghi thực, `hash` là SHA-256 của JSON chuẩn hóa (sắp khóa, UTF-8, 
 
 ## Tương thích
 `messages.jsonl`, `summary.md` và `metadata.json` từ prototype cũ là dữ liệu legacy. **Không tự tạo hoặc yêu cầu chúng cho Archive v2**. Không trộn summary thành transcript. Bảo toàn dữ liệu cũ cho đến khi người dùng cho phép di chuyển/dọn.
+
+## Chốt lượt thành commit
+
+- `message.created` từ `actor=user`, `message.completed` từ `actor=assistant` phải cùng `links.turn_id` với những `tool.*`/`attachment.*` thuộc lượt đó.
+- Chỉ sau khi đã ghi final mới được gọi `tools/commit_turn.py`; lệnh kiểm tính toàn vẹn hash, nội dung cuối, nhánh/remote, sự kiện chưa commit của lượt khác và phạm vi staged files.
+- Git commit sử dụng trailer `PAM-Project-ID`, `PAM-Session-ID`, `PAM-Turn-ID`, `PAM-New-Events`. Cùng `session_id/turn_id` là khóa chống commit lặp; retry push lỗi **không** tạo thêm commit.
+- Lịch sử xuất hàng loạt từ ChatGPT có thể không có `turn_id` hoặc tool trace; importer lưu `capture_status=partial` và không giả nhận đó là luồng một commit/turn trực tiếp.
+- Quy trình này **không tự động chạy sau mỗi phản hồi ChatGPT chính thức** nếu host chưa cấp sự kiện/kết nối tương ứng.
