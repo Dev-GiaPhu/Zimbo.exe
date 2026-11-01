@@ -2126,3 +2126,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** Cấp tối đa của nâng cấp, mức tăng khi lên cấp, pool/điều kiện mở rộng, xử lý nếu ngay cả pool mở rộng vẫn không có ứng viên không trùng, tỷ lệ rarity và cách lưu trạng thái. **Ưu tiên tiếp theo hỏi giới hạn cấp nâng cấp**, không tự gán max level hay coi luôn có ứng viên mới. Chưa có bằng chứng code/test Unity.
 
 **[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`, không chỉnh `main`, code Unity, prefab, asset hoặc roadmap.
+
+## HU. Bàn giao GDD — Giới hạn cấp riêng theo loại nâng cấp (02/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ]** Người dùng chọn **“Mỗi nâng cấp có giới hạn riêng cấu hình Inspector”**, làm rõ rằng tùy **tính thực dụng, đặc điểm và sức mạnh** từng nâng cấp, một thẻ có thể **chỉ một cấp, hữu hạn nhiều cấp hoặc vô hạn cấp**. Không tự đặt giới hạn chung, không tự gán giới hạn cho từng thẻ cụ thể hoặc công thức sức mạnh. Các giới hạn hữu hạn phải chỉnh được riêng qua Unity Inspector.
+
+**[GIỮ NGUYÊN]** Chọn lại nâng cấp đang sở hữu để tăng cấp nếu còn khả năng lên cấp; không tạo bản sao. Chống trùng lúc roll chỉ dựa vào thẻ bị roll và các thẻ đang hiển thị, không loại tất cả thẻ Player đang sở hữu. Các lượt chọn chưa dùng tích lũy; mỗi thẻ có một reroll; UI không Pause và chỉ mở thủ công.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** **Thẻ đã đạt cấp tối đa hữu hạn** hoặc chỉ một cấp đã được chọn có còn xuất hiện trong bộ thẻ để chọn/roll lại không? Chưa duyệt điều kiện pool, tỷ lệ rarity, mức tăng cấp, xử lý khi pool mở rộng vẫn cạn. Không suy diễn mỗi thẻ đều có MaxLevel hữu hạn. Chỉ ghi tài liệu trên nhánh `ai-context`; chưa kiểm chứng code Unity.
