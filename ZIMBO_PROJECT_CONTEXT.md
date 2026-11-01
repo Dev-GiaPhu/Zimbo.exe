@@ -2144,3 +2144,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Nếu đã loại Max Level, chống trùng và mở rộng pool mà vẫn hết thẻ hợp lệ để roll, nút roll và lượt roll phải xử lý ra sao? Việc thiếu thẻ để lấp số slot cũng chưa chốt. Chưa xác nhận code/test Unity.
 
 **[PHẠM VI]** Chỉ GDD và Project Context trên `ai-context`, không sửa `main`, code Unity, prefab, asset hoặc roadmap.
+
+## HW. Bàn giao GDD — Endgame chỉ còn thẻ nâng cấp vô hạn (02/11/2026)
+
+**[ĐÃ CHỐT MỘT PHẦN — D + GHI CHÚ QUAN TRỌNG]** Người dùng yêu cầu giải thích rõ tình huống hết ứng viên reroll; đồng thời xác nhận: nếu Player chơi lâu, đã chọn tất cả nâng cấp và **mọi nâng cấp hữu hạn đã đạt Max Level**, các thẻ còn được đề xuất **chỉ là nâng cấp không giới hạn cấp**. Không hiện lại thẻ hữu hạn Max Level, không loại thẻ vô hạn chỉ vì Player sở hữu rồi. Chọn lại thẻ vô hạn tiếp tục tăng cấp; mỗi slot vẫn có một reroll không trùng thẻ cũ hoặc thẻ khác đang hiển thị.
+
+**[CHƯA CHỐT — PHÂN BIỆT]** Hết nâng cấp hữu hạn **khác** hết ứng viên hợp lệ để reroll. Ví dụ thuần giả định: pool chỉ còn A/B/C vô hạn, màn đang hiện A/B/C, reroll A không được cho A/B/C vì quy tắc chống trùng. Không rõ nên khóa nút roll, giữ lượt, hay một cơ chế khác; cũng chưa chốt khi pool ít hơn số slot. Không coi ví dụ A/B/C là nội dung thực tế.
+
+**[ƯU TIÊN GDD TIẾP THEO]** Hỏi cách xử lý reroll trong ví dụ A/B/C cụ thể, không hỏi lại quyết định endgame vừa xác nhận. Chưa xác minh code/test Unity. Chỉ cập nhật GDD và Context trên `ai-context`, không sửa `main` hoặc asset/code/roadmap.
