@@ -3119,7 +3119,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Danh mục/thống kê thẻ vô hạn cụ thể, rarity, điều kiện đủ điều kiện làm pool nhỏ lại, phân phối xác suất, và cách xử lý lỗi dữ liệu/mod hoặc điều kiện đặc biệt khiến không còn loại dự phòng trên thực tế. Không tự xác nhận hệ thống Unity đã bảo đảm invariant này.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa có bằng chứng code/test Unity.
 
-**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Khi Player **dùng reroll trên một thẻ rồi đóng UI mà chưa chọn**, trạng thái **đã dùng reroll trên từng vị trí** đã chốt phải giữ nguyên. Nhưng khi Player **chọn một thẻ và chuyển sang lượt nâng cấp kế tiếp** (vẫn còn lượt tích lũy), có tạo **một bộ ba thẻ mới với quyền reroll một lần cho mỗi vị trí**, hay một cách khác? Cần chốt cách reset lượt reroll theo từng lượt nâng cấp, không tự mặc định.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Mỗi lượt nâng cấp mới sinh 3 thẻ mới và cấp một lượt reroll riêng cho từng thẻ; đóng/mở UI chưa chọn vẫn giữ trạng thái. Xem quyết định dưới đây.
+
+**[ĐÃ CHỐT — A: MỖI LƯỢT NÂNG CẤP CÓ BỘ BA THẺ MỚI VÀ MỘT REROLL RIÊNG TRÊN MỖI THẺ, 02/11/2026]** Người dùng xác nhận: “GDD — Làm mới thẻ và quyền reroll giữa các lượt nâng cấp: A. Mỗi lượt sinh bộ 3 thẻ mới, mỗi thẻ một lượt reroll mới.”
+
+- **[ĐÃ CHỐT]** Mỗi lần Player **chọn một thẻ để hoàn tất một lượt nâng cấp** và chuyển sang **lượt nâng cấp tiếp theo**, hệ thống sinh **một bộ mới gồm 3 thẻ nâng cấp ngẫu nhiên hợp lệ**; ba thẻ của lượt mới được áp dụng quy tắc chống trùng và lọc Max Level đã chốt.
+- **[ĐÃ CHỐT]** **Mỗi thẻ của bộ mới nhận một lượt reroll riêng mới**. Quyền reroll cũ thuộc về lượt nâng cấp trước, **không chuyển/gộp** số reroll chưa sử dụng sang lượt tiếp theo. Việc dùng reroll ở lượt trước không làm giảm lượt reroll của bộ mới.
+- **[PHÂN BIỆT QUAN TRỌNG]** **Đóng/mở UI mà chưa chọn** vẫn giữ **nguyên bộ ba thẻ đang chờ và trạng thái reroll từng thẻ**, không sinh bộ thẻ mới và không reset quyền reroll. Bộ thẻ mới chỉ được tạo cho một **lượt nâng cấp mới**, không phải mỗi lần mở UI.
+- **[GIỮ NGUYÊN]** Các lượt chọn chưa dùng được tích lũy; Player được chọn từng lượt rồi đóng UI và tiếp tục sau. UI chọn nâng cấp chỉ mở khi Player nhấn icon hoặc phần level, không Pause World. Thẻ hữu hạn Max Level bị loại; thẻ vô hạn đã sở hữu vẫn có thể xuất hiện và chọn lại để tăng cấp; endgame phải còn ít nhất một loại thẻ hợp lệ dự phòng ngoài ba thẻ hiện tại để reroll.
+- **[CHƯA CHỐT]** Khi Player có nhiều lượt tích lũy và vừa chọn xong một lượt, **giao diện tự chuyển sang bộ ba thẻ mới ngay lúc đó hay đóng/quay về UI danh sách để Player chủ động mở lượt kế tiếp**? Quy tắc về tạo bộ thẻ mới **không tự quyết định** quy tắc điều hướng UI. Chưa chốt cấu trúc lưu/khôi phục trạng thái thẻ qua Save/Load, rarity hoặc danh sách thẻ cụ thể.
+- **[TRẠNG THÁI]** Quyết định tài liệu GDD; chưa xác minh code/test Unity.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Sau khi Player vừa chọn một thẻ nhưng còn **lượt nâng cấp tích lũy**, UI có **hiện ngay bộ ba thẻ của lượt kế tiếp** trong màn đang mở, hay **đóng giao diện để Player chủ động mở lại**? Cần quyết định điều hướng phù hợp nguyên tắc không ép màn nâng cấp bật khi lên level.
+
 
 
 
