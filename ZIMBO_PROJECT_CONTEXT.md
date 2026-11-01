@@ -2192,3 +2192,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Khi Player chọn một thẻ xong nhưng vẫn còn lượt nâng cấp tích lũy, lượt tiếp theo có sinh **bộ ba thẻ mới và quyền reroll mới cho từng vị trí** không? Chưa tự đặt hành vi reset reroll giữa các lượt. Danh mục cụ thể và tình huống dữ liệu lỗi khiến pool không đủ dự phòng vẫn mở. Chưa code/test Unity.
 
 **[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`; không chỉnh sửa main, Unity code, prefab, asset hay roadmap.
+
+## IB. Bàn giao GDD — Bộ ba thẻ và lượt reroll mới theo mỗi lượt nâng cấp (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Làm mới thẻ và quyền reroll giữa các lượt nâng cấp: A. Mỗi lượt sinh bộ 3 thẻ mới, mỗi thẻ một lượt reroll mới.” Sau khi Player **chọn một thẻ hoàn tất một lượt**, lượt nâng cấp **kế tiếp** được tạo **ba thẻ ngẫu nhiên hợp lệ mới**, **mỗi thẻ một lần reroll riêng mới**. Lượt reroll chưa dùng ở lượt trước không gộp/chuyển sang lượt sau; reroll đã dùng lượt trước không ảnh hưởng quyền reroll của bộ mới.
+
+**[KHÔNG MÂU THUẪN]** Trong **cùng một lượt**, đóng/mở giao diện chưa chọn **giữ nguyên** bộ ba thẻ và trạng thái reroll; không reset bằng thao tác đóng/mở. Tích lũy các lượt chọn còn lại; UI chỉ mở khi Player chủ động nhấn icon/level, không Pause World. Thẻ Max Level bị loại; reroll không trùng thẻ cũ hoặc hai thẻ còn lại, và endgame vẫn cần thẻ dự phòng hợp lệ.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Sau khi chọn xong một thẻ mà **còn lượt tích lũy**, UI **chuyển ngay sang bộ ba thẻ lượt tiếp theo** hay **đóng để Player chủ động mở lại**? Đây là điều hướng trong UI đã được chủ động mở, khác việc tự bật UI đúng lúc lên level. Chi tiết Save/Load bộ thẻ, pool rarity và nội dung thẻ vẫn cần chốt. Chưa có bằng chứng code/test Unity.
+
+**[PHẠM VI]** Chỉ cập nhật hai tài liệu GDD và Project Context trên nhánh `ai-context`; không sửa `main`, code Unity, prefab, asset hoặc roadmap.
