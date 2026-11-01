@@ -2996,6 +2996,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG MÂU THUẪN VỚI WORLD START]** World mới vẫn mở đầu **06:00 ngày 01/01/2050**, tức là đã vào thời gian ban ngày 1 giờ World sau mốc 05:00. Không đổi giờ khởi đầu World thành 05:00.
 - **[CHƯA CHỐT]** Cách ánh sáng/bầu trời chuyển tiếp (chuyển ngay hay fade, độ dài bình minh/hoàng hôn), tương tác thời tiết với ánh sáng, đồng hồ có chạy khi mở các UI/menu/không Pause hay không và cách hiển thị giờ trên HUD. Không tự thêm cơ chế thay đổi giờ theo mùa. Các giá trị cấu hình kỹ thuật nếu triển khai tuân theo §77. **Đây là quyết định thiết kế, chưa xác minh code/test Unity.**
 
-**[KHOẢNG TRỐNG THIẾT KẾ ƯU TIÊN TIẾP THEO]** Cần làm rõ **khi mở Inventory, Crafting, Build UI và màn chọn thẻ nâng cấp thì World Time/gameplay có tiếp tục chạy hay tạm dừng**. Điều này ảnh hưởng trực tiếp tới khả năng bị Zimbo tấn công, tiến trình Crafting, thời tiết và Blood Moon; không tự mặc định mọi UI giống nhau. Khi hỏi người dùng, ưu tiên một vấn đề trọng tâm, có phương án “Khác/Chưa quyết định” và ghi chú tự do.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Giao diện gameplay không tự Pause và màn chọn thẻ chỉ mở khi Player chủ động nhấn icon hoặc phần level. Xem quyết định dưới đây.
+
+**[ĐÃ CHỐT — C + GHI CHÚ: KHÔNG UI GAMEPLAY NÀO TỰ PAUSE; CHỌN THẺ CHỈ MỞ KHI PLAYER CHỦ ĐỘNG, 02/11/2026]** Người dùng trả lời nguyên văn: “GDD — Quy tắc Pause khi mở giao diện: C. Không giao diện nào Pause World. Ghi chú: với giao diện chọn thẻ nâng cấp nó không hiện ngay dễ gây cản trở người chơi nên khi lên cấp thì thì chỉ hiện giao diện khi người dùng ấn vào icon hoặc phần level để mở ra phần chọn nâng cấp.” **Ghi chú bổ sung là quy tắc chính thức**, không được bỏ qua chỉ vì đáp án C.
+
+- **[ĐÃ CHỐT]** Các giao diện gameplay gồm **Inventory, Crafting, xây dựng (Build UI) và lựa chọn thẻ nâng cấp** không làm Pause World khi được mở. **World Time, Zimbo và các diễn biến gameplay tiếp tục hoạt động** trong lúc những giao diện này hiển thị. Không tạo ưu tiên Pause riêng cho màn chọn thẻ.
+- **[ĐÃ CHỐT]** Khi Player đạt level mới, **không tự bật hoặc ép hiện màn chọn thẻ nâng cấp**. Thay vào đó, người chơi **chủ động nhấn vào icon nâng cấp hoặc phần level trên giao diện** để mở lựa chọn. Tránh che màn hình hoặc làm gián đoạn chiến đấu ngay thời điểm lên cấp.
+- **[GIỮ NGUYÊN §186]** Khi Player mở phần chọn thẻ, game đưa ra **một số thẻ nâng cấp ngẫu nhiên để Player chọn một**. Không tự biến thành hệ chọn mọi thẻ, không trao thẻ tự động. Chưa chốt số thẻ hiển thị/xác suất.
+- **[KHÔNG SUY DIỄN]** Chưa quyết định cách tích lũy nhiều lượt chọn thẻ nếu Player lên nhiều level nhưng chưa mở icon, có thể đóng UI mà chưa chọn hay không, trạng thái thông báo icon khi còn lượt nâng cấp, có cấp thẻ mới ngay khi quay lại UI không, hoặc cơ chế ngăn Player bị tấn công khi menu đang mở (không có pause không đồng nghĩa miễn nhiễm). Không coi người dùng đã yêu cầu một hệ thống 'queue' cụ thể.
+- **[PHÂN BIỆT PAUSE CHỦ ĐỘNG]** Quy tắc không tự Pause khi mở giao diện gameplay không đồng nghĩa người dùng đã bãi bỏ cơ chế **Pause game chủ động/thoát World/lưu game** nếu được định nghĩa riêng. Chưa chốt chi tiết menu Pause riêng; vẫn giữ quy tắc §145: thoát World chơi đơn thì lưu và tạm dừng tiến độ Crafting.
+- **[TRẠNG THÁI]** Đây là thiết kế được người dùng phê duyệt, **chưa xác minh triển khai/test Unity**. Khi code cần đảm bảo lựa chọn không chặn tiếp diễn World và không tự mở lúc level tăng.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Nếu Player **lên nhiều level trước khi nhấn icon/level để chọn nâng cấp**, các lượt chọn thẻ chưa dùng được xử lý thế nào? Cần chốt quy tắc cấp lượt chọn theo level mà không tự làm mất phần thưởng, không tự quyết định gộp/rút thẻ, và vẫn giữ §186 đề xuất thẻ ngẫu nhiên để chọn một khi UI được mở.
+
 
 
