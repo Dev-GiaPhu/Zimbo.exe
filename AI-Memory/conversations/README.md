@@ -1,11 +1,7 @@
-# Hội thoại thực tế
+# Conversations (nguồn gốc của bộ nhớ)
 
-Đường dẫn: `conversations/YYYY/MM/DD/<session-id>/`
+Archive v2 tạo một thư mục per session theo `YYYY/MM/DD/<session-id>/`. Mỗi phiên có **`session.json` và chuỗi `events.jsonl`/segments**. Tóm tắt, nếu có, chỉ là chỉ mục phụ và không thay nguyên bản sự kiện.
 
-Một phiên nên gồm `summary.md` và `metadata.json`. `messages.jsonl` và `attachments/` **tùy chọn**, chỉ khi có dữ liệu thật và quyền chia sẻ. Không tự sinh nhật ký toàn văn từ một bản summary.
+Mỗi event giữ role/actor, dữ liệu structured, timestamp nguồn nếu có, timestamp ghi thực tế, liên kết các bước và hash chain.
 
-Dùng `python3 AI-Memory/tools/memory_session.py new --source codex --title "Tên việc"` hoặc sao chép mẫu trong `templates/`.
-
-**Múi giờ:** `Asia/Ho_Chi_Minh` (+07:00). Session ID chứa timestamp và UUID ngắn để tránh trùng khi nhiều thành viên/AI làm việc đồng thời.
-
-Commit phiên đúng nhánh khi được phép, không đẩy sang `main` hoặc `ai-context` trong đợt thử nghiệm bộ nhớ này.
+**Bản cũ:** `metadata.json`, `messages.jsonl`, `summary.md` vẫn có thể xuất hiện từ prototype, nhưng không được đọc nhầm chúng là dữ liệu full-fidelity của Archive v2.

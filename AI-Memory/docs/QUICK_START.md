@@ -1,24 +1,42 @@
-# Hướng dẫn sử dụng nhanh — Zimbo.exe
+# Lưu nhật ký AI thật — thao tác cục bộ
 
-## A. Chủ dự án / thành viên dùng ChatGPT
-1. Được chủ repo mời vào `Dev-GiaPhu/Zimbo.exe` (private).
-2. Bật/kết nối GitHub trong ChatGPT nếu tài khoản hỗ trợ, cho phép truy cập repo.
-3. Gửi nội dung **`AI-Memory/handoffs/ZIMBO_NEW_CHAT_PROMPT.md`** vào chat mới.
-4. ChatGPT phải đọc lần lượt **GDD/Context/Rules trên `ai-context`** và **`AI-Memory/MEMORY_INDEX.md` trên `feature/ai-project-memory`**.
-5. Nếu ChatGPT không có quyền GitHub, gửi các file liên quan trực tiếp. **File bàn giao tự nó không mở kết nối**, không có auto-write chỉ nhờ prompt.
-6. Sau phiên, nhờ AI xuất `summary.md`, `metadata.json` hoặc nội dung cần đồng bộ; người có quyền ghi mới commit lên nhánh được phép.
+Cần Python 3.11+ và một Git checkout **đang ở đúng nhánh bộ nhớ**. Các lệnh ghi bị khóa trên nhánh khác.
 
-## B. Codex
-1. Clone repo với quyền hợp lệ; `git fetch origin`.
-2. Đọc `AGENTS.md`, ba tài liệu trên `ai-context` và kho `AI-Memory/` trên `feature/ai-project-memory`.
-3. Làm việc code Unity theo nhánh/điều kiện được chủ dự án cho phép. **Không tự commit gameplay** chỉ vì có bộ nhớ.
-4. Khi được phép ghi phiên: switch `feature/ai-project-memory`, dùng `python3 AI-Memory/tools/memory_session.py new --source codex --title "..."`, điền summary rồi commit/push nhánh đó. Kiểm tra không có thay đổi code Unity kèm theo.
+## 1. Tạo phiên
+```bash
+git switch feature/ai-project-memory
+python3 AI-Memory/tools/record_cli.py new --platform codex --title "Tác vụ của nhóm" --approved
+```
+CLI in ra đường dẫn `conversations/YYYY/MM/DD/SESSION_ID`. Thay biến `SESSION` dưới đây bằng đường dẫn đó.
 
-## C. Lưu một phiên mà không cần tool tự động
-Sao chép `AI-Memory/templates/SESSION_SUMMARY.md` và `SESSION_METADATA.json` vào `AI-Memory/conversations/YYYY/MM/DD/<session-id>/`, điền thông tin thật; `messages.jsonl` và attachments chỉ khi được phép.
+## 2. Ghi từng sự kiện
+```bash
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind message.created --actor user --text-file user-message.txt --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind tool.call --actor assistant --tool-call-id call-001 --json-file tool-request.json --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind tool.result --actor tool --tool-call-id call-001 --json-file tool-result.json --approved
+python3 AI-Memory/tools/record_cli.py append --session "$SESSION" --kind message.created --actor assistant --text-file assistant-response.md --approved
+```
+`--json-file -` đọc JSON trực tiếp từ stdin. Có thể ghi các loại event khác theo `docs/ARCHIVE_FORMAT.md`. Đây là thao tác **do nguồn ghi chủ động cung cấp**, không phải ChatGPT tự động chạy CLI.
 
-## D. Xác minh
-Chạy `python3 AI-Memory/tools/validate_memory.py` trước commit. Nếu repo/branch không có, trả lỗi rõ, không tự đổi nhánh chính.
+## 3. Lưu ảnh, PDF, ZIP, file AI tạo (chỉ sau khi kiểm duyệt)
+```bash
+python3 AI-Memory/tools/record_cli.py attach --session "$SESSION" --file example.pdf --approved
+```
+Tệp lớn được chia thành các object 8 MiB; binary nguyên vẹn được bảo đảm bằng checksum và danh sách chunks.
 
-## Quan trọng
-**ChatGPT và Codex không tự nhớ mọi thứ chỉ nhờ GitHub.** Đọc được hay ghi được phụ thuộc công cụ, tài khoản và quyền. `ai-context` vẫn là nơi GDD/Context chính thức, không được coi bản tóm tắt ở nhánh bộ nhớ là thay thế.
+## 4. Nhập hội thoại ChatGPT đã export (chọn đúng một cuộc chat)
+```bash
+python3 AI-Memory/tools/import_chatgpt.py ChatGPT-export.zip --list
+python3 AI-Memory/tools/import_chatgpt.py ChatGPT-export.zip --conversation-id "<ID_THỰC>" --approved
+```
+Có thể dùng `conversations.json` thay ZIP. Đừng commit cả ZIP export vì có thể chứa dữ liệu riêng không thuộc dự án. Import giữ nhánh/nodes và dữ liệu message trong export, đồng thời đánh dấu phần tool/attachment còn thiếu.
+
+## 5. Tìm, phát lại, kiểm tra
+```bash
+python3 AI-Memory/tools/record_cli.py verify
+python3 AI-Memory/tools/record_cli.py index --approved
+python3 AI-Memory/tools/record_cli.py search --query "từ khóa"
+python3 AI-Memory/tools/record_cli.py replay --session "$SESSION" --all
+python3 AI-Memory/tools/validate_memory.py
+```
+Chỉ sau khi kiểm tra, commit/push **đúng nhánh bộ nhớ**. Lệnh không tự commit/push, không chạm `main` hoặc `ai-context`.

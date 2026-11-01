@@ -1,21 +1,20 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "project_id": "zimbo-exe",
   "project_name": "Zimbo.exe",
   "source_repository": "Dev-GiaPhu/Zimbo.exe",
   "memory_repository": "Dev-GiaPhu/Zimbo.exe",
   "memory_branch": "feature/ai-project-memory",
   "memory_root": "AI-Memory",
+  "archive_version": "2.0",
+  "archive_schema": "schemas/event.schema.json",
+  "archive_format": "append-only-jsonl+content-addressed-binary",
   "canonical_design_branch": "ai-context",
-  "canonical_files": [
-    "ZIMBO_GAME_DESIGN_DOCUMENT.md",
-    "ZIMBO_PROJECT_CONTEXT.md",
-    "AI_PROJECT_WORKING_RULES.md"
-  ],
   "code_branch": "main",
   "timezone": "Asia/Ho_Chi_Minh",
   "sharing": "github-repository-permissions",
   "automatic_chat_capture": false,
   "auto_sync_canonical_design": false,
-  "status": "prototype"
+  "repository_history_isolated": false,
+  "status": "archive-v2-prototype"
 }

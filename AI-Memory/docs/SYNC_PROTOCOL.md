@@ -1,32 +1,14 @@
-# Quy trình lưu và đồng bộ (phạm vi nhánh thử nghiệm)
+# Ghi nhận dữ liệu phiên — quy trình kỹ thuật
 
-## Trước phiên
-1. Xác định dự án, tài khoản, quyền đọc GitHub và quyền ghi.
-2. Xác định HEAD mỗi nhánh, đọc nguồn thiết kế trên `ai-context` và bộ nhớ trên `feature/ai-project-memory`.
-3. Trước sửa code, lấy code Unity local mới nhất; không khẳng định GH đã cập nhật.
+1. **Nguồn:** công cụ ghi cần nhận sự kiện thật từ ChatGPT export, Codex host hoặc người dùng. Không có nguồn thì không ghi giả.
+2. **Quyền:** kiểm tra repo hiện tại, nhánh, người cấp quyền, dữ liệu của các thành viên. Không đưa export toàn tài khoản lên repo chung.
+3. **Thu thập:** ghi `message.*`, `tool.*`, `ui.*`, `file.*`, `artifact.*`, `git.*` và event khác khi có. Giữ input và output cấu trúc, thời gian, ID quan hệ, mã lỗi, mã commit, tên file gốc, checksum.
+4. **Thiếu dữ liệu:** ghi `capture.gap` và `session.capture_gaps`, không tự bổ sung suy đoán.
+5. **Bảo toàn:** JSONL append-only; hash chain; binary chia khối theo SHA-256; phiên dài phân đoạn tự động.
+6. **Chia sẻ:** duyệt dữ liệu nhạy cảm, chạy `record_cli.py verify`, `validate_memory.py`, kiểm tra diff/nhánh rồi mới commit/push được cho phép.
+7. **Truy xuất:** từ `indexes/sessions.json` tìm session, `replay` các event nguyên gốc theo loại hoặc toàn bộ, lấy binary từ object refs. Có thể nạp nhiều lượt nếu vượt giới hạn ngữ cảnh.
+8. **Không thay nguồn thiết kế:** mọi GDD/Context/Rules/roadmap ở `ai-context`; nhật ký chỉ lưu liên kết của thao tác thực tế. Không tự sync/edit `ai-context` hoặc `main`.
+9. **Xử lý đồng thời:** các bộ ghi cùng phiên dùng khóa file cục bộ; nhiều clone Git phải dùng nhánh/PR hoặc giải quyết merge, không force-push. Nếu cơ chế khóa không được hỗ trợ thì recorder từ chối ghi.
+10. **Không tự động nền:** công cụ này chưa có tác vụ quan sát mọi ChatGPT/Codex; cần adapter nguồn hoặc export thủ công.
 
-## Trong phiên
-- Phân loại: yêu cầu người dùng, ý tưởng, quyết định đã chốt, code gửi, code đã áp dụng, kiểm thử thành công/thất bại, tài nguyên.
-- Chỉ lưu những gì được phép chia sẻ; tránh mật khẩu, token, hội thoại riêng tư của thành viên.
-- Không tự lưu chain-of-thought, nội dung nội bộ hay transcript không truy cập được.
-- Với tài nguyên lớn, lưu tham chiếu SHA/path thay vì nhân bản vào kho.
-
-## Cuối phiên — khi được yêu cầu/cho phép lưu
-1. Tạo `conversations/YYYY/MM/DD/<session-id>/summary.md` theo mẫu.
-2. Tạo `metadata.json` với thời điểm ISO-8601, source, author, trạng thái.
-3. Transcript `messages.jsonl` chỉ khi nội dung có thật, quyền chia sẻ và được đồng ý; không dựng transcript từ tóm tắt.
-4. Cập nhật `memory/STATUS.md`, `DECISIONS.md`, `TASKS.md`, `OPEN_QUESTIONS.md` **chỉ phần bị ảnh hưởng và chỉ khi có nguồn**.
-5. Kiểm tra branch đầu/cuối và diff — không sửa GDD/Context trên `ai-context`, `main`, code hoặc asset ngoài phạm vi được giao trong phiên thử nghiệm này.
-6. Commit/push nhánh được cấp quyền; xác nhận SHA sau push trước khi báo “đã đồng bộ”.
-
-## Đặc biệt: GDD
-- GDD sống và Context chính thức vẫn nằm trên `ai-context`.
-- Một quyết định game mới được xác nhận trong chat nhưng **chỉ ghi ở bộ nhớ thử nghiệm** không có nghĩa GDD đã được đồng bộ. Gắn trạng thái **[CHỜ ĐỒNG BỘ GDD]**.
-- Muốn sửa `ai-context` ở lượt khác phải tuân quyền và yêu cầu cụ thể của chủ dự án, sau đó đọc HEAD mới trước ghi.
-- Nếu không có quyền ghi, trả file/nội dung để chủ dự án tự duyệt.
-
-## Đồng thời nhiều AI
-Mỗi phiên là thư mục ID duy nhất; tránh sửa đồng thời cùng một summary. Cập nhật index/decision cần pull/rebase hoặc đề xuất PR, xử lý xung đột theo quyết định chủ dự án; không force-push.
-
-## Bàn giao và thu hồi quyền
-Chia sẻ file `handoffs/TEAM_HANDOFF.md` nhưng cấp quyền thật bằng GitHub repository permissions. Thu hồi quyền ở GitHub; file handoff cũ không cấp quyền.
+Đặc tả: `ARCHIVE_FORMAT.md`. Giới hạn: `CAPTURE_LIMITS.md`.

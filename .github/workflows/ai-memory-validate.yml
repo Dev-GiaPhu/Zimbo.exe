@@ -4,7 +4,6 @@ on:
     branches: ['feature/ai-project-memory']
     paths:
       - 'AI-Memory/**'
-      - 'AGENTS.md'
       - '.github/workflows/ai-memory-validate.yml'
   workflow_dispatch:
 jobs:
@@ -18,5 +17,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Validate AI memory files
+      - name: Validate archive
         run: python3 AI-Memory/tools/validate_memory.py
+      - name: Test event capture, hashing and ChatGPT import
+        run: python3 -m unittest discover -s AI-Memory/tests -p 'test_*.py' -v
