@@ -2066,3 +2066,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Giờ bắt đầu/kết thúc ban đêm theo giờ World để xác định khoảng Blood Moon từ tối tới sáng; các cách thay đổi giờ sáng/tối vẫn chưa chốt. Không tự xem 06:00 World start là giờ mặt trời mọc. Đây là quyết định tài liệu, chưa chứng minh đã code/test.
 
 **[PHẠM VI THAO TÁC]** Chỉ cập nhật GDD và Project Context trên nhánh ai-context; không sửa main, Unity, gameplay hay roadmap.
+
+## HO. Bàn giao GDD — Giờ sáng 05:00, tối 19:00 cố định (02/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng chọn “GDD — Chu kỳ sáng/tối World: B. Cố định sáng 05:00 tối 19:00.” Theo giờ World: ngày **05:00–19:00 (14 giờ)**, đêm **19:00–05:00 hôm sau (10 giờ)**, không đổi theo mùa. Với 24 giờ World = 15 phút thực không Pause: ban ngày **8 phút 45 giây**, ban đêm **6 phút 15 giây**. Ngày mới World vẫn bắt đầu **06:00 ngày 01/01/2050**, không đổi thành 05:00.
+
+**[BLOOD MOON]** Đêm trăng tròn duy nhất mỗi tháng đã chốt diễn ra vào ngày ngẫu nhiên 14/15/16: cửa sổ Blood Moon từ **19:00 ngày sự kiện đến 05:00 sáng ngày kế tiếp**. Giữ luật spawn/buff/cảnh báo cũ; không tự gán giá trị cân bằng.
+
+**[CHƯA CHỐT]** Chuyển cảnh ánh sáng/fade, hiệu ứng thời tiết, cách hiện giờ trên HUD; ưu tiên tiếp theo là **World Time/gameplay có Pause khi người chơi mở Inventory/Crafting/Build UI/chọn thẻ nâng cấp hay không**. Đây là tài liệu thiết kế, chưa kiểm chứng code/test Unity.
+
+**[PHẠM VI]** Chỉ GDD và Project Context trên ai-context, không sửa main, code, prefab, asset hay roadmap.
