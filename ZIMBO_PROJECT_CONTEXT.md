@@ -2202,3 +2202,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Sau khi chọn xong một thẻ mà **còn lượt tích lũy**, UI **chuyển ngay sang bộ ba thẻ lượt tiếp theo** hay **đóng để Player chủ động mở lại**? Đây là điều hướng trong UI đã được chủ động mở, khác việc tự bật UI đúng lúc lên level. Chi tiết Save/Load bộ thẻ, pool rarity và nội dung thẻ vẫn cần chốt. Chưa có bằng chứng code/test Unity.
 
 **[PHẠM VI]** Chỉ cập nhật hai tài liệu GDD và Project Context trên nhánh `ai-context`; không sửa `main`, code Unity, prefab, asset hoặc roadmap.
+
+## IC. Bàn giao GDD — Tự chuyển bộ thẻ trong UI, được đóng bất cứ lúc nào (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Điều hướng UI giữa các lượt nâng cấp tích lũy: A. Tự hiện bộ ba thẻ mới trong UI đang mở, có thể đóng bất cứ lúc nào.” Sau khi chọn một thẻ mà **còn lượt nâng cấp tích lũy**, UI **tự chuyển ngay sang bộ ba thẻ mới của lượt kế tiếp** trong chính giao diện đang mở, không bắt đóng/mở lại hoặc nhấn “Tiếp tục”. Player **được đóng UI bất cứ lúc nào**, không bắt chọn hết. Khi mở lại trong cùng lượt chưa chọn, giữ nguyên bộ ba thẻ và trạng thái reroll.
+
+**[GIỮ NGUYÊN]** Lên level không tự bật giao diện; chỉ khi Player đã chủ động mở UI thì mới tự chuyển qua các lượt bên trong. Mỗi lượt có ba thẻ mới, mỗi thẻ một reroll mới; reroll không dùng từ lượt trước không chuyển sang lượt sau. World không Pause. Thẻ hữu hạn Max Level bị loại; thẻ vô hạn đã sở hữu vẫn có thể lên cấp; endgame có thẻ dự phòng reroll hợp lệ.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Khi Player **chọn thẻ cuối cùng và hết lượt nâng cấp tích lũy**, UI nên tự đóng về gameplay hay hiển thị trạng thái kết thúc? Chưa chốt cách báo số lượt đang chờ, Save/Load trạng thái thẻ và hiệu ứng UI. Chưa xác minh code/test Unity.
+
+**[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`, không sửa `main`, Unity code, prefab, asset hoặc roadmap.
