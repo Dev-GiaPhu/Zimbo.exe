@@ -3099,7 +3099,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Nếu pool ứng viên hợp lệ có **ít hơn 3 loại thẻ khác nhau**, xử lý việc lấp đủ ba vị trí ra sao (giảm số thẻ tạm thời, cho trùng hoặc cách khác) chưa được quyết định. Nếu pool mở rộng vẫn không có ứng viên mới để reroll, xử lý nút/lượt reroll cũng chưa chốt. Không tự suy ra rằng danh mục tổng thể >3 bảo đảm mọi thời điểm có đủ ba thẻ hợp lệ hoặc có ứng viên reroll.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa phải bằng chứng triển khai/test Unity. Mọi thông số chưa chốt không được tự gán mặc định.
 
-**[KHOẢNG TRỐNG GDD TIẾP THEO]** Khi số loại thẻ **đang hợp lệ** còn ít hơn **3** (ví dụ chỉ còn 2 nâng cấp vô hạn chưa bị loại theo các điều kiện), giao diện lựa chọn có hiển thị ít hơn 3 thẻ, cho phép lặp thẻ hay có giải pháp khác? Đây là tình huống hiếm khác với tổng số loại thẻ đã thiết kế; cần quyết định mà không tự phá luật chống trùng reroll.
+**[ĐÃ GIẢI QUYẾT 02/11/2026]** Cần bổ sung loại nâng cấp vô hạn để bảo đảm luôn đủ ít nhất ba thẻ hợp lệ khác nhau; xem quyết định mới nhất dưới đây.
+
+**[ĐÃ CHỐT — C: BỔ SUNG LOẠI NÂNG CẤP VÔ HẠN ĐỂ LUÔN CÓ ÍT NHẤT BA LỰA CHỌN HỢP LỆ, 02/11/2026]** Người dùng chọn: “GDD — Xử lý khi pool chỉ còn 1–2 loại thẻ hợp lệ: C. Bổ sung loại nâng cấp vô hạn mới để luôn đủ ít nhất 3.”
+
+- **[ĐÃ CHỐT]** Thiết kế danh mục nâng cấp cần **bổ sung đủ loại nâng cấp không giới hạn cấp** để ngay cả khi các nâng cấp hữu hạn đạt Max Level, mỗi lượt lựa chọn vẫn có **ít nhất 3 loại thẻ hợp lệ khác nhau** cho 3 vị trí hiển thị đã chốt. Không giải quyết tình huống thiếu loại thẻ bằng cách cho hiển thị trùng hoặc giảm số ô theo mặc định.
+- **[GIỮ NGUYÊN]** Thẻ hữu hạn đã Max Level bị loại; thẻ nâng cấp vô hạn được phép xuất hiện dù Player sở hữu rồi và chọn lại sẽ tăng cấp. Trong một lần reroll, thẻ thay thế không được trùng thẻ bị roll hoặc các thẻ khác đang hiển thị. Mỗi vị trí có một lượt reroll, trạng thái giữ khi đóng/mở; UI không Pause World.
+- **[GIỚI HẠN DIỄN GIẢI]** “Bổ sung loại nâng cấp vô hạn mới” là **yêu cầu thiết kế nội dung/danh mục**, không phải yêu cầu tạo thẻ mới một cách tự động trong gameplay ngay khi pool thiếu, và cũng không chốt tên/sức mạnh/số lượng thẻ cụ thể. Dù đủ 3 loại cho 3 ô, việc **reroll không trùng** còn cần **ít nhất một ứng viên thay thế khác ngoài 3 loại đang hiện**. Yêu cầu này chưa có cách giải quyết trường hợp biên cuối cùng.
+- **[CHƯA CHỐT]** Danh sách những thẻ vô hạn cần bổ sung, cơ chế cấp sức mạnh, rarity, số loại dự phòng nhằm reroll và quy tắc nếu tất cả ứng viên reroll vẫn bị loại bởi các điều kiện khác. Không tự suy diễn mức tối thiểu tuyệt đối 4 thẻ hoặc bảo đảm 100% reroll nếu chưa được duyệt.
+- **[TRẠNG THÁI]** Quyết định GDD, chưa được triển khai hoặc test Unity.
+
+**[KHOẢNG TRỐNG ƯU TIÊN TIẾP THEO]** Vì mỗi lượt hiện 3 thẻ và mỗi thẻ có thể reroll sang thẻ khác không trùng, cần chốt **có bắt buộc thiết kế đủ loại nâng cấp vô hạn để luôn có ít nhất một lựa chọn thay thế cho reroll ở endgame hay không**. Ba loại đủ lấp 3 ô, nhưng không đủ cung cấp thẻ thứ tư để roll. Không tự chốt số loại thẻ hoặc cách xử lý khi đã cạn.
+
 
 
 
