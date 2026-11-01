@@ -2162,3 +2162,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** “Nhiều hơn 3 thẻ” không xác định rõ **có bao nhiêu loại thẻ trong game** so với **bao nhiêu thẻ hiển thị trong một lượt**; không tự mặc định hiện bốn ô hoặc chỉ có bốn thẻ vô hạn. Nếu sau lọc Max Level/chống trùng vẫn thực sự hết ứng viên, xử lý nút roll vẫn chưa được chốt. **Ưu tiên tiếp theo: số thẻ hiển thị đồng thời trong mỗi lượt nâng cấp.** Quyết định GDD, chưa code/test Unity.
 
 **[PHẠM VI]** Chỉ đồng bộ GDD và Project Context trên nhánh `ai-context`; không sửa nhánh gameplay, code, asset hoặc roadmap.
+
+## HY. Bàn giao GDD — Mỗi lượt lựa chọn nâng cấp hiển thị 3 thẻ (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn: “GDD — Số thẻ hiển thị mỗi lượt nâng cấp: A. 3 thẻ.” Mỗi lượt giao diện đưa ra **3 thẻ nâng cấp** để Player **chọn 1**, không phải toàn game chỉ có 3 loại nâng cấp. Định hướng danh mục tổng thể vẫn **nhiều hơn 3 loại**.
+
+**[GIỮ NGUYÊN]** Mỗi thẻ trong bộ có 1 lượt reroll riêng; không trùng thẻ bị thay thế/các thẻ đang hiển thị; giữ bộ thẻ và trạng thái reroll qua đóng/mở UI; tích lũy các lượt chưa chọn, UI mở thủ công và không Pause World. Các thẻ Max Level hữu hạn bị loại, thẻ đã sở hữu còn cấp có thể lên tiếp, endgame chỉ còn thẻ vô hạn hợp lệ.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Nếu pool **thẻ hợp lệ chỉ còn 1–2 loại** trong khi giao diện bình thường hiển thị 3 thẻ, cần quy tắc xử lý số ô thẻ và việc trùng thẻ. Nếu không còn ứng viên khác để reroll dù đã mở rộng pool, cách xử lý nút/lượt reroll vẫn chưa chốt. Không mặc định tổng số loại thẻ >3 luôn bảo đảm đủ ứng viên ở cuối game.
+
+**[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`; không sửa `main`, code Unity, prefab, asset hoặc roadmap. Chưa xác nhận code/test Unity.
