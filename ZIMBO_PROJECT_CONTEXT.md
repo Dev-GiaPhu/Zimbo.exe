@@ -2056,3 +2056,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[QUY TRÌNH CHAT SAU Q188]** Hỗ trợ trực tiếp yêu cầu tiếp theo của người dùng. Nếu làm Unity/code phải đọc hiện trạng thực tế và đối chiếu GDD; nếu thêm quyết định mới, lưu đúng hai tài liệu GDD và Context trên ai-context. Không tiếp tục trắc nghiệm chỉ để tăng số Q và không hỏi lại lựa chọn đã xác nhận. Không thay đổi main, code Unity, prefab, asset, roadmap hoặc dashboard khi chỉ đang chốt tài liệu thiết kế.
 
 **Trạng thái:** GDD v1.0 — **KHUNG THIẾT KẾ ĐÃ CHỐT**; Game V1 **CHƯA ĐƯỢC XÁC NHẬN HOÀN THÀNH**.
+
+## HN. Bàn giao GDD — Thời lượng 1 ngày World = 15 phút thực (02/11/2026)
+
+**[ĐÃ CHỐT — D + GHI CHÚ 15 PHÚT]** Người dùng trả lời “GDD — Thời lượng một ngày World: D. Khác / Chưa quyết định; Ghi chú: 15 phút”. **Ghi chú là quyết định rõ ràng:** 24 giờ World = **15 phút thực khi World đang chạy bình thường, không Pause**, tốc độ đồng hồ = 96×; 1 giờ World = 37,5 giây thực. Không dùng nhãn D để ghi thành chưa quyết định. Chi tiết đầy đủ được lưu ở cuối Phụ lục A GDD.
+
+**[GIỮ NGUYÊN]** World mới bắt đầu 06:00 ngày 01/01/2050, lịch dương Gregorian có năm nhuận; mỗi tháng đúng một trăng tròn là Blood Moon, ngày được chọn ngẫu nhiên thuộc 14–16 và phải ổn định qua Save/Load. Không tự ấn định giờ sáng/tối hoặc đồng hồ có chạy khi mở các menu và khi Pause hay không.
+
+**[KHOẢNG TRỐNG GDD ƯU TIÊN TIẾP THEO]** Giờ bắt đầu/kết thúc ban đêm theo giờ World để xác định khoảng Blood Moon từ tối tới sáng; các cách thay đổi giờ sáng/tối vẫn chưa chốt. Không tự xem 06:00 World start là giờ mặt trời mọc. Đây là quyết định tài liệu, chưa chứng minh đã code/test.
+
+**[PHẠM VI THAO TÁC]** Chỉ cập nhật GDD và Project Context trên nhánh ai-context; không sửa main, Unity, gameplay hay roadmap.
