@@ -2086,3 +2086,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT — ƯU TIÊN KẾ TIẾP]** Nếu Player lên nhiều level mà chưa bấm icon/level, số lượt nâng cấp đang chờ được lưu/truy xuất/chọn như thế nào? Cách hiển thị icon có lượt chưa dùng, đóng UI chưa chọn, số thẻ xuất hiện và trạng thái Input khi UI mở cũng chưa chốt. Đây là quyết định GDD, **chưa code/test Unity**.
 
 **[PHẠM VI]** Chỉ hai file tài liệu trên `ai-context`; không sửa `main`, code, prefab, asset hoặc roadmap.
+
+## HQ. Bàn giao GDD — Tích lũy lượt chọn thẻ nâng cấp, không ép chọn hết (02/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Xử lý lượt chọn thẻ chưa sử dụng: B. Tích lũy toàn bộ, có thể chọn một lượt rồi đóng giao diện và để lượt còn lại sau.” Tích lũy **đầy đủ mọi lượt chọn nâng cấp chưa dùng** từ các lần lên level; không mất lượt khi lên nhiều level. Player chủ động nhấn icon hoặc phần level để mở lựa chọn, có thể chọn **một thẻ cho một lượt**, đóng UI và dùng các lượt còn lại sau. Không bắt buộc chọn liên tục đến hết; UI vẫn **không Pause World** và không tự bật lúc lên cấp.
+
+**[GIỮ §186]** Mỗi lượt đề xuất một số thẻ ngẫu nhiên để Player chọn một; chưa chốt số lựa chọn. Những lượt chưa dùng cần được bảo toàn khi Save/Load theo định hướng lưu tiến trình Player/World, nhưng chi tiết lưu chưa duyệt.
+
+**[CHƯA CHỐT — ƯU TIÊN TIẾP THEO]** Player mở bộ thẻ nhưng đóng UI **chưa chọn**, lần mở sau giữ nguyên bộ thẻ hay sinh lại? Cũng chưa quyết định cách hiển thị số lượt chưa dùng, cơ chế chọn khi UI đang mở, và cấu trúc lưu dữ liệu. Không tự giả định.
+
+**[PHẠM VI]** Chỉ cập nhật GDD và Project Context trên nhánh `ai-context`; không sửa main, code, prefab, asset hay roadmap.
