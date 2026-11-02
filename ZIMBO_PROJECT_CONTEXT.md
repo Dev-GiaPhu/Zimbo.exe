@@ -2318,3 +2318,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IN. Đính chính thẻ hiếm — lượt chọn nâng cấp (02/11/2026)
 
 **[MỚI NHẤT]** Nhặt thẻ hiếm trong World cộng **1 lượt chọn 1/3 thẻ**, không tự áp dụng nâng cấp, không tự mở UI khi chiến đấu. Player mở thủ công; HUD hiển thị số lượt. Quyết định A về thẻ trùng chưa Max Level là tăng thêm 1 cấp **sau khi chọn thẻ trong UI**, không tăng cấp lúc nhặt. Quy tắc “nhặt áp dụng ngay” trong các phần IL/IM cũ bị thay thế. Lượt chờ được giữ khi chết/Save/Load; nâng cấp đã chọn được giữ vĩnh viễn. Chưa triển khai Unity.
+
+## IO. Bàn giao GDD — Pool và xác suất ba thẻ nguồn World (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn “GDD — Độ hiếm của ba thẻ khi sử dụng lượt nhận từ nhặt thẻ hiếm: A. Giống lượt nâng cấp từ level.” Cả lượt chọn cộng do nhặt vật/thẻ hiếm trong World lẫn lượt từ lên level dùng **chung card pool hợp lệ, cùng luật lọc thẻ và xác suất/rarity**. Không có boost xác suất thẻ hiếm hoặc bắt buộc cả ba thẻ hiếm cho lượt từ World.
+
+**[GIỮ NGUYÊN QUY TẮC MỚI]** Khi nhặt vật phẩm thẻ hiếm chỉ cộng 1 lượt chọn đang chờ, không áp dụng buff ngay, không tự bật UI. Player mở thủ công để chọn 1 trong 3. Cùng luật reroll, Save/Load và chết/hồi sinh. Các đoạn IL/IM nói áp dụng ngay đã hết hiệu lực theo mục IN. Chọn thẻ trùng đã sở hữu nhưng chưa Max Level thì +1 cấp khi chọn, không phải khi nhặt.
+
+**[CHƯA CHỐT]** Bảng rarity, tỷ lệ số, danh mục thẻ; không giả định đã triển khai/test Unity. `main` không thay đổi.
