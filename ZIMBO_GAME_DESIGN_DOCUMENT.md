@@ -3204,3 +3204,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Thẻ hiếm khi nhặt sẽ kích hoạt ngay, không đưa vào Inventory và không cần mở UI chọn ba thẻ. Các lượt nâng cấp nhận từ level chưa sử dụng, bộ ba thẻ và quyền reroll vẫn giữ nguyên khi chết/hồi sinh. Save/Load và quy tắc đóng UI khi chết vẫn theo quyết định đã có.
 - **[CHƯA CHỐT]** Xử lý khi nhặt phải thẻ nâng cấp trùng loại đã có, thẻ hữu hạn đã đạt Max Level, chi tiết danh mục thẻ, spawn/rarity, âm thanh, animation. Không tự coi nâng cấp vĩnh viễn là miễn mọi luật nâng cấp Max Level hoặc thiết kế riêng tương lai.
 - **[TRẠNG THÁI]** Quyết định GDD đã duyệt, chưa xác minh triển khai hoặc kiểm thử Unity; chỉ sửa tài liệu trên `ai-context`, không thay đổi `main`/code/asset.
+
+**[ĐÍNH CHÍNH MỚI NHẤT — 02/11/2026: THẺ HIẾM CỘNG 1 LƯỢT CHỌN, KHÔNG ÁP DỤNG NGAY]** Người dùng nói: “nhặt thẻ thì vẫn mở chọn 1 trong 3 thẻ chứ. nhặt thì công 1 lần mở chọn nâng cấp như lên level chứ khong hiện ngay để tránh cản trở người chơi khi đang chiến đấu”. **Đây là quy tắc mới nhất, ghi đè các đoạn cũ nói nhặt thẻ hiếm nhận hiệu ứng ngay.**
+
+- Nhặt thẻ hiếm trong World **cộng 1 lượt chọn nâng cấp đang chờ**, không nâng cấp tức thì, không vào Inventory, không tự bật giao diện lúc nhặt.
+- Player mở UI thủ công qua icon/phần Level khi muốn, thấy 3 thẻ hợp lệ và **chọn 1**; áp dụng cùng cơ chế chọn/reroll khi lên level. HUD hiện icon + số lượt khi có lượt. World không Pause trong UI.
+- Lượt chờ từ nhặt World và từ lên level sử dụng chung cơ chế chọn, không tự trừ lượt cũ; bảo toàn lượt chờ, ba thẻ và reroll qua Save/Load và chết/hồi sinh.
+- Quyết định trước về “thẻ trùng nâng cấp đang sở hữu nhưng chưa Max Level tăng thêm 1 cấp” chỉ áp dụng **khi Player lựa chọn một thẻ trùng trong bộ 3**, không phải lúc nhặt thẻ World. Ví dụ 2/5 thành 3/5 chỉ minh họa.
+- Nâng cấp đã CHỌN và nhận từ lượt kiếm được trong World giữ khi chết như nâng cấp từ level; khi chưa chọn chỉ là lượt chờ, không phải nâng cấp đã kích hoạt.
+- Loại thẻ Max Level, danh mục, xác suất, hiệu ứng nhặt chưa chốt. **Chưa lập trình/test Unity; không sửa main.**
