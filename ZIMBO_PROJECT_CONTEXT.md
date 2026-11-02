@@ -2367,3 +2367,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IU. Bàn giao GDD — Reroll làm mới rarity và nâng cấp (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Reroll một vị trí rút lại **cả bậc độ hiếm và loại nâng cấp**, dùng trọng số cơ sở Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%; có thể tăng/giảm/giữ bậc cũ. Thẻ mới không trùng loại với thẻ cũ hoặc hai thẻ còn lại. Nếu bậc rút được không có loại ứng viên hợp lệ, chỉ rút trong các bậc còn ứng viên với trọng số chuẩn hóa như quyết định IT. Giữ một reroll/vị trí/lượt cùng quy tắc bảo toàn Save/Load và khi chết. **[CHƯA CHỐT]** Cách chọn loại nâng cấp trong cùng bậc và tình huống toàn pool bị lỗi/không có ứng viên. Đây là quyết định thiết kế, chưa code/test Unity; không sửa `main`.
+
+
+## IV. Bàn giao GDD — Xác suất bằng nhau trong cùng bậc (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Trong một bậc độ hiếm đã rút, tất cả các **loại nâng cấp hợp lệ** có xác suất lựa chọn **bằng nhau**: nếu có N loại thì mỗi loại có xác suất 1/N. Áp dụng cho bộ ba mới và cho reroll, với luật lọc nâng cấp Max Level, không trùng loại, không chọn lại loại vừa reroll. Trọng số bậc giữ 60% / 25% / 12% / 3% và chuẩn hóa khi bậc hết ứng viên. Hai nguồn lượt từ level và World dùng chung. **[CHƯA CHỐT]** Một loại nâng cấp thuộc bậc cố định hay có thể có nhiều bậc, danh mục cụ thể và lỗi pool rỗng. Chưa code/test Unity; không sửa main.

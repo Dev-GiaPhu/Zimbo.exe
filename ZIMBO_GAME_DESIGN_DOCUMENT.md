@@ -3263,3 +3263,13 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - Giữ nguyên **một lượt reroll riêng trên mỗi vị trí trong mỗi bộ ba**, trạng thái đã dùng/chưa dùng được bảo toàn khi đóng/mở UI, chết/hồi sinh và Save/Load; lượt chọn mới tạo lại quyền reroll mới.
 - **[CHƯA CHỐT]** Cách chọn loại nâng cấp giữa nhiều ứng viên trong cùng bậc, xử lý lỗi dữ liệu nếu toàn bộ pool thay thế không có ứng viên. Không tự suy ra xác suất của các thẻ cụ thể hoặc thiết kế một cơ chế reroll bổ sung.
 - **[TRẠNG THÁI]** Quy tắc GDD đã chốt, chưa có bằng chứng Unity đã triển khai/kiểm thử; không thay `main`.
+
+
+**[ĐÃ CHỐT — A: CÁC LOẠI NÂNG CẤP HỢP LỆ TRONG CÙNG BẬC CÓ XÁC SUẤT BẰNG NHAU, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Chọn loại nâng cấp trong cùng bậc: A. Mọi loại nâng cấp hợp lệ trong bậc có xác suất bằng nhau”.
+
+- **[ĐÃ CHỐT]** Sau khi chọn được **bậc độ hiếm**, hệ thống lấy danh sách những **loại nâng cấp còn hợp lệ trong bậc đó** và chọn **ngẫu nhiên đều** giữa các loại. Nếu bậc đó có N loại nâng cấp hợp lệ, xác suất có điều kiện của mỗi loại là **1/N**. Không áp trọng số riêng cho từng loại bên trong cùng một bậc.
+- **[GIỮ NGUYÊN]** Bậc độ hiếm được rút theo xác suất cơ sở **Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%**, không tăng theo level Player hoặc ngày World. Các vị trí của bộ ba rút bậc độc lập; **có thể cùng bậc nhưng không trùng loại nâng cấp**. Loại hữu hạn đã Max Level bị lọc. Lượt nhận từ level và vật phẩm nhặt World dùng cùng pool và xác suất.
+- **[GIỮ NGUYÊN REROLL]** Khi reroll một vị trí, rút lại **cả bậc và loại nâng cấp**. Loại thay thế phải khác **loại thẻ vừa reroll và hai loại thẻ ở vị trí còn lại**; trong bậc được rút mới, chọn đều giữa các loại còn hợp lệ. Nếu bậc không còn ứng viên hợp lệ, chỉ rút bậc trong các bậc còn ứng viên và chuẩn hóa lại trọng số cơ sở. Không làm mới quyền reroll đã tiêu.
+- **[PHÂN BIỆT]** “Đều nhau trong cùng bậc” **không** nghĩa mỗi loại thẻ trong toàn pool có cùng xác suất, cũng **không** nghĩa bốn bậc độ hiếm có tỷ lệ ngang nhau. Xác suất cuối cùng còn phụ thuộc bậc và những điều kiện loại trừ trong lượt.
+- **[CHƯA CHỐT]** Mỗi **loại nâng cấp** được gán cố định vào một bậc hay có thể xuất hiện ở nhiều bậc và khác mức hiệu lực; danh mục các loại nâng cấp, cơ chế xử lý dữ liệu lỗi nếu không còn ứng viên hợp lệ trên toàn pool. Chưa chốt thông số giá trị/hiệu ứng thẻ.
+- **[TRẠNG THÁI]** Quy tắc GDD được xác nhận, chưa có bằng chứng đã triển khai hay kiểm thử Unity; không thay nhánh `main`.
