@@ -3322,3 +3322,20 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 **[CHƯA CHỐT — 2026-11-02: Công thức hiệu ứng nâng cấp]** Người dùng chọn D: Khác / Chưa quyết định. Chưa có công thức tăng sức mạnh được phê duyệt. Giữ nguyên quy tắc hiệu ứng đặc biệt tăng hiệu lực tại mỗi cấp. Chưa triển khai Unity.
+
+
+**[ĐÃ CHỐT — A: CƠ CHẾ ĐẶC BIỆT CHỈ NÂNG CẤP THÔNG SỐ, KHÔNG MỞ THÊM CƠ CHẾ, 02/11/2026]** Người dùng xác nhận: “GDD — Cách tăng cấp thẻ có cơ chế đặc biệt: A. Chỉ tăng sức mạnh/thông số của cơ chế đã mở ở cấp 1”.
+
+- **[ĐÃ CHỐT]** Đối với loại thẻ có **cơ chế đặc biệt và có thể tăng cấp**: lần nhận đầu (cấp 1) mở cơ chế; khi chọn lại cùng loại thẻ hợp lệ chỉ **cải thiện sức mạnh hoặc thông số của cơ chế đã có**, không mở thêm cơ chế/chức năng mới ở các mốc cấp sau.
+- **[GIỮ NGUYÊN]** Cải thiện ở từng cấp hợp lệ theo quyết định trước. Không bắt buộc mỗi cơ chế đều có thể nâng cấp: giới hạn cấp được cấu hình riêng theo loại thẻ; thẻ một cấp không xuất hiện lại sau khi nhận.
+- **[CHƯA CHỐT]** Thông số nào được tăng và mức tăng thực tế theo từng loại thẻ. Ví dụ số đạn thêm/phạm vi/xác suất chỉ là ví dụ nếu chưa được người dùng duyệt thành loại thẻ chính thức. Không tự tạo thêm tính năng tại cấp 2, 3 hoặc cao hơn.
+- **[TRẠNG THÁI]** Đây là quyết định GDD, chưa code hoặc kiểm thử Unity; giữ nguyên `main`.
+
+**[ĐÃ CHỐT — D + GHI CHÚ: CÁCH TĂNG CHỈ SỐ THEO TÍNH CHẤT TỪNG THẺ, 02/11/2026]** Người dùng chọn D/Khác nhưng ghi chú cụ thể: “Chỉ số thì sẽ cộng theo % nếu nó phù hợp còn mấy dạng như + 1 tia đạn thì mỗi lần chỉ thêm 1. còn 1 số card thì nó chỉ xuất hiện 1 lần cho cơ chế nó quá bá thì không nâng cấp.” **Ghi chú có nội dung rõ là quy tắc đã duyệt**, không xem toàn bộ lựa chọn D là chưa quyết định.
+
+- **[ĐÃ CHỐT — CHỈ SỐ]** Các **chỉ số phù hợp** sẽ được cộng/tăng theo **phần trăm** khi nâng cấp tiếp. Không mặc định mọi chỉ số đều tăng theo %, không mặc định dùng cùng tỷ lệ cho tất cả thẻ.
+- **[ĐÃ CHỐT — THÔNG SỐ ĐẾM NGUYÊN]** Với các tác dụng thể hiện bằng **số lượng riêng lẻ**, chẳng hạn một thẻ thêm tia/viên đạn, mức cộng được thiết kế theo đơn vị đếm thay vì tỷ lệ %. Trong ví dụ người dùng nêu, **mỗi lần tăng cấp thêm đúng 1 tia đạn**; không biến thành thêm một tỷ lệ phần trăm tia đạn hoặc tự cộng nhiều tia hơn. Ví dụ này minh họa cách tăng theo số đếm, chưa tự ấn định một thẻ cụ thể vào danh mục chính thức.
+- **[ĐÃ CHỐT — THẺ CHỈ XUẤT HIỆN MỘT LẦN]** Một số loại thẻ có cơ chế quá mạnh sẽ **chỉ được nhận một lần, không thể nâng cấp tiếp**. Thiết kế loại thẻ này với **Max Level = 1**; sau khi Player đã nhận thì thẻ bị loại khỏi pool tạo bộ ba và pool reroll theo quy tắc lọc Max Level đã chốt. Không tự biến mọi thẻ cơ chế đặc biệt thành thẻ một cấp; việc chọn thẻ nào thuộc nhóm này tùy theo sức mạnh và mục đích cân bằng của loại đó.
+- **[TƯƠNG THÍCH QUY TẮC CŨ]** Thẻ cơ chế đặc biệt **có nhiều cấp** chỉ tăng sức mạnh/thông số của cơ chế mở ở cấp 1, không thêm cơ chế mới. Các loại thẻ vẫn có thể tăng chỉ số, có hiệu ứng, có cơ chế hoặc kết hợp. Thẻ đã sở hữu chưa Max Level được chọn lại để tăng cấp, không tạo bản sao; thẻ Max Level bị loại; các loại vô hạn tiếp tục hợp lệ. Độ hiếm, xác suất, ba vị trí không trùng loại và reroll không đổi.
+- **[CHƯA CHỐT]** Danh mục thẻ và loại nào có Max Level=1, loại nào tăng theo %, số % cụ thể, cộng % trên chỉ số gốc hay chỉ số hiện tại, số cấp tối đa của từng thẻ, cách phối hợp các hệ số khi cùng tăng một chỉ số; công thức tăng sức mạnh của từng hiệu ứng/cơ chế cụ thể vẫn cần thiết kế riêng. Không mặc định tăng lũy tiến hay cộng dồn tuyến tính trước khi được chốt.
+- **[TRẠNG THÁI]** Chỉ bổ sung quyết định thiết kế đã duyệt; chưa code, chưa compile/test Unity và không thay đổi nhánh `main`.
