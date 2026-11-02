@@ -2446,3 +2446,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[THỨ TỰ ƯU TIÊN]** Quyết định hủy giới hạn mềm mới nhất **ghi đè lịch sử lựa chọn B về diminishing returns**, nếu thấy bản ghi cũ thì không xem đó là yêu cầu hiện hành. Nguồn chính thức: phần cuối `ZIMBO_GAME_DESIGN_DOCUMENT.md` nhánh `ai-context`, commit `118a93ad5b34e3b8ddcb67a54b887b90e38f52fe`.
 
 **[TRẠNG THÁI]** Chỉ cập nhật thiết kế, chưa triển khai hoặc test Unity; nhánh `main` không chỉnh.
+
+## JI. GDD — Chuyển mọi nâng cấp vốn vô hạn thành Max Level 50 (03/11/2026)
+
+**[ĐÃ CHỐT A]** Người dùng chọn “Tất cả nâng cấp trước đây được thiết kế không giới hạn cấp sẽ chuyển sang Max Level 50”. Từ giờ **không còn dựa vào nhóm nâng cấp vô hạn** để duy trì pool thẻ endgame. Mỗi loại vốn vô hạn sẽ có Max Level=50, đến cấp 50 bị loại khỏi chọn/reroll; các loại đã có Max Level hữu hạn riêng (kể cả 1) giữ nguyên. Giữ luật phần trăm cộng tuyến tính theo chỉ số nền, cộng dồn giữa các thẻ; không dùng hệ số giảm hiệu quả. Cấp 50 là cấp của loại nâng cấp, không phải Player Level.
+
+**[Ý TƯỞNG CẦN HOÀN THIỆN TỪ LƯỢT TRƯỚC]** Khi không còn nâng cấp hợp lệ, người dùng đề xuất thẻ hồi máu và thẻ thưởng ít tiền game. Hai loại phần thưởng không tự bảo đảm 3 loại thẻ khác nhau và 1 dự phòng cho reroll theo GDD cũ; chưa chốt số ô, reroll, trường hợp còn 1–2 nâng cấp, giá trị thưởng hoặc hệ tiền tệ chính thức V1. Không tự tạo tiền tệ hay xóa luật chống trùng.
+
+**[ƯU TIÊN QUYẾT ĐỊNH MỚI]** Các mô tả cũ về thẻ vô hạn ở GDD/Context giờ chỉ là lịch sử và đã được thay thế trong phạm vi trên. Tham chiếu cuối GDD trên `ai-context`, commit `7627a29df1ef1298ab4e66be0e1cacd69669462e`. Chưa code/test Unity; không chỉnh `main`.
