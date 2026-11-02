@@ -2352,3 +2352,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IR. Bàn giao GDD — Tỷ lệ bốn bậc thẻ nâng cấp (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Bốn bậc độ hiếm của thẻ nâng cấp có tỷ lệ cơ sở: **Thường 60% / Hiếm 25% / Sử thi 12% / Huyền thoại 3%** (tổng 100%). Tỷ lệ cố định, không tăng độ hiếm theo level Player hoặc ngày World; lượt do lên level và nhặt vật phẩm World cùng card pool và xác suất. **[GIỮ NGUYÊN]** Ba loại thẻ hiện cùng lúc phải khác nhau; loại hữu hạn đã Max Level bị lọc; còn ứng viên reroll cuối game. **[CHƯA CHỐT]** Cách rút rarity theo từng vị trí hay cả bộ, cách phân phối lại khi bậc không có thẻ hợp lệ, bảng loại thẻ và UI. Không có code hoặc kiểm thử Unity mới; `main` không thay đổi. Chi tiết quyết định ở cuối GDD.
+
+
+## IS. Bàn giao GDD — Rút độ hiếm riêng cho ba thẻ (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Ba vị trí thẻ trong mỗi lượt nâng cấp **rút bậc độc lập** từ phân phối **Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%**; **có thể trùng bậc độ hiếm nhưng không được trùng loại nâng cấp**. Không rút một bậc chung cho cả bộ. Chung pool và tỷ lệ cho nguồn lượt level/nhặt World, không đổi theo level Player/ngày World. **[CHƯA CHỐT]** Xử lý khi bậc đã rút hết loại nâng cấp hợp lệ khác các thẻ đã có; cơ chế rarity khi reroll. Chưa code/test Unity, chi tiết ở cuối GDD; không sửa `main`.
