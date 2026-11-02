@@ -2402,3 +2402,14 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## JB. GDD — Chưa chốt công thức sức mạnh hiệu ứng (02/11/2026)
 
 Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có công thức nâng sức mạnh hiệu ứng được duyệt. Giữ nguyên quyết định hiệu ứng mạnh hơn tại mỗi cấp hợp lệ. Chưa code/test Unity.
+
+
+## JC. GDD — Cơ chế đặc biệt khi chọn lại thẻ (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Với thẻ có cơ chế đặc biệt **cho phép tăng nhiều cấp**, cấp 1 mở cơ chế và mỗi lần chọn lại để lên cấp chỉ **tăng sức mạnh hoặc thông số của cơ chế đó**, **không mở cơ chế mới**. Áp dụng quy tắc hiệu lực tăng theo cấp đã chốt trước; không tự đặt thông số hay công thức. Thẻ Max Level=1 là ngoại lệ không nâng cấp nữa. Bằng chứng chính thức: phụ lục quyết định cuối của `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên `ai-context`; chưa code/test Unity.
+
+## JD. GDD — Quy tắc tăng cấp theo chỉ số, số lượng và thẻ một lần (02/11/2026)
+
+**[ĐÃ CHỐT — D + GHI CHÚ CÓ NỘI DUNG CỤ THỂ]** Người dùng quyết định: chỉ số **khi phù hợp** thì tăng bằng phần trăm; dạng **số lượng nguyên**, ví dụ thêm tia đạn, tăng **+1 tia mỗi lần** theo ví dụ được nêu, không tính tỷ lệ phần trăm; một số loại thẻ có **cơ chế quá mạnh** thì **chỉ xuất hiện để nhận một lần (Max Level=1)**, sau khi chọn không được nâng cấp tiếp hoặc xuất hiện lại. Không áp dụng phần trăm cho mọi thẻ hoặc xem tất cả cơ chế đặc biệt đều một cấp.
+
+**[GIỮ NGUYÊN]** Chọn lại loại đã sở hữu chưa Max Level thì tăng cấp nâng cấp hiện có, không tạo bản sao; nâng cấp hữu hạn đã Max Level bị loại khỏi lựa chọn và reroll; thẻ vô hạn vẫn có thể tăng cấp. Độ hiếm cố định theo loại với tỷ lệ 60/25/12/3, chọn đều trong bậc, ba thẻ không trùng loại và reroll đổi cả bậc/loại không đổi. **[CHƯA CHỐT]** Mỗi thẻ thuộc nhóm nào, số %, tính % trên gốc hay hiện tại, công thức hiệu ứng, giá trị sức mạnh và danh mục nội dung. Chưa triển khai/kiểm thử Unity, `main` không thay đổi.
