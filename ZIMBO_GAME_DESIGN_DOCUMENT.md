@@ -3292,3 +3292,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG TỰ SUY DIỄN]** Quy tắc mạnh hơn là **định hướng thiết kế nội dung và cân bằng**, chưa định nghĩa công thức nhân sức mạnh, số liệu chỉ số, so sánh tuyệt đối mọi nâng cấp khác cơ chế, hay mặc định bậc cao bắt buộc có hiệu ứng đặc biệt. Không tự nhân bốn mức hiệu quả bằng hệ số cố định, không tự gắn sức mạnh cho loại thẻ chưa được xác định.
 - **[CHƯA CHỐT]** Sức mạnh bậc cao thể hiện bằng tăng chỉ số trực tiếp, hiệu ứng/cơ chế độc đáo, hay phối hợp; danh sách loại nâng cấp ở từng bậc, chỉ số và mức tăng theo cấp.
 - **[TRẠNG THÁI]** Chỉ là quyết định GDD; chưa lập trình hoặc kiểm thử Unity. Không sửa `main`.
+
+
+**[ĐÃ CHỐT — C: KẾT HỢP TĂNG CHỈ SỐ VÀ HIỆU ỨNG HOẶC CƠ CHẾ ĐẶC BIỆT THEO ĐỘ HIẾM, 02/11/2026]** Người dùng xác nhận: “GDD — Cách thể hiện sức mạnh theo độ hiếm: C. Kết hợp tăng chỉ số và các hiệu ứng hoặc cơ chế đặc biệt”.
+
+- **[ĐÃ CHỐT]** Thiết kế sức mạnh nâng cấp ở các bậc độ hiếm cao hơn sử dụng **kết hợp hai hướng**: (1) tăng sức mạnh qua **chỉ số/tác dụng trực tiếp** và (2) các **hiệu ứng hoặc cơ chế gameplay đặc biệt**. Giữ định hướng **Thường < Hiếm < Sử thi < Huyền thoại** về sức mạnh/giá trị gameplay của nội dung nâng cấp.
+- **[KHÔNG TỰ SUY DIỄN]** Cách “kết hợp” mới chốt ở **định hướng hệ thống**; chưa xác định mọi thẻ có bắt buộc chứa đồng thời cả hai yếu tố, các bậc nào bắt đầu có hiệu ứng đặc biệt, tỉ lệ sức mạnh từ chỉ số so với cơ chế, hay công thức/hệ số mặc định. Chưa thiết kế loại thẻ cụ thể hoặc cân bằng số liệu khi chưa được duyệt.
+- **[GIỮ NGUYÊN]** Mỗi loại nâng cấp chỉ thuộc một bậc độ hiếm cố định; tỉ lệ chọn bậc Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%; chọn đều giữa các loại nâng cấp hợp lệ cùng bậc; ba thẻ được trùng bậc nhưng không trùng loại; reroll rút lại cả bậc và loại, loại trừ thẻ cũ/hai thẻ đang hiện; lọc Max Level và chuẩn hóa bậc hết ứng viên. Cả lượt lên level và vật phẩm nhặt World cùng quy tắc.
+- **[CHƯA CHỐT]** Phân bổ cụ thể hai yếu tố trong từng thẻ, danh mục nâng cấp, điều kiện hiệu ứng đặc biệt và số liệu cân bằng.
+- **[TRẠNG THÁI]** Quyết định GDD đã xác nhận, chưa chứng minh đã code hoặc test Unity. Không chỉnh `main`.

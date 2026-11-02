@@ -2382,3 +2382,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IX. Bàn giao GDD — Bậc cao thiết kế mạnh hơn (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Độ hiếm định hướng sức mạnh nâng cấp: **Thường < Hiếm < Sử thi < Huyền thoại**, bậc càng cao thì nâng cấp được thiết kế mạnh hơn. Mỗi loại nâng cấp vẫn thuộc một bậc cố định; xác suất bậc vẫn **60% / 25% / 12% / 3%**, chọn đều giữa các loại hợp lệ cùng bậc, rút độc lập ba vị trí và không trùng loại. **[CHƯA CHỐT]** Cách thể hiện sức mạnh mạnh hơn (chỉ số, hiệu ứng, hay cả hai), công thức cân bằng và danh mục thẻ. Chưa code/test Unity, không sửa `main`. GDD cuối file là nguồn quy tắc chi tiết.
+
+
+## IY. Bàn giao GDD — Kết hợp chỉ số và hiệu ứng theo độ hiếm (02/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng chọn tăng sức mạnh nâng cấp qua **kết hợp cả cải thiện chỉ số/tác dụng trực tiếp và hiệu ứng hoặc cơ chế gameplay đặc biệt** khi thiết kế các bậc cao hơn; giữ thứ tự sức mạnh định hướng Thường < Hiếm < Sử thi < Huyền thoại. **[CHƯA CHỐT]** Mỗi thẻ có bắt buộc đồng thời hai yếu tố hay có thể chuyên về một yếu tố; bậc bắt đầu hiệu ứng đặc biệt, danh mục thẻ và công thức cân bằng. Không tự suy ra mỗi thẻ bắt buộc có cả hai. Giữ quy tắc một loại thuộc một bậc cố định, tỉ lệ độ hiếm 60/25/12/3 và chọn đều trong bậc. Đây là quyết định GDD, chưa triển khai/test Unity; không sửa main.
