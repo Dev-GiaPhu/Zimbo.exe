@@ -1,0 +1,1 @@
+GDD lựa chọn B: Giới hạn mềm, các giá trị danh nghĩa vẫn được cộng đủ nhưng tác động thực tế của chỉ số tăng chậm dần khi cao. Công thức cụ thể chưa được chọn. 2026-11-02, user message, partial.
