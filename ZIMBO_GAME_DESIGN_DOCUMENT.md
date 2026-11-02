@@ -3181,3 +3181,11 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** HUD chỉ hiện icon kèm số lượt nếu còn lượt; mở giao diện nâng cấp theo thao tác chủ động của Player và World không Pause khi chọn. Đóng/mở UI chưa chọn không đổi bộ ba thẻ/reroll; Save/Load cũng bảo toàn trạng thái.
 - **[CHƯA CHỐT]** Nếu UI nâng cấp **đang mở đúng lúc Player chết**, giao diện sẽ tự đóng khi chết/hồi sinh hay giữ trạng thái hiển thị? Không tự áp dụng quy tắc UI sau Load cho tình huống chết; chưa chốt âm thanh/animation, cách hiển thị HUD khi hồi sinh.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, không phải bằng chứng Unity đã code/test; chỉ cập nhật `ai-context`, không chỉnh `main` hay Unity code.
+
+**[ĐÃ CHỐT — A: TỰ ĐÓNG UI NÂNG CẤP KHI PLAYER CHẾT, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý UI nâng cấp đang mở khi Player chết: A. Tự đóng, hồi sinh mở lại thủ công.”
+
+- **[ĐÃ CHỐT]** Nếu UI thẻ nâng cấp đang mở lúc Player chết, UI tự đóng ngay. Sau hồi sinh, UI không tự mở; Player phải chủ động nhấn icon nâng cấp hoặc phần Level để mở lại.
+- **[GIỮ NGUYÊN]** Không làm mất số lượt nâng cấp đang chờ, không thay đổi ba thẻ hiện hành và vị trí, không làm mới hoặc tiêu hao quyền reroll đã dùng/chưa dùng. Khi mở lại sau hồi sinh, Player tiếp tục với cùng bộ ba thẻ và trạng thái reroll.
+- **[GIỮ NGUYÊN]** HUD tiếp tục hiện icon kèm số lượt khi còn lượt chờ; World không Pause khi chọn thẻ. Save/Load cũng không tự mở UI. Không tạo bộ ba mới khi Player chết.
+- **[ĐÍNH CHÍNH]** Khoảng trống GDD trước đó về UI đang mở khi Player chết đã giải quyết bằng phương án A; không xem các câu [CHƯA CHỐT] lịch sử là trạng thái hiện hành. Chưa chốt hiệu ứng/âm thanh của màn chết hoặc đóng UI.
+- **[TRẠNG THÁI]** Quyết định GDD, chưa triển khai/test Unity; chỉ cập nhật tài liệu trên `ai-context`, không sửa `main`.
