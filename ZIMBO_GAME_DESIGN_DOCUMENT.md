@@ -3229,3 +3229,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG ĐỒNG NHẤT]** Tên gọi “thẻ hiếm nhặt trong World” là mô tả vật phẩm sinh lượt nâng cấp; việc xác định bốn bậc của **các thẻ lựa chọn** không tự áp đặt rằng cả ba thẻ của lượt nhặt phải thuộc bậc Hiếm hoặc cao hơn.
 - **[CHƯA CHỐT]** Xác suất/trọng số của bốn bậc, sự thay đổi xác suất theo tiến trình nếu có, cách phân bổ từng loại nâng cấp vào bậc, ảnh hưởng bậc đến sức mạnh và cấp tối đa, danh sách loại thẻ cụ thể, màu/icon/hiệu ứng UI. **Không tự giả định tỷ lệ phần trăm hoặc các bậc phải có cơ hội xuất hiện ngang nhau.**
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD đã duyệt, chưa có bằng chứng đã lập trình hoặc kiểm thử Unity. Chỉ cập nhật tài liệu trên `ai-context`, không chỉnh sửa `main`.
+
+
+**[ĐÃ CHỐT — 02/11/2026: ĐỘ HIẾM THẺ KHÔNG TĂNG THEO TIẾN TRÌNH]** Người dùng chọn A: “Cố định, không tăng theo level hoặc ngày World”. Bốn bậc Thường, Hiếm, Sử thi và Huyền thoại có trọng số xác suất cơ sở cố định, không tự tăng cơ hội thẻ cao theo level Player hay số ngày World. Cả lượt từ level và vật phẩm thẻ nhặt World dùng cùng xác suất. Tiếp tục lọc nâng cấp đã Max Level, đảm bảo đủ ứng viên reroll. **Chưa chốt** tỷ lệ của mỗi bậc và cách tính khi pool đủ điều kiện thay đổi. Đây là quyết định GDD, chưa code/test Unity.
