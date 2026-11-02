@@ -2422,3 +2422,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[GIỮ NGUYÊN]** Không áp phần trăm cho mọi thông số: số lượng đếm được tăng theo đơn vị của từng thẻ; thẻ một cấp vẫn dừng tại Max Level; thẻ nhiều cấp chỉ tăng thông số hoặc sức mạnh của tính năng mở lần đầu. Loại đã Max Level bị loại khỏi pool.
 
 **[CHƯA CHỐT]** Giá trị % từng thẻ, cách xác định giá trị gốc với trang bị và các nguồn hiệu chỉnh khác, thứ tự kết hợp nhiều nguồn, giới hạn chỉ số, công thức riêng cho hiệu ứng đặc biệt. Chỉ chốt thiết kế; chưa có code hoặc kiểm thử Unity mới. Không thay đổi main.
+
+## JF. GDD — Thẻ tính phần trăm trên chỉ số nền, không tính bonus trang bị (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Cơ sở tính phần trăm từ thẻ: A. Tính trên chỉ số nền, không bao gồm bonus trang bị”. Bonus % của thẻ được tính trên **giá trị nền của đối tượng đang nâng cấp** (Player hoặc vũ khí tương ứng), không tăng cơ sở tính bằng các bonus do trang bị cộng vào. Vẫn tính **tuyến tính trên giá trị nền** ở mỗi cấp thẻ; không dùng phép nhân lũy tiến giữa các cấp. Ví dụ giải thích (không phải nội dung trang bị đã được duyệt): 100 HP nền, một món giả định cộng 20 HP, thẻ +10% sẽ cộng thêm 10 HP, không phải 12 HP. Nguồn GDD chính thức: `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên nhánh `ai-context`, commit `52afe105d82d41dfc84322f9813ad2b6f5d7b4ec`.
+
+**[GIỮ NGUYÊN]** Thông số đếm nguyên cộng đơn vị theo thẻ; cơ chế quá mạnh có thể Max Level=1; thẻ chưa Max được chọn lại để nâng cấp, thẻ Max Level không xuất hiện lại; rarity/pool/reroll giữ nguyên.
+
+**[CHƯA CHỐT]** Các loại trang bị cụ thể (nếu có) và bonus của chúng, cách cộng nhiều loại thẻ cùng tăng một stat, cách phối hợp nhiều nguồn modifier và việc thay đổi chỉ số nền theo gameplay. Chưa có bằng chứng code hoặc test Unity; `main` không thay đổi.
