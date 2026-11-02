@@ -2454,3 +2454,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[Ý TƯỞNG CẦN HOÀN THIỆN TỪ LƯỢT TRƯỚC]** Khi không còn nâng cấp hợp lệ, người dùng đề xuất thẻ hồi máu và thẻ thưởng ít tiền game. Hai loại phần thưởng không tự bảo đảm 3 loại thẻ khác nhau và 1 dự phòng cho reroll theo GDD cũ; chưa chốt số ô, reroll, trường hợp còn 1–2 nâng cấp, giá trị thưởng hoặc hệ tiền tệ chính thức V1. Không tự tạo tiền tệ hay xóa luật chống trùng.
 
 **[ƯU TIÊN QUYẾT ĐỊNH MỚI]** Các mô tả cũ về thẻ vô hạn ở GDD/Context giờ chỉ là lịch sử và đã được thay thế trong phạm vi trên. Tham chiếu cuối GDD trên `ai-context`, commit `7627a29df1ef1298ab4e66be0e1cacd69669462e`. Chưa code/test Unity; không chỉnh `main`.
+
+## JJ. GDD — Hai thẻ thưởng khi pool nâng cấp bằng 0 (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi không còn **bất kỳ loại nâng cấp hợp lệ nào** (số ứng viên nâng cấp = 0, ví dụ mọi loại đã Max Level), UI chỉ hiện **hai thẻ phần thưởng**: “Hồi máu” và “Nhận một ít tiền game”. Player chọn **một trong hai** để xử lý lượt. Trong đúng trạng thái pool cạn này **không có reroll**, không yêu cầu hiện 3 lựa chọn hoặc giữ thêm ứng viên reroll. Quyết định GDD: `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên `ai-context`, commit `4639e8db606f3614c24fe8a39af70e4419075e4e`.
+
+**[GIỮ NGUYÊN]** Tất cả các nâng cấp trước đây vô hạn chuyển Max Level 50; các nâng cấp hữu hạn khác giữ giới hạn riêng. Thẻ Max Level bị lọc. Lượt chờ và UI nâng cấp mở thủ công, World không Pause, nhặt thẻ trong World chỉ cấp lượt chọn. Quy tắc 3 loại khác nhau và reroll vẫn áp dụng cho hệ thống thông thường nếu còn đủ ứng viên.
+
+**[CHƯA CHỐT]** Trường hợp còn 1 hoặc 2 loại nâng cấp hợp lệ nhưng không đủ 3 ô; lượng HP, cách xử lý khi HP đầy; giá trị tiền, hệ tiền tệ chính thức V1 và công dụng. Không tự tạo tính năng tiền hoặc item Unity. Chưa triển khai/test Unity, không chỉnh `main`.
