@@ -3189,3 +3189,10 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** HUD tiếp tục hiện icon kèm số lượt khi còn lượt chờ; World không Pause khi chọn thẻ. Save/Load cũng không tự mở UI. Không tạo bộ ba mới khi Player chết.
 - **[ĐÍNH CHÍNH]** Khoảng trống GDD trước đó về UI đang mở khi Player chết đã giải quyết bằng phương án A; không xem các câu [CHƯA CHỐT] lịch sử là trạng thái hiện hành. Chưa chốt hiệu ứng/âm thanh của màn chết hoặc đóng UI.
 - **[TRẠNG THÁI]** Quyết định GDD, chưa triển khai/test Unity; chỉ cập nhật tài liệu trên `ai-context`, không sửa `main`.
+
+**[ĐÃ CHỐT — A: THẺ NÂNG CẤP HIẾM NHẶT TRONG WORLD ÁP DỤNG NGAY, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý thẻ nâng cấp hiếm nhặt trong World: A. Nhặt là nhận nâng cấp ngay.”
+
+- **[ĐÃ CHỐT]** Khi Player nhặt thành công một thẻ nâng cấp hiếm được tìm thấy trong World (§107), **nâng cấp của thẻ đó được nhận và áp dụng ngay** vào Player. Không đặt thẻ vào Inventory để sử dụng về sau, không cho chọn giữa dùng/cất và không yêu cầu thao tác sử dụng thứ hai sau nhặt.
+- **[PHÂN BIỆT]** Đây là nguồn nâng cấp từ **khám phá/loot trong World**, tách biệt nguồn XP/lên level hiển thị ba thẻ ngẫu nhiên rồi chọn một (§186 và quyết định mới nhất). Nhặt thẻ hiếm **không mở UI ba thẻ** và không coi là đã tiêu một lượt chọn nâng cấp tích lũy từ level; vẫn giữ quy tắc UI chỉ mở khi Player chủ động.
+- **[KHÔNG TỰ SUY DIỄN]** Người dùng chưa chốt liệu nâng cấp thu được từ thẻ hiếm nhặt ngoài World có **được giữ sau khi Player chết** như nâng cấp từ level (§177) hay chịu luật khác; cũng chưa chốt cách xử lý khi thẻ trùng nâng cấp đã có/đạt Max Level, xác suất spawn, hiệu ứng, âm thanh, nội dung/rarity cụ thể và thao tác nhặt vật phẩm. Không tự mặc định những trường hợp này.
+- **[GIỮ NGUYÊN]** Nguyên tắc lên level, ba thẻ/một lựa chọn, reroll và Save/Load của các lượt level chưa chọn không bị sửa. Quyết định này là tài liệu thiết kế, chưa xác minh code hoặc test Unity; không sửa `main`/source/asset.
