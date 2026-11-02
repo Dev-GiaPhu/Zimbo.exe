@@ -2462,3 +2462,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[GIỮ NGUYÊN]** Tất cả các nâng cấp trước đây vô hạn chuyển Max Level 50; các nâng cấp hữu hạn khác giữ giới hạn riêng. Thẻ Max Level bị lọc. Lượt chờ và UI nâng cấp mở thủ công, World không Pause, nhặt thẻ trong World chỉ cấp lượt chọn. Quy tắc 3 loại khác nhau và reroll vẫn áp dụng cho hệ thống thông thường nếu còn đủ ứng viên.
 
 **[CHƯA CHỐT]** Trường hợp còn 1 hoặc 2 loại nâng cấp hợp lệ nhưng không đủ 3 ô; lượng HP, cách xử lý khi HP đầy; giá trị tiền, hệ tiền tệ chính thức V1 và công dụng. Không tự tạo tính năng tiền hoặc item Unity. Chưa triển khai/test Unity, không chỉnh `main`.
+
+## JK. Đính chính GDD — Hai thẻ Hồi máu và Nhận tiền luôn thuộc pool thông thường (03/11/2026)
+
+**[ĐÃ CHỐT — ĐÍNH CHÍNH MỚI NHẤT]** Người dùng nêu: “ý là cái hồi máu với tiền nó cũng tính là 2 thẻ bình thường và 2 thứ này có thể xuất hiện vô hạn chứ không chia ra như thế”. **Hồi máu** và **Nhận tiền** là **hai loại thẻ bình thường trong cùng pool roll nâng cấp** xuyên suốt game, không nằm ở một pool/mode dự phòng riêng khi toàn bộ thẻ nâng cấp Max Level. Có thể xuất hiện và nhận thưởng lặp lại **không giới hạn số lượt**, không bị chuyển Max Level=50 bởi vì chúng là thưởng mỗi lần chọn, không phải nâng cấp tăng cấp. “Bình thường” không đồng nghĩa đã chọn bậc rarity Common.
+
+**[HIỂN THỊ THEO ĐỦ LOẠI THẺ]** Khi còn ≥2 loại nâng cấp khác hợp lệ: tổng ít nhất 4 loại tính cả 2 thẻ thưởng, hiển thị 3 khác loại và có ứng viên dự phòng cho reroll. Khi chỉ còn 1 loại nâng cấp: tổng 3, hiển thị 3; không còn ứng viên hợp lệ để thay thế qua reroll nếu vẫn áp luật không trùng. Khi còn 0 loại nâng cấp: tổng chỉ 2 thẻ thưởng, hiển thị 2, không có ứng viên reroll. **Không có chế độ riêng “hết nâng cấp mới bật thẻ thưởng”**; logic số thẻ là kết quả của một pool thống nhất. Những mô tả trong mục JJ về “chế độ đặc biệt” chỉ là lịch sử đã được đính chính.
+
+**[CẦN CHỐT SAU]** Bậc rarity cố định của 2 thẻ thưởng, giá trị HP/tiền, hệ tiền tệ và cách xử lý khi HP đầy, giao diện reroll khi không có ứng viên. Giữ 4 bậc rarity và trọng số 60/25/12/3, chống trùng, nâng cấp từng vô hạn Max Level 50, và UI thủ công không Pause. Tham chiếu quyết định chính thức ở cuối GDD commit `1d8dfeaab2690c07707110cf6c8dd2b611c68e61`. Chưa code/compile/test Unity; không chỉnh main.
