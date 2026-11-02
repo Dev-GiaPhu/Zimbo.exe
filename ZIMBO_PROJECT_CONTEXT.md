@@ -2372,3 +2372,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IV. Bàn giao GDD — Xác suất bằng nhau trong cùng bậc (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Trong một bậc độ hiếm đã rút, tất cả các **loại nâng cấp hợp lệ** có xác suất lựa chọn **bằng nhau**: nếu có N loại thì mỗi loại có xác suất 1/N. Áp dụng cho bộ ba mới và cho reroll, với luật lọc nâng cấp Max Level, không trùng loại, không chọn lại loại vừa reroll. Trọng số bậc giữ 60% / 25% / 12% / 3% và chuẩn hóa khi bậc hết ứng viên. Hai nguồn lượt từ level và World dùng chung. **[CHƯA CHỐT]** Một loại nâng cấp thuộc bậc cố định hay có thể có nhiều bậc, danh mục cụ thể và lỗi pool rỗng. Chưa code/test Unity; không sửa main.
+
+
+## IW. Bàn giao GDD — Mỗi loại nâng cấp thuộc một bậc cố định (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Một loại nâng cấp **chỉ thuộc đúng một bậc độ hiếm cố định** trong bốn bậc Thường/Hiếm/Sử thi/Huyền thoại; không xuất hiện ở nhiều bậc hay tự đổi bậc theo level, ngày World hoặc reroll. Khi rút được một bậc, chọn đều các loại hợp lệ thuộc bậc đó. Trọng số bậc 60% / 25% / 12% / 3%, ba vị trí rút độc lập; được trùng bậc nhưng không trùng loại. Reroll chọn lại cả bậc và loại mới, không trùng thẻ cũ/hai thẻ còn lại. Giữ lọc Max Level, chuẩn hóa bậc hết ứng viên, cùng pool nguồn level/nhặt World. **[CHƯA CHỐT]** Phân loại cụ thể cho từng nâng cấp và quan hệ giữa bậc với sức mạnh; lỗi pool rỗng. Chỉ quyết định GDD, chưa code/test Unity; không sửa main.

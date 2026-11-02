@@ -3273,3 +3273,13 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHÂN BIỆT]** “Đều nhau trong cùng bậc” **không** nghĩa mỗi loại thẻ trong toàn pool có cùng xác suất, cũng **không** nghĩa bốn bậc độ hiếm có tỷ lệ ngang nhau. Xác suất cuối cùng còn phụ thuộc bậc và những điều kiện loại trừ trong lượt.
 - **[CHƯA CHỐT]** Mỗi **loại nâng cấp** được gán cố định vào một bậc hay có thể xuất hiện ở nhiều bậc và khác mức hiệu lực; danh mục các loại nâng cấp, cơ chế xử lý dữ liệu lỗi nếu không còn ứng viên hợp lệ trên toàn pool. Chưa chốt thông số giá trị/hiệu ứng thẻ.
 - **[TRẠNG THÁI]** Quy tắc GDD được xác nhận, chưa có bằng chứng đã triển khai hay kiểm thử Unity; không thay nhánh `main`.
+
+
+**[ĐÃ CHỐT — A: MỖI LOẠI NÂNG CẤP CHỈ THUỘC MỘT BẬC ĐỘ HIẾM CỐ ĐỊNH, 02/11/2026]** Người dùng chọn: “GDD — Phân loại độ hiếm nâng cấp: A. Mỗi loại nâng cấp chỉ thuộc một bậc độ hiếm cố định”.
+
+- **[ĐÃ CHỐT]** Mỗi **loại nâng cấp** chỉ được xếp vào **một trong bốn bậc độ hiếm cố định**: Thường, Hiếm, Sử thi hoặc Huyền thoại. Một loại nâng cấp không cùng lúc nằm ở nhiều bậc và không được đổi bậc tự động khi Player lên level, sống lâu hơn, nhận lại cùng loại hay dùng reroll.
+- **[GIỮ NGUYÊN]** Bậc độ hiếm được rút riêng cho từng vị trí thẻ với xác suất cơ sở **60% / 25% / 12% / 3%**. Khi đã rút bậc, mọi loại nâng cấp hợp lệ trong bậc đó có xác suất bằng nhau. Ba thẻ trong một lượt có thể cùng bậc nhưng không trùng loại.
+- **[GIỮ NGUYÊN REROLL]** Reroll rút lại cả bậc độ hiếm và loại nâng cấp, nhưng bậc của **mỗi loại nâng cấp** vẫn là cố định: nếu bậc mới khác bậc cũ thì hệ thống phải chọn **loại nâng cấp khác thuộc bậc mới**. Loại mới không được trùng loại thẻ vừa thay hoặc hai thẻ còn lại.
+- **[GIỮ NGUYÊN BỘ LỌC]** Nâng cấp hữu hạn Max Level không nằm trong pool hợp lệ. Nếu bậc đã rút không còn ứng viên sau khi loại trùng/lọc Max Level thì chỉ rút lại trong những bậc còn ứng viên, với trọng số được chuẩn hóa. Lượt từ lên level và nhặt vật phẩm thẻ trong World có cùng pool và cùng xác suất.
+- **[CHƯA CHỐT]** Danh sách cụ thể các loại nâng cấp và bậc cố định của từng loại; việc bậc cao có nhất thiết cho hiệu quả mạnh hơn; xử lý khi toàn pool lỗi/rỗng. Không gán sẵn thẻ hoặc hiệu ứng chỉ từ tên bậc.
+- **[TRẠNG THÁI]** Quyết định GDD đã chốt, không phải bằng chứng code hay test Unity. Không sửa `main`.
