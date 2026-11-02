@@ -2286,3 +2286,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## II. Bàn giao — Hiển thị lượt nâng cấp trên HUD (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Khi Player còn lượt nâng cấp, HUD hiện biểu tượng nâng cấp **kèm số lượt chờ**. Khi hết lượt, ẩn biểu tượng nhắc và số. Player chủ động mở UI; không tự mở khi lên cấp hoặc Load. Vị trí và hình ảnh icon chưa chốt. Hai quyết định đã được ghi ở GDD; chưa triển khai/kiểm thử Unity. Không sửa `main`.
+
+## IJ. Bàn giao GDD — Giữ lượt nâng cấp chưa chọn khi Player chết (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Xử lý lượt nâng cấp chưa chọn khi Player chết: A. Giữ nguyên số lượt chờ, ba thẻ và trạng thái reroll.” Player chết/hồi sinh **giữ nguyên số lượt nâng cấp tích lũy chưa chọn, ba thẻ hiện tại đúng vị trí/kết quả reroll và quyền reroll riêng đã dùng/chưa dùng**. Không tạo lại bộ ba, reset reroll, trừ lượt chờ hay tự chọn thẻ vì chết. Giữ các quy tắc §§177–179 về level/XP/nâng cấp đã nhận, đồ rơi và hồi sinh xa; không sửa chính sách Save/Load hoặc HUD đã duyệt.
+
+**[CHƯA CHỐT]** Nếu màn nâng cấp đang mở tại thời điểm chết thì tự đóng hay giữ mở? Không tự suy ra từ quyết định UI sau Load. Các giá trị và UX cụ thể chưa chốt.
+
+**[PHẠM VI]** Quy tắc chi tiết trong GDD trên `ai-context`, Context chỉ lưu bàn giao; chưa xác minh code/test Unity. Không sửa `main`/asset/gameplay.
