@@ -2278,3 +2278,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** Khi vào lại World, **nếu lúc lưu UI đang mở** thì có tự mở UI theo trạng thái lưu hay vẫn đóng để Player mở thủ công? Chưa chốt kỹ thuật Save serialization, chỉ báo HUD, thẻ/rarity và animation. **Chưa xác minh đã code hoặc test Unity.**
 
 **[PHẠM VI]** Quyết định nguồn chuẩn ở GDD trên `ai-context`, bàn giao ngắn ở Context; không tác động `main`, nhánh gameplay hay nhánh bộ nhớ.
+
+## IH. Bàn giao — UI nâng cấp sau Load (02/11/2026)
+
+**[ĐÃ CHỐT — A]** UI không tự mở sau Load World, kể cả khi Save đang mở và còn lượt chưa chọn. Player mở thủ công qua icon/phần Level. Dữ liệu số lượt, bộ ba thẻ, kết quả reroll và lượt reroll đã dùng/chưa dùng vẫn được khôi phục đúng. Đã giải quyết câu hỏi trước đây còn ghi [CHƯA CHỐT].
+
+## II. Bàn giao — Hiển thị lượt nâng cấp trên HUD (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi Player còn lượt nâng cấp, HUD hiện biểu tượng nâng cấp **kèm số lượt chờ**. Khi hết lượt, ẩn biểu tượng nhắc và số. Player chủ động mở UI; không tự mở khi lên cấp hoặc Load. Vị trí và hình ảnh icon chưa chốt. Hai quyết định đã được ghi ở GDD; chưa triển khai/kiểm thử Unity. Không sửa `main`.
