@@ -2413,3 +2413,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — D + GHI CHÚ CÓ NỘI DUNG CỤ THỂ]** Người dùng quyết định: chỉ số **khi phù hợp** thì tăng bằng phần trăm; dạng **số lượng nguyên**, ví dụ thêm tia đạn, tăng **+1 tia mỗi lần** theo ví dụ được nêu, không tính tỷ lệ phần trăm; một số loại thẻ có **cơ chế quá mạnh** thì **chỉ xuất hiện để nhận một lần (Max Level=1)**, sau khi chọn không được nâng cấp tiếp hoặc xuất hiện lại. Không áp dụng phần trăm cho mọi thẻ hoặc xem tất cả cơ chế đặc biệt đều một cấp.
 
 **[GIỮ NGUYÊN]** Chọn lại loại đã sở hữu chưa Max Level thì tăng cấp nâng cấp hiện có, không tạo bản sao; nâng cấp hữu hạn đã Max Level bị loại khỏi lựa chọn và reroll; thẻ vô hạn vẫn có thể tăng cấp. Độ hiếm cố định theo loại với tỷ lệ 60/25/12/3, chọn đều trong bậc, ba thẻ không trùng loại và reroll đổi cả bậc/loại không đổi. **[CHƯA CHỐT]** Mỗi thẻ thuộc nhóm nào, số %, tính % trên gốc hay hiện tại, công thức hiệu ứng, giá trị sức mạnh và danh mục nội dung. Chưa triển khai/kiểm thử Unity, `main` không thay đổi.
+
+
+## JE. GDD — Phần trăm cộng trên giá trị gốc (02/11/2026)
+
+**[ĐÃ CHỐT A]** Với các loại thẻ tăng chỉ số bằng phần trăm, mỗi cấp cộng thêm một tỷ lệ trên giá trị gốc, không nhân lũy tiến trên giá trị hiện tại. Ví dụ minh họa: giá trị gốc 100 và +10% mỗi cấp lần lượt thành 110, 120, 130. Lựa chọn A có hiệu lực dù ghi chú kèm câu hỏi về thông lệ của những game khác. Quy tắc chi tiết ở cuối GDD chính thức trên nhánh ai-context.
+
+**[GIỮ NGUYÊN]** Không áp phần trăm cho mọi thông số: số lượng đếm được tăng theo đơn vị của từng thẻ; thẻ một cấp vẫn dừng tại Max Level; thẻ nhiều cấp chỉ tăng thông số hoặc sức mạnh của tính năng mở lần đầu. Loại đã Max Level bị loại khỏi pool.
+
+**[CHƯA CHỐT]** Giá trị % từng thẻ, cách xác định giá trị gốc với trang bị và các nguồn hiệu chỉnh khác, thứ tự kết hợp nhiều nguồn, giới hạn chỉ số, công thức riêng cho hiệu ứng đặc biệt. Chỉ chốt thiết kế; chưa có code hoặc kiểm thử Unity mới. Không thay đổi main.
