@@ -3151,3 +3151,10 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Mỗi lượt mới có ba thẻ hợp lệ khác nhau, mỗi vị trí có một lượt reroll riêng mới; endgame cần còn ít nhất một loại thẻ dự phòng hợp lệ ngoài ba thẻ đang hiện; không tự phá các luật thẻ hữu hạn Max Level hoặc thẻ vô hạn.
 - **[CHƯA CHỐT]** Chi tiết animation và âm thanh khi đóng/chuyển UI, hiển thị số lượt chờ và việc Save/Load bộ thẻ/trạng thái reroll, danh mục thẻ và rarity. Quyết định “tự đóng” không tự chốt những thông số đó.
 - **[TRẠNG THÁI]** Quyết định GDD đã duyệt; chưa có bằng chứng code hoặc kiểm thử Unity. Chỉ cập nhật tài liệu trên `ai-context`, không sửa `main` hay gameplay.
+
+**[ĐÃ CHỐT — A: SAVE/LOAD GIỮ NGUYÊN TOÀN BỘ TRẠNG THÁI LỰA CHỌN THẺ, 02/11/2026]** Người dùng xác nhận: “GDD — Save/Load trạng thái thẻ nâng cấp: A. Giữ nguyên hoàn toàn.”
+
+- **[ĐÃ CHỐT]** Khi Player thoát World và sau đó tải lại, giữ nguyên **số lượt nâng cấp chưa sử dụng**, **bộ ba thẻ được đề xuất hiện hành** và **trạng thái/quyền reroll riêng của từng vị trí**, kể cả thẻ đã reroll và lượt reroll đã tiêu hao. Không tạo lại ngẫu nhiên ba thẻ, không cấp lại reroll chỉ vì Save/Load.
+- **[GIỮ NGUYÊN]** Lượt mới chỉ sinh bộ ba thẻ mới với reroll mới khi Player đã chọn xong một lượt và vẫn còn lượt nâng cấp. Đóng/mở UI chưa chọn giữ nguyên trạng thái; lên level không tự mở UI; World không Pause khi chọn; khi chọn hết lượt thì UI tự đóng về gameplay.
+- **[CHƯA CHỐT]** Dữ liệu kỹ thuật/schema lưu, cách xử lý file Save hỏng và trạng thái màn UI ngay lúc tải World chưa được xác định; không mặc định giao diện sẽ tự mở khi Load.
+- **[TRẠNG THÁI]** Đây là quyết định GDD, chưa có bằng chứng triển khai hoặc kiểm thử Unity. Chỉ cập nhật `ai-context`, không sửa `main`.
