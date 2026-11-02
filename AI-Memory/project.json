@@ -16,7 +16,7 @@
   "automatic_chat_capture": false,
   "auto_sync_canonical_design": false,
   "repository_history_isolated": false,
-  "status": "archive-v2-per-member-host-adapter-code-installed-not-connected",
+  "status": "archive-v2-direct-connector-manual-per-message",
   "per_turn_commit": {
     "target": "memory_branch",
     "turn_key": "session_id+turn_id",
@@ -37,6 +37,11 @@
     "automatic_capture_available": false,
     "adapter_code_available": true,
     "host_connected": false,
-    "per_member_paths": "AI-Memory/members/<member_id>/conversations/"
-  }
+    "per_member_paths": "AI-Memory/members/<member_id>/conversations/",
+    "mode": "direct_git_connector",
+    "external_host_required": false
+  },
+  "capture_policy_current": "direct_github_connector_during_active_chat",
+  "requires_external_host": false,
+  "external_host_adapter_status": "not_in_use"
 }
