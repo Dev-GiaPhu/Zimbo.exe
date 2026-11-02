@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_count": 1,
+  "sessions": [
+    {
+      "session_id": "20261102T065851-d45dc08f",
+      "session_path": "conversations/2026/11/02/20261102T065851-d45dc08f",
+      "platform": "chatgpt",
+      "title": "Bắt đầu lưu từng tin nhắn ngay khi nhận",
+      "created_at": "2026-11-02T06:58:51.293760+07:00",
+      "event_count": 1,
+      "last_event_hash": "959abe3a7c34e93e6031edcb2deb33a5395a97e8a49a5d3f473fc2ba354af114",
+      "capture_status": "partial",
+      "capture_gaps": []
+    }
+  ]
+}
