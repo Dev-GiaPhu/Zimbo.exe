@@ -2357,3 +2357,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IS. Bàn giao GDD — Rút độ hiếm riêng cho ba thẻ (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Ba vị trí thẻ trong mỗi lượt nâng cấp **rút bậc độc lập** từ phân phối **Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%**; **có thể trùng bậc độ hiếm nhưng không được trùng loại nâng cấp**. Không rút một bậc chung cho cả bộ. Chung pool và tỷ lệ cho nguồn lượt level/nhặt World, không đổi theo level Player/ngày World. **[CHƯA CHỐT]** Xử lý khi bậc đã rút hết loại nâng cấp hợp lệ khác các thẻ đã có; cơ chế rarity khi reroll. Chưa code/test Unity, chi tiết ở cuối GDD; không sửa `main`.
+
+
+## IT. Bàn giao GDD — Xác suất bậc thẻ khi không còn ứng viên (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Nếu bậc độ hiếm vừa rút không còn nâng cấp hợp lệ khác các thẻ đang hiển thị, rút lại chỉ từ các bậc còn ứng viên. Chuẩn hóa trọng số 60/25/12/3 trên tập bậc còn ứng viên: xác suất mỗi bậc = trọng số của nó chia tổng trọng số còn lại. Ba vị trí vẫn rút độc lập, không trùng loại nâng cấp, lọc Max Level và bảo đảm dự phòng reroll. **[CHƯA CHỐT]** Cách chọn thẻ cùng bậc, reroll có đổi bậc hay không. Chưa code/test Unity, không sửa main.
