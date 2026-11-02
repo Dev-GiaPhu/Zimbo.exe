@@ -2260,3 +2260,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[ĐÃ GHI THẬT, CHƯA PHẢI TỰ ĐỘNG]** Tin nhắn người dùng này đã được ghi nguyên văn thành sự kiện `message.created` trong phiên `20261102T065851-d45dc08f` tại `AI-Memory/conversations/2026/11/02/`, commit bộ nhớ `3774760f2cc6d99e4d31e0fad06501b7e3a1b48a` trên `feature/ai-project-memory`; nhánh remote đã cập nhật. Đây là thao tác ghi **thực hiện trong lượt chat này bằng GitHub connector**.
 
 **[CÒN THIẾU]** Chưa có adapter nhận tự động mọi tin nhắn gửi/nhận của ChatGPT chính thức, sự kiện kết thúc final, tool-trace hoàn chỉnh hoặc nội dung cũ. Vì vậy không được khẳng định mọi message trong các lượt/chat khác sẽ tự được đẩy khi không có lời gọi công cụ/bộ ghi. `automatic_chat_capture` phải giữ `false` cho đến khi có bộ ghi tự động thực sự. Không ghi vào `main`; không đổi luật GDD/gameplay.
+
+## IG. Bàn giao GDD — Save/Load giữ nguyên thẻ nâng cấp đang chờ (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Save/Load trạng thái thẻ nâng cấp: A. Giữ nguyên hoàn toàn.” Khi lưu rồi tải lại World, **giữ nguyên số lượt nâng cấp tích lũy**, **bộ ba thẻ đang chờ chọn**, **thẻ đã reroll** và **trạng thái quyền reroll còn/đã dùng trên từng vị trí**. Không làm mới danh sách hay quyền reroll do Save/Load.
+
+**[GIỮ NGUYÊN]** Khi chọn xong một lượt mà còn lượt, UI đang mở tự chuyển bộ ba mới; hết lượt thì UI tự đóng. Đóng/mở UI trong một lượt chưa chọn không thay đổi thẻ/reroll. Chưa chốt định dạng Save và trạng thái mở/đóng UI ngay sau Load; không tự bật UI chỉ vì Load.
+
+**[TRẠNG THÁI]** Đã ghi quyết định trong `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên `ai-context`. Chưa xác nhận code hoặc test Unity; không sửa gameplay/`main`.
