@@ -2337,3 +2337,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[GIỮ NGUYÊN QUY TẮC MỚI]** Khi nhặt vật phẩm thẻ hiếm chỉ cộng 1 lượt chọn đang chờ, không áp dụng buff ngay, không tự bật UI. Player mở thủ công để chọn 1 trong 3. Cùng luật reroll, Save/Load và chết/hồi sinh. Các đoạn IL/IM nói áp dụng ngay đã hết hiệu lực theo mục IN. Chọn thẻ trùng đã sở hữu nhưng chưa Max Level thì +1 cấp khi chọn, không phải khi nhặt.
 
 **[CHƯA CHỐT]** Bảng rarity, tỷ lệ số, danh mục thẻ; không giả định đã triển khai/test Unity. `main` không thay đổi.
+
+
+## IP. Bàn giao GDD — Bốn bậc độ hiếm thẻ nâng cấp (02/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng chọn bốn bậc rarity cho **thẻ lựa chọn nâng cấp**: **Thường, Hiếm, Sử thi, Huyền thoại**. Lượt nâng cấp từ lên level và nhặt vật phẩm thẻ nâng cấp trong World dùng chung pool và xác suất; vật phẩm World chỉ cộng một lượt lựa chọn, không trao buff ngay hoặc tự bật UI. Không thêm bậc Không phổ biến. **[CHƯA CHỐT]** Trọng số/tỷ lệ xuất hiện của mỗi bậc, phân bổ nâng cấp cụ thể theo bậc, ảnh hưởng tới hiệu lực và UI. Quy tắc chi tiết nằm ở GDD cuối file, chưa triển khai/test Unity. Tài liệu chỉ trên `ai-context`; `main` không thay đổi.
