@@ -3232,3 +3232,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 **[ĐÃ CHỐT — 02/11/2026: ĐỘ HIẾM THẺ KHÔNG TĂNG THEO TIẾN TRÌNH]** Người dùng chọn A: “Cố định, không tăng theo level hoặc ngày World”. Bốn bậc Thường, Hiếm, Sử thi và Huyền thoại có trọng số xác suất cơ sở cố định, không tự tăng cơ hội thẻ cao theo level Player hay số ngày World. Cả lượt từ level và vật phẩm thẻ nhặt World dùng cùng xác suất. Tiếp tục lọc nâng cấp đã Max Level, đảm bảo đủ ứng viên reroll. **Chưa chốt** tỷ lệ của mỗi bậc và cách tính khi pool đủ điều kiện thay đổi. Đây là quyết định GDD, chưa code/test Unity.
+
+
+**[ĐÃ CHỐT — A: TỶ LỆ CƠ SỞ BỐN BẬC THẺ 60% / 25% / 12% / 3%, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Tỷ lệ bốn bậc thẻ: A. Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%”.
+
+- **[ĐÃ CHỐT]** Phân phối xác suất cơ sở theo **bậc độ hiếm của các thẻ nâng cấp** là: **Thường 60%**, **Hiếm 25%**, **Sử thi 12%**, **Huyền thoại 3%**; tổng bằng **100%**. Không tự thêm bậc thứ năm hoặc thay đổi tên bốn bậc.
+- **[GIỮ NGUYÊN]** Đây là phân phối cơ sở **cố định**, không tăng độ hiếm theo **level Player** hoặc **ngày World**; hai nguồn lượt nâng cấp (lên level và nhặt vật phẩm thẻ trong World) dùng chung card pool, quy tắc rarity và tỷ lệ trên. Nhặt vật phẩm chỉ cộng một lượt chọn và không tự mở UI; Player tự mở để chọn 1 trong 3 thẻ, có reroll theo luật đã chốt.
+- **[KHÔNG TỰ SUY DIỄN]** Các tỷ lệ là **trọng số/xác suất cơ sở theo bậc**, không bảo đảm 60%/25%/12%/3% sẽ là tỷ lệ thẻ thực tế trong mọi bộ ba khi các loại thẻ đã Max Level hoặc điều kiện hợp lệ giới hạn pool. Mọi bộ ba vẫn phải có 3 lựa chọn hợp lệ khác nhau và đủ ứng viên khác cho reroll cuối game; không tự chốt thuật toán lấy mẫu hay điều chỉnh lại tỷ lệ khi một bậc hết ứng viên.
+- **[CHƯA CHỐT]** Cách rút bậc độ hiếm cho từng vị trí/cho toàn bộ bộ ba, cách phân bổ xác suất nếu bậc được rút không còn thẻ hợp lệ, cách chọn loại thẻ bên trong từng bậc, phân bổ danh mục nâng cấp theo rarity, chi tiết cân bằng và UI. Các giá trị phải có thể cấu hình theo quy tắc chung về Inspector nhưng chưa tự thêm trường hoặc code.
+- **[TRẠNG THÁI]** Chỉ chốt GDD; chưa triển khai hoặc kiểm thử Unity, không sửa `main`.

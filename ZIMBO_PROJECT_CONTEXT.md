@@ -2347,3 +2347,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IQ. Bàn giao GDD — Xác suất độ hiếm thẻ cố định (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Xác suất/trọng số cơ sở của bốn bậc **Thường, Hiếm, Sử thi, Huyền thoại** không tự tăng theo level Player hoặc ngày World. Lượt lên level và lượt từ vật phẩm thẻ nhặt trong World cùng dùng pool và phân phối độ hiếm. Luật lọc thẻ đã Max Level, ba lựa chọn hợp lệ khác nhau và ứng viên reroll dự phòng vẫn giữ. **[CHƯA CHỐT]** Tỷ lệ phần trăm cụ thể, cách lấy mẫu khi pool hợp lệ thay đổi và danh mục thẻ. Chưa code/test Unity; không sửa `main`.
+
+
+## IR. Bàn giao GDD — Tỷ lệ bốn bậc thẻ nâng cấp (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Bốn bậc độ hiếm của thẻ nâng cấp có tỷ lệ cơ sở: **Thường 60% / Hiếm 25% / Sử thi 12% / Huyền thoại 3%** (tổng 100%). Tỷ lệ cố định, không tăng độ hiếm theo level Player hoặc ngày World; lượt do lên level và nhặt vật phẩm World cùng card pool và xác suất. **[GIỮ NGUYÊN]** Ba loại thẻ hiện cùng lúc phải khác nhau; loại hữu hạn đã Max Level bị lọc; còn ứng viên reroll cuối game. **[CHƯA CHỐT]** Cách rút rarity theo từng vị trí hay cả bộ, cách phân phối lại khi bậc không có thẻ hợp lệ, bảng loại thẻ và UI. Không có code hoặc kiểm thử Unity mới; `main` không thay đổi. Chi tiết quyết định ở cuối GDD.
