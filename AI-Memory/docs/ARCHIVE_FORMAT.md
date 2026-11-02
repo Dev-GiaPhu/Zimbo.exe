@@ -74,10 +74,11 @@ Khi ghi thực, `hash` là SHA-256 của JSON chuẩn hóa (sắp khóa, UTF-8, 
 ## Tương thích
 `messages.jsonl`, `summary.md` và `metadata.json` từ prototype cũ là dữ liệu legacy. **Không tự tạo hoặc yêu cầu chúng cho Archive v2**. Không trộn summary thành transcript. Bảo toàn dữ liệu cũ cho đến khi người dùng cho phép di chuyển/dọn.
 
-## Chốt lượt thành commit
+## Commit theo từng tin nhắn — chính sách 02/11/2026
 
-- `message.created` từ `actor=user`, `message.completed` từ `actor=assistant` phải cùng `links.turn_id` với những `tool.*`/`attachment.*` thuộc lượt đó.
-- Chỉ sau khi đã ghi final mới được gọi `tools/commit_turn.py`; lệnh kiểm tính toàn vẹn hash, nội dung cuối, nhánh/remote, sự kiện chưa commit của lượt khác và phạm vi staged files.
-- Git commit sử dụng trailer `PAM-Project-ID`, `PAM-Session-ID`, `PAM-Turn-ID`, `PAM-New-Events`. Cùng `session_id/turn_id` là khóa chống commit lặp; retry push lỗi **không** tạo thêm commit.
-- Lịch sử xuất hàng loạt từ ChatGPT có thể không có `turn_id` hoặc tool trace; importer lưu `capture_status=partial` và không giả nhận đó là luồng một commit/turn trực tiếp.
-- Quy trình này **không tự động chạy sau mỗi phản hồi ChatGPT chính thức** nếu host chưa cấp sự kiện/kết nối tương ứng.
+- **Không chờ kết thúc cả lượt:** `message.created` của user được ghi, lập commit và đẩy ngay khi nguồn tin được cung cấp. Assistant `message.completed` được ghi bằng commit **riêng** khi host xác nhận đã phát hành; nếu chỉ có bản dự thảo thì dùng `message.prepared` và `capture_status=partial`.
+- `session_id` nối các tin nhắn thuộc một phiên; `turn_id` nối user/AI/tool cùng lượt, nhưng không còn là đơn vị commit bắt buộc. Dùng ID tin nhắn có nguồn hoặc ID cục bộ đã đánh dấu để chống trùng.
+- File `session.json` và `indexes/sessions.json` phản ánh **số sự kiện đã ghi ở commit hiện hành**, không mặc định sẽ có cả user và final ngay lúc ghi message đầu.
+- Các tool events, binary và metadata được bổ sung theo thứ tự quan sát bằng commit sau; nguồn không có thì ghi `capture.gap`. Không sửa ngược lịch sử để khẳng định đã thu thập thông tin không có.
+- `tools/commit_turn.py` và phần kiểm tra đủ hai đầu mút thuộc **quy trình cũ**, không phù hợp với chính sách mới cho từng tin nhắn. Cần bộ ghi per-message/host adapter độc lập và kiểm thử trước khi tuyên bố tự động.
+- Chỉ push không force vào nhánh bộ nhớ; xác minh SHA remote trước khi báo đã lưu. Không tác động `main` hoặc nhánh điều hành AI `ai-context`.
