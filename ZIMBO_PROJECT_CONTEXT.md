@@ -2436,3 +2436,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — A]** Khi nhiều thẻ khác loại cùng tăng một stat theo %, **cộng các tỷ lệ phần trăm của các thẻ** và tính trên **cùng chỉ số nền** (đã chốt không bao gồm bonus trang bị). Ví dụ minh họa nền 100, +10% và +15% → 125, không nhân lũy tiến thành 126,5. Nếu cùng loại thẻ nhiều cấp, tỷ lệ cộng theo cấp rồi cộng với tỷ lệ từ các loại thẻ khác. Quyết định và phạm vi chi tiết xem cuối `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên nhánh `ai-context`, commit `587f35f4ea297fda22ff7861ec25faf343c94d63`.
 
 **[GIỮ NGUYÊN]** Thông số đếm nguyên và thẻ Max Level=1 tuân theo quy tắc riêng; thẻ Max Level không xuất hiện; rarity, pool ba thẻ và reroll không đổi. **[CHƯA CHỐT]** Mức % từng thẻ, cách kết hợp bonus từ các nguồn ngoài thẻ, trần chỉ số và danh mục thẻ. Chưa triển khai/test Unity; `main` không chỉnh.
+
+## JH. GDD — Hủy giới hạn mềm cho chỉ số nâng cấp (03/11/2026)
+
+**[ĐÃ CHỐT — THAY THẾ QUYẾT ĐỊNH TRƯỚC]** Người dùng đính chính: “GDD — Phạm vi áp dụng giới hạn mềm: D. Khác / Chưa quyết định. Ghi chú: à tôi nghĩa không cần giới hạn đâu sửa lại đi”. Hủy phương án B trước đó về **giảm hiệu quả khi chỉ số quá cao**. Từ nay không áp **giới hạn mềm/diminishing returns** cho tăng chỉ số từ thẻ chỉ vì giá trị tích lũy cao. Mọi thẻ còn hợp lệ tiếp tục đóng góp đúng mức tăng được thiết kế, không bị hệ số làm nhỏ đi.
+
+**[GIỮ NGUYÊN]** Phần trăm từ các loại thẻ cộng tuyến tính trên cùng chỉ số nền, không bao gồm bonus trang bị, không lũy tiến. Thông số đếm nguyên cộng đúng đơn vị của loại thẻ; nâng cấp có Max Level hữu hạn vẫn dừng tại Max Level; thẻ vô hạn tiếp tục hợp lệ. Quyết định không cho phép xóa cơ chế bảo vệ kỹ thuật/giới hạn logic cần thiết.
+
+**[THỨ TỰ ƯU TIÊN]** Quyết định hủy giới hạn mềm mới nhất **ghi đè lịch sử lựa chọn B về diminishing returns**, nếu thấy bản ghi cũ thì không xem đó là yêu cầu hiện hành. Nguồn chính thức: phần cuối `ZIMBO_GAME_DESIGN_DOCUMENT.md` nhánh `ai-context`, commit `118a93ad5b34e3b8ddcb67a54b887b90e38f52fe`.
+
+**[TRẠNG THÁI]** Chỉ cập nhật thiết kế, chưa triển khai hoặc test Unity; nhánh `main` không chỉnh.
