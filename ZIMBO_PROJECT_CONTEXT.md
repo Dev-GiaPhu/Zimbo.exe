@@ -2397,3 +2397,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## JA. Bàn giao GDD — Hiệu ứng đặc biệt mạnh lên mỗi cấp (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Đối với loại nâng cấp **có hiệu ứng/cơ chế đặc biệt**, **mỗi lần chọn lại để tăng một cấp hợp lệ thì sức mạnh/hiệu lực hiệu ứng cũng tăng ở cấp đó**; không phải chỉ mạnh thêm ở những mốc cấp cách quãng. Các loại hữu hạn dừng tại Max Level, loại vô hạn có thể tiếp tục tăng cấp khi chọn lại. Quy tắc chỉ áp dụng cho thẻ có hiệu ứng, không ép thẻ thuần chỉ số có hiệu ứng mới. **[CHƯA CHỐT]** Công thức và thông số tăng cụ thể của từng loại hiệu ứng. Giữ hệ thống 4 bậc rarity cố định theo loại, xác suất 60/25/12/3, rút thẻ/reroll/lọc Max Level theo GDD. Chưa code/test Unity, không sửa main.
+
+
+## JB. GDD — Chưa chốt công thức sức mạnh hiệu ứng (02/11/2026)
+
+Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có công thức nâng sức mạnh hiệu ứng được duyệt. Giữ nguyên quyết định hiệu ứng mạnh hơn tại mỗi cấp hợp lệ. Chưa code/test Unity.

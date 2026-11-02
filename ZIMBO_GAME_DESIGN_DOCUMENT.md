@@ -3319,3 +3319,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG TỰ SUY DIỄN]** “Tăng sức mạnh ở mỗi cấp” không chốt kiểu tính: tăng tuyến tính, tăng theo phần trăm, theo đường cong riêng hoặc ảnh hưởng thông số nào (cường độ, thời gian, phạm vi, tần suất, điều kiện, v.v.). Không tự thêm hiệu ứng mới ở mốc cấp hoặc ấn định giá trị nâng cấp cụ thể. Chưa chốt công thức tăng của thẻ có nhiều thành phần hiệu ứng.
 - **[GIỮ NGUYÊN]** Một loại nâng cấp chỉ có một bậc rarity cố định. Phân phối rút bậc Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%; chọn đều các loại nâng cấp hợp lệ trong mỗi bậc; ba vị trí được trùng bậc nhưng không trùng loại; reroll đổi cả bậc và loại, giữ lọc Max Level và các luật trước. Nguồn lượt lên level và nhặt vật phẩm World có quy tắc như nhau.
 - **[TRẠNG THÁI]** Quyết định GDD đã chốt; chưa có bằng chứng code/test Unity, không sửa `main`.
+
+
+**[CHƯA CHỐT — 2026-11-02: Công thức hiệu ứng nâng cấp]** Người dùng chọn D: Khác / Chưa quyết định. Chưa có công thức tăng sức mạnh được phê duyệt. Giữ nguyên quy tắc hiệu ứng đặc biệt tăng hiệu lực tại mỗi cấp. Chưa triển khai Unity.
