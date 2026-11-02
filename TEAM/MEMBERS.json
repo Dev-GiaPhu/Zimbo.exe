@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "initialized": true,
+  "project_id": "zimbo-exe",
+  "owner_member_id": "owner-dev-giaphu",
+  "members": [
+    {
+      "member_id": "owner-dev-giaphu",
+      "role": "owner",
+      "display_name": "Chủ dự án",
+      "github_login": "Dev-GiaPhu",
+      "status": "active",
+      "auth_binding": "trusted-host-token-required"
+    }
+  ],
+  "note": "GitHub login không tự xác thực người đang chat. Host phải xác thực token; không có token thì từ chối ghi/duyệt.",
+  "updated_at": "2026-11-02"
+}
