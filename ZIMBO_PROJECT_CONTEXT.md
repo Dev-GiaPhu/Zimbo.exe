@@ -2430,3 +2430,9 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[GIỮ NGUYÊN]** Thông số đếm nguyên cộng đơn vị theo thẻ; cơ chế quá mạnh có thể Max Level=1; thẻ chưa Max được chọn lại để nâng cấp, thẻ Max Level không xuất hiện lại; rarity/pool/reroll giữ nguyên.
 
 **[CHƯA CHỐT]** Các loại trang bị cụ thể (nếu có) và bonus của chúng, cách cộng nhiều loại thẻ cùng tăng một stat, cách phối hợp nhiều nguồn modifier và việc thay đổi chỉ số nền theo gameplay. Chưa có bằng chứng code hoặc test Unity; `main` không thay đổi.
+
+## JG. GDD — Cộng bonus phần trăm nhiều thẻ trên cùng chỉ số nền (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi nhiều thẻ khác loại cùng tăng một stat theo %, **cộng các tỷ lệ phần trăm của các thẻ** và tính trên **cùng chỉ số nền** (đã chốt không bao gồm bonus trang bị). Ví dụ minh họa nền 100, +10% và +15% → 125, không nhân lũy tiến thành 126,5. Nếu cùng loại thẻ nhiều cấp, tỷ lệ cộng theo cấp rồi cộng với tỷ lệ từ các loại thẻ khác. Quyết định và phạm vi chi tiết xem cuối `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên nhánh `ai-context`, commit `587f35f4ea297fda22ff7861ec25faf343c94d63`.
+
+**[GIỮ NGUYÊN]** Thông số đếm nguyên và thẻ Max Level=1 tuân theo quy tắc riêng; thẻ Max Level không xuất hiện; rarity, pool ba thẻ và reroll không đổi. **[CHƯA CHỐT]** Mức % từng thẻ, cách kết hợp bonus từ các nguồn ngoài thẻ, trần chỉ số và danh mục thẻ. Chưa triển khai/test Unity; `main` không chỉnh.
