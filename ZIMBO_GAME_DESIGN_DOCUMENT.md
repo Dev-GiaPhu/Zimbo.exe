@@ -3301,3 +3301,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Mỗi loại nâng cấp chỉ thuộc một bậc độ hiếm cố định; tỉ lệ chọn bậc Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%; chọn đều giữa các loại nâng cấp hợp lệ cùng bậc; ba thẻ được trùng bậc nhưng không trùng loại; reroll rút lại cả bậc và loại, loại trừ thẻ cũ/hai thẻ đang hiện; lọc Max Level và chuẩn hóa bậc hết ứng viên. Cả lượt lên level và vật phẩm nhặt World cùng quy tắc.
 - **[CHƯA CHỐT]** Phân bổ cụ thể hai yếu tố trong từng thẻ, danh mục nâng cấp, điều kiện hiệu ứng đặc biệt và số liệu cân bằng.
 - **[TRẠNG THÁI]** Quyết định GDD đã xác nhận, chưa chứng minh đã code hoặc test Unity. Không chỉnh `main`.
+
+
+**[ĐÃ CHỐT — B: NỘI DUNG TỪNG THẺ NÂNG CẤP LINH HOẠT GIỮA CHỈ SỐ VÀ HIỆU ỨNG ĐẶC BIỆT, 02/11/2026]** Người dùng xác nhận: “GDD — Phân bổ sức mạnh từng thẻ: B. Linh hoạt theo loại nâng cấp, có thẻ tăng chỉ số, có thẻ hiệu ứng đặc biệt và có thẻ kết hợp cả hai”.
+
+- **[ĐÃ CHỐT]** Mỗi loại nâng cấp được thiết kế **linh hoạt theo công dụng**, có thể thuộc một trong ba hướng: **(1) tăng chỉ số/tác dụng trực tiếp**, **(2) có hiệu ứng/cơ chế gameplay đặc biệt**, hoặc **(3) kết hợp tăng chỉ số và hiệu ứng/cơ chế đặc biệt**. Không bắt buộc mọi thẻ phải có đồng thời cả hai yếu tố.
+- **[GIỮ NGUYÊN]** Quyết định trước về sức mạnh tổng thể qua **kết hợp hai hướng** áp dụng ở **cấp thiết kế danh mục nâng cấp**, không phải yêu cầu từng thẻ phải kết hợp. Thứ tự định hướng sức mạnh/giá trị gameplay vẫn là **Thường < Hiếm < Sử thi < Huyền thoại**, ngay cả khi có thẻ tập trung vào một loại tác dụng.
+- **[GIỮ NGUYÊN]** Mỗi **loại nâng cấp** thuộc một bậc độ hiếm cố định. Xác suất bậc vẫn Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%; chọn đều giữa các loại hợp lệ trong cùng bậc, ba vị trí rút độc lập và không trùng loại, reroll có thể đổi cả bậc lẫn loại, lọc Max Level và chuẩn hóa trọng số nếu bậc hết ứng viên. Lượt nhận do lên level hoặc nhặt vật phẩm thẻ World dùng chung pool.
+- **[KHÔNG TỰ SUY DIỄN]** Chưa chốt loại thẻ cụ thể, tính năng/chỉ số/hiệu ứng của mỗi thẻ, cấp tối đa hoặc công thức thay đổi hiệu lực khi tăng cấp. Việc thẻ chỉ có hiệu ứng đặc biệt không có nghĩa thẻ này phải đồng thời tăng một chỉ số nền; việc tăng cấp lặp lại cùng loại cũng chưa quy định cách phát triển hiệu ứng cụ thể.
+- **[TRẠNG THÁI]** Đây là quyết định thiết kế được người dùng duyệt; chưa có bằng chứng đã lập trình, biên dịch hoặc kiểm thử Unity. Không thay đổi `main`.

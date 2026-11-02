@@ -2387,3 +2387,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IY. Bàn giao GDD — Kết hợp chỉ số và hiệu ứng theo độ hiếm (02/11/2026)
 
 **[ĐÃ CHỐT — C]** Người dùng chọn tăng sức mạnh nâng cấp qua **kết hợp cả cải thiện chỉ số/tác dụng trực tiếp và hiệu ứng hoặc cơ chế gameplay đặc biệt** khi thiết kế các bậc cao hơn; giữ thứ tự sức mạnh định hướng Thường < Hiếm < Sử thi < Huyền thoại. **[CHƯA CHỐT]** Mỗi thẻ có bắt buộc đồng thời hai yếu tố hay có thể chuyên về một yếu tố; bậc bắt đầu hiệu ứng đặc biệt, danh mục thẻ và công thức cân bằng. Không tự suy ra mỗi thẻ bắt buộc có cả hai. Giữ quy tắc một loại thuộc một bậc cố định, tỉ lệ độ hiếm 60/25/12/3 và chọn đều trong bậc. Đây là quyết định GDD, chưa triển khai/test Unity; không sửa main.
+
+
+## IZ. Bàn giao GDD — Từng thẻ linh hoạt giữa chỉ số và hiệu ứng (02/11/2026)
+
+**[ĐÃ CHỐT — B]** Các loại nâng cấp có thể chuyên **tăng chỉ số**, chuyên **hiệu ứng/cơ chế đặc biệt**, hoặc **kết hợp cả hai**. Không buộc mọi thẻ đồng thời có tăng chỉ số và hiệu ứng riêng. Ở cấp danh mục, giữ định hướng bậc cao có sức mạnh/giá trị gameplay lớn hơn theo Thường < Hiếm < Sử thi < Huyền thoại; mỗi loại thuộc một bậc cố định. Quy tắc pool và tỉ lệ 60/25/12/3, chọn đều trong bậc, không trùng loại, reroll và lọc Max Level giữ nguyên. **[CHƯA CHỐT]** Danh mục/hiệu lực từng loại nâng cấp và cách hiệu ứng phát triển khi tăng cấp. Chỉ cập nhật GDD/Context trên `ai-context`, chưa code/test Unity, không sửa `main`.
