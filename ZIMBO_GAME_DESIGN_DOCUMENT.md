@@ -3213,3 +3213,10 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - Quyết định trước về “thẻ trùng nâng cấp đang sở hữu nhưng chưa Max Level tăng thêm 1 cấp” chỉ áp dụng **khi Player lựa chọn một thẻ trùng trong bộ 3**, không phải lúc nhặt thẻ World. Ví dụ 2/5 thành 3/5 chỉ minh họa.
 - Nâng cấp đã CHỌN và nhận từ lượt kiếm được trong World giữ khi chết như nâng cấp từ level; khi chưa chọn chỉ là lượt chờ, không phải nâng cấp đã kích hoạt.
 - Loại thẻ Max Level, danh mục, xác suất, hiệu ứng nhặt chưa chốt. **Chưa lập trình/test Unity; không sửa main.**
+
+**[ĐÃ CHỐT — A: LƯỢT THẺ NHẶT WORLD DÙNG CÙNG POOL VÀ XÁC SUẤT THẺ VỚI LÊN LEVEL, 02/11/2026]** Người dùng xác nhận: “GDD — Độ hiếm của ba thẻ khi sử dụng lượt nhận từ nhặt thẻ hiếm: A. Giống lượt nâng cấp từ level.”
+
+- **[ĐÃ CHỐT]** Lượt chọn nâng cấp được cộng khi nhặt vật/thẻ hiếm trong World sử dụng **cùng tập thẻ hợp lệ (card pool), cùng điều kiện đủ/loại trừ và cùng xác suất/độ hiếm xuất hiện** như lượt chọn từ lên level. Không áp thêm trọng số ưu tiên thẻ hiếm, không giới hạn toàn bộ ba lựa chọn là thẻ hiếm chỉ vì nguồn lượt chọn là vật phẩm nhặt.
+- **[GIỮ NGUYÊN ĐÍNH CHÍNH MỚI NHẤT]** Nhặt thẻ hiếm **chỉ cộng một lượt chọn**, không trao hiệu ứng ngay, không mở UI; Player tự mở và chọn 1 trong 3 thẻ theo toàn bộ luật reroll, tích lũy, Save/Load và hồi sinh như lượt lên level. Lựa chọn một thẻ trùng loại nâng cấp đã có nhưng chưa Max Level sẽ tăng thêm một cấp, không tăng cấp ngay khi nhặt.
+- **[CHƯA CHỐT]** Bảng xác suất cụ thể, các nhóm rarity, danh sách loại thẻ và xử lý vật phẩm thẻ nhặt trùng/không hợp lệ ở điểm spawn. “Cùng xác suất” chỉ yêu cầu không phân biệt nguồn lượt chọn, không tự định giá trị số.
+- **[TRẠNG THÁI]** Quy tắc GDD được duyệt; chưa code/test Unity. Chỉ cập nhật tài liệu nhánh `ai-context`; không sửa `main`.
