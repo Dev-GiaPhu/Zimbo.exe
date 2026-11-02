@@ -2314,3 +2314,7 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** Cách xử lý thẻ nhặt trùng loại đã sở hữu hoặc loại đã Max Level; danh mục, rarity, hiệu ứng, cách spawn. Không đặt thêm luật ngoài quyết định người dùng.
 
 **[PHẠM VI]** GDD chi tiết thuộc `ai-context`; chưa code/test Unity; không thay đổi `main`/asset/prefab. Quyết định này giải quyết câu hỏi còn mở tại bàn giao IL về giữ thẻ hiếm sau chết.
+
+## IN. Đính chính thẻ hiếm — lượt chọn nâng cấp (02/11/2026)
+
+**[MỚI NHẤT]** Nhặt thẻ hiếm trong World cộng **1 lượt chọn 1/3 thẻ**, không tự áp dụng nâng cấp, không tự mở UI khi chiến đấu. Player mở thủ công; HUD hiển thị số lượt. Quyết định A về thẻ trùng chưa Max Level là tăng thêm 1 cấp **sau khi chọn thẻ trong UI**, không tăng cấp lúc nhặt. Quy tắc “nhặt áp dụng ngay” trong các phần IL/IM cũ bị thay thế. Lượt chờ được giữ khi chết/Save/Load; nâng cấp đã chọn được giữ vĩnh viễn. Chưa triển khai Unity.
