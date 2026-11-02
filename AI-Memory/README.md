@@ -23,19 +23,23 @@ AI-Memory/
   docs/
 ```
 
-**Đơn vị lưu lịch sử là event; đơn vị commit là một lượt trao đổi hoàn chỉnh.** Một lượt bao gồm tin người dùng, câu trả lời AI hoàn tất và mọi sự kiện có thể quan sát của lượt đó. `commit_turn.py` từ chối commit khi thiếu hai đầu mút, khi có dữ liệu lẫn lượt khác hoặc khi đang ở nhánh sai. Commit được đẩy và kiểm tra SHA remote; không force-push.
+**Quy tắc mới ngày 02/11/2026: lưu ngay từng tin nhắn, không chờ kết thúc lượt.** Mỗi tin nhắn người dùng được ghi vào event và commit/push riêng ngay khi có nguồn nội dung và quyền GitHub. Câu trả lời AI cũng cần commit riêng khi có nội dung nguồn, nhưng không gắn nhãn `message.completed` khi chưa được host xác nhận gửi. Tool `commit_turn.py` cũ vẫn là **legacy** và **không đáp ứng quy tắc mới**; không xem việc có tool cũ là đã tự động lưu chat.
 
-## Trình tự tối thiểu
-1. Có nguồn dữ liệu chat thật (host Codex có tích hợp, dữ liệu người dùng đưa, hoặc file ChatGPT export).
-2. Dùng `record_cli.py` ghi `message.created`, `tool.*`, `attachment.*`, `ui.*` theo `turn_id`; sau khi **AI đã trả lời xong** ghi `message.completed`.
-3. Gọi `commit_turn.py --session ... --turn-id ... --approved`; công cụ push đúng nhánh khi có Git credentials và kết nối.
-4. Chat mới tra `indexes/sessions.json` và các event gốc, không suy đoán đã nạp hết lịch sử.
+## Trình tự ghi tin nhắn theo chính sách mới
 
-Xem [Hướng dẫn thực thi](docs/QUICK_START.md), [hợp đồng dữ liệu](docs/ARCHIVE_FORMAT.md), [giới hạn thu thập](docs/CAPTURE_LIMITS.md), [quy trình vận hành](docs/SYNC_PROTOCOL.md).
+1. Khi một **tin nhắn người dùng** có trong nguồn thực: ghi nguyên văn bằng `message.created` và **commit/push ngay**, không đợi AI trả lời, xác minh SHA remote.
+2. Khi **tin nhắn AI** có bản chính thức từ host: ghi `message.completed` rồi commit/push riêng. Nếu chỉ biết bản soạn sẵn trước khi gửi, ghi `message.prepared`/partial, không tuyên bố đã xác nhận final.
+3. Các sự kiện `tool.*`, tệp và UI ghi khi có nguồn; không được trì hoãn commit tin nhắn để chờ đầy đủ cả lượt.
+4. Duy trì `session.json`, `events.jsonl`, `indexes/sessions.json`, SHA-256, `capture_gaps` và kiểm tra SHA branch sau mỗi commit.
+5. Khi chưa có adapter tự nghe ChatGPT chính thức, việc ghi ngay chỉ làm được **khi AI/host thực sự được kích hoạt và gọi công cụ có quyền GitHub**. Không có khả năng ghi tin nhắn tự động khi không có adapter đang chạy.
+
+`record_cli.py` và `commit_turn.py` hiện là bộ công cụ từ chính sách theo lượt trước đó, chưa tự hỗ trợ đầy đủ quy trình mới; cần bổ sung adapter và kiểm thử per-message trước khi công bố hoạt động tự động.
+
+Xem [Hợp đồng dữ liệu](docs/ARCHIVE_FORMAT.md), [giới hạn thu thập](docs/CAPTURE_LIMITS.md), [quy trình vận hành](docs/SYNC_PROTOCOL.md).
 
 ## Trạng thái
 **Đã có:** lưu event dạng JSONL, lưu file theo hash/chia khối, đọc/tìm/kiểm tra, nhập ChatGPT export, lệnh commit theo lượt, bài kiểm thử.
 
-**Chưa có:** dịch vụ/adapter đang chạy và quan sát **mọi** lượt ChatGPT chính thức ngay sau khi phản hồi kết thúc; kết nối Codex tự động hoàn thiện. Vì vậy không tuyên bố bộ nhớ đã tự ghi mọi lần chat. Không thể phục dựng dữ liệu nền tảng không cung cấp.
+**Chưa có:** adapter/host hook tự nhận **mọi tin nhắn** ChatGPT chính thức khi gửi/nhận; quy trình CLI per-message hoàn chỉnh. Đã có bằng chứng **ghi thủ công ngay một tin nhắn thật vào GitHub** trong phiên `20261102T065851-d45dc08f`, nhưng đây không phải hệ thống tự lắng nghe mọi cuộc trò chuyện. Vì vậy không tuyên bố bộ nhớ đã tự ghi mọi lần chat. Không thể phục dựng dữ liệu nền tảng không cung cấp.
 
 Không lưu API key, mật khẩu, dữ liệu cá nhân hoặc transcript của nhóm chưa được phép chia sẻ. Một GitHub repository private không phân quyền đọc theo branch.
