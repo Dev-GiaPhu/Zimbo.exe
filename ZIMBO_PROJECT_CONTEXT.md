@@ -1,5 +1,16 @@
 # ZIMBO.EXE — HỒ SƠ BÀN GIAO / NGỮ CẢNH DỰ ÁN DÙNG CHO CÁC CUỘC TRÒ CHUYỆN MỚI
 
+## HỘP THƯ QUYẾT ĐỊNH DÀNH RIÊNG CHO CHỦ DỰ ÁN — KIỂM TRA NGAY KHI TIẾP NHẬN CHAT MỚI (02/11/2026)
+
+**Hành động khi tiếp nhận:** Sau khi nhận diện người chat là chủ dự án bằng nguồn định danh đáng tin cậy, đọc mục này và **chủ động thông báo các mục CHỜ CHỦ DỰ ÁN** dù người dùng không nhắc lại. Nếu là member hoặc chưa xác định được vai trò, KHÔNG xin member phê duyệt thay owner. Việc đọc được file không đồng nghĩa ChatGPT có khả năng tự nhắn sang cuộc trò chuyện khác hoặc tự giám sát các chat chưa mở. Quy tắc chi tiết chỉ nằm ở `AI_PROJECT_WORKING_RULES.md` §10D.
+
+- **OWNER-20261102-01 — CHỜ CHỦ DỰ ÁN:** Chốt mô hình nhận diện owner/member và phân vùng dữ liệu, nhiệm vụ, tiến độ theo thành viên. Archive đang có phiên `author=unspecified`; không tự gán dữ liệu cũ cho người mới. Các thay đổi schema/đường dẫn/công cụ cần duyệt riêng trước khi triển khai.
+- **OWNER-20261102-02 — CHƯA HOẠT ĐỘNG/CHỜ GIẢI PHÁP KỸ THUẬT:** Bộ nhớ tự động từ tin nhắn đầu tiên chưa được chứng minh: `AI-Memory/project.json` hiện `automatic_chat_capture=false`; chưa có host/adapter nhận được message, tool và assistant final rồi ghi/push sau phát hành. Cần kiến trúc tích hợp có quyền, phép thử end-to-end và bằng chứng SHA remote, không thể chỉ thêm prompt/rules để tự bật. Chủ dự án phải duyệt cách tích hợp nếu ảnh hưởng quyền/cấu trúc.
+- **OWNER-20261102-03 — CHỜ CHỦ DỰ ÁN:** Chính sách Zimbo.exe §10B đang yêu cầu **mỗi tin nhắn một commit**, nhưng Project-Start-Template vẫn là **mỗi lượt hoàn chỉnh một commit**. Chưa tự sửa chính sách của template hoặc di chuyển dữ liệu; cần chủ dự án quyết định chuẩn dùng chung và cách chuyển đổi an toàn.
+
+**Quy tắc trạng thái:** Chỉ đánh dấu `ĐÃ DUYỆT` khi chủ dự án được xác minh đã xác nhận; chỉ đánh dấu `ĐÃ TRIỂN KHAI/TEST` khi có bằng chứng thực tế. Các mục vẫn mở phải được nhắc lại ở phiên owner kế tiếp sau khi nạp file bàn giao. Không hỏi dồn member và không tự thực thi thay đổi lớn.
+
+
 ## 0. TỰ ĐỘNG TIẾP NHẬN KHI NGƯỜI DÙNG CHỈ GỬI FILE NÀY (02/11/2026)
 
 > **CHỈ DẪN DÀNH CHO AI Ở CHAT MỚI:** Khi người dùng tải lên, dán hoặc gửi riêng file `ZIMBO_PROJECT_CONTEXT.md`, **đây đã là lời yêu cầu tiếp nhận dự án Zimbo.exe**. Hãy tự đọc và làm các bước dưới đây; **không yêu cầu người dùng soạn thêm prompt, gửi thêm một câu lệnh khởi động hoặc tải lại chính file này**. Nếu họ có câu hỏi/tác vụ mới, ưu tiên thực hiện tác vụ đó sau khi nạp các nguồn cần thiết.
