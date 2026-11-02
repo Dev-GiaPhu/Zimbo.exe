@@ -2392,3 +2392,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IZ. Bàn giao GDD — Từng thẻ linh hoạt giữa chỉ số và hiệu ứng (02/11/2026)
 
 **[ĐÃ CHỐT — B]** Các loại nâng cấp có thể chuyên **tăng chỉ số**, chuyên **hiệu ứng/cơ chế đặc biệt**, hoặc **kết hợp cả hai**. Không buộc mọi thẻ đồng thời có tăng chỉ số và hiệu ứng riêng. Ở cấp danh mục, giữ định hướng bậc cao có sức mạnh/giá trị gameplay lớn hơn theo Thường < Hiếm < Sử thi < Huyền thoại; mỗi loại thuộc một bậc cố định. Quy tắc pool và tỉ lệ 60/25/12/3, chọn đều trong bậc, không trùng loại, reroll và lọc Max Level giữ nguyên. **[CHƯA CHỐT]** Danh mục/hiệu lực từng loại nâng cấp và cách hiệu ứng phát triển khi tăng cấp. Chỉ cập nhật GDD/Context trên `ai-context`, chưa code/test Unity, không sửa `main`.
+
+
+## JA. Bàn giao GDD — Hiệu ứng đặc biệt mạnh lên mỗi cấp (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Đối với loại nâng cấp **có hiệu ứng/cơ chế đặc biệt**, **mỗi lần chọn lại để tăng một cấp hợp lệ thì sức mạnh/hiệu lực hiệu ứng cũng tăng ở cấp đó**; không phải chỉ mạnh thêm ở những mốc cấp cách quãng. Các loại hữu hạn dừng tại Max Level, loại vô hạn có thể tiếp tục tăng cấp khi chọn lại. Quy tắc chỉ áp dụng cho thẻ có hiệu ứng, không ép thẻ thuần chỉ số có hiệu ứng mới. **[CHƯA CHỐT]** Công thức và thông số tăng cụ thể của từng loại hiệu ứng. Giữ hệ thống 4 bậc rarity cố định theo loại, xác suất 60/25/12/3, rút thẻ/reroll/lọc Max Level theo GDD. Chưa code/test Unity, không sửa main.
