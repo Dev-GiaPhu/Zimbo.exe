@@ -3283,3 +3283,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN BỘ LỌC]** Nâng cấp hữu hạn Max Level không nằm trong pool hợp lệ. Nếu bậc đã rút không còn ứng viên sau khi loại trùng/lọc Max Level thì chỉ rút lại trong những bậc còn ứng viên, với trọng số được chuẩn hóa. Lượt từ lên level và nhặt vật phẩm thẻ trong World có cùng pool và cùng xác suất.
 - **[CHƯA CHỐT]** Danh sách cụ thể các loại nâng cấp và bậc cố định của từng loại; việc bậc cao có nhất thiết cho hiệu quả mạnh hơn; xử lý khi toàn pool lỗi/rỗng. Không gán sẵn thẻ hoặc hiệu ứng chỉ từ tên bậc.
 - **[TRẠNG THÁI]** Quyết định GDD đã chốt, không phải bằng chứng code hay test Unity. Không sửa `main`.
+
+
+**[ĐÃ CHỐT — A: NÂNG CẤP BẬC CAO ĐƯỢC THIẾT KẾ MẠNH HƠN, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Sức mạnh theo độ hiếm: A. Bậc càng cao thì nâng cấp được thiết kế mạnh hơn”.
+
+- **[ĐÃ CHỐT]** Độ hiếm là một cấp độ định hướng **sức mạnh/giá trị gameplay của nâng cấp**: bậc cao hơn được **thiết kế mạnh hơn** bậc thấp hơn theo thứ tự **Thường < Hiếm < Sử thi < Huyền thoại**. Không xem rarity chỉ là nhãn hình ảnh hoặc thuần túy xác suất rơi.
+- **[GIỮ NGUYÊN]** Mỗi **loại nâng cấp** chỉ thuộc **một bậc cố định**; không tự thay đổi bậc theo cấp Player, ngày World hoặc reroll. Xác suất cơ sở của bốn bậc vẫn là **60% / 25% / 12% / 3%**; trong cùng bậc các loại hợp lệ có cơ hội xuất hiện ngang nhau. Lượt nhận từ level và vật phẩm thẻ World sử dụng cùng pool; ba vị trí rút độc lập, chống trùng loại và tuân thủ lọc Max Level, quyền reroll, lưu/khôi phục.
+- **[KHÔNG TỰ SUY DIỄN]** Quy tắc mạnh hơn là **định hướng thiết kế nội dung và cân bằng**, chưa định nghĩa công thức nhân sức mạnh, số liệu chỉ số, so sánh tuyệt đối mọi nâng cấp khác cơ chế, hay mặc định bậc cao bắt buộc có hiệu ứng đặc biệt. Không tự nhân bốn mức hiệu quả bằng hệ số cố định, không tự gắn sức mạnh cho loại thẻ chưa được xác định.
+- **[CHƯA CHỐT]** Sức mạnh bậc cao thể hiện bằng tăng chỉ số trực tiếp, hiệu ứng/cơ chế độc đáo, hay phối hợp; danh sách loại nâng cấp ở từng bậc, chỉ số và mức tăng theo cấp.
+- **[TRẠNG THÁI]** Chỉ là quyết định GDD; chưa lập trình hoặc kiểm thử Unity. Không sửa `main`.
