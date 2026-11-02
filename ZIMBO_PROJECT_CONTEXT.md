@@ -2247,8 +2247,16 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 
 **[YÊU CẦU MỚI TỪ NGƯỜI DÙNG]** Đây là **lần đầu** áp dụng hệ thống lưu lịch sử hội thoại; người dùng xác nhận **chưa có lịch sử chat trong kho trước thời điểm này** và yêu cầu **từ bây giờ mỗi tin nhắn/lượt trao đổi đều được lưu**. Không giả tạo các phiên trước đó, không gộp dữ liệu lịch sử tự suy đoán.
 
-**[QUY TẮC ĐÃ CÓ]** Áp dụng `AI_PROJECT_WORKING_RULES.md` §§10A–10C: nhánh `feature/ai-project-memory` lưu sự kiện hội thoại, **một lượt hoàn chỉnh/một commit sau khi host có phản hồi AI cuối cùng**, với dữ liệu có nguồn và phần thiếu được đánh dấu. GDD/Context/Rules vẫn thuộc `ai-context`, không chép transcript vào đây hay `main`.
+**[ĐÃ ĐÍNH CHÍNH 02/11/2026]** Tham chiếu `AI_PROJECT_WORKING_RULES.md` §10B mới: **mỗi tin nhắn cần lưu ngay thành commit riêng**, không chờ phản hồi AI cuối cùng; lưu nguyên văn và mức thiếu dữ liệu thực tế. Quy tắc trước đó “mỗi lượt hoàn chỉnh một commit” đã hết hiệu lực. GDD/Context/Rules vẫn thuộc `ai-context`, không chép transcript vào đây hay `main`.
 
 **[CHƯA KÍCH HOẠT — KHÔNG ĐƯỢC KHẲNG ĐỊNH ĐÃ LƯU TỰ ĐỘNG]** Kiểm tra ngày 02/11/2026: `AI-Memory/project.json` còn `automatic_chat_capture: false`, `per_turn_commit.automatic_capture_available: false`; chưa tìm thấy `AI-Memory/indexes/sessions.json`. Chỉ riêng quyền GitHub/connector hiện có **không cung cấp sự kiện `message.completed` để tự ghi chính xác câu trả lời cuối và các tool events sau mỗi lượt**. Phải có adapter/bộ ghi hợp lệ hoặc quy trình nhập xuất dữ liệu rồi **xác minh SHA commit đã push** trước khi báo “đã đồng bộ”. Nếu thiếu adapter phải báo chưa đồng bộ, không ghi commit giả hoặc hứa lưu ngầm sau khi kết thúc chat.
 
 **[PHẠM VI]** Ghi nhận yêu cầu vận hành ở Context để chat mới biết điểm bắt đầu; không sửa Rules (đã có quy tắc tương ứng), không thay đổi cấu hình bộ nhớ khi chưa có năng lực thu thập và không tự tạo transcript giả.
+
+## IF. Bàn giao — Bắt đầu lưu ngay từng tin nhắn trên GitHub (02/11/2026)
+
+**[YÊU CẦU TRỰC TIẾP]** Người dùng nói: “tôi cần lưu mà không chờ gì cả mỗi tin nhắn chat là lưu”. Từ thời điểm này, ưu tiên **ghi và push mỗi message ngay khi có thể đọc được**; không đợi kết thúc một lượt trao đổi. Đã đổi quy tắc chính thức §10B tại `AI_PROJECT_WORKING_RULES.md` trên nhánh `ai-context`.
+
+**[ĐÃ GHI THẬT, CHƯA PHẢI TỰ ĐỘNG]** Tin nhắn người dùng này đã được ghi nguyên văn thành sự kiện `message.created` trong phiên `20261102T065851-d45dc08f` tại `AI-Memory/conversations/2026/11/02/`, commit bộ nhớ `3774760f2cc6d99e4d31e0fad06501b7e3a1b48a` trên `feature/ai-project-memory`; nhánh remote đã cập nhật. Đây là thao tác ghi **thực hiện trong lượt chat này bằng GitHub connector**.
+
+**[CÒN THIẾU]** Chưa có adapter nhận tự động mọi tin nhắn gửi/nhận của ChatGPT chính thức, sự kiện kết thúc final, tool-trace hoàn chỉnh hoặc nội dung cũ. Vì vậy không được khẳng định mọi message trong các lượt/chat khác sẽ tự được đẩy khi không có lời gọi công cụ/bộ ghi. `automatic_chat_capture` phải giữ `false` cho đến khi có bộ ghi tự động thực sự. Không ghi vào `main`; không đổi luật GDD/gameplay.
