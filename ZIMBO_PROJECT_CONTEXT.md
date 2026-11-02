@@ -2306,3 +2306,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** Nâng cấp từ thẻ hiếm nhặt trong World có giữ sau chết hay không (§177 đã xác nhận riêng nâng cấp do level); cách xử lý thẻ nhặt trùng/Max Level, thao tác nhặt, tỷ lệ rơi và hiệu ứng. Không tự quyết định thêm.
 
 **[TRẠNG THÁI]** Nguồn thiết kế chính thức là `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên `ai-context`. Chưa triển khai/test Unity; chỉ tài liệu bàn giao, không sửa `main`.
+
+## IM. Bàn giao GDD — Nâng cấp thẻ hiếm nhặt trong World giữ sau chết (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn “GDD — Nâng cấp từ thẻ hiếm nhặt trong World khi Player chết: A. Giữ vĩnh viễn như nâng cấp từ level.” Nâng cấp **đã kích hoạt ngay khi nhặt thẻ hiếm từ World** được giữ vĩnh viễn, không mất khi Player chết/hồi sinh, cùng nguyên tắc giữ nâng cấp nhận từ level. Nâng cấp đã nhận không biến lại thành vật phẩm, không rơi ở chỗ chết hay vào Inventory. Phân biệt với đồ và vũ khí mang theo vẫn rơi theo §177; số lượt chọn nâng cấp đang chờ, ba thẻ/reroll không đổi.
+
+**[CHƯA CHỐT]** Cách xử lý thẻ nhặt trùng loại đã sở hữu hoặc loại đã Max Level; danh mục, rarity, hiệu ứng, cách spawn. Không đặt thêm luật ngoài quyết định người dùng.
+
+**[PHẠM VI]** GDD chi tiết thuộc `ai-context`; chưa code/test Unity; không thay đổi `main`/asset/prefab. Quyết định này giải quyết câu hỏi còn mở tại bàn giao IL về giữ thẻ hiếm sau chết.
