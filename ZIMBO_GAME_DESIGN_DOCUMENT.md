@@ -3220,3 +3220,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN ĐÍNH CHÍNH MỚI NHẤT]** Nhặt thẻ hiếm **chỉ cộng một lượt chọn**, không trao hiệu ứng ngay, không mở UI; Player tự mở và chọn 1 trong 3 thẻ theo toàn bộ luật reroll, tích lũy, Save/Load và hồi sinh như lượt lên level. Lựa chọn một thẻ trùng loại nâng cấp đã có nhưng chưa Max Level sẽ tăng thêm một cấp, không tăng cấp ngay khi nhặt.
 - **[CHƯA CHỐT]** Bảng xác suất cụ thể, các nhóm rarity, danh sách loại thẻ và xử lý vật phẩm thẻ nhặt trùng/không hợp lệ ở điểm spawn. “Cùng xác suất” chỉ yêu cầu không phân biệt nguồn lượt chọn, không tự định giá trị số.
 - **[TRẠNG THÁI]** Quy tắc GDD được duyệt; chưa code/test Unity. Chỉ cập nhật tài liệu nhánh `ai-context`; không sửa `main`.
+
+
+**[ĐÃ CHỐT — B: BỐN BẬC ĐỘ HIẾM THẺ NÂNG CẤP, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Số bậc độ hiếm thẻ nâng cấp: B. 4 bậc: Thường, Hiếm, Sử thi, Huyền thoại”.
+
+- **[ĐÃ CHỐT]** Hệ thống thẻ nâng cấp có **chính xác bốn bậc độ hiếm** theo thứ tự: **Thường → Hiếm → Sử thi → Huyền thoại**. Không tự thêm bậc Không phổ biến hoặc bậc khác; không thay tên bậc nếu chưa có quyết định tiếp theo.
+- **[GIỮ NGUYÊN]** Lượt nâng cấp nhận qua lên level hoặc nhặt vật phẩm thẻ nâng cấp trong World sử dụng **cùng tập thẻ hợp lệ và cùng quy tắc xác suất/độ hiếm**; nhặt vật phẩm chỉ cộng một lượt chọn, không áp dụng ngay hoặc tự mở UI. Player chủ động chọn 1 trong 3 thẻ theo luật reroll, tích lũy, HUD, chết/hồi sinh và Save/Load đã chốt.
+- **[KHÔNG ĐỒNG NHẤT]** Tên gọi “thẻ hiếm nhặt trong World” là mô tả vật phẩm sinh lượt nâng cấp; việc xác định bốn bậc của **các thẻ lựa chọn** không tự áp đặt rằng cả ba thẻ của lượt nhặt phải thuộc bậc Hiếm hoặc cao hơn.
+- **[CHƯA CHỐT]** Xác suất/trọng số của bốn bậc, sự thay đổi xác suất theo tiến trình nếu có, cách phân bổ từng loại nâng cấp vào bậc, ảnh hưởng bậc đến sức mạnh và cấp tối đa, danh sách loại thẻ cụ thể, màu/icon/hiệu ứng UI. **Không tự giả định tỷ lệ phần trăm hoặc các bậc phải có cơ hội xuất hiện ngang nhau.**
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD đã duyệt, chưa có bằng chứng đã lập trình hoặc kiểm thử Unity. Chỉ cập nhật tài liệu trên `ai-context`, không chỉnh sửa `main`.
