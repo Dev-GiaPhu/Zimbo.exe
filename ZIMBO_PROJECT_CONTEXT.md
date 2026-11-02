@@ -2294,3 +2294,7 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[CHƯA CHỐT]** Nếu màn nâng cấp đang mở tại thời điểm chết thì tự đóng hay giữ mở? Không tự suy ra từ quyết định UI sau Load. Các giá trị và UX cụ thể chưa chốt.
 
 **[PHẠM VI]** Quy tắc chi tiết trong GDD trên `ai-context`, Context chỉ lưu bàn giao; chưa xác minh code/test Unity. Không sửa `main`/asset/gameplay.
+
+## IK. Bàn giao GDD — UI nâng cấp khi Player chết (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Nếu UI chọn thẻ đang mở lúc Player chết, **UI tự đóng**; sau hồi sinh, Player chủ động nhấn icon/phần Level để mở lại. Không tự mở UI. Giữ nguyên số lượt chờ, đúng bộ ba thẻ đang có và quyền reroll từng vị trí (đã dùng/chưa dùng). HUD vẫn hiện icon/số lượt khi còn lượt. Quyết định này giải quyết tình trạng **[CHƯA CHỐT]** về UI khi chết ở bàn giao IJ. Chưa có bằng chứng code/test Unity; không sửa `main`.
