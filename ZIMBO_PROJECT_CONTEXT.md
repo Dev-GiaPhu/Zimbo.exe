@@ -2298,3 +2298,11 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IK. Bàn giao GDD — UI nâng cấp khi Player chết (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Nếu UI chọn thẻ đang mở lúc Player chết, **UI tự đóng**; sau hồi sinh, Player chủ động nhấn icon/phần Level để mở lại. Không tự mở UI. Giữ nguyên số lượt chờ, đúng bộ ba thẻ đang có và quyền reroll từng vị trí (đã dùng/chưa dùng). HUD vẫn hiện icon/số lượt khi còn lượt. Quyết định này giải quyết tình trạng **[CHƯA CHỐT]** về UI khi chết ở bàn giao IJ. Chưa có bằng chứng code/test Unity; không sửa `main`.
+
+## IL. Bàn giao GDD — Thẻ nâng cấp hiếm nhặt trong World áp dụng ngay (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Xử lý thẻ nâng cấp hiếm nhặt trong World: A. Nhặt là nhận nâng cấp ngay”. Khi Player nhặt thẻ nâng cấp hiếm trong World, **nhận và áp dụng nâng cấp ngay**, không bỏ vào Inventory, không phải chọn dùng ngay hay cất, không cần sử dụng lần hai. Đây là nguồn thẻ từ World (§107), **độc lập với ba thẻ chọn khi lên level**, không tự mở UI chọn ba thẻ hoặc tiêu lượt nâng cấp chờ.
+
+**[CHƯA CHỐT]** Nâng cấp từ thẻ hiếm nhặt trong World có giữ sau chết hay không (§177 đã xác nhận riêng nâng cấp do level); cách xử lý thẻ nhặt trùng/Max Level, thao tác nhặt, tỷ lệ rơi và hiệu ứng. Không tự quyết định thêm.
+
+**[TRẠNG THÁI]** Nguồn thiết kế chính thức là `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên `ai-context`. Chưa triển khai/test Unity; chỉ tài liệu bàn giao, không sửa `main`.
