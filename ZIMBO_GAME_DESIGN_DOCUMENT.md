@@ -3383,3 +3383,11 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHẠM VI TIỀN TỆ]** GDD V1 trước đây không xác nhận hệ thống tiền tệ riêng hoặc thương nhân/NPC. “Tiền của game” là ý tưởng mới, chưa chốt có loại tiền chính thức nào, dùng để làm gì, lưu World và hiển thị ra sao. Không tự tạo wallet/currency, hoặc đổi nguyên liệu gỗ/đá/kim loại thành tiền.
 - **[ĐÃ CHỐT TRƯỚC VÀ VẪN HIỆU LỰC]** Không áp hệ số giảm hiệu quả (soft cap); nâng cấp theo % cộng tuyến tính trên chỉ số nền, nhiều thẻ cùng chỉ số cộng phần trăm. Trần cấp hữu hạn nếu chốt sau này là **giới hạn số lần nhận loại thẻ**, không phải làm yếu bonus ở cấp cao.
 - **[TRẠNG THÁI]** Đề xuất mới được ghi để thảo luận, **chưa phải phê duyệt cuối** cho Lv50, thẻ dự phòng hoặc kinh tế V1. Chưa viết code/test Unity; không chỉnh `main`.
+
+**[CHỐT A — TOÀN BỘ THẺ VỐN VÔ HẠN CHUYỂN MAX LEVEL 50 — 03/11/2026]** Người dùng chốt: “GDD — Phạm vi giới hạn nâng cấp Lv50: A. Tất cả nâng cấp trước đây được thiết kế không giới hạn cấp sẽ chuyển sang Max Level 50”.
+
+- **[ĐÃ CHỐT]** Mọi loại thẻ **trước đây có cấp vô hạn** chuyển sang **Max Level 50**. Khi chọn lại loại còn dưới cấp 50, tăng cấp loại đang sở hữu; đạt 50 thì không xuất hiện trong lựa chọn hoặc reroll nữa. Các loại có giới hạn hữu hạn riêng từ trước (kể cả Max Level 1) giữ nguyên giới hạn đó, không đổi tất cả thành 50.
+- **[THAY THẾ QUY TẮC CŨ]** Không còn dựa vào thẻ tăng cấp vô hạn để bảo đảm luôn có 3 loại khác nhau cộng 1 dự phòng reroll ở cuối game. Luật bộ ba không trùng và reroll cũ chưa tự bị xóa; cần giải quyết việc thiếu pool sau khi tất cả đã Max Level.
+- **[Ý TƯỞNG THẺ DỰ PHÒNG CHƯA CHỐT CHI TIẾT]** Người dùng trước đó đề xuất hồi máu và nhận ít tiền trong game khi hết nâng cấp. Hai loại này chưa đủ thay thế 3 lựa chọn khác nhau cộng 1 dự phòng; chưa chốt số ô, reroll, số HP/tiền, độ hiếm hay hệ thống tiền tệ chính thức trong V1.
+- **[GIỮ NGUYÊN]** Không dùng giới hạn mềm/giảm hiệu quả. Các thẻ tăng % cộng tuyến tính trên chỉ số nền, cộng % giữa thẻ; thẻ cộng số nguyên giữ số nguyên. **Max Level 50 là cấp của loại nâng cấp, không phải Player Level hoặc giới hạn của mọi trị số.**
+- **[TRẠNG THÁI]** Chỉ thay đổi GDD trên ai-context; không có code/test Unity hay thay đổi main.
