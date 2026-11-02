@@ -2362,3 +2362,8 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 ## IT. Bàn giao GDD — Xác suất bậc thẻ khi không còn ứng viên (02/11/2026)
 
 **[ĐÃ CHỐT — A]** Nếu bậc độ hiếm vừa rút không còn nâng cấp hợp lệ khác các thẻ đang hiển thị, rút lại chỉ từ các bậc còn ứng viên. Chuẩn hóa trọng số 60/25/12/3 trên tập bậc còn ứng viên: xác suất mỗi bậc = trọng số của nó chia tổng trọng số còn lại. Ba vị trí vẫn rút độc lập, không trùng loại nâng cấp, lọc Max Level và bảo đảm dự phòng reroll. **[CHƯA CHỐT]** Cách chọn thẻ cùng bậc, reroll có đổi bậc hay không. Chưa code/test Unity, không sửa main.
+
+
+## IU. Bàn giao GDD — Reroll làm mới rarity và nâng cấp (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Reroll một vị trí rút lại **cả bậc độ hiếm và loại nâng cấp**, dùng trọng số cơ sở Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%; có thể tăng/giảm/giữ bậc cũ. Thẻ mới không trùng loại với thẻ cũ hoặc hai thẻ còn lại. Nếu bậc rút được không có loại ứng viên hợp lệ, chỉ rút trong các bậc còn ứng viên với trọng số chuẩn hóa như quyết định IT. Giữ một reroll/vị trí/lượt cùng quy tắc bảo toàn Save/Load và khi chết. **[CHƯA CHỐT]** Cách chọn loại nâng cấp trong cùng bậc và tình huống toàn pool bị lỗi/không có ứng viên. Đây là quyết định thiết kế, chưa code/test Unity; không sửa `main`.

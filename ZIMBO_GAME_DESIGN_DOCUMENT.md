@@ -3253,3 +3253,13 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 **[ĐÃ CHỐT — 02/11/2026: RÚT LẠI ĐỘ HIẾM KHI BẬC KHÔNG CÒN THẺ HỢP LỆ]** Người dùng chọn A: “Rút lại trong các bậc còn thẻ hợp lệ, theo trọng số xác suất được chuẩn hóa”. Mỗi vị trí trong ba thẻ được rút độ hiếm độc lập. Nếu bậc vừa rút không có loại nâng cấp đủ điều kiện, khác các thẻ đang hiện, chỉ chọn lại trong các bậc còn ứng viên. Xác suất sau lọc của mỗi bậc = trọng số cơ sở của bậc đó / tổng trọng số cơ sở của các bậc còn ứng viên. Trọng số ban đầu là Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%. Ví dụ bậc Huyền thoại hết ứng viên thì các bậc còn lại có xác suất 60/97, 25/97, 12/97. Ba thẻ vẫn không trùng loại nâng cấp; các luật lọc Max Level, reroll, thẻ vô hạn và chung pool giữa nguồn level/World giữ nguyên. **Chưa chốt:** chọn loại nâng cấp trong cùng bậc, reroll giữ hay rút lại bậc, ngoại lệ khi không bậc nào còn ứng viên do lỗi dữ liệu. **Trạng thái:** mới chốt GDD, chưa code/test Unity; không sửa main.
+
+
+**[ĐÃ CHỐT — A: REROLL RÚT LẠI CẢ BẬC ĐỘ HIẾM VÀ LOẠI NÂNG CẤP, 02/11/2026]** Người dùng xác nhận: “GDD — Độ hiếm khi reroll: A. Rút lại cả bậc độ hiếm và loại nâng cấp theo xác suất đã chốt”.
+
+- Mỗi lần Player reroll một vị trí, hệ thống **rút mới cả bậc độ hiếm và danh tính loại nâng cấp**, không giữ bậc của thẻ cũ. Bậc mới có thể thấp hơn, bằng hoặc cao hơn bậc ban đầu.
+- Áp dụng trọng số cơ sở cố định: **Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%**, giống lượt lên level và lượt từ thẻ nhặt World, không tăng theo level/ngày World.
+- Thẻ được thay thế **không được trùng loại với thẻ vừa reroll hoặc hai thẻ đang hiển thị ở vị trí còn lại**, dù cùng bậc độ hiếm vẫn được phép. Tiếp tục lọc thẻ hữu hạn đã Max Level. Nếu một bậc không còn loại thẻ đủ điều kiện trong tập ứng viên thay thế, loại bậc đó và chuẩn hóa lại trọng số trên các bậc còn ứng viên theo quyết định trước.
+- Giữ nguyên **một lượt reroll riêng trên mỗi vị trí trong mỗi bộ ba**, trạng thái đã dùng/chưa dùng được bảo toàn khi đóng/mở UI, chết/hồi sinh và Save/Load; lượt chọn mới tạo lại quyền reroll mới.
+- **[CHƯA CHỐT]** Cách chọn loại nâng cấp giữa nhiều ứng viên trong cùng bậc, xử lý lỗi dữ liệu nếu toàn bộ pool thay thế không có ứng viên. Không tự suy ra xác suất của các thẻ cụ thể hoặc thiết kế một cơ chế reroll bổ sung.
+- **[TRẠNG THÁI]** Quy tắc GDD đã chốt, chưa có bằng chứng Unity đã triển khai/kiểm thử; không thay `main`.
