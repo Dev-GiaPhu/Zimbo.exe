@@ -3158,3 +3158,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Lượt mới chỉ sinh bộ ba thẻ mới với reroll mới khi Player đã chọn xong một lượt và vẫn còn lượt nâng cấp. Đóng/mở UI chưa chọn giữ nguyên trạng thái; lên level không tự mở UI; World không Pause khi chọn; khi chọn hết lượt thì UI tự đóng về gameplay.
 - **[CHƯA CHỐT]** Dữ liệu kỹ thuật/schema lưu, cách xử lý file Save hỏng và trạng thái màn UI ngay lúc tải World chưa được xác định; không mặc định giao diện sẽ tự mở khi Load.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa có bằng chứng triển khai hoặc kiểm thử Unity. Chỉ cập nhật `ai-context`, không sửa `main`.
+
+**[ĐÃ CHỐT — A: GIỮ NGUYÊN TRẠNG THÁI THẺ VÀ REROLL QUA SAVE/LOAD, 02/11/2026]** Người dùng xác nhận: “GDD — Save/Load trạng thái thẻ nâng cấp: A. Giữ nguyên hoàn toàn.”
+
+- **[ĐÃ CHỐT]** Khi Player lưu/thoát World rồi vào lại bằng Save/Load, hệ thống giữ nguyên **ba thẻ đang chờ lựa chọn của lượt nâng cấp hiện hành**: đúng danh tính thẻ sau mọi lần reroll trước đó, đúng vị trí đang hiển thị, không tự tạo lại bộ ngẫu nhiên chỉ vì tải Save.
+- **[ĐÃ CHỐT]** Lưu và khôi phục **trạng thái quyền reroll của từng vị trí thẻ**, bao gồm lượt đã dùng/chưa dùng, không tự hoàn lại reroll đã tiêu và không làm mất reroll chưa dùng khi Save/Load.
+- **[ĐÃ CHỐT]** Lưu và khôi phục đúng **số lượt nâng cấp tích lũy chưa lựa chọn**, không reset, tự tiêu hay tự tạo thêm lượt do tải lại World. Nếu đã chọn xong một lượt trước lúc lưu, trạng thái tương ứng phải là trạng thái sau lựa chọn.
+- **[GIỮ NGUYÊN]** Mở UI nâng cấp chỉ khi Player chủ động nhấn icon/phần level; lên cấp không tự mở UI và World không Pause khi mở UI. Trong một lượt chưa chọn, đóng/mở UI giữ bộ thẻ và reroll. Nếu còn lượt sau khi chọn, tự chuyển bộ ba thẻ mới; nếu vừa chọn lượt cuối và hết lượt chờ, UI tự đóng.
+- **[PHÂN BIỆT]** Quy tắc này chỉ quyết định **dữ liệu trạng thái phải được lưu**, **chưa quyết định khi tải World có tự mở lại UI nếu trước lúc Save UI đang mở hay không**; không tự suy ra thông tin đó. Chưa chốt cấu trúc file Save, tính tương thích phiên bản, xử lý Save hỏng, nguồn rarity, danh mục nâng cấp và hiệu ứng UI.
+- **[TRẠNG THÁI]** Quyết định GDD, chưa phải bằng chứng triển khai hoặc kiểm thử Unity. Chỉ cập nhật GDD/Context trên `ai-context`; không sửa code/asset/`main`.

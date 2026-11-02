@@ -2268,3 +2268,13 @@ Giữ các quyết định **Q168–172**: trạm không hao mòn do sử dụng
 **[GIỮ NGUYÊN]** Khi chọn xong một lượt mà còn lượt, UI đang mở tự chuyển bộ ba mới; hết lượt thì UI tự đóng. Đóng/mở UI trong một lượt chưa chọn không thay đổi thẻ/reroll. Chưa chốt định dạng Save và trạng thái mở/đóng UI ngay sau Load; không tự bật UI chỉ vì Load.
 
 **[TRẠNG THÁI]** Đã ghi quyết định trong `ZIMBO_GAME_DESIGN_DOCUMENT.md` trên `ai-context`. Chưa xác nhận code hoặc test Unity; không sửa gameplay/`main`.
+
+## IG. Bàn giao GDD — Save/Load giữ nguyên thẻ nâng cấp và reroll (02/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Save/Load trạng thái thẻ nâng cấp: A. Giữ nguyên hoàn toàn.” Khi lưu/thoát World và tải lại, **giữ nguyên đúng bộ ba thẻ đang chờ chọn (bao gồm thẻ đã reroll và vị trí)**, **trạng thái reroll đã dùng/chưa dùng của từng thẻ**, và **số lượt nâng cấp tích lũy chưa chọn**. Không random lại, reset lượt reroll hoặc xóa lượt tích lũy chỉ vì Save/Load.
+
+**[GIỮ NGUYÊN]** UI chỉ mở khi Player chủ động, không Pause World; còn lượt sau khi chọn thì chuyển bộ ba mới, hết lượt thì tự đóng UI; đóng/mở trong cùng lượt chưa chọn giữ nguyên thẻ/reroll.
+
+**[CHƯA CHỐT]** Khi vào lại World, **nếu lúc lưu UI đang mở** thì có tự mở UI theo trạng thái lưu hay vẫn đóng để Player mở thủ công? Chưa chốt kỹ thuật Save serialization, chỉ báo HUD, thẻ/rarity và animation. **Chưa xác minh đã code hoặc test Unity.**
+
+**[PHẠM VI]** Quyết định nguồn chuẩn ở GDD trên `ai-context`, bàn giao ngắn ở Context; không tác động `main`, nhánh gameplay hay nhánh bộ nhớ.
