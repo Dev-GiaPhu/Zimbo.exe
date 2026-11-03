@@ -2750,3 +2750,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## LJ. Q302 — Luôn hiện thanh HP và số HP hiện tại/tối đa trên HUD (04/11/2026)
 
 **[ĐÃ CHỐT — Q302 A]** Trong khi Player đang chơi World, HUD **luôn hiển thị thanh HP kèm số HP hiện tại và HP tối đa**. Cập nhật thanh và số theo HP thực của Player khi HP thay đổi, không ẩn thanh HP lúc bình thường hoặc giấu số chi tiết. Giữ §182 HUD tối giản, Q301 Level luôn hiện/thanh XP chỉ tạm hiện khi nhận XP hoặc lên Level, Q228 biểu tượng lượt nâng cấp chỉ hiện khi có lượt. Vị trí, màu, kích thước, hiệu ứng và cảnh báo HP thấp chưa chốt. **[TRẠNG THÁI]** Chỉ GDD, chưa code/compile/test Unity, không sửa `main`. Xem GDD Q302 trên `ai-context`; câu hỏi mới kế tiếp **Q303**.
+
+## LK. Q303 — Hai thanh đói và khát trên HUD, không hiển thị số chi tiết (04/11/2026)
+
+**[ĐÃ CHỐT THEO GHI CHÚ — Q303 D]** Người dùng chọn D/Khác và ghi chú cụ thể “chỉ hiện 2 thanh mà không có số chi tiết”. HUD khi chơi **hiển thị hai thanh đói và khát, không kèm số đói/khát hiện tại, tối đa hoặc phần trăm bằng chữ**. Không suy ra menu có hay không có số chi tiết; bố cục, màu, kích cỡ, hiệu ứng và cảnh báo còn chưa chốt. Không nhầm với Q302: thanh HP và số HP hiện tại/tối đa **luôn** hiển thị. Giữ §182 HUD tối giản, Q301 Level thường trực/thanh XP tạm, Q228 biểu tượng nâng cấp khi còn lượt. **[TRẠNG THÁI]** Chỉ chốt GDD, chưa code/compile/test Unity; không sửa `main`. Xem GDD Q303 trên `ai-context`; câu hỏi GDD mới kế tiếp **Q304**.
