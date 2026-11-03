@@ -3633,6 +3633,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG ĐỔI WORLD GENERATION]** Seed vẫn do game tạo ngẫu nhiên khi tạo World mới, quyết định cách sắp xếp **Chunk prefab thủ công nguyên khối** theo §118. Tính ngẫu nhiên của điểm xuất hiện không thay thế hệ Chunk bằng sinh địa hình/vật thể tự động.
 - **[PHÂN BIỆT HỒI SINH]** Nếu Player chết và kịp mua hồi sinh trong 5 giây, hồi sinh **ngay vị trí chết trong World hiện tại** với 50% MaxHP và giữ đồ; **không** áp dụng việc chọn Spawn ngẫu nhiên dành cho World mới. Nếu không hồi sinh trả tiền kịp, lượt cũ kết thúc, xóa Save World vừa kết thúc, tạo World mới Seed ngẫu nhiên, reset tiến trình và chọn Spawn ngẫu nhiên hợp lệ trong World mới.
 - **[SAVE/LOAD]** Khi tải lại một World đã lưu, không coi đó là lệnh **tạo World mới** để chọn điểm Spawn khởi đầu ngẫu nhiên lần nữa; giữ trạng thái Player theo dữ liệu lưu thực tế. Chưa chốt cách kỹ thuật chọn, ghi hay kiểm tra vị trí Spawn.
-- **[CHƯA CHỐT]** Tiêu chí chi tiết của vị trí “hợp lệ” ngoài việc có thể xuất hiện/đứng được (ví dụ gần Zimbo, vật cản, nơi nguy hiểm, địa hình, công trình); phạm vi chọn và độ xa; cách tìm vị trí dự phòng khi không tìm được điểm hợp lệ, tọa độ/thuật toán cụ thể. Không tự gán bán kính an toàn hoặc điểm Spawn prefab bắt buộc khi chưa được duyệt.
+- **[ĐÃ CHỐT SAU ĐÓ — XEM QUYẾT ĐỊNH MỚI NHẤT CUỐI GDD]** Ngoài việc Player đứng được, vị trí Spawn phải **tránh cả Zimbo và những khu vực nguy hiểm**. **[CHƯA CHỐT]** Cách đánh giá nguy hiểm, khoảng cách an toàn, phạm vi chọn, phương án dự phòng khi không tìm thấy vị trí và thuật toán cụ thể. Không tự gán bán kính an toàn hoặc điểm Spawn prefab bắt buộc khi chưa được duyệt.
 - **[TRẠNG THÁI]** Đã chốt hướng thiết kế GDD; **chưa code/compile/test Unity**, không sửa `main`; lưu trên `ai-context`.
+
+
+**[ĐÃ CHỐT — C: SPAWN WORLD MỚI TRÁNH ZIMBO VÀ KHU VỰC NGUY HIỂM, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Điều kiện an toàn khi Spawn ngẫu nhiên: C. Vị trí hợp lệ, tránh cả Zimbo lẫn những khu vực nguy hiểm khi xuất hiện”.
+
+- **[TIÊU CHÍ SPAWN]** Khi tạo World mới, hệ thống chọn **ngẫu nhiên một vị trí hợp lệ để Player đứng/xuất hiện**, đồng thời **tránh Zimbo** và **tránh những khu vực nguy hiểm khi Player xuất hiện**. Không chỉ kiểm tra chỗ đứng mà bỏ qua mối đe dọa gần vị trí Spawn.
+- **[PHẠM VI]** Áp dụng cho tất cả trường hợp **tạo World mới**, bao gồm World mới sau khi không hồi sinh trả tiền trong 5 giây. Không thay luật **hồi sinh trả tiền tại vị trí chết** trong World cũ. Tải lại Save hiện có cũng không phải một lần chọn Spawn của World mới.
+- **[GIỮ NGUYÊN THẾ GIỚI]** World mới dùng Seed ngẫu nhiên và các Chunk prefab thủ công theo §118. Quy tắc an toàn này không tự tạo vùng an toàn mới, xóa Zimbo, thay nội dung Chunk hoặc ép Spawn tại marker cố định.
+- **[CHƯA CHỐT]** Cách phân loại và nhận biết khu vực nguy hiểm; khoảng cách an toàn tối thiểu tới Zimbo/vùng nguy hiểm, thông số Inspector, kiểm tra trước hay sau khi spawn Zimbo; phương pháp tìm kiếm và cách xử lý khi chưa tìm được điểm đạt điều kiện. Không tự chốt khoảng cách, thuật toán hoặc mức bảo vệ sau Spawn.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế; **chưa code/compile/test Unity**, không chỉnh `main`.
 
