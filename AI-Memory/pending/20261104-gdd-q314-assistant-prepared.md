@@ -1,0 +1,3 @@
+Date context: 2026-11-04
+Event: message.prepared; capture_status=partial. Platform has not supplied a completed assistant message event or exact source IDs.
+Q314 decision B: One shared Min/Max money amount range for all Zimbo types; per-type money drop probabilities remain separately configurable under Q313. Manual pickup and HUD rules Q312 and Q310 unchanged. Design and Context updated on ai-context at GDD commit 2591f118d575b4f6ce83c47c5389332bbd786228 and Context commit cd7860921c0beca609b81c1a68ee1a0f935ae6fb; next question Q315 concerns whether money drops persist when Chunk unloads or Save/Load occurs. No gameplay code was modified.
