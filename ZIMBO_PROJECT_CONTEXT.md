@@ -2574,4 +2574,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 ## JY. GDD — Hết 5 giây không dùng tiền: reset lượt chơi (03/11/2026)
 
-**[ĐÍNH CHÍNH MỚI NHẤT]** Khi hết 5 giây mà Player không dùng tiền hồi sinh, lượt chơi hiện tại kết thúc và **toàn bộ tiến trình gameplay reset**, Player bắt đầu ở một nơi mới. Không tiếp tục dùng World, nhà/công trình, cấp/XP, nâng cấp, đồ hoặc tiền của lượt chơi trước. Chỉ khi kịp dùng tiền mới hồi sinh tại chỗ với 50% MaxHP, giữ trang bị. Quy tắc cũ ở §§177–179 về giữ World/level/XP khi hồi sinh **bị thay thế cho nhánh hết hạn 5 giây**. Chưa xác định nơi mới thuộc World mới hay World cũ đã reset sạch, và chưa chốt việc xử lý Save/Meta. GDD quyết định tại cuối file chính thức; chưa code/test Unity, không sửa `main`.
+**[ĐÍNH CHÍNH MỚI NHẤT]** Khi hết 5 giây mà Player không dùng tiền hồi sinh, lượt chơi hiện tại kết thúc và **toàn bộ tiến trình gameplay reset**, Player bắt đầu ở một nơi mới. Không tiếp tục dùng World, nhà/công trình, cấp/XP, nâng cấp, đồ hoặc tiền của lượt chơi trước. Chỉ khi kịp dùng tiền mới hồi sinh tại chỗ với 50% MaxHP, giữ trang bị. Quy tắc cũ ở §§177–179 về giữ World/level/XP khi hồi sinh **bị thay thế cho nhánh hết hạn 5 giây**. **Đã chốt nơi mới là World mới hoàn toàn (xem §JZ)**, không tái sử dụng World cũ chỉ reset sạch; việc xóa hay giữ save cũ và dữ liệu meta ngoài lượt chơi vẫn chưa chốt. GDD quyết định tại cuối file chính thức; chưa code/test Unity, không sửa `main`.
+
+
+## JZ. GDD — Hết hạn hồi sinh trả tiền thì tạo World mới hoàn toàn (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn: “Tạo World mới hoàn toàn, reset tiến trình và bắt đầu tại vị trí mới.” Khi hết **5 giây thực** mà Player không dùng tiền hồi sinh, kết thúc lượt chơi, **khởi tạo World mới hoàn toàn** và Player bắt đầu lại từ trạng thái khởi đầu của World mới, không mang tiến trình, đồ, tiền, nâng cấp, XP, công trình/Crafting và thay đổi World của lượt trước. Không phải reset sạch rồi tiếp tục World cũ. World mới theo quy tắc GDD: **06:00 ngày 01/01/2050**, Chunk prefab xếp theo seed (§118), recipe nâng cao mở theo World (§135). Khi kịp dùng tiền trong hạn, tiếp tục **World cũ**, hồi sinh tại chỗ với 50% MaxHP và giữ trang bị.
+
+**[CÒN MỞ]** World Save cũ bị xóa/ghi đè hay có thể vẫn lưu để xem hoặc tải lại; cơ chế seed mới và tọa độ spawn, dữ liệu meta ngoài lượt chơi. **[TRẠNG THÁI]** Quy tắc thiết kế, chưa code/compile/test Unity; không chỉnh `main`.
