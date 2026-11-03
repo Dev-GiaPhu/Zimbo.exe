@@ -250,6 +250,20 @@ Không đánh đồng các trạng thái trên.
 6. **Đối với GDD:** lựa chọn nhằm **giúp người dùng phản hồi nhanh**, không biến AI gợi ý thành thiết kế đã chốt. Chỉ khi người dùng xác nhận mới chuyển ý vào GDD đúng trạng thái. Các lựa chọn không giới hạn ý tưởng: có thể thêm mô tả riêng ở “Khác / Ghi chú”.
 7. **Tính tương thích:** nếu giao diện không hỗ trợ lựa chọn tương tác, dùng danh sách ngắn đánh số/chữ cái cùng lựa chọn “Khác: ...” và “Ghi chú: ...”; vẫn cho trả lời bằng lời thường.
 
+## 11C. Đánh số câu hỏi GDD và đối chiếu quyết định xuyên các cuộc trò chuyện
+
+**[BẮT BUỘC VỚI MỌI DỰ ÁN GAME CÓ GDD DÙNG CÂU HỎI]** Mỗi câu hỏi GDD **thực sự được đưa ra** phải có **mã/số câu liên tục, duy nhất, ổn định** (ví dụ `Q189`), hiển thị ngay tại **tiêu đề câu hỏi trong chat**; không được bỏ số chỉ vì đã chuyển sang ô lựa chọn tương tác hoặc vì khung GDD đã hoàn thành. "Không có câu tiếp theo bắt buộc" nghĩa là **không ép hỏi**, không có nghĩa dừng đánh số khi người dùng vẫn làm GDD.
+
+1. **Trước khi hỏi:** đọc GDD hiện hành và sổ câu hỏi trong chính GDD; xác định mã cuối, kiểm tra câu dự kiến chưa từng hỏi/chốt và có cơ sở thực tế trong dự án. Nếu là câu mới, dùng mã kế tiếp. Nếu là hỏi lại để làm rõ hoặc đính chính câu đã có, **giữ mã câu đó**, không tạo câu mới chỉ để đổi kết luận.
+2. **Trong giao diện:** tiêu đề phải có **`GDD — Câu NNN — [chủ đề]`**. Radio hoặc checkbox và mục Khác/Chưa quyết định, ô ghi chú vẫn hoạt động như §11B. **Nội dung gửi khi người dùng nhấn Xác nhận bắt buộc chứa cùng mã `QNNN`** kèm lựa chọn và ghi chú. Nếu người dùng trả lời bằng văn bản, liên kết câu trả lời tới đúng mã đã hỏi, không cấp số mới.
+3. **Khi người dùng xác nhận:** cập nhật GDD với mã câu, đáp án, ghi chú tự do, trạng thái chốt/chưa chốt/đã hủy/đã đính chính và liên kết quyết định mới nhất; cập nhật **sổ câu hỏi chính thức nằm trong GDD**. Project Context chỉ tham chiếu mã và trạng thái câu gần nhất, không dùng chữ cái mục như `KN`, `KO` thay số câu. Mỗi phản hồi về quyết định phải hiện số câu tương ứng.
+4. **Không thay đổi số lịch sử:** Q1–Q188 giữ nguyên. Những câu bổ sung sau Q188 trước khi có quy tắc đánh số đã được **gán số hồi tố với nguồn/phạm vi ghi rõ** trong phụ lục GDD, phân biệt dữ kiện lịch sử và số mới khôi phục; không tuyên bố số đó từng xuất hiện trong giao diện cũ. Không gán hai mã cho cùng một câu hoặc tái sử dụng mã của câu bị hủy.
+5. **Câu nào được chốt?** Nhãn A/B/C/D chỉ là cách trả lời, **ghi chú tự do và đính chính mới nhất có thể thay thế nội dung cũ**. Ghi trạng thái `ĐÃ CHỐT`, `CHỐT MỘT PHẦN`, `CHƯA CHỐT`, `ĐÃ ĐÍNH CHÍNH` hoặc `HỦY` theo đúng nguồn, không tự suy ra quyết định từ một câu chưa trả lời.
+6. **Rà soát trước gửi:** (i) tiêu đề có mã câu; (ii) nút gửi kèm cùng mã; (iii) GDD lưu mã và đáp án; (iv) sổ câu GDD và hồ sơ bàn giao chỉ tới đúng mã; (v) mã kế tiếp không trùng; (vi) câu hỏi có giá trị, không giả định game có cơ chế không tồn tại. Nếu không kiểm chứng được chỉ mục, không tự đoán số hoặc nói đã đồng bộ.
+
+**[ÁP DỤNG ZIMBO.EXE — 03/11/2026]** GDD đã có Q1–Q188. Phụ lục B khôi phục Q189–Q282 từ lịch sử sau Q188; **mã cho câu hỏi GDD mới tiếp theo là Q283** tại thời điểm ghi quy tắc này, với điều kiện chưa có câu mới nào được xác nhận sau đó. Cần kiểm tra lại sổ câu trước mỗi lần sử dụng.
+
+
 ## 12. Định dạng bàn giao sau mỗi thay đổi code
 
 Khi trả lời một yêu cầu sửa hoặc thêm tính năng, ưu tiên cấu trúc sau:
@@ -279,6 +293,7 @@ Không thêm một hệ thống hoặc công đoạn cài đặt không cần th
 - [ ] **Ba vai trò tách biệt:** `main` chỉ mã dự án thật và không chứa công cụ/tài liệu AI; `ai-context` chỉ GDD/quy tắc/bối cảnh/tiến độ/bàn giao; **nhánh bộ nhớ riêng** chỉ lưu sự kiện/tệp/archive, không sao chép nguồn chính thức. Đã kiểm tra HEAD và diff từng nhánh.
 - [ ] Đối với dự án game: đã đọc GDD của chính dự án; ghi nhận ý tưởng/quyết định mới đúng trạng thái, lưu trên `ai-context` khi được phép; không đề xuất lệch design; ưu tiên hỏi một khoảng trống thiết kế quan trọng nếu cần.
 - [ ] Khi hỏi để người dùng chọn/duyệt: ưu tiên lựa chọn nhanh đúng loại (radio/checkbox), **luôn có Khác và chỗ ghi chú tự do**, ít mục, không tạo form chiếm chỗ không cần thiết.
+- [ ] Với câu hỏi GDD: tiêu đề và nút xác nhận phải mang cùng mã `QNNN`; GDD và chỉ mục câu hỏi lưu mã/đáp án/trạng thái, Context trỏ tới mã; giữ số khi sửa hoặc hủy câu; không bỏ số vì dùng giao diện lựa chọn.
 - [ ] Với hệ thống ghi hội thoại đã được tích hợp: mỗi **lượt người dùng + phản hồi AI hoàn tất** đúng **một commit trên nhánh bộ nhớ**, có `turn_id`/event gốc/kiểm chứng/push; khi thiếu adapter hoặc final thì báo CHƯA ĐỒNG BỘ, không nói đã lưu tự động.
 - [ ] Không ghi repository hoặc tạo commit ngoài đúng quyền người dùng cấp.
 - [ ] Không đưa thông tin của dự án trước sang dự án mới.
