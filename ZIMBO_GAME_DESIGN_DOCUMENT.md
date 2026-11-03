@@ -4007,6 +4007,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 
+#### Câu GDD Q295 — Quy tắc làm tròn XP
+
+**[ĐÃ CHỐT — A: LÀM TRÒN LÊN, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q295 — Quy tắc làm tròn XP: A. Làm tròn lên”.
+
+- **[NGƯỠNG XP LÊN LEVEL]** Khi áp dụng tỷ lệ tăng ngưỡng XP cần cho Level tiếp theo theo Q287 mà kết quả có phần thập phân, dùng làm tròn **lên số nguyên** (`ceil`); nếu đã là số nguyên thì giữ nguyên. Giữ cơ chế tăng ngưỡng theo tỷ lệ phần trăm qua từng Level, không tự chốt XP đầu hoặc phần trăm tăng.
+- **[XP RƠI TỪ ZIMBO]** Giá trị XP thưởng tính từ loại Zimbo và ngày World theo Q288–Q290 cũng áp dụng làm tròn **lên số nguyên** khi có phần thập phân. Q290 vẫn yêu cầu tăng lũy tiến theo XP của ngày World trước. Giá trị XP thực tế của một vật XP được chốt tại thời điểm Zimbo chết (Q291), mỗi Zimbo rơi đúng một vật (Q292).
+- **[VÍ DỤ]** 10,2 XP được tính thành 11 XP; 15 XP nguyên vẫn là 15 XP. Ví dụ chỉ làm rõ quy tắc làm tròn, không phải mức XP cân bằng đã được duyệt.
+- **[BẢO TOÀN QUYẾT ĐỊNH]** Giữ nguyên Q281–Q294 về rơi/hút/lưu XP, lên nhiều Level liên tiếp, lượt nâng cấp chờ và XP dư; Level Player không có trần. Không tự quyết XP khởi điểm, tỷ lệ tăng, cách lưu số rất lớn hoặc thông số cân bằng khác.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa viết code, compile hay kiểm thử Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4121,5 +4131,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q292** | Số vật XP rơi khi một Zimbo bị tiêu diệt | A | Đã chốt — mỗi Zimbo rơi một vật chứa toàn bộ XP |
 | **Q293** | XP nhận được đủ để lên nhiều Level | A | Đã chốt — lên tất cả Level đủ XP, cộng lượt nâng cấp chờ theo Level, giữ XP dư |
 | **Q294** | Giới hạn Level tối đa của Player | A | Đã chốt — không giới hạn Level Player, tiếp tục nhận XP và lên Level |
+| **Q295** | Quy tắc làm tròn XP | A | Đã chốt — làm tròn lên cho cả ngưỡng XP lên Level và XP thưởng Zimbo |
 
-**Tổng kiểm kê:** 106 câu/mục truy vết bổ sung, **Q189–Q294**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q295**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 107 câu/mục truy vết bổ sung, **Q189–Q295**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q296**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
