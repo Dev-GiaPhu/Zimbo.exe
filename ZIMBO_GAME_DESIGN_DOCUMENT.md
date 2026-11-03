@@ -3617,3 +3617,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Mỗi vị trí tối đa một Reroll mua thêm sau lượt miễn phí. Giá tăng theo tỷ lệ %, làm tròn lên số nguyên, không có giá trần; giá khởi điểm và tỷ lệ tăng chỉnh Inspector, bộ đếm thuộc World. Không mở rộng quyết định này sang UI hồi sinh bằng tiền.
 - **[TRẠNG THÁI]** GDD đã chốt; chưa code hoặc test Unity. Không sửa gameplay trên `main`.
 
+
+**[ĐÃ CHỐT — B: ẨN NÚT HỒI SINH TRẢ TIỀN KHI PLAYER KHÔNG ĐỦ TIỀN, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Xử lý nút hồi sinh khi không đủ tiền: B. Ẩn nút hồi sinh khi không đủ tiền”.
+
+- **[UI HỒI SINH]** Trong cửa sổ 5 giây để Player quyết định hồi sinh trả tiền sau khi chết, nếu Player **không đủ số tiền cần thiết** theo mức giá hồi sinh cố định cấu hình trong Unity Inspector, **ẩn nút hồi sinh bằng tiền**; không hiển thị nút disabled và không cho bấm nút để rồi báo thiếu tiền.
+- **[PHÂN BIỆT VỚI REROLL]** Chỉ UI hồi sinh có luật **ẩn nút khi thiếu tiền**. Với mua thêm Reroll, khi thiếu tiền nhưng còn ứng viên hợp lệ thì **giữ nút disabled, hiện giá và trạng thái không đủ tiền** theo quyết định đã chốt. Hai giao dịch không dùng chung quy tắc hiển thị.
+- **[THỜI GIAN VÀ KẾT THÚC LƯỢT]** Không đủ tiền **không tự dừng hoặc kéo dài** thời hạn 5 giây thực. Trong cửa sổ này gameplay/World vẫn Pause, bộ đếm và UI vẫn hoạt động. Nếu không hồi sinh trả tiền thành công trước khi hết hạn, **kết thúc lượt, xóa Save World vừa kết thúc, tạo World mới hoàn toàn với Seed ngẫu nhiên và reset tiến trình**. Nếu đủ tiền và mua hợp lệ trong hạn thì tiếp tục World cũ, hồi sinh tại vị trí chết với 50% MaxHP và giữ trang bị.
+- **[PHẠM VI CHƯA CHỐT]** Chưa chọn riêng việc có hiển thị giá hồi sinh bằng nhãn ngoài nút đã ẩn, giao diện báo lý do nút biến mất, chi tiết xử lý nếu số dư thay đổi ngay trong cửa sổ và trình tự giao dịch ở sát mốc hết thời gian. Không tự suy ra từ quyết định ẩn nút.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế; **chưa viết code/compile/test Unity**. Chỉ cập nhật tài liệu `ai-context`, không sửa `main`.
+
