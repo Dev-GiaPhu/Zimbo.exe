@@ -2680,3 +2680,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## KS. Q285 — XP được hút xuyên công trình/vật cản (03/11/2026)
 
 **[ĐÃ CHỐT — A]** Khi vật XP trong phạm vi hút, XP bay dần xuyên qua tường, công trình hoặc vật cản để tới Player; không bị chặn và không phải tìm đường vòng. XP chỉ cộng khi chạm Player (Q281). Vật XP còn riêng (Q283), không tự biến mất theo thời gian (Q284), và giữ qua Chunk unload/Save/Load cùng World (Q282). Chưa chốt xử lý khi Player rời phạm vi hút lúc XP đang bay, tốc độ hút và chi tiết khôi phục. **Chỉ GDD, chưa triển khai/test Unity.** Nguồn chi tiết: GDD chính thức Q284–Q285 trên `ai-context`. **Mã câu hỏi mới kế tiếp: Q286**.
+
+
+## KT. Q286 — XP đang hút ngừng bay khi Player ra ngoài phạm vi (03/11/2026)
+
+**[ĐÃ CHỐT — Q286 B]** Khi Player di chuyển khiến XP đang được hút nằm ngoài phạm vi hút, **vật XP dừng di chuyển và ở lại đúng vị trí hiện tại**, không tiếp tục đuổi theo Player và không quay về vị trí rơi ban đầu. Khi Player tiến gần đủ để vật XP nằm trong phạm vi hút trở lại, XP tiếp tục bay dần đến Player và chỉ được cộng khi chạm (Q281). Các luật XP **tồn tại riêng, không gộp (Q283); lưu/khôi phục qua Chunk unload và Save/Load cùng World (Q282); không tự biến mất theo thời gian (Q284); hút xuyên vật cản (Q285)** giữ nguyên. Chưa chốt tốc độ/gia tốc hút, trạng thái vị trí/vận tốc khi Load, kỹ thuật tối ưu. **[TRẠNG THÁI]** Chỉ GDD, chưa viết code/compile/test Unity. GDD `Q286` trên `ai-context` là nguồn chuẩn; câu mới tiếp theo **Q287**, phải kiểm tra chỉ mục trước khi hỏi.
