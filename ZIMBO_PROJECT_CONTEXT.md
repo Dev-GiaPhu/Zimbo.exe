@@ -2746,3 +2746,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## LI. Q301 — Level hiện thường trực, thanh XP hiện tạm khi nhận XP/lên Level (04/11/2026)
 
 **[ĐÃ CHỐT — Q301 B]** HUD Game V1 theo §182 vẫn tối giản: **Level hiện tại của Player luôn hiển thị**, còn **thanh tiến độ XP chỉ xuất hiện tạm thời khi Player nhận XP hoặc lên Level**, không luôn bật. Nhận XP nghĩa là vật XP chạm Player và được cộng XP theo Q281, không phải lúc vật đang bay đến. Giữ Q228: biểu tượng nâng cấp kèm số lượt đang chờ chỉ hiện khi có lượt; giữ Q293 về lên nhiều Level và tích lũy lượt chờ. **[CHƯA CHỐT]** Thời lượng xuất hiện/ẩn thanh XP, hiệu ứng, vị trí, hiện số XP chi tiết, làm mới khi nhận liên tục. **[TRẠNG THÁI]** Chỉ GDD, chưa code/compile/test Unity; không sửa `main`. Xem GDD Q301 trên `ai-context`; câu mới kế tiếp **Q302**.
+
+## LJ. Q302 — Luôn hiện thanh HP và số HP hiện tại/tối đa trên HUD (04/11/2026)
+
+**[ĐÃ CHỐT — Q302 A]** Trong khi Player đang chơi World, HUD **luôn hiển thị thanh HP kèm số HP hiện tại và HP tối đa**. Cập nhật thanh và số theo HP thực của Player khi HP thay đổi, không ẩn thanh HP lúc bình thường hoặc giấu số chi tiết. Giữ §182 HUD tối giản, Q301 Level luôn hiện/thanh XP chỉ tạm hiện khi nhận XP hoặc lên Level, Q228 biểu tượng lượt nâng cấp chỉ hiện khi có lượt. Vị trí, màu, kích thước, hiệu ứng và cảnh báo HP thấp chưa chốt. **[TRẠNG THÁI]** Chỉ GDD, chưa code/compile/test Unity, không sửa `main`. Xem GDD Q302 trên `ai-context`; câu hỏi mới kế tiếp **Q303**.
