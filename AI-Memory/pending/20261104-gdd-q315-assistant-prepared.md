@@ -1,0 +1,3 @@
+Ngày ngữ cảnh: 2026-11-04
+Trạng thái: message.prepared, capture_status=partial. Không có callback xác nhận phát hành message.completed; chưa có ID hoặc timestamp nguồn.
+Phản hồi dự kiến: GDD Q315 A đã chốt, tiền Zimbo rơi chưa nhặt được giữ qua Chunk unload/reload và Save/Load, không cộng tự động vào ví. Quyết định lưu GDD tại commit 54a3790eb1a3550dffbae52b593a17d85c642293, Context tại commit 01975c195a68526de1b1f3642a1592dc5394ca5d. Tin user lưu tại commit 580ab5777d474f6b1ecd07f094b8f8cc45e5410d. Q316 tiếp theo: thời gian tồn tại của vật tiền chưa nhặt trên mặt đất; A tồn tại tới khi nhặt/World kết thúc, B tự biến mất sau thời lượng chỉnh Inspector, C khác, D chưa quyết định. Chưa sửa main hoặc chạy Unity.
