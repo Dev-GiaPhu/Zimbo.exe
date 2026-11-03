@@ -3637,7 +3637,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đã chốt hướng thiết kế GDD; **chưa code/compile/test Unity**, không sửa `main`; lưu trên `ai-context`.
 
 
-**[ĐÃ CHỐT — C: SPAWN WORLD MỚI TRÁNH ZIMBO VÀ KHU VỰC NGUY HIỂM, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Điều kiện an toàn khi Spawn ngẫu nhiên: C. Vị trí hợp lệ, tránh cả Zimbo lẫn những khu vực nguy hiểm khi xuất hiện”.
+**[QUYẾT ĐỊNH CŨ ĐÃ ĐƯỢC ĐÍNH CHÍNH — SPAWN WORLD MỚI, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Điều kiện an toàn khi Spawn ngẫu nhiên: C. Vị trí hợp lệ, tránh cả Zimbo lẫn những khu vực nguy hiểm khi xuất hiện”.
 
 - **[TIÊU CHÍ SPAWN]** Khi tạo World mới, hệ thống chọn **ngẫu nhiên một vị trí hợp lệ để Player đứng/xuất hiện**, đồng thời **tránh Zimbo** và **tránh những khu vực nguy hiểm khi Player xuất hiện**. Không chỉ kiểm tra chỗ đứng mà bỏ qua mối đe dọa gần vị trí Spawn.
 - **[PHẠM VI]** Áp dụng cho tất cả trường hợp **tạo World mới**, bao gồm World mới sau khi không hồi sinh trả tiền trong 5 giây. Không thay luật **hồi sinh trả tiền tại vị trí chết** trong World cũ. Tải lại Save hiện có cũng không phải một lần chọn Spawn của World mới.
@@ -3645,3 +3645,4 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Cách phân loại và nhận biết khu vực nguy hiểm; khoảng cách an toàn tối thiểu tới Zimbo/vùng nguy hiểm, thông số Inspector, kiểm tra trước hay sau khi spawn Zimbo; phương pháp tìm kiếm và cách xử lý khi chưa tìm được điểm đạt điều kiện. Không tự chốt khoảng cách, thuật toán hoặc mức bảo vệ sau Spawn.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế; **chưa code/compile/test Unity**, không chỉnh `main`.
 
+**[ĐÍNH CHÍNH MỚI NHẤT — SPAWN WORLD MỚI]** Theo ghi chú người dùng: điểm Spawn phải đứng được, không bị công trình chiếm chỗ và tránh Zimbo. Không tồn tại cơ chế khu vực nguy hiểm riêng như nội dung AI đã giả định. Bỏ yêu cầu vùng nguy hiểm khỏi quy tắc hiện hành. Chưa chốt số đo khoảng cách cụ thể và không đặt câu hỏi nhỏ không có căn cứ. Phải kiểm tra GDD và dữ liệu Unity trước khi hỏi. Chưa triển khai code; nhánh main giữ nguyên.
