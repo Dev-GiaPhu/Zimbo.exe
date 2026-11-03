@@ -3904,6 +3904,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 
+#### Câu GDD Q287 — Quy luật XP cần để lên cấp
+
+**[ĐÃ CHỐT — C: XP YÊU CẦU TĂNG THEO TỶ LỆ PHẦN TRĂM SAU MỖI LEVEL, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q287 — Quy luật XP cần để lên cấp: C. XP yêu cầu tăng theo tỷ lệ phần trăm sau mỗi Level”.
+
+- **[TIẾN TRÌNH LEVEL]** Mức XP cần tích lũy để từ Level hiện tại lên Level kế tiếp **tăng theo phần trăm sau mỗi lần Player lên Level**. Đây không phải mô hình ngưỡng XP giữ nguyên mỗi Level hoặc cộng thêm một lượng XP cố định độc lập với Level.
+- **[INSPECTOR]** XP yêu cầu ban đầu và **tỷ lệ phần trăm tăng qua mỗi Level** là các thông số cần chỉnh được trong Unity Inspector để cân bằng. Chưa chọn các giá trị mặc định hoặc mức cân bằng cụ thể. Tính toán phần trăm cần được triển khai nhất quán theo tiến trình Level; **cách làm tròn XP cần cho mỗi Level và xử lý dữ liệu số lớn chưa chốt**.
+- **[KHÔNG ĐỔI CÁCH NHẶT XP]** Q281–Q286 vẫn giữ nguyên: từng vật XP từ Zimbo rơi riêng, được hút từ từ trong phạm vi Player, xuyên vật cản, dừng khi Player đi khỏi phạm vi, tiếp tục khi vào lại và **chỉ cộng lúc chạm**; vật XP chưa nhặt không tự mất theo thời gian, phải được lưu qua Chunk unload và Save/Load trong cùng World.
+- **[LIÊN KẾT CÁC HỆ THỐNG]** Khi chết theo cơ chế đã chốt mà vẫn tiếp tục cùng World, Level và phần XP đang tích lũy được giữ (GDD §179); không tự thay đổi số lượt chọn thẻ được phép nhận, pool thẻ, số lượt đang chờ, hoặc giới hạn tổng lượt chọn thẻ từ các quyết định khác. Công thức XP tăng phần trăm **không đồng nghĩa có giới hạn Level tối đa**.
+- **[CHƯA CHỐT]** Xử lý XP vượt ngưỡng một hay nhiều Level trong một lần nhận, quy tắc làm tròn, giá trị XP ban đầu, tỷ lệ tăng cụ thể và giới hạn số học. Không tự đặt thông số thành thiết kế đã xác nhận.
+- **[TRẠNG THÁI]** Mới chốt GDD, chưa viết code, compile hay kiểm thử Unity; không chỉnh `main` hoặc gameplay.
+
+
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4010,5 +4023,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q284** | Thời gian tồn tại của XP chưa nhặt | A | Đã chốt — không tự mất theo thời gian, tồn tại đến khi nhặt hoặc World kết thúc |
 | **Q285** | XP bị công trình hoặc vật cản chắn | A | Đã chốt — XP hút và bay xuyên qua vật cản đến Player |
 | **Q286** | XP đang được hút khi Player đi ra xa | B | Đã chốt — XP dừng lại tại chỗ, hút tiếp khi Player trở vào phạm vi |
+| **Q287** | Quy luật XP cần để lên cấp | C | Đã chốt — XP yêu cầu tăng theo tỷ lệ % sau mỗi Level |
 
-**Tổng kiểm kê:** 98 câu/mục truy vết bổ sung, **Q189–Q286**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q287**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 99 câu/mục truy vết bổ sung, **Q189–Q287**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q288**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
