@@ -3608,3 +3608,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT VÀ LƯU Ý TRIỂN KHAI]** Chưa có giá khởi điểm, tỷ lệ tăng %, quy tắc UI khi thiếu tiền hoặc chi tiết kiểu số/giới hạn kỹ thuật để tránh tràn số trong code. Giới hạn kiểu số khi triển khai là vấn đề an toàn kỹ thuật, **không được tự biến thành trần giá gameplay**. Giá hồi sinh trả tiền vẫn cố định, độc lập giá Reroll.
 - **[TRẠNG THÁI]** Mới chốt thiết kế GDD; **chưa viết code, compile hay kiểm thử Unity**. Chỉ chỉnh GDD/Context trên `ai-context`, không tác động `main`.
 
+
+**[ĐÃ CHỐT — A: NÚT REROLL BỊ VÔ HIỆU HÓA KHI KHÔNG ĐỦ TIỀN, 03/11/2026]** Người dùng chọn: “GDD — Xử lý khi không đủ tiền mua Reroll: A. Giữ nút nhưng vô hiệu hóa, vẫn hiện giá và trạng thái không đủ tiền”.
+
+- **[GIAO DIỆN]** Khi một vị trí thẻ đã dùng lượt Reroll miễn phí, vẫn được mua thêm theo giới hạn đã chốt, còn ứng viên thay thế hợp lệ, nhưng Player thiếu tiền: **giữ nút mua hiện trên giao diện, chuyển sang trạng thái disabled, đồng thời hiển thị giá tiền hiện tại và trạng thái không đủ tiền**.
+- **[GIAO DỊCH]** Khi nút disabled vì không đủ tiền, không mua, không thay thẻ, không trừ tiền và không cộng lượt mua thành công.
+- **[KHÔNG CÓ ỨNG VIÊN]** Quy tắc cũ vẫn ưu tiên: **không có thẻ hợp lệ thay thế thì ẩn nút Reroll**, thay vì hiển thị nút disabled. Thiếu tiền và không có ứng viên hợp lệ là hai tình huống khác nhau.
+- **[GIỮ NGUYÊN]** Mỗi vị trí tối đa một Reroll mua thêm sau lượt miễn phí. Giá tăng theo tỷ lệ %, làm tròn lên số nguyên, không có giá trần; giá khởi điểm và tỷ lệ tăng chỉnh Inspector, bộ đếm thuộc World. Không mở rộng quyết định này sang UI hồi sinh bằng tiền.
+- **[TRẠNG THÁI]** GDD đã chốt; chưa code hoặc test Unity. Không sửa gameplay trên `main`.
+
