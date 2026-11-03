@@ -4220,6 +4220,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[RANH GIỚI]** Chưa chốt giá trị số Min/Max, cách phân phối giá trị ngẫu nhiên trong khoảng và quy tắc làm tròn; không tự tạo hệ số tiền theo loại Zimbo hoặc tăng tiền theo ngày World. Khi tiền rơi thì giữ Q312: vật tiền nằm trên mặt đất, Player chủ động nhặt mới cộng vào số dư thường trực của HUD theo Q310. Không thay quyết định về ba nguồn tiền Q311.
 - **[TRẠNG THÁI]** Quyết định GDD; chưa code, compile hoặc kiểm thử Unity cho tiền rơi. Không thay đổi nhánh `main`.
 
+
+#### Câu GDD Q315 — Tiền chưa nhặt khi Chunk unload hoặc Save/Load
+
+**[ĐÃ CHỐT — A: GIỮ NGUYÊN QUA CHUNK UNLOAD VÀ SAVE/LOAD, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q315 — Tiền chưa nhặt khi Chunk unload hoặc Save/Load: A. Giữ nguyên qua Chunk unload và Save/Load”.
+
+- **[BẢO TOÀN TRẠNG THÁI VẬT TIỀN]** Các vật tiền đã rơi từ Zimbo nhưng **Player chưa nhặt** phải được giữ lại trong **World hiện tại** khi Chunk chứa vật tiền unload/reload hoặc khi Save/Load. Khi Chunk được load trở lại hay World được tải từ Save, vật tiền vẫn tồn tại với **vị trí và số tiền tương ứng**; không xóa, không tự chuyển vào ví, không cho nhận trùng tiền.
+- **[QUY TẮC NHẶT]** Giữ Q312: Player phải chủ động nhặt vật tiền mới cộng số tiền vào ví và cập nhật HUD Q310. XP tiếp tục có quy tắc giữ qua Chunk unload/Save/Load riêng tại Q282; Q315 **không áp dụng tự hút XP cho tiền** hoặc sửa cơ chế XP.
+- **[RANH GIỚI WORLD]** Quy tắc bảo toàn chỉ áp dụng trong **cùng World**. Khi lượt World kết thúc và Save World cũ bị xóa theo Q267–Q268, không chuyển vật tiền chưa nhặt sang World mới. Chưa quyết thời hạn tồn tại theo thời gian World của vật tiền, nếu có; Q315 không mặc nhiên cấm mọi cơ chế dọn vật tiền theo thời gian.
+- **[KHÔNG ĐỔI NGUỒN TIỀN]** Q313 giữ xác suất rơi riêng theo loại Zimbo; Q314 giữ Min/Max tiền chung; Q311 giữ ba nguồn tiền là thẻ Nhận tiền, Zimbo và Loot. Q315 chưa quyết cách lưu tiền phát sinh trong Loot, thao tác/phím nhặt hay số vật tiền rơi.
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa triển khai code hoặc test Unity. Không sửa nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4354,5 +4365,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q312** | Cách nhận tiền từ Zimbo | B | Đã chốt — vật tiền rơi trên đất, Player chủ động nhặt, không tự hút |
 | **Q313** | Xác suất và khoảng tiền rơi từ Zimbo | B + ghi chú | Đã chốt — tỷ lệ rơi riêng theo loại, số tiền ngẫu nhiên trong khoảng; Min/Max chưa chốt |
 | **Q314** | Khoảng tiền rơi theo từng loại Zimbo | B | Đã chốt — một khoảng Min/Max tiền chung, tỷ lệ rơi vẫn riêng theo loại |
+| **Q315** | Tiền chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã chốt — bảo toàn vật tiền chưa nhặt trong cùng World qua Chunk unload và Save/Load |
 
-**Tổng kiểm kê:** 126 câu/mục truy vết bổ sung, **Q189–Q314**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q315**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 127 câu/mục truy vết bổ sung, **Q189–Q315**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q316**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
