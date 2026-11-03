@@ -4134,6 +4134,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ HUD]** Giữ §182 HUD tối giản, Q302 HP kèm số luôn hiển thị, Q303 hai thanh đói/khát không số, Q304 không hiển thị thông tin vũ khí đang cầm thường trực và Q228 biểu tượng nâng cấp kèm lượt chờ chỉ khi có lượt.
 - **[TRẠNG THÁI]** Đây là quyết định GDD; chưa triển khai code, compile hoặc kiểm thử Unity. Không sửa nhánh `main`.
 
+
+#### Câu GDD Q307 — Hiển thị số lượng đạn trên HUD
+
+**[ĐÃ CHỐT — A: LUÔN HIỂN THỊ SỐ ĐẠN KHI PLAYER CẦM SÚNG, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q307 — Hiển thị số lượng đạn trên HUD: A. Luôn hiển thị số đạn khi cầm súng”.
+
+- **[HIỂN THỊ THƯỜNG TRỰC]** Khi Player đang trang bị **súng**, HUD luôn hiển thị **số viên đạn hiện có trong băng / sức chứa tối đa của băng**. Số liệu phải phản ánh trạng thái băng đạn hiện hành của khẩu súng đang cầm; không chỉ xuất hiện thoáng qua khi bắn, nạp đạn hoặc đổi súng. Ví dụ định dạng minh họa: `7 / 12` (không phải số liệu cân bằng đã chốt).
+- **[PHẠM VI ÁP DỤNG]** Chỉ khẳng định hiển thị khi **đang cầm súng**. Q307 không buộc hiện số đạn khi cầm Bat/vũ khí cận chiến hoặc không cầm súng; không tự tạo trường “đạn dự trữ” hay giá trị vô hạn. Cách xử lý loại vũ khí không có băng đạn, định dạng đạn dự trữ (nếu về sau có), vị trí và hình thức trình bày chưa được quyết định ở câu này.
+- **[KHÔNG MÂU THUẪN Q304]** Q304 chỉ loại **tên/biểu tượng vũ khí đang trang bị** khỏi HUD thường trực và chuyển thông tin vũ khí sang Inventory; **số đạn là thông tin chiến đấu độc lập**, được Q307 cho phép hiển thị thường trực khi cầm súng.
+- **[ĐỒNG BỘ THÔNG TIN]** Khi triển khai về sau, số đạn phải cập nhật theo dữ liệu thực tế của súng đang cầm (bắn, nạp, đổi súng và Load). Không thay đổi cơ chế nạp thủ công, trạng thái băng đạn riêng từng WeaponData hoặc Shotgun nạp từng viên đã ghi nhận trong hồ sơ kỹ thuật; Q307 chỉ quyết định HUD, không phải yêu cầu sửa gameplay.
+- **[GIỮ NGUYÊN HUD]** §182 HUD tối giản, Q301 Level thường trực/thanh XP tạm hiện, Q302 HP với số hiện tại/tối đa, Q303 hai thanh đói/khát không số, Q228 biểu tượng lượt nâng cấp đang chờ, Q305–Q306 bộ đếm và số XP giữ nguyên.
+- **[TRẠNG THÁI]** Đã chốt thiết kế GDD; chưa viết code, compile hoặc test Unity cho HUD số đạn. Không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4260,5 +4272,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q304** | Hiển thị vũ khí đang trang bị trên HUD | C | Đã chốt — không hiện biểu tượng/tên vũ khí thường trực, xem Inventory |
 | **Q305** | Thời gian hiển thị thanh XP trên HUD | A | Đã chốt — làm mới thời gian mỗi lần nhận XP/lên Level, thời lượng chỉnh Inspector |
 | **Q306** | Thông tin số trên thanh XP tạm thời của HUD | B | Đã chốt — hiển thị XP đang tích lũy / ngưỡng XP lên Level tiếp theo |
+| **Q307** | Hiển thị số lượng đạn trên HUD | A | Đã chốt — luôn hiển thị số đạn hiện tại / sức chứa băng khi cầm súng |
 
-**Tổng kiểm kê:** 118 câu/mục truy vết bổ sung, **Q189–Q306**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q307**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 119 câu/mục truy vết bổ sung, **Q189–Q307**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q308**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
