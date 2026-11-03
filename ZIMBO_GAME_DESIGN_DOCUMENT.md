@@ -4091,6 +4091,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHẠM VI CHƯA CHỐT]** Chưa quyết định vị trí/kích thước thanh HP, định dạng số chi tiết, màu sắc, hiệu ứng mất/hồi HP, thông báo HP thấp hoặc cách hiển thị HP trong các menu và cửa sổ chết/hồi sinh. Không tự áp thêm hành vi/cảnh báo hoặc sửa cơ chế máu trong gameplay.
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD; chưa code/compile/test Unity. Không thay đổi gameplay hay nhánh `main`.
 
+#### Câu GDD Q303 — Hiển thị đói và khát trên HUD
+
+**[ĐÃ CHỐT — D + GHI CHÚ ƯU TIÊN: CHỈ HIỆN HAI THANH ĐÓI/KHÁT, KHÔNG CÓ SỐ CHI TIẾT, 04/11/2026]** Người dùng trả lời nguyên văn: “GDD — Q303 — Hiển thị đói và khát trên HUD: D. Khác / Chưa quyết định” và ghi chú “chỉ hiện 2 thanh mà không có số chi tiết”. **Ghi chú tự do là quyết định cụ thể cần ưu tiên hơn nhãn D**; không ghi nhận chung là toàn bộ nội dung còn chưa chốt.
+
+- **[THÀNH PHẦN HIỂN THỊ]** HUD chỉ hiển thị **hai thanh trạng thái** cho **đói** và **khát**. Hai thanh thể hiện mức trạng thái tương ứng để Player theo dõi trong khi chơi, không yêu cầu hiển thị bằng con số.
+- **[KHÔNG CÓ SỐ CHI TIẾT TRÊN HUD]** Không hiển thị số đói/khát hiện tại, tối đa hoặc phần trăm bằng chữ kèm hai thanh HUD. Không áp dụng phương án Q303 A (hai thanh kèm số) hoặc tự thêm nhãn số. **Chưa có xác nhận rằng menu phải hoặc không được hiển thị số chi tiết**, nên không thêm quy tắc về menu từ câu này.
+- **[THỜI ĐIỂM HIỂN THỊ]** Cách nói “chỉ hiện 2 thanh” trong ngữ cảnh lựa chọn hiển thị HUD được ghi nhận là **hai thanh đói và khát xuất hiện trên HUD khi Player chơi**, không yêu cầu cơ chế chỉ hiện thoáng qua lúc chỉ số thay đổi. Không tự quyết vị trí, kích thước, màu sắc, ngưỡng cảnh báo hay hiệu ứng.
+- **[GIỮ NGUYÊN CÁC QUY TẮC ĐÃ CHỐT]** Giữ §182 HUD tối giản, Q301 Level luôn hiện và thanh XP tạm hiện khi nhận XP/lên Level, Q302 thanh HP **kèm số HP hiện tại và tối đa** luôn hiện, Q228 biểu tượng lượt chọn nâng cấp chỉ hiện khi có lượt. Lựa chọn không hiện số đói/khát **không thay đổi cách thể hiện HP đã chốt** hoặc tác động sinh tồn của đói/khát.
+- **[TRẠNG THÁI]** Đây là quyết định thiết kế GDD, chưa code/compile/test Unity; không sửa nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4213,5 +4223,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q300** | Thời điểm bắt đầu tăng XP Zimbo theo ngày World | A | Đã chốt — ngày đầu dùng XP cơ sở, bắt đầu tăng từ ngày thứ hai |
 | **Q301** | Hiển thị Level và XP trên HUD | B | Đã chốt — Level luôn hiện, thanh XP tạm hiện khi nhận XP hoặc lên Level |
 | **Q302** | Cách hiển thị HP của Player trên HUD | A | Đã chốt — luôn hiện thanh HP kèm số HP hiện tại và tối đa |
+| **Q303** | Hiển thị đói và khát trên HUD | D + ghi chú | Đã chốt theo ghi chú — chỉ hiện 2 thanh, không số chi tiết |
 
-**Tổng kiểm kê:** 114 câu/mục truy vết bổ sung, **Q189–Q302**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q303**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 115 câu/mục truy vết bổ sung, **Q189–Q303**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q304**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
