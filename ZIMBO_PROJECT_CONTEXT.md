@@ -2570,3 +2570,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — A]** Khi Player chết ở chế độ Single-player V1, trong cửa sổ **5 giây** cho phép dùng tiền hồi sinh, **toàn bộ World/gameplay Pause** (đồng hồ World, Zimbo, đạn, Crafting và các tiến trình gameplay khác dừng). **Đồng hồ đếm ngược 5 giây vẫn chạy theo thời gian thực**, độc lập thời gian World, và **UI hồi sinh bằng tiền vẫn thao tác được**. Nếu dùng tiền hồi sinh hợp lệ thì vẫn áp §JW: **hồi sinh tại chỗ với 50% MaxHP, giữ nguyên trang bị**. Chưa chốt giá tiền và **khi đếm ngược kết thúc mà không chọn mua hoặc không đủ tiền sẽ diễn ra bước gì**; không tự gán xử lý.
 
 **[LƯU Ý TRIỂN KHAI]** Cơ chế Pause phải chặn gameplay nhưng không khóa đồng hồ đếm ngược và UI tương tác. Đây chỉ là yêu cầu thiết kế, chưa viết hoặc kiểm thử code Unity. Multiplayer sau V1 không bị tự áp Pause toàn World. Không thay đổi `main`.
+
+
+## JY. GDD — Hết 5 giây không dùng tiền: reset lượt chơi (03/11/2026)
+
+**[ĐÍNH CHÍNH MỚI NHẤT]** Khi hết 5 giây mà Player không dùng tiền hồi sinh, lượt chơi hiện tại kết thúc và **toàn bộ tiến trình gameplay reset**, Player bắt đầu ở một nơi mới. Không tiếp tục dùng World, nhà/công trình, cấp/XP, nâng cấp, đồ hoặc tiền của lượt chơi trước. Chỉ khi kịp dùng tiền mới hồi sinh tại chỗ với 50% MaxHP, giữ trang bị. Quy tắc cũ ở §§177–179 về giữ World/level/XP khi hồi sinh **bị thay thế cho nhánh hết hạn 5 giây**. Chưa xác định nơi mới thuộc World mới hay World cũ đã reset sạch, và chưa chốt việc xử lý Save/Meta. GDD quyết định tại cuối file chính thức; chưa code/test Unity, không sửa `main`.
