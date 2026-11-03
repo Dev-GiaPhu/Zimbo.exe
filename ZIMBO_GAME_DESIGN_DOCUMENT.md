@@ -4081,6 +4081,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ HUD TỐI GIẢN VÀ THÔNG BÁO NÂNG CẤP]** Phù hợp định hướng HUD tối giản §182: Level là chỉ số thường trực, thanh XP chỉ xuất hiện lúc có diễn biến liên quan. Giữ Q228: **biểu tượng nâng cấp kèm số lượt chờ chỉ hiển thị khi còn lượt chọn (> 0)**, không đồng nhất biểu tượng này với thanh XP hoặc bắt buộc mở UI nâng cấp khi lên Level. Giữ Q293 về nhận đủ XP để tăng nhiều Level và tích lũy mọi lượt nâng cấp đang chờ.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa triển khai code, compile hay kiểm thử trong Unity. Không thay đổi gameplay hoặc nhánh `main`.
 
+#### Câu GDD Q302 — Cách hiển thị HP của Player trên HUD
+
+**[ĐÃ CHỐT — A: LUÔN HIỂN THỊ THANH HP KÈM SỐ HP HIỆN TẠI VÀ HP TỐI ĐA, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q302 — Cách hiển thị HP của Player trên HUD: A. Luôn hiển thị thanh HP kèm số HP hiện tại và tối đa”.
+
+- **[HUD HP THƯỜNG TRỰC]** Trong khi Player đang chơi World, HUD **luôn hiển thị thanh HP** thể hiện lượng máu của Player. Không chỉ hiện thanh HP khi nhận sát thương, hồi máu hoặc gặp nguy hiểm.
+- **[HIỂN THỊ HP BẰNG SỐ]** Đồng thời với thanh HP, HUD **luôn hiển thị số HP hiện tại và HP tối đa**. Thông tin số được cập nhật để phản ánh HP thực tế khi Player mất máu, được hồi máu hoặc MaxHP thay đổi theo những cơ chế đã chốt. Không chọn phương án giấu số HP chi tiết trừ lúc HP thay đổi hoặc chỉ xem trong menu.
+- **[TƯƠNG THÍCH HUD TỐI GIẢN]** Đây là thành phần thông tin thiết yếu được duyệt cho HUD tối giản §182; không suy rộng thành toàn bộ chỉ số luôn hiện. Giữ Q301: Level luôn hiện, thanh XP chỉ xuất hiện tạm thời khi Player nhận XP hoặc lên Level. Giữ Q228: biểu tượng nâng cấp kèm số lượt chờ chỉ hiện khi có lượt.
+- **[PHẠM VI CHƯA CHỐT]** Chưa quyết định vị trí/kích thước thanh HP, định dạng số chi tiết, màu sắc, hiệu ứng mất/hồi HP, thông báo HP thấp hoặc cách hiển thị HP trong các menu và cửa sổ chết/hồi sinh. Không tự áp thêm hành vi/cảnh báo hoặc sửa cơ chế máu trong gameplay.
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD; chưa code/compile/test Unity. Không thay đổi gameplay hay nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4202,5 +4212,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q299** | Cách vật XP di chuyển khi được hút về Player | C | Đã chốt — tốc độ hút tăng khi càng gần Player, chỉnh Inspector |
 | **Q300** | Thời điểm bắt đầu tăng XP Zimbo theo ngày World | A | Đã chốt — ngày đầu dùng XP cơ sở, bắt đầu tăng từ ngày thứ hai |
 | **Q301** | Hiển thị Level và XP trên HUD | B | Đã chốt — Level luôn hiện, thanh XP tạm hiện khi nhận XP hoặc lên Level |
+| **Q302** | Cách hiển thị HP của Player trên HUD | A | Đã chốt — luôn hiện thanh HP kèm số HP hiện tại và tối đa |
 
-**Tổng kiểm kê:** 113 câu/mục truy vết bổ sung, **Q189–Q301**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q302**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 114 câu/mục truy vết bổ sung, **Q189–Q302**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q303**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
