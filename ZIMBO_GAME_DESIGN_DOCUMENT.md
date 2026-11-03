@@ -3532,7 +3532,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ ĐẶC TẢ WORLD MỚI ĐÃ DUYỆT]** World mới bắt đầu lúc **06:00 ngày 01/01/2050** theo đồng hồ World đã chốt; sử dụng cơ chế bố trí các Chunk prefab theo seed (§118) trong phạm vi thiết kế đã được duyệt. Quyết định này không tự chốt seed mới ngẫu nhiên hay do Player nhập, không tự quyết định tọa độ spawn cụ thể.
 - **[NHÁNH HỒI SINH TRẢ TIỀN KHÔNG ĐỔI]** Nếu Player **kịp dùng tiền hồi sinh trong 5 giây**, gameplay tiếp tục trong **World hiện tại**: hồi sinh tại vị trí chết với **50% MaxHP**, giữ đồ và vũ khí đang mang. Trong cửa sổ đếm ngược, World Pause nhưng UI hồi sinh hoạt động và đồng hồ 5 giây dùng thời gian thực.
 - **[ƯU TIÊN SO VỚI §§177–179]** Các quy tắc hồi sinh cũ với World/công trình/XP/nâng cấp được giữ **không áp dụng cho việc bắt đầu lượt mới do hết hạn 5 giây**. Không xóa nội dung lịch sử các mục cũ; quyết định mới hơn được ưu tiên cho trường hợp này.
-- **[ĐÃ CHỐT BỔ SUNG 03/11/2026 — XEM MỤC MỚI NHẤT]** Khi hết 5 giây mà không mua hồi sinh, **xóa Save của chính World vừa kết thúc**, tạo World mới và không cho tải lại lượt đã kết thúc. Không tự động xóa World độc lập khác. **[CÒN MỞ]** Cách chọn seed và điểm spawn của World mới, dữ liệu meta và cơ chế kỹ thuật xóa dữ liệu.
+- **[ĐÃ CHỐT BỔ SUNG 03/11/2026 — XEM CÁC MỤC MỚI NHẤT]** Khi hết 5 giây mà không mua hồi sinh, **xóa Save của chính World vừa kết thúc**, tạo World mới và không cho tải lại lượt đã kết thúc. Không tự động xóa World độc lập khác. **Seed được game tạo ngẫu nhiên mỗi lần tạo World mới; không yêu cầu Player nhập Seed** (xem quyết định mới nhất). **[CÒN MỞ]** Cách chọn điểm spawn của World mới, dữ liệu meta và cơ chế kỹ thuật xóa dữ liệu.
 - **[TRẠNG THÁI]** Thiết kế GDD đã chốt, **chưa code/compile/test Unity**; không sửa nhánh `main`.
 
 
@@ -3543,3 +3543,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[NHÁNH HỒI SINH THÀNH CÔNG]** Nếu trả tiền kịp trong 5 giây và hợp lệ, **không xóa Save**, tiếp tục đúng World hiện tại; Player hồi sinh tại chỗ với **50% MaxHP** và giữ trang bị/vũ khí theo quyết định đã chốt. Không áp dụng reset toàn bộ khi đã hồi sinh thành công.
 - **[GIỮ NGUYÊN]** Trong cửa sổ 5 giây, gameplay World Pause nhưng UI và đếm ngược thời gian thực tiếp tục. World mới sau khi hết hạn bắt đầu **06:00 ngày 01/01/2050**, đúng hệ Chunk/seed đã chốt. Vẫn cần quyết định seed tạo World mới và giá tiền hồi sinh; không tự bịa số cụ thể.
 - **[TRẠNG THÁI]** Đây là yêu cầu thiết kế GDD, chưa triển khai/xóa Save thật, chưa code/compile/test Unity; không sửa nhánh `main`.
+
+
+**[ĐÃ CHỐT — A: TỰ TẠO SEED NGẪU NHIÊN MỖI KHI TẠO WORLD MỚI, 03/11/2026]** Người dùng xác nhận: “GDD — Cách chọn Seed khi tạo World mới: A. Tự tạo Seed ngẫu nhiên mỗi lần, Player không cần nhập.”
+
+- **[TẠO WORLD MỚI]** Mỗi lần khởi tạo **một World mới**, game **tự tạo Seed ngẫu nhiên**, không bắt Player nhập hoặc chọn Seed thủ công. Bao gồm World mới tự tạo sau khi lượt chơi kết thúc vì hết **5 giây** chờ hồi sinh bằng tiền, theo các quyết định đã chốt.
+- **[CƠ CHẾ CHUNK]** Seed điều khiển bố cục/sắp xếp **các Chunk prefab nguyên khối thiết kế thủ công**, theo §118. Seed ngẫu nhiên **không** có nghĩa tự tạo từng vật thể/trang trí bên trong Chunk thay vì dùng prefab đã dựng. Seed được gắn với **đúng World mới đó** và cần được bảo toàn khi Save/Load để World cũ tải lại với bố cục nhất quán, không tự tạo Seed mới khi tải lại.
+- **[PHẠM VI CHƯA CHỐT]** Chưa chỉ định thuật toán sinh Seed, miền giá trị, cách thể hiện Seed trên UI, xử lý trường hợp ngẫu nhiên trùng Seed giữa các World, hoặc vị trí spawn cụ thể của Player. Không tự coi “ngẫu nhiên” là cam kết các Seed luôn khác nhau tuyệt đối. World mới vẫn bắt đầu **06:00 ngày 01/01/2050** theo các quyết định thời gian trước đó.
+- **[GIỮ QUY TẮC CŨ]** Sau khi hết 5 giây mà không trả tiền hồi sinh, Save của World vừa kết thúc bị xóa và bắt đầu World mới hoàn toàn, reset tiến trình; nếu trả tiền kịp thời thì tiếp tục đúng World cũ, **không đổi Seed** chỉ vì hồi sinh. Các World khác có Save độc lập không bị xóa theo luật này.
+- **[TRẠNG THÁI]** Đây là thiết kế GDD; **chưa code/compile/test Unity**, không sửa `main`.
