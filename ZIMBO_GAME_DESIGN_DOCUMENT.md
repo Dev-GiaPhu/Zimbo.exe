@@ -4196,6 +4196,20 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Thao tác nhặt cụ thể (phím tương tác hoặc cách chủ động khác), phạm vi nhặt, số vật tiền rơi mỗi Zimbo, xác suất xuất hiện, số tiền nhận theo loại Zimbo/ngày, lưu và khôi phục vật tiền khi Chunk unload hoặc Save/Load, xử lý túi đồ, hiển thị và hiệu ứng của vật tiền. Không đồng nhất tiền với vật XP; không mặc định mọi Zimbo đều chắc chắn có tiền.
 - **[PHẠM VI VÀ TRẠNG THÁI]** Q312 chỉ áp dụng cho tiền rơi **từ Zimbo**, chưa quyết quy trình nhận tiền trong Loot hoặc thẻ Nhận tiền. Quyết định mới ở mức GDD, **chưa code/compile/test Unity**; không thay đổi nhánh `main`.
 
+
+#### Câu GDD Q313 — Xác suất và lượng tiền rơi từ Zimbo
+
+**[ĐÃ CHỐT — B + GHI CHÚ, 04/11/2026]** Người dùng trả lời nguyên văn:
+
+> GDD — Q313 — Xác suất rơi tiền từ Zimbo: B. Mỗi loại Zimbo có tỷ lệ rơi tiền riêng, chỉnh Inspector  
+> Ghi chú: và tiền rơi ra cũng random trong q khoảng
+
+- **[XÁC SUẤT RIÊNG THEO LOẠI]** Mỗi loại Zimbo có **tỷ lệ xác suất rơi tiền riêng**, cấu hình trong **Unity Inspector**. Không dùng một tỷ lệ chung bắt buộc cho tất cả loại Zimbo, cũng không coi mọi Zimbo chắc chắn rơi tiền. Khi Zimbo bị tiêu diệt, hệ thống kiểm tra xác suất của loại tương ứng để quyết định có rơi tiền hay không.
+- **[SỐ TIỀN NGẪU NHIÊN]** Ghi chú trực tiếp yêu cầu **số tiền rơi được lấy ngẫu nhiên trong một khoảng giá trị**, không phải mỗi lần cố định một số tiền. Cần có hai mốc giới hạn dưới/trên (Min/Max) để cân chỉnh khoảng tiền trong Inspector theo quy tắc cấu hình của dự án. Chưa chốt con số Min/Max, phân phối xác suất trong khoảng, cách làm tròn, và **khoảng tiền có riêng theo loại Zimbo hay dùng chung**; không tự ấn định những chi tiết này. Giữ nguyên văn “q khoảng” trong trích dẫn để không làm sai nguồn, hiểu ý tối thiểu là có một khoảng ngẫu nhiên.
+- **[TIỀN RƠI VÀ NHẶT]** Nếu kiểm tra tỷ lệ cho kết quả có tiền, vật tiền rơi trên mặt đất và **Player chủ động nhặt** theo Q312. **Không hút tự động** như XP Q281/Q299, không cộng tiền ngay khi Zimbo chết; HUD số tiền Q310 chỉ đổi khi thực sự nhận được tiền. Số vật tiền ứng với một lần rơi chưa được chốt.
+- **[KHÔNG ĐỔI XP/LOOT]** XP từ Zimbo vẫn rơi một vật XP có cơ chế hút riêng và tính theo loại/ngày World (Q288–Q300). Q313 không quyết định lượng tiền nhận từ thẻ Nhận tiền hay Loot; không áp tự động công thức tăng XP theo ngày cho tiền.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa có code, compile hoặc kiểm thử Unity. Không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4328,5 +4342,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q310** | Hiển thị số tiền trên HUD | A | Đã chốt — luôn hiển thị số tiền hiện có của Player |
 | **Q311** | Nguồn kiếm tiền trong World | D | Đã chốt — Thẻ Nhận tiền, Zimbo và Loot |
 | **Q312** | Cách nhận tiền từ Zimbo | B | Đã chốt — vật tiền rơi trên đất, Player chủ động nhặt, không tự hút |
+| **Q313** | Xác suất và khoảng tiền rơi từ Zimbo | B + ghi chú | Đã chốt — tỷ lệ rơi riêng theo loại, số tiền ngẫu nhiên trong khoảng; Min/Max chưa chốt |
 
-**Tổng kiểm kê:** 124 câu/mục truy vết bổ sung, **Q189–Q312**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q313**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 125 câu/mục truy vết bổ sung, **Q189–Q313**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q314**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
