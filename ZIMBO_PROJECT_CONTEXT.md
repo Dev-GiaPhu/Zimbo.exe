@@ -2518,3 +2518,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[KHÔNG ĐỔI]** Ngưỡng tổng số lần đã chọn thẻ **NormalSelectionLimit = 50** mặc định (chỉnh Inspector), sau khi đã hoàn tất 50 lượt chọn từ level và World thì chỉ còn các **loại Vô hạn** trong pool. Có giới hạn thì bị lọc sau ngưỡng ngay cả khi chưa hết Max Level; đạt Max Level thì cũng bị lọc trước ngưỡng. Hồi máu và Nhận tiền cùng pool, tái xuất hiện qua nhiều lượt; với loại muốn tiếp tục sau ngưỡng thì chọn Vô hạn. Mỗi phiên bản rarity có hiệu lực riêng; không tính lại sức mạnh từ các lần chọn trước.
 
 **[ĐÃ CẬP NHẬT]** GDD nguồn chính thức commit ea9787ea90d7719e3bcd7c7e39068894ea1a0b15, nhánh ai-context. Chưa code/compile/test Unity hoặc sửa main.
+
+## JQ. GDD — Ẩn nút reroll khi không có ứng viên thay thế hợp lệ (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn “Ẩn nút reroll nếu không có ứng viên thay thế hợp lệ”. Đánh giá **riêng từng vị trí**: nếu không tìm được bất kỳ loại thẻ khác nào đủ điều kiện (không trùng thẻ vừa thay hoặc các thẻ khác đang hiện, tuân theo lọc Max Level và ngưỡng tổng 50 lần chọn chỉnh Inspector, từ lượt 51 chỉ thẻ loại Vô hạn) thì **ẩn nút reroll vị trí đó**, không hiển thị nút khóa, không cho nhấn thử.
+
+**[GIỮ NGUYÊN]** Khi không reroll vì không có ứng viên thì **không tiêu quyền reroll**; thẻ, lượt chọn chờ, trạng thái đóng/mở UI giữ nguyên. Nếu còn ứng viên, vị trí được xét khả năng hiện nút theo quyền reroll còn lại; 3 vị trí có thể khác nhau. Loại thẻ có nhiều rarity vẫn là cùng một loại khi lọc chống trùng. Khi pool 2–3 loại và tất cả đã hiện thì không tìm được loại mới để reroll, vì thế nút không xuất hiện. Không sinh thẻ thay thế giả, không bỏ luật chống trùng.
+
+**[CÁC LUẬT KHÁC]** Rarity theo phiên bản chỉ số/hiệu ứng, tỉ trọng Thường/Hiếm/Sử thi/Huyền thoại 60/25/12/3, rút lại bậc khi reroll, cùng pool Hồi máu/Nhận tiền, loại thẻ có một chế độ Vô hạn hoặc Có giới hạn, cấu hình cho toàn bộ phiên bản rarity của loại. Không tự sửa mã Unity hoặc nhánh main.
+
+**[THAM CHIẾU]** Canonical GDD commit da1a8567b7917d5796c309fa63f30a33522f58b8 trên ai-context; chưa compile/test Unity.
