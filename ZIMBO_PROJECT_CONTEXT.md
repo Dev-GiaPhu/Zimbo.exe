@@ -2549,3 +2549,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “Dừng toàn bộ thời gian gameplay: đồng hồ World, Zimbo, đạn đang bay và tiến độ Crafting; UI chọn thẻ vẫn hoạt động.” Khi Player **chủ động mở bảng nâng cấp trong Single-player V1**, **World/ngày đêm, Zimbo, đạn đang bay, Crafting đang chạy và toàn bộ thời gian gameplay đều dừng**, còn giao diện **xem/chọn thẻ/reroll/đóng bảng vẫn tương tác**. Khi UI còn mở để chuyển qua lượt chọn tích lũy kế tiếp thì tiếp tục Pause; khi UI đóng hoặc tự đóng vì hết lượt thì giải phóng Pause do bảng tạo. Lên level hoặc nhặt thẻ chỉ cộng lượt chờ, không tự mở UI hay Pause. Việc tạm dừng Crafting này không thay thế luật xử lý Chunk unload khi World đang chạy (§144) và thoát World (§145). **Multiplayer sau V1** giữ quy tắc không Pause, vẫn di chuyển, khóa bắn thủ công và giữ tự động bắn từ nâng cấp.
 
 **[CÒN MỞ — CHI TIẾT PHỤ]** Cách triển khai kỹ thuật Pause, âm thanh/FX chỉ mang tính giao diện; không hỏi lại việc World Time, Zimbo, đạn, Crafting có dừng hay không. **[TRẠNG THÁI]** Chỉ GDD và Context, chưa code/compile/test Unity, không sửa `main`.
+
+
+## JV. GDD — Hai công dụng tiền và hồi máu khi đầy HP (03/11/2026)
+
+**[ĐÃ CHỐT]** Dùng tiền **mua thêm duy nhất một lượt reroll sau khi đã hết quyền reroll miễn phí**, và khi chết có **5 giây đếm ngược để dùng tiền hồi sinh với 50% MaxHP, tiếp tục chơi**. Tiền từ thẻ Nhận tiền vẫn theo pool nâng cấp thường. **[CHƯA CHỐT]** Lượt reroll mua tính theo ô hay bộ ba; giá tiền; nơi hồi sinh; đồ/vũ khí, hậu quả chết và thời gian chạy đếm ngược. Không tự xóa luật §177–179 khi chưa có lựa chọn về nhánh hồi sinh trả tiền.
+
+**[ĐÃ CHỐT TỪ LƯỢT TRƯỚC, BỔ SUNG BÀN GIAO]** Thẻ Hồi máu vẫn xuất hiện và chọn được khi Player đủ HP; phần hồi không vượt MaxHP; hiệu ứng khác vẫn áp dụng; vẫn tính 1 lượt chọn. Chưa xác định thứ tự cộng MaxHP rồi hồi HP nếu cùng thẻ.
+
+**[TRẠNG THÁI]** GDD thiết kế; chưa code/compile/test Unity, không đổi `main`.
