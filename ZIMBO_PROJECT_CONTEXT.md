@@ -2693,3 +2693,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## KV. Q288 — XP theo loại Zimbo và ngày World (03/11/2026)
 
 **[ĐÃ CHỐT — C]** XP Zimbo rơi phụ thuộc loại Zimbo và tăng theo số ngày trong World. Các thông số cấu hình ở Unity Inspector; chưa chốt XP cơ sở, công thức tăng theo ngày, cách làm tròn. Khác với Q287 là ngưỡng XP lên Level. Giữ nguyên Q281–Q286. Chỉ GDD, chưa code/test Unity. Xem GDD Q288 trên `ai-context`. Câu hỏi mới tiếp theo Q289.
+
+## KW. Q289 — XP Zimbo tăng theo phần trăm mỗi ngày World (03/11/2026)
+
+**[ĐÃ CHỐT — B]** XP thưởng khi diệt Zimbo tăng theo tỷ lệ phần trăm sau mỗi ngày World, dựa trên giá trị XP riêng của loại Zimbo đó (Q288). XP cơ sở và tỷ lệ % tăng theo ngày chỉnh trong Unity Inspector. Chưa chốt số cụ thể, cách làm tròn và việc cộng dồn % trên giá trị ngày trước hay lấy XP gốc. Quy luật XP thưởng này **độc lập Q287** (ngưỡng XP lên Level tăng % qua các Level). Giữ nguyên Q281–Q286. **Trạng thái:** chỉ GDD, chưa code/test Unity. Xem chi tiết GDD Q289 tại `ai-context`. Mã câu hỏi GDD mới kế tiếp: **Q290**, kiểm tra sổ trước khi hỏi.
