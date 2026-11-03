@@ -4050,6 +4050,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** XP rơi được cố định theo loại Zimbo và ngày World khi Zimbo chết (Q291), mỗi Zimbo rơi đúng một vật XP chứa toàn bộ giá trị (Q292), Blood Moon không có bonus XP riêng (Q296). Quy luật ngưỡng XP lên Level của Player là hệ độc lập theo Q287/Q297, không dùng chung tỷ lệ % này trừ khi có quyết định rõ khác. Các luật vật XP Q281–Q286 giữ nguyên.
 - **[TRẠNG THÁI]** Quyết định GDD, chưa viết code, compile hay kiểm thử trong Unity, không sửa `main`.
 
+#### Câu GDD Q299 — Cách vật XP di chuyển khi được hút về Player
+
+**[ĐÃ CHỐT — C: CÀNG GẦN PLAYER CÀNG NHANH, CHỈNH ĐƯỢC TRONG INSPECTOR, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q299 — Cách vật XP di chuyển khi được hút về Player: C. Càng gần Player càng nhanh, chỉnh Inspector”.
+
+- **[TỐC ĐỘ PHỤ THUỘC KHOẢNG CÁCH]** Khi vật XP ở trong phạm vi hút hợp lệ của Player, vật XP bay từ từ về Player. **Càng gần Player, tốc độ di chuyển về Player càng lớn**; vật ở xa di chuyển chậm hơn vật ở gần trong quá trình hút. Không áp một tốc độ cố định không phụ thuộc khoảng cách.
+- **[TÙY CHỈNH INSPECTOR]** Cung cấp các thông số phù hợp để cân bằng tốc độ hút theo khoảng cách trong Unity Inspector, có Tooltip tiếng Việt. **Chưa chốt** tốc độ tối thiểu/tối đa, khoảng cách tham chiếu, đường cong/hàm chuyển đổi khoảng cách thành tốc độ hay giá trị mặc định. Không tự chọn công thức/curve duy nhất hoặc áp giới hạn Inspector tùy tiện khi ghi nhận GDD.
+- **[PHẠM VI HÚT VÀ DỪNG]** Giữ Q281: vật XP chỉ bay về Player khi nằm trong phạm vi hút, phạm vi cấu hình trong Inspector và có thể tăng nhờ thẻ nâng cấp. Giữ Q286: khi Player ra xa khiến vật XP không còn trong phạm vi hút, vật **dừng tại chỗ**, chỉ tiếp tục bay khi Player lại ở trong phạm vi; không được tự thêm quán tính khiến vật tiếp tục bay ra ngoài phạm vi. Càng gần càng nhanh áp dụng trong trạng thái vật đang được hút.
+- **[THU NHẬN VÀ TƯƠNG TÁC WORLD]** Vật XP chỉ cộng XP khi **chạm Player** (Q281), có thể hút **xuyên công trình/vật cản** (Q285), tồn tại riêng không tự gộp (Q283), không tự mất theo thời gian (Q284), và giữ qua Chunk unload cùng Save/Load trong cùng World (Q282). Giá trị XP được xác định tại lúc Zimbo chết (Q291) không thay đổi vì chuyển động hay thời điểm nhặt.
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD; chưa viết code, compile hay test Unity. Không thay đổi `main` hoặc những cơ chế XP đã chốt.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4168,5 +4178,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q296** | XP thưởng trong Blood Moon | A | Đã chốt — không có thưởng XP riêng cho Blood Moon, vẫn tính theo loại Zimbo và ngày World |
 | **Q297** | Cách tính tăng phần trăm ngưỡng XP lên Level | A | Đã chốt — lũy tiến dựa trên ngưỡng XP của Level trước, làm tròn lên từng lần |
 | **Q298** | Tỷ lệ tăng XP theo ngày của từng loại Zimbo | A | Đã chốt — một tỷ lệ phần trăm chung cho mọi loại, XP cơ sở từng loại vẫn riêng |
+| **Q299** | Cách vật XP di chuyển khi được hút về Player | C | Đã chốt — tốc độ hút tăng khi càng gần Player, chỉnh Inspector |
 
-**Tổng kiểm kê:** 110 câu/mục truy vết bổ sung, **Q189–Q298**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q299**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 111 câu/mục truy vết bổ sung, **Q189–Q299**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q300**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
