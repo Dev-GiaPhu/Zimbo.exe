@@ -3911,7 +3911,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TIẾN TRÌNH LEVEL]** Mức XP cần tích lũy để từ Level hiện tại lên Level kế tiếp **tăng theo phần trăm sau mỗi lần Player lên Level**. Đây không phải mô hình ngưỡng XP giữ nguyên mỗi Level hoặc cộng thêm một lượng XP cố định độc lập với Level.
 - **[INSPECTOR]** XP yêu cầu ban đầu và **tỷ lệ phần trăm tăng qua mỗi Level** là các thông số cần chỉnh được trong Unity Inspector để cân bằng. Chưa chọn các giá trị mặc định hoặc mức cân bằng cụ thể. Tính toán phần trăm cần được triển khai nhất quán theo tiến trình Level; **cách làm tròn XP cần cho mỗi Level và xử lý dữ liệu số lớn chưa chốt**.
 - **[KHÔNG ĐỔI CÁCH NHẶT XP]** Q281–Q286 vẫn giữ nguyên: từng vật XP từ Zimbo rơi riêng, được hút từ từ trong phạm vi Player, xuyên vật cản, dừng khi Player đi khỏi phạm vi, tiếp tục khi vào lại và **chỉ cộng lúc chạm**; vật XP chưa nhặt không tự mất theo thời gian, phải được lưu qua Chunk unload và Save/Load trong cùng World.
-- **[LIÊN KẾT CÁC HỆ THỐNG]** Khi chết theo cơ chế đã chốt mà vẫn tiếp tục cùng World, Level và phần XP đang tích lũy được giữ (GDD §179); không tự thay đổi số lượt chọn thẻ được phép nhận, pool thẻ, số lượt đang chờ, hoặc giới hạn tổng lượt chọn thẻ từ các quyết định khác. Công thức XP tăng phần trăm **không đồng nghĩa có giới hạn Level tối đa**.
+- **[LIÊN KẾT CÁC HỆ THỐNG]** Khi chết theo cơ chế đã chốt mà vẫn tiếp tục cùng World, Level và phần XP đang tích lũy được giữ (GDD §179); không tự thay đổi số lượt chọn thẻ được phép nhận, pool thẻ, số lượt đang chờ, hoặc giới hạn tổng lượt chọn thẻ từ các quyết định khác. **[ĐÃ CHỐT TẠI Q294]** Player không có Level tối đa, không dừng tiến trình vì đạt một Level nhất định.
 - **[ĐÃ CHỐT Q293]** Vượt nhiều ngưỡng trong một lần nhận sẽ lên liên tiếp tất cả Level đủ XP, cộng lượt chọn nâng cấp chờ tương ứng và giữ XP dư. **[CHƯA CHỐT]** Quy tắc làm tròn, giá trị XP ban đầu, tỷ lệ tăng cụ thể và giới hạn số học. Không tự đặt thông số thành thiết kế đã xác nhận.
 - **[TRẠNG THÁI]** Mới chốt GDD, chưa viết code, compile hay kiểm thử Unity; không chỉnh `main` hoặc gameplay.
 
@@ -3990,8 +3990,20 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[LƯỢT NÂNG CẤP ĐANG CHỜ]** **Mỗi lần tăng một Level tạo thêm một lượt chọn nâng cấp đang chờ**, kể cả khi nhiều lần tăng Level diễn ra ngay trong cùng một lần nhận XP. Tất cả lượt được tích lũy, không mất lượt vì lên nhiều Level cùng lúc. Player sử dụng sau theo UI nâng cấp đã chốt (Q212, các câu liên quan); không tự buộc bật giao diện lựa chọn ngay giữa lúc chiến đấu.
 - **[GIỮ GIỚI HẠN NÂNG CẤP ĐÃ CHỐT]** Cơ chế cộng lượt chờ **không bãi bỏ** quyết định Q256–Q258 về giới hạn 50 lần chọn thẻ thông thường, thẻ được cấu hình vô hạn hoặc quy tắc pool sau ngưỡng. Những giới hạn đó áp dụng **khi chọn loại thẻ hợp lệ cho từng lượt**, không làm mất các Level đã đạt hoặc XP dư theo Q293. Không tự sửa các trường hợp chưa duyệt của pool.
 - **[GIỮ Q281–Q292]** XP chỉ được cộng khi vật XP chạm Player; mỗi Zimbo rơi đúng một vật chứa toàn bộ XP đã xác định khi Zimbo chết, và các quy tắc rơi/hút/lưu/không gộp/không tự mất theo thời gian vẫn giữ nguyên.
-- **[CHƯA CHỐT]** XP cơ sở cần cho Level đầu, tỷ lệ tăng % cụ thể, cách làm tròn XP từng ngưỡng, kiểu số để chống tràn, giới hạn Level tối đa nếu có. Q293 không tự đặt ngưỡng Level hay mức XP mặc định.
+- **[CHƯA CHỐT]** XP cơ sở cần cho Level đầu, tỷ lệ tăng % cụ thể, cách làm tròn XP từng ngưỡng và kiểu số để chống tràn. **[ĐÃ CHỐT TẠI Q294]** Player không có giới hạn Level tối đa. Q293 không tự đặt ngưỡng Level hay mức XP mặc định.
 - **[TRẠNG THÁI]** Chỉ chốt GDD; chưa triển khai code, compile hoặc kiểm thử Unity. Không thay đổi gameplay hoặc nhánh `main`.
+
+
+
+#### Câu GDD Q294 — Giới hạn Level tối đa của Player
+
+**[ĐÃ CHỐT — A: LEVEL PLAYER KHÔNG GIỚI HẠN, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q294 — Giới hạn Level tối đa của Player: A. Không giới hạn Level. Player tiếp tục tích lũy XP và lên Level nếu đủ ngưỡng”.
+
+- **[KHÔNG CÓ LEVEL TỐI ĐA TRONG GAMEPLAY]** Player **không bị giới hạn bởi một Level tối đa**. Khi tiếp tục nhận XP và tích lũy đủ ngưỡng cho Level kế tiếp, Player được lên Level tiếp, kể cả khi đã vượt Level 50 hoặc những mốc Level cao hơn. Không tự đặt trần Level gameplay nhằm cân bằng hay giới hạn tiến trình.
+- **[XP VÀ LƯỢT NÂNG CẤP]** Ngưỡng XP để lên Level vẫn tăng theo phần trăm qua các Level (Q287), còn giá trị XP từ Zimbo vẫn theo loại và ngày World (Q288–Q292). Nếu một lần nhận XP đủ vượt nhiều Level, xử lý liên tiếp mọi Level đủ điều kiện, tích lũy lượt nâng cấp chờ tương ứng và bảo toàn XP dư (Q293).
+- **[PHÂN BIỆT GIỚI HẠN 50 LẦN CHỌN THẺ]** Giới hạn cấu hình mặc định 50 lần chọn thẻ nâng cấp thông thường theo Q256–Q258 **không phải giới hạn Level**. Sau khi đạt ngưỡng lượt chọn thông thường, pool thẻ chuyển sang các loại thẻ được thiết lập vô hạn theo những quy tắc đã chốt; Player vẫn tiếp tục lên Level và nhận lượt chờ đúng hệ thống đã duyệt. Không tự sửa số giới hạn 50 hoặc quy tắc chọn thẻ từ kết luận không giới hạn Level.
+- **[PHẠM VI KỸ THUẬT]** Khi triển khai cần chọn cách biểu diễn số Level và giá trị XP phù hợp để tránh tràn số hoặc sai lệch ở Level lớn; những biện pháp an toàn số học không được lặng lẽ biến thành giới hạn Level gameplay. Chưa chốt giá trị XP khởi điểm, tỷ lệ tăng cụ thể, cách làm tròn ngưỡng và chi tiết lưu dữ liệu Level lớn.
+- **[TRẠNG THÁI]** Đây là thiết kế GDD đã chốt, chưa triển khai, compile hoặc kiểm thử trong Unity; không thay đổi gameplay hay nhánh `main`.
 
 
 
@@ -4108,5 +4120,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q291** | Giá trị XP đã rơi khi ngày World thay đổi | A | Đã chốt — theo ngày Zimbo chết, không đổi dù nhặt ngày khác |
 | **Q292** | Số vật XP rơi khi một Zimbo bị tiêu diệt | A | Đã chốt — mỗi Zimbo rơi một vật chứa toàn bộ XP |
 | **Q293** | XP nhận được đủ để lên nhiều Level | A | Đã chốt — lên tất cả Level đủ XP, cộng lượt nâng cấp chờ theo Level, giữ XP dư |
+| **Q294** | Giới hạn Level tối đa của Player | A | Đã chốt — không giới hạn Level Player, tiếp tục nhận XP và lên Level |
 
-**Tổng kiểm kê:** 105 câu/mục truy vết bổ sung, **Q189–Q293**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q294**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 106 câu/mục truy vết bổ sung, **Q189–Q294**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q295**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
