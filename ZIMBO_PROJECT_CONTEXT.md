@@ -2498,3 +2498,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[GIỮ NGUYÊN]** Mỗi lần chọn áp hiệu lực độc lập của phiên bản vừa chọn; cộng phần trăm tuyến tính trên chỉ số nền; rarity theo sức mạnh phiên bản với xác suất 60/25/12/3; các thẻ trong cùng lượt không trùng loại, reroll theo pool hợp lệ, UI mở thủ công và World không Pause. Khi số thẻ đánh dấu vô hạn quá ít vẫn phải tránh tự tạo thẻ trùng hoặc giả định có đủ ứng viên reroll.
 
 **[ƯU TIÊN QUYẾT ĐỊNH]** Các đoạn cũ về “mọi thẻ từng vô hạn chuyển Max Level 50”, và câu hỏi đếm 50 theo từng loại/rarity, **bị quyết định này thay thế**. GDD chính thức ở commit c202384e09874f1d390a848a29b253ce40061fbc trên nhánh ai-context. Chưa viết code, chưa tạo Inspector fields, chưa kiểm thử Unity; main không thay đổi.
+
+## JO. GDD — Cờ vô hạn theo loại thẻ, kế thừa mọi phiên bản độ hiếm (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Phạm vi cấu hình thẻ vô hạn trong Inspector: A. Theo loại thẻ; mọi phiên bản độ hiếm của loại đó đều vô hạn”. Cờ **IsUnlimited** chỉnh trong Inspector **theo loại thẻ**, không phải riêng từng phiên bản rarity. Bật một loại là mọi phiên bản Thường/Hiếm/Sử thi/Huyền thoại **thuộc loại đó** (nếu đã có phiên bản tương ứng) đều được tiếp tục roll và nhận lặp lại sau ngưỡng tổng lượt chọn; không thêm cờ override theo phiên bản. Tắt cờ thì loại đó bị lọc khỏi pool sau ngưỡng dù phiên bản có rarity cao.
+
+**[GIỮ NGUYÊN]** Ngưỡng **NormalSelectionLimit mặc định 50, chỉnh được Inspector**, tính số **lượt đã hoàn tất chọn 1 thẻ** (cộng cả nguồn lên level và nhặt thẻ hiếm trong World, không đếm khi chỉ nhận lượt chờ/reroll). Từ **lượt thứ 51** chỉ có loại IsUnlimited=true; không có Max Level 50 bắt buộc trên từng loại. Mỗi thẻ được chọn áp ngay bonus/hiệu ứng của phiên bản đó, không ảnh hưởng các lần trước; rarity theo hiệu lực từng phiên bản, trọng số 60/25/12/3, một loại chỉ một vị trí trong cùng bộ ba và reroll tránh loại trùng. Hai loại Hồi máu và Nhận tiền ở pool chung, có thể xuất hiện lặp lại; muốn tiếp tục sau ngưỡng thì bật cờ cho hai loại đó.
+
+**[CHÚ Ý TRIỂN KHAI]** Cấu hình IsUnlimited không được mâu thuẫn với Max Level hữu hạn của cùng loại; chưa chốt ưu tiên xử lý nếu dữ liệu cấu hình ngược nhau. Nếu pool thẻ vô hạn còn ít loại, không tự tạo thẻ trùng hoặc kết quả reroll vô hiệu. Chưa có code/prefab/test mới; main không chỉnh.
+
+**[NGUỒN]** GDD trên ai-context, commit 8417ad3d5722b5db1fb79cb81ce9f14133081a3a.
