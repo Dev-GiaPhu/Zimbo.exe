@@ -2668,3 +2668,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[TRẠNG THÁI GẦN NHẤT]** **Q281**: XP từ Zimbo rơi, hút dần về Player trong phạm vi Inspector và chỉ cộng khi chạm; phạm vi có thể tăng qua nâng cấp. **Q282**: XP chưa nhặt thuộc World, khôi phục qua Chunk unload và Save/Load cùng World; không nhân bản hay chuyển XP sang World khác. **Mã dự kiến cho câu hỏi GDD mới tiếp theo là Q283**, phải kiểm tra sổ trong GDD trước khi dùng. Việc đánh mã này **không tạo thêm yêu cầu thiết kế gameplay hoặc chứng minh đã triển khai Unity**. Chỉ cập nhật `ai-context`, không chỉnh `main`.
 
+
+## KQ. GDD Q283 — Các vật XP không tự gộp (03/11/2026)
+
+**[ĐÃ CHỐT — Q283 B]** Mỗi vật XP do Zimbo rơi tồn tại **riêng biệt**, kể cả khi nằm gần nhau; **không tự gộp nhiều vật XP**. Vẫn áp dụng Q281: hút từ từ trong phạm vi của Player, chỉ cộng XP khi từng vật chạm Player; và Q282: lưu/khôi phục từng vật XP chưa nhặt qua Chunk unload và Save/Load của cùng World, không tạo bản sao. **Chưa chốt** tuổi thọ XP, giới hạn mô phỏng, hành vi gặp vật cản và chi tiết kỹ thuật; không tự biến tối ưu pooling thành cơ chế gộp gameplay. **Trạng thái:** chỉ chốt GDD, chưa triển khai/compile/test Unity. Nguồn chi tiết: `ZIMBO_GAME_DESIGN_DOCUMENT.md` mục Q283 trên nhánh `ai-context`. **Mã câu hỏi GDD mới tiếp theo: Q284** (phải kiểm tra chỉ mục trước khi hỏi).
