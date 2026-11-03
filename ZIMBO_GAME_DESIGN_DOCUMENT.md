@@ -4039,6 +4039,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Ngưỡng XP đầu tiên, phần trăm tăng thực tế, xử lý vượt khả năng lưu trữ số khi Level rất lớn. Không đặt trần Level gameplay vì giới hạn kỹ thuật.
 - **[TRẠNG THÁI]** Đây là quyết định thiết kế GDD, chưa code/compile/test Unity; không sửa `main`.
 
+#### Câu GDD Q298 — Tỷ lệ tăng XP theo ngày của từng loại Zimbo
+
+**[ĐÃ CHỐT — A: MỘT TỶ LỆ TĂNG XP THEO NGÀY WORLD CHUNG CHO MỌI LOẠI ZIMBO, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q298 — Tỷ lệ tăng XP theo ngày của từng loại Zimbo: A. Tỷ lệ chung cho mọi loại Zimbo”.
+
+- **[TỶ LỆ CHUNG]** Mọi loại Zimbo dùng **cùng một tỷ lệ phần trăm tăng XP sau mỗi ngày World**. Tỷ lệ % tăng XP theo ngày này phải được cấu hình trong Unity Inspector và áp dụng nhất quán cho tất cả loại Zimbo; **không có tỷ lệ tăng theo ngày riêng tùy loại hoặc chế độ ghi đè riêng từng loại theo quyết định Q298**.
+- **[XP CƠ SỞ RIÊNG THEO LOẠI]** Mỗi loại Zimbo vẫn có **giá trị XP cơ sở độc lập**, chỉnh được trong Inspector theo Q288. Tỷ lệ % chung không làm mọi loại thưởng lượng XP bằng nhau. Không tự chốt giá trị XP cơ sở hoặc phần trăm tăng cụ thể.
+- **[TĂNG LŨY TIẾN VÀ LÀM TRÒN]** Với mỗi loại Zimbo `i`, gọi `X_i(d)` là XP thưởng đã làm tròn được áp dụng cho ngày World `d` và `r` là tỷ lệ % tăng XP chung, thì `X_i(d+1) = ceil(X_i(d) × (1 + r/100))`. Việc sử dụng giá trị XP đã tăng của ngày trước giữ Q290; làm tròn lên từng lần theo Q295. Đây là công thức mô tả quan hệ giữa các ngày liên tiếp, **không tự chốt số ngày bắt đầu tăng lần đầu**.
+- **[VÍ DỤ MINH HỌA, KHÔNG PHẢI THÔNG SỐ CHỐT]** Nếu tỷ lệ chung 10% và hai loại có XP khởi điểm lần lượt 100 và 200, ở lần tăng đầu sẽ thành 110 và 220. Đây chỉ là ví dụ, không xác nhận XP gốc hoặc mức tăng thật.
+- **[GIỮ NGUYÊN]** XP rơi được cố định theo loại Zimbo và ngày World khi Zimbo chết (Q291), mỗi Zimbo rơi đúng một vật XP chứa toàn bộ giá trị (Q292), Blood Moon không có bonus XP riêng (Q296). Quy luật ngưỡng XP lên Level của Player là hệ độc lập theo Q287/Q297, không dùng chung tỷ lệ % này trừ khi có quyết định rõ khác. Các luật vật XP Q281–Q286 giữ nguyên.
+- **[TRẠNG THÁI]** Quyết định GDD, chưa viết code, compile hay kiểm thử trong Unity, không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4156,5 +4167,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q295** | Quy tắc làm tròn XP | A | Đã chốt — làm tròn lên cho cả ngưỡng XP lên Level và XP thưởng Zimbo |
 | **Q296** | XP thưởng trong Blood Moon | A | Đã chốt — không có thưởng XP riêng cho Blood Moon, vẫn tính theo loại Zimbo và ngày World |
 | **Q297** | Cách tính tăng phần trăm ngưỡng XP lên Level | A | Đã chốt — lũy tiến dựa trên ngưỡng XP của Level trước, làm tròn lên từng lần |
+| **Q298** | Tỷ lệ tăng XP theo ngày của từng loại Zimbo | A | Đã chốt — một tỷ lệ phần trăm chung cho mọi loại, XP cơ sở từng loại vẫn riêng |
 
-**Tổng kiểm kê:** 109 câu/mục truy vết bổ sung, **Q189–Q297**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q298**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 110 câu/mục truy vết bổ sung, **Q189–Q298**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q299**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
