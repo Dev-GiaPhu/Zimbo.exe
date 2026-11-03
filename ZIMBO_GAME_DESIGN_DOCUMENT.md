@@ -4185,6 +4185,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[SAVE/LOAD]** Thiết kế nguồn tiền mới không tự quyết cách giữ/mất tiền khi chết, World kết thúc, hoặc chi tiết Save/Load từng vật tiền chưa thu. Giữ các luật World và Save đã chốt, nhưng các luật riêng cho tiền còn chưa xác định phải được làm rõ khi thiết kế.
 - **[TRẠNG THÁI]** Chỉ chốt GDD, chưa có code/compile/test Unity cho ba nguồn tiền; không sửa nhánh `main` hoặc cơ chế XP/Loot hiện tại.
 
+
+#### Câu GDD Q312 — Cách nhận tiền từ Zimbo
+
+**[ĐÃ CHỐT — B: TIỀN RƠI TRÊN MẶT ĐẤT, PLAYER CHỦ ĐỘNG NHẶT, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q312 — Cách nhận tiền từ Zimbo: B. Tiền rơi, Player chủ động nhặt”.
+
+- **[VẬT TIỀN RƠI]** Khi Zimbo bị tiêu diệt và có tiền thưởng theo nguồn tiền đã chốt Q311, **tiền xuất hiện trên mặt đất để Player nhặt**; không cộng tự động vào ví khi Zimbo chết. Player phải **chủ động thực hiện việc nhặt tiền** mới nhận được số tiền tương ứng.
+- **[KHÔNG TỰ HÚT]** Khác với **vật XP của Zimbo** đã chốt Q281/Q299 (được hút về Player trong phạm vi và chỉ cộng XP khi chạm), **vật tiền không tự hút về Player** chỉ vì Player tiến lại gần. Q312 không sửa bất cứ cơ chế XP nào.
+- **[CẬP NHẬT TIỀN HUD]** Theo Q310, HUD luôn hiển thị số tiền hiện có; khoản tiền từ Zimbo chỉ cộng vào số dư **khi nhặt thành công**, không phải lúc vật tiền rơi.
+- **[CHƯA CHỐT]** Thao tác nhặt cụ thể (phím tương tác hoặc cách chủ động khác), phạm vi nhặt, số vật tiền rơi mỗi Zimbo, xác suất xuất hiện, số tiền nhận theo loại Zimbo/ngày, lưu và khôi phục vật tiền khi Chunk unload hoặc Save/Load, xử lý túi đồ, hiển thị và hiệu ứng của vật tiền. Không đồng nhất tiền với vật XP; không mặc định mọi Zimbo đều chắc chắn có tiền.
+- **[PHẠM VI VÀ TRẠNG THÁI]** Q312 chỉ áp dụng cho tiền rơi **từ Zimbo**, chưa quyết quy trình nhận tiền trong Loot hoặc thẻ Nhận tiền. Quyết định mới ở mức GDD, **chưa code/compile/test Unity**; không thay đổi nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4316,5 +4327,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q309** | Hiển thị năm trên HUD | A | Đã chốt — luôn hiện ngày/tháng/năm và giờ:phút |
 | **Q310** | Hiển thị số tiền trên HUD | A | Đã chốt — luôn hiển thị số tiền hiện có của Player |
 | **Q311** | Nguồn kiếm tiền trong World | D | Đã chốt — Thẻ Nhận tiền, Zimbo và Loot |
+| **Q312** | Cách nhận tiền từ Zimbo | B | Đã chốt — vật tiền rơi trên đất, Player chủ động nhặt, không tự hút |
 
-**Tổng kiểm kê:** 123 câu/mục truy vết bổ sung, **Q189–Q311**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q312**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 124 câu/mục truy vết bổ sung, **Q189–Q312**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q313**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
