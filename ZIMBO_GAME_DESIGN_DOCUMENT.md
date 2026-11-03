@@ -4231,6 +4231,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG ĐỔI NGUỒN TIỀN]** Q313 giữ xác suất rơi riêng theo loại Zimbo; Q314 giữ Min/Max tiền chung; Q311 giữ ba nguồn tiền là thẻ Nhận tiền, Zimbo và Loot. Q315 chưa quyết cách lưu tiền phát sinh trong Loot, thao tác/phím nhặt hay số vật tiền rơi.
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa triển khai code hoặc test Unity. Không sửa nhánh `main`.
 
+
+#### Câu GDD Q316 — Thời gian tồn tại của tiền rơi chưa nhặt
+
+**[ĐÃ CHỐT — B + GHI CHÚ 60 GIÂY, ĐÍNH CHÍNH LỰA CHỌN A TRƯỚC ĐÓ, 04/11/2026]**
+
+- **[LỊCH SỬ ĐƯỢC GIỮ NGUYÊN]** Trong cùng cuộc trò chuyện, người dùng **đầu tiên chọn A**: “GDD — Q316 — Thời gian tồn tại của tiền rơi chưa nhặt: A. Không tự mất, tồn tại đến khi nhặt hoặc World kết thúc”. Sau đó người dùng **đính chính Q316 thành B**, với nguyên văn: “GDD — Q316 — Thời gian tồn tại của tiền rơi chưa nhặt: B. Tự mất sau một khoảng thời gian chỉnh trong Inspector” và ghi chú “60s”. **Lựa chọn B mới nhất thay thế A**, không tạo mã câu khác.
+- **[THỜI HẠN]** Tiền rơi trên mặt đất do Zimbo tạo ra **tự biến mất khi đã tồn tại đủ thời lượng cấu hình** mà Player chưa nhặt. **Thời lượng mặc định ban đầu là 60 giây** theo ghi chú của người dùng; phải cho phép điều chỉnh tham số thời lượng này trong **Unity Inspector** với Tooltip tiếng Việt. Không hard-code cố định 60 giây. Khi được nhặt trước hạn, vật tiền bị thu và giá trị tương ứng được cộng vào số dư theo Q312/Q310; nếu hết hạn khi chưa nhặt, vật tiền mất mà không cộng vào ví.
+- **[KẾT HỢP Q315]** Q315 vẫn giữ nguyên: vật tiền chưa nhặt và **chưa bị xóa theo thời hạn** phải được bảo toàn qua Chunk unload/reload và Save/Load trong cùng World, bao gồm giá trị và trạng thái cần thiết để duy trì luật hết hạn. Q316 **không** có nghĩa vật tiền được giữ vĩnh viễn; việc Save/Load không được tự sinh thêm tiền. Cách **đồng hồ 60 giây vận hành khi Chunk unload, World Pause và khi thoát game** (tiếp tục đếm hay tạm dừng) **chưa được chốt**; không tự mặc định reset hoặc tiếp tục bằng thời gian thực.
+- **[GIỮ CÁC QUYẾT ĐỊNH]** Q313 giữ xác suất rơi tiền riêng theo loại Zimbo, Q314 giữ chung khoảng Min/Max số tiền, Q312 nhặt chủ động và không tự hút như XP, Q310 HUD số dư, Q311 ba nguồn tiền. Q284 về vật XP không tự mất theo thời gian **không áp dụng cho vật tiền**. Không tự mở rộng thời hạn này sang tiền tìm trong Loot nếu chưa có quyết định riêng.
+- **[TRẠNG THÁI]** Đã chốt quyết định GDD, **chưa triển khai code, compile hoặc kiểm thử Unity**. Không sửa nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4366,5 +4377,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q313** | Xác suất và khoảng tiền rơi từ Zimbo | B + ghi chú | Đã chốt — tỷ lệ rơi riêng theo loại, số tiền ngẫu nhiên trong khoảng; Min/Max chưa chốt |
 | **Q314** | Khoảng tiền rơi theo từng loại Zimbo | B | Đã chốt — một khoảng Min/Max tiền chung, tỷ lệ rơi vẫn riêng theo loại |
 | **Q315** | Tiền chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã chốt — bảo toàn vật tiền chưa nhặt trong cùng World qua Chunk unload và Save/Load |
+| **Q316** | Thời gian tồn tại của tiền rơi chưa nhặt | B + ghi chú 60s (đính chính A) | Đã chốt — tự mất sau 60 giây mặc định, thời lượng chỉnh Inspector; A cũ không còn hiệu lực |
 
-**Tổng kiểm kê:** 127 câu/mục truy vết bổ sung, **Q189–Q315**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q316**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 128 câu/mục truy vết bổ sung, **Q189–Q316**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q317**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
