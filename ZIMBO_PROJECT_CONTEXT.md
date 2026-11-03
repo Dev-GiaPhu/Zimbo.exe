@@ -2685,3 +2685,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## KT. Q286 — XP đang hút ngừng bay khi Player ra ngoài phạm vi (03/11/2026)
 
 **[ĐÃ CHỐT — Q286 B]** Khi Player di chuyển khiến XP đang được hút nằm ngoài phạm vi hút, **vật XP dừng di chuyển và ở lại đúng vị trí hiện tại**, không tiếp tục đuổi theo Player và không quay về vị trí rơi ban đầu. Khi Player tiến gần đủ để vật XP nằm trong phạm vi hút trở lại, XP tiếp tục bay dần đến Player và chỉ được cộng khi chạm (Q281). Các luật XP **tồn tại riêng, không gộp (Q283); lưu/khôi phục qua Chunk unload và Save/Load cùng World (Q282); không tự biến mất theo thời gian (Q284); hút xuyên vật cản (Q285)** giữ nguyên. Chưa chốt tốc độ/gia tốc hút, trạng thái vị trí/vận tốc khi Load, kỹ thuật tối ưu. **[TRẠNG THÁI]** Chỉ GDD, chưa viết code/compile/test Unity. GDD `Q286` trên `ai-context` là nguồn chuẩn; câu mới tiếp theo **Q287**, phải kiểm tra chỉ mục trước khi hỏi.
+
+## KU. Q287 — Ngưỡng XP theo Level (03/11/2026)
+
+**[ĐÃ CHỐT — C]** XP cần để lên Level kế tiếp tăng theo tỷ lệ phần trăm sau mỗi Level, với XP ban đầu và phần trăm tăng chỉnh trong Unity Inspector. Chưa chốt con số, cách làm tròn hoặc xử lý XP dư nhiều Level. Các quyết định Q281–Q286 và quy tắc thẻ nâng cấp không thay đổi. Chưa code/test Unity. Tham chiếu GDD Q287 trên `ai-context`; mã câu hỏi tiếp theo Q288.
