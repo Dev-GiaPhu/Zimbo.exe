@@ -2672,3 +2672,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## KQ. GDD Q283 — Các vật XP không tự gộp (03/11/2026)
 
 **[ĐÃ CHỐT — Q283 B]** Mỗi vật XP do Zimbo rơi tồn tại **riêng biệt**, kể cả khi nằm gần nhau; **không tự gộp nhiều vật XP**. Vẫn áp dụng Q281: hút từ từ trong phạm vi của Player, chỉ cộng XP khi từng vật chạm Player; và Q282: lưu/khôi phục từng vật XP chưa nhặt qua Chunk unload và Save/Load của cùng World, không tạo bản sao. **Chưa chốt** tuổi thọ XP, giới hạn mô phỏng, hành vi gặp vật cản và chi tiết kỹ thuật; không tự biến tối ưu pooling thành cơ chế gộp gameplay. **Trạng thái:** chỉ chốt GDD, chưa triển khai/compile/test Unity. Nguồn chi tiết: `ZIMBO_GAME_DESIGN_DOCUMENT.md` mục Q283 trên nhánh `ai-context`. **Mã câu hỏi GDD mới tiếp theo: Q284** (phải kiểm tra chỉ mục trước khi hỏi).
+
+## KR. Q284 — XP không tự biến mất (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Vật XP chưa nhặt không tự biến mất vì thời gian. Vật tồn tại cho tới khi Player chạm và nhận XP hoặc World thực sự kết thúc và bị xóa. Chunk unload và Save/Load World hiện tại không xóa XP (Q282). Mỗi vật vẫn riêng (Q283), được hút trong phạm vi và cộng khi chạm (Q281). Đây là quyết định thiết kế, chưa code hay test Unity.
+
+## KS. Q285 — XP được hút xuyên công trình/vật cản (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi vật XP trong phạm vi hút, XP bay dần xuyên qua tường, công trình hoặc vật cản để tới Player; không bị chặn và không phải tìm đường vòng. XP chỉ cộng khi chạm Player (Q281). Vật XP còn riêng (Q283), không tự biến mất theo thời gian (Q284), và giữ qua Chunk unload/Save/Load cùng World (Q282). Chưa chốt xử lý khi Player rời phạm vi hút lúc XP đang bay, tốc độ hút và chi tiết khôi phục. **Chỉ GDD, chưa triển khai/test Unity.** Nguồn chi tiết: GDD chính thức Q284–Q285 trên `ai-context`. **Mã câu hỏi mới kế tiếp: Q286**.
