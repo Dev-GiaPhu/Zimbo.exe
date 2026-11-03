@@ -2625,3 +2625,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “Không giới hạn, giá tiếp tục tăng theo phần trăm.” **Không có giá trần gameplay** cho Reroll mua bằng tiền; giá tiếp tục theo công thức phần trăm và làm tròn lên số nguyên: `P(n) = ceil[P0 × (1 + r/100)^n]`, trong đó `n` là tổng lượt mua thành công trước đó trong World. `P0` và `r` chỉnh Unity Inspector nhưng con số chưa chốt. Quyền mua từng vị trí vẫn tối đa một lần sau Reroll miễn phí (§KD), bộ đếm giữ trong World và reset khi tạo World mới. Không có ứng viên hợp lệ thì ẩn Reroll và không trừ tiền. **[CHƯA CHỐT]** Hành vi UI khi thiếu tiền, giá gốc, tỷ lệ %, giải pháp kỹ thuật khi giá vượt giới hạn biểu diễn số (không tự biến thành giá trần gameplay). Giá hồi sinh cố định (§KC) không đổi. Xem quyết định tại cuối GDD chính thức `ai-context`. **[TRẠNG THÁI]** Chỉ GDD, chưa code/compile/test Unity; không thay đổi `main`.
 
+
+## KI. GDD — Thiếu tiền mua Reroll thì nút disabled nhưng vẫn hiện giá (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Player không đủ tiền để mua thêm Reroll: **vẫn hiện nút mua nhưng disabled**, kèm **giá hiện tại và trạng thái không đủ tiền**; không trừ tiền, không thay thẻ, không cộng bộ đếm mua. Chỉ áp dụng khi vị trí đã hết lượt miễn phí, còn quyền mua và có ứng viên thay thế hợp lệ. **Nếu hết ứng viên hợp lệ, ẩn nút** theo quyết định GDD trước đó. Giá Reroll tăng theo tỷ lệ %, làm tròn lên, không trần; giá gốc và phần trăm tăng chỉnh trong Inspector. Phạm vi quyết định này không tự áp dụng cho UI hồi sinh. Tham chiếu quyết định mới nhất ở cuối GDD trên `ai-context`. **[CHƯA TEST]** Chưa triển khai Unity, không sửa `main`.
+
