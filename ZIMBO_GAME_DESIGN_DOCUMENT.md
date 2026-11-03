@@ -3925,7 +3925,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[XP TĂNG THEO NGÀY WORLD]** Giá trị XP nhận được từ Zimbo **tăng theo số ngày đã trôi qua trong World hiện tại**, bên cạnh khác biệt do loại Zimbo. Sự gia tăng là một quy tắc của ngày World trong game, **không phụ thuộc số ngày ngoài đời hoặc thời gian thực của máy tính**. Tham số tăng theo ngày cần điều chỉnh được trong Inspector. **Chưa chốt** công thức (tăng một lượng cố định/tỷ lệ phần trăm/đường cong), giá trị và cách làm tròn, hoặc hệ số riêng của từng loại.
 - **[PHÂN BIỆT VỚI Q287]** Q287 quy định **ngưỡng XP cần để lên Level tăng theo phần trăm sau mỗi Level**; Q288 quy định **XP rơi từ Zimbo tăng theo ngày World và loại Zimbo**. Đây là hai đại lượng và hai cơ chế độc lập; không mặc định sử dụng cùng một tỷ lệ tăng hoặc cùng công thức.
 - **[GIỮ NGUYÊN Q281–Q286]** XP vẫn là vật rơi có thể hút, mỗi vật riêng, chỉ cộng khi chạm Player; bảo toàn qua Chunk unload/Save/Load cùng World, không tự mất theo thời gian, bay xuyên vật cản và dừng hút nếu Player rời phạm vi. Không mặc định thay đổi số vật XP rơi mỗi Zimbo, cách chia XP thành vật nhặt, hoặc bổ sung thưởng XP riêng trong Blood Moon chỉ từ Q288.
-- **[ĐÃ CHỐT TẠI Q289]** XP tăng theo tỷ lệ phần trăm qua mỗi ngày World. **[CHƯA CHỐT]** Cách cộng dồn %, giá trị XP cơ sở theo loại, phương pháp làm tròn, thời điểm chốt giá trị XP cho vật rơi nếu ngày World đổi trước khi nhặt, và số vật XP rơi từ từng Zimbo. Các vấn đề này không được tự biến thành quyết định.
+- **[ĐÃ CHỐT TẠI Q289]** XP tăng theo tỷ lệ phần trăm qua mỗi ngày World. **[ĐÃ CHỐT TẠI Q290]** Phần trăm tăng XP tính lũy tiến trên XP ngày trước của từng loại Zimbo. **[CHƯA CHỐT]** Giá trị XP cơ sở theo loại, phương pháp làm tròn, thời điểm chốt giá trị XP cho vật rơi nếu ngày World đổi trước khi nhặt, và số vật XP rơi từ từng Zimbo. Các vấn đề này không được tự biến thành quyết định.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế; chưa viết code, compile hay kiểm thử trong Unity; không sửa `main` hoặc gameplay.
 
 
@@ -3937,9 +3937,22 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CƠ SỞ XP THEO LOẠI]** Mỗi loại Zimbo có **giá trị XP riêng** (Q288), dùng làm cơ sở để tính XP thưởng khi tiêu diệt Zimbo thuộc loại đó. Không áp một giá trị XP mặc định chung cho tất cả loại Zimbo.
 - **[TĂNG THEO PHẦN TRĂM MỖI NGÀY]** Khi một ngày World trôi qua, mức XP thưởng của từng loại Zimbo **tăng theo tỷ lệ phần trăm**, dựa trên XP của loại Zimbo đó. Tỷ lệ % tăng XP theo ngày và các giá trị XP theo loại Zimbo **chỉnh được trong Unity Inspector**. Không tính theo ngày ngoài đời hoặc thời gian thực máy tính.
 - **[PHÂN BIỆT Q287]** Ngưỡng XP cần để Player lên Level tiếp theo cũng tăng theo tỷ lệ phần trăm (Q287), nhưng đó là **đại lượng khác** với giá trị XP thưởng từ Zimbo theo ngày (Q288–Q289). Không mặc định dùng chung tỷ lệ, giá trị XP ban đầu hay bộ đếm.
-- **[KHÔNG TỰ CHỐT THÔNG SỐ/CHI TIẾT CHƯA HỎI]** Chưa có con số XP cơ sở, tỷ lệ %, quy tắc làm tròn, cách tính % cộng dồn trên XP ngày trước so với tính trên XP gốc, mốc ngày đầu và cách xác định giá trị XP đối với vật đã rơi trước lúc đổi ngày. Không tự coi một ví dụ số học hoặc công thức riêng là đã được duyệt.
+- **[KHÔNG TỰ CHỐT THÔNG SỐ/CHI TIẾT CHƯA HỎI]** Chưa có con số XP cơ sở, tỷ lệ %, quy tắc làm tròn, mốc ngày đầu và cách xác định giá trị XP đối với vật đã rơi trước lúc đổi ngày. Không tự coi một ví dụ số học hoặc công thức riêng là đã được duyệt.
 - **[GIỮ Q281–Q286]** XP vẫn rơi thành vật riêng biệt, được hút về Player trong phạm vi, bay qua vật cản, chỉ cộng khi chạm; ngừng bay khi ngoài phạm vi hút, tồn tại khi chưa nhặt qua Chunk unload và Save/Load cùng World và không tự biến mất theo thời gian. Q289 không tự thay đổi số vật XP mỗi Zimbo.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa triển khai, compile hoặc kiểm thử Unity; không sửa gameplay hoặc nhánh `main`.
+
+
+
+#### Câu GDD Q290 — Cách tính phần trăm tăng XP theo ngày World
+
+**[ĐÃ CHỐT — A: TĂNG LŨY TIẾN DỰA TRÊN XP ĐÃ TĂNG CỦA NGÀY TRƯỚC, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q290 — Cách tính phần trăm tăng XP theo ngày World: A. Tăng lũy tiến: mỗi ngày tăng phần trăm dựa trên XP đã tăng của ngày trước”.
+
+- **[QUY LUẬT LŨY TIẾN]** Khi sang ngày World tiếp theo, giá trị XP thưởng của **mỗi loại Zimbo** tăng thêm một tỷ lệ phần trăm tính dựa trên **XP thưởng đang áp dụng của chính loại đó ở ngày ngay trước**, không tính lại phần tăng như một lượng cố định dựa trên XP cơ sở ban đầu. Việc tăng là tăng kép/lũy tiến qua các ngày.
+- **[MÔ HÌNH TÍNH, KHÔNG CHỐT GIÁ TRỊ SỐ]** Với `XP_truoc` là XP thưởng của một loại Zimbo ở ngày World trước và `r` là tỷ lệ tăng phần trăm cấu hình trong Unity Inspector, giá trị chưa làm tròn của ngày sau là `XP_sau = XP_truoc × (1 + r/100)`. Cách làm tròn số XP ở từng ngày vẫn **[CHƯA CHỐT]**. Giá trị XP cơ sở tùy loại và `r` đều chỉnh được trong Inspector; **không tự gán số mặc định**.
+- **[NGUỒN ĐỘC LẬP]** Q288 chốt XP thưởng theo loại Zimbo và ngày World, Q289 chốt tăng theo phần trăm mỗi ngày, Q290 làm rõ phần trăm **cộng dồn từ ngày trước**. Q287 là tỷ lệ tăng **ngưỡng XP để Player lên Level** theo Level và độc lập với phần thưởng XP của Zimbo.
+- **[GIỮ NGUYÊN HỆ XP]** Không thay các quyết định Q281–Q286 về XP rơi, hút, xuyên vật cản, dừng bay ngoài phạm vi hút, lưu cùng World, không gộp và không tự biến mất do thời gian. Chỉ nhận XP khi vật XP chạm Player. Chưa tự quy định vật XP đã rơi có thay đổi giá trị nếu qua ngày World trước lúc nhặt.
+- **[CHƯA CHỐT]** XP cơ sở của từng loại, tỷ lệ tăng phần trăm cụ thể, mốc ngày áp dụng lần tăng đầu, thời điểm cố định XP của vật đã rơi, cách làm tròn và bảo vệ giới hạn số học. Không coi công thức minh họa là quy tắc làm tròn đã chọn.
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa viết code/compile/test trong Unity, không sửa nhánh `main`.
 
 
 
@@ -4052,5 +4065,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q287** | Quy luật XP cần để lên cấp | C | Đã chốt — XP yêu cầu tăng theo tỷ lệ % sau mỗi Level |
 | **Q288** | Giá trị XP do từng loại Zimbo rơi ra | C | Đã chốt — phụ thuộc loại Zimbo, tăng theo ngày World và chỉnh Inspector |
 | **Q289** | Công thức tăng XP Zimbo theo ngày World | B | Đã chốt — tăng theo tỷ lệ phần trăm mỗi ngày World |
+| **Q290** | Cách tính phần trăm tăng XP theo ngày World | A | Đã chốt — lũy tiến trên XP của ngày World trước |
 
-**Tổng kiểm kê:** 101 câu/mục truy vết bổ sung, **Q189–Q289**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q290**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 102 câu/mục truy vết bổ sung, **Q189–Q290**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q291**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
