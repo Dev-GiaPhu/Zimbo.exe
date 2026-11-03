@@ -4071,6 +4071,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ HỆ THỐNG ĐÃ CHỐT]** Không thay quy tắc XP rơi, hút, tính ngưỡng Level hoặc tích lũy XP dư; Blood Moon không cộng thêm XP riêng (Q296). Không suy diễn một mốc ngày ngoài đời hoặc quy tắc thời gian khác từ lựa chọn này.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa triển khai, compile, kiểm thử trong Unity. Không sửa gameplay hay nhánh `main`.
 
+#### Câu GDD Q301 — Hiển thị Level và XP trên HUD
+
+**[ĐÃ CHỐT — B: LEVEL LUÔN HIỆN, THANH XP CHỈ HIỆN TẠM THỜI KHI NHẬN XP HOẶC LÊN LEVEL, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q301 — Hiển thị Level và XP trên HUD: B. Level luôn hiện, thanh XP chỉ hiện tạm thời khi nhận XP hoặc lên Level”.
+
+- **[LEVEL THƯỜNG TRỰC]** Trên HUD khi Player đang chơi World, **Level hiện tại của Player luôn được hiển thị** để người chơi theo dõi tiến trình. Không chọn phương án ẩn Level thường trực, chỉ xem trong menu. Cách bố trí, kiểu chữ/kích thước và định dạng số Level chưa chốt.
+- **[THANH XP TẠM THỜI]** **Thanh tiến độ XP không hiển thị thường trực**. Thanh XP **xuất hiện tạm thời khi Player thực sự nhận XP hoặc lên Level**, rồi có thể ẩn khi không còn cần báo tiến trình. Việc một vật XP bắt đầu hút/bay về Player **không đồng nghĩa đã nhận XP**: XP chỉ được cộng khi vật chạm Player theo Q281. Quy tắc này không cản trở việc xem XP chi tiết trong menu nếu có thiết kế UI tương ứng.
+- **[KHÔNG TỰ CHỐT CHI TIẾT CHƯA ĐƯỢC HỎI]** Chưa quyết định thời gian thanh XP tồn tại sau lần nhận XP cuối, có làm mới thời gian khi nhận liên tục hay không, kiểu animation/ẩn hiện, số XP chính xác có hiển thị kèm hay không, vị trí thanh trên màn hình và xử lý khi menu mở. Những chi tiết đó sẽ được chốt riêng nếu cần; không lấy một thời gian hiển thị mặc định làm quyết định thiết kế.
+- **[GIỮ HUD TỐI GIẢN VÀ THÔNG BÁO NÂNG CẤP]** Phù hợp định hướng HUD tối giản §182: Level là chỉ số thường trực, thanh XP chỉ xuất hiện lúc có diễn biến liên quan. Giữ Q228: **biểu tượng nâng cấp kèm số lượt chờ chỉ hiển thị khi còn lượt chọn (> 0)**, không đồng nhất biểu tượng này với thanh XP hoặc bắt buộc mở UI nâng cấp khi lên Level. Giữ Q293 về nhận đủ XP để tăng nhiều Level và tích lũy mọi lượt nâng cấp đang chờ.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa triển khai code, compile hay kiểm thử trong Unity. Không thay đổi gameplay hoặc nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4191,5 +4201,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q298** | Tỷ lệ tăng XP theo ngày của từng loại Zimbo | A | Đã chốt — một tỷ lệ phần trăm chung cho mọi loại, XP cơ sở từng loại vẫn riêng |
 | **Q299** | Cách vật XP di chuyển khi được hút về Player | C | Đã chốt — tốc độ hút tăng khi càng gần Player, chỉnh Inspector |
 | **Q300** | Thời điểm bắt đầu tăng XP Zimbo theo ngày World | A | Đã chốt — ngày đầu dùng XP cơ sở, bắt đầu tăng từ ngày thứ hai |
+| **Q301** | Hiển thị Level và XP trên HUD | B | Đã chốt — Level luôn hiện, thanh XP tạm hiện khi nhận XP hoặc lên Level |
 
-**Tổng kiểm kê:** 112 câu/mục truy vết bổ sung, **Q189–Q300**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q301**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 113 câu/mục truy vết bổ sung, **Q189–Q301**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q302**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
