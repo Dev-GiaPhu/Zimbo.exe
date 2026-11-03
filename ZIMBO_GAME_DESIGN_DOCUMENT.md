@@ -4060,6 +4060,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[THU NHẬN VÀ TƯƠNG TÁC WORLD]** Vật XP chỉ cộng XP khi **chạm Player** (Q281), có thể hút **xuyên công trình/vật cản** (Q285), tồn tại riêng không tự gộp (Q283), không tự mất theo thời gian (Q284), và giữ qua Chunk unload cùng Save/Load trong cùng World (Q282). Giá trị XP được xác định tại lúc Zimbo chết (Q291) không thay đổi vì chuyển động hay thời điểm nhặt.
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD; chưa viết code, compile hay test Unity. Không thay đổi `main` hoặc những cơ chế XP đã chốt.
 
+#### Câu GDD Q300 — Thời điểm bắt đầu tăng XP Zimbo theo ngày World
+
+**[ĐÃ CHỐT — A: NGÀY WORLD THỨ NHẤT DÙNG XP CƠ SỞ, TĂNG TỪ NGÀY THỨ HAI, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q300 — Thời điểm bắt đầu tăng XP Zimbo theo ngày World: A. Ngày World đầu tiên dùng XP cơ sở, bắt đầu tăng từ ngày thứ 2”.
+
+- **[NGÀY ĐẦU TIÊN]** Vào **ngày World thứ nhất**, Zimbo bị tiêu diệt cho giá trị XP **cơ sở của chính loại Zimbo đó**, không áp trước một lần tăng % nào. XP cơ sở là tham số theo loại Zimbo chỉnh trong Unity Inspector (Q288); chưa chốt số cụ thể cho từng loại.
+- **[LẦN TĂNG ĐẦU TIÊN]** Khi World chuyển sang **ngày thứ hai**, lần đầu tiên áp tỷ lệ phần trăm tăng XP theo ngày World. Những ngày tiếp theo tiếp tục tăng lũy tiến trên XP đã tăng của ngày liền trước theo Q290. Toàn bộ loại Zimbo dùng cùng một tỷ lệ % tăng XP theo ngày World (Q298); chưa chốt giá trị %.
+- **[CÔNG THỨC THAM CHIẾU]** Với mỗi loại Zimbo `i`, gọi `B_i` là XP cơ sở và `r` là tỷ lệ tăng chung: `X_i(1) = B_i`; `X_i(d+1) = ceil(X_i(d) × (1 + r/100))` khi `d >= 1`. Theo Q295, giá trị tính cho mỗi ngày mới làm tròn lên số nguyên. Việc trình bày `X_i(1) = B_i` không tự chốt các XP cơ sở là số nguyên hay cách xác thực dữ liệu Inspector; các tham số cân bằng vẫn để cấu hình.
+- **[CHỐT XP VẬT RƠI]** Zimbo chết vào ngày nào thì vật XP rơi chứa giá trị tính cho ngày đó và **giữ nguyên giá trị về sau**, kể cả qua ngày World mới, Chunk unload và Save/Load trong World (Q291–Q292, Q282). Việc ngày thứ hai bắt đầu tăng XP không tính lại các vật XP đã rơi trước đó.
+- **[GIỮ HỆ THỐNG ĐÃ CHỐT]** Không thay quy tắc XP rơi, hút, tính ngưỡng Level hoặc tích lũy XP dư; Blood Moon không cộng thêm XP riêng (Q296). Không suy diễn một mốc ngày ngoài đời hoặc quy tắc thời gian khác từ lựa chọn này.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa triển khai, compile, kiểm thử trong Unity. Không sửa gameplay hay nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4179,5 +4190,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q297** | Cách tính tăng phần trăm ngưỡng XP lên Level | A | Đã chốt — lũy tiến dựa trên ngưỡng XP của Level trước, làm tròn lên từng lần |
 | **Q298** | Tỷ lệ tăng XP theo ngày của từng loại Zimbo | A | Đã chốt — một tỷ lệ phần trăm chung cho mọi loại, XP cơ sở từng loại vẫn riêng |
 | **Q299** | Cách vật XP di chuyển khi được hút về Player | C | Đã chốt — tốc độ hút tăng khi càng gần Player, chỉnh Inspector |
+| **Q300** | Thời điểm bắt đầu tăng XP Zimbo theo ngày World | A | Đã chốt — ngày đầu dùng XP cơ sở, bắt đầu tăng từ ngày thứ hai |
 
-**Tổng kiểm kê:** 111 câu/mục truy vết bổ sung, **Q189–Q299**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q300**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 112 câu/mục truy vết bổ sung, **Q189–Q300**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q301**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
