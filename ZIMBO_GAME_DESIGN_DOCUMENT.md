@@ -4101,6 +4101,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN CÁC QUY TẮC ĐÃ CHỐT]** Giữ §182 HUD tối giản, Q301 Level luôn hiện và thanh XP tạm hiện khi nhận XP/lên Level, Q302 thanh HP **kèm số HP hiện tại và tối đa** luôn hiện, Q228 biểu tượng lượt chọn nâng cấp chỉ hiện khi có lượt. Lựa chọn không hiện số đói/khát **không thay đổi cách thể hiện HP đã chốt** hoặc tác động sinh tồn của đói/khát.
 - **[TRẠNG THÁI]** Đây là quyết định thiết kế GDD, chưa code/compile/test Unity; không sửa nhánh `main`.
 
+#### Câu GDD Q304 — Hiển thị vũ khí đang trang bị trên HUD
+
+**[ĐÃ CHỐT — C: KHÔNG HIỂN THỊ THÔNG TIN VŨ KHÍ ĐANG TRANG BỊ THƯỜNG TRỰC TRÊN HUD, XEM TRONG INVENTORY, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q304 — Hiển thị vũ khí đang trang bị trên HUD: C. Không hiện thường trực, xem trong Inventory”.
+
+- **[HUD KHÔNG HIỆN VŨ KHÍ THƯỜNG TRỰC]** Khi Player đang chơi World, HUD **không hiển thị thường trực biểu tượng hay tên của vũ khí đang trang bị**. Không bổ sung riêng một vùng thông tin vũ khí luôn hiện trên màn hình chỉ để nhắc lại vũ khí đang cầm.
+- **[TRA CỨU TRONG INVENTORY]** Khi muốn xem thông tin vũ khí đang trang bị, Player **mở Inventory** để kiểm tra. Quyết định này không thay đổi quyền trang bị, cầm hoặc sử dụng vũ khí đang có, và không tự bổ sung cách sắp xếp ô đồ, bố cục Inventory hoặc thao tác đổi vũ khí.
+- **[GIỮ RANH GIỚI QUYẾT ĐỊNH]** Q304 chỉ chốt **việc hiển thị thường trực thông tin vũ khí đang cầm**, không phải quyết định về hiển thị đạn, crosshair, thanh công cụ, thông báo đổi trang bị hoặc hiệu ứng chiến đấu. Các thành phần khác chưa duyệt không tự bị ẩn/hiện theo suy diễn từ lựa chọn này.
+- **[PHÙ HỢP HUD TỐI GIẢN]** Giữ §182 HUD tối giản, Q301 Level luôn hiển thị còn thanh XP xuất hiện tạm thời, Q302 thanh HP kèm HP hiện tại/tối đa luôn hiện, Q303 chỉ có hai thanh đói và khát không kèm số, và Q228 biểu tượng lượt nâng cấp đang chờ chỉ hiện khi có lượt. Không thay bất kỳ lựa chọn đã chốt nào trong các mục đó.
+- **[TRẠNG THÁI]** Chỉ là quyết định thiết kế GDD. Chưa code, compile hoặc kiểm thử Unity; không thay đổi gameplay hoặc nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4224,5 +4234,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q301** | Hiển thị Level và XP trên HUD | B | Đã chốt — Level luôn hiện, thanh XP tạm hiện khi nhận XP hoặc lên Level |
 | **Q302** | Cách hiển thị HP của Player trên HUD | A | Đã chốt — luôn hiện thanh HP kèm số HP hiện tại và tối đa |
 | **Q303** | Hiển thị đói và khát trên HUD | D + ghi chú | Đã chốt theo ghi chú — chỉ hiện 2 thanh, không số chi tiết |
+| **Q304** | Hiển thị vũ khí đang trang bị trên HUD | C | Đã chốt — không hiện biểu tượng/tên vũ khí thường trực, xem Inventory |
 
-**Tổng kiểm kê:** 115 câu/mục truy vết bổ sung, **Q189–Q303**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q304**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 116 câu/mục truy vết bổ sung, **Q189–Q304**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q305**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
