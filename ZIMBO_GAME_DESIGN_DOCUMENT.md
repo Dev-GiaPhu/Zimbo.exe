@@ -3541,7 +3541,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[NHÁNH HẾT HẠN]** Khi Player không trả tiền hồi sinh trong **5 giây thời gian thực** sau khi chết, **lượt chơi kết thúc vĩnh viễn về mặt tiến trình**. Xóa **Save của World vừa kết thúc**; World này không còn khả năng được tải lại qua danh sách Save/Load, kể cả dùng bản tự lưu của cùng lượt đã hết hạn để khôi phục lượt chơi. Game **tạo một World mới hoàn toàn**, lưu độc lập và bắt đầu lại từ tiến trình mới như quyết định ngay trước đó.
 - **[PHẠM VI XÓA]** Xóa Save gắn với **đúng World vừa kết thúc**, không tự đồng nghĩa xóa mọi World độc lập khác, cài đặt game hoặc dữ liệu meta không thuộc World đó. Chi tiết kỹ thuật tránh tải lại bản Save cũ, xử lý sao lưu và lỗi lưu/xóa chưa chốt, phải đáp ứng mục tiêu không thể khôi phục lượt đã kết thúc từ Save trò chơi.
 - **[NHÁNH HỒI SINH THÀNH CÔNG]** Nếu trả tiền kịp trong 5 giây và hợp lệ, **không xóa Save**, tiếp tục đúng World hiện tại; Player hồi sinh tại chỗ với **50% MaxHP** và giữ trang bị/vũ khí theo quyết định đã chốt. Không áp dụng reset toàn bộ khi đã hồi sinh thành công.
-- **[GIỮ NGUYÊN]** Trong cửa sổ 5 giây, gameplay World Pause nhưng UI và đếm ngược thời gian thực tiếp tục. World mới sau khi hết hạn bắt đầu **06:00 ngày 01/01/2050**, đúng hệ Chunk/seed đã chốt. Vẫn cần quyết định seed tạo World mới và giá tiền hồi sinh; không tự bịa số cụ thể.
+- **[GIỮ NGUYÊN]** Trong cửa sổ 5 giây, gameplay World Pause nhưng UI và đếm ngược thời gian thực tiếp tục. World mới sau khi hết hạn bắt đầu **06:00 ngày 01/01/2050**, đúng hệ Chunk/seed đã chốt. Seed World mới đã chốt là ngẫu nhiên. **Giá hồi sinh là cố định mỗi lần và chỉnh được trong Unity Inspector** theo quyết định mới nhất; **mức tiền cụ thể chưa chốt**.
 - **[TRẠNG THÁI]** Đây là yêu cầu thiết kế GDD, chưa triển khai/xóa Save thật, chưa code/compile/test Unity; không sửa nhánh `main`.
 
 
@@ -3552,3 +3552,11 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHẠM VI CHƯA CHỐT]** Chưa chỉ định thuật toán sinh Seed, miền giá trị, cách thể hiện Seed trên UI, xử lý trường hợp ngẫu nhiên trùng Seed giữa các World, hoặc vị trí spawn cụ thể của Player. Không tự coi “ngẫu nhiên” là cam kết các Seed luôn khác nhau tuyệt đối. World mới vẫn bắt đầu **06:00 ngày 01/01/2050** theo các quyết định thời gian trước đó.
 - **[GIỮ QUY TẮC CŨ]** Sau khi hết 5 giây mà không trả tiền hồi sinh, Save của World vừa kết thúc bị xóa và bắt đầu World mới hoàn toàn, reset tiến trình; nếu trả tiền kịp thời thì tiếp tục đúng World cũ, **không đổi Seed** chỉ vì hồi sinh. Các World khác có Save độc lập không bị xóa theo luật này.
 - **[TRẠNG THÁI]** Đây là thiết kế GDD; **chưa code/compile/test Unity**, không sửa `main`.
+
+
+**[ĐÃ CHỐT — A: GIÁ HỒI SINH TRẢ TIỀN CỐ ĐỊNH VÀ CHỈNH ĐƯỢC TRONG UNITY INSPECTOR, 03/11/2026]** Người dùng chọn nguyên văn: “GDD — Cách tính giá hồi sinh bằng tiền: A. Giá cố định mỗi lần hồi sinh, chỉnh được trong Unity Inspector.”
+
+- **[CẤU HÌNH GIÁ]** Một **mức tiền cố định** được dùng cho **mỗi lần hồi sinh trả tiền hợp lệ**. Giá này **chỉnh được trong Unity Inspector** để cân bằng game; không tự tăng theo số lần hồi sinh, Level Player, ngày World hoặc độ hiếm thẻ. Chưa có mức tiền số học được phê duyệt, không bịa giá mặc định hoặc tên API Inspector cố định.
+- **[ĐIỀU KIỆN GIAO DỊCH]** Người chơi dùng tiền trong cửa sổ **5 giây thực** sau khi Player chết để hồi sinh theo các luật đã chốt: World tạm Pause trong khi chọn, UI và đồng hồ thời gian thực vẫn chạy; thành công thì ở lại đúng World, hồi sinh tại vị trí chết với 50% MaxHP, giữ trang bị. Chưa chốt mức giá, cách hiển thị khi không đủ tiền, lỗi thao tác trả tiền hoặc thứ tự xử lý giao dịch trùng.
+- **[HẾT THỜI GIAN]** Nếu hết 5 giây mà không dùng tiền thành công, lượt chơi kết thúc: xóa Save World vừa kết thúc, tạo **World mới hoàn toàn** với Seed tự tạo ngẫu nhiên, đặt lại tiến trình theo quyết định mới nhất; không thể tải lượt cũ. Giá cố định không thay những quy tắc này.
+- **[PHÂN BIỆT]** Đây là **giá hồi sinh**, không tự chốt giá **Reroll mua thêm** hoặc phạm vi lượt Reroll trả tiền. Chưa có code, prefab hoặc thử nghiệm Unity; không sửa `main`.
