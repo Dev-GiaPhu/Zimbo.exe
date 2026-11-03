@@ -4122,6 +4122,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN HUD]** Giữ Q301 Level thường trực và thanh XP tạm thời; Q302 thanh HP và số HP hiện tại/tối đa thường trực; Q303 chỉ hai thanh đói/khát không số; Q304 không hiện vũ khí thường trực, xem Inventory; Q228 biểu tượng lượt nâng cấp khi có lượt. Q293 lên nhiều Level từ một lần nhận XP và giữ lượt chờ vẫn áp dụng.
 - **[TRẠNG THÁI]** Mới chốt GDD, chưa code/compile/test Unity; không sửa gameplay hoặc nhánh `main`.
 
+#### Câu GDD Q306 — Thông tin số trên thanh XP tạm thời của HUD
+
+**[ĐÃ CHỐT — B: HIỂN THỊ XP HIỆN TẠI / XP CẦN ĐỂ LÊN LEVEL TIẾP THEO, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q306 — Thông tin số trên thanh XP tạm thời của HUD: B. Hiển thị XP hiện tại / XP yêu cầu lên Level tiếp theo”.
+
+- **[THÔNG TIN HIỂN THỊ]** Mỗi khi thanh XP tạm thời hiện trên HUD, thanh phải **đi kèm hai số** thể hiện **XP Player đang tích lũy hướng tới Level tiếp theo** và **ngưỡng XP phải đạt để lên Level kế tiếp**, theo dạng `XP hiện tại / XP yêu cầu` (ví dụ minh họa `150 / 300 XP`). Không chỉ hiện đồ họa thanh không số (Q306 A), cũng không thay số XP bằng phần trăm duy nhất (Q306 C).
+- **[CƠ SỞ DỮ LIỆU]** Tử số phản ánh lượng XP đã nhận và còn tích lũy trong tiến trình của Level hiện tại; mẫu số phản ánh ngưỡng XP của **Level kế tiếp** theo Q287/Q297 và làm tròn theo Q295. Không dùng XP tổng cộng của toàn World hoặc XP đang bay trên mặt đất làm tử số. Theo Q281, XP chỉ được cộng khi vật XP chạm Player.
+- **[LÊN NHIỀU LEVEL]** Giữ Q293: khi một lần nhận XP đủ vượt nhiều ngưỡng, Player tăng tất cả Level đủ điều kiện, tích lũy các lượt chọn nâng cấp chờ và giữ XP dư. Thanh XP cùng cặp số phải **phản ánh Level sau khi đã xử lý các lần tăng Level**: tử số là XP dư hướng tới Level kế, mẫu số là ngưỡng yêu cầu tiếp theo; không để hiện một tiến trình cũ đã bị vượt.
+- **[QUY TẮC ẨN HIỆN]** Giữ Q301 và Q305: thanh XP chỉ hiện tạm khi thực sự nhận XP hoặc lên Level; mỗi sự kiện này làm mới thời gian hiển thị điều chỉnh trong Inspector. Hai số XP là **thành phần của thanh XP tạm thời**, không bắt buộc hiển thị thường trực khi thanh XP đang ẩn. Level của Player vẫn hiện thường trực (Q301).
+- **[PHẠM VI CHƯA CHỐT]** Chưa chốt kiểu font/vị trí số XP trên hoặc bên cạnh thanh, hiệu ứng số chạy, thời gian hiển thị mặc định, cách rút gọn số cực lớn, hoặc thông tin XP nào được xem ở các menu. Không tự thêm giới hạn Level trái Q294.
+- **[GIỮ HUD]** Giữ §182 HUD tối giản, Q302 HP kèm số luôn hiển thị, Q303 hai thanh đói/khát không số, Q304 không hiển thị thông tin vũ khí đang cầm thường trực và Q228 biểu tượng nâng cấp kèm lượt chờ chỉ khi có lượt.
+- **[TRẠNG THÁI]** Đây là quyết định GDD; chưa triển khai code, compile hoặc kiểm thử Unity. Không sửa nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4247,5 +4259,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q303** | Hiển thị đói và khát trên HUD | D + ghi chú | Đã chốt theo ghi chú — chỉ hiện 2 thanh, không số chi tiết |
 | **Q304** | Hiển thị vũ khí đang trang bị trên HUD | C | Đã chốt — không hiện biểu tượng/tên vũ khí thường trực, xem Inventory |
 | **Q305** | Thời gian hiển thị thanh XP trên HUD | A | Đã chốt — làm mới thời gian mỗi lần nhận XP/lên Level, thời lượng chỉnh Inspector |
+| **Q306** | Thông tin số trên thanh XP tạm thời của HUD | B | Đã chốt — hiển thị XP đang tích lũy / ngưỡng XP lên Level tiếp theo |
 
-**Tổng kiểm kê:** 117 câu/mục truy vết bổ sung, **Q189–Q305**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q306**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 118 câu/mục truy vết bổ sung, **Q189–Q306**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q307**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
