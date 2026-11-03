@@ -3868,6 +3868,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG TỰ MỞ RỘNG THIẾT KẾ]** Không suy ra giới hạn số vật XP, cơ chế xóa XP theo thời gian, gộp ngầm theo dữ liệu, cơ chế vượt vật cản, tốc độ hút hay cách hiện thực pooling là đã được duyệt. Việc tối ưu code hoặc tái sử dụng đối tượng nếu có **không được làm thay đổi hành vi mỗi vật XP tồn tại riêng**.
 - **[TRẠNG THÁI]** Đây là quyết định thiết kế, chưa triển khai/compile/test Unity; không sửa `main` hoặc gameplay.
 
+
+#### Câu GDD Q284 — Thời gian tồn tại của XP chưa nhặt
+
+**[ĐÃ CHỐT — A: XP CHƯA NHẶT KHÔNG TỰ BIẾN MẤT THEO THỜI GIAN, 03/11/2026]** Người dùng chọn: “GDD — Q284 — Thời gian tồn tại của XP chưa nhặt: A. Không tự biến mất theo thời gian; tồn tại đến khi được nhặt hoặc World kết thúc”.
+
+- **[KHÔNG TỰ DESPAWN THEO THỜI GIAN]** Mỗi vật XP rơi xuống mặt đất và chưa được Player nhặt **không có thời gian sống tối đa tự động làm nó biến mất**. Dù nằm trên mặt đất lâu bao nhiêu, vật XP chưa nhặt vẫn còn thuộc World đang chơi.
+- **[ĐIỀU KIỆN KẾT THÚC]** Vật XP ngừng tồn tại với trạng thái chưa thu khi **Player chạm và nhận lượng XP tương ứng**, hoặc khi **World đó thật sự kết thúc và dữ liệu World bị xóa** theo quy tắc kết thúc lượt đã chốt. Đóng game, thoát World để lưu, Chunk unload và tải Save cùng World **không phải kết thúc World**, nên không làm mất XP chưa nhặt.
+- **[KHỚP Q281–Q283]** XP từ Zimbo vẫn rơi thành **từng vật độc lập, không tự gộp** (Q283), được hút dần về Player trong phạm vi hút của Player và chỉ cộng khi chạm Player (Q281). Mỗi vật chưa nhặt được lưu qua Chunk unload và Save/Load **World hiện tại** (Q282), không tự nhân bản, xóa hoặc gộp khi khôi phục.
+- **[RANH GIỚI THIẾT KẾ]** Chưa chốt tốc độ hút, xử lý vật cản, cách khôi phục khi đang hút, giới hạn số vật đang mô phỏng và kỹ thuật pooling/serialization. Bất kỳ giải pháp hiệu năng nào cũng phải giữ hành vi không tự xóa XP chưa nhặt vì trôi qua thời gian.
+- **[TRẠNG THÁI]** Chỉ chốt GDD, chưa triển khai, compile hoặc kiểm thử Unity; không chỉnh gameplay hay nhánh `main`.
+
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -3971,5 +3983,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q281** | Cách Player thu thập XP từ Zimbo | B | Đã ghi nhận — xem nội dung quyết định |
 | **Q282** | Xử lý XP chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã ghi nhận — xem nội dung quyết định |
 | **Q283** | Xử lý nhiều vật XP trên mặt đất | B | Đã chốt — mỗi vật XP riêng, không tự gộp |
+| **Q284** | Thời gian tồn tại của XP chưa nhặt | A | Đã chốt — không tự mất theo thời gian, tồn tại đến khi nhặt hoặc World kết thúc |
 
-**Tổng kiểm kê:** 95 câu/mục truy vết bổ sung, **Q189–Q283**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q284**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 96 câu/mục truy vết bổ sung, **Q189–Q284**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q285**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
