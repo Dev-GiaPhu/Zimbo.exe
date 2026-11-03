@@ -3853,8 +3853,20 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[SAVE/LOAD]** Khi lưu và tải lại **đúng World đó**, vật XP chưa nhặt vẫn được khôi phục cùng trạng thái chưa thu và giá trị XP tương ứng. XP đã được Player chạm và cộng thì **không được tạo lại** vì Chunk load hoặc Save/Load, tránh cộng kinh nghiệm hai lần. Không đồng bộ vật XP giữa các World khác nhau.
 - **[KHÔNG THAY CƠ CHẾ HÚT XP]** Player có phạm vi hút cấu hình Unity Inspector và có thể tăng qua thẻ/nâng cấp. Khi XP nằm trong phạm vi, vật XP **di chuyển từ từ về phía Player**; chỉ khi vật XP **chạm Player** mới cộng XP. Việc tồn tại qua Chunk unload hoặc Save/Load **không phải tự cấp XP**, cũng không cho vật XP tự dịch chuyển về Player khi Chunk đang dỡ nếu chưa có luật riêng.
 - **[KẾT THÚC WORLD]** Nếu người chơi không hồi sinh bằng tiền thành công trong 5 giây, Save World vừa kết thúc **bị xóa** theo luật đã chốt; các vật XP chưa nhặt thuộc World đó **không được chuyển sang World mới**. Nếu hồi sinh thành công trong World hiện tại, quy tắc lưu XP chưa nhặt của World đó vẫn tiếp tục.
-- **[CHƯA CHỐT]** Định dạng lưu vật XP, cách khôi phục trạng thái đang bay/hút, thời gian tồn tại riêng nếu có, cách xử lý khi công trình/vật cản thay đổi sau khi XP rơi, gom nhiều vật XP và giới hạn số vật XP được mô phỏng. Không tự suy ra XP tồn tại vĩnh viễn không có thời hạn ngoài phạm vi quyết định lưu/khôi phục.
+- **[CHƯA CHỐT]** Định dạng lưu vật XP, cách khôi phục trạng thái đang bay/hút, thời gian tồn tại riêng nếu có, cách xử lý khi công trình/vật cản thay đổi sau khi XP rơi, và giới hạn số vật XP được mô phỏng. **Việc gom nhiều vật XP đã được chốt là không tự gộp tại Q283.** Không tự suy ra XP tồn tại vĩnh viễn không có thời hạn ngoài phạm vi quyết định lưu/khôi phục.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa có code/compile/test Unity cho hệ XP này, không sửa `main` hoặc gameplay.
+
+
+
+#### Câu GDD Q283 — Xử lý nhiều vật XP trên mặt đất
+
+**[ĐÃ CHỐT — B: MỖI VẬT XP TỒN TẠI RIÊNG, KHÔNG TỰ GỘP, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q283 — Xử lý nhiều vật XP trên mặt đất: B. Mỗi vật XP tồn tại riêng, không tự gộp”.
+
+- **[QUY TẮC VẬT XP]** Các vật XP do Zimbo rơi ra tồn tại **riêng biệt**, kể cả khi nhiều Zimbo bị tiêu diệt gần nhau hoặc các vật XP nằm gần/chồng vị trí. **Không tự động gộp nhiều vật XP thành một vật** theo khoảng cách, số lượng hay nhằm giảm tải.
+- **[PHÙ HỢP Q281]** Mỗi vật XP riêng được hút dần về Player khi nằm trong phạm vi hút đã chốt, và **chỉ cộng lượng XP tương ứng khi chính vật đó chạm Player**; không cộng khi mới bắt đầu hút. Phạm vi hút vẫn chỉnh trong Unity Inspector và có thể được tăng bởi nâng cấp.
+- **[PHÙ HỢP Q282]** Mỗi vật XP chưa nhặt phải được bảo toàn qua Chunk unload/reload và Save/Load **World hiện tại**, không tự nhân bản hoặc biến mất chỉ vì thao tác tải. Những vật đã chạm Player và cộng XP không xuất hiện lại. Khi World bị kết thúc/xóa theo luật đã chốt, XP chưa nhặt của World đó không chuyển sang World mới.
+- **[KHÔNG TỰ MỞ RỘNG THIẾT KẾ]** Không suy ra giới hạn số vật XP, cơ chế xóa XP theo thời gian, gộp ngầm theo dữ liệu, cơ chế vượt vật cản, tốc độ hút hay cách hiện thực pooling là đã được duyệt. Việc tối ưu code hoặc tái sử dụng đối tượng nếu có **không được làm thay đổi hành vi mỗi vật XP tồn tại riêng**.
+- **[TRẠNG THÁI]** Đây là quyết định thiết kế, chưa triển khai/compile/test Unity; không sửa `main` hoặc gameplay.
 
 ---
 
@@ -3958,5 +3970,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q280** | Khoảng cách an toàn khi Spawn | D / đính chính | Hủy câu hỏi sai giả định |
 | **Q281** | Cách Player thu thập XP từ Zimbo | B | Đã ghi nhận — xem nội dung quyết định |
 | **Q282** | Xử lý XP chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q283** | Xử lý nhiều vật XP trên mặt đất | B | Đã chốt — mỗi vật XP riêng, không tự gộp |
 
-**Tổng kiểm kê:** 94 câu/mục truy vết bổ sung, **Q189–Q282**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q283**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 95 câu/mục truy vết bổ sung, **Q189–Q283**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q284**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
