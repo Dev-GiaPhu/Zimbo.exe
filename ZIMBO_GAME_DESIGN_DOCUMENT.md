@@ -4173,6 +4173,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[RANH GIỚI]** Chưa chốt tên/biểu tượng tiền, vị trí số tiền, định dạng rút gọn số lớn, thông báo +/− khi giao dịch hoặc số tiền được giữ/mất khi World kết thúc. Giữ §182 HUD tối giản, Q301–Q309 và toàn bộ cơ chế tiền đã chốt tại Q263–Q277.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa code, compile, test Unity cho hiển thị tiền; không sửa `main`.
 
+
+#### Câu GDD Q311 — Nguồn kiếm tiền trong World
+
+**[ĐÃ CHỐT — D: THẺ NHẬN TIỀN, ZIMBO VÀ LOOT, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q311 — Nguồn kiếm tiền trong World: D. Thẻ Nhận tiền, Zimbo và Loot”.
+
+- **[BA NGUỒN NHẬN TIỀN]** Player có thể kiếm tiền thông qua (1) **chọn thẻ Nhận tiền** trong hệ thống lựa chọn nâng cấp, (2) **tiền nhận được từ Zimbo**, và (3) **tiền tìm thấy khi Loot** trong World. Không giới hạn nguồn tiền chỉ ở thẻ nâng cấp. Nguồn Loot tuân phạm vi vật chứa/đối tượng Loot của game, không mặc định tất cả vật thể đều có tiền.
+- **[THẺ NHẬN TIỀN]** Thẻ Nhận tiền tiếp tục là một loại thẻ trong pool nâng cấp, áp dụng luật độ hiếm/theo phiên bản và IsUnlimited đã chốt. Q311 không thay cách roll, chọn hoặc nhận thẻ.
+- **[ZIMBO VÀ LOOT]** Q311 xác nhận **nguồn** tiền, nhưng **chưa xác nhận** cơ chế thu từ Zimbo (vật tiền rơi và nhặt thủ công/tự hút hay được cộng thẳng), tỷ lệ Zimbo cho tiền, lượng tiền theo loại/ngày, vật chứa Loot nào có tiền và xác suất/số lượng tiền trong Loot. Không mặc định Zimbo luôn rơi tiền, tiền gộp chung với vật XP hay sử dụng quy tắc hút XP cho tiền khi chưa chốt.
+- **[HIỂN THỊ VÀ SỬ DỤNG]** Số dư từ cả ba nguồn phải phản ánh trên HUD thường trực theo Q310 khi Player **thực sự nhận** tiền. Tiền dùng cho mua Reroll và hồi sinh theo Q263–Q277; không tạo thêm công dụng mới.
+- **[SAVE/LOAD]** Thiết kế nguồn tiền mới không tự quyết cách giữ/mất tiền khi chết, World kết thúc, hoặc chi tiết Save/Load từng vật tiền chưa thu. Giữ các luật World và Save đã chốt, nhưng các luật riêng cho tiền còn chưa xác định phải được làm rõ khi thiết kế.
+- **[TRẠNG THÁI]** Chỉ chốt GDD, chưa có code/compile/test Unity cho ba nguồn tiền; không sửa nhánh `main` hoặc cơ chế XP/Loot hiện tại.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4303,5 +4315,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q308** | Hiển thị giờ World trên HUD | A | Đã chốt — giờ:phút luôn hiện cùng ngày/tháng World |
 | **Q309** | Hiển thị năm trên HUD | A | Đã chốt — luôn hiện ngày/tháng/năm và giờ:phút |
 | **Q310** | Hiển thị số tiền trên HUD | A | Đã chốt — luôn hiển thị số tiền hiện có của Player |
+| **Q311** | Nguồn kiếm tiền trong World | D | Đã chốt — Thẻ Nhận tiền, Zimbo và Loot |
 
-**Tổng kiểm kê:** 122 câu/mục truy vết bổ sung, **Q189–Q310**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q311**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 123 câu/mục truy vết bổ sung, **Q189–Q311**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q312**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
