@@ -2508,3 +2508,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHÚ Ý TRIỂN KHAI]** Cấu hình IsUnlimited không được mâu thuẫn với Max Level hữu hạn của cùng loại; chưa chốt ưu tiên xử lý nếu dữ liệu cấu hình ngược nhau. Nếu pool thẻ vô hạn còn ít loại, không tự tạo thẻ trùng hoặc kết quả reroll vô hiệu. Chưa có code/prefab/test mới; main không chỉnh.
 
 **[NGUỒN]** GDD trên ai-context, commit 8417ad3d5722b5db1fb79cb81ce9f14133081a3a.
+
+## JP. GDD — Inspector chỉ chọn một chế độ: Vô hạn hoặc Có Max Level (03/11/2026)
+
+**[ĐÃ CHỐT — ĐÍNH CHÍNH]** Người dùng xác nhận “sao lại có chuyện này xảy ra? chỉ có 1 được chọn thôi”. Theo đó **mỗi loại thẻ chỉ có một chế độ giới hạn tại một thời điểm**: **Vô hạn** *hoặc* **Có giới hạn với Max Level hữu hạn**. Không có cấu hình hợp lệ chứa đồng thời IsUnlimited = true và Max Level hữu hạn; không cần quy tắc ưu tiên/cảnh báo hai lựa chọn mâu thuẫn. Cách hỏi xung đột trước là suy diễn sai, bị thay thế.
+
+**[INSPECTOR KHI TRIỂN KHAI]** Dùng một trường chọn chế độ trên **dữ liệu loại thẻ**, ví dụ enum **Vô hạn / Có giới hạn**; khi Có giới hạn mới cho hiện và chỉnh **Max Level**, khi Vô hạn thì Max Level không áp dụng (ẩn hoặc khóa). Tên API/cấu trúc chỉ là gợi ý thiết kế, chưa triển khai. Mọi phiên bản rarity của cùng loại kế thừa một chế độ duy nhất.
+
+**[KHÔNG ĐỔI]** Ngưỡng tổng số lần đã chọn thẻ **NormalSelectionLimit = 50** mặc định (chỉnh Inspector), sau khi đã hoàn tất 50 lượt chọn từ level và World thì chỉ còn các **loại Vô hạn** trong pool. Có giới hạn thì bị lọc sau ngưỡng ngay cả khi chưa hết Max Level; đạt Max Level thì cũng bị lọc trước ngưỡng. Hồi máu và Nhận tiền cùng pool, tái xuất hiện qua nhiều lượt; với loại muốn tiếp tục sau ngưỡng thì chọn Vô hạn. Mỗi phiên bản rarity có hiệu lực riêng; không tính lại sức mạnh từ các lần chọn trước.
+
+**[ĐÃ CẬP NHẬT]** GDD nguồn chính thức commit ea9787ea90d7719e3bcd7c7e39068894ea1a0b15, nhánh ai-context. Chưa code/compile/test Unity hoặc sửa main.
