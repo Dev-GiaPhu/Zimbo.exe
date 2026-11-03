@@ -3887,8 +3887,20 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[HÀNH VI HÚT XP]** Khi vật XP rơi nằm trong phạm vi hút của Player, vật XP **được hút và bay xuyên qua công trình, tường nhà hoặc vật cản rắn** trên đường về phía Player. Không yêu cầu đường nhìn thông thoáng, không bị công trình chặn hút, và không bắt buộc tự tìm đường đi vòng.
 - **[GIỮ CƠ CHẾ ĐÃ CHỐT]** XP vẫn di chuyển dần về phía Player và **chỉ cộng khi vật XP chạm Player** (Q281); mỗi vật XP độc lập, không tự gộp (Q283), và không tự biến mất theo thời gian (Q284).
 - **[PERSISTENCE]** Nếu chưa chạm Player, vật XP tiếp tục thuộc World hiện tại và phải được giữ qua Chunk unload/Save/Load cùng World (Q282). XP đã nhặt không tự xuất hiện lại. Khi World kết thúc và bị xóa theo luật đã duyệt, XP chưa nhặt của World đó cũng kết thúc, không mang sang World mới.
-- **[CHƯA CHỐT]** Hành vi của vật XP khi Player rời phạm vi hút trong lúc vật đang di chuyển, tốc độ hút cụ thể, trạng thái vị trí khi tải Save, và cách tối ưu khi có nhiều vật XP. Không đồng nhất xuyên vật cản với cơ chế xuyên tất cả giới hạn thế giới hoặc quyền tự cộng XP từ xa.
+- **[ĐÃ CHỐT SAU TẠI Q286]** Khi Player rời phạm vi hút, XP dừng bay và nằm tại vị trí hiện tại; khi Player quay vào phạm vi, XP tiếp tục được hút. **[CHƯA CHỐT]** Tốc độ hút cụ thể, trạng thái vị trí/vận tốc khi tải Save, và cách tối ưu khi có nhiều vật XP. Không đồng nhất xuyên vật cản với cơ chế xuyên tất cả giới hạn thế giới hoặc quyền tự cộng XP từ xa.
 - **[TRẠNG THÁI]** Chỉ cập nhật thiết kế GDD. Chưa viết code/compile/test Unity; không thay đổi gameplay hoặc `main`.
+
+
+
+#### Câu GDD Q286 — XP đang được hút khi Player đi ra xa
+
+**[ĐÃ CHỐT — B: XP DỪNG TẠI VỊ TRÍ HIỆN TẠI KHI PLAYER RỜI PHẠM VI HÚT, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q286 — XP đang được hút khi Player đi ra xa: B. XP ngừng bay và nằm lại ở vị trí hiện tại, chờ Player đến gần”.
+
+- **[NGỪNG HÚT KHI NGOÀI PHẠM VI]** Khi một vật XP đang được hút về Player mà Player di chuyển ra xa khiến vật XP nằm ngoài phạm vi hút, **vật XP ngừng di chuyển và nằm lại đúng vị trí hiện tại**. Không tiếp tục đuổi theo Player ở ngoài phạm vi và **không bay ngược về vị trí rơi ban đầu**.
+- **[HÚT LẠI KHI TIẾP CẬN]** Khi Player tới gần đủ để vật XP nằm lại **trở vào phạm vi hút**, vật XP tiếp tục di chuyển dần về Player theo cơ chế Q281. Chỉ khi **vật XP chạm Player** mới cộng XP. Phạm vi hút thuộc Player, chỉnh trong Unity Inspector và có thể được tăng bằng nâng cấp.
+- **[KHỚP CÁC LUẬT Q282–Q285]** Mỗi vật XP là vật riêng, không tự gộp (Q283), không tự biến mất do thời gian (Q284), có thể bay xuyên tường/công trình/vật cản trong khi được hút (Q285), và được bảo toàn qua Chunk unload cũng như Save/Load trong cùng World (Q282). Khi World thực sự kết thúc và bị xóa theo luật đã chốt, XP chưa nhặt không mang sang World mới.
+- **[CHƯA CHỐT]** Tốc độ và gia tốc hút, cách khôi phục vận tốc/vị trí khi đang hút lúc Save/Load, chi tiết va chạm nhận XP, và tối ưu số vật XP. Không tự bổ sung tự hút ngoài phạm vi hoặc thời hạn mất XP.
+- **[TRẠNG THÁI]** Mới chốt GDD; chưa viết code, compile hay kiểm thử Unity. Không sửa gameplay/nhánh `main`.
 
 
 
@@ -3997,5 +4009,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q283** | Xử lý nhiều vật XP trên mặt đất | B | Đã chốt — mỗi vật XP riêng, không tự gộp |
 | **Q284** | Thời gian tồn tại của XP chưa nhặt | A | Đã chốt — không tự mất theo thời gian, tồn tại đến khi nhặt hoặc World kết thúc |
 | **Q285** | XP bị công trình hoặc vật cản chắn | A | Đã chốt — XP hút và bay xuyên qua vật cản đến Player |
+| **Q286** | XP đang được hút khi Player đi ra xa | B | Đã chốt — XP dừng lại tại chỗ, hút tiếp khi Player trở vào phạm vi |
 
-**Tổng kiểm kê:** 97 câu/mục truy vết bổ sung, **Q189–Q285**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q286**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 98 câu/mục truy vết bổ sung, **Q189–Q286**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q287**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
