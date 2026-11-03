@@ -2689,3 +2689,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## KU. Q287 — Ngưỡng XP theo Level (03/11/2026)
 
 **[ĐÃ CHỐT — C]** XP cần để lên Level kế tiếp tăng theo tỷ lệ phần trăm sau mỗi Level, với XP ban đầu và phần trăm tăng chỉnh trong Unity Inspector. Chưa chốt con số, cách làm tròn hoặc xử lý XP dư nhiều Level. Các quyết định Q281–Q286 và quy tắc thẻ nâng cấp không thay đổi. Chưa code/test Unity. Tham chiếu GDD Q287 trên `ai-context`; mã câu hỏi tiếp theo Q288.
+
+## KV. Q288 — XP theo loại Zimbo và ngày World (03/11/2026)
+
+**[ĐÃ CHỐT — C]** XP Zimbo rơi phụ thuộc loại Zimbo và tăng theo số ngày trong World. Các thông số cấu hình ở Unity Inspector; chưa chốt XP cơ sở, công thức tăng theo ngày, cách làm tròn. Khác với Q287 là ngưỡng XP lên Level. Giữ nguyên Q281–Q286. Chỉ GDD, chưa code/test Unity. Xem GDD Q288 trên `ai-context`. Câu hỏi mới tiếp theo Q289.
