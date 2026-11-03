@@ -1,0 +1,1 @@
+2026-11-03 user message. GDD: mỗi lần chọn một thẻ thì áp dụng ngay chỉ số/hiệu ứng của phiên bản vừa chọn, bất kể rarity của lần trước. Không liên kết sức mạnh hoặc rarity của các lượt trước và sau. Đây là bản ghi tóm tắt partial; không có turn ID và thời gian nguồn.
