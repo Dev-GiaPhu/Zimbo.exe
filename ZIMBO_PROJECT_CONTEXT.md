@@ -2717,3 +2717,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## LB. Q294 — Player không giới hạn Level tối đa (04/11/2026)
 
 **[ĐÃ CHỐT — Q294 A]** Player **không có Level tối đa**; tiếp tục nhận XP và lên Level nếu đủ ngưỡng, không tự dừng ở Level 50. Mốc 50 theo Q256–Q258 là giới hạn lượt chọn thẻ thông thường và quy tắc chuyển sang thẻ được cấu hình vô hạn, **không phải giới hạn Level**. Các quyết định XP Q281–Q293 được giữ nguyên: ngưỡng XP tăng % theo Level (Q287), XP vượt nhiều ngưỡng lên liên tiếp, tích lũy lượt nâng cấp chờ và giữ XP dư (Q293). Chưa chốt cách làm tròn, XP đầu và tỷ lệ %, cách biểu diễn số lớn khi triển khai. **[TRẠNG THÁI]** Chỉ chốt GDD, chưa viết code/compile/test Unity; không sửa `main`. Nguồn GDD Q294 trên `ai-context`; mã câu mới kế tiếp **Q295**, kiểm tra sổ trước khi hỏi.
+
+
+## LC. Q295 — Làm tròn lên XP của Level và Zimbo (04/11/2026)
+
+**[ĐÃ CHỐT — Q295 A]** Khi công thức tăng XP tạo ra số thập phân, áp dụng **làm tròn lên số nguyên** cho cả (1) ngưỡng XP cần để Player lên Level theo Q287 và (2) XP thưởng từ từng loại Zimbo tăng theo ngày World theo Q288–Q290. Số nguyên giữ nguyên; ví dụ 10,2 → 11 XP. Giữ Q290 tăng lũy tiến theo ngày trước; XP của vật rơi cố định tại lúc Zimbo chết (Q291), mỗi Zimbo rơi một vật (Q292), XP vượt nhiều Level lên liên tiếp và giữ XP dư (Q293), Player không có Level tối đa (Q294). XP gốc, tỷ lệ tăng, các thông số cân bằng và biểu diễn số lớn chưa chốt. **[TRẠNG THÁI]** Chỉ GDD, chưa code/compile/test Unity, không sửa `main`. Xem GDD Q295 trên `ai-context`; mã câu hỏi mới kế tiếp là **Q296**.
