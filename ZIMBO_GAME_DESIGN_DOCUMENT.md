@@ -4146,6 +4146,33 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN HUD]** §182 HUD tối giản, Q301 Level thường trực/thanh XP tạm hiện, Q302 HP với số hiện tại/tối đa, Q303 hai thanh đói/khát không số, Q228 biểu tượng lượt nâng cấp đang chờ, Q305–Q306 bộ đếm và số XP giữ nguyên.
 - **[TRẠNG THÁI]** Đã chốt thiết kế GDD; chưa viết code, compile hoặc test Unity cho HUD số đạn. Không sửa `main`.
 
+
+#### Câu GDD Q308 — Hiển thị giờ World trên HUD
+
+**[ĐÃ CHỐT — A, 04/11/2026]** Người dùng xác nhận: “GDD — Q308 — Hiển thị giờ World trên HUD: A. Luôn hiển thị giờ:phút cùng ngày/tháng”.
+
+- **[HIỂN THỊ]** HUD trong World luôn thể hiện **giờ:phút (HH:MM)** cùng **ngày/tháng World**; không cần mở menu mới thấy giờ. Dùng thời gian nội bộ World, không dùng giờ thật trên máy.
+- **[QUY TẮC THỜI GIAN]** World mới khởi đầu 06:00 ngày 01/01/2050; World đã lưu tiếp tục thời gian đã lưu, đồng bộ thay đổi ngày/tháng theo lịch Gregorian. Không thay quy luật ngày/đêm, lịch hoặc Blood Moon đã chốt.
+- **[RANH GIỚI]** Q308 không tự quyết hiển thị năm, giây, vị trí trên HUD, phông chữ hoặc biểu tượng. Việc hiển thị năm được chốt riêng ở Q309 bên dưới.
+- **[TRẠNG THÁI]** Đã chốt thiết kế, chưa triển khai/compile/test Unity; không sửa `main`.
+
+#### Câu GDD Q309 — Hiển thị năm trên HUD
+
+**[ĐÃ CHỐT — A, 04/11/2026]** Người dùng xác nhận: “GDD — Q309 — Hiển thị năm trên HUD: A. Luôn hiện ngày/tháng/năm và giờ:phút”.
+
+- **[HIỂN THỊ ĐẦY ĐỦ]** HUD luôn hiển thị **ngày, tháng, năm và giờ:phút** của World. Ví dụ cách trình bày minh họa `01/01/2050 — 06:00`; yêu cầu chốt là đủ bốn thông tin, chưa ấn định vị trí, font, dấu phân cách, màu hoặc cách bố trí.
+- **[ĐỒNG BỘ WORLD]** Ngày/tháng/năm tiến theo lịch Gregorian đã chốt, kể cả năm nhuận; khi Save/Load phải hiển thị thời gian của World được khôi phục. Không hiển thị theo ngày/giờ thật của máy. Q309 bổ sung năm vào Q308, không loại bỏ bất kỳ thành phần thời gian nào.
+- **[TRẠNG THÁI]** Đã chốt GDD, chưa code/compile/test Unity; không sửa `main`.
+
+#### Câu GDD Q310 — Hiển thị số tiền trên HUD
+
+**[ĐÃ CHỐT — A, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q310 — Hiển thị số tiền trên HUD: A. Luôn hiển thị số tiền hiện có”.
+
+- **[HIỂN THỊ THƯỜNG TRỰC]** HUD hiển thị **số tiền hiện có của Player** khi đang chơi World, không chỉ hiện tạm lúc nhận hoặc tiêu tiền, và không đòi mở Inventory hay giao diện Reroll/hồi sinh để biết số dư.
+- **[ĐỒNG BỘ SỐ DƯ]** Số tiền HUD phản ánh số dư thực tế của Player khi biến động do thẻ Nhận tiền, Reroll mua thêm, hồi sinh bằng tiền hoặc nguồn thu/chi hợp lệ khác nếu được quyết định trong tương lai. Q310 không tạo ra nguồn tiền mới, giá giao dịch mới hoặc luật cộng/trừ tiền mới.
+- **[RANH GIỚI]** Chưa chốt tên/biểu tượng tiền, vị trí số tiền, định dạng rút gọn số lớn, thông báo +/− khi giao dịch hoặc số tiền được giữ/mất khi World kết thúc. Giữ §182 HUD tối giản, Q301–Q309 và toàn bộ cơ chế tiền đã chốt tại Q263–Q277.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa code, compile, test Unity cho hiển thị tiền; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4273,5 +4300,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q305** | Thời gian hiển thị thanh XP trên HUD | A | Đã chốt — làm mới thời gian mỗi lần nhận XP/lên Level, thời lượng chỉnh Inspector |
 | **Q306** | Thông tin số trên thanh XP tạm thời của HUD | B | Đã chốt — hiển thị XP đang tích lũy / ngưỡng XP lên Level tiếp theo |
 | **Q307** | Hiển thị số lượng đạn trên HUD | A | Đã chốt — luôn hiển thị số đạn hiện tại / sức chứa băng khi cầm súng |
+| **Q308** | Hiển thị giờ World trên HUD | A | Đã chốt — giờ:phút luôn hiện cùng ngày/tháng World |
+| **Q309** | Hiển thị năm trên HUD | A | Đã chốt — luôn hiện ngày/tháng/năm và giờ:phút |
+| **Q310** | Hiển thị số tiền trên HUD | A | Đã chốt — luôn hiển thị số tiền hiện có của Player |
 
-**Tổng kiểm kê:** 119 câu/mục truy vết bổ sung, **Q189–Q307**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q308**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 122 câu/mục truy vết bổ sung, **Q189–Q310**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q311**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
