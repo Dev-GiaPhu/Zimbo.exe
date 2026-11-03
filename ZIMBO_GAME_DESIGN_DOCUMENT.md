@@ -4264,6 +4264,20 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - Không thay cơ chế vật XP, Loot hay thẻ Nhận tiền. Chưa chốt phím và khoảng cách nhặt vật tiền.
 - **[TRẠNG THÁI]** Quyết định GDD; chưa code/compile/test Unity, không sửa `main`.
 
+
+#### Câu GDD Q319 — Cách Player chủ động nhặt tiền và các item/vật phẩm trong World
+
+**[ĐÃ CHỐT — A + GHI CHÚ MỞ RỘNG CHO TẤT CẢ ITEM TRỪ XP, 04/11/2026]** Người dùng xác nhận nguyên văn:
+
+> GDD — Q319 — Cách Player chủ động nhặt tiền: A. Trong phạm vi nhặt, nhấn phím tương tác; không cần ngắm chính xác  
+> Ghi chú: không chỉ tiền mà các item cũng vật trừ exp
+
+- **[QUY TẮC NHẶT CHUNG]** Khi một **vật phẩm/item nhặt được trong World**, bao gồm **vật tiền rơi**, nằm **trong phạm vi nhặt của Player**, Player **nhấn phím tương tác** để chủ động nhặt; **không cần hướng tâm ngắm chính xác vào vật phẩm**. Ghi chú mở rộng quy tắc này cho **các world pickup/item có thể nhặt**, **ngoại trừ vật XP**. Không tự giới hạn Q319 chỉ ở tiền.
+- **[NGOẠI LỆ XP]** **XP không cần nhấn phím tương tác**: từng vật XP tiếp tục tự hút về Player khi vào phạm vi hút và chỉ cộng khi chạm Player, theo Q281–Q299 đã chốt. Phạm vi hút XP và phạm vi nhặt vật phẩm thông thường là hai khái niệm độc lập; không tự coi chúng cùng một khoảng cách hoặc làm tiền tự hút.
+- **[INVENTORY / THU THẬP]** Giữ nguyên luật số lượng và khả năng chứa của các world pickup đã chốt ở §§56–59: khi nhặt item thường mà Inventory không đủ chỗ, chỉ lấy số lượng thực tế còn chứa được và giữ phần dư trong vật dưới đất, nếu áp dụng cho loại item tương ứng. Nhặt vật tiền Q318 thì nhận toàn bộ giá trị chứa trong đúng một vật khi nhặt thành công và cập nhật số dư HUD Q310. Không mặc định tiền phải đi vào slot Inventory nếu hệ ví tiền không quy định vậy.
+- **[KHÔNG SUY DIỄN THÊM]** Chưa chốt **phím cụ thể**, giá trị phạm vi nhặt, nếu có nhiều pickup cùng nằm trong phạm vi thì nhấn một lần nhặt một vật hay nhiều vật, quy tắc chọn ưu tiên, UI nhắc phím, và cách tương tác với vật thể không phải pickup (như mở container hoặc vận hành trạm). Q319 xác định cơ chế thu nhặt **vật phẩm trên World**, không tự thay toàn bộ tương tác với công trình/NPC/đồ vật khác.
+- **[TRẠNG THÁI]** Quyết định GDD, chưa code, compile hoặc kiểm thử Unity; không sửa nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4402,5 +4416,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q316** | Thời gian tồn tại của tiền rơi chưa nhặt | B + ghi chú 60s (đính chính A) | Đã chốt — tự mất sau 60 giây mặc định, thời lượng chỉnh Inspector; A cũ không còn hiệu lực |
 | **Q317** | Bộ đếm 60 giây khi Chunk unload | B | Đã chốt — vẫn đếm theo thời gian World, hết hạn không còn vật tiền khi Chunk load lại |
 | **Q318** | Số vật tiền rơi từ một Zimbo | A | Đã chốt — một vật tiền chứa toàn bộ số tiền của lần rơi |
+| **Q319** | Cách Player nhặt tiền và item trên World | A + ghi chú | Đã chốt — trong phạm vi, bấm tương tác không cần ngắm; áp dụng mọi item có thể nhặt, trừ XP |
 
-**Tổng kiểm kê:** 130 câu/mục truy vết bổ sung, **Q189–Q318**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q319**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 131 câu/mục truy vết bổ sung, **Q189–Q319**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q320**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
