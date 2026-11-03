@@ -2553,8 +2553,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 ## JV. GDD — Hai công dụng tiền và hồi máu khi đầy HP (03/11/2026)
 
-**[ĐÃ CHỐT]** Dùng tiền **mua thêm duy nhất một lượt reroll sau khi đã hết quyền reroll miễn phí**, và khi chết có **5 giây đếm ngược để dùng tiền hồi sinh với 50% MaxHP, tiếp tục chơi**. Tiền từ thẻ Nhận tiền vẫn theo pool nâng cấp thường. **[CHƯA CHỐT]** Lượt reroll mua tính theo ô hay bộ ba; giá tiền; nơi hồi sinh; đồ/vũ khí, hậu quả chết và thời gian chạy đếm ngược. Không tự xóa luật §177–179 khi chưa có lựa chọn về nhánh hồi sinh trả tiền.
+**[ĐÃ CHỐT]** Dùng tiền **mua thêm duy nhất một lượt reroll sau khi đã hết quyền reroll miễn phí**, và khi chết có **5 giây đếm ngược để dùng tiền hồi sinh với 50% MaxHP, tiếp tục chơi**. Tiền từ thẻ Nhận tiền vẫn theo pool nâng cấp thường. **[ĐÃ CHỐT BỔ SUNG — XEM §JW]** Hồi sinh trả tiền trong 5 giây: **ngay nơi chết, giữ đồ và vũ khí đang mang**. **[CHƯA CHỐT]** Lượt reroll mua tính theo ô hay bộ ba; giá tiền; hành vi đồng hồ đếm ngược và trường hợp không mua; không tự xóa luật hồi sinh thông thường §§177–179.
 
 **[ĐÃ CHỐT TỪ LƯỢT TRƯỚC, BỔ SUNG BÀN GIAO]** Thẻ Hồi máu vẫn xuất hiện và chọn được khi Player đủ HP; phần hồi không vượt MaxHP; hiệu ứng khác vẫn áp dụng; vẫn tính 1 lượt chọn. Chưa xác định thứ tự cộng MaxHP rồi hồi HP nếu cùng thẻ.
 
 **[TRẠNG THÁI]** GDD thiết kế; chưa code/compile/test Unity, không đổi `main`.
+
+
+## JW. GDD — Hồi sinh bằng tiền tại vị trí chết và giữ trang bị (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi chọn hồi sinh **bằng tiền** trong cửa sổ **5 giây**, Player hồi sinh **ngay tại vị trí chết, với 50% MaxHP, giữ nguyên đồ và vũ khí đang mang**; không rơi đồ theo nhánh hồi sinh thông thường. Hồi sinh **thông thường** vẫn dùng luật §177: đồ/vũ khí rơi ở chỗ chết, Player hồi sinh xa ngẫu nhiên. §178–179 về World và Level/XP giữ nguyên. **[CHƯA CHỐT]** Chi phí hồi sinh, hành vi hết 5 giây/không mua và cách xử lý đếm ngược/Pause. **[TRẠNG THÁI]** Chỉ thiết kế, chưa code/test Unity, không sửa `main`.
