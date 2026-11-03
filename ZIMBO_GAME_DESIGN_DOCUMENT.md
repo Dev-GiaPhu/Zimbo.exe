@@ -4242,6 +4242,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ CÁC QUYẾT ĐỊNH]** Q313 giữ xác suất rơi tiền riêng theo loại Zimbo, Q314 giữ chung khoảng Min/Max số tiền, Q312 nhặt chủ động và không tự hút như XP, Q310 HUD số dư, Q311 ba nguồn tiền. Q284 về vật XP không tự mất theo thời gian **không áp dụng cho vật tiền**. Không tự mở rộng thời hạn này sang tiền tìm trong Loot nếu chưa có quyết định riêng.
 - **[TRẠNG THÁI]** Đã chốt quyết định GDD, **chưa triển khai code, compile hoặc kiểm thử Unity**. Không sửa nhánh `main`.
 
+
+#### Câu GDD Q317 — Bộ đếm thời gian tồn tại của tiền rơi khi Chunk unload
+
+**[ĐÃ CHỐT — B: TIẾP TỤC ĐẾM THEO THỜI GIAN WORLD KHI CHUNK UNLOAD, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q317 — Bộ đếm 60 giây khi Chunk unload: B. Tiếp tục đếm theo thời gian World khi Chunk unload”.
+
+- **[CHUNK UNLOAD KHÔNG LÀM DỪNG ĐẾM]** Tiền do Zimbo rơi đang nằm trên mặt đất và chưa được nhặt **tiếp tục tính thời gian tồn tại trong lúc Chunk chứa nó unload**. Sự tiến triển của bộ đếm bám theo **thời gian World đang chạy**. Đến hạn thì vật tiền hết hiệu lực và không còn xuất hiện khi Chunk load lại, kể cả khi Player không ở gần Chunk.
+- **[KẾT HỢP Q316]** Thời hạn mặc định của vật tiền là **60 giây**, cho phép chỉnh trong Unity Inspector (Q316 B, thay thế lựa chọn Q316 A cũ). Việc Chunk unload và reload **không đặt lại bộ đếm** về đủ 60 giây, không kéo dài tuổi thọ vật tiền. Nếu vật tiền hết hạn khi Chunk unload, khi quay lại không có vật tiền để nhặt, cũng không được cộng tiền.
+- **[SAVE/LOAD VÀ PAUSE]** Giữ Q315: tiền **chưa hết hạn** được bảo toàn qua Chunk unload và Save/Load, bao gồm số tiền, vị trí và dữ liệu thời gian tồn tại. Không hồi sinh tiền đã hết hạn hoặc đã nhặt. Q317 chỉ chốt hành vi **khi Chunk unload trong World đang chạy**; không tự coi thời gian ngoài game khi đã thoát là thời gian World đã trôi qua, và không tạo luật riêng để đồng hồ tiếp tục khi World Pause. Các hành vi Pause vẫn theo quy tắc chung của World đã chốt.
+- **[GIỮ NGUYÊN TIỀN/XP]** Q312 yêu cầu Player chủ động nhặt tiền, không tự hút; Q313 xác suất rơi riêng theo loại Zimbo; Q314 khoảng Min/Max chung; HUD số dư Q310 chỉ đổi khi nhặt tiền thành công. XP theo Q282/Q284 vẫn lưu qua Chunk unload và không tự hết hạn; Q317 không thay cơ chế XP.
+- **[TRẠNG THÁI]** Chỉ quyết định GDD, chưa triển khai code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4378,5 +4389,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q314** | Khoảng tiền rơi theo từng loại Zimbo | B | Đã chốt — một khoảng Min/Max tiền chung, tỷ lệ rơi vẫn riêng theo loại |
 | **Q315** | Tiền chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã chốt — bảo toàn vật tiền chưa nhặt trong cùng World qua Chunk unload và Save/Load |
 | **Q316** | Thời gian tồn tại của tiền rơi chưa nhặt | B + ghi chú 60s (đính chính A) | Đã chốt — tự mất sau 60 giây mặc định, thời lượng chỉnh Inspector; A cũ không còn hiệu lực |
+| **Q317** | Bộ đếm 60 giây khi Chunk unload | B | Đã chốt — vẫn đếm theo thời gian World, hết hạn không còn vật tiền khi Chunk load lại |
 
-**Tổng kiểm kê:** 128 câu/mục truy vết bổ sung, **Q189–Q316**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q317**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 129 câu/mục truy vết bổ sung, **Q189–Q317**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q318**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
