@@ -2648,3 +2648,9 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## KM. Đính chính mới nhất — điều kiện Spawn World mới (03/11/2026)
 
 **[ĐÃ ĐƯỢC NGƯỜI DÙNG ĐÍNH CHÍNH — ƯU TIÊN HƠN §KL]** Game **không có hệ thống khu vực nguy hiểm riêng**. Khi chọn Spawn ngẫu nhiên cho Player ở World mới, cần có vị trí **đứng được, không bị công trình/vật cản chiếm chỗ và tránh vị trí có Zimbo**. Không phát triển cơ chế vùng nguy hiểm từ một giả định do AI đặt ra. Phải đọc GDD §118, §183 và kiểm tra code/prefab liên quan trước khi đặt câu hỏi GDD; chỉ hỏi vấn đề có căn cứ và giá trị thực, không hỏi dồn vi mô. Chưa có code hoặc kiểm thử Unity mới; không thay đổi `main`.
+
+
+## KN. GDD — XP rơi, hút dần về Player trong phạm vi và chỉ cộng khi chạm (03/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ]** Zimbo bị tiêu diệt làm **XP rơi trong World**, không tự cộng ngay. Player có **phạm vi hút XP** chỉnh được trong Unity Inspector; khi XP nằm trong phạm vi này, vật XP **di chuyển từ từ về Player**. **Chỉ lúc vật XP chạm Player mới cộng XP**, không cộng lúc bắt đầu bị hút. **Nâng cấp Player có thể tăng phạm vi hút XP**; chưa chốt tên/rarity thẻ, mức cộng và công thức nâng cấp. Chưa chốt tốc độ bay cụ thể, kiểm tra vật cản hay tính bền vững của XP rơi qua Chunk unload/Save/Load; không tự sinh quyết định. Đây là cơ chế của XP từ Zimbo, liên kết GDD §§107,175,186 và quyết định chi tiết ở cuối GDD trên `ai-context`. Chỉ chốt thiết kế, **chưa code/compile/test Unity**, không chỉnh `main`.
+
