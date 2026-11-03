@@ -2770,3 +2770,15 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## LO. Q307 — Số đạn trên HUD luôn hiện khi Player cầm súng (04/11/2026)
 
 **[ĐÃ CHỐT — Q307 A]** Người dùng chọn “GDD — Q307 — Hiển thị số lượng đạn trên HUD: A. Luôn hiển thị số đạn khi cầm súng”. Khi Player trang bị súng, HUD thường trực hiển thị **số đạn hiện tại trong băng / sức chứa băng đạn** của khẩu đang cầm; dữ liệu cập nhật theo bắn, nạp và đổi vũ khí. Q304 **không** hiển thị thường trực biểu tượng hoặc tên vũ khí, nhưng không cấm HUD số đạn: đây là thông tin chiến đấu độc lập. Q307 không quyết định có hiện đạn dự trữ, vị trí/bố cục/animation, hay hiển thị số đạn khi cầm Bat. Giữ HUD §182 và Q301–Q306, Q228. **[TRẠNG THÁI]** Chỉ chốt GDD, chưa code/compile/test Unity, không sửa `main`. Nguồn chuẩn GDD Q307 trên `ai-context`; mã câu GDD mới tiếp theo là **Q308**.
+
+## LP. Q308 — Giờ World luôn hiện trên HUD (04/11/2026)
+
+**[ĐÃ CHỐT — Q308 A]** HUD luôn hiển thị **giờ:phút (HH:MM)** theo thời gian World cùng ngày/tháng, không phải đồng hồ máy tính. World mới bắt đầu 06:00 ngày 01/01/2050; World lưu tiếp tục đồng hồ đã lưu. Không đổi quy tắc ngày/đêm, Gregorian hoặc Blood Moon. Q308 chưa tự quyết năm, nhưng Q309 đã chốt năm phải luôn hiện. **[TRẠNG THÁI]** GDD đã duyệt, chưa code/compile/test Unity; không sửa `main`.
+
+## LQ. Q309 — Luôn hiện ngày/tháng/năm và giờ:phút World trên HUD (04/11/2026)
+
+**[ĐÃ CHỐT — Q309 A]** Người dùng chọn luôn hiện **ngày/tháng/năm và giờ:phút** theo World trên HUD; ví dụ minh họa `01/01/2050 — 06:00`. Đây là bổ sung năm vào Q308; không phải thời gian máy tính. Vị trí/font/dấu phân cách cụ thể chưa chốt. Giữ lịch Gregorian, Save/Load và Blood Moon. **[TRẠNG THÁI]** Mới chốt GDD, chưa triển khai/test Unity; không sửa `main`.
+
+## LR. Q310 — Số tiền hiện có luôn hiển thị trên HUD (04/11/2026)
+
+**[ĐÃ CHỐT — Q310 A]** HUD **luôn hiển thị số tiền hiện có của Player** trong World, không chỉ hiện khi giao dịch và không phải mở Inventory. Số liệu cần theo số dư thực tế khi nhận thẻ Nhận tiền, mua Reroll hoặc trả tiền hồi sinh, và những nguồn/giao dịch hợp lệ khác nếu có trong thiết kế sau. Không tự tạo nguồn tiền hoặc thay giá/luật giao dịch. Chưa chốt biểu tượng/đơn vị tiền, vị trí, giao diện thay đổi số dư; giữ HUD tối giản §182, Q301–Q309. **[TRẠNG THÁI]** Quyết định thiết kế; chưa có code/compile/test Unity, không sửa `main`. Sổ câu hỏi GDD đã cập nhật qua Q310; **câu mới kế tiếp Q311**.
