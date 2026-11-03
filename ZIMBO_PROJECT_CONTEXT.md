@@ -2581,4 +2581,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[ĐÃ CHỐT — A]** Người dùng chọn: “Tạo World mới hoàn toàn, reset tiến trình và bắt đầu tại vị trí mới.” Khi hết **5 giây thực** mà Player không dùng tiền hồi sinh, kết thúc lượt chơi, **khởi tạo World mới hoàn toàn** và Player bắt đầu lại từ trạng thái khởi đầu của World mới, không mang tiến trình, đồ, tiền, nâng cấp, XP, công trình/Crafting và thay đổi World của lượt trước. Không phải reset sạch rồi tiếp tục World cũ. World mới theo quy tắc GDD: **06:00 ngày 01/01/2050**, Chunk prefab xếp theo seed (§118), recipe nâng cao mở theo World (§135). Khi kịp dùng tiền trong hạn, tiếp tục **World cũ**, hồi sinh tại chỗ với 50% MaxHP và giữ trang bị.
 
-**[CÒN MỞ]** World Save cũ bị xóa/ghi đè hay có thể vẫn lưu để xem hoặc tải lại; cơ chế seed mới và tọa độ spawn, dữ liệu meta ngoài lượt chơi. **[TRẠNG THÁI]** Quy tắc thiết kế, chưa code/compile/test Unity; không chỉnh `main`.
+**[ĐÃ CHỐT BỔ SUNG — XEM §KA]** Save của World vừa kết thúc **bị xóa**, không được tải lại. **[CÒN MỞ]** Cơ chế seed mới, tọa độ spawn, dữ liệu meta ngoài lượt chơi. **[TRẠNG THÁI]** Quy tắc thiết kế, chưa code/compile/test Unity; không chỉnh `main`.
+
+
+## KA. GDD — Xóa Save của World vừa kết thúc sau khi hết 5 giây (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi hết 5 giây mà Player không dùng tiền hồi sinh, **Save của chính World vừa kết thúc bị xóa**, **không thể tải lại lượt chơi đã kết thúc**, và chỉ tiếp tục với **World mới hoàn toàn** cùng tiến trình khởi đầu. World mới lưu riêng. Không mở rộng xóa đến các World khác có Save độc lập, thiết lập game hay dữ liệu meta chưa được người dùng xác nhận. Nếu Player hồi sinh thành công bằng tiền trong thời hạn, giữ Save World hiện tại và tiếp tục tại chỗ với 50% MaxHP và trang bị. Luật cũ về giữ tiến trình khi chết không áp dụng cho nhánh hết hạn.
+
+**[CÒN MỞ]** Cách tạo seed và vị trí spawn World mới, giá tiền hồi sinh, chiến lược kỹ thuật bảo vệ Save khỏi bị tải lại sau kết thúc lượt chơi. **[TRẠNG THÁI]** Chỉ GDD và Context, chưa code/compile/test Unity; không chỉnh `main`.
