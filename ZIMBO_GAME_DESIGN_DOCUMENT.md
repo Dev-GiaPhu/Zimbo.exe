@@ -3917,6 +3917,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 
+#### Câu GDD Q288 — Giá trị XP do từng loại Zimbo rơi ra
+
+**[ĐÃ CHỐT — C: XP PHỤ THUỘC LOẠI ZIMBO VÀ TĂNG THEO SỐ NGÀY WORLD, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q288 — Giá trị XP do từng loại Zimbo rơi ra: C. XP phụ thuộc loại Zimbo và tăng theo số ngày đã trôi qua trong World, chỉnh được trong Inspector”.
+
+- **[XP THEO LOẠI ZIMBO]** Lượng XP mà Zimbo để lại khi bị tiêu diệt **phụ thuộc vào loại Zimbo**. Không áp chung một giá trị XP cố định cho mọi loại. Các loại/biến thể trong dữ liệu game được cấu hình bằng tham số có thể chỉnh trong **Unity Inspector**; chưa chốt lượng XP của từng loại cụ thể.
+- **[XP TĂNG THEO NGÀY WORLD]** Giá trị XP nhận được từ Zimbo **tăng theo số ngày đã trôi qua trong World hiện tại**, bên cạnh khác biệt do loại Zimbo. Sự gia tăng là một quy tắc của ngày World trong game, **không phụ thuộc số ngày ngoài đời hoặc thời gian thực của máy tính**. Tham số tăng theo ngày cần điều chỉnh được trong Inspector. **Chưa chốt** công thức (tăng một lượng cố định/tỷ lệ phần trăm/đường cong), giá trị và cách làm tròn, hoặc hệ số riêng của từng loại.
+- **[PHÂN BIỆT VỚI Q287]** Q287 quy định **ngưỡng XP cần để lên Level tăng theo phần trăm sau mỗi Level**; Q288 quy định **XP rơi từ Zimbo tăng theo ngày World và loại Zimbo**. Đây là hai đại lượng và hai cơ chế độc lập; không mặc định sử dụng cùng một tỷ lệ tăng hoặc cùng công thức.
+- **[GIỮ NGUYÊN Q281–Q286]** XP vẫn là vật rơi có thể hút, mỗi vật riêng, chỉ cộng khi chạm Player; bảo toàn qua Chunk unload/Save/Load cùng World, không tự mất theo thời gian, bay xuyên vật cản và dừng hút nếu Player rời phạm vi. Không mặc định thay đổi số vật XP rơi mỗi Zimbo, cách chia XP thành vật nhặt, hoặc bổ sung thưởng XP riêng trong Blood Moon chỉ từ Q288.
+- **[CHƯA CHỐT]** Công thức tăng XP theo ngày; giá trị XP cơ sở theo loại, phương pháp làm tròn, thời điểm chốt giá trị XP cho vật rơi nếu ngày World đổi trước khi nhặt, và số vật XP rơi từ từng Zimbo. Các vấn đề này không được tự biến thành quyết định.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế; chưa viết code, compile hay kiểm thử trong Unity; không sửa `main` hoặc gameplay.
+
+
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4024,5 +4037,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q285** | XP bị công trình hoặc vật cản chắn | A | Đã chốt — XP hút và bay xuyên qua vật cản đến Player |
 | **Q286** | XP đang được hút khi Player đi ra xa | B | Đã chốt — XP dừng lại tại chỗ, hút tiếp khi Player trở vào phạm vi |
 | **Q287** | Quy luật XP cần để lên cấp | C | Đã chốt — XP yêu cầu tăng theo tỷ lệ % sau mỗi Level |
+| **Q288** | Giá trị XP do từng loại Zimbo rơi ra | C | Đã chốt — phụ thuộc loại Zimbo, tăng theo ngày World và chỉnh Inspector |
 
-**Tổng kiểm kê:** 99 câu/mục truy vết bổ sung, **Q189–Q287**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q288**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 100 câu/mục truy vết bổ sung, **Q189–Q288**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q289**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
