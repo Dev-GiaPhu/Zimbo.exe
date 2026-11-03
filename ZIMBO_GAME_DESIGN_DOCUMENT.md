@@ -3912,7 +3912,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[INSPECTOR]** XP yêu cầu ban đầu và **tỷ lệ phần trăm tăng qua mỗi Level** là các thông số cần chỉnh được trong Unity Inspector để cân bằng. Chưa chọn các giá trị mặc định hoặc mức cân bằng cụ thể. Tính toán phần trăm cần được triển khai nhất quán theo tiến trình Level; **cách làm tròn XP cần cho mỗi Level và xử lý dữ liệu số lớn chưa chốt**.
 - **[KHÔNG ĐỔI CÁCH NHẶT XP]** Q281–Q286 vẫn giữ nguyên: từng vật XP từ Zimbo rơi riêng, được hút từ từ trong phạm vi Player, xuyên vật cản, dừng khi Player đi khỏi phạm vi, tiếp tục khi vào lại và **chỉ cộng lúc chạm**; vật XP chưa nhặt không tự mất theo thời gian, phải được lưu qua Chunk unload và Save/Load trong cùng World.
 - **[LIÊN KẾT CÁC HỆ THỐNG]** Khi chết theo cơ chế đã chốt mà vẫn tiếp tục cùng World, Level và phần XP đang tích lũy được giữ (GDD §179); không tự thay đổi số lượt chọn thẻ được phép nhận, pool thẻ, số lượt đang chờ, hoặc giới hạn tổng lượt chọn thẻ từ các quyết định khác. Công thức XP tăng phần trăm **không đồng nghĩa có giới hạn Level tối đa**.
-- **[CHƯA CHỐT]** Xử lý XP vượt ngưỡng một hay nhiều Level trong một lần nhận, quy tắc làm tròn, giá trị XP ban đầu, tỷ lệ tăng cụ thể và giới hạn số học. Không tự đặt thông số thành thiết kế đã xác nhận.
+- **[CHƯA CHỐT]** **[ĐÃ CHỐT Q293]** Vượt nhiều ngưỡng trong một lần nhận sẽ lên liên tiếp tất cả Level đủ XP, cộng lượt chọn nâng cấp chờ tương ứng và giữ XP dư. **[CHƯA CHỐT]** Quy tắc làm tròn, giá trị XP ban đầu, tỷ lệ tăng cụ thể và giới hạn số học. Không tự đặt thông số thành thiết kế đã xác nhận.
 - **[TRẠNG THÁI]** Mới chốt GDD, chưa viết code, compile hay kiểm thử Unity; không chỉnh `main` hoặc gameplay.
 
 
@@ -3964,7 +3964,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[XP ĐÃ RƠI KHÔNG TỰ TĂNG]** Dù Player để vật XP ngoài World qua nhiều ngày World rồi mới nhặt, **giá trị XP của vật đó không đổi**, không tính lại theo mức thưởng của ngày nhặt và không cộng thêm phần tăng theo ngày vừa trôi qua. Việc sang ngày World mới chỉ áp dụng mức thưởng cao hơn khi xác định XP rơi từ những Zimbo bị tiêu diệt vào ngày đó, không tăng các vật XP đã có.
 - **[LƯU/LOAD VÀ CHẠM ĐỂ NHẬN]** Mỗi vật XP chưa nhặt giữ nguyên **giá trị XP đã chốt** khi Chunk unload/reload hoặc Save/Load cùng World (Q282), không tự biến mất theo thời gian (Q284) và không tự gộp (Q283). XP chỉ cộng khi vật XP chạm Player (Q281); các quy tắc xuyên vật cản và dừng hút ngoài phạm vi (Q285–Q286) giữ nguyên.
 - **[TÁCH BIỆT CÔNG THỨC]** XP từ Zimbo tăng lũy tiến theo tỷ lệ phần trăm qua mỗi ngày World (Q290) nhưng **chỉ ảnh hưởng việc tạo giá trị XP cho lần tiêu diệt mới**. Quy luật này không thay đổi ngưỡng XP lên Level của Player (Q287).
-- **[CHƯA CHỐT]** XP cơ sở theo từng loại Zimbo, tỷ lệ tăng cụ thể, mốc ngày đầu áp dụng, phương pháp làm tròn XP và cách xử lý XP vượt nhiều ngưỡng Level. **Số vật XP đã chốt ở Q292: một vật cho mỗi Zimbo bị tiêu diệt.** Không tự thêm giới hạn thời gian sống hoặc điều chỉnh XP đã rơi khi đổi ngày.
+- **[CHƯA CHỐT]** XP cơ sở theo từng loại Zimbo, tỷ lệ tăng cụ thể, mốc ngày đầu áp dụng, phương pháp làm tròn XP. **Xử lý XP vượt nhiều ngưỡng Level đã chốt tại Q293.** **Số vật XP đã chốt ở Q292: một vật cho mỗi Zimbo bị tiêu diệt.** Không tự thêm giới hạn thời gian sống hoặc điều chỉnh XP đã rơi khi đổi ngày.
 - **[TRẠNG THÁI]** Đây chỉ là quyết định thiết kế GDD; chưa viết code, compile hay kiểm thử Unity. Không chỉnh gameplay hoặc nhánh `main`.
 
 
@@ -3976,8 +3976,22 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[SỐ VẬT XP MỖI ZIMBO]** Khi một Zimbo bị tiêu diệt, Zimbo đó tạo **đúng một vật XP** trên mặt đất, mang **toàn bộ giá trị XP thưởng đã tính cho lần tiêu diệt đó**. Không chia tổng XP của một Zimbo thành nhiều vật rơi riêng.
 - **[GIÁ TRỊ XP]** XP được xác định từ loại Zimbo và mức thưởng theo ngày World của **thời điểm Zimbo chết** (Q288–Q291); vật XP đã rơi giữ nguyên giá trị qua những ngày tiếp theo, và cũng khi được lưu/khôi phục cùng World.
 - **[KHỚP CƠ CHẾ CŨ]** Mỗi vật XP tồn tại riêng, không tự gộp với vật XP từ các Zimbo khác (Q283). Vật XP không tự biến mất theo thời gian (Q284); giữ qua Chunk unload/reload và Save/Load cùng World (Q282); khi ở trong phạm vi Player thì bay dần, xuyên vật cản, chỉ cộng XP khi chạm Player (Q281, Q285); khi ra ngoài phạm vi hút thì nằm lại tại vị trí hiện tại, đợi Player tới gần (Q286). Khi World kết thúc và dữ liệu World bị xóa theo luật đã chốt, XP chưa nhặt của World đó không chuyển sang World mới.
-- **[KHÔNG SUY DIỄN]** Không suy từ quy tắc một vật XP mỗi Zimbo ra giá trị XP cố định chung cho mọi Zimbo, quy tắc làm tròn, hiệu ứng vật lý khi rơi, cách tối ưu bộ nhớ hoặc luật nhận XP khi vượt ngưỡng lên nhiều Level. Các nội dung đó chỉ được chốt khi có nguồn xác nhận riêng.
+- **[KHÔNG SUY DIỄN]** Không suy từ quy tắc một vật XP mỗi Zimbo ra giá trị XP cố định chung cho mọi Zimbo, quy tắc làm tròn, hiệu ứng vật lý khi rơi, cách tối ưu bộ nhớ hoặc các quy tắc khác không được duyệt. **Luật nhận XP vượt nhiều ngưỡng Level đã chốt tại Q293:** lên tất cả Level đủ XP, tích lũy lượt chờ và giữ XP dư.
 - **[TRẠNG THÁI]** Đây là thiết kế đã xác nhận, chưa viết code, compile hoặc test Unity; không sửa gameplay hay nhánh `main`.
+
+
+
+#### Câu GDD Q293 — XP nhận được đủ để lên nhiều Level
+
+**[ĐÃ CHỐT — A: LÊN LIÊN TIẾP MỌI LEVEL ĐỦ XP, TÍCH LŨY LƯỢT CHỌN NÂNG CẤP VÀ GIỮ XP DƯ, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q293 — XP nhận được đủ để lên nhiều Level: A. Lên liên tiếp tất cả Level đủ điều kiện, cộng một lượt chọn nâng cấp đang chờ cho mỗi Level và giữ XP dư”.
+
+- **[XỬ LÝ XP VƯỢT NHIỀU NGƯỠNG]** Khi một lần nhận XP (kể cả nhận trọn XP từ một vật XP theo Q292) đủ vượt qua nhiều ngưỡng lên Level, Player **lên liên tiếp toàn bộ số Level đủ điều kiện**. Không chỉ xử lý một Level rồi trì hoãn những Level tiếp theo trong khi đã đủ XP.
+- **[XP DƯ KHÔNG MẤT]** Sau khi trừ lần lượt XP cần cho từng Level theo ngưỡng tăng % đã chốt ở Q287, **phần XP còn lại được giữ làm tiến trình lên Level kế tiếp**; không đặt XP về 0 hay bỏ qua XP thừa. Không tạo thêm XP hoặc lặp nhận XP từ cùng vật.
+- **[LƯỢT NÂNG CẤP ĐANG CHỜ]** **Mỗi lần tăng một Level tạo thêm một lượt chọn nâng cấp đang chờ**, kể cả khi nhiều lần tăng Level diễn ra ngay trong cùng một lần nhận XP. Tất cả lượt được tích lũy, không mất lượt vì lên nhiều Level cùng lúc. Player sử dụng sau theo UI nâng cấp đã chốt (Q212, các câu liên quan); không tự buộc bật giao diện lựa chọn ngay giữa lúc chiến đấu.
+- **[GIỮ GIỚI HẠN NÂNG CẤP ĐÃ CHỐT]** Cơ chế cộng lượt chờ **không bãi bỏ** quyết định Q256–Q258 về giới hạn 50 lần chọn thẻ thông thường, thẻ được cấu hình vô hạn hoặc quy tắc pool sau ngưỡng. Những giới hạn đó áp dụng **khi chọn loại thẻ hợp lệ cho từng lượt**, không làm mất các Level đã đạt hoặc XP dư theo Q293. Không tự sửa các trường hợp chưa duyệt của pool.
+- **[GIỮ Q281–Q292]** XP chỉ được cộng khi vật XP chạm Player; mỗi Zimbo rơi đúng một vật chứa toàn bộ XP đã xác định khi Zimbo chết, và các quy tắc rơi/hút/lưu/không gộp/không tự mất theo thời gian vẫn giữ nguyên.
+- **[CHƯA CHỐT]** XP cơ sở cần cho Level đầu, tỷ lệ tăng % cụ thể, cách làm tròn XP từng ngưỡng, kiểu số để chống tràn, giới hạn Level tối đa nếu có. Q293 không tự đặt ngưỡng Level hay mức XP mặc định.
+- **[TRẠNG THÁI]** Chỉ chốt GDD; chưa triển khai code, compile hoặc kiểm thử Unity. Không thay đổi gameplay hoặc nhánh `main`.
 
 
 
@@ -4093,5 +4107,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q290** | Cách tính phần trăm tăng XP theo ngày World | A | Đã chốt — lũy tiến trên XP của ngày World trước |
 | **Q291** | Giá trị XP đã rơi khi ngày World thay đổi | A | Đã chốt — theo ngày Zimbo chết, không đổi dù nhặt ngày khác |
 | **Q292** | Số vật XP rơi khi một Zimbo bị tiêu diệt | A | Đã chốt — mỗi Zimbo rơi một vật chứa toàn bộ XP |
+| **Q293** | XP nhận được đủ để lên nhiều Level | A | Đã chốt — lên tất cả Level đủ XP, cộng lượt nâng cấp chờ theo Level, giữ XP dư |
 
-**Tổng kiểm kê:** 104 câu/mục truy vết bổ sung, **Q189–Q292**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q293**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 105 câu/mục truy vết bổ sung, **Q189–Q293**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q294**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
