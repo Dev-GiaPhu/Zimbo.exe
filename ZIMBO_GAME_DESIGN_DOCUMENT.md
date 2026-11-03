@@ -2850,14 +2850,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 
 
+#### Câu GDD Q189 — Quy luật xuất hiện Blood Moon
+
 **[NGƯỜI DÙNG ĐÃ LỰA CHỌN — C + GHI CHÚ ƯU TIÊN]** Sau khi đã chốt khung GDD v1.0 tại §188, người dùng trả lời câu hỏi về quy luật xuất hiện Blood Moon: **“C. Chu kỳ có dao động ngẫu nhiên. Ghi chú: như ngày rằm vậy á theo trăng tròn”**.
 
 - **Định hướng đã xác nhận:** Blood Moon có **tính chu kỳ và gắn với trăng tròn**, lấy hình dung **ngày rằm / chu kỳ trăng** làm cơ sở. Đây không phải hệ ngẫu nhiên hoàn toàn không liên hệ đến chu kỳ trăng. Trong lựa chọn C, người dùng cũng chọn yếu tố **dao động ngẫu nhiên quanh chu kỳ**; không được bỏ qua phần này chỉ vì ghi chú nhấn mạnh trăng tròn.
-- **[ĐÃ CHỐT — B, LÀM RÕ TRỰC TIẾP 01/11/2026]** Người dùng chọn: **“B. Có thể sớm hoặc muộn vài đêm quanh trăng tròn”**. Lịch trăng tròn là **mốc chu kỳ**, nhưng **đêm Blood Moon không bắt buộc trùng chính xác đêm trăng tròn**; sự kiện được phép xuất hiện sớm hoặc muộn vài đêm quanh mốc đó. Đây là ý nghĩa được chọn cho dao động ngẫu nhiên trong lựa chọn C trước đó; không diễn giải dao động thành thay đổi độ dài lịch trăng tròn. Không tự ấn định độ lệch chính xác, phạm vi ±N đêm hay thuật toán xác suất.
+- **[CÂU GDD Q190]** **[ĐÃ CHỐT — B, LÀM RÕ TRỰC TIẾP 01/11/2026]** Người dùng chọn: **“B. Có thể sớm hoặc muộn vài đêm quanh trăng tròn”**. Lịch trăng tròn là **mốc chu kỳ**, nhưng **đêm Blood Moon không bắt buộc trùng chính xác đêm trăng tròn**; sự kiện được phép xuất hiện sớm hoặc muộn vài đêm quanh mốc đó. Đây là ý nghĩa được chọn cho dao động ngẫu nhiên trong lựa chọn C trước đó; không diễn giải dao động thành thay đổi độ dài lịch trăng tròn. Không tự ấn định độ lệch chính xác, phạm vi ±N đêm hay thuật toán xác suất.
 - **Chưa chốt:** một chu kỳ trăng dài bao nhiêu **ngày trong game**, có mô phỏng đủ các pha trăng và hiển thị trăng trên trời/HUD hay không, **độ lệch cụ thể của Blood Moon quanh trăng tròn**, quy tắc mỗi kỳ trăng tròn có một Blood Moon đã chốt, sự kiện bắt đầu/kết thúc giờ nào, đêm trăng tròn đầu tiên khi tạo World, mức độ hiếm, tương tác với thời tiết, seed, thông báo/dấu hiệu dự báo, và cách lưu/khôi phục lịch trăng qua Save/Load. **Không tự quy đổi “ngày rằm” thành đúng 15 ngày game, hoặc gán mặc định 29–30 ngày trong game.** Mọi số cân bằng chốt sau phải chỉnh được Inspector theo §77.
 - **Kế thừa §176:** Độ nguy hiểm Zimbo vẫn tăng dần theo thời gian sống, Blood Moon là đỉnh khó hơn. Bổ sung lịch trăng **không thay đổi** quy tắc Blood Moon về độ khó, không biến thành nhiệm vụ, không tự khẳng định đã có hệ trăng/Blood Moon trong Unity.
 
 **[CÂU HỎI TRƯỚC — ĐÃ TRẢ LỜI B]** Blood Moon có thể sớm hoặc muộn vài đêm quanh đêm trăng tròn; xem quyết định B ở trên.
+
+#### Câu GDD Q191 — Cảnh báo khi Blood Moon bắt đầu
 
 **[ĐÃ CHỐT — C + GHI CHÚ, 01/11/2026: CẢNH BÁO BLOOD MOON]** Người dùng chọn: **“C. Dấu hiệu môi trường rồi cảnh báo rõ ràng”**, bổ sung nguyên văn: **“Hiện thông báo chỉ là 1 tab nhỏ không ảnh hưởng người chơi khi trời bắt đầu tối”**.
 
@@ -2865,15 +2869,23 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Yêu cầu trải nghiệm đã chốt:** Tab cảnh báo **không được làm gián đoạn gameplay, không cản điều khiển người chơi**. Không biến thành pop-up chiếm màn hình, hộp thoại buộc xác nhận, hoặc làm ngừng game; ưu tiên HUD tối giản đã duyệt ở §182. Vị trí/định dạng/hiệu ứng của tab chưa chốt.
 - **Chưa chốt:** Loại dấu hiệu môi trường cụ thể, chúng báo trước bao lâu, tab xuất hiện trong bao lâu, điều kiện một lần hay nhiều lần khi tối, thời điểm cảnh báo chính xác so với giờ bắt đầu Blood Moon, và mức độ tác động nếu người chơi đang ở nơi kín. Không suy diễn rằng **mọi lần trời tối** đều có cảnh báo; chỉ dùng thông báo này khi liên quan tới kỳ Blood Moon.
 
+#### Câu GDD Q192 — Thời lượng Blood Moon
+
 **[ĐÃ CHỐT — THỜI LƯỢNG BLOOD MOON, 01/11/2026]** Người dùng trả lời trực tiếp: **“GDD — Thời lượng Blood Moon: A. Trọn một đêm, từ tối đến sáng”**.
 
 - **Một kỳ Blood Moon kéo dài trọn một đêm** trong World, tính theo chu kỳ ngày/đêm: **từ khi trời tối đến lúc trời sáng**. Không thiết kế mặc định chỉ xảy ra trong một phần ngắn của đêm, cũng không kéo dài liên tục sang nhiều đêm.
 - **Liên kết cảnh báo đã chốt:** Dấu hiệu môi trường đến trước, tab thông báo **nhỏ, không cản gameplay** xuất hiện khi trời bắt đầu tối (§ Phụ lục A — Cảnh báo); không tự coi tab là màn hình chặn tương tác. Mốc thông báo tại thời điểm **bắt đầu tối** không được tự thay bằng một pop-up giữa đêm.
 - **Ranh giới chưa chốt:** Giờ/độ dài ngày đêm trong game, cách xác định chính xác mốc tối và mốc sáng, chuyển tiếp ánh sáng/AI/âm thanh khi kết thúc Blood Moon, có tạm dừng khi pause/thoát World theo quy tắc Save/Load hiện có, và thuật toán duy trì chính xác một Blood Moon cho mỗi kỳ trăng tròn. Các thông số thời gian cân bằng về sau chỉnh trong Unity Inspector (§77). **Đây là thiết kế đã chốt; không đồng nghĩa đã code/test.**
 
+#### Câu GDD Q193 — Tần suất Blood Moon
+
 **[ĐÃ CHỐT — TẦN SUẤT BLOOD MOON, LỰA CHỌN A]** Người dùng chọn: “GDD — Tần suất Blood Moon: A. Mỗi kỳ trăng tròn đều có một Blood Moon, ngày có thể dao động”. **Chính xác một Blood Moon cho mỗi kỳ trăng tròn**, không bỏ qua kỳ theo xác suất và không tự tạo nhiều Blood Moon trong cùng một kỳ. Đêm sự kiện có thể lệch vài đêm quanh mốc trăng tròn (quy tắc B trước đó); sự kiện kéo dài trọn một đêm, từ tối đến sáng, và cảnh báo bằng dấu hiệu môi trường rồi tab nhỏ không làm gián đoạn gameplay. **Chưa chốt** số ngày/chu kỳ trăng, biên độ dao động, thuật toán chọn đêm và tính ổn định sau Save/Load; không tự gán số hay khẳng định đã lập trình.
 
+#### Câu GDD Q194 — Cơ chế Blood Moon tăng sức mạnh Zimbo
+
 **[ĐÃ CHỐT — CÁCH BLOOD MOON LÀM ZIMBO NGUY HIỂM HƠN, LỰA CHỌN KHÁC + GHI CHÚ A VÀ B]** Người dùng chọn “E. Khác / Chưa quyết định” rồi chỉ rõ **cả A và B**: (A) “Chủ yếu tăng số lượng và tần suất xuất hiện của Zimbo”; (B) “Chủ yếu tăng sức mạnh của Zimbo hiện có, như HP, sát thương và tốc độ”. **Kết luận theo ghi chú trực tiếp (ưu tiên hơn nhãn E): Blood Moon kết hợp tăng mật độ/tần suất xuất hiện và tăng các chỉ số chiến đấu của Zimbo hiện có.** Hai yếu tố này đều là trụ cột độ khó Blood Moon; chưa chốt tỉ trọng, ngưỡng, cấp số tăng hay thời điểm áp dụng/tháo buff. **Không mặc định Blood Moon bắt buộc sinh thêm biến thể Zimbo đặc biệt** (phương án C không được chọn trong ghi chú), nhưng điều này **không cấm** những biến thể Zimbo đã thuộc V1 theo §117 xuất hiện trong game, hoặc mở rộng sau khi người dùng chọn. Giữ §176: độ nguy hiểm thường ngày tăng theo ngày, Blood Moon là đỉnh thử thách bổ sung; không xem đây là code/test Unity đã hoàn thành.
+
+#### Câu GDD Q195 — Nhịp xuất hiện Zimbo trong Blood Moon
 
 **[ĐÃ CHỐT — C, NHỊP SINH ZIMBO TRONG BLOOD MOON, 01/11/2026]** Người dùng trả lời: **“GDD — Nhịp xuất hiện Zimbo trong Blood Moon: C. Liên tục kết hợp các đợt tăng mạnh”**.
 
@@ -2882,12 +2894,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Kết hợp độ khó đã chốt:** Ngoài số lượng và tần suất, Zimbo trong Blood Moon được tăng sức mạnh (HP, sát thương, tốc độ) theo quyết định A+B phía trên. Không mặc định yêu cầu một loại Zimbo mới riêng cho Blood Moon; các biến thể Zimbo V1 theo §117 vẫn giữ nguyên phạm vi.
 - **Chưa chốt:** tần suất nền, độ lớn mỗi đợt tăng mạnh, khoảng cách hoặc điều kiện kích hoạt từng đợt, giới hạn Zimbo đồng thời, cách phân bổ không gian spawn theo vị trí Player/HouseCell, hệ số buff, cách xử lý khi game lag, cũng như chi tiết lúc kết thúc đêm. Thông số cần chỉnh Inspector theo §77; không suy diễn thành code/kiểm thử Unity.
 
+#### Câu GDD Q196 — Xử lý Zimbo sau Blood Moon
+
 **[ĐÃ CHỐT — A: XỬ LÝ ZIMBO SAU BLOOD MOON, 01/11/2026]** Người dùng trả lời: **“GDD — Xử lý Zimbo sau Blood Moon: A. Tồn tại nhưng trở lại sức mạnh bình thường”**.
 
 - **Khi trời sáng:** Blood Moon kết thúc; nhịp sinh quái nền tăng cường và các đợt bùng phát riêng của Blood Moon dừng lại, hệ sinh quái trở về quy luật bình thường của World.
 - **Zimbo còn sống không tự biến mất:** Những Zimbo xuất hiện trong Blood Moon mà chưa bị tiêu diệt vẫn tồn tại theo cơ chế quản lý đối tượng/Chunk/World thông thường; không biến mất chỉ vì trời sáng.
 - **Loại bỏ sức mạnh cộng thêm của Blood Moon:** Zimbo còn sống trở về **mức chỉ số bình thường tương ứng loại Zimbo và độ khó đã tiến triển theo ngày của World**, không giữ HP tối đa/sát thương/tốc độ tăng cường riêng cho Blood Moon. Điều này **không có nghĩa reset sức mạnh về ngày đầu tiên**, vì §176 đã chốt độ khó thường tăng theo thời gian sinh tồn.
 - **Chưa chốt:** cách tính **HP hiện tại khi MaxHP giảm** từ mức Blood Moon về bình thường (theo tỉ lệ phần trăm, trừ phần cộng thêm, hay phương án khác); không mặc định hồi đầy máu. Các tình trạng AI/hành vi, trạng thái damage đang áp dụng, save/load giữa đêm và khi trở lại trời sáng, phạm vi đối tượng còn sống cũng cần quy tắc kỹ thuật khi triển khai. Không tự hiểu rằng Zimbo còn sống sẽ được chữa lành hoặc dịch chuyển. Chưa có bằng chứng đã code/test trong Unity.
+
+#### Câu GDD Q197 — Phạm vi tăng sức mạnh Zimbo khi Blood Moon bắt đầu
 
 **[ĐÃ CHỐT — A: TOÀN BỘ ZIMBO ĐANG SỐNG NHẬN BUFF BLOOD MOON, 01/11/2026]** Người dùng trả lời: **“GDD — Phạm vi tăng sức mạnh Zimbo khi Blood Moon bắt đầu: A. Tất cả Zimbo đang sống đều được tăng sức mạnh”**.
 
@@ -2896,12 +2912,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Khi trời sáng, mọi Zimbo còn sống mất phần sức mạnh tăng riêng vì Blood Moon và tiếp tục tồn tại**, trở về sức mạnh bình thường theo độ khó tăng dần của World (§176). Không tự xóa Zimbo, không tự hồi đầy HP, không tự reset chỉ số về ngày đầu, không tự đưa Zimbo tới vị trí khác.
 - **Đã chốt tại Phụ lục A ngay dưới:** giữ nguyên **tỷ lệ phần trăm HP hiện tại** khi MaxHP tăng/giảm do bật/tắt buff Blood Moon. **Chưa chốt:** hệ số tăng buff, quy tắc làm tròn, cách biểu diễn và cập nhật trạng thái Zimbo lưu qua Chunk/World, thứ tự áp dụng damage vào khoảnh khắc chuyển trạng thái. Các hệ số cân bằng phải chỉnh được Inspector theo §77. Quyết định này chỉ là GDD, chưa có chứng cứ code/test Unity.
 
+#### Câu GDD Q198 — HP Zimbo khi buff Blood Moon thay đổi
+
 **[ĐÃ CHỐT — A: GIỮ NGUYÊN TỶ LỆ HP KHI MAXHP THAY ĐỔI TRONG BLOOD MOON, 01/11/2026]** Người dùng chọn: **“GDD — HP Zimbo khi buff Blood Moon thay đổi: A. Giữ tỷ lệ phần trăm HP”**.
 
 - Khi bắt đầu Blood Moon, Zimbo nhận buff làm **MaxHP tăng** nhưng **tỷ lệ HP hiện tại / MaxHP vẫn giữ nguyên** (ví dụ minh họa: 50/100 HP → 100/200 HP khi MaxHP giả sử tăng gấp đôi). Không tự hồi đầy HP.
 - Khi trời sáng, buff Blood Moon được tháo và **MaxHP giảm về mức bình thường tương ứng loại Zimbo cùng độ khó theo ngày**, **tỷ lệ HP hiện tại cũng được giữ nguyên**. Ví dụ minh họa: nếu còn 25% HP trước khi gỡ buff thì sau khi gỡ buff vẫn còn 25% HP. Không reset HP về mức ngày đầu và không giữ nguyên con số HP tuyệt đối khi MaxHP thay đổi.
 - **Đặc tả quan hệ:** HP_mới = (HP_cũ / MaxHP_cũ) × MaxHP_mới (với MaxHP hợp lệ), giới hạn trong [0, MaxHP_mới]. Zimbo đã hết HP không được sống lại chỉ nhờ sự kiện thay đổi buff; giá trị MaxHP bằng/nhỏ hơn 0 phải xử lý an toàn trong code. **Chưa chốt** quy tắc làm tròn nếu HP lưu bằng số nguyên và các trường hợp biên kỹ thuật khác; các hệ số buff/MaxHP cụ thể vẫn chưa chốt và cần cấu hình Inspector (§77).
 - **Kết hợp các quyết định Phụ lục A trước:** Buff HP/sát thương/tốc độ áp dụng cho mọi Zimbo đang sống khi đêm Blood Moon bắt đầu cũng như Zimbo sinh ra trong đêm; sau bình minh Zimbo còn sống vẫn ở lại, mất buff nhưng không tự biến mất. Đây mới là quyết định thiết kế, **chưa chứng minh code/test Unity**.
+
+#### Câu GDD Q199 — Hiển thị lịch World và trăng tròn
 
 **[ĐÃ CHỐT MỘT PHẦN — HIỂN THỊ LỊCH WORLD VÀ MỐC TRĂNG TRÒN, LỰA CHỌN D + GHI CHÚ 01/11/2026]** Người dùng chọn **“D. Khác / Chưa quyết định”** và ghi chú trực tiếp: **“UI game sẽ hiện ngày tháng thế giới trong game và trăng tròn tương ứng với ngày 15 và 30 có thể lệch 1-2 ngày”**. Phải **ưu tiên ghi chú**; không hiểu nhãn D là từ chối tất cả nội dung đã mô tả.
 
@@ -2911,6 +2931,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHÂN BIỆT HAI LOẠI DAO ĐỘNG]** Ghi chú **lệch 1–2 ngày quanh mốc 15/30** đang áp dụng cho **mốc trăng tròn** theo lời người dùng. Quy tắc Blood Moon **có thể sớm/muộn vài đêm quanh đêm trăng tròn thực tế của game** đã được chốt riêng trước đó. Không được gộp hai mức lệch hoặc tự cộng/trừ chúng thành một con số cố định trước khi hỏi làm rõ lịch.
 - Không mặc định thêm widget lịch trăng, pha trăng nhìn thấy trên bầu trời, hệ thống lịch âm ngoài đời, số trăng tròn/tháng, hoặc cảnh báo Blood Moon khác với tab nhỏ đã chốt. Các thời điểm từ lịch trăng cần được lưu khôi phục nhất quán theo World/Seed/Save-Load khi triển khai; đây chưa phải bằng chứng code/test.
 
+#### Câu GDD Q200 — Số lần trăng tròn mỗi tháng World
+
 **[ĐÃ CHỐT — B, MỘT KỲ TRĂNG TRÒN MỖI THÁNG TRONG WORLD; NGÀY CỤ THỂ CHƯA CHỐT, 01/11/2026]** Người dùng chọn **“B. Một kỳ trăng tròn mỗi tháng, quanh ngày 15 hoặc 30”**, đồng thời hỏi **“tôi không chắc nhưng ngày trăng tròn thật thì nó ngày nào”**.
 
 - **[ĐÃ CHỐT THEO Ý NGƯỜI DÙNG]** Mỗi **tháng của lịch World trong game có một kỳ trăng tròn**; không mặc định hai kỳ trăng tròn/ngày 15 và 30 trong cùng một tháng. UI tiếp tục hiển thị **ngày và tháng trong World**, không đồng nghĩa phải có lịch âm Việt Nam thực tế.
@@ -2918,12 +2940,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ QUY TẮC BLOOD MOON ĐÃ CHỐT]** Chính xác một Blood Moon cho mỗi kỳ trăng tròn trong World; đêm Blood Moon có thể lệch sớm hoặc muộn vài đêm quanh trăng tròn; diễn ra trọn một đêm, từ tối đến sáng. Độ lệch **1–2 ngày** của lời ghi chú trước dành cho mốc pha trăng theo lịch còn cần xác nhận, **không tự đồng nhất** với độ lệch của Blood Moon quanh mốc trăng tròn.
 - **[CHƯA CHỐT]** Game dùng kiểu lịch mô phỏng **tháng âm 29/30 ngày với một lần trăng tròn khoảng ngày 15–16**, hay **tháng World tùy thiết kế với trăng tròn dao động theo lịch riêng**; chưa chốt số ngày/tháng, cách bù ngày/trôi lịch, ngày bắt đầu, cách hiển thị hình mặt trăng trong World và ngày trăng tròn thực tế được tính như thế nào. Thông số phải có khả năng cấu hình nếu triển khai (§77); vẫn là quyết định GDD, chưa code/test.
 
+#### Câu GDD Q201 — Cách tính lịch World
+
 **[ĐÃ CHỐT — C + GHI CHÚ “LỊCH DƯƠNG”, 01/11/2026]** Người dùng trả lời **“GDD — Cách tính lịch World: C. Khác / Chưa quyết định. Ghi chú: lịch dương”**. **Ghi chú tự do có giá trị quyết định cao hơn nhãn C**: lịch dùng cho World trong Zimbo.exe là **lịch dương**, không dùng lịch âm làm hệ lịch chính.
 
 - **[ĐÃ CHỐT]** UI tiếp tục hiển thị **ngày/tháng của World theo lịch dương trong game**. Các quyết định chưa chốt không được tự biến thành yêu cầu dùng tháng âm 29/30 ngày, hoặc bắt buộc trăng tròn vào ngày 15–16 dương lịch. Phân biệt ngày tháng trong World với ngày tháng thời gian thực ngoài đời; không mặc định lịch game đồng bộ ngày hệ điều hành.
 - **[THÔNG TIN THỰC TẾ ĐỂ TRÁNH MÂU THUẪN]** Trăng tròn không cố định vào một ngày dương lịch. Chu kỳ giữa hai lần trăng tròn khoảng 29,53 ngày; nếu dùng lịch dương kiểu thông dụng (tháng dài 28–31 ngày) và mô phỏng chu kỳ thiên văn, **thỉnh thoảng có tháng dương lịch không có trăng tròn hoặc có hai lần trăng tròn**. Đó là thông tin nền, **không phải cơ chế đã được người dùng duyệt cho game**.
 - **[ĐÃ GIẢI QUYẾT BẰNG QUYẾT ĐỊNH TIẾP THEO — 02/11/2026]** Người dùng chọn **lịch dương cách điệu với chính xác một trăng tròn mỗi tháng World**, giữ một Blood Moon ứng với mỗi kỳ trăng tròn. **Không áp dụng** nhánh mô phỏng thiên văn có tháng 0 hoặc 2 trăng tròn. Cần xem mục quyết định chi tiết ở dưới; chưa chốt ngày xuất hiện trong tháng.
 - **[CHƯA CHỐT]** Tháng/năm World có áp dụng chính xác số ngày của lịch Gregory (tháng 28/29/30/31 ngày, năm nhuận) hay không, cách neo mốc trăng tròn và độ lệch 1–2 ngày đã đề cập, sự liên hệ giữa lệch trăng tròn và lệch đêm Blood Moon, hiển thị pha trăng trên bầu trời, cách lưu lịch theo World/Seed. Không tự ấn định ngày trăng tròn hoặc số Blood Moon một tháng khác với quy tắc đã duyệt cho đến khi hỏi rõ.
+
+#### Câu GDD Q202 — Chu kỳ trăng trên lịch dương
 
 **[ĐÃ CHỐT — B: LỊCH DƯƠNG CÁCH ĐIỆU, CHÍNH XÁC MỘT KỲ TRĂNG TRÒN MỖI THÁNG WORLD, 02/11/2026]** Người dùng trả lời nguyên văn: **“GDD — Chu kỳ trăng trên lịch dương: B. Lịch dương cách điệu, đúng một trăng tròn mỗi tháng World”**.
 
@@ -2935,6 +2961,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[LỊCH SỬ — CÁC QUYẾT ĐỊNH CŨ ĐÃ ĐƯỢC SỬA]** Trước đây người dùng đã chọn trăng tròn quanh ngày 15 ±1–2 ngày (13–17), sau đó sửa câu hỏi về độ lệch Blood Moon bằng lựa chọn C và ghi chú **“14-16”**. Việc trợ lý tách thành **ngày trăng tròn 13–17** và **ngày Blood Moon 14–16** rồi hỏi giới hạn khoảng cách là **cách diễn giải sai ý định cuối cùng**. Đặc tả cũ **13–17 và cơ chế độ lệch giữa hai đêm không còn hiệu lực**.
 
+#### Câu GDD Q203 — Liên kết ngày Blood Moon với trăng tròn
+
 **[ĐÃ CHỐT MỚI NHẤT — TRĂNG TRÒN CHÍNH LÀ BLOOD MOON, 02/11/2026]** Người dùng trả lời **“GDD — Liên kết ngày Blood Moon với trăng tròn: C. Khác / Chưa quyết định. Ghi chú: chỉ 1 ngày trăng tròn và đó cũng là trăng máu chứ không chia khái niệm như thế”**.
 
 - **Một đêm duy nhất:** Trong **mỗi tháng của World**, chỉ có **một đêm trăng tròn**, đồng thời **chính là đêm Blood Moon**. Không tồn tại trăng tròn bình thường vào một ngày khác trong cùng kỳ, không có hai hệ đếm lịch/song song, không áp thuật toán dịch ngày giữa trăng tròn và Blood Moon.
@@ -2943,12 +2971,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Gameplay Blood Moon giữ nguyên:** Diễn ra **từ tối tới sáng** của đêm đó; trước khi trời tối có dấu hiệu môi trường, khi tối bắt đầu xuất hiện **tab cảnh báo nhỏ không cản gameplay**. Zimbo sinh liên tục, xen các đợt tăng mạnh; số lượng/tần suất và HP/sát thương/tốc độ tăng; tất cả Zimbo còn sống cùng Zimbo sinh mới được buff. Khi sáng Zimbo sống sót **không biến mất**, mất buff và trở về sức mạnh thường theo ngày. Khi MaxHP thay đổi vẫn **giữ tỷ lệ phần trăm HP**.
 - **Đã chốt ở mục tiếp theo:** chọn ngày 14–16 **ngẫu nhiên theo từng tháng World**. **Chưa chốt:** trọng số/phân phối, chiều dài các tháng/năm/năm nhuận của World, cách thể hiện pha trăng trong World, seed và cách Save/Load thực hiện. Thông số triển khai phải cấu hình Inspector theo §77. **Đây là quyết định GDD, chưa có code/test Unity**.
 
+#### Câu GDD Q204 — Cách chọn ngày trăng tròn/Blood Moon
+
 **[ĐÃ CHỐT — A: CHỌN NGẪU NHIÊN NGÀY TRĂNG TRÒN / BLOOD MOON TRONG 14–16 MỖI THÁNG WORLD, 02/11/2026]** Người dùng chọn trực tiếp: **“GDD — Cách chọn ngày trăng tròn/Blood Moon: A. Ngẫu nhiên một ngày trong 14–16 mỗi tháng”**.
 
 - **Mỗi tháng World có chính xác một đêm trăng tròn, cũng chính là Blood Moon**, được **chọn ngẫu nhiên một lần trong ba ngày 14, 15 hoặc 16** của tháng. **Không có ngày trăng tròn riêng rồi một sự kiện Blood Moon lệch sau đó**, không tạo ba đêm liên tiếp, không bắt buộc luôn ngày 15 hoặc chạy chuỗi 14→15→16 cố định.
 - **Tính ngẫu nhiên áp dụng riêng từng tháng**. Ngày được chọn cho tháng đó phải ổn định theo dữ liệu World khi chơi, Save/Load hoặc tải Chunk; không tự chọn lại vào mỗi lần vào World hoặc mỗi khi mở UI, tránh thay đổi sự kiện đã lên lịch. **Chưa quyết định phương pháp hiện thực**: lựa chọn thông qua Seed/ngày/tháng/giá trị RNG lưu ở World, hoặc cách tương đương.
 - **Không tự gán xác suất** ngày 14/15/16 là bằng nhau hay có trọng số, không tự chọn ngày tháng đầu tiên/khởi đầu World. Các tham số liên quan phải có khả năng cấu hình phù hợp trong Unity Inspector (§77).
 - **Giữ nguyên các quyết định Blood Moon trước:** từ tối đến sáng; dấu hiệu môi trường rồi tab nhỏ không ngắt gameplay; Zimbo sinh liên tục kèm các đợt bùng phát, buff mật độ + HP/sát thương/tốc độ cho mọi Zimbo đang sống; khi sáng Zimbo sống sót vẫn tồn tại, bỏ buff và giữ nguyên tỷ lệ HP khi MaxHP đổi. Đây mới là thiết kế, **chưa có bằng chứng code/test Unity**.
+
+#### Câu GDD Q205 — Độ dài tháng trong lịch World
 
 **[ĐÃ CHỐT — A: LỊCH DƯƠNG WORLD THEO SỐ NGÀY THÁNG THỰC TẾ VÀ NĂM NHUẬN, 02/11/2026]** Người dùng chọn trực tiếp: **“GDD — Độ dài tháng trong lịch World: A. Lịch dương thực tế, tháng 28/29/30/31 ngày và năm nhuận”**.
 
@@ -2958,12 +2990,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Giữ nguyên giao diện:** UI hiện **ngày và tháng trong World** theo quyết định đã chốt. **Chưa chốt** liệu hiển thị thêm năm, tên tháng/định dạng ngày hay giờ. Thời gian World vận hành nội bộ, **không tự đồng bộ với đồng hồ máy tính**.
 - **Đã chốt bổ sung ngay dưới:** ngày/tháng của **World mới là 01/01 cố định**, không chọn ngẫu nhiên. **Chưa chốt:** **năm đầu tiên** của World, định dạng hiển thị, số phút thời gian thực cho một ngày game, ngẫu nhiên 14–16 theo xác suất nào, phương pháp Seed/Save/Load. Hệ lịch cần tiến ngày/tháng/năm chính xác kể cả khi đổi tháng và qua ngày nhuận, không tạo nhiều Blood Moon trong một tháng khi tải lại. Mọi đặc tả ở đây là **thiết kế đã chốt, chưa chứng minh code/test Unity**.
 
+#### Câu GDD Q206 — Ngày bắt đầu World mới
+
 **[ĐÃ CHỐT — A: NGÀY KHỞI ĐẦU WORLD MỚI CỐ ĐỊNH LÀ 01/01, 02/11/2026]** Người dùng trả lời nguyên văn: **“GDD — Ngày bắt đầu World mới: A. Cố định ngày 1/1, năm khởi đầu chốt riêng”**.
 
 - **Khi tạo bất kỳ World mới nào, ngày/tháng trong lịch World luôn bắt đầu ở 01/01.** Không ngẫu nhiên hóa ngày/tháng khởi đầu và không mặc định đưa lựa chọn ngày khởi đầu cho Player ở màn hình tạo World. **[ĐÃ CHỐT SAU ĐÓ] Năm đầu World là 2050, nên mọi World mới bắt đầu 01/01/2050; xem quyết định cập nhật ở dưới.** Không lấy năm theo đồng hồ máy.
 - **Ngày tháng World chạy theo lịch dương Gregory** như phần trên: tháng 28/29/30/31 ngày và năm nhuận đúng quy tắc; ngày hôm sau 31/12 sẽ sang 01/01 năm tiếp theo. Hệ thống không tự đồng bộ ngày tháng với đồng hồ thật của máy.
 - **Blood Moon giữ nguyên:** Tháng đầu tiên cũng là một tháng World có một đêm trăng tròn **chính là Blood Moon** vào **một ngày ngẫu nhiên thuộc 14, 15, 16**, và các tháng sau cũng vậy. Không phát sinh Blood Moon vào ngày khởi đầu 01/01 do quy tắc mới; ngày được chọn của mỗi tháng phải ổn định qua Save/Load, không quay lại 01/01 khi vào World đã tồn tại.
 - **[NĂM ĐÃ CHỐT TRONG QUYẾT ĐỊNH SAU]** Năm khởi đầu là **2050**, World mới bắt đầu 01/01/2050. **Chưa chốt:** giờ bắt đầu khi World mới được tạo (ban ngày hoặc ban đêm), số phút thực tế tương ứng một ngày game, năm có xuất hiện trên UI hay không, phương pháp Seed/Save/Load, phân phối xác suất ngày Blood Moon. Những mục chưa chốt không được tự xác định thay cho người dùng. Đây là quy tắc thiết kế, chưa có bằng chứng đã triển khai/kiểm thử trong Unity.
+
+#### Câu GDD Q207 — Năm bắt đầu World mới
 
 **[ĐÃ CHỐT — ĐÍNH CHÍNH MỚI NHẤT D + GHI CHÚ: WORLD MỚI BẮT ĐẦU 01/01/2050, 02/11/2026]** Người dùng ban đầu chọn **“B. Năm 2026, bắt đầu 01/01/2026”** và giải thích **“năm hiện tại của trò chơi”**, sau đó **chủ động đổi quyết định** bằng câu trả lời gần nhất: **“GDD — Năm bắt đầu World mới: D. Khác / Chưa quyết định. Ghi chú: tôi muốn đổi lại là năm 2050”**. **Ghi chú cuối chốt rõ số năm 2050**, không được hiểu là chưa quyết định. **QUY TẮC HIỆN HÀNH: 01/01/2050.** Mọi chỉ dẫn trước đó nêu 2026 chỉ còn là lịch sử bị thay thế.
 
@@ -2972,12 +3008,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Blood Moon giữ nguyên:** Mỗi tháng World có duy nhất **một đêm trăng tròn, chính là Blood Moon**, chọn ngẫu nhiên vào đêm 14, 15 hoặc 16 của tháng đó, không phân ra hai sự kiện. Tháng 1 năm 2050 cũng tuân theo cơ chế này. Lịch Blood Moon của mỗi tháng cần giữ ổn định khi tải World, tránh chọn lại ngày đã định.
 - **UI:** Đã chốt hiển thị ngày/tháng World. **Chưa chốt có hiển thị năm 2050/2051/... trên HUD hay không**, định dạng hoặc vị trí cụ thể. **[GIỜ KHỞI ĐẦU ĐÃ CHỐT Ở MỤC TIẾP THEO: 06:00]**; chưa chốt thời lượng chu kỳ ngày/đêm, phân phối xác suất chọn 14–16, thuật toán Seed/Save-Load. Đây chỉ là đặc tả GDD, **không đồng nghĩa đã code/test Unity**.
 
+#### Câu GDD Q208 — Giờ bắt đầu World mới
+
 **[ĐÃ CHỐT — A: WORLD MỚI BẮT ĐẦU 06:00 SÁNG NGÀY 01/01/2050, 02/11/2026]** Người dùng trả lời trực tiếp: **“GDD — Giờ bắt đầu World mới: A. 06:00 sáng”**.
 
 - **Mốc thời gian khởi đầu đầy đủ:** Mọi World mới đều bắt đầu **06:00 ngày 01/01/2050 theo giờ và lịch nội bộ World**; cùng một mốc ở mọi World mới, không ngẫu nhiên giờ, không lấy giờ/ngày thực tế từ hệ điều hành và không mặc định cho Player chọn giờ ở màn hình tạo World.
 - **06:00 là giờ bắt đầu được duyệt**, không đồng nghĩa đã chốt rằng **mặt trời mọc đúng 06:00**, thời tiết luôn sáng rõ lúc đó, hoặc cùng một giờ bình minh/hoàng hôn ở mọi mùa. Giờ sáng/tối và điều kiện môi trường còn phải quyết định riêng nếu cần.
 - **Khi Save/Load**, World tiếp tục tại ngày/tháng/năm/**giờ** đã lưu, không đặt lại 06:00 ngày 01/01/2050. Lịch Gregorian với tháng 28/29/30/31 và năm nhuận tiếp tục áp dụng. Mỗi tháng có **một đêm trăng tròn, cũng chính là Blood Moon**, chọn ngẫu nhiên trong các ngày 14–16 như đã chốt, không liên quan việc World bắt đầu lúc 06:00 ngày 1/1.
 - **[CHƯA CHỐT]** Một ngày 24 giờ World quy đổi sang bao nhiêu phút thời gian thực; xác suất chọn ngày 14–16, cách lưu seed/RNG và lịch sự kiện; các mốc sáng/tối, mùa, định dạng giờ và năm trên UI. Chưa được hiểu là tính năng đã code/test Unity; các giá trị thời gian/balancing khi triển khai phải cấu hình phù hợp trong Inspector theo §77.
+
+#### Câu GDD Q209 — Thời lượng một ngày World
 
 **[ĐÃ CHỐT — D + GHI CHÚ: 1 NGÀY WORLD = 15 PHÚT THỰC, 02/11/2026]** Người dùng trả lời: “GDD — Thời lượng một ngày World: D. Khác / Chưa quyết định. Ghi chú: 15 phút”. **Ghi chú tự do chốt giá trị cụ thể 15 phút**, không hiểu nhãn D là chưa quyết định.
 
@@ -2988,6 +3028,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Mốc sáng/tối đã chốt cố định: 05:00 bắt đầu ban ngày và 19:00 bắt đầu ban đêm. Xem quyết định chi tiết ngay dưới.
 
+#### Câu GDD Q210 — Chu kỳ sáng/tối World
+
 **[ĐÃ CHỐT — B: SÁNG 05:00, TỐI 19:00 CỐ ĐỊNH, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Chu kỳ sáng/tối World: B. Cố định sáng 05:00 tối 19:00.” Đây là quyết định cuối cùng hiện hành về mốc chuyển sáng/tối, thay thế trạng thái “chưa chọn giờ” trong các ghi chú lịch sử phía trên.
 
 - **[ĐÃ CHỐT]** Theo đồng hồ World, **05:00 bắt đầu ban ngày**, **19:00 bắt đầu ban đêm** mỗi ngày, cố định; không đổi giờ theo mùa. Ban ngày tính từ 05:00 đến trước 19:00 (**14 giờ World**), ban đêm từ 19:00 đến trước 05:00 hôm sau (**10 giờ World**).
@@ -2997,6 +3039,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Cách ánh sáng/bầu trời chuyển tiếp (chuyển ngay hay fade, độ dài bình minh/hoàng hôn), tương tác thời tiết với ánh sáng, đồng hồ có chạy khi mở các UI/menu/không Pause hay không và cách hiển thị giờ trên HUD. Không tự thêm cơ chế thay đổi giờ theo mùa. Các giá trị cấu hình kỹ thuật nếu triển khai tuân theo §77. **Đây là quyết định thiết kế, chưa xác minh code/test Unity.**
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Giao diện gameplay không tự Pause và màn chọn thẻ chỉ mở khi Player chủ động nhấn icon hoặc phần level. Xem quyết định dưới đây.
+
+#### Câu GDD Q211 — Quy tắc Pause khi mở giao diện
 
 **[LỊCH SỬ — QUY TẮC KHÔNG PAUSE BẢNG NÂNG CẤP ĐÃ BỊ ĐÍNH CHÍNH 03/11/2026; GIỮ NGUYÊN QUY TẮC MỞ THỦ CÔNG, 02/11/2026]** Người dùng trả lời nguyên văn: “GDD — Quy tắc Pause khi mở giao diện: C. Không giao diện nào Pause World. Ghi chú: với giao diện chọn thẻ nâng cấp nó không hiện ngay dễ gây cản trở người chơi nên khi lên cấp thì thì chỉ hiện giao diện khi người dùng ấn vào icon hoặc phần level để mở ra phần chọn nâng cấp.” **Ghi chú bổ sung là quy tắc chính thức**, không được bỏ qua chỉ vì đáp án C.
 
@@ -3009,6 +3053,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Các lượt chọn thẻ chưa sử dụng được tích lũy đầy đủ; Player được chọn một lượt, đóng UI và để các lượt còn lại chọn sau. Xem quyết định dưới đây.
 
+#### Câu GDD Q212 — Xử lý lượt chọn thẻ chưa sử dụng
+
 **[ĐÃ CHỐT — B: TÍCH LŨY TOÀN BỘ LƯỢT CHỌN THẺ, CÓ THỂ ĐÓNG UI ĐỂ CHỌN SAU, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý lượt chọn thẻ chưa sử dụng: B. Tích lũy toàn bộ, có thể chọn một lượt rồi đóng giao diện và để lượt còn lại sau.”
 
 - **[ĐÃ CHỐT]** Mỗi lượt chọn thẻ nâng cấp mà Player được hưởng khi lên level nhưng chưa sử dụng **được tích lũy đầy đủ**, không mất các lượt trước chỉ vì Player tiếp tục lên level hoặc không mở màn chọn thẻ ngay.
@@ -3018,6 +3064,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định ở mức GDD, chưa có bằng chứng code/test Unity; khi triển khai cần bảo toàn số lượt chưa dùng trong tiến trình Player/World theo nguyên tắc Save/Load đã chốt (§§114–115), không coi chi tiết schema đã được duyệt.
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Đóng/mở UI chưa chọn giữ nguyên bộ thẻ; mỗi thẻ có một lượt roll lại riêng. Xem quyết định mới nhất ngay dưới.
+
+#### Câu GDD Q213 — Bộ thẻ nâng cấp khi đóng giao diện mà chưa chọn
 
 **[ĐÃ CHỐT — A + GHI CHÚ: GIỮ NGUYÊN BỘ THẺ QUA ĐÓNG/MỞ, MỖI THẺ CÓ MỘT LƯỢT ROLL LẠI, 02/11/2026]** Người dùng trả lời: “GDD — Bộ thẻ nâng cấp khi đóng giao diện mà chưa chọn: A. Giữ nguyên bộ thẻ đến khi chọn một thẻ. Ghi chú: các thẻ giữ nguyên dù tắt mở lại. và mỗi thẻ đều có 1 lần roll lại.” Ghi chú là phần bắt buộc của quyết định, không chỉ xác nhận lựa chọn A.
 
@@ -3030,6 +3078,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Roll lại không trùng thẻ cũ hoặc bất kỳ thẻ đang hiển thị; xem quyết định dưới đây.
 
+#### Câu GDD Q214 — Quy tắc trùng thẻ khi roll lại
+
 **[ĐÃ CHỐT — B: ROLL LẠI KHÔNG TRÙNG THẺ CŨ HOẶC BẤT KỲ THẺ ĐANG HIỂN THỊ, 02/11/2026]** Người dùng xác nhận: “GDD — Quy tắc trùng thẻ khi roll lại: B. Không trùng thẻ cũ và bất kỳ thẻ đang hiển thị.”
 
 - **[ĐÃ CHỐT]** Khi Player dùng **một lượt roll lại riêng của một thẻ**, kết quả bắt buộc là **thẻ khác thẻ ngay trước khi roll tại vị trí đó**, đồng thời **không trùng với bất kỳ thẻ nào khác đang xuất hiện trong cùng bộ lựa chọn hiện hành**. Không chọn từ toàn bộ pool rồi chấp nhận kết quả trùng.
@@ -3039,6 +3089,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là thiết kế đã duyệt, chưa xác minh code hoặc test Unity. Thiết kế dữ liệu cần bảo toàn lựa chọn và trạng thái roll qua đóng/mở và Save/Load theo các quy tắc World Save đã có.
 
 **[ĐÃ GIẢI QUYẾT MỘT PHẦN 02/11/2026]** Khi hết ứng viên ban đầu, mở rộng danh sách ứng viên nhưng tiếp tục không trùng thẻ trên giao diện. Vấn đề cạn ứng viên sau mở rộng vẫn chưa chốt. Xem quyết định dưới đây.
+
+#### Câu GDD Q215 — Xử lý khi không còn thẻ hợp lệ để roll
 
 **[ĐÃ CHỐT — C + ĐÍNH CHÍNH: MỞ RỘNG DANH SÁCH THẺ CÓ THỂ ROLL, KHÔNG CẤM NÂNG CẤP ĐÃ SỞ HỮU, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Xử lý khi không còn thẻ hợp lệ để roll: C. Mở rộng danh sách thẻ hợp lệ, vẫn không cho trùng. Ghi chú: chỉ không trùng các thẻ đang hiển thị và thẻ được roll chứ không nhất thiết phải khác tất cả nâng cấp đang có. khi chọn thẻ đã có rồi thì sẽ nâng cấp nó lên.” **Ghi chú mới nhất làm rõ phạm vi chống trùng**, không được diễn giải thành loại trừ toàn bộ nâng cấp Player đã sở hữu.
 
@@ -3051,6 +3103,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Giới hạn cấp được cấu hình riêng cho mỗi loại nâng cấp, hỗ trợ một cấp, nhiều cấp hoặc không giới hạn theo thiết kế từng thẻ. Xem quyết định dưới đây.
 
+#### Câu GDD Q216 — Giới hạn cấp thẻ nâng cấp
+
 **[ĐÃ CHỐT — B + GHI CHÚ: GIỚI HẠN CẤP TÙY TỪNG LOẠI NÂNG CẤP, 02/11/2026]** Người dùng xác nhận: “GDD — Giới hạn cấp thẻ nâng cấp: B. Mỗi nâng cấp có giới hạn riêng cấu hình Inspector. Ghi chú: chắc là sẽ tùy theo mỗi loại năng cấp và tính thực dụng, sức mạnh của nó là sẽ có nâng cấp vô hạn hay không hay giới hạn hay chỉ 1.” **Ghi chú mở rộng lựa chọn B:** quy tắc không phải mọi thẻ bắt buộc có MaxLevel hữu hạn; giới hạn phụ thuộc tính thực dụng và sức mạnh từng nâng cấp.
 
 - **[ĐÃ CHỐT]** **Mỗi loại nâng cấp** có cấu hình giới hạn cấp **riêng trong Unity Inspector**; có thể là **chỉ một cấp**, **một giới hạn hữu hạn nhiều cấp**, hoặc **không giới hạn cấp**. Không áp chung một giá trị MaxLevel cho toàn bộ thẻ.
@@ -3060,6 +3114,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là quyết định GDD, **chưa chứng minh đã code/test Unity**. Inspector là yêu cầu cấu hình theo từng nâng cấp, không phải tuyên bố dữ liệu thẻ đã tồn tại.
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Thẻ đạt Max Level bị loại khỏi lựa chọn và reroll; xem quyết định mới nhất.
+
+#### Câu GDD Q217 — Xử lý thẻ nâng cấp đã đạt Max Level
 
 **[ĐÃ CHỐT — A: LỌC THẺ ĐẠT MAX LEVEL, 02/11/2026]** Người dùng chọn: “GDD — Xử lý thẻ nâng cấp đã đạt Max Level: A. Không xuất hiện trong lựa chọn hoặc roll lại.”
 
@@ -3071,6 +3127,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ PHÂN TÁCH VÀ GIẢI QUYẾT MỘT PHẦN 02/11/2026]** Endgame chỉ còn nâng cấp vô hạn đủ điều kiện; trường hợp không còn ứng viên thay thế khi reroll vẫn chưa chốt. Xem giải thích mới nhất.
 
+#### Câu GDD Q218 — Xử lý khi pool mở rộng vẫn hết thẻ roll hợp lệ
+
 **[ĐÃ CHỐT MỘT PHẦN — D + GHI CHÚ: VỀ LÂU DÀI CHỈ CÒN NÂNG CẤP VÔ HẠN, 02/11/2026]** Người dùng trả lời: “GDD — Xử lý khi pool mở rộng vẫn hết thẻ roll hợp lệ: D. Khác / Chưa quyết định. Ghi chú: tôi cần bạn nói rõ cụ thẻ trường hợp. còn nếu khi mà người chơi thật sự chơi đủ lâu và chọn tất cả các nâng cấp và các nâng cấp có giới hạn đã max thì chỉ ra các nâng cấp không giới hạn.” **Ghi chú là quyết định cho trường hợp endgame, còn câu hỏi về roll không có ứng viên vẫn chưa được giải quyết.**
 
 - **[ĐÃ CHỐT]** Khi Player đã sở hữu tất cả nâng cấp liên quan và **mọi nâng cấp có giới hạn đều đạt Max Level**, danh sách nâng cấp còn có thể được đề xuất **chỉ gồm các nâng cấp không giới hạn cấp**. Những nâng cấp đã Max Level vẫn không quay lại pool, kể cả khi reroll/mở rộng danh sách.
@@ -3080,6 +3138,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là quyết định GDD về lựa chọn endgame, chưa xác minh code/test Unity.
 
 **[ĐÃ ĐƯỢC NGƯỜI DÙNG ĐÍNH CHÍNH 02/11/2026]** Ví dụ ba thẻ không phải giới hạn thiết kế; cần có nhiều hơn ba loại thẻ. Xem quyết định và những giới hạn chưa chốt dưới đây.
+
+#### Câu GDD Q219 — Khi mọi thẻ hợp lệ đều đang hiển thị và không còn ứng viên reroll
 
 **[ĐÃ CHỐT ĐỊNH HƯỚNG — D + GHI CHÚ “THÌ LÀM NHIỀU HƠN 3 THẺ LÀ ĐƯỢC”, 02/11/2026]** Người dùng trả lời: “GDD — Khi mọi thẻ hợp lệ đều đang hiển thị và không còn ứng viên reroll: D. Khác / Chưa quyết định. Ghi chú: thì làm nhiều hơn 3 thẻ là được.” Đây là chỉ đạo **mở rộng số lượng loại thẻ/nội dung thẻ thay vì mặc định game chỉ có ba loại thẻ trong ví dụ A/B/C**. Ví dụ ba thẻ chỉ là ví dụ giả định của AI, không phải giới hạn thiết kế của game.
 
@@ -3091,6 +3151,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Mỗi lượt đề xuất ba thẻ, không đồng nghĩa chỉ có ba loại nâng cấp toàn game. Xem quyết định mới nhất dưới đây.
 
+#### Câu GDD Q220 — Số thẻ hiển thị mỗi lượt nâng cấp
+
 **[ĐÃ CHỐT — A: MỖI LƯỢT HIỂN THỊ 3 THẺ NÂNG CẤP, 02/11/2026]** Người dùng trả lời trực tiếp: “GDD — Số thẻ hiển thị mỗi lượt nâng cấp: A. 3 thẻ.”
 
 - **[ĐÃ CHỐT]** Trong **mỗi lượt chọn nâng cấp**, giao diện đề xuất **3 thẻ nâng cấp** để Player **chọn một**, phù hợp §186. Không diễn giải thành toàn game chỉ có ba loại nâng cấp; danh mục tổng thể vẫn được định hướng **nhiều hơn 3 loại thẻ** theo ghi chú mới nhất trước đó.
@@ -3100,6 +3162,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa phải bằng chứng triển khai/test Unity. Mọi thông số chưa chốt không được tự gán mặc định.
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Cần bổ sung loại nâng cấp vô hạn để bảo đảm luôn đủ ít nhất ba thẻ hợp lệ khác nhau; xem quyết định mới nhất dưới đây.
+
+#### Câu GDD Q221 — Xử lý khi pool chỉ còn 1–2 loại thẻ hợp lệ
 
 **[ĐÃ CHỐT — C: BỔ SUNG LOẠI NÂNG CẤP VÔ HẠN ĐỂ LUÔN CÓ ÍT NHẤT BA LỰA CHỌN HỢP LỆ, 02/11/2026]** Người dùng chọn: “GDD — Xử lý khi pool chỉ còn 1–2 loại thẻ hợp lệ: C. Bổ sung loại nâng cấp vô hạn mới để luôn đủ ít nhất 3.”
 
@@ -3111,6 +3175,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Endgame cần có một loại thẻ hợp lệ dự phòng ngoài ba thẻ đang hiện. Xem quyết định mới bên dưới.
 
+#### Câu GDD Q222 — Thẻ dự phòng reroll cuối game
+
 **[ĐÃ CHỐT — A: LUÔN CÓ ÍT NHẤT MỘT LOẠI THẺ DỰ PHÒNG CHO REROLL CUỐI GAME, 02/11/2026]** Người dùng xác nhận: “GDD — Thẻ dự phòng reroll cuối game: A. Bảo đảm luôn có ít nhất một loại thẻ dự phòng ngoài ba thẻ đang hiển thị.”
 
 - **[ĐÃ CHỐT]** Thiết kế danh mục **nâng cấp vô hạn đủ điều kiện** phải bảo đảm trong giai đoạn endgame vẫn có ít nhất **một loại thẻ dự phòng hợp lệ, khác ba thẻ đang hiển thị**. Vì ba ô lựa chọn hiển thị ba loại khác nhau và reroll không được trùng thẻ cũ hoặc hai thẻ còn lại, một loại dự phòng độc lập là yêu cầu bắt buộc để reroll có thể tìm ứng viên.
@@ -3120,6 +3186,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa có bằng chứng code/test Unity.
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Mỗi lượt nâng cấp mới sinh 3 thẻ mới và cấp một lượt reroll riêng cho từng thẻ; đóng/mở UI chưa chọn vẫn giữ trạng thái. Xem quyết định dưới đây.
+
+#### Câu GDD Q223 — Làm mới thẻ và quyền reroll giữa các lượt nâng cấp
 
 **[ĐÃ CHỐT — A: MỖI LƯỢT NÂNG CẤP CÓ BỘ BA THẺ MỚI VÀ MỘT REROLL RIÊNG TRÊN MỖI THẺ, 02/11/2026]** Người dùng xác nhận: “GDD — Làm mới thẻ và quyền reroll giữa các lượt nâng cấp: A. Mỗi lượt sinh bộ 3 thẻ mới, mỗi thẻ một lượt reroll mới.”
 
@@ -3132,6 +3200,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Khi còn lượt tích lũy, UI đang mở tự hiển thị bộ ba thẻ mới; Player có thể đóng bất cứ lúc nào. Xem quyết định mới nhất dưới đây.
 
+#### Câu GDD Q224 — Điều hướng UI giữa các lượt nâng cấp tích lũy
+
 **[ĐÃ CHỐT — A: TỰ HIỆN BỘ THẺ LƯỢT KẾ TIẾP TRONG UI ĐANG MỞ, ĐƯỢC ĐÓNG BẤT CỨ LÚC NÀO, 02/11/2026]** Người dùng xác nhận: “GDD — Điều hướng UI giữa các lượt nâng cấp tích lũy: A. Tự hiện bộ ba thẻ mới trong UI đang mở, có thể đóng bất cứ lúc nào.”
 
 - **[ĐÃ CHỐT]** Nếu Player vừa **chọn một thẻ và hoàn tất một lượt nâng cấp** nhưng vẫn còn lượt nâng cấp chưa sử dụng, **giao diện đang mở tự chuyển ngay sang bộ 3 thẻ mới của lượt tiếp theo**, không bắt Player đóng rồi nhấn lại icon/level hoặc bấm nút “Tiếp tục nâng cấp”.
@@ -3143,6 +3213,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ GIẢI QUYẾT 02/11/2026]** Khi hết lượt nâng cấp tích lũy sau khi chọn thẻ cuối, UI tự đóng về gameplay. Xem quyết định mới nhất dưới đây.
 
+#### Câu GDD Q225 — Xử lý UI khi hoàn tất lượt nâng cấp cuối cùng
+
 **[ĐÃ CHỐT — A: TỰ ĐÓNG UI KHI HOÀN TẤT LƯỢT NÂNG CẤP CUỐI CÙNG, 02/11/2026]** Người dùng xác nhận trực tiếp: “GDD — Xử lý UI khi hoàn tất lượt nâng cấp cuối cùng: A. Tự động đóng UI.” Ghi chú bổ sung về lịch sử chat là yêu cầu vận hành bộ nhớ AI riêng, không thuộc cơ chế gameplay này.
 
 - **[ĐÃ CHỐT]** Khi Player chọn thành công một thẻ ở **lượt nâng cấp cuối cùng đang chờ**, khiến số lượt nâng cấp tích lũy còn lại **bằng 0**, **giao diện chọn thẻ tự động đóng và trả Player về gameplay**. Không yêu cầu Player bấm nút đóng, xác nhận hoàn tất hoặc tự thoát khỏi màn kết thúc.
@@ -3151,6 +3223,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Mỗi lượt mới có ba thẻ hợp lệ khác nhau, mỗi vị trí có một lượt reroll riêng mới; endgame cần còn ít nhất một loại thẻ dự phòng hợp lệ ngoài ba thẻ đang hiện; không tự phá các luật thẻ hữu hạn Max Level hoặc thẻ vô hạn.
 - **[CHƯA CHỐT]** Chi tiết animation và âm thanh khi đóng/chuyển UI, hiển thị số lượt chờ và việc Save/Load bộ thẻ/trạng thái reroll, danh mục thẻ và rarity. Quyết định “tự đóng” không tự chốt những thông số đó.
 - **[TRẠNG THÁI]** Quyết định GDD đã duyệt; chưa có bằng chứng code hoặc kiểm thử Unity. Chỉ cập nhật tài liệu trên `ai-context`, không sửa `main` hay gameplay.
+
+#### Câu GDD Q226 — Save/Load trạng thái thẻ nâng cấp
 
 **[ĐÃ CHỐT — A: SAVE/LOAD GIỮ NGUYÊN TOÀN BỘ TRẠNG THÁI LỰA CHỌN THẺ, 02/11/2026]** Người dùng xác nhận: “GDD — Save/Load trạng thái thẻ nâng cấp: A. Giữ nguyên hoàn toàn.”
 
@@ -3168,9 +3242,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHÂN BIỆT]** Quy tắc này chỉ quyết định **dữ liệu trạng thái phải được lưu**, **chưa quyết định khi tải World có tự mở lại UI nếu trước lúc Save UI đang mở hay không**; không tự suy ra thông tin đó. Chưa chốt cấu trúc file Save, tính tương thích phiên bản, xử lý Save hỏng, nguồn rarity, danh mục nâng cấp và hiệu ứng UI.
 - **[TRẠNG THÁI]** Quyết định GDD, chưa phải bằng chứng triển khai hoặc kiểm thử Unity. Chỉ cập nhật GDD/Context trên `ai-context`; không sửa code/asset/`main`.
 
+#### Câu GDD Q227 — Trạng thái UI nâng cấp sau khi Load World
+
 **[ĐÃ CHỐT — A: KHÔNG TỰ MỞ UI NÂNG CẤP SAU LOAD WORLD, 02/11/2026]** Người dùng xác nhận: “GDD — Trạng thái UI nâng cấp sau khi Load World: A. Không tự mở, Player mở thủ công.” Sau Load, UI chọn thẻ **luôn đóng**, kể cả trước lúc lưu đang mở hay còn lượt tích lũy. Player chủ động nhấn icon hoặc phần Level để mở. **Giữ nguyên** số lượt chờ, ba thẻ theo vị trí, kết quả và quyền reroll đã dùng/chưa dùng từ Save/Load; không tự sinh thẻ hay cấp lại quyền reroll. UI mở thủ công và không Pause World. Chưa xác minh code/test Unity.
 
+#### Câu GDD Q228 — Hiển thị lượt nâng cấp đang chờ trên HUD
+
 **[ĐÃ CHỐT — A: BIỂU TƯỢNG NÂNG CẤP KÈM SỐ LƯỢT CHỜ CHỈ HIỆN KHI CÓ LƯỢT, 02/11/2026]** Người dùng xác nhận: “GDD — Hiển thị lượt nâng cấp đang chờ trên HUD: A. Biểu tượng kèm số lượt, chỉ hiện khi có lượt.” HUD **chỉ hiển thị biểu tượng nhắc nâng cấp kèm số lượt chưa sử dụng khi số lượt > 0**; khi không còn lượt (0), **ẩn biểu tượng nhắc lẫn số đếm**. Số đếm phản ánh đúng lượng lượt tích lũy hiện thời, giảm khi sử dụng lượt. Biểu tượng là nơi Player chủ động mở UI nâng cấp; không tự bật UI lúc lên level hoặc Load World. Vị trí, hình ảnh, âm thanh và animation chưa chốt. **[TRẠNG THÁI]** Quy tắc thiết kế, chưa triển khai/test Unity; không sửa `main`.
+
+#### Câu GDD Q229 — Xử lý lượt nâng cấp chưa chọn khi Player chết
 
 **[ĐÃ CHỐT — A: PLAYER CHẾT GIỮ NGUYÊN LƯỢT NÂNG CẤP CHƯA CHỌN, BA THẺ VÀ REROLL, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý lượt nâng cấp chưa chọn khi Player chết: A. Giữ nguyên số lượt chờ, ba thẻ và trạng thái reroll.”
 
@@ -3182,6 +3262,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Nếu UI nâng cấp **đang mở đúng lúc Player chết**, giao diện sẽ tự đóng khi chết/hồi sinh hay giữ trạng thái hiển thị? Không tự áp dụng quy tắc UI sau Load cho tình huống chết; chưa chốt âm thanh/animation, cách hiển thị HUD khi hồi sinh.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, không phải bằng chứng Unity đã code/test; chỉ cập nhật `ai-context`, không chỉnh `main` hay Unity code.
 
+#### Câu GDD Q230 — Xử lý UI nâng cấp đang mở khi Player chết
+
 **[ĐÃ CHỐT — A: TỰ ĐÓNG UI NÂNG CẤP KHI PLAYER CHẾT, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý UI nâng cấp đang mở khi Player chết: A. Tự đóng, hồi sinh mở lại thủ công.”
 
 - **[ĐÃ CHỐT]** Nếu UI thẻ nâng cấp đang mở lúc Player chết, UI tự đóng ngay. Sau hồi sinh, UI không tự mở; Player phải chủ động nhấn icon nâng cấp hoặc phần Level để mở lại.
@@ -3190,12 +3272,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[ĐÍNH CHÍNH]** Khoảng trống GDD trước đó về UI đang mở khi Player chết đã giải quyết bằng phương án A; không xem các câu [CHƯA CHỐT] lịch sử là trạng thái hiện hành. Chưa chốt hiệu ứng/âm thanh của màn chết hoặc đóng UI.
 - **[TRẠNG THÁI]** Quyết định GDD, chưa triển khai/test Unity; chỉ cập nhật tài liệu trên `ai-context`, không sửa `main`.
 
+#### Câu GDD Q231 — Xử lý thẻ nâng cấp hiếm nhặt trong World
+
 **[ĐÃ CHỐT — A: THẺ NÂNG CẤP HIẾM NHẶT TRONG WORLD ÁP DỤNG NGAY, 02/11/2026]** Người dùng xác nhận: “GDD — Xử lý thẻ nâng cấp hiếm nhặt trong World: A. Nhặt là nhận nâng cấp ngay.”
 
 - **[ĐÃ CHỐT]** Khi Player nhặt thành công một thẻ nâng cấp hiếm được tìm thấy trong World (§107), **nâng cấp của thẻ đó được nhận và áp dụng ngay** vào Player. Không đặt thẻ vào Inventory để sử dụng về sau, không cho chọn giữa dùng/cất và không yêu cầu thao tác sử dụng thứ hai sau nhặt.
 - **[PHÂN BIỆT]** Đây là nguồn nâng cấp từ **khám phá/loot trong World**, tách biệt nguồn XP/lên level hiển thị ba thẻ ngẫu nhiên rồi chọn một (§186 và quyết định mới nhất). Nhặt thẻ hiếm **không mở UI ba thẻ** và không coi là đã tiêu một lượt chọn nâng cấp tích lũy từ level; vẫn giữ quy tắc UI chỉ mở khi Player chủ động.
 - **[KHÔNG TỰ SUY DIỄN]** Người dùng chưa chốt liệu nâng cấp thu được từ thẻ hiếm nhặt ngoài World có **được giữ sau khi Player chết** như nâng cấp từ level (§177) hay chịu luật khác; cũng chưa chốt cách xử lý khi thẻ trùng nâng cấp đã có/đạt Max Level, xác suất spawn, hiệu ứng, âm thanh, nội dung/rarity cụ thể và thao tác nhặt vật phẩm. Không tự mặc định những trường hợp này.
 - **[GIỮ NGUYÊN]** Nguyên tắc lên level, ba thẻ/một lựa chọn, reroll và Save/Load của các lượt level chưa chọn không bị sửa. Quyết định này là tài liệu thiết kế, chưa xác minh code hoặc test Unity; không sửa `main`/source/asset.
+
+#### Câu GDD Q232 — Nâng cấp từ thẻ hiếm nhặt trong World khi Player chết
 
 **[ĐÃ CHỐT — A: NÂNG CẤP THẺ HIẾM NHẶT TRONG WORLD ĐƯỢC GIỮ KHI PLAYER CHẾT, 02/11/2026]** Người dùng xác nhận: “GDD — Nâng cấp từ thẻ hiếm nhặt trong World khi Player chết: A. Giữ vĩnh viễn như nâng cấp từ level.”
 
@@ -3214,6 +3300,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - Nâng cấp đã CHỌN và nhận từ lượt kiếm được trong World giữ khi chết như nâng cấp từ level; khi chưa chọn chỉ là lượt chờ, không phải nâng cấp đã kích hoạt.
 - Loại thẻ Max Level, danh mục, xác suất, hiệu ứng nhặt chưa chốt. **Chưa lập trình/test Unity; không sửa main.**
 
+#### Câu GDD Q233 — Độ hiếm của ba thẻ khi sử dụng lượt nhận từ nhặt thẻ hiếm
+
 **[ĐÃ CHỐT — A: LƯỢT THẺ NHẶT WORLD DÙNG CÙNG POOL VÀ XÁC SUẤT THẺ VỚI LÊN LEVEL, 02/11/2026]** Người dùng xác nhận: “GDD — Độ hiếm của ba thẻ khi sử dụng lượt nhận từ nhặt thẻ hiếm: A. Giống lượt nâng cấp từ level.”
 
 - **[ĐÃ CHỐT]** Lượt chọn nâng cấp được cộng khi nhặt vật/thẻ hiếm trong World sử dụng **cùng tập thẻ hợp lệ (card pool), cùng điều kiện đủ/loại trừ và cùng xác suất/độ hiếm xuất hiện** như lượt chọn từ lên level. Không áp thêm trọng số ưu tiên thẻ hiếm, không giới hạn toàn bộ ba lựa chọn là thẻ hiếm chỉ vì nguồn lượt chọn là vật phẩm nhặt.
@@ -3221,6 +3309,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Bảng xác suất cụ thể, các nhóm rarity, danh sách loại thẻ và xử lý vật phẩm thẻ nhặt trùng/không hợp lệ ở điểm spawn. “Cùng xác suất” chỉ yêu cầu không phân biệt nguồn lượt chọn, không tự định giá trị số.
 - **[TRẠNG THÁI]** Quy tắc GDD được duyệt; chưa code/test Unity. Chỉ cập nhật tài liệu nhánh `ai-context`; không sửa `main`.
 
+
+#### Câu GDD Q234 — Số bậc độ hiếm thẻ nâng cấp
 
 **[ĐÃ CHỐT — B: BỐN BẬC ĐỘ HIẾM THẺ NÂNG CẤP, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Số bậc độ hiếm thẻ nâng cấp: B. 4 bậc: Thường, Hiếm, Sử thi, Huyền thoại”.
 
@@ -3231,8 +3321,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD đã duyệt, chưa có bằng chứng đã lập trình hoặc kiểm thử Unity. Chỉ cập nhật tài liệu trên `ai-context`, không chỉnh sửa `main`.
 
 
+#### Câu GDD Q235 — Xác suất bậc thẻ theo tiến trình
+
 **[ĐÃ CHỐT — 02/11/2026: ĐỘ HIẾM THẺ KHÔNG TĂNG THEO TIẾN TRÌNH]** Người dùng chọn A: “Cố định, không tăng theo level hoặc ngày World”. Bốn bậc Thường, Hiếm, Sử thi và Huyền thoại có trọng số xác suất cơ sở cố định, không tự tăng cơ hội thẻ cao theo level Player hay số ngày World. Cả lượt từ level và vật phẩm thẻ nhặt World dùng cùng xác suất. Tiếp tục lọc nâng cấp đã Max Level, đảm bảo đủ ứng viên reroll. **Chưa chốt** tỷ lệ của mỗi bậc và cách tính khi pool đủ điều kiện thay đổi. Đây là quyết định GDD, chưa code/test Unity.
 
+
+#### Câu GDD Q236 — Tỷ lệ bốn bậc thẻ
 
 **[ĐÃ CHỐT — A: TỶ LỆ CƠ SỞ BỐN BẬC THẺ 60% / 25% / 12% / 3%, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Tỷ lệ bốn bậc thẻ: A. Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%”.
 
@@ -3243,6 +3337,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Chỉ chốt GDD; chưa triển khai hoặc kiểm thử Unity, không sửa `main`.
 
 
+#### Câu GDD Q237 — Cách rút độ hiếm ba thẻ
+
 **[ĐÃ CHỐT — A: BA VỊ TRÍ RÚT ĐỘ HIẾM ĐỘC LẬP, CÓ THỂ TRÙNG BẬC NHƯNG KHÔNG TRÙNG LOẠI NÂNG CẤP, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Cách rút độ hiếm ba thẻ: A. Mỗi vị trí rút độ hiếm độc lập theo tỷ lệ đã chốt; có thể trùng bậc nhưng không trùng loại nâng cấp”.
 
 - **[ĐÃ CHỐT]** Trong mỗi lượt chọn nâng cấp, mỗi vị trí trong **ba thẻ hiển thị** có phép rút bậc độ hiếm **độc lập** theo phân phối cơ sở đã duyệt: **Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%**. Các vị trí không dùng một lần rút bậc chung cho toàn bộ bộ ba.
@@ -3252,8 +3348,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định GDD, chưa code/kiểm thử Unity; chỉ ghi trên nhánh `ai-context`, không thay `main`.
 
 
+#### Câu GDD Q238 — Bậc độ hiếm không còn ứng viên hợp lệ
+
 **[ĐÃ CHỐT — 02/11/2026: RÚT LẠI ĐỘ HIẾM KHI BẬC KHÔNG CÒN THẺ HỢP LỆ]** Người dùng chọn A: “Rút lại trong các bậc còn thẻ hợp lệ, theo trọng số xác suất được chuẩn hóa”. Mỗi vị trí trong ba thẻ được rút độ hiếm độc lập. Nếu bậc vừa rút không có loại nâng cấp đủ điều kiện, khác các thẻ đang hiện, chỉ chọn lại trong các bậc còn ứng viên. Xác suất sau lọc của mỗi bậc = trọng số cơ sở của bậc đó / tổng trọng số cơ sở của các bậc còn ứng viên. Trọng số ban đầu là Thường 60%, Hiếm 25%, Sử thi 12%, Huyền thoại 3%. Ví dụ bậc Huyền thoại hết ứng viên thì các bậc còn lại có xác suất 60/97, 25/97, 12/97. Ba thẻ vẫn không trùng loại nâng cấp; các luật lọc Max Level, reroll, thẻ vô hạn và chung pool giữa nguồn level/World giữ nguyên. **Chưa chốt:** chọn loại nâng cấp trong cùng bậc, reroll giữ hay rút lại bậc, ngoại lệ khi không bậc nào còn ứng viên do lỗi dữ liệu. **Trạng thái:** mới chốt GDD, chưa code/test Unity; không sửa main.
 
+
+#### Câu GDD Q239 — Độ hiếm khi reroll
 
 **[ĐÃ CHỐT — A: REROLL RÚT LẠI CẢ BẬC ĐỘ HIẾM VÀ LOẠI NÂNG CẤP, 02/11/2026]** Người dùng xác nhận: “GDD — Độ hiếm khi reroll: A. Rút lại cả bậc độ hiếm và loại nâng cấp theo xác suất đã chốt”.
 
@@ -3265,6 +3365,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quy tắc GDD đã chốt, chưa có bằng chứng Unity đã triển khai/kiểm thử; không thay `main`.
 
 
+#### Câu GDD Q240 — Chọn loại nâng cấp trong cùng bậc
+
 **[ĐÃ CHỐT — A: CÁC LOẠI NÂNG CẤP HỢP LỆ TRONG CÙNG BẬC CÓ XÁC SUẤT BẰNG NHAU, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Chọn loại nâng cấp trong cùng bậc: A. Mọi loại nâng cấp hợp lệ trong bậc có xác suất bằng nhau”.
 
 - **[ĐÃ CHỐT]** Sau khi chọn được **bậc độ hiếm**, hệ thống lấy danh sách những **loại nâng cấp còn hợp lệ trong bậc đó** và chọn **ngẫu nhiên đều** giữa các loại. Nếu bậc đó có N loại nâng cấp hợp lệ, xác suất có điều kiện của mỗi loại là **1/N**. Không áp trọng số riêng cho từng loại bên trong cùng một bậc.
@@ -3274,6 +3376,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Mỗi **loại nâng cấp** được gán cố định vào một bậc hay có thể xuất hiện ở nhiều bậc và khác mức hiệu lực; danh mục các loại nâng cấp, cơ chế xử lý dữ liệu lỗi nếu không còn ứng viên hợp lệ trên toàn pool. Chưa chốt thông số giá trị/hiệu ứng thẻ.
 - **[TRẠNG THÁI]** Quy tắc GDD được xác nhận, chưa có bằng chứng đã triển khai hay kiểm thử Unity; không thay nhánh `main`.
 
+
+#### Câu GDD Q241 — Phân loại độ hiếm nâng cấp
 
 **[ĐÃ CHỐT — A: MỖI LOẠI NÂNG CẤP CHỈ THUỘC MỘT BẬC ĐỘ HIẾM CỐ ĐỊNH, 02/11/2026]** Người dùng chọn: “GDD — Phân loại độ hiếm nâng cấp: A. Mỗi loại nâng cấp chỉ thuộc một bậc độ hiếm cố định”.
 
@@ -3285,6 +3389,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định GDD đã chốt, không phải bằng chứng code hay test Unity. Không sửa `main`.
 
 
+#### Câu GDD Q242 — Sức mạnh theo độ hiếm
+
 **[ĐÃ CHỐT — A: NÂNG CẤP BẬC CAO ĐƯỢC THIẾT KẾ MẠNH HƠN, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Sức mạnh theo độ hiếm: A. Bậc càng cao thì nâng cấp được thiết kế mạnh hơn”.
 
 - **[ĐÃ CHỐT]** Độ hiếm là một cấp độ định hướng **sức mạnh/giá trị gameplay của nâng cấp**: bậc cao hơn được **thiết kế mạnh hơn** bậc thấp hơn theo thứ tự **Thường < Hiếm < Sử thi < Huyền thoại**. Không xem rarity chỉ là nhãn hình ảnh hoặc thuần túy xác suất rơi.
@@ -3293,6 +3399,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Sức mạnh bậc cao thể hiện bằng tăng chỉ số trực tiếp, hiệu ứng/cơ chế độc đáo, hay phối hợp; danh sách loại nâng cấp ở từng bậc, chỉ số và mức tăng theo cấp.
 - **[TRẠNG THÁI]** Chỉ là quyết định GDD; chưa lập trình hoặc kiểm thử Unity. Không sửa `main`.
 
+
+#### Câu GDD Q243 — Cách thể hiện sức mạnh theo độ hiếm
 
 **[ĐÃ CHỐT — C: KẾT HỢP TĂNG CHỈ SỐ VÀ HIỆU ỨNG HOẶC CƠ CHẾ ĐẶC BIỆT THEO ĐỘ HIẾM, 02/11/2026]** Người dùng xác nhận: “GDD — Cách thể hiện sức mạnh theo độ hiếm: C. Kết hợp tăng chỉ số và các hiệu ứng hoặc cơ chế đặc biệt”.
 
@@ -3303,6 +3411,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định GDD đã xác nhận, chưa chứng minh đã code hoặc test Unity. Không chỉnh `main`.
 
 
+#### Câu GDD Q244 — Phân bổ sức mạnh từng thẻ
+
 **[ĐÃ CHỐT — B: NỘI DUNG TỪNG THẺ NÂNG CẤP LINH HOẠT GIỮA CHỈ SỐ VÀ HIỆU ỨNG ĐẶC BIỆT, 02/11/2026]** Người dùng xác nhận: “GDD — Phân bổ sức mạnh từng thẻ: B. Linh hoạt theo loại nâng cấp, có thẻ tăng chỉ số, có thẻ hiệu ứng đặc biệt và có thẻ kết hợp cả hai”.
 
 - **[ĐÃ CHỐT]** Mỗi loại nâng cấp được thiết kế **linh hoạt theo công dụng**, có thể thuộc một trong ba hướng: **(1) tăng chỉ số/tác dụng trực tiếp**, **(2) có hiệu ứng/cơ chế gameplay đặc biệt**, hoặc **(3) kết hợp tăng chỉ số và hiệu ứng/cơ chế đặc biệt**. Không bắt buộc mọi thẻ phải có đồng thời cả hai yếu tố.
@@ -3311,6 +3421,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔNG TỰ SUY DIỄN]** Chưa chốt loại thẻ cụ thể, tính năng/chỉ số/hiệu ứng của mỗi thẻ, cấp tối đa hoặc công thức thay đổi hiệu lực khi tăng cấp. Việc thẻ chỉ có hiệu ứng đặc biệt không có nghĩa thẻ này phải đồng thời tăng một chỉ số nền; việc tăng cấp lặp lại cùng loại cũng chưa quy định cách phát triển hiệu ứng cụ thể.
 - **[TRẠNG THÁI]** Đây là quyết định thiết kế được người dùng duyệt; chưa có bằng chứng đã lập trình, biên dịch hoặc kiểm thử Unity. Không thay đổi `main`.
 
+
+#### Câu GDD Q245 — Phát triển hiệu ứng nâng cấp khi lên cấp
 
 **[ĐÃ CHỐT — A: HIỆU ỨNG ĐẶC BIỆT TĂNG SỨC MẠNH Ở MỖI CẤP NÂNG CẤP, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Phát triển hiệu ứng nâng cấp khi lên cấp: A. Tăng sức mạnh hiệu ứng ở mỗi cấp”.
 
@@ -3324,12 +3436,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[CHƯA CHỐT — 2026-11-02: Công thức hiệu ứng nâng cấp]** Người dùng chọn D: Khác / Chưa quyết định. Chưa có công thức tăng sức mạnh được phê duyệt. Giữ nguyên quy tắc hiệu ứng đặc biệt tăng hiệu lực tại mỗi cấp. Chưa triển khai Unity.
 
 
+#### Câu GDD Q246 — Cách tăng cấp thẻ có cơ chế đặc biệt
+
 **[ĐÃ CHỐT — A: CƠ CHẾ ĐẶC BIỆT CHỈ NÂNG CẤP THÔNG SỐ, KHÔNG MỞ THÊM CƠ CHẾ, 02/11/2026]** Người dùng xác nhận: “GDD — Cách tăng cấp thẻ có cơ chế đặc biệt: A. Chỉ tăng sức mạnh/thông số của cơ chế đã mở ở cấp 1”.
 
 - **[ĐÃ CHỐT]** Đối với loại thẻ có **cơ chế đặc biệt và có thể tăng cấp**: lần nhận đầu (cấp 1) mở cơ chế; khi chọn lại cùng loại thẻ hợp lệ chỉ **cải thiện sức mạnh hoặc thông số của cơ chế đã có**, không mở thêm cơ chế/chức năng mới ở các mốc cấp sau.
 - **[GIỮ NGUYÊN]** Cải thiện ở từng cấp hợp lệ theo quyết định trước. Không bắt buộc mỗi cơ chế đều có thể nâng cấp: giới hạn cấp được cấu hình riêng theo loại thẻ; thẻ một cấp không xuất hiện lại sau khi nhận.
 - **[CHƯA CHỐT]** Thông số nào được tăng và mức tăng thực tế theo từng loại thẻ. Ví dụ số đạn thêm/phạm vi/xác suất chỉ là ví dụ nếu chưa được người dùng duyệt thành loại thẻ chính thức. Không tự tạo thêm tính năng tại cấp 2, 3 hoặc cao hơn.
 - **[TRẠNG THÁI]** Đây là quyết định GDD, chưa code hoặc kiểm thử Unity; giữ nguyên `main`.
+
+#### Câu GDD Q247 — Kiểu tăng sức mạnh khi chọn lại thẻ
 
 **[ĐÃ CHỐT — D + GHI CHÚ: CÁCH TĂNG CHỈ SỐ THEO TÍNH CHẤT TỪNG THẺ, 02/11/2026]** Người dùng chọn D/Khác nhưng ghi chú cụ thể: “Chỉ số thì sẽ cộng theo % nếu nó phù hợp còn mấy dạng như + 1 tia đạn thì mỗi lần chỉ thêm 1. còn 1 số card thì nó chỉ xuất hiện 1 lần cho cơ chế nó quá bá thì không nâng cấp.” **Ghi chú có nội dung rõ là quy tắc đã duyệt**, không xem toàn bộ lựa chọn D là chưa quyết định.
 
@@ -3341,6 +3457,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Chỉ bổ sung quyết định thiết kế đã duyệt; chưa code, chưa compile/test Unity và không thay đổi nhánh `main`.
 
 
+#### Câu GDD Q248 — Cách tính phần trăm tăng chỉ số
+
 **[ĐÃ CHỐT — A: TỶ LỆ PHẦN TRĂM TÍNH TUYẾN TÍNH TRÊN CHỈ SỐ GỐC, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Cách tính phần trăm tăng chỉ số: A. Cộng phần trăm dựa trên chỉ số gốc. Ghi chú: Các game họ thường tính theo tuyến tính hay luỹ tiến”. **Lựa chọn A là quyết định chính thức**, còn câu hỏi trong ghi chú là yêu cầu giải thích thêm, không làm mất hiệu lực A.
 
 - **[ĐÃ CHỐT]** Đối với nâng cấp thuộc nhóm **tăng chỉ số theo phần trăm**, mỗi lần tăng một cấp hợp lệ sẽ **cộng thêm một tỷ lệ tính trên giá trị chỉ số gốc**, theo cách **tuyến tính/cộng dồn phần trăm (additive)**; không lấy chỉ số đã tăng ở cấp trước để nhân tiếp theo kiểu lũy tiến. Mức cộng phần trăm của từng loại thẻ vẫn cấu hình/cân bằng riêng, chưa chốt đồng loạt.
@@ -3350,6 +3468,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Định nghĩa chính xác **chỉ số gốc** trong hệ thống khi có trang bị, vũ khí, buff/debuff, nhiều loại thẻ cùng tăng một stat; thứ tự kết hợp các nguồn modifier và quy tắc giới hạn/chặn trần một số chỉ số; các mức p% theo từng thẻ và danh sách thẻ. Quy tắc tăng **hiệu ứng đặc biệt** riêng vẫn chưa có công thức thống nhất; quyết định này chỉ chốt trường hợp thẻ tăng **chỉ số theo %**.
 - **[TRẠNG THÁI]** Đã chốt thiết kế GDD; chưa triển khai hoặc kiểm thử Unity, không ghi code/asset lên nhánh `main`.
 
+#### Câu GDD Q249 — Cơ sở tính phần trăm từ thẻ
+
 **[ĐÃ CHỐT — A: BONUS TỪ THẺ TÍNH TRÊN CHỈ SỐ NỀN, KHÔNG BAO GỒM BONUS TRANG BỊ, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Cơ sở tính phần trăm từ thẻ: A. Tính trên chỉ số nền, không bao gồm bonus trang bị”.
 
 - **[ĐÃ CHỐT]** Với các loại thẻ **tăng chỉ số theo phần trăm**, giá trị nền để tính phần trăm là **chỉ số nền của đối tượng tương ứng đang được nâng cấp** (ví dụ MaxHP nền của Player hoặc sát thương nền của vũ khí liên quan), **không cộng bonus từ trang bị trước khi tính phần trăm của thẻ**. Quy tắc này cụ thể hóa quyết định trước rằng mỗi cấp thẻ cộng phần trăm tuyến tính trên chỉ số gốc; không tính lũy tiến theo giá trị hiện tại.
@@ -3358,6 +3478,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Cách kết hợp nhiều thẻ khác loại cùng tăng một chỉ số; thứ tự áp dụng bonus từ các nguồn khác nhau trong những trường hợp không đơn giản là cộng giá trị; chỉ số nền được lấy tại thời điểm nào nếu có biến động theo tiến trình; danh mục và giá trị cụ thể từng loại trang bị (nếu có), giới hạn chỉ số và mức phần trăm từng thẻ. Không tự coi hệ thống trang bị hay bonus trang bị giả định đã được lập trình.
 - **[TRẠNG THÁI]** Quy tắc thiết kế mới được người dùng duyệt; chưa triển khai hoặc kiểm thử Unity. Không thay đổi `main`.
 
+#### Câu GDD Q250 — Cách kết hợp nhiều thẻ cùng tăng một chỉ số
+
 **[ĐÃ CHỐT — A: CỘNG PHẦN TRĂM NHIỀU THẺ TRÊN CÙNG CHỈ SỐ NỀN, 02/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Cách kết hợp nhiều thẻ cùng tăng một chỉ số: A. Cộng các phần trăm trên cùng chỉ số nền”.
 
 - **[ĐÃ CHỐT]** Khi Player sở hữu **nhiều loại thẻ khác nhau cùng tăng một chỉ số theo %**, bonus % của từng thẻ được **cộng với nhau** và tính trên **cùng một giá trị chỉ số nền**. Không nhân bonus của thẻ này với giá trị đã tăng từ thẻ khác, không chọn chỉ bonus cao nhất và không tự xem hai thẻ cùng tác dụng là xung đột.
@@ -3365,6 +3487,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Nền tính % không bao gồm bonus trang bị theo quyết định trước; nếu có bonus trang bị dạng cộng cố định thì bonus đó được xét riêng, không trở thành nền để nhân %. Thông số đếm nguyên (ví dụ thêm 1 tia mỗi cấp) không ép chuyển sang %. Nâng cấp một cấp Max Level=1 không tăng thêm; cơ chế nhiều cấp chỉ tăng sức mạnh của cơ chế cấp 1. Lọc Max Level, rarity và các luật reroll giữ nguyên.
 - **[CHƯA CHỐT]** Danh sách những thẻ cùng tác dụng, mức % mỗi cấp của từng loại, tổng hợp bonus từ các nguồn không phải thẻ (trang bị, buff/debuff, thay đổi chỉ số nền trong runtime), giới hạn giá trị của một vài chỉ số. Không tự đặt cap hoặc tạo nội dung thẻ chưa được duyệt.
 - **[TRẠNG THÁI]** Đã chốt GDD; chưa có bằng chứng code hay kiểm thử Unity, không chỉnh nhánh `main`.
+
+#### Câu GDD Q251 — Phạm vi áp dụng giới hạn mềm
 
 **[QUYẾT ĐỊNH MỚI NHẤT — BỎ GIỚI HẠN MỀM, KHÔNG GIẢM HIỆU QUẢ NÂNG CẤP, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Phạm vi áp dụng giới hạn mềm: D. Khác / Chưa quyết định. Ghi chú: à tôi nghĩa không cần giới hạn đâu sửa lại đi”. Đây là yêu cầu **đổi quyết định trước về giới hạn mềm**, không chỉ hoãn chọn phạm vi. **Quy tắc trước từng chọn B: hệ số làm hiệu quả thực tế giảm dần khi tổng chỉ số cao — nay bị hủy và không còn hiệu lực**; thông tin cũ chỉ là lịch sử thảo luận, không được dùng để triển khai.
 
@@ -3384,6 +3508,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[ĐÃ CHỐT TRƯỚC VÀ VẪN HIỆU LỰC]** Không áp hệ số giảm hiệu quả (soft cap); nâng cấp theo % cộng tuyến tính trên chỉ số nền, nhiều thẻ cùng chỉ số cộng phần trăm. Trần cấp hữu hạn nếu chốt sau này là **giới hạn số lần nhận loại thẻ**, không phải làm yếu bonus ở cấp cao.
 - **[TRẠNG THÁI]** Đề xuất mới được ghi để thảo luận, **chưa phải phê duyệt cuối** cho Lv50, thẻ dự phòng hoặc kinh tế V1. Chưa viết code/test Unity; không chỉnh `main`.
 
+#### Câu GDD Q252 — Phạm vi giới hạn nâng cấp Lv50
+
 **[CHỐT A — TOÀN BỘ THẺ VỐN VÔ HẠN CHUYỂN MAX LEVEL 50 — 03/11/2026]** Người dùng chốt: “GDD — Phạm vi giới hạn nâng cấp Lv50: A. Tất cả nâng cấp trước đây được thiết kế không giới hạn cấp sẽ chuyển sang Max Level 50”.
 
 - **[ĐÃ CHỐT]** Mọi loại thẻ **trước đây có cấp vô hạn** chuyển sang **Max Level 50**. Khi chọn lại loại còn dưới cấp 50, tăng cấp loại đang sở hữu; đạt 50 thì không xuất hiện trong lựa chọn hoặc reroll nữa. Các loại có giới hạn hữu hạn riêng từ trước (kể cả Max Level 1) giữ nguyên giới hạn đó, không đổi tất cả thành 50.
@@ -3391,6 +3517,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[Ý TƯỞNG THẺ DỰ PHÒNG CHƯA CHỐT CHI TIẾT]** Người dùng trước đó đề xuất hồi máu và nhận ít tiền trong game khi hết nâng cấp. Hai loại này chưa đủ thay thế 3 lựa chọn khác nhau cộng 1 dự phòng; chưa chốt số ô, reroll, số HP/tiền, độ hiếm hay hệ thống tiền tệ chính thức trong V1.
 - **[GIỮ NGUYÊN]** Không dùng giới hạn mềm/giảm hiệu quả. Các thẻ tăng % cộng tuyến tính trên chỉ số nền, cộng % giữa thẻ; thẻ cộng số nguyên giữ số nguyên. **Max Level 50 là cấp của loại nâng cấp, không phải Player Level hoặc giới hạn của mọi trị số.**
 - **[TRẠNG THÁI]** Chỉ thay đổi GDD trên ai-context; không có code/test Unity hay thay đổi main.
+
+#### Câu GDD Q253 — Thẻ dự phòng khi mọi nâng cấp đã Max Level
 
 **[ĐÃ CHỐT — A: CHỈ HAI THẺ THƯỞNG KHI HẾT TOÀN BỘ NÂNG CẤP HỢP LỆ, 03/11/2026]** Người dùng chọn: “GDD — Thẻ dự phòng khi mọi nâng cấp đã Max Level: A. Chỉ hiện 2 thẻ: Hồi máu và Nhận tiền; không có reroll trong trường hợp này”.
 
@@ -3410,6 +3538,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Lượng hồi HP và xử lý khi HP đầy, lượng tiền và hệ thống tiền tệ V1, bậc độ hiếm cố định của hai loại thẻ thưởng, luật UI của nút reroll khi còn dưới 4 loại hợp lệ. Không tự suy ra hệ thống tiền đã có trong Unity hoặc rằng chọn “Hồi máu” tăng một cấp nâng cấp nào đó.
 - **[TRẠNG THÁI]** Đây là quyết định thiết kế sửa cách hiểu GDD, chưa chỉnh code/asset hay kiểm thử Unity; không đổi nhánh `main`.
 
+#### Câu GDD Q254 — Độ hiếm của thẻ Hồi máu và Nhận tiền
+
 **[ĐÍNH CHÍNH ĐÃ CHỐT — ĐỘ HIẾM PHỤ THUỘC BỘ THÔNG SỐ VÀ HIỆU ỨNG CỦA PHIÊN BẢN THẺ, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Độ hiếm của thẻ Hồi máu và Nhận tiền: D. Khác / Chưa quyết định. Ghi chú: bậc hiếm hay thường thì phụ thuộc vào thông số chứ không phải thẻ, ví dụ thẻ hồi máu nhưng chỉ hồi 20 máu thì thường còn thẻ hồi 50% máu và tăng 20% máu tối đa thì hiếm. tương tự các thẻ khác cũng thế”.
 
 - **[ĐÃ CHỐT — QUY TẮC THAY THẾ]** Độ hiếm của **phiên bản thẻ cụ thể** dựa trên mức độ mạnh của **bộ thông số, hiệu ứng hoặc cơ chế** mà phiên bản đó đem lại; **không khóa cứng mỗi tên/loại thẻ vào một bậc duy nhất**. Cùng một loại thẻ, ví dụ “Hồi máu”, có thể có nhiều phiên bản cùng tên/chủ đề tại **nhiều bậc độ hiếm khác nhau**, với giá trị hoặc thành phần tác dụng khác nhau. Nguyên tắc áp dụng **cho mọi loại thẻ**, không chỉ Hồi máu và Nhận tiền.
@@ -3419,6 +3549,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CẦN LÀM RÕ ĐỂ TRIỂN KHAI]** Khi đã sở hữu một loại nâng cấp và lần sau rút được **phiên bản khác bậc**, tác dụng mới cộng vào nâng cấp đang có như thế nào (tăng chung level và nhận bonus theo phiên bản chọn, tách riêng theo bậc, hoặc quy tắc khác)? Cách chọn ngẫu nhiên giữa **nhiều phiên bản cùng loại trong một bậc** trong khi giữ quy tắc chọn đều giữa các loại hợp lệ cũng chưa được chốt; không tự nhân trọng số của loại có nhiều phiên bản. Thẻ hồi máu/tiền thưởng một lần không bị coi là nâng cấp tích lũy chỉ vì có nhiều rarity.
 - **[TRẠNG THÁI]** GDD mới được quyết định ở mức nguyên tắc. Chưa tạo dữ liệu thẻ thực tế, mã Unity hay kiểm thử; không sửa `main`.
 
+#### Câu GDD Q255 — Tăng cấp khi chọn phiên bản khác độ hiếm của cùng loại nâng cấp
+
 **[ĐÍNH CHÍNH — MỖI LẦN CHỌN ÁP DỤNG ĐỘC LẬP HIỆU LỰC PHIÊN BẢN THẺ, 03/11/2026]** Người dùng phản đối suy diễn rằng thẻ mới phụ thuộc vào rarity/cấp của thẻ từng chọn: “GDD — Tăng cấp khi chọn phiên bản khác độ hiếm của cùng loại nâng cấp: D. Khác / Chưa quyết định. Ghi chú: sao lại nghĩ như vậy sai rồi. khi chọn 1 nâng cấp bất kể nó là bậc gì thì cộng chỉ số vô rồi lần sau cũng vậy chứ sao liên quan gì nhau mà lần trước với lần sau?”
 
 - **[ĐÃ CHỐT]** Mỗi lần Player chọn thẻ, áp dụng ngay **đúng chỉ số, hiệu ứng hoặc phần thưởng ghi trên phiên bản thẻ được chọn ở lượt đó**. Lần chọn tiếp theo tiếp tục áp dụng **riêng hiệu lực của phiên bản mới**, bất kể phiên bản trước mang bậc độ hiếm nào. Không có cơ chế nâng bậc thẻ cũ, thay đổi/nhân lại toàn bộ bonus đã nhận, hoặc cần so sánh phiên bản trước với phiên bản sau. Bậc độ hiếm phản ánh sức mạnh **của lần chọn hiện tại**, không là trạng thái tiến hóa rarity liên kết các lượt.
@@ -3427,6 +3559,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Rarity theo bộ thông số/hiệu ứng của **phiên bản thẻ**, không cố định theo loại; bốn bậc 60/25/12/3. Ba vị trí tránh trùng loại; reroll tránh loại vừa thay và thẻ còn hiện. Các thẻ Hồi máu/Nhận tiền ở chung pool và tái xuất hiện không giới hạn. Các thẻ nâng cấp trước đây được thiết kế vô hạn nay bị giới hạn **Max Level=50**, nhưng giới hạn này không tự tạo phụ thuộc giữa hiệu lực từng lần chọn. Thẻ hiệu ứng/tác dụng được ghi thế nào thì áp dụng thế đó.
 - **[CẦN CHỐT RIÊNG]** Max Level 50 đếm theo **số lần chọn cùng loại/nhóm** hay theo cách khác khi một loại có nhiều phiên bản rarity? Chưa tự gán quy tắc đếm. Tỷ lệ %/cơ chế riêng của từng phiên bản thẻ, tác dụng lâu dài hay tức thời và thứ tự tính với các nguồn ngoài thẻ cũng chưa có dữ liệu cuối.
 - **[TRẠNG THÁI]** GDD chỉ ghi nhận quy tắc gameplay; chưa sửa code/test Unity hoặc nhánh `main`.
+
+#### Câu GDD Q256 — Giới hạn tổng lượt chọn thẻ nâng cấp
 
 **[QUYẾT ĐỊNH MỚI NHẤT — GIỚI HẠN TỔNG LƯỢT CHỌN THƯỜNG, KHÔNG GIỚI HẠN LV50 THEO THẺ, 03/11/2026]** Người dùng chọn C, nhưng ghi chú chỉ rõ phương án thay thế: “cho tôi thông số có thể chỉnh trong inspector để thử tìm ra cách phù hợp giới hạn đổi lại nhận tối đa 50 lần chọn thẻ không phân biệt thẻ mà đếm theo level và thẻ nhặt được sau 50 lần này chỉ ra các thẻ mà tôi setup là vô hạn”. **Ghi chú là quyết định có nội dung cụ thể, không được hiểu thành không giới hạn tổng lượt chọn.**
 
@@ -3438,6 +3572,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Cờ vô hạn cấu hình theo **loại thẻ** hay từng **phiên bản rarity** nếu cần phân biệt ở Inspector; khi danh sách vô hạn có dưới 3 ứng viên thì UI/reroll xử lý theo quy tắc không trùng và số ứng viên thực có, nhưng chi tiết nút reroll chưa chốt. Trường hợp người phát triển không đánh dấu thẻ nào vô hạn cần kiểm tra cấu hình, không tự sinh thẻ hoặc tự mở chế độ thưởng riêng.
 - **[TRẠNG THÁI]** Đây là yêu cầu thiết kế/cấu hình Inspector, **chưa viết code, tạo trường Inspector, compile hoặc test Unity**; giữ nguyên nhánh main.
 
+#### Câu GDD Q257 — Phạm vi cấu hình thẻ vô hạn trong Inspector
+
 **[ĐÃ CHỐT — A: THẺ VÔ HẠN CẤU HÌNH THEO LOẠI, ÁP DỤNG MỌI PHIÊN BẢN ĐỘ HIẾM, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Phạm vi cấu hình thẻ vô hạn trong Inspector: A. Theo loại thẻ; mọi phiên bản độ hiếm của loại đó đều vô hạn”.
 
 - **[ĐÃ CHỐT — PHẠM VI CẤU HÌNH]** Cờ Inspector **IsUnlimited** thuộc dữ liệu **LOẠI/nhóm thẻ**, không gán độc lập theo từng phiên bản hoặc bậc rarity. Khi một loại được đặt IsUnlimited = true, **mọi phiên bản độ hiếm của loại đó** đều được phép xuất hiện, được chọn lặp lại không giới hạn và tiếp tục thuộc pool sau ngưỡng chọn thẻ. Không thiết kế cơ chế phiên bản override cờ này. Loại không được bật cờ bị loại khỏi pool sau ngưỡng, bất kể có phiên bản rarity nào.
@@ -3447,6 +3583,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRÁNH CẤU HÌNH MÂU THUẪN]** Nếu một loại đã được thiết kế với Max Level hữu hạn (ví dụ chỉ được nhận một lần), cờ IsUnlimited = true có thể xung đột với giới hạn đó. Cần kiểm tra và thiết kế dữ liệu nhất quán trước khi chạy; không tự ấn định ưu tiên khi cấu hình đồng thời hai luật đối nghịch. Không tự giả định có đủ 3 loại khác nhau/ứng viên reroll trong pool vô hạn; các quy tắc UI khi pool ít loại vẫn cần tuân theo số loại hợp lệ thực tế.
 - **[TRẠNG THÁI]** Đây là quyết định thiết kế cho cấu hình Inspector; chưa chỉnh code/prefab, chưa compile/test Unity; không thay nhánh main.
 
+#### Câu GDD Q258 — Xử lý xung đột IsUnlimited và Max Level
+
 **[ĐÃ CHỐT — CHẾ ĐỘ GIỚI HẠN THẺ LOẠI TRỪ NHAU TRONG INSPECTOR, 03/11/2026]** Người dùng đính chính: “GDD — Xử lý xung đột IsUnlimited và Max Level: D. Khác / Chưa quyết định. Ghi chú: sau lại có chuyện này xảy ra? chỉ có 1 được chọn thoi”. Đây là **quy tắc thiết kế UI dữ liệu**, không phải yêu cầu chọn ưu tiên khi một lỗi cấu hình xảy ra: **ngay từ đầu mỗi loại thẻ chỉ được chọn MỘT trong hai cách giới hạn**.
 
 - **[ĐÃ CHỐT — HAI CHẾ ĐỘ LOẠI TRỪ NHAU]** Mỗi **loại thẻ** có đúng **một chế độ** được chọn trong Inspector: **(1) Vô hạn (Unlimited)** — loại có thể được nhận lặp lại không giới hạn và là ứng viên sau ngưỡng tổng lượt chọn; **HOẶC (2) Có giới hạn (Limited)** — hiện một tham số **Max Level** hữu hạn phù hợp với loại, đạt giới hạn thì bị lọc khỏi lượt chọn và reroll; loại Limited cũng không còn là ứng viên sau ngưỡng tổng lượt chọn. Không có trạng thái “vừa Unlimited vừa Max Level hữu hạn”, không có quy tắc so thứ tự ưu tiên hai cờ.
@@ -3455,6 +3593,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[NGƯỠNG TỔNG LƯỢT CHỌN VẪN ĐỘC LẬP]** Ngưỡng lựa chọn toàn cục chỉnh Inspector, mặc định 50 lần chọn đã hoàn tất từ cả lên level và thẻ nhặt World, **không phải Max Level của thẻ**. Từ lượt chọn thứ 51 chỉ các loại chọn chế độ Vô hạn được đưa vào pool. Người chơi vẫn được tiếp tục chọn sau ngưỡng. Các loại Limited đạt Max Level bị lọc từ trước nếu đã tới giới hạn.
 - **[GIỮ NGUYÊN]** Hồi máu và Nhận tiền là hai loại thẻ cùng pool và được thiết kế có thể xuất hiện lặp lại; cấu hình Vô hạn cho các loại muốn tiếp tục sau ngưỡng. Rarity 60/25/12/3 theo phiên bản thông số; không trùng loại trong một bộ thẻ; reroll dựa vào ứng viên hợp lệ; mỗi lần chọn áp hiệu lực của riêng phiên bản ấy; không dùng diminishing returns.
 - **[THAY THẾ CẢNH BÁO XUNG ĐỘT]** Những dòng GDD/Context trước đặt câu hỏi “nếu IsUnlimited và Max Level hữu hạn cùng bật thì ưu tiên cái nào?” nay **không còn là trường hợp cấu hình hợp lệ**, và không cần hỏi lại. Thiết kế dữ liệu/Inspector phải ngăn trạng thái đó ngay từ đầu. Chưa triển khai mã Unity, chưa compile/test; không đổi nhánh main.
+
+#### Câu GDD Q259 — Reroll khi không còn thẻ thay thế hợp lệ
 
 **[ĐÃ CHỐT — A: ẨN NÚT REROLL KHI KHÔNG CÓ ỨNG VIÊN THAY THẾ HỢP LỆ, 03/11/2026]** Người dùng chọn: “GDD — Reroll khi không còn thẻ thay thế hợp lệ: A. Ẩn nút reroll nếu không có ứng viên thay thế hợp lệ”.
 
@@ -3466,6 +3606,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quy tắc UI đã chốt trong GDD; chưa lập trình, biên dịch hoặc kiểm thử Unity và không chỉnh nhánh main.
 
 
+#### Câu GDD Q260 — Điều khiển Player khi mở UI nâng cấp
+
 **[ĐÃ CHỐT — D + GHI CHÚ: PAUSE BẢNG CHỌN NÂNG CẤP PHỤ THUỘC CHẾ ĐỘ CHƠI, 03/11/2026]** Người dùng xác nhận: “GDD — Điều khiển Player khi mở UI nâng cấp: D. Khác / Chưa quyết định. Ghi chú: khi chơi online multiplay thì không pause player có thể di chuyển, nếu có thẻ nâng cấp tự động bắn thì vẫn tự động bắn. còn khi chơi 1 mình thì khi mở thẻ sẽ pause game để quái không tấn công”. **Ghi chú là quyết định rõ ràng, không phải trạng thái chưa quyết định chỉ vì nhãn D. Đây là QUY TẮC HIỆN HÀNH có ưu tiên hơn mọi câu cũ nói World không Pause khi mở UI chọn thẻ ở mọi chế độ.**
 
 - **[ĐÃ CHỐT — SINGLE-PLAYER V1]** Khi Player **chủ động mở bảng chọn thẻ nâng cấp** ở chế độ chơi một mình, **game/World tạm dừng**, trong đó Zimbo không tiếp tục tấn công Player khi bảng đang mở. UI thẻ vẫn cho phép xem, reroll hợp lệ và chọn một thẻ; không buộc mở bảng ngay lúc lên level hay nhặt thẻ trong World. Khi Player đóng bảng hoặc kết thúc lựa chọn, trạng thái Pause do bảng nâng cấp phải được giải phóng theo luồng đóng UI thích hợp; không coi đây là reset World hay làm mất thẻ/lượt chờ. **[ĐÃ CHỐT BỔ SUNG 03/11/2026]** Pause áp dụng cho **toàn bộ thời gian gameplay**, bao gồm đồng hồ World, hành vi Zimbo, đạn đang bay, tiến độ Crafting và các hệ gameplay phụ thuộc thời gian; **UI chọn thẻ vẫn tương tác được**. Chi tiết kỹ thuật điều phối Pause và hành vi âm thanh giao diện chưa chốt.
@@ -3475,6 +3617,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[ĐÃ CHỐT BỔ SUNG — XEM QUYẾT ĐỊNH NGÀY 03/11/2026 Ở CUỐI GDD]** Trong Multiplayer, khi bảng chọn thẻ đang mở thì **khóa bắn thủ công**, còn **tự động bắn từ nâng cấp vẫn hoạt động**. Không còn xem hành vi bắn thủ công khi mở bảng là câu hỏi chưa chốt. **[ĐÃ CHỐT BỔ SUNG 03/11/2026]** Không còn khoảng trống về thời gian World, hành vi Zimbo, đạn, tiến độ Crafting khi Pause bảng thẻ chơi đơn: đều dừng; UI tiếp tục hoạt động. Chỉ còn chi tiết kỹ thuật và âm thanh/hiệu ứng không ảnh hưởng gameplay.
 - **[TRẠNG THÁI]** Đây là thay đổi thiết kế GDD, **chưa code/compile/test Unity**, không sửa gameplay/asset/nhánh `main`.
 
+
+#### Câu GDD Q261 — Bắn thủ công khi mở UI nâng cấp trong Multiplayer
 
 **[ĐÃ CHỐT — A: KHÓA BẮN THỦ CÔNG KHI BẢNG CHỌN THẺ MỞ TRONG MULTIPLAYER; TỰ ĐỘNG BẮN VẪN CHẠY, 03/11/2026]** Người dùng chọn nguyên văn: “GDD — Bắn thủ công khi mở UI nâng cấp trong Multiplayer: A. Khóa bắn thủ công khi bảng mở; tự động bắn vẫn hoạt động.”
 
@@ -3486,6 +3630,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định GDD đã duyệt, **chưa lập trình, biên dịch hoặc kiểm thử Unity**. Chỉ đồng bộ tài liệu trên nhánh `ai-context`, không thay code/asset/nhánh `main`.
 
 
+#### Câu GDD Q262 — Phạm vi Pause khi mở UI nâng cấp trong Single-player
+
 **[ĐÃ CHỐT — A: PAUSE TOÀN BỘ THỜI GIAN GAMEPLAY KHI MỞ UI NÂNG CẤP SINGLE-PLAYER, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Phạm vi Pause khi mở UI nâng cấp trong Single-player: A. Dừng toàn bộ thời gian gameplay: đồng hồ World, Zimbo, đạn đang bay và tiến độ Crafting; UI chọn thẻ vẫn hoạt động.”
 
 - **[PHẠM VI ÁP DỤNG — SINGLE-PLAYER V1]** Khi Player **chủ động mở bảng chọn thẻ nâng cấp**, **toàn bộ thời gian gameplay tạm dừng**. Bao gồm **(1) đồng hồ World/ngày đêm; (2) hành vi, di chuyển và tấn công của Zimbo; (3) vị trí/chuyển động và tiến trình gameplay của đạn đang bay; (4) bộ đếm và tiến độ Crafting đang chế tạo**, cùng các hệ gameplay phụ thuộc thời gian. Không coi đây là miễn sát thương riêng cho Player trong khi thời gian World vẫn chạy: chính hoạt động gameplay dừng. Không hủy đạn, hủy Crafting, xóa kẻ địch hay reset tiến độ chỉ vì Pause.
@@ -3496,6 +3642,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đã chốt **thiết kế GDD**, **chưa lập trình, compile hoặc test Unity**; không chỉnh code/asset/nhánh `main`.
 
 
+#### Câu GDD Q263 — Công dụng của tiền trong game V1
+
 **[ĐÃ CHỐT — 03/11/2026: TIỀN DÙNG CHO REROLL MUA THÊM VÀ HỒI SINH CÓ THỜI HẠN]** Người dùng xác nhận: “GDD — Công dụng của tiền trong game V1: D. Khác / Kết hợp nhiều công dụng / Chưa quyết định. Ghi chú: dùng để roll lại thêm 1 lần duy nhất nữa khi đã reroll hết lượt rồi với tiền và khi chết có 5s đếm ngược để có thể dùng tiền để hồi sinh với 50% máu và tiếp tục chơi”. **Ghi chú là quyết định chính thức; nhãn D không có nghĩa hai công dụng này chưa chốt.**
 
 - **[REROLL BẰNG TIỀN]** Sau khi người chơi đã dùng hết các quyền reroll miễn phí theo luật hiện tại, có thể **tiêu tiền để được thêm đúng một lần reroll**. Không cho phép mua lặp vô hạn. Reroll mua bằng tiền vẫn chịu quy tắc thẻ hợp lệ, chống trùng loại, trọng số độ hiếm và ẩn nút khi không còn ứng viên thay thế. **Đã chốt bổ sung 03/11/2026:** một lượt mua thêm theo **từng vị trí** khi vị trí đó đã dùng lượt miễn phí (xem quyết định mới nhất cuối GDD); giá tiền và cách hiển thị nút chưa chốt.
@@ -3503,8 +3651,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[LIÊN KẾT THẺ NHẬN TIỀN]** Loại thẻ Nhận tiền vẫn cùng pool thẻ nâng cấp với các loại khác, rarity theo bộ hiệu ứng phiên bản; chưa chốt số tiền của từng phiên bản, nguồn tiền khác, tổng tiền giữ sau khi chết và mức giá cho hai công dụng.
 - **[TRẠNG THÁI]** GDD thiết kế, chưa có code/kiểm thử trong Unity; không sửa `main`.
 
+#### Câu GDD Q264 — Xử lý thẻ Hồi máu khi Player đầy HP
+
 **[ĐÃ CHỐT BỔ SUNG CÒN THIẾU TỪ LƯỢT TRƯỚC — 03/11/2026: HỒI MÁU KHI HP ĐẦY]** Thẻ Hồi máu vẫn được roll/chọn dù Player đủ HP, phần hồi HP không vượt MaxHP, các hiệu ứng khác của cùng thẻ vẫn áp dụng. Lượt chọn vẫn được tính +1 trong bộ đếm tổng. Không tự chuyển lượng hồi dư thành giáp hoặc thưởng; thứ tự hiệu ứng tăng MaxHP và hồi HP cùng thẻ chưa chốt. Không áp giới hạn hồi khoảng 50% MaxHP dành riêng cho ăn/uống lên thẻ Hồi máu.
 
+
+#### Câu GDD Q265 — Vị trí và trang bị khi hồi sinh bằng tiền
 
 **[ĐÃ CHỐT — A: HỒI SINH BẰNG TIỀN TẠI CHỖ, GIỮ NGUYÊN ĐỒ VÀ VŨ KHÍ, 03/11/2026]** Người dùng chọn: “GDD — Vị trí và trang bị khi hồi sinh bằng tiền: A. Hồi sinh ngay tại vị trí chết, giữ nguyên đồ và vũ khí đang mang.”
 
@@ -3512,6 +3664,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **Phân biệt hai nhánh:** Luật §177 “đồ/vũ khí rơi, hồi sinh tại điểm ngẫu nhiên xa” vẫn áp dụng cho **hồi sinh thông thường**; không xóa quy tắc cũ. Các luật giữ level/XP (§179), nâng cấp, World và công trình (§178) vẫn có hiệu lực.
 - **Chưa chốt:** Mức tiền cần trả; hành vi sau khi hết 5 giây/không mua; đồng hồ 5 giây có dừng gameplay hay không; trạng thái tác động/miễn sát thương ngay khi hồi sinh. Không tự mặc định bất kỳ mục nào trong số đó. Quyết định chỉ ở mức GDD, chưa có code hoặc kiểm thử Unity; không đổi `main`.
 
+
+#### Câu GDD Q266 — Pause World trong cửa sổ hồi sinh 5 giây
 
 **[QUYẾT ĐỊNH MỚI NHẤT — 03/11/2026: PAUSE KHI CHỜ HỒI SINH BẰNG TIỀN]** Người dùng chọn A: Trong cửa sổ **5 giây** sau khi Player chết để quyết định **hồi sinh trả tiền**, **toàn bộ gameplay/World tạm dừng**. Đồng hồ ngày/đêm, Zimbo, đạn đang bay, tiến độ Crafting và thời gian gameplay khác không tiếp tục chạy khi cửa sổ đang hiển thị. Riêng **đồng hồ đếm ngược 5 giây vẫn chạy theo thời gian thực**, độc lập với thời gian gameplay đang dừng; **UI hồi sinh vẫn thao tác được**. Nếu chọn hồi sinh bằng tiền hợp lệ thì theo quyết định trước: hồi sinh tại vị trí chết, giữ đồ và vũ khí, với 50% MaxHP. Chưa chốt giá tiền, thao tác khi không chọn mua hoặc hết 5 giây và cơ chế kỹ thuật Pause. Không sửa quy tắc hồi sinh thông thường §177, không thay quyết định về multiplayer sau V1, không sửa nhánh `main`. Đây là quyết định thiết kế, chưa code/compile/test Unity.
 
@@ -3525,6 +3679,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là điều chỉnh GDD, chưa triển khai hoặc thử nghiệm Unity; không sửa `main`.
 
 
+#### Câu GDD Q267 — World sau khi hết 5 giây không hồi sinh bằng tiền
+
 **[ĐÃ CHỐT — A: HẾT 5 GIÂY KHÔNG DÙNG TIỀN HỒI SINH THÌ TẠO WORLD MỚI HOÀN TOÀN VÀ RESET TIẾN TRÌNH, 03/11/2026]** Người dùng xác nhận: “GDD — World sau khi hết 5 giây không hồi sinh bằng tiền: A. Tạo World mới hoàn toàn, reset tiến trình và bắt đầu tại vị trí mới.”
 
 - **[KẾT THÚC LƯỢT VÀ KHỞI ĐẦU WORLD MỚI]** Khi cửa sổ 5 giây đã hết mà Player **không hồi sinh bằng tiền**, lượt chơi hiện tại kết thúc. Game **tạo World mới hoàn toàn** và bắt đầu một lượt chơi mới tại **vị trí xuất hiện của World mới**. Không chỉ chuyển Player sang địa điểm khác trong World cũ, cũng không tái dùng World cũ rồi xóa sạch công trình như một phương án thay thế.
@@ -3536,6 +3692,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Thiết kế GDD đã chốt, **chưa code/compile/test Unity**; không sửa nhánh `main`.
 
 
+#### Câu GDD Q268 — Xử lý Save World cũ khi hết 5 giây hồi sinh
+
 **[ĐÃ CHỐT — A: XÓA SAVE WORLD VỪA KẾT THÚC KHI HẾT 5 GIÂY HỒI SINH BẰNG TIỀN, 03/11/2026]** Người dùng chọn nguyên văn: “GDD — Xử lý Save World cũ khi hết 5 giây hồi sinh: A. Xóa Save của World vừa kết thúc, chỉ giữ World mới; không thể tải lại lượt chơi đã kết thúc.”
 
 - **[NHÁNH HẾT HẠN]** Khi Player không trả tiền hồi sinh trong **5 giây thời gian thực** sau khi chết, **lượt chơi kết thúc vĩnh viễn về mặt tiến trình**. Xóa **Save của World vừa kết thúc**; World này không còn khả năng được tải lại qua danh sách Save/Load, kể cả dùng bản tự lưu của cùng lượt đã hết hạn để khôi phục lượt chơi. Game **tạo một World mới hoàn toàn**, lưu độc lập và bắt đầu lại từ tiến trình mới như quyết định ngay trước đó.
@@ -3544,6 +3702,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN]** Trong cửa sổ 5 giây, gameplay World Pause nhưng UI và đếm ngược thời gian thực tiếp tục. World mới sau khi hết hạn bắt đầu **06:00 ngày 01/01/2050**, đúng hệ Chunk/seed đã chốt. Seed World mới đã chốt là ngẫu nhiên. **Giá hồi sinh là cố định mỗi lần và chỉnh được trong Unity Inspector** theo quyết định mới nhất; **mức tiền cụ thể chưa chốt**.
 - **[TRẠNG THÁI]** Đây là yêu cầu thiết kế GDD, chưa triển khai/xóa Save thật, chưa code/compile/test Unity; không sửa nhánh `main`.
 
+
+#### Câu GDD Q269 — Cách chọn Seed khi tạo World mới
 
 **[ĐÃ CHỐT — A: TỰ TẠO SEED NGẪU NHIÊN MỖI KHI TẠO WORLD MỚI, 03/11/2026]** Người dùng xác nhận: “GDD — Cách chọn Seed khi tạo World mới: A. Tự tạo Seed ngẫu nhiên mỗi lần, Player không cần nhập.”
 
@@ -3554,6 +3714,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đây là thiết kế GDD; **chưa code/compile/test Unity**, không sửa `main`.
 
 
+#### Câu GDD Q270 — Cách tính giá hồi sinh bằng tiền
+
 **[ĐÃ CHỐT — A: GIÁ HỒI SINH TRẢ TIỀN CỐ ĐỊNH VÀ CHỈNH ĐƯỢC TRONG UNITY INSPECTOR, 03/11/2026]** Người dùng chọn nguyên văn: “GDD — Cách tính giá hồi sinh bằng tiền: A. Giá cố định mỗi lần hồi sinh, chỉnh được trong Unity Inspector.”
 
 - **[CẤU HÌNH GIÁ]** Một **mức tiền cố định** được dùng cho **mỗi lần hồi sinh trả tiền hợp lệ**. Giá này **chỉnh được trong Unity Inspector** để cân bằng game; không tự tăng theo số lần hồi sinh, Level Player, ngày World hoặc độ hiếm thẻ. Chưa có mức tiền số học được phê duyệt, không bịa giá mặc định hoặc tên API Inspector cố định.
@@ -3561,6 +3723,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[HẾT THỜI GIAN]** Nếu hết 5 giây mà không dùng tiền thành công, lượt chơi kết thúc: xóa Save World vừa kết thúc, tạo **World mới hoàn toàn** với Seed tự tạo ngẫu nhiên, đặt lại tiến trình theo quyết định mới nhất; không thể tải lượt cũ. Giá cố định không thay những quy tắc này.
 - **[PHÂN BIỆT]** Đây là **giá hồi sinh**, không tự chốt giá **Reroll mua thêm** hoặc phạm vi lượt Reroll trả tiền. Chưa có code, prefab hoặc thử nghiệm Unity; không sửa `main`.
 
+
+#### Câu GDD Q271 — Giới hạn Reroll mua thêm bằng tiền
 
 **[ĐÃ CHỐT — B: MỖI VỊ TRÍ THẺ MUA THÊM TỐI ĐA MỘT REROLL SAU KHI ĐÃ DÙNG REROLL MIỄN PHÍ, 03/11/2026]** Người dùng chọn nguyên văn: “GDD — Giới hạn Reroll mua thêm bằng tiền: B. Mỗi vị trí thẻ được mua thêm 1 lượt Reroll sau khi sử dụng hết lượt miễn phí của vị trí đó.”
 
@@ -3570,6 +3734,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[ĐÃ CHỐT BỔ SUNG — 03/11/2026, XEM MỤC MỚI NHẤT]** Giá Reroll trả tiền **tăng theo tổng số lượt Reroll đã mua thành công trong World hiện tại**, các thông số giá chỉnh Inspector; không dùng chung giá hồi sinh cố định. **[CÒN MỞ]** Công thức tăng và giá khởi điểm, UX khi thiếu tiền, chi tiết giao dịch và kỹ thuật Save/Load.
 - **[TRẠNG THÁI]** Đây là GDD đã chốt, chưa code/compile/test Unity, không sửa `main`.
 
+
+#### Câu GDD Q272 — Cách tính giá Reroll mua thêm bằng tiền
 
 **[ĐÃ CHỐT — B: GIÁ REROLL TRẢ TIỀN TĂNG THEO TỔNG SỐ LẦN MUA TRONG WORLD, CẤU HÌNH INSPECTOR, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Cách tính giá Reroll mua thêm bằng tiền: B. Giá tăng theo tổng số lần Player đã mua Reroll trong World hiện tại; các thông số chỉnh trong Inspector.”
 
@@ -3581,6 +3747,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, **chưa code/compile/test Unity**, không sửa `main`.
 
 
+#### Câu GDD Q273 — Công thức tăng giá Reroll mua bằng tiền
+
 **[ĐÃ CHỐT — B: CÔNG THỨC GIÁ REROLL TRẢ TIỀN TĂNG THEO TỶ LỆ PHẦN TRĂM SAU MỖI LẦN MUA, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Công thức tăng giá Reroll mua bằng tiền: B. Giá tăng theo tỷ lệ phần trăm sau mỗi lần mua”.
 
 - **[CÔNG THỨC TĂNG GIÁ ĐƯỢC CHỌN]** Giá mua Reroll tiếp theo tăng theo **tỷ lệ phần trăm (%) so với giá của lượt mua trước đó**, không tăng bằng một khoản tiền cộng cố định và không dùng đường cong do AI tự chọn. Với giá khởi điểm `P0`, tỷ lệ tăng phần trăm `r`, và `n` lần Reroll trả tiền đã mua thành công trước đó trong World hiện tại, dạng tính toán **trước khi áp dụng quy tắc làm tròn chưa chốt** là `P(n) = P0 × (1 + r / 100)^n`. Đây là cách diễn đạt toán học của phương án tăng phần trăm qua từng lần mua; không tự ấn định giá hay tỷ lệ cụ thể.
@@ -3591,6 +3759,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định thiết kế đã chốt; **chưa có code/compile/test Unity** cho cơ chế này. Chỉ cập nhật tài liệu trên `ai-context`, không sửa `main` hoặc gameplay.
 
 
+#### Câu GDD Q274 — Quy tắc làm tròn giá Reroll mua bằng tiền
+
 **[ĐÃ CHỐT — A: GIÁ REROLL MUA BẰNG TIỀN LUÔN LÀM TRÒN LÊN SỐ NGUYÊN, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Quy tắc làm tròn giá Reroll mua bằng tiền: A. Làm tròn lên số nguyên gần nhất”.
 
 - **[QUY TẮC LÀM TRÒN]** Khi giá Reroll trả tiền được tính từ công thức tăng theo tỷ lệ phần trăm và có phần lẻ, **luôn làm tròn lên số nguyên gần nhất** (ceiling); giá đã là số nguyên thì giữ nguyên. Ví dụ giá tính được `125,01` trở thành `126`, còn `125,00` vẫn là `125`. Không dùng làm tròn về số gần nhất hoặc làm tròn xuống.
@@ -3599,6 +3769,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Giá khởi điểm thực tế, tỷ lệ tăng % thực tế và UI khi thiếu tiền. **Giá trần đã chốt sau đó là không có giới hạn** (xem quyết định mới nhất ở cuối tài liệu). Không coi ví dụ số học là thông số cân bằng đã duyệt.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa triển khai/compile/test Unity; cập nhật `ai-context`, không sửa `main`.
 
+
+#### Câu GDD Q275 — Giới hạn giá Reroll mua bằng tiền
 
 **[ĐÃ CHỐT — A: KHÔNG CÓ GIÁ TRẦN CHO REROLL MUA BẰNG TIỀN, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Giới hạn giá Reroll mua bằng tiền: A. Không giới hạn, giá tiếp tục tăng theo phần trăm”.
 
@@ -3609,6 +3781,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Mới chốt thiết kế GDD; **chưa viết code, compile hay kiểm thử Unity**. Chỉ chỉnh GDD/Context trên `ai-context`, không tác động `main`.
 
 
+#### Câu GDD Q276 — Xử lý khi không đủ tiền mua Reroll
+
 **[ĐÃ CHỐT — A: NÚT REROLL BỊ VÔ HIỆU HÓA KHI KHÔNG ĐỦ TIỀN, 03/11/2026]** Người dùng chọn: “GDD — Xử lý khi không đủ tiền mua Reroll: A. Giữ nút nhưng vô hiệu hóa, vẫn hiện giá và trạng thái không đủ tiền”.
 
 - **[GIAO DIỆN]** Khi một vị trí thẻ đã dùng lượt Reroll miễn phí, vẫn được mua thêm theo giới hạn đã chốt, còn ứng viên thay thế hợp lệ, nhưng Player thiếu tiền: **giữ nút mua hiện trên giao diện, chuyển sang trạng thái disabled, đồng thời hiển thị giá tiền hiện tại và trạng thái không đủ tiền**.
@@ -3618,6 +3792,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** GDD đã chốt; chưa code hoặc test Unity. Không sửa gameplay trên `main`.
 
 
+#### Câu GDD Q277 — Xử lý nút hồi sinh khi không đủ tiền
+
 **[ĐÃ CHỐT — B: ẨN NÚT HỒI SINH TRẢ TIỀN KHI PLAYER KHÔNG ĐỦ TIỀN, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Xử lý nút hồi sinh khi không đủ tiền: B. Ẩn nút hồi sinh khi không đủ tiền”.
 
 - **[UI HỒI SINH]** Trong cửa sổ 5 giây để Player quyết định hồi sinh trả tiền sau khi chết, nếu Player **không đủ số tiền cần thiết** theo mức giá hồi sinh cố định cấu hình trong Unity Inspector, **ẩn nút hồi sinh bằng tiền**; không hiển thị nút disabled và không cho bấm nút để rồi báo thiếu tiền.
@@ -3626,6 +3802,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHẠM VI CHƯA CHỐT]** Chưa chọn riêng việc có hiển thị giá hồi sinh bằng nhãn ngoài nút đã ẩn, giao diện báo lý do nút biến mất, chi tiết xử lý nếu số dư thay đổi ngay trong cửa sổ và trình tự giao dịch ở sát mốc hết thời gian. Không tự suy ra từ quyết định ẩn nút.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế; **chưa viết code/compile/test Unity**. Chỉ cập nhật tài liệu `ai-context`, không sửa `main`.
 
+
+#### Câu GDD Q278 — Vị trí xuất hiện của Player khi tạo World mới
 
 **[ĐÃ CHỐT — A: PLAYER XUẤT HIỆN Ở VỊ TRÍ NGẪU NHIÊN HỢP LỆ KHI TẠO WORLD MỚI, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Vị trí xuất hiện của Player khi tạo World mới: A. Vị trí ngẫu nhiên hợp lệ trong World đã tạo”.
 
@@ -3637,6 +3815,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Đã chốt hướng thiết kế GDD; **chưa code/compile/test Unity**, không sửa `main`; lưu trên `ai-context`.
 
 
+#### Câu GDD Q279 — Điều kiện an toàn khi Spawn ngẫu nhiên
+
 **[QUYẾT ĐỊNH CŨ ĐÃ ĐƯỢC ĐÍNH CHÍNH — SPAWN WORLD MỚI, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Điều kiện an toàn khi Spawn ngẫu nhiên: C. Vị trí hợp lệ, tránh cả Zimbo lẫn những khu vực nguy hiểm khi xuất hiện”.
 
 - **[TIÊU CHÍ SPAWN]** Khi tạo World mới, hệ thống chọn **ngẫu nhiên một vị trí hợp lệ để Player đứng/xuất hiện**, đồng thời **tránh Zimbo** và **tránh những khu vực nguy hiểm khi Player xuất hiện**. Không chỉ kiểm tra chỗ đứng mà bỏ qua mối đe dọa gần vị trí Spawn.
@@ -3645,8 +3825,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[ĐÍNH CHÍNH MỚI NHẤT]** Không có cơ chế khu vực nguy hiểm riêng. Chỉ xét vật cản/công trình không thể đứng và chỗ có Zimbo; cách kiểm tra và dự phòng kỹ thuật chưa chốt. Không tự đặt thông số mới.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế; **chưa code/compile/test Unity**, không chỉnh `main`.
 
+#### Câu GDD Q280 — Khoảng cách an toàn khi Spawn
+
 **[ĐÍNH CHÍNH MỚI NHẤT — SPAWN WORLD MỚI]** Theo ghi chú người dùng: điểm Spawn phải đứng được, không bị công trình chiếm chỗ và tránh Zimbo. Không tồn tại cơ chế khu vực nguy hiểm riêng như nội dung AI đã giả định. Bỏ yêu cầu vùng nguy hiểm khỏi quy tắc hiện hành. Chưa chốt số đo khoảng cách cụ thể và không đặt câu hỏi nhỏ không có căn cứ. Phải kiểm tra GDD và dữ liệu Unity trước khi hỏi. Chưa triển khai code; nhánh main giữ nguyên.
 
+
+#### Câu GDD Q281 — Cách Player thu thập XP từ Zimbo
 
 **[ĐÃ CHỐT — B + GHI CHÚ: XP RƠI RA, HÚT DẦN VỀ PLAYER VÀ CHỈ CỘNG KHI CHẠM, 03/11/2026]** Người dùng xác nhận: “GDD — Cách Player thu thập XP từ Zimbo: B. XP rơi trên mặt đất, tự hút về Player khi đến gần, khoảng cách hút chỉnh được trong Inspector”. Ghi chú nguyên văn: “kinh nghiệm sẽ rơi ra và player có 1 phạm vi hút khi ở trong phạm vi đó kinh nghiệm hút từ từ về phía player và chạm player thì cộng kinh nghiệm, cách nâng cấp sẽ có thể tăng nhập vi này”.
 
@@ -3659,6 +3843,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[THIẾT KẾ VÀ TRIỂN KHAI]** Quy tắc này bổ sung cách lấy XP cho vòng chiến đấu → XP → level → thẻ (§§107,175,186). **Chỉ chốt GDD; chưa code/compile/test Unity**, không sửa gameplay trên `main`.
 
 
+#### Câu GDD Q282 — Xử lý XP chưa nhặt khi Chunk unload hoặc Save/Load
+
 **[ĐÃ CHỐT — A: XP CHƯA NHẶT ĐƯỢC LƯU CÙNG WORLD QUA CHUNK UNLOAD VÀ SAVE/LOAD, 03/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Xử lý XP chưa nhặt khi Chunk unload hoặc Save/Load: A. XP được giữ trong World qua Chunk unload và Save/Load”.
 
 - **[LƯU XP CHƯA THU]** XP do Zimbo rơi ra **chưa chạm Player và chưa được cộng** là vật XP **còn tồn tại trong chính World đang chơi**. Khi Chunk chứa vật XP được dỡ (unload) rồi tải (load) lại, **XP chưa nhặt phải được khôi phục**, không tự biến mất chỉ vì Chunk không còn đang được render.
@@ -3668,3 +3854,107 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Định dạng lưu vật XP, cách khôi phục trạng thái đang bay/hút, thời gian tồn tại riêng nếu có, cách xử lý khi công trình/vật cản thay đổi sau khi XP rơi, gom nhiều vật XP và giới hạn số vật XP được mô phỏng. Không tự suy ra XP tồn tại vĩnh viễn không có thời hạn ngoài phạm vi quyết định lưu/khôi phục.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa có code/compile/test Unity cho hệ XP này, không sửa `main` hoặc gameplay.
 
+---
+
+## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
+
+**Phục hồi mã số (03/11/2026).** §§1–188 giữ nguyên số lịch sử. Q189 trở đi là **mã được gán hồi tố theo thứ tự ghi nhận trong GDD sau §188**, không phải mã đã hiển thị trong các chat cũ. Không có Q189 *bắt buộc* nghĩa là không cần ép đặt câu mới, **không phải ngừng đánh số**. Chữ `Q` là mã câu hỏi, không phải số mục bàn giao. Mã chỉ tăng khi có câu hỏi mới, cố định sau khi gán; câu trả lời D/Khác, ghi chú, đính chính hay hủy **giữ nguyên mã cũ**. Nếu thực sự có một câu hỏi mới thì cấp mã tiếp theo, không tái dùng. Nội dung quyết định mới nhất luôn ưu tiên hơn lịch sử bị đính chính.
+
+| Mã câu | Chủ đề câu hỏi | Trả lời ghi nhận | Trạng thái |
+|---|---|---|---|
+| **Q189** | Quy luật xuất hiện Blood Moon | C + ghi chú | Đã ghi nhận — xem nội dung quyết định |
+| **Q190** | Thời điểm Blood Moon lệch quanh trăng tròn | B | Lịch sử — xem đính chính mới nhất |
+| **Q191** | Cảnh báo khi Blood Moon bắt đầu | C + ghi chú | Đã ghi nhận — xem nội dung quyết định |
+| **Q192** | Thời lượng Blood Moon | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q193** | Tần suất Blood Moon | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q194** | Cơ chế Blood Moon tăng sức mạnh Zimbo | E + ghi chú A/B | Đã ghi nhận — xem nội dung quyết định |
+| **Q195** | Nhịp xuất hiện Zimbo trong Blood Moon | C | Đã ghi nhận — xem nội dung quyết định |
+| **Q196** | Xử lý Zimbo sau Blood Moon | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q197** | Phạm vi tăng sức mạnh Zimbo khi Blood Moon bắt đầu | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q198** | HP Zimbo khi buff Blood Moon thay đổi | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q199** | Hiển thị lịch World và trăng tròn | D + ghi chú | Chốt một phần / xem cập nhật |
+| **Q200** | Số lần trăng tròn mỗi tháng World | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q201** | Cách tính lịch World | C | Đã ghi nhận — xem nội dung quyết định |
+| **Q202** | Chu kỳ trăng trên lịch dương | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q203** | Liên kết ngày Blood Moon với trăng tròn | C | Đã ghi nhận — xem nội dung quyết định |
+| **Q204** | Cách chọn ngày trăng tròn/Blood Moon | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q205** | Độ dài tháng trong lịch World | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q206** | Ngày bắt đầu World mới | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q207** | Năm bắt đầu World mới | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q208** | Giờ bắt đầu World mới | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q209** | Thời lượng một ngày World | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q210** | Chu kỳ sáng/tối World | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q211** | Quy tắc Pause khi mở giao diện | C | Lịch sử — xem đính chính mới nhất |
+| **Q212** | Xử lý lượt chọn thẻ chưa sử dụng | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q213** | Bộ thẻ nâng cấp khi đóng giao diện mà chưa chọn | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q214** | Quy tắc trùng thẻ khi roll lại | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q215** | Xử lý khi không còn thẻ hợp lệ để roll | C | Đã ghi nhận — xem nội dung quyết định |
+| **Q216** | Giới hạn cấp thẻ nâng cấp | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q217** | Xử lý thẻ nâng cấp đã đạt Max Level | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q218** | Xử lý khi pool mở rộng vẫn hết thẻ roll hợp lệ | D | Chốt một phần / xem cập nhật |
+| **Q219** | Khi mọi thẻ hợp lệ đều đang hiển thị và không còn ứng viên reroll | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q220** | Số thẻ hiển thị mỗi lượt nâng cấp | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q221** | Xử lý khi pool chỉ còn 1–2 loại thẻ hợp lệ | C | Đã ghi nhận — xem nội dung quyết định |
+| **Q222** | Thẻ dự phòng reroll cuối game | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q223** | Làm mới thẻ và quyền reroll giữa các lượt nâng cấp | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q224** | Điều hướng UI giữa các lượt nâng cấp tích lũy | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q225** | Xử lý UI khi hoàn tất lượt nâng cấp cuối cùng | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q226** | Save/Load trạng thái thẻ nâng cấp | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q227** | Trạng thái UI nâng cấp sau khi Load World | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q228** | Hiển thị lượt nâng cấp đang chờ trên HUD | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q229** | Xử lý lượt nâng cấp chưa chọn khi Player chết | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q230** | Xử lý UI nâng cấp đang mở khi Player chết | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q231** | Xử lý thẻ nâng cấp hiếm nhặt trong World | A | Lịch sử — xem đính chính mới nhất |
+| **Q232** | Nâng cấp từ thẻ hiếm nhặt trong World khi Player chết | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q233** | Độ hiếm của ba thẻ khi sử dụng lượt nhận từ nhặt thẻ hiếm | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q234** | Số bậc độ hiếm thẻ nâng cấp | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q235** | Xác suất bậc thẻ theo tiến trình | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q236** | Tỷ lệ bốn bậc thẻ | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q237** | Cách rút độ hiếm ba thẻ | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q238** | Bậc độ hiếm không còn ứng viên hợp lệ | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q239** | Độ hiếm khi reroll | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q240** | Chọn loại nâng cấp trong cùng bậc | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q241** | Phân loại độ hiếm nâng cấp | A | Lịch sử — xem đính chính mới nhất |
+| **Q242** | Sức mạnh theo độ hiếm | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q243** | Cách thể hiện sức mạnh theo độ hiếm | C | Đã ghi nhận — xem nội dung quyết định |
+| **Q244** | Phân bổ sức mạnh từng thẻ | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q245** | Phát triển hiệu ứng nâng cấp khi lên cấp | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q246** | Cách tăng cấp thẻ có cơ chế đặc biệt | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q247** | Kiểu tăng sức mạnh khi chọn lại thẻ | D + ghi chú | Đã ghi nhận — xem nội dung quyết định |
+| **Q248** | Cách tính phần trăm tăng chỉ số | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q249** | Cơ sở tính phần trăm từ thẻ | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q250** | Cách kết hợp nhiều thẻ cùng tăng một chỉ số | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q251** | Phạm vi áp dụng giới hạn mềm | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q252** | Phạm vi giới hạn nâng cấp Lv50 | A | Lịch sử — xem đính chính mới nhất |
+| **Q253** | Thẻ dự phòng khi mọi nâng cấp đã Max Level | A | Lịch sử — xem đính chính mới nhất |
+| **Q254** | Độ hiếm của thẻ Hồi máu và Nhận tiền | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q255** | Tăng cấp khi chọn phiên bản khác độ hiếm của cùng loại nâng cấp | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q256** | Giới hạn tổng lượt chọn thẻ nâng cấp | C + ghi chú | Đã ghi nhận — xem nội dung quyết định |
+| **Q257** | Phạm vi cấu hình thẻ vô hạn trong Inspector | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q258** | Xử lý xung đột IsUnlimited và Max Level | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q259** | Reroll khi không còn thẻ thay thế hợp lệ | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q260** | Điều khiển Player khi mở UI nâng cấp | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q261** | Bắn thủ công khi mở UI nâng cấp trong Multiplayer | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q262** | Phạm vi Pause khi mở UI nâng cấp trong Single-player | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q263** | Công dụng của tiền trong game V1 | D | Đã ghi nhận — xem nội dung quyết định |
+| **Q264** | Xử lý thẻ Hồi máu khi Player đầy HP | Đã chốt bổ sung | Đã ghi nhận — xem nội dung quyết định |
+| **Q265** | Vị trí và trang bị khi hồi sinh bằng tiền | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q266** | Pause World trong cửa sổ hồi sinh 5 giây | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q267** | World sau khi hết 5 giây không hồi sinh bằng tiền | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q268** | Xử lý Save World cũ khi hết 5 giây hồi sinh | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q269** | Cách chọn Seed khi tạo World mới | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q270** | Cách tính giá hồi sinh bằng tiền | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q271** | Giới hạn Reroll mua thêm bằng tiền | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q272** | Cách tính giá Reroll mua thêm bằng tiền | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q273** | Công thức tăng giá Reroll mua bằng tiền | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q274** | Quy tắc làm tròn giá Reroll mua bằng tiền | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q275** | Giới hạn giá Reroll mua bằng tiền | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q276** | Xử lý khi không đủ tiền mua Reroll | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q277** | Xử lý nút hồi sinh khi không đủ tiền | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q278** | Vị trí xuất hiện của Player khi tạo World mới | A | Đã ghi nhận — xem nội dung quyết định |
+| **Q279** | Điều kiện an toàn khi Spawn ngẫu nhiên | C | Lịch sử — xem đính chính mới nhất |
+| **Q280** | Khoảng cách an toàn khi Spawn | D / đính chính | Hủy câu hỏi sai giả định |
+| **Q281** | Cách Player thu thập XP từ Zimbo | B | Đã ghi nhận — xem nội dung quyết định |
+| **Q282** | Xử lý XP chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã ghi nhận — xem nội dung quyết định |
+
+**Tổng kiểm kê:** 94 câu/mục truy vết bổ sung, **Q189–Q282**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q283**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
