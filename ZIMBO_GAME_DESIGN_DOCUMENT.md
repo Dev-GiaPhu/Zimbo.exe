@@ -4027,6 +4027,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[BLOOD MOON VẪN TĂNG ĐỘ KHÓ]** Không thay các quyết định tăng tần suất/số lượng Zimbo, những đợt spawn mạnh xen kẽ và buff HP/sát thương/tốc độ trong Blood Moon. Số lượng Zimbo đông hơn có thể tạo cơ hội thu thập nhiều vật XP hơn **do số Zimbo bị tiêu diệt nhiều hơn**, không phải mỗi Zimbo được thưởng thêm XP.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa triển khai/compile/kiểm thử trong Unity, không sửa gameplay hay nhánh `main`. Chưa chốt các giá trị XP cơ sở, tỷ lệ phần trăm tăng và thông số cân bằng.
 
+#### Câu GDD Q297 — Cách tính tăng phần trăm ngưỡng XP lên Level
+
+**[ĐÃ CHỐT — A: TĂNG LŨY TIẾN TRÊN NGƯỠNG XP CỦA LEVEL TRƯỚC, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q297 — Cách tính tăng phần trăm ngưỡng XP lên Level: A. Tăng lũy tiến dựa trên ngưỡng XP Level trước”.
+
+- **[CƠ SỞ TĂNG NGƯỠNG]** XP cần để Player từ Level hiện tại lên Level tiếp theo được tăng theo **tỷ lệ phần trăm tính trên ngưỡng XP cần cho lần lên Level trước**, không cộng một lượng XP cố định bằng tỷ lệ của ngưỡng ban đầu. Quy tắc này làm rõ Q287.
+- **[CÔNG THỨC VÀ LÀM TRÒN]** Gọi `T(n)` là XP yêu cầu cho một lần lên Level, `r` là phần trăm tăng cấu hình trong Inspector, thì `T(n+1) = ceil(T(n) × (1 + r/100))`. Dùng **ngưỡng đã làm tròn lên của Level trước** làm cơ sở tính tiếp, đúng Q295. Ngưỡng khởi điểm và tỷ lệ phần trăm chưa được ấn định giá trị cân bằng; các giá trị này phải chỉnh được trong Inspector.
+- **[VÍ DỤ MINH HỌA, KHÔNG PHẢI GIÁ TRỊ ĐÃ DUYỆT]** Với ngưỡng XP ban đầu 100 và tăng 10%: các ngưỡng liên tiếp là `100 → 110 → 121 → 134 → 148`. Ví dụ thể hiện cả hiệu ứng tăng lũy tiến và làm tròn lên sau từng Level.
+- **[KHÔNG TRỘN HỆ THỐNG]** Q297 áp dụng cho **ngưỡng XP cần lên Level của Player**; quy tắc XP thưởng theo loại Zimbo và ngày World có công thức lũy tiến riêng theo Q288–Q290 và làm tròn lên Q295. Không tự gắn ngưỡng Level vào ngày World, Blood Moon hay Level Zimbo. Theo Q296, Blood Moon không tạo bonus XP riêng.
+- **[GIỮ NGUYÊN]** Khi nhận XP đủ vượt nhiều ngưỡng, Player lên toàn bộ Level đủ điều kiện, tích lũy một lượt chọn nâng cấp chờ theo Level và giữ XP dư (Q293). Không giới hạn Level tối đa (Q294). Hệ thống vật XP, Save/Load và UI nâng cấp trước đó không đổi.
+- **[CHƯA CHỐT]** Ngưỡng XP đầu tiên, phần trăm tăng thực tế, xử lý vượt khả năng lưu trữ số khi Level rất lớn. Không đặt trần Level gameplay vì giới hạn kỹ thuật.
+- **[TRẠNG THÁI]** Đây là quyết định thiết kế GDD, chưa code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4143,5 +4155,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q294** | Giới hạn Level tối đa của Player | A | Đã chốt — không giới hạn Level Player, tiếp tục nhận XP và lên Level |
 | **Q295** | Quy tắc làm tròn XP | A | Đã chốt — làm tròn lên cho cả ngưỡng XP lên Level và XP thưởng Zimbo |
 | **Q296** | XP thưởng trong Blood Moon | A | Đã chốt — không có thưởng XP riêng cho Blood Moon, vẫn tính theo loại Zimbo và ngày World |
+| **Q297** | Cách tính tăng phần trăm ngưỡng XP lên Level | A | Đã chốt — lũy tiến dựa trên ngưỡng XP của Level trước, làm tròn lên từng lần |
 
-**Tổng kiểm kê:** 108 câu/mục truy vết bổ sung, **Q189–Q296**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q297**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 109 câu/mục truy vết bổ sung, **Q189–Q297**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q298**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
