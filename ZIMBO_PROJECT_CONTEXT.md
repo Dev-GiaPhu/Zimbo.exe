@@ -2588,9 +2588,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[ĐÃ CHỐT — A]** Khi hết 5 giây mà Player không dùng tiền hồi sinh, **Save của chính World vừa kết thúc bị xóa**, **không thể tải lại lượt chơi đã kết thúc**, và chỉ tiếp tục với **World mới hoàn toàn** cùng tiến trình khởi đầu. World mới lưu riêng. Không mở rộng xóa đến các World khác có Save độc lập, thiết lập game hay dữ liệu meta chưa được người dùng xác nhận. Nếu Player hồi sinh thành công bằng tiền trong thời hạn, giữ Save World hiện tại và tiếp tục tại chỗ với 50% MaxHP và trang bị. Luật cũ về giữ tiến trình khi chết không áp dụng cho nhánh hết hạn.
 
-**[ĐÃ CHỐT — XEM §KB]** Game tự tạo Seed ngẫu nhiên mỗi khi tạo World mới; không yêu cầu Player nhập. **[CÒN MỞ]** Vị trí spawn World mới, giá tiền hồi sinh, chiến lược kỹ thuật bảo vệ Save khỏi bị tải lại sau kết thúc lượt chơi. **[TRẠNG THÁI]** Chỉ GDD và Context, chưa code/compile/test Unity; không chỉnh `main`.
+**[ĐÃ CHỐT — XEM §KB]** Game tự tạo Seed ngẫu nhiên mỗi khi tạo World mới; không yêu cầu Player nhập. **[CÒN MỞ]** Vị trí spawn World mới, **mức giá tiền cụ thể** cho hồi sinh (giá cố định chỉnh Inspector đã chốt), chiến lược kỹ thuật bảo vệ Save khỏi bị tải lại sau kết thúc lượt chơi. **[TRẠNG THÁI]** Chỉ GDD và Context, chưa code/compile/test Unity; không chỉnh `main`.
 
 
 ## KB. GDD — Tạo Seed ngẫu nhiên cho mỗi World mới, không yêu cầu nhập (03/11/2026)
 
 **[ĐÃ CHỐT — A]** Mỗi khi game **tạo World mới** (kể cả sau khi hết 5 giây không dùng tiền hồi sinh và lượt cũ đã kết thúc), **Seed được tự tạo ngẫu nhiên**, Player không cần nhập. Seed điều khiển **bố cục Chunk prefab làm thủ công** theo §118; không thay quy tắc thiết kế Chunk. Khi Save/Load một World đã tạo, cần giữ **Seed của World ấy**, không sinh lại vì tải Save. World mới vẫn bắt đầu **06:00 ngày 01/01/2050**. Chưa chốt thuật toán Seed, tọa độ spawn, hiển thị Seed hoặc cách xử lý Seed trùng; không tự cam kết Seed tuyệt đối độc nhất. Hết hạn hồi sinh trả tiền vẫn xóa Save của **World vừa kết thúc**, không xóa các World khác. **[TRẠNG THÁI]** Thiết kế, chưa code/test Unity, không đổi `main`.
+
+
+## KC. GDD — Giá hồi sinh trả tiền cố định, chỉnh Unity Inspector (03/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “Giá cố định mỗi lần hồi sinh, chỉnh được trong Unity Inspector.” Mỗi lần Player dùng tiền hồi sinh trong cửa sổ 5 giây sẽ áp **một mức giá cố định** được cấu hình Inspector, **không tăng theo Level hay số lần mua**. Chưa quyết định con số tiền mặc định; không tự đưa số giả. Hồi sinh trả tiền thành công tiếp tục World hiện tại tại vị trí chết với 50% MaxHP và giữ trang bị; cửa sổ UI 5 giây chạy thời gian thực khi World Pause. Nếu không dùng tiền thành công trước hạn, xóa Save lượt chơi vừa kết thúc và tạo World mới Seed ngẫu nhiên theo §KA–KB. **Giá và phạm vi Reroll mua thêm chưa chốt**; không suy từ giá hồi sinh. **[TRẠNG THÁI]** Chỉ thiết kế GDD, chưa code/compile/test Unity, không sửa `main`.
