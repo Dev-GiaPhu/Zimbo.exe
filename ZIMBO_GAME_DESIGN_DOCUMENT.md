@@ -4017,6 +4017,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[BẢO TOÀN QUYẾT ĐỊNH]** Giữ nguyên Q281–Q294 về rơi/hút/lưu XP, lên nhiều Level liên tiếp, lượt nâng cấp chờ và XP dư; Level Player không có trần. Không tự quyết XP khởi điểm, tỷ lệ tăng, cách lưu số rất lớn hoặc thông số cân bằng khác.
 - **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa viết code, compile hay kiểm thử Unity; không sửa `main`.
 
+#### Câu GDD Q296 — XP thưởng trong Blood Moon
+
+**[ĐÃ CHỐT — A: KHÔNG CỘNG THÊM XP RIÊNG CHO BLOOD MOON, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q296 — XP thưởng trong Blood Moon: A. Không cộng thêm XP”.
+
+- **[KHÔNG CÓ BONUS XP BLOOD MOON]** Khi tiêu diệt Zimbo trong đêm Blood Moon, Player **không nhận hệ số nhân hoặc lượng XP thưởng cộng thêm chỉ vì sự kiện Blood Moon đang diễn ra**. Không thiết lập XP bonus riêng mặc định cho Blood Moon và không suy ra hệ số thưởng từ mức tăng HP/sát thương/tốc độ của Zimbo trong sự kiện.
+- **[CÔNG THỨC XP VẪN GIỮ NGUYÊN]** XP rơi vẫn được xác định theo **loại Zimbo** (Q288) và **ngày World Zimbo chết** (Q289–Q291), với phần trăm tăng XP theo ngày lũy tiến từ ngày trước (Q290) và làm tròn lên số nguyên (Q295). Cùng một loại Zimbo và cùng ngày World sẽ có mức XP từ công thức chung như nhau, dù được tiêu diệt trong Blood Moon hay ngoài sự kiện; không phát sinh thưởng sự kiện riêng.
+- **[KHOẢNH KHẮC XP ĐƯỢC CỐ ĐỊNH]** Mỗi Zimbo chết rơi đúng **một vật XP chứa toàn bộ XP tương ứng** (Q292); giá trị đó cố định khi Zimbo chết, không thay đổi sau khi Blood Moon kết thúc hoặc ngày World chuyển (Q291). Các quy tắc XP riêng vật, tồn tại qua Chunk unload và Save/Load, hút về Player/chạm mới nhận, không tự biến mất theo thời gian vẫn giữ nguyên (Q281–Q286).
+- **[BLOOD MOON VẪN TĂNG ĐỘ KHÓ]** Không thay các quyết định tăng tần suất/số lượng Zimbo, những đợt spawn mạnh xen kẽ và buff HP/sát thương/tốc độ trong Blood Moon. Số lượng Zimbo đông hơn có thể tạo cơ hội thu thập nhiều vật XP hơn **do số Zimbo bị tiêu diệt nhiều hơn**, không phải mỗi Zimbo được thưởng thêm XP.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa triển khai/compile/kiểm thử trong Unity, không sửa gameplay hay nhánh `main`. Chưa chốt các giá trị XP cơ sở, tỷ lệ phần trăm tăng và thông số cân bằng.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4132,5 +4142,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q293** | XP nhận được đủ để lên nhiều Level | A | Đã chốt — lên tất cả Level đủ XP, cộng lượt nâng cấp chờ theo Level, giữ XP dư |
 | **Q294** | Giới hạn Level tối đa của Player | A | Đã chốt — không giới hạn Level Player, tiếp tục nhận XP và lên Level |
 | **Q295** | Quy tắc làm tròn XP | A | Đã chốt — làm tròn lên cho cả ngưỡng XP lên Level và XP thưởng Zimbo |
+| **Q296** | XP thưởng trong Blood Moon | A | Đã chốt — không có thưởng XP riêng cho Blood Moon, vẫn tính theo loại Zimbo và ngày World |
 
-**Tổng kiểm kê:** 107 câu/mục truy vết bổ sung, **Q189–Q295**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q296**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 108 câu/mục truy vết bổ sung, **Q189–Q296**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q297**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
