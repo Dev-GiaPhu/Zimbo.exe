@@ -4253,6 +4253,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[GIỮ NGUYÊN TIỀN/XP]** Q312 yêu cầu Player chủ động nhặt tiền, không tự hút; Q313 xác suất rơi riêng theo loại Zimbo; Q314 khoảng Min/Max chung; HUD số dư Q310 chỉ đổi khi nhặt tiền thành công. XP theo Q282/Q284 vẫn lưu qua Chunk unload và không tự hết hạn; Q317 không thay cơ chế XP.
 - **[TRẠNG THÁI]** Chỉ quyết định GDD, chưa triển khai code/compile/test Unity; không sửa `main`.
 
+
+#### Câu GDD Q318 — Số vật tiền rơi từ một Zimbo
+
+**[ĐÃ CHỐT — A, 04/11/2026]** Người dùng chọn: “GDD — Q318 — Số vật tiền rơi từ một Zimbo: A. Một vật tiền chứa toàn bộ số tiền”.
+
+- Khi Zimbo có tiền rơi theo xác suất riêng từng loại Q313, tạo **đúng một vật tiền** trên mặt đất, chứa **toàn bộ giá trị tiền thưởng** ngẫu nhiên trong khoảng Min/Max chung Q314. Nếu không rơi tiền thì không tạo vật.
+- Vật tiền không tự hút. Player phải chủ động nhặt theo Q312; nhặt thành công thì cộng toàn bộ giá trị tiền vào số dư HUD Q310 **một lần**.
+- Vật tiền chưa nhặt giữ qua Chunk unload và Save/Load theo Q315 khi còn hạn; tự mất sau thời gian mặc định 60 giây chỉnh Inspector Q316; bộ đếm tiếp tục theo thời gian World khi Chunk unload theo Q317.
+- Không thay cơ chế vật XP, Loot hay thẻ Nhận tiền. Chưa chốt phím và khoảng cách nhặt vật tiền.
+- **[TRẠNG THÁI]** Quyết định GDD; chưa code/compile/test Unity, không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4390,5 +4401,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q315** | Tiền chưa nhặt khi Chunk unload hoặc Save/Load | A | Đã chốt — bảo toàn vật tiền chưa nhặt trong cùng World qua Chunk unload và Save/Load |
 | **Q316** | Thời gian tồn tại của tiền rơi chưa nhặt | B + ghi chú 60s (đính chính A) | Đã chốt — tự mất sau 60 giây mặc định, thời lượng chỉnh Inspector; A cũ không còn hiệu lực |
 | **Q317** | Bộ đếm 60 giây khi Chunk unload | B | Đã chốt — vẫn đếm theo thời gian World, hết hạn không còn vật tiền khi Chunk load lại |
+| **Q318** | Số vật tiền rơi từ một Zimbo | A | Đã chốt — một vật tiền chứa toàn bộ số tiền của lần rơi |
 
-**Tổng kiểm kê:** 129 câu/mục truy vết bổ sung, **Q189–Q317**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q318**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 130 câu/mục truy vết bổ sung, **Q189–Q318**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q319**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
