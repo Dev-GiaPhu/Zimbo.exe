@@ -2528,3 +2528,10 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CÁC LUẬT KHÁC]** Rarity theo phiên bản chỉ số/hiệu ứng, tỉ trọng Thường/Hiếm/Sử thi/Huyền thoại 60/25/12/3, rút lại bậc khi reroll, cùng pool Hồi máu/Nhận tiền, loại thẻ có một chế độ Vô hạn hoặc Có giới hạn, cấu hình cho toàn bộ phiên bản rarity của loại. Không tự sửa mã Unity hoặc nhánh main.
 
 **[THAM CHIẾU]** Canonical GDD commit da1a8567b7917d5796c309fa63f30a33522f58b8 trên ai-context; chưa compile/test Unity.
+
+
+## JR. GDD — Pause bảng nâng cấp theo chế độ chơi: chơi đơn dừng World, online không dừng (03/11/2026)
+
+**[ĐÃ CHỐT — D + GHI CHÚ ƯU TIÊN]** Người dùng đính chính: chơi **Single-player V1** khi chủ động mở UI chọn thẻ nâng cấp thì **Pause game để Zimbo không tiếp tục tấn công**; chơi **Online Multiplayer sau V1** thì bảng chọn thẻ **không Pause World**, Player **vẫn di chuyển** và nếu có nâng cấp **tự động bắn** thì nó vẫn tự động bắn. Nhãn “D. Khác / Chưa quyết định” đi cùng ghi chú rõ không làm quyết định này trở thành chưa chốt. UI nâng cấp vẫn mở thủ công khi có lượt chờ và không tự bật lúc lên level/nhặt thẻ; mọi luật thẻ đã chốt giữ nguyên. Các giao diện Inventory/Crafting/Build UI chưa có chỉ đạo đổi quy tắc Pause riêng, giữ thiết kế cũ. Quy tắc trước đây “bảng nâng cấp không Pause ở mọi chế độ” **đã bị thay thế** cho Single-player.
+
+**[CHƯA CHỐT]** Trong Multiplayer, hành vi **bắn thủ công/click chọn thẻ** khi UI đang mở; chi tiết phạm vi Pause với timer, UI animation, audio hoặc FX khi chơi đơn. Không áp đặt cơ chế multiplayer vào V1 vì §110 xác định V1 chơi đơn, multiplayer sau V1. **[TRẠNG THÁI]** Quyết định GDD, chưa triển khai/compile/test Unity; không chỉnh nhánh `main`.
