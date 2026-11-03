@@ -4111,6 +4111,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHÙ HỢP HUD TỐI GIẢN]** Giữ §182 HUD tối giản, Q301 Level luôn hiển thị còn thanh XP xuất hiện tạm thời, Q302 thanh HP kèm HP hiện tại/tối đa luôn hiện, Q303 chỉ có hai thanh đói và khát không kèm số, và Q228 biểu tượng lượt nâng cấp đang chờ chỉ hiện khi có lượt. Không thay bất kỳ lựa chọn đã chốt nào trong các mục đó.
 - **[TRẠNG THÁI]** Chỉ là quyết định thiết kế GDD. Chưa code, compile hoặc kiểm thử Unity; không thay đổi gameplay hoặc nhánh `main`.
 
+#### Câu GDD Q305 — Thời gian hiển thị thanh XP trên HUD
+
+**[ĐÃ CHỐT — A: LÀM MỚI THỜI GIAN HIỂN THỊ SAU MỖI LẦN NHẬN XP HOẶC LÊN LEVEL; THỜI LƯỢNG CHỈNH INSPECTOR, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q305 — Thời gian hiển thị thanh XP trên HUD: A. Làm mới thời gian sau mỗi lần nhận XP hoặc lên Level, thời lượng chỉnh Inspector”.
+
+- **[CƠ CHẾ HIỆN TẠM THỜI]** Theo Q301, thanh tiến độ XP không luôn hiện trên HUD mà xuất hiện khi Player **nhận XP thực sự** hoặc **lên Level**. Khi sự kiện kích hoạt xảy ra, thanh XP được hiển thị và bộ đếm thời gian hiện được đặt lại từ đầu, thay vì tiếp tục thời gian còn lại của lần kích hoạt cũ.
+- **[NHẬN XP LIÊN TỤC]** Mỗi lần Player nhận XP hoặc lên Level trong lúc thanh đang hiện đều **làm mới toàn bộ khoảng thời gian hiển thị**, bảo đảm thanh không biến mất giữa một chuỗi nhận XP liên tục. Khi không có lần nhận XP hoặc lên Level mới và thời lượng đã kết thúc, thanh được ẩn. Một lần nhận XP có thể đồng thời tạo sự kiện lên Level; không cần mặc định cộng dồn thời gian, chỉ đặt lại bộ đếm.
+- **[THAM SỐ INSPECTOR]** **Thời lượng hiển thị thanh XP** là tham số chỉnh được trong Unity Inspector với Tooltip tiếng Việt. Chưa chọn số giây mặc định, animation hiện/ẩn, lựa chọn thời gian thực hay thời gian World/Pause, vị trí hiển thị hoặc cách trình bày số XP trên thanh. Không tự áp giới hạn Inspector tùy tiện.
+- **[PHÂN BIỆT HÚT VÀ NHẬN XP]** Vật XP bắt đầu bay vào Player không phải sự kiện cộng XP; theo Q281, XP chỉ cộng khi vật XP chạm Player. Không làm mới thời gian chỉ vì vật đang nằm trong phạm vi hút hoặc đang bay; điều kiện kích hoạt được chốt là **nhận XP hoặc lên Level**.
+- **[GIỮ NGUYÊN HUD]** Giữ Q301 Level thường trực và thanh XP tạm thời; Q302 thanh HP và số HP hiện tại/tối đa thường trực; Q303 chỉ hai thanh đói/khát không số; Q304 không hiện vũ khí thường trực, xem Inventory; Q228 biểu tượng lượt nâng cấp khi có lượt. Q293 lên nhiều Level từ một lần nhận XP và giữ lượt chờ vẫn áp dụng.
+- **[TRẠNG THÁI]** Mới chốt GDD, chưa code/compile/test Unity; không sửa gameplay hoặc nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4235,5 +4246,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q302** | Cách hiển thị HP của Player trên HUD | A | Đã chốt — luôn hiện thanh HP kèm số HP hiện tại và tối đa |
 | **Q303** | Hiển thị đói và khát trên HUD | D + ghi chú | Đã chốt theo ghi chú — chỉ hiện 2 thanh, không số chi tiết |
 | **Q304** | Hiển thị vũ khí đang trang bị trên HUD | C | Đã chốt — không hiện biểu tượng/tên vũ khí thường trực, xem Inventory |
+| **Q305** | Thời gian hiển thị thanh XP trên HUD | A | Đã chốt — làm mới thời gian mỗi lần nhận XP/lên Level, thời lượng chỉnh Inspector |
 
-**Tổng kiểm kê:** 116 câu/mục truy vết bổ sung, **Q189–Q304**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q305**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 117 câu/mục truy vết bổ sung, **Q189–Q305**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q306**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
