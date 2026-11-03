@@ -2480,3 +2480,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Nếu cùng một loại nâng cấp có nhiều rarity, chọn phiên bản khác bậc để nâng cấp loại đã có sẽ cộng sức mạnh/cấp thế nào; trọng số chọn khi một loại có nhiều phiên bản thuộc cùng bậc; nội dung từng phiên bản, lượng thưởng, cách tương tác % HP và MaxHP. Không coi nhiều rarity tự động thành nhiều loại khác nhau để lấp thêm ô; hai thẻ thưởng sau khi toàn bộ nâng cấp khác Max Level vẫn chỉ là hai **loại**.
 
 **[TRẠNG THÁI]** Cập nhật tài liệu GDD tại commit `98e1f36d57d8eb4528990690f3d32f84ffc87a00` trên `ai-context`; chưa code/test Unity hoặc đổi `main`.
+
+## JM. GDD — Từng lần chọn thẻ áp hiệu lực độc lập, không liên kết độ hiếm giữa các lượt (03/11/2026)
+
+**[ĐÃ CHỐT — SỬA CÁCH HIỂU]** Người dùng đính chính “khi chọn 1 nâng cấp bất kể nó là bậc gì thì cộng chỉ số vô rồi lần sau cũng vậy chứ sao liên quan gì nhau mà lần trước với lần sau?”. Mỗi lần chọn áp dụng **độc lập** bộ chỉ số/hiệu ứng của phiên bản thẻ ở lượt đó. Rarity mô tả sức mạnh của lần chọn, **không nâng bậc, thay thế hoặc tính lại sức mạnh từ các lần đã nhận**. Ví dụ minh họa +10% rồi +25% cùng chỉ số thành tổng +35% trên cùng nền, không phải công thức lũy tiến hay nâng cấp lại phiên bản cũ. Những lựa chọn nhiều cấp/rarity riêng trước đây chỉ là giả thuyết từ câu hỏi sai, không phải quyết định.
+
+**[GIỮ NGUYÊN]** Rarity tùy bộ thông số phiên bản, 60/25/12/3, cùng loại không xuất hiện trùng trong bộ ba. Hồi máu và Nhận tiền ở chung pool, được lặp lại vô hạn, mỗi lượt thưởng đúng hiệu lực của phiên bản đó. Các nâng cấp trước đây vô hạn chuyển Max Level 50; không dùng giới hạn mềm. Chưa có quyết định Max Level 50 tính thế nào khi cùng loại có nhiều rarity (đếm số lần chọn cùng loại hay mức đếm khác) — hỏi một lần riêng, **không tự suy ra tính cấp của buff**.
+
+**[TÀI LIỆU NGUỒN]** GDD chính thức trên `ai-context`, commit `d50579aad214805775621747fa757cddf9206a04`. Chưa code/test Unity; không chỉnh `main`.
