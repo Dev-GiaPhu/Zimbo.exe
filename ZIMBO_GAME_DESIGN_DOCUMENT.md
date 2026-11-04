@@ -4551,6 +4551,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Hình thức và thời lượng hiển thị thông báo, hiệu ứng âm thanh/UI và các chi tiết kỹ thuật khác; không hỏi vi mô trừ khi cần quyết định gameplay quan trọng.
 - **[TRẠNG THÁI]** Chốt GDD; chưa code/compile/test Unity, không chỉnh nhánh `main`.
 
+#### Câu GDD Q346 — Mở rộng túi đồ trong quá trình chơi
+
+**[ĐÃ CHỐT — B: MỞ RỘNG INVENTORY BẰNG NÂNG CẤP, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q346 — Mở rộng túi đồ trong quá trình chơi: B. Mở rộng bằng nâng cấp”.
+
+- **[GAMEPLAY]** Player có thể **tăng số ô chứa vật phẩm (Inventory slots) nhờ nâng cấp** trong quá trình chơi; số ô không bị cố định suốt một World. Việc tăng số ô là hiệu quả của nâng cấp, **không mặc định** yêu cầu chế tạo hoặc trang bị túi lớn hơn.
+- **[TƯƠNG THÍCH CƠ CHẾ ĐÃ CHỐT]** Max Stack thông thường là 25 và công cụ/vũ khí có Max Stack = 1 theo §§58–59; nâng cấp số ô **không tự thay đổi Max Stack**. Khi túi không đủ chỗ, giữ luật nhặt một phần chồng theo §57, Q319–Q321 và Q345; nếu không thể chứa bất kỳ đơn vị nào, world pickup vẫn ở World và thông báo túi đầy. Mở rộng số ô giúp tăng sức chứa tổng mà không bỏ các luật đó.
+- **[CHƯA CHỐT]** Nâng cấp Inventory thuộc nhóm thẻ khi Player lên Level, vật phẩm hiếm hoặc cơ chế khác; số ô mỗi cấp nâng cấp, có/không giới hạn tổng số ô, ô mặc định ban đầu và bố cục UI. Không tự suy diễn nguồn nâng cấp chỉ từ chữ “nâng cấp”.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD; chưa code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4716,5 +4725,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q343** | Chọn dạng hàm tiệm cận | A (xác nhận sau D + ghi chú) | Đã chốt — dùng hàm mũ tiệm cận, hệ số chỉnh Inspector; công thức và hệ số cụ thể vẫn chưa chốt |
 | **Q344** | Cách điều chỉnh độ mạnh của đường cong | D + ghi chú | Không chọn số hệ số; dừng hỏi vi mô về đường cong, giữ hàm mũ tiệm cận và chuyển chi tiết kỹ thuật sang triển khai Unity |
 | **Q345** | Xử lý khi túi đồ Player đầy | A | Đã chốt — nếu không chứa được item thì không nhặt, để nguyên trong World và thông báo túi đầy; giữ luật nhặt một phần stack khi còn chỗ |
+| **Q346** | Mở rộng túi đồ trong quá trình chơi | B | Đã chốt — Player tăng số ô Inventory bằng nâng cấp; không mặc định yêu cầu chế tạo hoặc trang bị túi |
 
-**Tổng kiểm kê:** 157 câu/mục truy vết bổ sung, **Q189–Q345**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q346**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 158 câu/mục truy vết bổ sung, **Q189–Q346**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q347**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
