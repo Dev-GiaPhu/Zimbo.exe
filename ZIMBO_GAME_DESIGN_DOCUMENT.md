@@ -4523,12 +4523,14 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 #### Câu GDD Q343 — Lựa chọn dạng hàm tiệm cận
 
-**[CHƯA CHỐT — D + GHI CHÚ, 04/11/2026]** Người dùng trả lời nguyên văn: “GDD — Q343 — Chọn dạng hàm tiệm cận: D. Khác / Chưa quyết định. Ghi chú: tôi không biết, lựa chon cái nào phù hợp”.
+**[ĐÃ CHỐT — A: HÀM MŨ TIỆM CẬN, XÁC NHẬN SAU Q343 D, 04/11/2026]** Trả lời ban đầu của người dùng: “GDD — Q343 — Chọn dạng hàm tiệm cận: D. Khác / Chưa quyết định. Ghi chú: tôi không biết, lựa chon cái nào phù hợp”. AI đã tư vấn ưu tiên hàm mũ. Sau đó người dùng **chính thức xác nhận**: “GDD — Q343 — Xác nhận dạng hàm tiệm cận: A. Hàm mũ tiệm cận”. **Lựa chọn A thay thế trạng thái chưa chốt trước đó trong cùng Q343**, không tạo câu hỏi mới.
 
-- **[TRẠNG THÁI QUYẾT ĐỊNH]** Người dùng chưa chọn giữa hàm mũ tiệm cận, hàm phân thức hoặc chế độ chuyển đổi. Giữ **Q343 là chưa quyết định**, không đổi D thành A chỉ vì AI đưa ra khuyến nghị.
-- **[ĐỀ XUẤT AI — CHƯA ĐƯỢC DUYỆT]** Ưu tiên **hàm mũ tiệm cận** làm phương án triển khai khởi đầu do phù hợp Q334–Q342: đường cong mượt, hiệu quả phần tăng giảm dần, dễ cân chỉnh bằng hệ số Inspector, tiến tới giới hạn tối đa cố định. Một dạng minh họa có thể nghiên cứu là `R_tăng = R_gốc + (R_max - R_gốc) × (1 - exp(-k × x))`, với `x` biểu diễn tổng phần trăm tăng đã chuẩn hóa và `k` là hệ số điều chỉnh. **Đây không phải công thức đã chốt**; còn cần xử lý trường hợp R_gốc vượt trần, các hiệu ứng giảm và giới hạn dưới theo quy tắc đã duyệt.
-- **[GIỮ NGUYÊN]** Q329–Q342, bao gồm tổng hợp phần trăm tăng/giảm trên bán kính cơ sở, đường cong chỉ áp dụng phần tăng, bán kính tối thiểu và tối đa trong Inspector, Q340 giới hạn cứng, Q341 xử lý Min > Max và Q342 tiệm cận.
-- **[TRẠNG THÁI TRIỂN KHAI]** Chưa code/compile/test Unity, không thay đổi `main`. Nếu tiếp tục hỏi chính lựa chọn hàm Q343 thì dùng lại mã Q343 thay vì cấp mã mới.
+- **[ĐÃ CHỐT]** Dùng **hàm mũ tiệm cận** để tính hiệu quả tăng bán kính nhặt Player. Khi tổng phần trăm tăng lớn lên, bán kính tăng liên tục, mượt, tăng thêm ít dần và tiến tới giới hạn tối đa cố định trong Inspector. Đường cong không tự chạm chính xác trần chỉ do các hiệu ứng tăng theo Q342.
+- **[CẤU HÌNH]** Dùng một hoặc vài **hệ số chỉnh trong Unity Inspector** để hệ thống tự tính đường cong theo Q336, không yêu cầu chỉnh các điểm AnimationCurve thủ công.
+- **[GIỮ QUY TẮC ĐÃ CHỐT]** Q329–Q342: bán kính nhặt thuộc Player, không phải hút XP; hiệu ứng tăng/giảm theo % trên bán kính cơ sở và cộng dồn theo Q332; **chỉ phần tăng** đi qua hàm mũ, phần giảm không bị giảm hiệu quả; Min và Max cố định trong Inspector; Q340 áp giới hạn tối đa lên bán kính thực tế ngay cả khi cơ sở lớn hơn; Q341 tự nâng Max bằng Min nếu Min > Max.
+- **[VÍ DỤ CÔNG THỨC CHƯA CHỐT]** `R_tăng = R_gốc + (R_max - R_gốc) × (1 - exp(-k × x))` chỉ là biểu thức tham khảo cho trường hợp `R_gốc < R_max`; không phải công thức cuối cùng đã được duyệt. **[CHƯA CHỐT]** Phương trình hoàn chỉnh, cách quy đổi x từ tổng %, hệ số k mặc định và khoảng hợp lệ, thứ tự áp dụng giảm và clamp, trường hợp cơ sở lớn hơn trần.
+- **[TRẠNG THÁI]** Quyết định thiết kế; chưa code/compile/test Unity; không sửa `main`. Câu hỏi thực sự mới tiếp theo là **Q344**, không tăng chỉ mục cho việc sửa Q343.
+
 
 ---
 
@@ -4692,6 +4694,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q340** | Xử lý khi giới hạn tối đa thấp hơn bán kính cơ sở | B | Đã chốt — luôn khống chế bán kính nhặt thực tế không vượt mức tối đa, kể cả bán kính cơ sở lớn hơn |
 | **Q341** | Xử lý khi bán kính nhặt tối thiểu lớn hơn tối đa | B | Đã chốt — tự điều chỉnh giới hạn tối đa bằng giới hạn tối thiểu, giữ giá trị tối thiểu |
 | **Q342** | Cách đường cong đạt giới hạn tối đa | A | Đã chốt — đường cong tăng tiệm cận giới hạn tối đa, không chạm trần chính xác chỉ do tăng nâng cấp; giới hạn cứng Q340 vẫn có hiệu lực |
-| **Q343** | Chọn dạng hàm tiệm cận | D + ghi chú | Chưa quyết định — người dùng muốn tư vấn; AI đề xuất hàm mũ tiệm cận, chưa được duyệt |
+| **Q343** | Chọn dạng hàm tiệm cận | A (xác nhận sau D + ghi chú) | Đã chốt — dùng hàm mũ tiệm cận, hệ số chỉnh Inspector; công thức và hệ số cụ thể vẫn chưa chốt |
 
 **Tổng kiểm kê:** 155 câu/mục truy vết bổ sung, **Q189–Q343**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q344**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
