@@ -4731,8 +4731,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q349** | Thẻ nâng cấp vượt giới hạn ô Inventory | B | Đã chốt — loại khỏi ứng viên mọi thẻ +slot vượt số ô còn thiếu tới giới hạn tối đa; không xuất hiện trong lượt chọn |
 | **Q350** | Số ô Inventory ban đầu | B | Đã chốt — số ô ban đầu chỉnh được trong Unity Inspector; không cố định 10 ô hoặc mặc định theo độ khó |
 | **Q351** | Sắp xếp vật phẩm trong Inventory | C | Đã chốt — kết hợp kéo thả thủ công và nút sắp xếp tự động |
+| **Q352** | Gom Stack khi tự động sắp xếp Inventory | A | Đã chốt — tự gom Stack cùng loại đến giới hạn Stack, đồng thời sắp xếp lại Inventory |
 
-**Tổng kiểm kê:** 163 câu/mục truy vết bổ sung, **Q189–Q351**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q352**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 164 câu/mục truy vết bổ sung, **Q189–Q352**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q353**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -4758,3 +4759,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q351 — Sắp xếp vật phẩm trong Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — C]** Player có thể kéo thả các vật phẩm giữa các slot Inventory để tự sắp xếp. Đồng thời Inventory có nút tự động sắp xếp. Hai cách cùng tồn tại. Giữ Max Stack và giới hạn số ô đã chốt Q345–Q350. Quy tắc thứ tự sắp xếp tự động và gom stack chưa chốt; chưa có code hoặc test Unity. Câu kế tiếp Q352.
+
+
+### Q352 — Tự động gom Stack khi sắp xếp Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn “GDD — Q352 — Tự động gom Stack khi sắp xếp Inventory: A. Tự gom Stack và sắp xếp Inventory”. Nhấn nút tự động sắp xếp sẽ **gom các Stack cùng loại** đến giới hạn số lượng của một Stack, đồng thời **sắp xếp lại vật phẩm**. Ví dụ hai Stack gỗ 10 và 12 có Max Stack 25 sẽ thành một Stack 22 và giải phóng ô còn lại. Không làm vượt Max Stack (25 với vật phẩm thông thường, 1 với vũ khí/công cụ theo luật hiện hành); không thêm hoặc mất vật phẩm. Giữ kéo thả thủ công Q351. **[CHƯA CHỐT]** Quy tắc ưu tiên thứ tự khi tự sắp xếp. **[TRẠNG THÁI]** Chỉ GDD, chưa code/test Unity, không sửa main. Câu kế tiếp **Q353**.
