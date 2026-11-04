@@ -4727,10 +4727,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q345** | Xử lý khi túi đồ Player đầy | A | Đã chốt — nếu không chứa được item thì không nhặt, để nguyên trong World và thông báo túi đầy; giữ luật nhặt một phần stack khi còn chỗ |
 | **Q346** | Mở rộng túi đồ trong quá trình chơi | B | Đã chốt — Player tăng số ô Inventory bằng nâng cấp; không mặc định yêu cầu chế tạo hoặc trang bị túi |
 | **Q347** | Nguồn nâng cấp mở rộng Inventory | A + ghi chú | Đã chốt — qua thẻ nâng cấp; có loại cộng +1, +2, +3 hoặc +4 ô tùy thẻ |
+| **Q348** | Giới hạn tối đa số ô Inventory | B + ghi chú | Đã chốt — giới hạn số ô tối đa chỉnh Unity Inspector; khi đạt giới hạn, các thẻ tăng slot không xuất hiện nữa |
 
-**Tổng kiểm kê:** 159 câu/mục truy vết bổ sung, **Q189–Q347**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q348**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 160 câu/mục truy vết bổ sung, **Q189–Q348**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q349**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng chọn: “GDD — Q347 — Nguồn nâng cấp mở rộng Inventory: A. Qua hệ thống thẻ nâng cấp”; ghi chú: “thẻ sẽ có dạng +1 ô đồ, 2/3/4 tuỳ theo loại thẻ”. Theo đó số ô Inventory của Player tăng nhờ **thẻ nâng cấp** thuộc hệ thống lựa chọn nâng cấp đã có (lên Level và lượt chọn thẻ nhận từ World). Các loại thẻ mở rộng Inventory có mức cộng **+1, +2, +3 hoặc +4 ô** tùy loại thẻ; mỗi thẻ cộng đúng số ô ghi trên thẻ. Không tự thay bằng item mở rộng túi nhặt trực tiếp hay yêu cầu Crafting/trang bị túi. Giữ nguyên cơ chế Max Stack và nhặt vật phẩm đã duyệt, không suy ra tăng sức chứa mỗi stack. **[CHƯA CHỐT]** Số ô Inventory ban đầu, giới hạn số ô cuối cùng, cách phân bổ độ hiếm/xác suất và cấp của từng loại thẻ, quy tắc các mức thẻ xuất hiện; chưa có code/test Unity. Câu hỏi mới tiếp theo: **Q348**.
+
+
+### Q348 — Giới hạn số ô Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ]** Người dùng xác nhận: “GDD — Q348 — Giới hạn số ô Inventory: B. Có giới hạn tối đa chỉnh Inspector”; ghi chú: “khi đạt giới hạn ô đồ thì không ra thẻ nâng slot nữa”. Số ô Inventory của Player có **giới hạn tối đa cấu hình trong Unity Inspector**. Khi số ô đã đạt giới hạn đó, mọi thẻ nâng số ô Inventory **không còn là ứng viên xuất hiện** trong những lần lựa chọn thẻ nâng cấp tiếp theo; không lãng phí lựa chọn vào thẻ không còn tác dụng. Các thẻ tăng ô có mức +1/+2/+3/+4 đã chốt Q347. **[CHƯA CHỐT]** Giá trị số ô khởi đầu, trị số mặc định giới hạn tối đa, cách xử lý khi số ô còn thiếu nhỏ hơn mức cộng của thẻ (ví dụ còn 1 ô đến trần nhưng có thẻ +4), phân bố thẻ và giao diện. Không suy diễn rằng mọi thẻ tăng ô đều biến mất trước khi chạm trần, cũng không tự cho phép vượt trần. **[TRẠNG THÁI]** Thiết kế GDD, chưa code/compile/test Unity; không thay đổi main. Mã câu hỏi mới tiếp theo Q349.
