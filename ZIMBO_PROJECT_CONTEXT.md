@@ -3040,3 +3040,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NY. Q369 — Không tự bổ sung Stack vào Hotbar số 4 (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng: “GDD — Q369 — Tự bổ sung vật phẩm vào Hotbar: B. Ô 4 trống, Player tự kéo Stack mới”. Khi dùng hết Stack ở ô số 4, ô trống và **không tự lấy Stack cùng loại từ Inventory**; Player tự kéo Stack mới vào. Ô 4 vẫn là ô đang chọn theo Q367, giữ chuột không tiếp tục dùng khi trống theo Q368. Chưa quyết hành vi thay thế đồ khi ô đang có vật phẩm. Chỉ GDD, chưa code/test Unity, không sửa `main`. Tiếp tục **Q370**.
+
+
+## NZ. Q370 — Hoán đổi Hotbar với ô Inventory nguồn (04/11/2026)
+
+**[ĐÃ CHỐT — A]** User chọn “GDD — Q370 — Thay thế vật phẩm đang có trong Hotbar: A. Hoán đổi với ô Inventory nguồn”. Kéo item từ ô Inventory vào ô Hotbar đã chứa item hợp lệ thì hai item **hoán đổi trực tiếp**: item mới vào Hotbar, item cũ chuyển về **đúng ô Inventory vừa lấy item mới**. Không buộc tháo trước và không tìm ô trống khác; phải giữ dữ liệu/số lượng, không nhân bản hay làm mất vật phẩm. Giữ hạn chế loại ô Q364–Q365. Quy tắc khi cả hai Stack ô 4 là cùng loại chưa chốt. Chỉ GDD, chưa code/test Unity; không sửa `main`. Tiếp theo **Q371**.
