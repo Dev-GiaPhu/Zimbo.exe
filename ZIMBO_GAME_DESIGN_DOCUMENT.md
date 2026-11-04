@@ -4735,8 +4735,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q353** | Thứ tự tự động sắp xếp Inventory | C | Đã chốt — cho Player chọn nhiều kiểu sắp xếp như theo nhóm, tên hoặc số lượng; vẫn tự gom Stack theo Q352 |
 | **Q354** | Chia Stack vật phẩm trong Inventory | D + ghi chú | Đã chốt định hướng — thao tác quản lý/chia Stack tương tự Minecraft; chưa mặc định sao chép mọi phím tắt hay chức năng ngoài phạm vi chia Stack |
 | **Q355** | Trạng thái World khi mở Inventory | B | Đã chốt — World không Pause, tiếp tục hoạt động bình thường; Zimbo vẫn di chuyển và tấn công |
+| **Q356** | Điều khiển Player khi mở Inventory | B | Đã chốt — di chuyển bằng WASD, không tấn công khi Inventory mở |
 
-**Tổng kiểm kê:** 167 câu/mục truy vết bổ sung, **Q189–Q355**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q356**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 168 câu/mục truy vết bổ sung, **Q189–Q356**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q357**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -4782,3 +4783,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q355 — Trạng thái World khi mở Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng trả lời: “GDD — Q355 — Trạng thái World khi mở Inventory: B. World tiếp tục hoạt động bình thường”. Khi Player mở Inventory, **không tạm dừng hoặc đóng băng World**: thời gian World, hành vi và hoạt động gameplay tiếp tục chạy như bình thường, bao gồm Zimbo tiếp tục di chuyển và tấn công Player khi có điều kiện. Quyết định này áp dụng trực tiếp cho trải nghiệm chơi đơn V1; không mặc định nút Inventory là Pause. **[CHƯA CHỐT]** Player còn được điều khiển di chuyển/bắn khi Inventory đang mở không, chuyển focus chuột giữa gameplay và UI, cách đóng UI. Không suy ra rằng mở Inventory bảo vệ Player khỏi sát thương. **[TRẠNG THÁI]** Chỉ GDD, chưa triển khai/test Unity, không sửa main. Câu hỏi tiếp theo **Q356**.
+
+
+### Q356 — Điều khiển Player khi mở Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Khi Inventory mở, Player vẫn di chuyển bằng WASD nhưng không thể tấn công. Chuột phục vụ thao tác Inventory, không dùng để bắn/đánh. Theo Q355, World vẫn hoạt động và Zimbo vẫn di chuyển/tấn công; Player không được miễn sát thương. Chưa code/test Unity, không sửa main. Câu kế tiếp Q357.
