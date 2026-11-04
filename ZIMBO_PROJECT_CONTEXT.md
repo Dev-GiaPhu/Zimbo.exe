@@ -3055,3 +3055,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OB. Q372 — Cuộn chuột chọn Hotbar và quay vòng (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q372 — Chuyển đổi ô Hotbar bằng con lăn chuột: A. Cuộn chuột chuyển giữa 4 ô và quay vòng”. Cuộn con lăn chuột chọn lần lượt 4 ô Hotbar, từ ô 4 cuộn tiếp sẽ quay về ô 1 và ngược lại từ ô 1 quay sang ô 4; vẫn có phím số 1–4. Chọn ô không đồng nghĩa sử dụng vật phẩm (Q366), áp dụng cấu trúc Q364–Q365. Chưa quyết hành vi cuộn khi Inventory mở; chưa code/test Unity, không sửa `main`. Tiếp theo **Q373**.
+
+
+## OC. Q373 — Kéo trang bị từ Hotbar về ô trống Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q373 — Tháo trang bị khỏi Hotbar: A. Kéo từ Hotbar vào ô trống Inventory”. Tháo đồ bằng cách **kéo từ Hotbar vào ô trống của Inventory**; vật phẩm chuyển sang ô đích, ô Hotbar nguồn trở thành trống, không nhân bản/mất item. Không thiết lập nhấp chuột phải tháo nhanh. Không ảnh hưởng quy tắc hoán đổi Q370 hay gộp Stack cùng loại Q371. Chưa quyết cách tháo khi Inventory hết ô trống, trạng thái chọn Hotbar sau tháo và chuyển giữa Hotbar. Mới là GDD; chưa code/test Unity, không sửa `main`. Tiếp theo **Q374**.
