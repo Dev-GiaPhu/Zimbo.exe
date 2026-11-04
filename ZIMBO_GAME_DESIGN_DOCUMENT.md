@@ -4805,3 +4805,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q359 — Vị trí vật phẩm khi thả ra World (04/11/2026)
 
 **[ĐÃ CHỐT — A]** User chọn “GDD — Q359 — Vị trí vật phẩm khi thả ra World: A. Tại chân Player”. Vật phẩm được thả từ Inventory xuất hiện tại chân Player, không mặc định xuất hiện phía trước hay tại vị trí con trỏ chuột. Áp dụng cả cách thả từng item và cả Stack theo Q358, bằng thao tác Q357. Cần bảo đảm vị trí spawn hợp lệ về va chạm khi triển khai. Chưa code/test Unity, không sửa main. Câu kế tiếp Q360.
+
+
+### Q360 — Thời gian tồn tại của vật phẩm thả ra World (04/11/2026)
+
+**[ĐÃ CHỐT NGUYÊN TẮC — D + GHI CHÚ]** Người dùng trả lời nguyên văn: “GDD — Q360 — Thời gian tồn tại của vật phẩm thả ra World: D. Khác / Chưa quyết định. Ghi chú: giống như các vật phẩm khác”. **Vật phẩm Player chủ động thả từ Inventory không có cơ chế tồn tại hoặc tự xóa riêng**, mà tuân theo **quy tắc vòng đời chung dành cho world pickup/vật phẩm khác cùng loại** trong World; không phụ thuộc vào cách thả từng item hay cả Stack (Q357–Q359). Không diễn giải ghi chú thành chọn A/B/C, không tự ấn định số giây, không mặc nhiên áp thời hạn 60 giây riêng của **vật tiền** (Q316) hoặc quy tắc **XP** (Q284) cho mọi item. Khi đặc tả vòng đời chung của item được xác định/triển khai, vật phẩm thả từ Inventory dùng đúng cùng quy tắc đó. **[CHƯA CHỐT RIÊNG]** Thời hạn và chi tiết xử lý vòng đời chung của vật phẩm thông thường nếu chưa có quyết định chung khác; không hỏi lặp thời gian riêng cho nguồn thả. **[TRẠNG THÁI]** GDD, chưa code/test Unity; không thay đổi `main`. Câu kế tiếp Q361.
