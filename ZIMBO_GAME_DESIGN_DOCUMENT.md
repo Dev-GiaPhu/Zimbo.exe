@@ -4532,6 +4532,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[TRẠNG THÁI]** Quyết định thiết kế; chưa code/compile/test Unity; không sửa `main`. Câu hỏi thực sự mới tiếp theo là **Q344**, không tăng chỉ mục cho việc sửa Q343.
 
 
+#### Câu GDD Q344 — Mức độ cấu hình đường cong tăng bán kính nhặt
+
+**[D + GHI CHÚ, 04/11/2026 — DỪNG HỎI CHI TIẾT KỸ THUẬT]** Người dùng trả lời: “GDD — Q344 — Cách điều chỉnh độ mạnh của đường cong: D. Khác / Chưa quyết định. Ghi chú: sao phức tạp vậy 1 cái đường cong tiệm cận cái tối đa thoi hỏi nhiều vl”.
+
+- **[Ý ĐỊNH RÕ RÀNG]** Người dùng muốn **một cơ chế đường cong tăng bán kính nhặt tiệm cận giới hạn tối đa đơn giản**, không cần thêm chuỗi câu hỏi về việc có một hay hai hệ số, cách tham số hóa hoặc tinh chỉnh công thức.
+- **[HƯỚNG XỬ LÝ]** Giữ nguyên tất cả lựa chọn đã chốt Q329–Q343, nhất là Q343 chọn hàm mũ tiệm cận, Q336 hệ số có thể chỉnh Inspector và Q339 giới hạn trên cố định Inspector. **Giao chi tiết số hệ số, lựa chọn công thức thực thi và giá trị mặc định cho giai đoạn lập trình/cân bằng gameplay**, với tiêu chí đơn giản và đáp ứng đúng hành vi đã duyệt; không coi phương án A/B/C của Q344 là được người dùng lựa chọn.
+- **[QUY TẮC LÀM VIỆC]** Không tiếp tục hỏi các câu nhỏ về toán học, đường cong, hệ số hoặc ngoại lệ của cùng cơ chế; chỉ hỏi lại khi xuất hiện lựa chọn gameplay thực sự cần chủ dự án quyết định. Không tự chọn một đáp án Q344 rồi gán cho người dùng. Nếu chuyển sang chủ đề GDD khác về sau, mã câu mới kế tiếp là Q345.
+- **[TRẠNG THÁI]** Đã ghi nhận ý kiến, không sửa `main`, chưa code/compile/test Unity.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4695,5 +4704,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q341** | Xử lý khi bán kính nhặt tối thiểu lớn hơn tối đa | B | Đã chốt — tự điều chỉnh giới hạn tối đa bằng giới hạn tối thiểu, giữ giá trị tối thiểu |
 | **Q342** | Cách đường cong đạt giới hạn tối đa | A | Đã chốt — đường cong tăng tiệm cận giới hạn tối đa, không chạm trần chính xác chỉ do tăng nâng cấp; giới hạn cứng Q340 vẫn có hiệu lực |
 | **Q343** | Chọn dạng hàm tiệm cận | A (xác nhận sau D + ghi chú) | Đã chốt — dùng hàm mũ tiệm cận, hệ số chỉnh Inspector; công thức và hệ số cụ thể vẫn chưa chốt |
+| **Q344** | Cách điều chỉnh độ mạnh của đường cong | D + ghi chú | Không chọn số hệ số; dừng hỏi vi mô về đường cong, giữ hàm mũ tiệm cận và chuyển chi tiết kỹ thuật sang triển khai Unity |
 
-**Tổng kiểm kê:** 155 câu/mục truy vết bổ sung, **Q189–Q343**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q344**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 156 câu/mục truy vết bổ sung, **Q189–Q344**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q345**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
