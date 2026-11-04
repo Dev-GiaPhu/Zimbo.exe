@@ -4454,6 +4454,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Phương trình/định dạng đường cong (ví dụ AnimationCurve hay tham số của hàm), độ cong và cách chỉnh Inspector, có hoặc không bán kính tối đa tuyệt đối, vị trí đường cong trong chuỗi tính toán khi có cả buff lẫn debuff, trường hợp giới hạn tối thiểu, và trị số cân bằng. Chưa gán công thức cụ thể vì người dùng mới duyệt **dạng hành vi** chứ chưa chọn cách tham số hóa.
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa có code/compile/test Unity; không sửa `main`.
 
+#### Câu GDD Q336 — Cấu hình đường cong giảm hiệu quả tăng bán kính nhặt
+
+**[ĐÃ CHỐT — B: DÙNG HỆ SỐ GIẢM DẦN ĐỂ TỰ TÍNH ĐƯỜNG CONG MƯỢT, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q336 — Cách cấu hình đường cong giảm dần: B. Hệ số giảm dần tự tính đường cong mượt”.
+
+- **[CÁCH CẤU HÌNH]** Sử dụng **một hoặc một vài hệ số cấu hình trong Unity Inspector** để hệ thống tự tính đường cong giảm hiệu quả tăng bán kính nhặt, thay vì yêu cầu người dùng chỉnh các điểm điều khiển `AnimationCurve` thủ công. Đường cong phải liên tục, mượt và cho hiệu quả phần tăng thêm giảm khi bán kính đã lớn, theo Q334–Q335.
+- **[KHÔNG THAY ĐỔI QUYẾT ĐỊNH CŨ]** Q329–Q333 vẫn có hiệu lực: phạm vi nhặt thuộc Player, khác phạm vi hút XP; bán kính cơ sở cấu hình trong Inspector; hiệu ứng tăng/giảm tính theo phần trăm bán kính cơ sở và cộng đại số; bán kính tối thiểu cố định chỉnh Inspector. Cách chuyển đổi từ tổng phần trăm sang mức tăng hiệu lực sau giảm dần chưa được xác định, không tự viết lại Q332.
+- **[CHƯA CHỐT]** Công thức toán học cụ thể, tên và số lượng hệ số, giới hạn hợp lệ/giá trị mặc định của hệ số, có hay không giới hạn bán kính tối đa tuyệt đối, cách kết hợp tăng/giảm và bán kính tối thiểu. Không tự ấn định đường cong mũ, logarithm hoặc dạng khác chỉ từ việc chọn phương án B.
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4609,5 +4618,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q333** | Giới hạn bán kính nhặt tối thiểu của Player | B | Đã chốt — bán kính tối thiểu cố định chỉnh Inspector; áp giới hạn sau phép cộng dồn % |
 | **Q334** | Giới hạn bán kính nhặt tối đa và hiệu quả tăng giảm dần | D + ghi chú | Chốt định hướng — bán kính càng lớn thì phần tăng thêm càng nhỏ; chưa chọn công thức hoặc giới hạn tối đa tuyệt đối |
 | **Q335** | Cách giảm hiệu quả tăng bán kính nhặt | A | Đã chốt — hiệu quả phần tăng bán kính giảm dần liên tục theo đường cong mượt; công thức và tham số chưa chốt |
+| **Q336** | Cách cấu hình đường cong giảm dần | B | Đã chốt — chỉnh một hoặc vài hệ số trong Inspector để hệ thống tự tính đường cong mượt; công thức và thông số chưa chốt |
 
-**Tổng kiểm kê:** 147 câu/mục truy vết bổ sung, **Q189–Q335**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q336**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 148 câu/mục truy vết bổ sung, **Q189–Q336**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q337**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
