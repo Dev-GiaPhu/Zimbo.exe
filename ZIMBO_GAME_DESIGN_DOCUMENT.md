@@ -4334,8 +4334,29 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KIỂM TRA TRÙNG PHÍM]** Khi Player gán lại một phím cho hành động gameplay trong Settings theo Q323 mà phím đó **đã được gán cho một hành động khác**, hệ thống **không chấp nhận cấu hình trùng**.
 - **[THÔNG BÁO VÀ CHỌN LẠI]** Hiện **cảnh báo trùng phím**, yêu cầu Player chọn một phím khác không xung đột. Không tự động hoán đổi phím giữa hai hành động và không cho lưu một cấu hình có gán trùng. Các gán phím hợp lệ đang có được giữ nguyên khi lần gán mới bị từ chối, tránh vô tình làm mất chức năng điều khiển.
 - **[KẾ THỪA]** Q322 tiếp tục dùng **F làm phím nhặt vật phẩm mặc định**; Q323 cho phép đổi tất cả phím điều khiển gameplay trên PC. Q324 chỉ quyết định xử lý **xung đột gán phím** trong Settings, không đổi logic gameplay hoặc các hành động đã có.
-- **[CHƯA CHỐT]** Xử lý nhiều binding thuộc cùng một hành động, các ngữ cảnh điều khiển tách biệt, phím/tổ hợp phím đặc biệt, cách lưu thiết lập và khôi phục mặc định, nội dung/hình thức cảnh báo chi tiết và xử lý nếu phím được nhấn để hủy thao tác gán. Không tự áp dụng Q324 lên nút chuột/gamepad khi phạm vi remapping đó chưa được chốt.
+- **[CHƯA CHỐT]** Xử lý nhiều binding thuộc cùng một hành động, các ngữ cảnh điều khiển tách biệt, phím/tổ hợp phím đặc biệt, nội dung/hình thức cảnh báo chi tiết và thao tác hủy gán phím. Q325 đã chốt cách lưu cấu hình; Q326 đã chốt nút khôi phục toàn bộ về mặc định và xử lý nếu phím được nhấn để hủy thao tác gán. Không tự áp dụng Q324 lên nút chuột/gamepad khi phạm vi remapping đó chưa được chốt.
 - **[TRẠNG THÁI]** Quyết định GDD; chưa code/compile/test Unity, không sửa `main`.
+
+
+#### Câu GDD Q325 — Phạm vi lưu cấu hình gán lại phím
+
+**[ĐÃ CHỐT — A, 04/11/2026]** Người dùng xác nhận: “GDD — Q325 — Phạm vi lưu cấu hình gán lại phím: A. Lưu trên thiết bị, áp dụng cho mọi World và giữ sau khi mở lại game”.
+
+- **[LƯU CỤC BỘ]** Cấu hình phím đã gán lại được lưu trên thiết bị, vẫn có hiệu lực sau khi thoát và mở lại game.
+- **[DÙNG CHUNG]** Cấu hình dùng chung mọi World trên thiết bị; tạo World mới, tải World khác hoặc xóa World không tự làm thay đổi cấu hình phím. Không lưu riêng theo World Save.
+- **[KẾ THỪA]** Giữ Q322: phím nhặt mặc định F; Q323: có thể đổi tất cả phím gameplay PC; Q324: không cho gán trùng, cảnh báo chọn lại.
+- **[CHƯA CHỐT]** Kỹ thuật lưu, hỗ trợ đồng bộ giữa các thiết bị và các thiết lập quản lý tài khoản; không tự suy ra có cloud sync.
+- **[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity; không sửa `main`.
+
+#### Câu GDD Q326 — Khôi phục phím điều khiển mặc định
+
+**[ĐÃ CHỐT — A, 04/11/2026]** Người dùng xác nhận: “GDD — Q326 — Khôi phục phím điều khiển mặc định: A. Có nút khôi phục tất cả phím về mặc định”.
+
+- **[KHÔI PHỤC TOÀN BỘ]** Trong Settings có **nút khôi phục tất cả phím điều khiển về mặc định**. Nút áp dụng cho toàn bộ cấu hình gán phím gameplay trên PC, không chỉ phím nhặt vật phẩm.
+- **[BỘ PHÍM MẶC ĐỊNH]** Khi dùng chức năng này, các gán phím quay về cấu hình mặc định của game. Phím nhặt trở lại **F** theo Q322; những phím mặc định khác giữ theo thiết lập chính thức của các hành động tương ứng, không tự sáng tạo giá trị.
+- **[GIỮ QUY TẮC LƯU]** Q325 đã chốt cấu hình gán phím lưu trên thiết bị và dùng chung mọi World; việc khôi phục mặc định thuộc cùng phạm vi cấu hình, không thay đổi World Save hoặc dữ liệu gameplay. Q324 cấm xung đột gán phím vẫn áp dụng.
+- **[CHƯA CHỐT]** Có yêu cầu hộp thoại xác nhận trước khi khôi phục, cho phép hoàn tác và chi tiết cách báo thao tác hoàn tất hay không.
+- **[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity; không sửa `main`.
 
 ---
 
@@ -4481,5 +4502,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q322** | Phím nhặt vật phẩm mặc định và mong muốn đổi phím | B + ghi chú | Đã chốt F mặc định; phạm vi Settings được làm rõ ở Q323 |
 | **Q323** | Phạm vi cho phép đổi phím trong Settings | A | Đã chốt — tất cả phím điều khiển gameplay trên PC có thể gán lại trong Settings |
 | **Q324** | Xử lý khi gán trùng phím trong Settings | A | Đã chốt — chặn gán trùng, cảnh báo và yêu cầu Player chọn phím khác |
+| **Q325** | Phạm vi lưu cấu hình gán lại phím | A | Đã chốt — lưu trên thiết bị, dùng chung mọi World và giữ sau khi mở lại game |
+| **Q326** | Khôi phục phím điều khiển mặc định | A | Đã chốt — có nút khôi phục toàn bộ phím điều khiển về mặc định |
 
-**Tổng kiểm kê:** 136 câu/mục truy vết bổ sung, **Q189–Q324**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q325**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 138 câu/mục truy vết bổ sung, **Q189–Q326**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q327**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
