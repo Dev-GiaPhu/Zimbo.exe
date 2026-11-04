@@ -3050,3 +3050,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OA. Q371 — Gộp Stack cùng loại vào Hotbar số 4 (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng: “GDD — Q371 — Gộp Stack vật phẩm trong ô Hotbar số 4: A. Tự gộp đến Max Stack, phần dư ở Inventory”. Khi Player chủ động kéo Stack cùng loại từ Inventory vào ô Hotbar 4 đã có Stack, **tự gộp đến Max Stack**, phần dư ở **ô Inventory nguồn**, bảo toàn tổng số lượng. Đây là ngoại lệ cụ thể của Q370 (hoán đổi khi thay thế); không đồng nghĩa tự nạp đồ từ Inventory khi sử dụng hết, vốn bị Q369 loại trừ. Không chỉnh main; mới GDD, chưa code/test Unity. Câu kế tiếp **Q372**.
+
+
+## OB. Q372 — Cuộn chuột chọn Hotbar và quay vòng (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q372 — Chuyển đổi ô Hotbar bằng con lăn chuột: A. Cuộn chuột chuyển giữa 4 ô và quay vòng”. Cuộn con lăn chuột chọn lần lượt 4 ô Hotbar, từ ô 4 cuộn tiếp sẽ quay về ô 1 và ngược lại từ ô 1 quay sang ô 4; vẫn có phím số 1–4. Chọn ô không đồng nghĩa sử dụng vật phẩm (Q366), áp dụng cấu trúc Q364–Q365. Chưa quyết hành vi cuộn khi Inventory mở; chưa code/test Unity, không sửa `main`. Tiếp theo **Q373**.
