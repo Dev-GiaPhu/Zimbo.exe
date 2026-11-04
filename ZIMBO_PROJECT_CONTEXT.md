@@ -3065,3 +3065,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OD. Q374 — Không tháo Hotbar khi Inventory hết ô trống (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng: “GDD — Q374 — Tháo trang bị khi Inventory đầy: A. Không cho tháo vào Inventory, giữ nguyên trong Hotbar”. Nếu thao tác tháo từ Hotbar về Inventory theo Q373 mà Inventory không có ô trống, **không tháo**: item vẫn ở ô Hotbar, không tự thả World, không xóa hay chuyển sang ô khác. Q370 vẫn cho phép hoán đổi khi kéo item hợp lệ từ Inventory vào Hotbar đã có trang bị; đây không phải thao tác tháo. Chưa chốt trường hợp tháo bằng gộp Stack vào ô Inventory đã có item cùng loại. Chỉ GDD; chưa code/test Unity, không sửa `main`. Tiếp theo **Q375**.
+
+
+## OE. Q375 — Tự gộp Stack khi tháo từ Hotbar ô 4 vào Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q375 — Gộp Stack khi tháo vật phẩm khỏi Hotbar: A. Tự gộp đến Max Stack, phần dư giữ trong Hotbar”. Khi kéo Stack từ Hotbar ô số 4 vào một ô Inventory đã có cùng loại và còn dung lượng, hệ thống **tự gộp tới Max Stack của vật phẩm**, phần không chứa được **giữ nguyên trong ô Hotbar số 4**; không làm mất hoặc nhân bản vật phẩm. Nếu toàn bộ số lượng chuyển vừa thì Hotbar ô 4 trở thành trống. Đây là thao tác khác Q371 (kéo Inventory → Hotbar), và là ngoại lệ đối với Q373–Q374 về tháo sang ô trống/không tháo khi Inventory đầy. Chỉ chốt thiết kế GDD; chưa có bằng chứng triển khai hoặc test Unity, không thay đổi nhánh `main`. **Câu tiếp theo: Q376.**
