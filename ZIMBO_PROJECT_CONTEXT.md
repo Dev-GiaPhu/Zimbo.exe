@@ -2938,3 +2938,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## ND. Q348 — Inventory có số ô tối đa chỉnh Inspector, đạt trần thì ẩn thẻ tăng ô (04/11/2026)
 
 **[ĐÃ CHỐT — B + GHI CHÚ]** “GDD — Q348 — Giới hạn số ô Inventory: B. Có giới hạn tối đa chỉnh Inspector”; ghi chú: “khi đạt giới hạn ô đồ thì không ra thẻ nâng slot nữa”. Inventory của Player có giới hạn số slot tối đa chỉnh trong Unity Inspector. Khi Player đạt trần, các thẻ nâng slot +1/+2/+3/+4 (Q347) bị loại khỏi pool thẻ nâng cấp; không xuất hiện nữa. **[CHƯA CHỐT]** Số ô ban đầu, giới hạn mặc định, xử lý một thẻ cộng nhiều ô khi chỉ còn ít ô tới trần. Các quyết định Q345–Q347 và Stack giữ nguyên. **[TRẠNG THÁI]** Chỉ GDD; chưa code/test Unity, không sửa main. Mã tiếp theo Q349.
+
+
+## NE. Q349 — Thẻ tăng ô vượt giới hạn bị loại khỏi pool lựa chọn (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q349 — Xử lý thẻ nâng cấp vượt giới hạn ô Inventory: B. Thẻ vượt số ô còn thiếu không được xuất hiện”. Trước khi sinh ba thẻ lựa chọn từ hệ nâng cấp hiện hữu, loại mọi thẻ tăng ô Inventory có mức +slot lớn hơn số ô còn thiếu đến giới hạn tối đa đã đặt tại Inspector (Q348). Ví dụ 19/20: chỉ +1 hợp lệ; +2/+3/+4 không xuất hiện; đạt trần: mọi thẻ tăng ô đều không xuất hiện. Không tự cắt phần dư, không cho vượt trần. **[CHƯA CHỐT]** Số ô ban đầu, giới hạn mặc định và tỷ lệ/độ hiếm từng thẻ. **[TRẠNG THÁI]** Chỉ GDD; chưa code/test Unity, không sửa main. Mã mới tiếp theo **Q350**.
