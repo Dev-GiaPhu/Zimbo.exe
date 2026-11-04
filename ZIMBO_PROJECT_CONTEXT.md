@@ -3060,3 +3060,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OC. Q373 — Kéo trang bị từ Hotbar về ô trống Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q373 — Tháo trang bị khỏi Hotbar: A. Kéo từ Hotbar vào ô trống Inventory”. Tháo đồ bằng cách **kéo từ Hotbar vào ô trống của Inventory**; vật phẩm chuyển sang ô đích, ô Hotbar nguồn trở thành trống, không nhân bản/mất item. Không thiết lập nhấp chuột phải tháo nhanh. Không ảnh hưởng quy tắc hoán đổi Q370 hay gộp Stack cùng loại Q371. Chưa quyết cách tháo khi Inventory hết ô trống, trạng thái chọn Hotbar sau tháo và chuyển giữa Hotbar. Mới là GDD; chưa code/test Unity, không sửa `main`. Tiếp theo **Q374**.
+
+
+## OD. Q374 — Không tháo Hotbar khi Inventory hết ô trống (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng: “GDD — Q374 — Tháo trang bị khi Inventory đầy: A. Không cho tháo vào Inventory, giữ nguyên trong Hotbar”. Nếu thao tác tháo từ Hotbar về Inventory theo Q373 mà Inventory không có ô trống, **không tháo**: item vẫn ở ô Hotbar, không tự thả World, không xóa hay chuyển sang ô khác. Q370 vẫn cho phép hoán đổi khi kéo item hợp lệ từ Inventory vào Hotbar đã có trang bị; đây không phải thao tác tháo. Chưa chốt trường hợp tháo bằng gộp Stack vào ô Inventory đã có item cùng loại. Chỉ GDD; chưa code/test Unity, không sửa `main`. Tiếp theo **Q375**.
