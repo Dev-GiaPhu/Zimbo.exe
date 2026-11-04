@@ -3030,3 +3030,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NW. Q367 — Giữ ô Hotbar số 4 sau sử dụng (04/11/2026)
 
 **ĐÃ CHỐT A:** Sau khi dùng vật phẩm ở ô 4, Player tiếp tục chọn ô 4, không tự trở lại trang bị trước đó. Player chủ động chuyển ô khác, kể cả khi vật phẩm đã hết. Cách nhấn giữ chuột và phản hồi khi ô rỗng chưa chốt. Chưa triển khai/test Unity. Tiếp theo Q368.
+
+
+## NX. Q368 — Giữ chuột trái để dùng liên tục vật phẩm Hotbar số 4 (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng chọn “GDD — Q368 — Sử dụng liên tục vật phẩm ở ô Hotbar số 4: B. Giữ chuột tự sử dụng liên tục theo thời gian”. Khi ô 4 được chọn theo Q366, giữ chuột trái sẽ dùng lặp lại vật phẩm hợp lệ với khoảng cách thời gian giữa các lần, không cần click lại. Không tiêu hao vượt số lượng thật, không tự tạo hiệu ứng khi đã hết item. Q367 giữ nguyên: sau khi dùng/hết item, vẫn chọn ô 4. Thời gian giữa các lần sử dụng và tự bổ sung Stack từ Inventory chưa chốt. Chưa code/test Unity, không sửa `main`. Câu tiếp theo **Q369**.
