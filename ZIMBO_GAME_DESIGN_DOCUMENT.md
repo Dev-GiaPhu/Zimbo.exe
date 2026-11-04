@@ -4737,8 +4737,10 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q355** | Trạng thái World khi mở Inventory | B | Đã chốt — World không Pause, tiếp tục hoạt động bình thường; Zimbo vẫn di chuyển và tấn công |
 | **Q356** | Điều khiển Player khi mở Inventory | B | Đã chốt — di chuyển bằng WASD, không tấn công khi Inventory mở |
 | **Q357** | Thả vật phẩm từ Inventory ra World | C | Đã chốt — hỗ trợ kéo vật phẩm ra ngoài Inventory và dùng phím thả đồ |
+| **Q358** | Số lượng vật phẩm được thả | C | Thả từng item hoặc cả Stack theo thao tác tương tự Minecraft |
+| **Q359** | Vị trí vật phẩm khi thả ra World | A | Vật phẩm xuất hiện tại chân Player |
 
-**Tổng kiểm kê:** 169 câu/mục truy vết bổ sung, **Q189–Q357**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q358**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 171 câu/mục truy vết bổ sung, **Q189–Q359**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q360**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -4794,3 +4796,12 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q357 — Thả vật phẩm từ Inventory ra World (04/11/2026)
 
 **[ĐÃ CHỐT — C]** Người dùng xác nhận: “GDD — Q357 — Thả vật phẩm từ Inventory ra World: C. Cả kéo ra ngoài và phím thả đồ”. Player có thể chủ động thả vật phẩm đang có trong Inventory xuống World bằng **hai cách**: kéo vật phẩm ra ngoài vùng Inventory hoặc sử dụng **phím thả đồ**, phím gameplay có thể gán lại trong Settings theo Q323–Q327 (nút chuột giữ mặc định). Vật phẩm được thả là vật phẩm có thể nhặt lại theo hệ nhặt đồ hiện hành, không tự mất đi; xử lý vật thể World phải phù hợp va chạm và vị trí hợp lệ. **[CHƯA CHỐT]** Thao tác thả một đơn vị hay cả Stack, phím mặc định và điểm xuất hiện cụ thể. Giữ Q354 về thao tác Stack kiểu Minecraft, Q355 World tiếp tục chạy, Q356 vẫn đi WASD nhưng không tấn công khi mở Inventory. **[TRẠNG THÁI]** Chỉ GDD, chưa code/test Unity, không sửa main. Câu mới tiếp theo **Q358**.
+
+
+### Q358 — Số lượng vật phẩm được thả (04/11/2026)
+
+**[ĐÃ CHỐT — C]** Có thể thả một item hoặc toàn bộ Stack ra World với thao tác khác nhau, theo phong cách Minecraft. Bảo toàn tổng số lượng vật phẩm, áp dụng Q357.
+
+### Q359 — Vị trí vật phẩm khi thả ra World (04/11/2026)
+
+**[ĐÃ CHỐT — A]** User chọn “GDD — Q359 — Vị trí vật phẩm khi thả ra World: A. Tại chân Player”. Vật phẩm được thả từ Inventory xuất hiện tại chân Player, không mặc định xuất hiện phía trước hay tại vị trí con trỏ chuột. Áp dụng cả cách thả từng item và cả Stack theo Q358, bằng thao tác Q357. Cần bảo đảm vị trí spawn hợp lệ về va chạm khi triển khai. Chưa code/test Unity, không sửa main. Câu kế tiếp Q360.
