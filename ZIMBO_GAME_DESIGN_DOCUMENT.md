@@ -4426,6 +4426,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Khi tổng hiệu ứng giảm đạt/vượt 100% hoặc bán kính tạm tính trở thành 0/âm thì xử lý thế nào; giới hạn Min/Max, cách làm tròn, các quy tắc kích hoạt và thời lượng hiệu ứng cụ thể. Không tự áp đặt giới hạn cho công thức vừa chốt.
 - **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa có xác nhận code/compile/test Unity; không thay đổi `main`.
 
+#### Câu GDD Q333 — Giới hạn bán kính nhặt tối thiểu của Player
+
+**[ĐÃ CHỐT — B, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q333 — Giới hạn bán kính nhặt tối thiểu của Player: B. Bán kính tối thiểu cố định chỉnh Inspector”.
+
+- **[GIỚI HẠN TỐI THIỂU]** Player có một **bán kính nhặt tối thiểu cố định**, cho phép chỉnh riêng trong Unity Inspector. Sau khi tính tổng các hiệu ứng phần trăm theo Q330–Q332, bán kính nhặt hiệu lực **không được thấp hơn mức tối thiểu đã cấu hình**, kể cả khi tổng các hiệu ứng giảm đạt/vượt 100%.
+- **[CÔNG THỨC]** `BánKínhHiệuLực = max(BánKínhTốiThiểu, BánKínhCơSở × (1 + (Tổng%Tăng − Tổng%Giảm)/100))`. Đây là cách áp dụng quyết định Q333 B vào phép cộng phần trăm đã chốt ở Q332, không phải phép nhân tuần tự các hiệu ứng. Các giá trị bán kính hợp lệ và mối quan hệ khi cấu hình tối thiểu lớn hơn cơ sở chưa được chốt cụ thể.
+- **[GIỮ PHẠM VI]** Phạm vi nhặt là của Player, không theo từng item (Q329); chỉ một vật gần nhất mỗi lần nhấn F hoặc phím tương tác đã remap (Q319–Q328). **XP hút tự động có bán kính hút riêng**, không chịu giới hạn bán kính nhặt vật phẩm này.
+- **[CHƯA CHỐT]** Giá trị số mặc định của bán kính tối thiểu, cách xử lý cấu hình Inspector không hợp lệ, có hay không bán kính tối đa, thời lượng hiệu ứng và cách làm tròn.
+- **[TRẠNG THÁI]** Mới duyệt thiết kế GDD; chưa code/compile/test Unity; không thay đổi nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4578,5 +4588,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q330** | Cấu hình bán kính nhặt của Player | C | Đã chốt — bán kính cơ sở chỉnh trong Inspector; có thể thay đổi do nâng cấp hoặc hiệu ứng gameplay |
 | **Q331** | Cách tính thay đổi bán kính nhặt của Player | B | Đã chốt — tăng/giảm theo phần trăm bán kính cơ sở của Player; phép cộng dồn được chốt ở Q332 |
 | **Q332** | Cộng dồn nhiều hiệu ứng thay đổi bán kính nhặt | A | Đã chốt — cộng mọi phần trăm tăng, trừ mọi phần trăm giảm, áp dụng một lần trên bán kính cơ sở |
+| **Q333** | Giới hạn bán kính nhặt tối thiểu của Player | B | Đã chốt — bán kính tối thiểu cố định chỉnh Inspector; áp giới hạn sau phép cộng dồn % |
 
-**Tổng kiểm kê:** 144 câu/mục truy vết bổ sung, **Q189–Q332**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q333**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 145 câu/mục truy vết bổ sung, **Q189–Q333**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q334**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
