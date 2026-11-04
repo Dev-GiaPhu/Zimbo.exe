@@ -4729,8 +4729,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q347** | Nguồn nâng cấp mở rộng Inventory | A + ghi chú | Đã chốt — qua thẻ nâng cấp; có loại cộng +1, +2, +3 hoặc +4 ô tùy thẻ |
 | **Q348** | Giới hạn tối đa số ô Inventory | B + ghi chú | Đã chốt — giới hạn số ô tối đa chỉnh Unity Inspector; khi đạt giới hạn, các thẻ tăng slot không xuất hiện nữa |
 | **Q349** | Thẻ nâng cấp vượt giới hạn ô Inventory | B | Đã chốt — loại khỏi ứng viên mọi thẻ +slot vượt số ô còn thiếu tới giới hạn tối đa; không xuất hiện trong lượt chọn |
+| **Q350** | Số ô Inventory ban đầu | B | Đã chốt — số ô ban đầu chỉnh được trong Unity Inspector; không cố định 10 ô hoặc mặc định theo độ khó |
 
-**Tổng kiểm kê:** 161 câu/mục truy vết bổ sung, **Q189–Q349**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q350**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 162 câu/mục truy vết bổ sung, **Q189–Q350**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q351**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -4746,3 +4747,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q349 — Xử lý thẻ nâng cấp vượt giới hạn ô Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng chọn: “GDD — Q349 — Xử lý thẻ nâng cấp vượt giới hạn ô Inventory: B. Thẻ vượt số ô còn thiếu không được xuất hiện”. Khi tạo bộ ứng viên thẻ nâng Inventory, chỉ giữ loại thẻ có mức tăng **không lớn hơn số ô còn thiếu** trước khi đạt giới hạn Inspector của Q348. Ví dụ 19/20 ô: thẻ +1 còn hợp lệ, thẻ +2/+3/+4 không xuất hiện. Khi đạt 20/20, không thẻ tăng ô nào xuất hiện. Không tự cắt mức cộng của thẻ, không cho vượt trần, không để thẻ không sử dụng được chiếm lựa chọn. Giữ Q347 về các mức +1/+2/+3/+4 và Q348 về trần Inspector. **[CHƯA CHỐT]** Số ô Inventory ban đầu, trị số trần mặc định và xác suất/độ hiếm các loại thẻ. **[TRẠNG THÁI]** Chỉ quyết định GDD; chưa triển khai/kiểm thử Unity; không sửa `main`. Mã câu hỏi GDD mới tiếp theo **Q350**.
+
+
+### Q350 — Số ô Inventory ban đầu (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q350 — Số ô Inventory ban đầu: B. Số ô ban đầu chỉnh được trong Inspector”. Khi bắt đầu World mới, số slot Inventory khởi đầu của Player lấy từ một thông số **chỉnh được trong Unity Inspector**, không bắt buộc cố định 10 ô và không tự gắn với độ khó World. Giữ Q346–Q349: có thể mở rộng bằng hệ thống thẻ +1/+2/+3/+4 ô; tổng slot không vượt giới hạn tối đa cấu hình Inspector; thẻ nào cộng vượt số ô còn thiếu bị loại khỏi ứng viên. **[CHƯA CHỐT]** Trị số mặc định cho số ô ban đầu và số ô tối đa; chỉ đảm bảo cấu hình nhất quán khi triển khai. Không hỏi dồn về các giá trị cân bằng có thể tự thử trong Inspector. **[TRẠNG THÁI]** Đã chốt thiết kế, chưa triển khai/test Unity, không thay đổi main. Câu hỏi mới tiếp theo **Q351**.
