@@ -4312,7 +4312,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[ĐÃ CHỐT — PHÍM MẶC ĐỊNH]** Trên PC, phím **F** mặc định thực hiện hành động tương tác **nhặt world pickup** trong phạm vi theo Q319–Q321. Một lần nhấn chỉ xét vật gần nhất, không cần ngắm chính xác. Nếu vật gần nhất không thể nhặt do Inventory đầy, thông báo và không chuyển sang vật khác. Vật XP tự hút, không dùng phím F để nhặt.
 - **[ĐÃ GHI NHẬN — MONG MUỐN CÓ ĐIỀU KIỆN]** Người dùng muốn **bổ sung mục chỉnh gán phím trong Settings nếu có thể triển khai**. Đây là mong muốn thiết kế có điều kiện, **chưa chứng minh** đã có menu Settings hoặc cơ chế remap trong Unity, và **chưa chốt** phạm vi cho đổi phím (chỉ nhặt hay các hành động khác), xử lý trùng phím, cách lưu và khôi phục mặc định. Không coi tính năng này đã code hoặc chắc chắn hoàn tất trong V1 nếu chưa được xác nhận khả thi và phạm vi.
 - **[PHÂN BIỆT]** Q322 chỉ chốt phím cho **hành động nhặt vật phẩm**; không tự gán cùng phím cho tất cả hành động tương tác khác, không đổi các phím di chuyển/ngắm/bắn/nạp đạn/chọn trang bị đã có.
-- **[CHƯA CHỐT]** Phạm vi đổi phím đã được chốt tại Q323: tất cả phím điều khiển gameplay trên PC. Còn chưa chốt cách xử lý xung đột phím, lưu thiết lập sau khi Player đổi, cự ly nhặt và giao diện nhắc tương tác.
+- **[CHƯA CHỐT]** Phạm vi đổi phím đã được chốt tại Q323: tất cả phím điều khiển gameplay trên PC. Q324 đã chốt không cho gán trùng phím và phải cảnh báo, chọn lại phím khác. Còn chưa chốt cách lưu thiết lập sau khi Player đổi, cự ly nhặt và giao diện nhắc tương tác.
 - **[TRẠNG THÁI]** Quyết định GDD, chưa code/compile/test Unity; không sửa `main`.
 
 
@@ -4323,8 +4323,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[PHẠM VI ĐÃ CHỐT]** Settings của bản PC cho phép Player **gán lại tất cả các phím điều khiển gameplay trên PC**, không giới hạn riêng phím F nhặt vật phẩm hay chỉ nhóm phím chức năng. Bao gồm phím di chuyển, hành động chiến đấu, chuyển vũ khí, tương tác/nhặt và các hành động gameplay khác có phím gán phù hợp khi được triển khai. Không tự thêm hành động gameplay mới chỉ để đáp ứng mục đổi phím.
 - **[GIỮ MẶC ĐỊNH]** Q322 tiếp tục quy định **F là phím nhặt vật phẩm mặc định**; người chơi có thể đổi theo mục Settings khi cơ chế gán phím được triển khai. Các phím mặc định khác giữ theo cấu hình gameplay hiện hành, trừ khi người dùng quyết định riêng. Việc gán lại phím không làm thay đổi logic nhặt vật gần nhất Q319–Q321 hay cơ chế XP tự hút.
 - **[PHÂN BIỆT THIẾT KẾ VÀ TRIỂN KHAI]** Q323 chốt **phạm vi thiết kế hỗ trợ gán lại phím**, làm rõ mong muốn có điều kiện từ ghi chú Q322; **không chứng minh** Settings đã được tạo, đã tích hợp Unity Input System rebinding hay đã test. Chi tiết khả thi/triển khai và UI vẫn thuộc công việc phát triển sau.
-- **[CHƯA CHỐT]** Xử lý khi gán trùng một phím cho nhiều hành động, lưu/cập nhật cấu hình người chơi và khôi phục mặc định, phạm vi nút chuột/gamepad ngoài “phím điều khiển PC” và các tình huống thiết bị đặc biệt; không tự suy ra.
+- **[CHƯA CHỐT]** Q324 đã chốt từ chối gán trùng phím và yêu cầu chọn phím khác. Còn chưa chốt lưu/cập nhật cấu hình người chơi và khôi phục mặc định, phạm vi nút chuột/gamepad ngoài “phím điều khiển PC” và các tình huống thiết bị đặc biệt; không tự suy ra.
 - **[TRẠNG THÁI]** Đã chốt GDD; chưa có code/compile/test Unity hay thay đổi `main`.
+
+
+#### Câu GDD Q324 — Xử lý khi gán trùng phím trong Settings
+
+**[ĐÃ CHỐT — A: KHÔNG CHO PHÉP TRÙNG PHÍM, CẢNH BÁO VÀ YÊU CẦU CHỌN PHÍM KHÁC, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q324 — Xử lý khi gán trùng phím trong Settings: A. Không cho phép trùng phím, cảnh báo và yêu cầu chọn phím khác”.
+
+- **[KIỂM TRA TRÙNG PHÍM]** Khi Player gán lại một phím cho hành động gameplay trong Settings theo Q323 mà phím đó **đã được gán cho một hành động khác**, hệ thống **không chấp nhận cấu hình trùng**.
+- **[THÔNG BÁO VÀ CHỌN LẠI]** Hiện **cảnh báo trùng phím**, yêu cầu Player chọn một phím khác không xung đột. Không tự động hoán đổi phím giữa hai hành động và không cho lưu một cấu hình có gán trùng. Các gán phím hợp lệ đang có được giữ nguyên khi lần gán mới bị từ chối, tránh vô tình làm mất chức năng điều khiển.
+- **[KẾ THỪA]** Q322 tiếp tục dùng **F làm phím nhặt vật phẩm mặc định**; Q323 cho phép đổi tất cả phím điều khiển gameplay trên PC. Q324 chỉ quyết định xử lý **xung đột gán phím** trong Settings, không đổi logic gameplay hoặc các hành động đã có.
+- **[CHƯA CHỐT]** Xử lý nhiều binding thuộc cùng một hành động, các ngữ cảnh điều khiển tách biệt, phím/tổ hợp phím đặc biệt, cách lưu thiết lập và khôi phục mặc định, nội dung/hình thức cảnh báo chi tiết và xử lý nếu phím được nhấn để hủy thao tác gán. Không tự áp dụng Q324 lên nút chuột/gamepad khi phạm vi remapping đó chưa được chốt.
+- **[TRẠNG THÁI]** Quyết định GDD; chưa code/compile/test Unity, không sửa `main`.
 
 ---
 
@@ -4469,5 +4480,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q321** | Khi vật gần nhất không thể nhặt vì Inventory đầy | B | Đã chốt — chỉ xét vật gần nhất, thông báo Inventory đầy, không chuyển sang vật khác |
 | **Q322** | Phím nhặt vật phẩm mặc định và mong muốn đổi phím | B + ghi chú | Đã chốt F mặc định; phạm vi Settings được làm rõ ở Q323 |
 | **Q323** | Phạm vi cho phép đổi phím trong Settings | A | Đã chốt — tất cả phím điều khiển gameplay trên PC có thể gán lại trong Settings |
+| **Q324** | Xử lý khi gán trùng phím trong Settings | A | Đã chốt — chặn gán trùng, cảnh báo và yêu cầu Player chọn phím khác |
 
-**Tổng kiểm kê:** 135 câu/mục truy vết bổ sung, **Q189–Q323**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q324**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 136 câu/mục truy vết bổ sung, **Q189–Q324**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q325**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
