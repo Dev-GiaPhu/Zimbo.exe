@@ -4389,8 +4389,19 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHỐT NGUYÊN TẮC SỞ HỮU]** Phạm vi tương tác **nhặt vật phẩm thường** là **phạm vi của Player**, không phải thuộc tính mỗi world pickup và **không đặt bán kính nhặt riêng cho từng vật phẩm/loại vật phẩm**. Player dùng phạm vi nhặt của mình để xác định các vật phẩm xung quanh có thể nhặt theo Q319–Q321; không cần ngắm chính xác, mỗi lần nhấn phím nhặt chọn vật gần Player nhất trong phạm vi.
 - **[GIỮ NGOẠI LỆ XP]** Vật XP tiếp tục tự hút theo Q281–Q299 và không sử dụng phạm vi nhặt bằng phím tương tác của Player. Phạm vi hút XP là cơ chế riêng; không được gộp hai phạm vi.
 - **[PHÂN BIỆT QUYẾT ĐỊNH]** Trả lời D không có nghĩa toàn bộ Q329 đều chưa chốt: ghi chú đã xác nhận rõ **phạm vi thuộc Player**, đồng thời **bác bỏ phương án phạm vi riêng theo từng item (B)**. Không tự suy diễn người dùng đã chọn A hoặc đã duyệt cách cài đặt Inspector từ các phương án đưa ra.
-- **[CHƯA CHỐT]** Giá trị/bán kính cụ thể của phạm vi Player, cách cấu hình (ví dụ trong Inspector) và khả năng thay đổi bởi nâng cấp/cơ chế gameplay chưa được quyết định trong Q329.
+- **[BỔ SUNG Q330]** Q330 đã chốt một bán kính cơ sở thuộc Player chỉnh được trong Unity Inspector, có thể thay đổi do nâng cấp hoặc hiệu ứng gameplay. **[CHƯA CHỐT]** Trị số mặc định và công thức, giới hạn, thời lượng hay cách cộng dồn các thay đổi.
 - **[TRẠNG THÁI]** Chốt một phần theo ghi chú; chưa code/compile/test Unity; không sửa `main`.
+
+
+#### Câu GDD Q330 — Bán kính nhặt cơ sở của Player và tác động nâng cấp/hiệu ứng
+
+**[ĐÃ CHỐT — C, 04/11/2026]** Người dùng xác nhận: “GDD — Q330 — Cấu hình bán kính nhặt của Player: C. Bán kính cơ sở chỉnh trong Inspector và có thể thay đổi bằng nâng cấp hoặc hiệu ứng gameplay”.
+
+- **[CẤU HÌNH PLAYER]** Player có **một bán kính nhặt vật phẩm cơ sở**, được chỉnh trực tiếp trong **Unity Inspector** ở cấu hình Player. Không gắn các bán kính nhặt riêng theo mỗi item/loại item; giữ nguyên nguyên tắc Q329.
+- **[BÁN KÍNH CÓ THỂ THAY ĐỔI]** Bán kính nhặt đang có hiệu lực của Player **có thể được thay đổi bởi nâng cấp hoặc hiệu ứng gameplay**. Đây là hướng thiết kế cho khả năng thay đổi phạm vi nhặt, không có nghĩa một thẻ nâng cấp/hiệu ứng cụ thể đã được thiết kế hoặc triển khai. Phạm vi nhặt của Player thay đổi thì những world pickup nằm trong phạm vi hiện hành được xét theo Q319–Q321.
+- **[KHÔNG ẢNH HƯỞNG XP]** Bán kính nhặt bằng phím này không thay thế phạm vi hút XP độc lập theo Q281–Q299. Phím nhặt mặc định là F theo Q322, có thể được đổi theo quy tắc Settings Q323–Q328.
+- **[CHƯA CHỐT]** Giá trị mặc định của bán kính, công thức điều chỉnh (cộng trị số, cộng phần trăm, nhân hệ số...), thứ tự/tương tác khi nhiều nâng cấp hoặc hiệu ứng cùng tác động, giới hạn Min/Max và vòng đời của hiệu ứng thay đổi phạm vi. Không tự chọn công thức hoặc thêm thẻ nâng cấp chưa được người dùng xác nhận.
+- **[TRẠNG THÁI]** Quyết định GDD, chưa code/compile/test Unity, không thay đổi nhánh `main`.
 
 ---
 
@@ -4540,6 +4551,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q326** | Khôi phục phím điều khiển mặc định | A | Đã chốt — có nút khôi phục toàn bộ phím điều khiển về mặc định |
 | **Q327** | Cho phép thay đổi nút chuột trong Settings | B | Đã chốt — chỉ gán lại phím bàn phím; nút chuột gameplay giữ mặc định |
 | **Q328** | Xác nhận trước khi khôi phục phím mặc định | A | Đã chốt — hiện hộp thoại Xác nhận/Hủy; chỉ khôi phục khi xác nhận, Hủy giữ nguyên |
-| **Q329** | Phạm vi nhặt vật phẩm trong World thuộc về ai | D + ghi chú | Chốt một phần — phạm vi thuộc Player, không đặt theo item; thông số/cấu hình chưa chốt |
+| **Q329** | Phạm vi nhặt vật phẩm trong World thuộc về ai | D + ghi chú | Chốt một phần — phạm vi thuộc Player, không đặt theo item; chi tiết cấu hình được làm rõ tại Q330 |
+| **Q330** | Cấu hình bán kính nhặt của Player | C | Đã chốt — bán kính cơ sở chỉnh trong Inspector; có thể thay đổi do nâng cấp hoặc hiệu ứng gameplay |
 
-**Tổng kiểm kê:** 141 câu/mục truy vết bổ sung, **Q189–Q329**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q330**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 142 câu/mục truy vết bổ sung, **Q189–Q330**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q331**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
