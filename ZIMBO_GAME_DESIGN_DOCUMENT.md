@@ -4320,10 +4320,10 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ CHỐT — A: TẤT CẢ PHÍM ĐIỀU KHIỂN GAMEPLAY TRÊN PC, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q323 — Phạm vi cho phép đổi phím trong Settings: A. Tất cả phím điều khiển gameplay trên PC”.
 
-- **[PHẠM VI ĐÃ CHỐT]** Settings của bản PC cho phép Player **gán lại tất cả các phím điều khiển gameplay trên PC**, không giới hạn riêng phím F nhặt vật phẩm hay chỉ nhóm phím chức năng. Bao gồm phím di chuyển, hành động chiến đấu, chuyển vũ khí, tương tác/nhặt và các hành động gameplay khác có phím gán phù hợp khi được triển khai. Không tự thêm hành động gameplay mới chỉ để đáp ứng mục đổi phím.
+- **[PHẠM VI ĐÃ CHỐT]** Settings của bản PC cho phép Player **gán lại tất cả các phím điều khiển gameplay trên PC**, không giới hạn riêng phím F nhặt vật phẩm hay chỉ nhóm phím chức năng. Bao gồm phím bàn phím cho di chuyển, hành động chiến đấu, chuyển vũ khí, tương tác/nhặt và các hành động gameplay khác có phím bàn phím phù hợp khi được triển khai. **Q327 B đã làm rõ: chỉ gán lại phím bàn phím; nút chuột giữ cấu hình mặc định và không được gán lại trong Settings.** Không tự thêm hành động gameplay mới chỉ để đáp ứng mục đổi phím.
 - **[GIỮ MẶC ĐỊNH]** Q322 tiếp tục quy định **F là phím nhặt vật phẩm mặc định**; người chơi có thể đổi theo mục Settings khi cơ chế gán phím được triển khai. Các phím mặc định khác giữ theo cấu hình gameplay hiện hành, trừ khi người dùng quyết định riêng. Việc gán lại phím không làm thay đổi logic nhặt vật gần nhất Q319–Q321 hay cơ chế XP tự hút.
 - **[PHÂN BIỆT THIẾT KẾ VÀ TRIỂN KHAI]** Q323 chốt **phạm vi thiết kế hỗ trợ gán lại phím**, làm rõ mong muốn có điều kiện từ ghi chú Q322; **không chứng minh** Settings đã được tạo, đã tích hợp Unity Input System rebinding hay đã test. Chi tiết khả thi/triển khai và UI vẫn thuộc công việc phát triển sau.
-- **[CHƯA CHỐT]** Q324 đã chốt từ chối gán trùng phím và yêu cầu chọn phím khác. Còn chưa chốt lưu/cập nhật cấu hình người chơi và khôi phục mặc định, phạm vi nút chuột/gamepad ngoài “phím điều khiển PC” và các tình huống thiết bị đặc biệt; không tự suy ra.
+- **[CHƯA CHỐT]** Q324 đã chốt từ chối gán trùng phím và yêu cầu chọn phím khác. Q325 đã chốt lưu trên thiết bị, Q326 đã chốt nút khôi phục mặc định và Q327 đã chốt **không đổi nút chuột**. Còn chưa chốt phạm vi gamepad, tình huống thiết bị đặc biệt và chi tiết thiết kế UI; không tự suy ra.
 - **[TRẠNG THÁI]** Đã chốt GDD; chưa có code/compile/test Unity hay thay đổi `main`.
 
 
@@ -4334,7 +4334,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KIỂM TRA TRÙNG PHÍM]** Khi Player gán lại một phím cho hành động gameplay trong Settings theo Q323 mà phím đó **đã được gán cho một hành động khác**, hệ thống **không chấp nhận cấu hình trùng**.
 - **[THÔNG BÁO VÀ CHỌN LẠI]** Hiện **cảnh báo trùng phím**, yêu cầu Player chọn một phím khác không xung đột. Không tự động hoán đổi phím giữa hai hành động và không cho lưu một cấu hình có gán trùng. Các gán phím hợp lệ đang có được giữ nguyên khi lần gán mới bị từ chối, tránh vô tình làm mất chức năng điều khiển.
 - **[KẾ THỪA]** Q322 tiếp tục dùng **F làm phím nhặt vật phẩm mặc định**; Q323 cho phép đổi tất cả phím điều khiển gameplay trên PC. Q324 chỉ quyết định xử lý **xung đột gán phím** trong Settings, không đổi logic gameplay hoặc các hành động đã có.
-- **[CHƯA CHỐT]** Xử lý nhiều binding thuộc cùng một hành động, các ngữ cảnh điều khiển tách biệt, phím/tổ hợp phím đặc biệt, nội dung/hình thức cảnh báo chi tiết và thao tác hủy gán phím. Q325 đã chốt cách lưu cấu hình; Q326 đã chốt nút khôi phục toàn bộ về mặc định và xử lý nếu phím được nhấn để hủy thao tác gán. Không tự áp dụng Q324 lên nút chuột/gamepad khi phạm vi remapping đó chưa được chốt.
+- **[CHƯA CHỐT]** Xử lý nhiều binding thuộc cùng một hành động, các ngữ cảnh điều khiển tách biệt, phím/tổ hợp phím đặc biệt, nội dung/hình thức cảnh báo chi tiết và thao tác hủy gán phím. Q325 đã chốt cách lưu cấu hình; Q326 đã chốt nút khôi phục toàn bộ về mặc định và xử lý nếu phím được nhấn để hủy thao tác gán. Q327 đã chốt không remap nút chuột; phạm vi gamepad chưa được chốt.
 - **[TRẠNG THÁI]** Quyết định GDD; chưa code/compile/test Unity, không sửa `main`.
 
 
@@ -4352,11 +4352,22 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 
 **[ĐÃ CHỐT — A, 04/11/2026]** Người dùng xác nhận: “GDD — Q326 — Khôi phục phím điều khiển mặc định: A. Có nút khôi phục tất cả phím về mặc định”.
 
-- **[KHÔI PHỤC TOÀN BỘ]** Trong Settings có **nút khôi phục tất cả phím điều khiển về mặc định**. Nút áp dụng cho toàn bộ cấu hình gán phím gameplay trên PC, không chỉ phím nhặt vật phẩm.
+- **[KHÔI PHỤC TOÀN BỘ]** Trong Settings có **nút khôi phục tất cả phím điều khiển về mặc định**. Nút áp dụng cho toàn bộ cấu hình **phím bàn phím** gameplay trên PC, không chỉ phím nhặt vật phẩm; theo Q327 không thay đổi nút chuột mặc định.
 - **[BỘ PHÍM MẶC ĐỊNH]** Khi dùng chức năng này, các gán phím quay về cấu hình mặc định của game. Phím nhặt trở lại **F** theo Q322; những phím mặc định khác giữ theo thiết lập chính thức của các hành động tương ứng, không tự sáng tạo giá trị.
 - **[GIỮ QUY TẮC LƯU]** Q325 đã chốt cấu hình gán phím lưu trên thiết bị và dùng chung mọi World; việc khôi phục mặc định thuộc cùng phạm vi cấu hình, không thay đổi World Save hoặc dữ liệu gameplay. Q324 cấm xung đột gán phím vẫn áp dụng.
 - **[CHƯA CHỐT]** Có yêu cầu hộp thoại xác nhận trước khi khôi phục, cho phép hoàn tác và chi tiết cách báo thao tác hoàn tất hay không.
 - **[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity; không sửa `main`.
+
+
+#### Câu GDD Q327 — Cho phép thay đổi nút chuột trong Settings
+
+**[ĐÃ CHỐT — B: CHỈ ĐỔI PHÍM BÀN PHÍM; NÚT CHUỘT GIỮ MẶC ĐỊNH, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q327 — Cho phép thay đổi nút chuột trong Settings: B. Chỉ đổi phím bàn phím, nút chuột giữ mặc định”.
+
+- **[PHẠM VI ĐỔI PHÍM]** Settings chỉ cho gán lại **phím trên bàn phím** đối với các hành động gameplay PC đã có. **Không cho đổi/gán lại nút chuột** trong giao diện Settings; các nút chuột dùng cho gameplay giữ nguyên gán mặc định.
+- **[LÀM RÕ Q323]** Q323 A từng chốt “tất cả phím điều khiển gameplay trên PC”; Q327 B là quyết định mới làm rõ **tất cả phím bàn phím có thể gán**, nhưng **nút chuột không nằm trong phạm vi gán lại**. Không coi quyết định này là xóa hỗ trợ chơi bằng chuột hoặc thay đổi cách các nút chuột đang hoạt động.
+- **[KẾ THỪA Q322–Q326]** Phím nhặt mặc định F; nếu đổi phím bàn phím thì không cho phép gán trùng, có cảnh báo; cấu hình lưu trên thiết bị dùng chung mọi World và giữ sau khi mở lại; nút khôi phục đưa toàn bộ phím bàn phím về gán mặc định. Các nút chuột không bị sửa bởi thao tác gán phím hoặc khôi phục phím bàn phím.
+- **[CHƯA CHỐT]** Gamepad hoặc các thiết bị nhập khác (nếu có); không tự suy ra game có hỗ trợ các thiết bị đó.
+- **[TRẠNG THÁI]** Chốt thiết kế GDD, chưa code/compile/test Unity, không sửa `main`.
 
 ---
 
@@ -4504,5 +4515,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q324** | Xử lý khi gán trùng phím trong Settings | A | Đã chốt — chặn gán trùng, cảnh báo và yêu cầu Player chọn phím khác |
 | **Q325** | Phạm vi lưu cấu hình gán lại phím | A | Đã chốt — lưu trên thiết bị, dùng chung mọi World và giữ sau khi mở lại game |
 | **Q326** | Khôi phục phím điều khiển mặc định | A | Đã chốt — có nút khôi phục toàn bộ phím điều khiển về mặc định |
+| **Q327** | Cho phép thay đổi nút chuột trong Settings | B | Đã chốt — chỉ gán lại phím bàn phím; nút chuột gameplay giữ mặc định |
 
-**Tổng kiểm kê:** 138 câu/mục truy vết bổ sung, **Q189–Q326**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q327**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 139 câu/mục truy vết bổ sung, **Q189–Q327**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q328**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
