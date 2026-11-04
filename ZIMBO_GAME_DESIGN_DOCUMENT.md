@@ -4521,6 +4521,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Phương trình tiệm cận cụ thể, hệ số giảm dần và giá trị Inspector mặc định, phương pháp kết hợp với hiệu ứng giảm đồng thời, sai số tính toán số thực, xử lý giá trị cấu hình biên.
 - **[TRẠNG THÁI]** Đã chốt thiết kế GDD; chưa code/compile/test Unity; không sửa `main`.
 
+#### Câu GDD Q343 — Lựa chọn dạng hàm tiệm cận
+
+**[CHƯA CHỐT — D + GHI CHÚ, 04/11/2026]** Người dùng trả lời nguyên văn: “GDD — Q343 — Chọn dạng hàm tiệm cận: D. Khác / Chưa quyết định. Ghi chú: tôi không biết, lựa chon cái nào phù hợp”.
+
+- **[TRẠNG THÁI QUYẾT ĐỊNH]** Người dùng chưa chọn giữa hàm mũ tiệm cận, hàm phân thức hoặc chế độ chuyển đổi. Giữ **Q343 là chưa quyết định**, không đổi D thành A chỉ vì AI đưa ra khuyến nghị.
+- **[ĐỀ XUẤT AI — CHƯA ĐƯỢC DUYỆT]** Ưu tiên **hàm mũ tiệm cận** làm phương án triển khai khởi đầu do phù hợp Q334–Q342: đường cong mượt, hiệu quả phần tăng giảm dần, dễ cân chỉnh bằng hệ số Inspector, tiến tới giới hạn tối đa cố định. Một dạng minh họa có thể nghiên cứu là `R_tăng = R_gốc + (R_max - R_gốc) × (1 - exp(-k × x))`, với `x` biểu diễn tổng phần trăm tăng đã chuẩn hóa và `k` là hệ số điều chỉnh. **Đây không phải công thức đã chốt**; còn cần xử lý trường hợp R_gốc vượt trần, các hiệu ứng giảm và giới hạn dưới theo quy tắc đã duyệt.
+- **[GIỮ NGUYÊN]** Q329–Q342, bao gồm tổng hợp phần trăm tăng/giảm trên bán kính cơ sở, đường cong chỉ áp dụng phần tăng, bán kính tối thiểu và tối đa trong Inspector, Q340 giới hạn cứng, Q341 xử lý Min > Max và Q342 tiệm cận.
+- **[TRẠNG THÁI TRIỂN KHAI]** Chưa code/compile/test Unity, không thay đổi `main`. Nếu tiếp tục hỏi chính lựa chọn hàm Q343 thì dùng lại mã Q343 thay vì cấp mã mới.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4683,5 +4692,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q340** | Xử lý khi giới hạn tối đa thấp hơn bán kính cơ sở | B | Đã chốt — luôn khống chế bán kính nhặt thực tế không vượt mức tối đa, kể cả bán kính cơ sở lớn hơn |
 | **Q341** | Xử lý khi bán kính nhặt tối thiểu lớn hơn tối đa | B | Đã chốt — tự điều chỉnh giới hạn tối đa bằng giới hạn tối thiểu, giữ giá trị tối thiểu |
 | **Q342** | Cách đường cong đạt giới hạn tối đa | A | Đã chốt — đường cong tăng tiệm cận giới hạn tối đa, không chạm trần chính xác chỉ do tăng nâng cấp; giới hạn cứng Q340 vẫn có hiệu lực |
+| **Q343** | Chọn dạng hàm tiệm cận | D + ghi chú | Chưa quyết định — người dùng muốn tư vấn; AI đề xuất hàm mũ tiệm cận, chưa được duyệt |
 
-**Tổng kiểm kê:** 154 câu/mục truy vết bổ sung, **Q189–Q342**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q343**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 155 câu/mục truy vết bổ sung, **Q189–Q343**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q344**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
