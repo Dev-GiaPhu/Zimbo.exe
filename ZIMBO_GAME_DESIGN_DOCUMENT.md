@@ -4730,8 +4730,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q348** | Giới hạn tối đa số ô Inventory | B + ghi chú | Đã chốt — giới hạn số ô tối đa chỉnh Unity Inspector; khi đạt giới hạn, các thẻ tăng slot không xuất hiện nữa |
 | **Q349** | Thẻ nâng cấp vượt giới hạn ô Inventory | B | Đã chốt — loại khỏi ứng viên mọi thẻ +slot vượt số ô còn thiếu tới giới hạn tối đa; không xuất hiện trong lượt chọn |
 | **Q350** | Số ô Inventory ban đầu | B | Đã chốt — số ô ban đầu chỉnh được trong Unity Inspector; không cố định 10 ô hoặc mặc định theo độ khó |
+| **Q351** | Sắp xếp vật phẩm trong Inventory | C | Đã chốt — kết hợp kéo thả thủ công và nút sắp xếp tự động |
 
-**Tổng kiểm kê:** 162 câu/mục truy vết bổ sung, **Q189–Q350**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q351**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 163 câu/mục truy vết bổ sung, **Q189–Q351**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q352**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -4752,3 +4753,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q350 — Số ô Inventory ban đầu (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q350 — Số ô Inventory ban đầu: B. Số ô ban đầu chỉnh được trong Inspector”. Khi bắt đầu World mới, số slot Inventory khởi đầu của Player lấy từ một thông số **chỉnh được trong Unity Inspector**, không bắt buộc cố định 10 ô và không tự gắn với độ khó World. Giữ Q346–Q349: có thể mở rộng bằng hệ thống thẻ +1/+2/+3/+4 ô; tổng slot không vượt giới hạn tối đa cấu hình Inspector; thẻ nào cộng vượt số ô còn thiếu bị loại khỏi ứng viên. **[CHƯA CHỐT]** Trị số mặc định cho số ô ban đầu và số ô tối đa; chỉ đảm bảo cấu hình nhất quán khi triển khai. Không hỏi dồn về các giá trị cân bằng có thể tự thử trong Inspector. **[TRẠNG THÁI]** Đã chốt thiết kế, chưa triển khai/test Unity, không thay đổi main. Câu hỏi mới tiếp theo **Q351**.
+
+
+### Q351 — Sắp xếp vật phẩm trong Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — C]** Player có thể kéo thả các vật phẩm giữa các slot Inventory để tự sắp xếp. Đồng thời Inventory có nút tự động sắp xếp. Hai cách cùng tồn tại. Giữ Max Stack và giới hạn số ô đã chốt Q345–Q350. Quy tắc thứ tự sắp xếp tự động và gom stack chưa chốt; chưa có code hoặc test Unity. Câu kế tiếp Q352.
