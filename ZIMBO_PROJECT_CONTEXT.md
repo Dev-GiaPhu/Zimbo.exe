@@ -3015,3 +3015,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NT. Q364 — Bố trí bốn ô Hotbar (04/11/2026)
 
 **ĐÃ CHỐT — A + ghi chú:** Hotbar cố định 4 ô gồm **2 ô súng, 1 ô vũ khí cận chiến, 1 ô vật phẩm sử dụng** (ví dụ thức ăn hoặc đồ hồi máu). Đây là đính chính mới nhất cho Q362–Q363: ô thứ tư được phép chứa vật phẩm tiêu hao, dù các mô tả cũ chỉ nhắc vũ khí/công cụ. Tiếp tục giữ Q363: ô trang bị riêng và kéo từ Inventory vào Hotbar. Chưa quyết thao tác dùng vật phẩm, bố trí công cụ không phải vũ khí; chưa code/test Unity. Câu tiếp theo Q365.
+ 
+
+## NU. Q365 — Ô 3 dùng chung cận chiến và công cụ (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng: “GDD — Q365 — Vị trí trang bị công cụ: A. Dùng chung ô số 3 với vũ khí cận chiến”. Ô **Hotbar 3** được sử dụng để trang bị **vũ khí cận chiến hoặc công cụ**, thay thế thông qua Inventory theo Q363. Giữ bố cục Q364: ô 1–2 súng, ô 3 cận chiến/công cụ, ô 4 vật phẩm sử dụng (thức ăn/đồ hồi máu). Đây là quyết định GDD, chưa triển khai hay kiểm thử Unity, không đổi `main`. Tiếp theo **Q366**.
