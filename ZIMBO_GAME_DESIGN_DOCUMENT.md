@@ -4541,6 +4541,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[QUY TẮC LÀM VIỆC]** Không tiếp tục hỏi các câu nhỏ về toán học, đường cong, hệ số hoặc ngoại lệ của cùng cơ chế; chỉ hỏi lại khi xuất hiện lựa chọn gameplay thực sự cần chủ dự án quyết định. Không tự chọn một đáp án Q344 rồi gán cho người dùng. Nếu chuyển sang chủ đề GDD khác về sau, mã câu mới kế tiếp là Q345.
 - **[TRẠNG THÁI]** Đã ghi nhận ý kiến, không sửa `main`, chưa code/compile/test Unity.
 
+#### Câu GDD Q345 — Xử lý khi túi đồ Player đầy
+
+**[ĐÃ CHỐT — A: KHÔNG NHẶT, GIỮ VẬT PHẨM TRONG WORLD VÀ THÔNG BÁO TÚI ĐỒ ĐẦY, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q345 — Xử lý khi túi đồ Player đầy: A. Không nhặt, giữ vật phẩm trong World và thông báo túi đồ đầy”.
+
+- **[INVENTORY KHÔNG CÒN SỨC CHỨA CHO ITEM]** Khi Player nhấn tương tác nhặt vật phẩm nhưng **Inventory không thể nhận bất kỳ đơn vị nào của vật phẩm đó**, thao tác nhặt thất bại, **vật phẩm giữ nguyên trên mặt đất trong World** và Player nhận thông báo **túi đồ đầy**. Không xóa, không chuyển vào Inventory, không tự mở giao diện túi và không tự bỏ vật gần nhất để nhặt vật khác.
+- **[GIỮ QUY TẮC NHẶT STACK TRƯỚC ĐÓ]** Q345 hỏi tình huống túi đầy/không thể chứa thêm, **không thay thế** quyết định §§56–59 và Q319–Q321: nếu Inventory vẫn chứa được **một phần** world pickup dạng stack, Player **vẫn tự nhặt tối đa phần chứa được**, còn lại giữ trên đất, hiển thị lại số lượng. Chỉ khi không nhận được đơn vị nào thì áp dụng thông báo túi đồ đầy theo Q345. Đây là cách hiểu nhất quán với Q321 đã chốt; không biến Q345 thành hủy luật nhặt một phần.
+- **[PHẠM VI]** Áp dụng nhặt item phải vào Inventory qua phím tương tác mặc định F (Q319–Q322). XP tự hút và tiền cộng vào số dư riêng không phụ thuộc slot Inventory; không tự áp thông báo túi đồ đầy cho hai loại đó. Những vật phẩm hoàn trả từ tháo dỡ HouseCell/thiết bị có cơ chế rơi ra đất riêng theo các quyết định cũ.
+- **[CHƯA CHỐT]** Hình thức và thời lượng hiển thị thông báo, hiệu ứng âm thanh/UI và các chi tiết kỹ thuật khác; không hỏi vi mô trừ khi cần quyết định gameplay quan trọng.
+- **[TRẠNG THÁI]** Chốt GDD; chưa code/compile/test Unity, không chỉnh nhánh `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4705,5 +4715,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q342** | Cách đường cong đạt giới hạn tối đa | A | Đã chốt — đường cong tăng tiệm cận giới hạn tối đa, không chạm trần chính xác chỉ do tăng nâng cấp; giới hạn cứng Q340 vẫn có hiệu lực |
 | **Q343** | Chọn dạng hàm tiệm cận | A (xác nhận sau D + ghi chú) | Đã chốt — dùng hàm mũ tiệm cận, hệ số chỉnh Inspector; công thức và hệ số cụ thể vẫn chưa chốt |
 | **Q344** | Cách điều chỉnh độ mạnh của đường cong | D + ghi chú | Không chọn số hệ số; dừng hỏi vi mô về đường cong, giữ hàm mũ tiệm cận và chuyển chi tiết kỹ thuật sang triển khai Unity |
+| **Q345** | Xử lý khi túi đồ Player đầy | A | Đã chốt — nếu không chứa được item thì không nhặt, để nguyên trong World và thông báo túi đầy; giữ luật nhặt một phần stack khi còn chỗ |
 
-**Tổng kiểm kê:** 156 câu/mục truy vết bổ sung, **Q189–Q344**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q345**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 157 câu/mục truy vết bổ sung, **Q189–Q345**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q346**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
