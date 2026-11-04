@@ -4473,6 +4473,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Dạng hàm giảm dần chính xác và hệ số trong Inspector; cách tính mức tăng hiệu lực khi đồng thời có nhiều hiệu ứng tăng/giảm; có hay không giới hạn tối đa tuyệt đối; giá trị cân bằng và các trường hợp biên.
 - **[TRẠNG THÁI]** Đã chốt hành vi GDD; chưa code/compile/test Unity; không thay đổi `main`.
 
+#### Câu GDD Q338 — Dạng công thức giảm hiệu quả tăng bán kính nhặt
+
+**[ĐÃ CHỐT — B: ĐƯỜNG CONG GIẢM DẦN HƯỚNG TỚI GIỚI HẠN TỐI ĐA, 04/11/2026]** Người dùng chọn: “GDD — Q338 — Công thức đường cong giảm dần: B. Giảm dần hướng tới một giới hạn tối đa”.
+
+- **[HÀNH VI ĐƯỜNG CONG]** Phần tăng bán kính nhặt có hiệu quả giảm dần **liên tục, mượt**, khiến bán kính tăng càng chậm khi **tiến gần giới hạn tối đa**. Đây là lựa chọn có giới hạn đích, khác các phương án logarithm hoặc căn bậc hai không có trần do riêng hàm đó.
+- **[THÔNG SỐ]** Giữ Q336: một hoặc một vài hệ số trong Unity Inspector cho hệ thống tự tính đường cong; **chưa xác định** công thức cụ thể (ví dụ dạng tiệm cận nào), giá trị giới hạn, hệ số hay quan hệ của giới hạn với bán kính cơ sở. Không tự gán trần số học hoặc mặc định chỉ số.
+- **[TƯƠNG THÍCH Q329–Q337]** Bán kính nhặt thuộc Player, khác phạm vi hút XP; hiệu ứng tăng/giảm tính theo phần trăm bán kính cơ sở và cộng dồn theo Q332, không nhân tuần tự. Theo Q337, **chỉ phần tăng** chịu hiệu quả giảm dần; các hiệu ứng giảm vẫn áp dụng bình thường. Bán kính tối thiểu cố định chỉnh Inspector theo Q333 luôn được bảo toàn. Cách kết hợp đường cong, phần giảm và ràng buộc giới hạn vẫn phải chốt chi tiết trước khi có phương trình thực thi.
+- **[CHƯA CHỐT]** Giá trị/kiểu cấu hình giới hạn tối đa (cố định hay theo bán kính cơ sở), hình thức tiệm cận hay có thể chạm trần, loại hàm/hệ số, trường hợp cấu hình trần thấp hơn cơ sở hoặc tối thiểu, và cách tính khi đồng thời có hiệu ứng tăng/giảm.
+- **[TRẠNG THÁI]** Quyết định thiết kế GDD, chưa code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4630,5 +4640,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q335** | Cách giảm hiệu quả tăng bán kính nhặt | A | Đã chốt — hiệu quả phần tăng bán kính giảm dần liên tục theo đường cong mượt; công thức và tham số chưa chốt |
 | **Q336** | Cách cấu hình đường cong giảm dần | B | Đã chốt — chỉnh một hoặc vài hệ số trong Inspector để hệ thống tự tính đường cong mượt; công thức và thông số chưa chốt |
 | **Q337** | Cách áp dụng đường cong giảm dần | A | Đã chốt — đường cong chỉ làm giảm hiệu quả phần tăng bán kính; phần giảm vẫn tính bình thường trên bán kính cơ sở |
+| **Q338** | Công thức đường cong giảm dần | B | Đã chốt — đường cong mượt giảm hiệu quả phần tăng khi tiến gần giới hạn tối đa; giá trị trần và công thức chi tiết chưa chốt |
 
-**Tổng kiểm kê:** 149 câu/mục truy vết bổ sung, **Q189–Q337**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q338**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 150 câu/mục truy vết bổ sung, **Q189–Q338**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q339**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
