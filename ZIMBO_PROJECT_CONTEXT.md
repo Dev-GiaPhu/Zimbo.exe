@@ -3045,3 +3045,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NZ. Q370 — Hoán đổi Hotbar với ô Inventory nguồn (04/11/2026)
 
 **[ĐÃ CHỐT — A]** User chọn “GDD — Q370 — Thay thế vật phẩm đang có trong Hotbar: A. Hoán đổi với ô Inventory nguồn”. Kéo item từ ô Inventory vào ô Hotbar đã chứa item hợp lệ thì hai item **hoán đổi trực tiếp**: item mới vào Hotbar, item cũ chuyển về **đúng ô Inventory vừa lấy item mới**. Không buộc tháo trước và không tìm ô trống khác; phải giữ dữ liệu/số lượng, không nhân bản hay làm mất vật phẩm. Giữ hạn chế loại ô Q364–Q365. Quy tắc khi cả hai Stack ô 4 là cùng loại chưa chốt. Chỉ GDD, chưa code/test Unity; không sửa `main`. Tiếp theo **Q371**.
+
+
+## OA. Q371 — Gộp Stack cùng loại vào Hotbar số 4 (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng: “GDD — Q371 — Gộp Stack vật phẩm trong ô Hotbar số 4: A. Tự gộp đến Max Stack, phần dư ở Inventory”. Khi Player chủ động kéo Stack cùng loại từ Inventory vào ô Hotbar 4 đã có Stack, **tự gộp đến Max Stack**, phần dư ở **ô Inventory nguồn**, bảo toàn tổng số lượng. Đây là ngoại lệ cụ thể của Q370 (hoán đổi khi thay thế); không đồng nghĩa tự nạp đồ từ Inventory khi sử dụng hết, vốn bị Q369 loại trừ. Không chỉnh main; mới GDD, chưa code/test Unity. Câu kế tiếp **Q372**.
