@@ -4726,5 +4726,11 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q344** | Cách điều chỉnh độ mạnh của đường cong | D + ghi chú | Không chọn số hệ số; dừng hỏi vi mô về đường cong, giữ hàm mũ tiệm cận và chuyển chi tiết kỹ thuật sang triển khai Unity |
 | **Q345** | Xử lý khi túi đồ Player đầy | A | Đã chốt — nếu không chứa được item thì không nhặt, để nguyên trong World và thông báo túi đầy; giữ luật nhặt một phần stack khi còn chỗ |
 | **Q346** | Mở rộng túi đồ trong quá trình chơi | B | Đã chốt — Player tăng số ô Inventory bằng nâng cấp; không mặc định yêu cầu chế tạo hoặc trang bị túi |
+| **Q347** | Nguồn nâng cấp mở rộng Inventory | A + ghi chú | Đã chốt — qua thẻ nâng cấp; có loại cộng +1, +2, +3 hoặc +4 ô tùy thẻ |
 
-**Tổng kiểm kê:** 158 câu/mục truy vết bổ sung, **Q189–Q346**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q347**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 159 câu/mục truy vết bổ sung, **Q189–Q347**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q348**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+
+
+### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng chọn: “GDD — Q347 — Nguồn nâng cấp mở rộng Inventory: A. Qua hệ thống thẻ nâng cấp”; ghi chú: “thẻ sẽ có dạng +1 ô đồ, 2/3/4 tuỳ theo loại thẻ”. Theo đó số ô Inventory của Player tăng nhờ **thẻ nâng cấp** thuộc hệ thống lựa chọn nâng cấp đã có (lên Level và lượt chọn thẻ nhận từ World). Các loại thẻ mở rộng Inventory có mức cộng **+1, +2, +3 hoặc +4 ô** tùy loại thẻ; mỗi thẻ cộng đúng số ô ghi trên thẻ. Không tự thay bằng item mở rộng túi nhặt trực tiếp hay yêu cầu Crafting/trang bị túi. Giữ nguyên cơ chế Max Stack và nhặt vật phẩm đã duyệt, không suy ra tăng sức chứa mỗi stack. **[CHƯA CHỐT]** Số ô Inventory ban đầu, giới hạn số ô cuối cùng, cách phân bổ độ hiếm/xác suất và cấp của từng loại thẻ, quy tắc các mức thẻ xuất hiện; chưa có code/test Unity. Câu hỏi mới tiếp theo: **Q348**.
