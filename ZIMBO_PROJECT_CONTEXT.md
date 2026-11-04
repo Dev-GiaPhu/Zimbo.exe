@@ -2977,3 +2977,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NL. Q356 — Điều khiển khi mở Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng chốt: “GDD — Q356 — Điều khiển Player khi mở Inventory: B. Vẫn di chuyển bằng WASD, không tấn công”. Inventory mở: Player được đi WASD, không được bắn/đánh; chuột phục vụ Inventory. World vẫn chạy và Zimbo vẫn hoạt động theo Q355. Chưa code/test Unity, không sửa main. Câu tiếp theo Q357.
+
+
+## NM. Q357 — Thả vật phẩm ra World bằng kéo thả hoặc phím (04/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng xác nhận: “GDD — Q357 — Thả vật phẩm từ Inventory ra World: C. Cả kéo ra ngoài và phím thả đồ”. Player có thể thả vật phẩm từ Inventory xuống World bằng kéo vật phẩm ra ngoài giao diện hoặc dùng phím thả đồ. Phím thả đồ gameplay có thể gán lại theo luật Settings Q323–Q327; không tự chốt phím mặc định. Số lượng thả mỗi thao tác và vị trí xuất hiện chưa chốt. Giữ Q354–Q356 về Stack, World không Pause, WASD được phép và không tấn công lúc mở Inventory. **[TRẠNG THÁI]** GDD, chưa code/test Unity, không sửa main. Câu mới tiếp theo **Q358**.
