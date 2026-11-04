@@ -4355,7 +4355,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KHÔI PHỤC TOÀN BỘ]** Trong Settings có **nút khôi phục tất cả phím điều khiển về mặc định**. Nút áp dụng cho toàn bộ cấu hình **phím bàn phím** gameplay trên PC, không chỉ phím nhặt vật phẩm; theo Q327 không thay đổi nút chuột mặc định.
 - **[BỘ PHÍM MẶC ĐỊNH]** Khi dùng chức năng này, các gán phím quay về cấu hình mặc định của game. Phím nhặt trở lại **F** theo Q322; những phím mặc định khác giữ theo thiết lập chính thức của các hành động tương ứng, không tự sáng tạo giá trị.
 - **[GIỮ QUY TẮC LƯU]** Q325 đã chốt cấu hình gán phím lưu trên thiết bị và dùng chung mọi World; việc khôi phục mặc định thuộc cùng phạm vi cấu hình, không thay đổi World Save hoặc dữ liệu gameplay. Q324 cấm xung đột gán phím vẫn áp dụng.
-- **[CHƯA CHỐT]** Có yêu cầu hộp thoại xác nhận trước khi khôi phục, cho phép hoàn tác và chi tiết cách báo thao tác hoàn tất hay không.
+- **[CHƯA CHỐT]** Q328 đã chốt có hộp thoại Xác nhận/Hủy trước khi khôi phục. Còn chưa chốt cho phép hoàn tác sau khi xác nhận và chi tiết cách báo thao tác hoàn tất.
 - **[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity; không sửa `main`.
 
 
@@ -4368,6 +4368,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[KẾ THỪA Q322–Q326]** Phím nhặt mặc định F; nếu đổi phím bàn phím thì không cho phép gán trùng, có cảnh báo; cấu hình lưu trên thiết bị dùng chung mọi World và giữ sau khi mở lại; nút khôi phục đưa toàn bộ phím bàn phím về gán mặc định. Các nút chuột không bị sửa bởi thao tác gán phím hoặc khôi phục phím bàn phím.
 - **[CHƯA CHỐT]** Gamepad hoặc các thiết bị nhập khác (nếu có); không tự suy ra game có hỗ trợ các thiết bị đó.
 - **[TRẠNG THÁI]** Chốt thiết kế GDD, chưa code/compile/test Unity, không sửa `main`.
+
+
+#### Câu GDD Q328 — Xác nhận trước khi khôi phục phím mặc định
+
+**[ĐÃ CHỐT — A: HIỆN HỘP THOẠI XÁC NHẬN/HỦY, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q328 — Xác nhận trước khi khôi phục phím mặc định: A. Hiện hộp thoại Xác nhận/Hủy, chỉ khôi phục khi xác nhận”.
+
+- **[THAO TÁC HAI BƯỚC]** Player nhấn nút khôi phục phím mặc định trong Settings theo Q326 thì hiển thị **hộp thoại Xác nhận/Hủy**, không lập tức đặt lại cấu hình.
+- **[XÁC NHẬN]** Khi Player chọn **Xác nhận**, khôi phục **toàn bộ phím bàn phím gameplay** về cấu hình mặc định theo Q326 (bao gồm F là phím nhặt mặc định theo Q322). Theo Q325, cấu hình đã khôi phục vẫn là thiết lập cục bộ dùng chung mọi World và tồn tại sau khi đóng/mở lại game.
+- **[HỦY]** Khi Player chọn **Hủy**, không thay đổi bất kỳ gán phím nào đang có và đóng hộp thoại khôi phục.
+- **[RÀNG BUỘC CŨ]** Giữ Q324 không cho phép gán phím trùng nhau; Q327 giữ nút chuột nguyên mặc định, không đưa nút chuột vào phạm vi thao tác khôi phục/phân hệ remap.
+- **[CHƯA CHỐT]** Hình thức thông báo sau khi khôi phục thành công, có hỗ trợ hoàn tác thao tác đã xác nhận và các chi tiết điều hướng giao diện.
+- **[TRẠNG THÁI]** Đã chốt GDD; chưa có code/compile/test Unity, không thay đổi nhánh `main`.
 
 ---
 
@@ -4516,5 +4528,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q325** | Phạm vi lưu cấu hình gán lại phím | A | Đã chốt — lưu trên thiết bị, dùng chung mọi World và giữ sau khi mở lại game |
 | **Q326** | Khôi phục phím điều khiển mặc định | A | Đã chốt — có nút khôi phục toàn bộ phím điều khiển về mặc định |
 | **Q327** | Cho phép thay đổi nút chuột trong Settings | B | Đã chốt — chỉ gán lại phím bàn phím; nút chuột gameplay giữ mặc định |
+| **Q328** | Xác nhận trước khi khôi phục phím mặc định | A | Đã chốt — hiện hộp thoại Xác nhận/Hủy; chỉ khôi phục khi xác nhận, Hủy giữ nguyên |
 
-**Tổng kiểm kê:** 139 câu/mục truy vết bổ sung, **Q189–Q327**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q328**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 140 câu/mục truy vết bổ sung, **Q189–Q328**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q329**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
