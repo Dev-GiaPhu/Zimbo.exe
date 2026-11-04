@@ -3020,3 +3020,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NU. Q365 — Ô 3 dùng chung cận chiến và công cụ (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng: “GDD — Q365 — Vị trí trang bị công cụ: A. Dùng chung ô số 3 với vũ khí cận chiến”. Ô **Hotbar 3** được sử dụng để trang bị **vũ khí cận chiến hoặc công cụ**, thay thế thông qua Inventory theo Q363. Giữ bố cục Q364: ô 1–2 súng, ô 3 cận chiến/công cụ, ô 4 vật phẩm sử dụng (thức ăn/đồ hồi máu). Đây là quyết định GDD, chưa triển khai hay kiểm thử Unity, không đổi `main`. Tiếp theo **Q366**.
+
+
+## NV. Q366 — Chọn ô 4 bằng phím 4, dùng vật phẩm bằng chuột trái (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q366 — Cách sử dụng vật phẩm ở ô Hotbar số 4: B. Nhấn phím 4 chọn ô rồi chuột trái sử dụng”. Phím **4** chỉ chuyển sang ô Hotbar 4, **không sử dụng item ngay**; sau khi đã chọn ô, nhấn **chuột trái** mới dùng vật phẩm phù hợp (thức ăn, nước uống, hồi máu). Giữ Q363–Q365: Hotbar có 4 ô trang bị riêng, ô 1–2 súng, ô 3 cận chiến/công cụ, ô 4 vật phẩm dùng. Chưa chốt tự trả về vũ khí sau khi sử dụng, khi hết item hoặc giữ chuột để dùng liên tục. Mới là thiết kế GDD, chưa code/test Unity, không sửa `main`. Câu tiếp theo **Q367**.
