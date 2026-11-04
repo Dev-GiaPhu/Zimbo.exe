@@ -2972,3 +2972,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NK. Q355 — World tiếp tục chạy khi mở Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q355 — Trạng thái World khi mở Inventory: B. World tiếp tục hoạt động bình thường”. Mở giao diện Inventory không Pause World. Thời gian và gameplay tiếp tục; Zimbo vẫn di chuyển và có thể tấn công bình thường, Player không được bảo vệ chỉ vì Inventory đang mở. Chưa quyết Player có thể di chuyển/bắn khi thao tác Inventory và cách focus input. Chưa code/test Unity, không thay đổi main. Câu mới tiếp theo **Q356**.
+
+
+## NL. Q356 — Điều khiển khi mở Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng chốt: “GDD — Q356 — Điều khiển Player khi mở Inventory: B. Vẫn di chuyển bằng WASD, không tấn công”. Inventory mở: Player được đi WASD, không được bắn/đánh; chuột phục vụ Inventory. World vẫn chạy và Zimbo vẫn hoạt động theo Q355. Chưa code/test Unity, không sửa main. Câu tiếp theo Q357.
