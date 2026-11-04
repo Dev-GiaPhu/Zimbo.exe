@@ -4501,6 +4501,16 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT — XUNG ĐỘT GIỚI HẠN]** Nếu người dùng đặt giới hạn tối thiểu đã chốt Q333 **lớn hơn** giới hạn tối đa Q339, hai ràng buộc mâu thuẫn; **không tự quyết** ưu tiên giới hạn nào, tự đổi giá trị hay cảnh báo cấu hình. Công thức tổng hợp phần tăng có đường cong, phần giảm và hai giới hạn cũng chưa được chốt.
 - **[TRẠNG THÁI]** Đã chốt GDD Q340; chưa code/compile/test Unity; không chỉnh `main`.
 
+#### Câu GDD Q341 — Xử lý khi bán kính nhặt tối thiểu lớn hơn tối đa
+
+**[ĐÃ CHỐT — B: TỰ ĐIỀU CHỈNH GIỚI HẠN TỐI ĐA BẰNG TỐI THIỂU, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q341 — Xử lý khi bán kính tối thiểu lớn hơn tối đa: B. Tự điều chỉnh giới hạn tối đa bằng tối thiểu”.
+
+- **[XỬ LÝ CẤU HÌNH MÂU THUẪN]** Nếu giá trị bán kính nhặt tối thiểu cấu hình trong Unity Inspector **lớn hơn** giá trị giới hạn tối đa, hệ thống **tự nâng giới hạn tối đa lên bằng giới hạn tối thiểu**. Không hạ giới hạn tối thiểu, không giữ cấu hình mâu thuẫn và không chỉ hiện cảnh báo để chờ người dùng sửa.
+- **[ƯU TIÊN GIỚI HẠN]** Với hai giá trị sau khi được chuẩn hóa, bán kính nhặt hiệu lực luôn nằm trong khoảng từ tối thiểu đến tối đa, kể cả khi bán kính cơ sở đặt cao hơn trần (Q340) hoặc hiệu ứng giảm mạnh (Q333). Giới hạn tối đa vẫn là giá trị cố định chỉnh trong Inspector theo Q339; việc tự điều chỉnh chỉ giải quyết trường hợp tối thiểu lớn hơn tối đa.
+- **[GIỮ QUY TẮC CŨ]** Q329–Q338 vẫn áp dụng: bán kính nhặt thuộc Player, tách biệt hút XP; hiệu ứng tăng/giảm biểu diễn theo phần trăm bán kính cơ sở và cộng dồn; chỉ phần tăng chịu đường cong giảm hiệu quả mượt tiến tới trần, phần giảm không bị đường cong làm yếu.
+- **[CHƯA CHỐT]** Thời điểm và cách ghi giá trị tự điều chỉnh vào dữ liệu Inspector/serialized, giá trị mặc định của hai giới hạn, công thức đường cong cụ thể và các hệ số; không tự suy ra chi tiết chưa được người dùng duyệt.
+- **[TRẠNG THÁI]** Chỉ chốt thiết kế GDD, chưa code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4661,5 +4671,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q338** | Công thức đường cong giảm dần | B | Đã chốt — đường cong mượt giảm hiệu quả phần tăng khi tiến gần giới hạn tối đa; giá trị trần và công thức chi tiết chưa chốt |
 | **Q339** | Cách xác định giới hạn bán kính nhặt tối đa | A | Đã chốt — giới hạn tối đa là bán kính cố định bằng Unity unit, chỉnh trực tiếp Inspector, không theo % bán kính cơ sở |
 | **Q340** | Xử lý khi giới hạn tối đa thấp hơn bán kính cơ sở | B | Đã chốt — luôn khống chế bán kính nhặt thực tế không vượt mức tối đa, kể cả bán kính cơ sở lớn hơn |
+| **Q341** | Xử lý khi bán kính nhặt tối thiểu lớn hơn tối đa | B | Đã chốt — tự điều chỉnh giới hạn tối đa bằng giới hạn tối thiểu, giữ giá trị tối thiểu |
 
-**Tổng kiểm kê:** 152 câu/mục truy vết bổ sung, **Q189–Q340**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q341**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 153 câu/mục truy vết bổ sung, **Q189–Q341**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q342**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
