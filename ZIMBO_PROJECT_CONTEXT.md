@@ -2933,3 +2933,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NC. Q347 — Mở rộng Inventory qua thẻ nâng cấp +1/+2/+3/+4 ô (04/11/2026)
 
 **[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng trả lời: “GDD — Q347 — Nguồn nâng cấp mở rộng Inventory: A. Qua hệ thống thẻ nâng cấp”; ghi chú: “thẻ sẽ có dạng +1 ô đồ, 2/3/4 tuỳ theo loại thẻ”. Thẻ nâng cấp thuộc hệ thẻ lựa chọn đã chốt có các mức **+1, +2, +3, +4 slot Inventory**, tùy loại thẻ; khi chọn, Player được cộng số slot tương ứng. Không chuyển thành vật phẩm nâng cấp riêng nhặt là tăng slot; không thay đổi Max Stack (25 với item thông thường, 1 với vũ khí/công cụ). **[CHƯA CHỐT]** Số ô khởi đầu, số ô tối đa, phân bố loại thẻ theo bậc hiếm hoặc xác suất, các cấp thẻ. **[TRẠNG THÁI]** GDD đã xác nhận, chưa triển khai/test Unity, không sửa main. Câu hỏi kế tiếp **Q348**.
+
+
+## ND. Q348 — Inventory có số ô tối đa chỉnh Inspector, đạt trần thì ẩn thẻ tăng ô (04/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ]** “GDD — Q348 — Giới hạn số ô Inventory: B. Có giới hạn tối đa chỉnh Inspector”; ghi chú: “khi đạt giới hạn ô đồ thì không ra thẻ nâng slot nữa”. Inventory của Player có giới hạn số slot tối đa chỉnh trong Unity Inspector. Khi Player đạt trần, các thẻ nâng slot +1/+2/+3/+4 (Q347) bị loại khỏi pool thẻ nâng cấp; không xuất hiện nữa. **[CHƯA CHỐT]** Số ô ban đầu, giới hạn mặc định, xử lý một thẻ cộng nhiều ô khi chỉ còn ít ô tới trần. Các quyết định Q345–Q347 và Stack giữ nguyên. **[TRẠNG THÁI]** Chỉ GDD; chưa code/test Unity, không sửa main. Mã tiếp theo Q349.
