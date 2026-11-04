@@ -2957,3 +2957,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NH. Q352 — Gom Stack khi tự sắp xếp Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Khi nhấn nút tự sắp xếp, các Stack cùng loại được gom đến Max Stack và Inventory được sắp xếp lại. Ví dụ Stack gỗ 10 và 12 thành Stack 22 nếu Max Stack là 25. Giữ Max Stack đã chốt, không làm thay đổi tổng số item và vẫn hỗ trợ kéo thả thủ công. Thứ tự ưu tiên sắp xếp chưa chốt. Chưa code/test Unity, không sửa main. Câu mới tiếp theo **Q353**.
+
+
+## NI. Q353 — Inventory Sort (04/11/2026)
+
+**ĐÃ CHỐT C:** Cho phép chọn nhiều kiểu sắp xếp Inventory (theo nhóm, tên hoặc số lượng là ví dụ), kết hợp tự gom Stack theo Q352. Chi tiết UI và kiểu mặc định chưa chốt. Chưa code/test Unity. Q354 tiếp theo.
