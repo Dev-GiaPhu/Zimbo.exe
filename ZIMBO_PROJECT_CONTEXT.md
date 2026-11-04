@@ -3035,3 +3035,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NX. Q368 — Giữ chuột trái để dùng liên tục vật phẩm Hotbar số 4 (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng chọn “GDD — Q368 — Sử dụng liên tục vật phẩm ở ô Hotbar số 4: B. Giữ chuột tự sử dụng liên tục theo thời gian”. Khi ô 4 được chọn theo Q366, giữ chuột trái sẽ dùng lặp lại vật phẩm hợp lệ với khoảng cách thời gian giữa các lần, không cần click lại. Không tiêu hao vượt số lượng thật, không tự tạo hiệu ứng khi đã hết item. Q367 giữ nguyên: sau khi dùng/hết item, vẫn chọn ô 4. Thời gian giữa các lần sử dụng và tự bổ sung Stack từ Inventory chưa chốt. Chưa code/test Unity, không sửa `main`. Câu tiếp theo **Q369**.
+
+
+## NY. Q369 — Không tự bổ sung Stack vào Hotbar số 4 (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng: “GDD — Q369 — Tự bổ sung vật phẩm vào Hotbar: B. Ô 4 trống, Player tự kéo Stack mới”. Khi dùng hết Stack ở ô số 4, ô trống và **không tự lấy Stack cùng loại từ Inventory**; Player tự kéo Stack mới vào. Ô 4 vẫn là ô đang chọn theo Q367, giữ chuột không tiếp tục dùng khi trống theo Q368. Chưa quyết hành vi thay thế đồ khi ô đang có vật phẩm. Chỉ GDD, chưa code/test Unity, không sửa `main`. Tiếp tục **Q370**.
