@@ -2982,3 +2982,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NM. Q357 — Thả vật phẩm ra World bằng kéo thả hoặc phím (04/11/2026)
 
 **[ĐÃ CHỐT — C]** Người dùng xác nhận: “GDD — Q357 — Thả vật phẩm từ Inventory ra World: C. Cả kéo ra ngoài và phím thả đồ”. Player có thể thả vật phẩm từ Inventory xuống World bằng kéo vật phẩm ra ngoài giao diện hoặc dùng phím thả đồ. Phím thả đồ gameplay có thể gán lại theo luật Settings Q323–Q327; không tự chốt phím mặc định. Số lượng thả mỗi thao tác và vị trí xuất hiện chưa chốt. Giữ Q354–Q356 về Stack, World không Pause, WASD được phép và không tấn công lúc mở Inventory. **[TRẠNG THÁI]** GDD, chưa code/test Unity, không sửa main. Câu mới tiếp theo **Q358**.
+
+
+## NN. Q358 — Thả một item hoặc cả Stack (04/11/2026)
+
+**[ĐÃ CHỐT — C]** User chọn thả một vật phẩm hoặc toàn bộ Stack bằng các thao tác khác nhau tương tự Minecraft. Cả hai cách thả của Q357 đều được giữ. Chưa code/test Unity.
+
+## NO. Q359 — Vật phẩm thả tại chân Player (04/11/2026)
+
+**[ĐÃ CHỐT — A]** User chọn “GDD — Q359 — Vị trí vật phẩm khi thả ra World: A. Tại chân Player”. Vật phẩm được thả từ Inventory xuất hiện tại chân Player. Áp dụng cho cả thả từng item lẫn cả Stack (Q358); tuân thủ vị trí spawn hợp lệ trong World. Không tự cho vật phẩm xuất hiện phía trước hoặc theo vị trí con trỏ chuột. Chưa code/test Unity; không thay đổi main. Q360 tiếp theo.
