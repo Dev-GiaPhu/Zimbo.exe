@@ -3001,3 +3001,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NQ. Q361 — Tự gộp world pickup cùng loại khi ở gần (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q361 — Gộp vật phẩm cùng loại trên mặt đất: A. Tự động gộp vật phẩm cùng loại ở gần, không vượt Max Stack”. Vật phẩm cùng loại ở gần nhau trong World tự gộp thành những chồng không vượt Max Stack tương ứng; nếu tổng lớn hơn trần thì giữ nhiều chồng, không mất/thêm item. Áp dụng với vật phẩm do Player thả Q357–Q360 và pickup hợp lệ khác; không nhập nhằng tiền/XP có hệ riêng. Cự ly/thuật toán gộp chưa quyết, có thể chỉnh/thiết kế khi code. Chưa code/test Unity, không thay đổi `main`. **Q362 tiếp theo.**
+
+
+## NR. Q362 — Hotbar chỉ dành cho vũ khí và công cụ (04/11/2026)
+
+**[ĐÃ CHỐT PHẠM VI — D + GHI CHÚ]** Người dùng: “GDD — Q362 — Thanh Hotbar của Player: D. Khác / Chưa quyết định. Ghi chú: hotbar chỉ là các vũ khí và công cụ”. Hotbar chỉ có **vũ khí và công cụ**, không phải thanh sử dụng nhanh toàn bộ đồ trong Inventory. Mối quan hệ ô Hotbar/Inventory được xác nhận riêng ở Q363. Chưa có code/test Unity mới.
+
+## NS. Q363 — Hotbar có ô trang bị riêng (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng chọn: “GDD — Q363 — Mối quan hệ giữa Hotbar và Inventory: A. Hotbar có ô trang bị riêng; kéo từ Inventory để trang bị”. Hotbar chứa **các ô trang bị riêng**, vũ khí/công cụ được **kéo từ Inventory vào Hotbar để trang bị**; không cho các loại item thông thường vào đây theo Q362. Chưa chốt số ô, thao tác tháo/trả đồ, phím lựa chọn ô và các tình huống chỗ chứa; không tự cho phép nhân bản item khi chuyển ô. Chỉ GDD, chưa triển khai/test Unity, không chỉnh `main`. Câu tiếp theo **Q364**.
