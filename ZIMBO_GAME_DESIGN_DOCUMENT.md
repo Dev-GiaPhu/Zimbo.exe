@@ -4381,6 +4381,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Hình thức thông báo sau khi khôi phục thành công, có hỗ trợ hoàn tác thao tác đã xác nhận và các chi tiết điều hướng giao diện.
 - **[TRẠNG THÁI]** Đã chốt GDD; chưa có code/compile/test Unity, không thay đổi nhánh `main`.
 
+
+#### Câu GDD Q329 — Phạm vi nhặt world pickup thuộc Player, không đặt theo từng item
+
+**[ĐÃ CHỐT THEO GHI CHÚ — D + GHI CHÚ, 04/11/2026]** Người dùng trả lời: “GDD — Q329 — Cấu hình phạm vi nhặt vật phẩm trong World: D. Khác / Chưa quyết định” và ghi chú nguyên văn: “phạm vi đó là của player chứ không đặt theo từng vật phẩm”.
+
+- **[CHỐT NGUYÊN TẮC SỞ HỮU]** Phạm vi tương tác **nhặt vật phẩm thường** là **phạm vi của Player**, không phải thuộc tính mỗi world pickup và **không đặt bán kính nhặt riêng cho từng vật phẩm/loại vật phẩm**. Player dùng phạm vi nhặt của mình để xác định các vật phẩm xung quanh có thể nhặt theo Q319–Q321; không cần ngắm chính xác, mỗi lần nhấn phím nhặt chọn vật gần Player nhất trong phạm vi.
+- **[GIỮ NGOẠI LỆ XP]** Vật XP tiếp tục tự hút theo Q281–Q299 và không sử dụng phạm vi nhặt bằng phím tương tác của Player. Phạm vi hút XP là cơ chế riêng; không được gộp hai phạm vi.
+- **[PHÂN BIỆT QUYẾT ĐỊNH]** Trả lời D không có nghĩa toàn bộ Q329 đều chưa chốt: ghi chú đã xác nhận rõ **phạm vi thuộc Player**, đồng thời **bác bỏ phương án phạm vi riêng theo từng item (B)**. Không tự suy diễn người dùng đã chọn A hoặc đã duyệt cách cài đặt Inspector từ các phương án đưa ra.
+- **[CHƯA CHỐT]** Giá trị/bán kính cụ thể của phạm vi Player, cách cấu hình (ví dụ trong Inspector) và khả năng thay đổi bởi nâng cấp/cơ chế gameplay chưa được quyết định trong Q329.
+- **[TRẠNG THÁI]** Chốt một phần theo ghi chú; chưa code/compile/test Unity; không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4529,5 +4540,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q326** | Khôi phục phím điều khiển mặc định | A | Đã chốt — có nút khôi phục toàn bộ phím điều khiển về mặc định |
 | **Q327** | Cho phép thay đổi nút chuột trong Settings | B | Đã chốt — chỉ gán lại phím bàn phím; nút chuột gameplay giữ mặc định |
 | **Q328** | Xác nhận trước khi khôi phục phím mặc định | A | Đã chốt — hiện hộp thoại Xác nhận/Hủy; chỉ khôi phục khi xác nhận, Hủy giữ nguyên |
+| **Q329** | Phạm vi nhặt vật phẩm trong World thuộc về ai | D + ghi chú | Chốt một phần — phạm vi thuộc Player, không đặt theo item; thông số/cấu hình chưa chốt |
 
-**Tổng kiểm kê:** 140 câu/mục truy vết bổ sung, **Q189–Q328**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q329**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 141 câu/mục truy vết bổ sung, **Q189–Q329**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q330**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
