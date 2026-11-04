@@ -2967,3 +2967,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NJ. Q354 — Chia Stack tương tự Minecraft (04/11/2026)
 
 **[ĐÃ CHỐT ĐỊNH HƯỚNG — D + GHI CHÚ]** Người dùng ghi: “GDD — Q354 — Chia Stack vật phẩm trong Inventory: D. Khác / Chưa quyết định. Ghi chú: cơ chế tương tự game minecraft”. Ưu tiên ghi chú: chia và quản lý Stack bằng thao tác chuột theo phong cách Minecraft PC; có thể nhấc toàn Stack bằng chuột trái, nhấc nửa bằng chuột phải, đặt từng item bằng chuột phải khi đang cầm Stack và kéo phân phối qua các ô. Đây là tham chiếu thao tác cơ bản, không tự áp toàn bộ phím tắt/hotbar/chế độ Creative của Minecraft. Bảo toàn số item, giới hạn Max Stack và slot, kết hợp kéo thả Q351. Chưa code/test Unity, không sửa main. Câu kế tiếp **Q355**.
+
+
+## NK. Q355 — World tiếp tục chạy khi mở Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q355 — Trạng thái World khi mở Inventory: B. World tiếp tục hoạt động bình thường”. Mở giao diện Inventory không Pause World. Thời gian và gameplay tiếp tục; Zimbo vẫn di chuyển và có thể tấn công bình thường, Player không được bảo vệ chỉ vì Inventory đang mở. Chưa quyết Player có thể di chuyển/bắn khi thao tác Inventory và cách focus input. Chưa code/test Unity, không thay đổi main. Câu mới tiếp theo **Q356**.
