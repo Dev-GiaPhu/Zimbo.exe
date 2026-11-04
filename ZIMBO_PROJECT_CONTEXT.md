@@ -2991,3 +2991,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NO. Q359 — Vật phẩm thả tại chân Player (04/11/2026)
 
 **[ĐÃ CHỐT — A]** User chọn “GDD — Q359 — Vị trí vật phẩm khi thả ra World: A. Tại chân Player”. Vật phẩm được thả từ Inventory xuất hiện tại chân Player. Áp dụng cho cả thả từng item lẫn cả Stack (Q358); tuân thủ vị trí spawn hợp lệ trong World. Không tự cho vật phẩm xuất hiện phía trước hoặc theo vị trí con trỏ chuột. Chưa code/test Unity; không thay đổi main. Q360 tiếp theo.
+
+
+## NP. Q360 — Vật phẩm thả ra dùng quy tắc tồn tại chung (04/11/2026)
+
+**[ĐÃ CHỐT NGUYÊN TẮC — D + GHI CHÚ]** User: “GDD — Q360 — Thời gian tồn tại của vật phẩm thả ra World: D. Khác / Chưa quyết định. Ghi chú: giống như các vật phẩm khác”. Vật phẩm thả khỏi Inventory (Q357–Q359) **dùng cùng vòng đời với các world pickup/vật phẩm thông thường tương ứng**, không tạo tuổi thọ hoặc thời gian tự biến mất riêng theo nguồn thả. Không áp 60 giây của vật tiền Q316 hay quy tắc XP Q284 làm mặc định chung; thông số/thời hạn chung nếu chưa chốt thì để mở và thống nhất ở giai đoạn thiết kế/triển khai. Không sửa gameplay, chưa có test Unity. Câu tiếp theo **Q361**.
