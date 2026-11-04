@@ -2948,3 +2948,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NF. Q350 — Số ô Inventory ban đầu chỉnh Unity Inspector (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q350 — Số ô Inventory ban đầu: B. Số ô ban đầu chỉnh được trong Inspector”. Mỗi World mới, Player có số ô Inventory ban đầu bằng giá trị cấu hình Inspector, không mặc định cố định 10 ô hoặc phụ thuộc độ khó. Trị số cụ thể chưa chốt; đây là thông số cân bằng dành cho triển khai/test Unity. Giữ các quy tắc Q346–Q349: thẻ +1/+2/+3/+4, trần slot cấu hình Inspector; loại thẻ khi cộng sẽ vượt số ô còn thiếu. **[TRẠNG THÁI]** Chỉ GDD; chưa code/compile/test Unity, không chỉnh main. Câu hỏi GDD mới tiếp theo **Q351**.
+
+
+## NG. Q351 — Hai cách sắp xếp Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — C]** Player có thể kéo thả để đổi vị trí vật phẩm thủ công và nhấn nút để tự sắp xếp Inventory. Chưa code/test Unity.
+
+## NH. Q352 — Gom Stack khi tự sắp xếp Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Khi nhấn nút tự sắp xếp, các Stack cùng loại được gom đến Max Stack và Inventory được sắp xếp lại. Ví dụ Stack gỗ 10 và 12 thành Stack 22 nếu Max Stack là 25. Giữ Max Stack đã chốt, không làm thay đổi tổng số item và vẫn hỗ trợ kéo thả thủ công. Thứ tự ưu tiên sắp xếp chưa chốt. Chưa code/test Unity, không sửa main. Câu mới tiếp theo **Q353**.
