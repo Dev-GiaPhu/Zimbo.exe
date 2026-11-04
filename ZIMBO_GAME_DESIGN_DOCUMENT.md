@@ -4436,6 +4436,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 - **[CHƯA CHỐT]** Giá trị số mặc định của bán kính tối thiểu, cách xử lý cấu hình Inspector không hợp lệ, có hay không bán kính tối đa, thời lượng hiệu ứng và cách làm tròn.
 - **[TRẠNG THÁI]** Mới duyệt thiết kế GDD; chưa code/compile/test Unity; không thay đổi nhánh `main`.
 
+#### Câu GDD Q334 — Giới hạn trên của bán kính nhặt và hiệu quả tăng giảm dần
+
+**[CHỐT ĐỊNH HƯỚNG, CHƯA CHỐT CÔNG THỨC — D + GHI CHÚ, 04/11/2026]** Người dùng trả lời: “GDD — Q334 — Giới hạn bán kính nhặt tối đa: D. Khác / Chưa quyết định. Ghi chú: sẽ có kiểu càng lớn thì giá trị cộng thêm càng giảm”.
+
+- **[Ý ĐỊNH ĐÃ XÁC NHẬN]** Khi bán kính nhặt Player đã lớn hơn, **phần bán kính thực tế được cộng thêm nhờ tăng tiếp sẽ nhỏ dần** (hiệu quả tăng giảm dần). Ghi chú tự do là yêu cầu chính, không diễn giải D thành chọn giới hạn cứng A/B/C.
+- **[GIỮ CÁC QUYẾT ĐỊNH TRƯỚC]** Q329–Q333: phạm vi nhặt là của Player; bán kính cơ sở chỉnh Inspector; các hiệu ứng tăng/giảm biểu diễn theo phần trăm của bán kính cơ sở và cộng đại số; giới hạn tối thiểu cố định chỉnh Inspector. Cách chuyển tổng tăng theo phần trăm sang bán kính tăng thực tế có hiệu quả giảm dần cần được xác định để **không ngầm thay đổi công thức Q332**. XP có phạm vi hút riêng.
+- **[CHƯA CHỐT]** Có hay không giới hạn trên tuyệt đối; hàm giảm dần (đường cong, ngưỡng theo bậc, hệ số hoặc phương án khác); mức bắt đầu giảm, sức mạnh giảm, các tham số Inspector, và cách tương tác với hiệu ứng giảm bán kính hoặc giới hạn tối thiểu. Không tự lựa chọn công thức hay mặc định giá trị số.
+- **[TRẠNG THÁI]** Đã ghi nhận câu hỏi Q334 và ghi chú, chốt định hướng giảm hiệu quả tăng thêm; công thức/giới hạn trên còn mở. Chỉ cập nhật GDD trên `ai-context`, chưa code/compile/test Unity, không sửa `main`.
+
 ---
 
 ## PHỤ LỤC B — SỔ CÂU HỎI GDD BỔ SUNG SAU Q188
@@ -4589,5 +4598,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q331** | Cách tính thay đổi bán kính nhặt của Player | B | Đã chốt — tăng/giảm theo phần trăm bán kính cơ sở của Player; phép cộng dồn được chốt ở Q332 |
 | **Q332** | Cộng dồn nhiều hiệu ứng thay đổi bán kính nhặt | A | Đã chốt — cộng mọi phần trăm tăng, trừ mọi phần trăm giảm, áp dụng một lần trên bán kính cơ sở |
 | **Q333** | Giới hạn bán kính nhặt tối thiểu của Player | B | Đã chốt — bán kính tối thiểu cố định chỉnh Inspector; áp giới hạn sau phép cộng dồn % |
+| **Q334** | Giới hạn bán kính nhặt tối đa và hiệu quả tăng giảm dần | D + ghi chú | Chốt định hướng — bán kính càng lớn thì phần tăng thêm càng nhỏ; chưa chọn công thức hoặc giới hạn tối đa tuyệt đối |
 
-**Tổng kiểm kê:** 145 câu/mục truy vết bổ sung, **Q189–Q333**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q334**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 146 câu/mục truy vết bổ sung, **Q189–Q334**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q335**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
