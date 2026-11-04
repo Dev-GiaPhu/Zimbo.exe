@@ -4734,8 +4734,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q352** | Gom Stack khi tự động sắp xếp Inventory | A | Đã chốt — tự gom Stack cùng loại đến giới hạn Stack, đồng thời sắp xếp lại Inventory |
 | **Q353** | Thứ tự tự động sắp xếp Inventory | C | Đã chốt — cho Player chọn nhiều kiểu sắp xếp như theo nhóm, tên hoặc số lượng; vẫn tự gom Stack theo Q352 |
 | **Q354** | Chia Stack vật phẩm trong Inventory | D + ghi chú | Đã chốt định hướng — thao tác quản lý/chia Stack tương tự Minecraft; chưa mặc định sao chép mọi phím tắt hay chức năng ngoài phạm vi chia Stack |
+| **Q355** | Trạng thái World khi mở Inventory | B | Đã chốt — World không Pause, tiếp tục hoạt động bình thường; Zimbo vẫn di chuyển và tấn công |
 
-**Tổng kiểm kê:** 166 câu/mục truy vết bổ sung, **Q189–Q354**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q355**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 167 câu/mục truy vết bổ sung, **Q189–Q355**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q356**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -4776,3 +4777,8 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q354 — Chia Stack vật phẩm trong Inventory (04/11/2026)
 
 **[ĐÃ CHỐT ĐỊNH HƯỚNG — D + GHI CHÚ ƯU TIÊN]** Người dùng trả lời “GDD — Q354 — Chia Stack vật phẩm trong Inventory: D. Khác / Chưa quyết định”; ghi chú: “cơ chế tương tự game minecraft”. Ghi nhận yêu cầu làm cơ chế **chia và thao tác Stack bằng chuột theo phong cách Minecraft**, thay vì buộc chọn một trong các phương án A/B/C trước đó hoặc mặc định phải mở hộp thoại nhập số. Tham chiếu Minecraft Java survival PC để triển khai cơ bản: chuột trái nhấc/đặt cả Stack, chuột phải nhấc khoảng một nửa Stack, khi đang cầm Stack chuột phải đặt từng đơn vị; có thể phân phối vật phẩm qua nhiều ô bằng kéo chuột. Đây là **mô tả tham khảo cơ chế** để cụ thể hóa giao diện khi triển khai, không mặc nhiên chốt toàn bộ các phím tắt, Hotbar, Creative inventory hay các thao tác ngoài chủ đề chia Stack từ Minecraft. Mọi thao tác vẫn phải tôn trọng Max Stack, loại item, số slot hợp lệ của Zimbo.exe và giữ tổng số lượng item. Không yêu cầu người dùng duyệt thêm hàng loạt tiểu tiết chuột khi có thể áp dụng quy ước tham khảo nhất quán. **[TRẠNG THÁI]** Chỉ GDD; chưa code/test Unity, không sửa main. Câu tiếp theo **Q355**.
+
+
+### Q355 — Trạng thái World khi mở Inventory (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng trả lời: “GDD — Q355 — Trạng thái World khi mở Inventory: B. World tiếp tục hoạt động bình thường”. Khi Player mở Inventory, **không tạm dừng hoặc đóng băng World**: thời gian World, hành vi và hoạt động gameplay tiếp tục chạy như bình thường, bao gồm Zimbo tiếp tục di chuyển và tấn công Player khi có điều kiện. Quyết định này áp dụng trực tiếp cho trải nghiệm chơi đơn V1; không mặc định nút Inventory là Pause. **[CHƯA CHỐT]** Player còn được điều khiển di chuyển/bắn khi Inventory đang mở không, chuyển focus chuột giữa gameplay và UI, cách đóng UI. Không suy ra rằng mở Inventory bảo vệ Player khỏi sát thương. **[TRẠNG THÁI]** Chỉ GDD, chưa triển khai/test Unity, không sửa main. Câu hỏi tiếp theo **Q356**.
