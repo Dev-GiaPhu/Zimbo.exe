@@ -4284,10 +4284,22 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[ĐÃ CHỐT — A: MỖI LẦN NHẤN CHỈ NHẶT MỘT VẬT GẦN PLAYER NHẤT, 04/11/2026]** Người dùng xác nhận nguyên văn: “GDD — Q320 — Nhặt nhiều vật phẩm trong cùng phạm vi: A. Mỗi lần nhấn chỉ nhặt một vật gần nhất”.
 
 - **[MỘT LẦN NHẤN, MỘT WORLD PICKUP]** Khi nhiều vật phẩm/item có thể nhặt cùng nằm trong phạm vi nhặt (theo Q319), **mỗi lần Player nhấn phím tương tác chỉ nhắm đến đúng một world pickup gần Player nhất** để nhặt. Không nhặt hàng loạt tất cả vật trong phạm vi bằng một lần nhấn, không tự thực hiện nhiều lượt nhặt khi giữ phím; Q320 chỉ chốt hành vi **mỗi lần nhấn**.
-- **[XÁC ĐỊNH VẬT GẦN NHẤT]** Xét các world pickup thuộc phạm vi tương tác nhặt đã chốt Q319; ưu tiên vật có khoảng cách nhỏ nhất đến Player **mà không yêu cầu Player ngắm chính xác**. **Không bao gồm vật XP** trong tập cần xét, vì XP dùng cơ chế tự hút/chạm theo Q281–Q299. Chưa chốt cách phá hòa nếu nhiều pickup có cùng khoảng cách, và việc bỏ qua vật gần nhất không thể nhận vì Inventory đầy.
+- **[XÁC ĐỊNH VẬT GẦN NHẤT]** Xét các world pickup thuộc phạm vi tương tác nhặt đã chốt Q319; ưu tiên vật có khoảng cách nhỏ nhất đến Player **mà không yêu cầu Player ngắm chính xác**. **Không bao gồm vật XP** trong tập cần xét, vì XP dùng cơ chế tự hút/chạm theo Q281–Q299. Chưa chốt cách phá hòa nếu nhiều pickup có cùng khoảng cách. Trường hợp Inventory đầy đã chốt ở Q321: không bỏ qua vật gần nhất để chuyển sang vật phía sau.
 - **[GIỮ QUY TẮC NHẶT CHỒNG ITEM]** Nếu một world pickup chứa nhiều đơn vị vật phẩm, thao tác nhặt một world pickup vẫn tuân quy tắc chỉ nhận số lượng Inventory chứa được, để phần dư dưới đất theo §§56–59; **không đồng nghĩa bắt buộc lấy một đơn vị item mỗi lần nhấn**. Với một vật tiền rơi Q318, Player nhặt thành công thì nhận toàn bộ giá trị tiền chứa trong vật đó và cập nhật số dư HUD Q310. Không tự quy đổi tiền thành stack item trong Inventory.
-- **[CHƯA CHỐT]** Phím tương tác cụ thể, bán kính nhặt, UI làm nổi bật vật gần nhất, xử lý nhấn khi pickup gần nhất không thể nhặt và khi các pickup có khoảng cách ngang nhau. Các tương tác ngoài nhặt vật phẩm không bị Q320 thay đổi.
+- **[CHƯA CHỐT]** Phím tương tác cụ thể, bán kính nhặt, UI làm nổi bật vật gần nhất và trường hợp các pickup có khoảng cách ngang nhau. Xử lý vật gần nhất không thể nhận do Inventory đầy đã chốt ở Q321. Các tương tác ngoài nhặt vật phẩm không bị Q320 thay đổi.
 - **[TRẠNG THÁI]** Quyết định GDD; chưa code/compile/test Unity, không sửa `main`.
+
+
+#### Câu GDD Q321 — Khi vật gần nhất không thể nhặt vì Inventory đầy
+
+**[ĐÃ CHỐT — B: CHỈ XÉT VẬT GẦN NHẤT, THÔNG BÁO INVENTORY ĐẦY, 04/11/2026]** Người dùng xác nhận: “GDD — Q321 — Khi vật gần nhất không thể nhặt vì Inventory đầy: B. Chỉ xét vật gần nhất, thông báo Inventory đầy”.
+
+- **[ƯU TIÊN KHÔNG ĐỔI]** Khi Player nhấn phím tương tác trong phạm vi nhặt theo Q319–Q320, hệ thống chỉ xét đúng **world pickup gần Player nhất**, không tự chuyển sang pickup thứ hai dù pickup thứ hai có thể nhặt được.
+- **[KHÔNG ĐỦ CHỖ]** Nếu world pickup gần nhất không thể nhặt **vì Inventory đầy**, không nhặt vật đó, không tự nhặt vật xa hơn; hiển thị thông báo **Inventory đầy** cho Player. Không tự xóa hay đổi vị trí pickup gần nhất.
+- **[KHÔNG THAY CƠ CHẾ NHẶT MỘT PHẦN]** Nếu Inventory còn đủ chỗ để nhận **một phần** stack của vật gần nhất thì vẫn áp dụng §§56–59: nhặt tối đa phần chứa được và giữ phần chưa nhận trên đất. Q321 chỉ nói về trường hợp không thể nhặt vật gần nhất vì không còn chỗ phù hợp.
+- **[NGOẠI LỆ ĐÃ CÓ]** XP tự hút theo Q281–Q299, không đi qua thao tác nhấn nhặt, và tiền nhặt theo Q312/Q318 cộng vào số dư, không tự chuyển thành stack Inventory. Không áp thông báo Inventory đầy cho XP hoặc suy ra tiền cần ô Inventory mới.
+- **[CHƯA CHỐT]** Phím tương tác cụ thể, phạm vi tương tác, xử lý hòa khoảng cách và giao diện/thời gian hiển thị thông báo Inventory đầy.
+- **[TRẠNG THÁI]** Quyết định GDD; chưa có bằng chứng code/compile/test Unity; không thay đổi `main`.
 
 ---
 
@@ -4429,5 +4441,6 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q318** | Số vật tiền rơi từ một Zimbo | A | Đã chốt — một vật tiền chứa toàn bộ số tiền của lần rơi |
 | **Q319** | Cách Player nhặt tiền và item trên World | A + ghi chú | Đã chốt — trong phạm vi, bấm tương tác không cần ngắm; áp dụng mọi item có thể nhặt, trừ XP |
 | **Q320** | Nhặt nhiều vật phẩm trong cùng phạm vi | A | Đã chốt — mỗi lần nhấn tương tác nhặt một world pickup gần Player nhất, trừ XP |
+| **Q321** | Khi vật gần nhất không thể nhặt vì Inventory đầy | B | Đã chốt — chỉ xét vật gần nhất, thông báo Inventory đầy, không chuyển sang vật khác |
 
-**Tổng kiểm kê:** 132 câu/mục truy vết bổ sung, **Q189–Q320**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q321**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 133 câu/mục truy vết bổ sung, **Q189–Q321**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q322**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
