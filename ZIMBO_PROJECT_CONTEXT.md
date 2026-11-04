@@ -3010,3 +3010,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NS. Q363 — Hotbar có ô trang bị riêng (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng chọn: “GDD — Q363 — Mối quan hệ giữa Hotbar và Inventory: A. Hotbar có ô trang bị riêng; kéo từ Inventory để trang bị”. Hotbar chứa **các ô trang bị riêng**, vũ khí/công cụ được **kéo từ Inventory vào Hotbar để trang bị**; không cho các loại item thông thường vào đây theo Q362. Chưa chốt số ô, thao tác tháo/trả đồ, phím lựa chọn ô và các tình huống chỗ chứa; không tự cho phép nhân bản item khi chuyển ô. Chỉ GDD, chưa triển khai/test Unity, không chỉnh `main`. Câu tiếp theo **Q364**.
+
+
+## NT. Q364 — Bố trí bốn ô Hotbar (04/11/2026)
+
+**ĐÃ CHỐT — A + ghi chú:** Hotbar cố định 4 ô gồm **2 ô súng, 1 ô vũ khí cận chiến, 1 ô vật phẩm sử dụng** (ví dụ thức ăn hoặc đồ hồi máu). Đây là đính chính mới nhất cho Q362–Q363: ô thứ tư được phép chứa vật phẩm tiêu hao, dù các mô tả cũ chỉ nhắc vũ khí/công cụ. Tiếp tục giữ Q363: ô trang bị riêng và kéo từ Inventory vào Hotbar. Chưa quyết thao tác dùng vật phẩm, bố trí công cụ không phải vũ khí; chưa code/test Unity. Câu tiếp theo Q365.
