@@ -2943,3 +2943,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NE. Q349 — Thẻ tăng ô vượt giới hạn bị loại khỏi pool lựa chọn (04/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q349 — Xử lý thẻ nâng cấp vượt giới hạn ô Inventory: B. Thẻ vượt số ô còn thiếu không được xuất hiện”. Trước khi sinh ba thẻ lựa chọn từ hệ nâng cấp hiện hữu, loại mọi thẻ tăng ô Inventory có mức +slot lớn hơn số ô còn thiếu đến giới hạn tối đa đã đặt tại Inspector (Q348). Ví dụ 19/20: chỉ +1 hợp lệ; +2/+3/+4 không xuất hiện; đạt trần: mọi thẻ tăng ô đều không xuất hiện. Không tự cắt phần dư, không cho vượt trần. **[CHƯA CHỐT]** Số ô ban đầu, giới hạn mặc định và tỷ lệ/độ hiếm từng thẻ. **[TRẠNG THÁI]** Chỉ GDD; chưa code/test Unity, không sửa main. Mã mới tiếp theo **Q350**.
+
+
+## NF. Q350 — Số ô Inventory ban đầu chỉnh Unity Inspector (04/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q350 — Số ô Inventory ban đầu: B. Số ô ban đầu chỉnh được trong Inspector”. Mỗi World mới, Player có số ô Inventory ban đầu bằng giá trị cấu hình Inspector, không mặc định cố định 10 ô hoặc phụ thuộc độ khó. Trị số cụ thể chưa chốt; đây là thông số cân bằng dành cho triển khai/test Unity. Giữ các quy tắc Q346–Q349: thẻ +1/+2/+3/+4, trần slot cấu hình Inspector; loại thẻ khi cộng sẽ vượt số ô còn thiếu. **[TRẠNG THÁI]** Chỉ GDD; chưa code/compile/test Unity, không chỉnh main. Câu hỏi GDD mới tiếp theo **Q351**.
