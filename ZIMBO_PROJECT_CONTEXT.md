@@ -2996,3 +2996,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## NP. Q360 — Vật phẩm thả ra dùng quy tắc tồn tại chung (04/11/2026)
 
 **[ĐÃ CHỐT NGUYÊN TẮC — D + GHI CHÚ]** User: “GDD — Q360 — Thời gian tồn tại của vật phẩm thả ra World: D. Khác / Chưa quyết định. Ghi chú: giống như các vật phẩm khác”. Vật phẩm thả khỏi Inventory (Q357–Q359) **dùng cùng vòng đời với các world pickup/vật phẩm thông thường tương ứng**, không tạo tuổi thọ hoặc thời gian tự biến mất riêng theo nguồn thả. Không áp 60 giây của vật tiền Q316 hay quy tắc XP Q284 làm mặc định chung; thông số/thời hạn chung nếu chưa chốt thì để mở và thống nhất ở giai đoạn thiết kế/triển khai. Không sửa gameplay, chưa có test Unity. Câu tiếp theo **Q361**.
+
+
+## NQ. Q361 — Tự gộp world pickup cùng loại khi ở gần (04/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q361 — Gộp vật phẩm cùng loại trên mặt đất: A. Tự động gộp vật phẩm cùng loại ở gần, không vượt Max Stack”. Vật phẩm cùng loại ở gần nhau trong World tự gộp thành những chồng không vượt Max Stack tương ứng; nếu tổng lớn hơn trần thì giữ nhiều chồng, không mất/thêm item. Áp dụng với vật phẩm do Player thả Q357–Q360 và pickup hợp lệ khác; không nhập nhằng tiền/XP có hệ riêng. Cự ly/thuật toán gộp chưa quyết, có thể chỉnh/thiết kế khi code. Chưa code/test Unity, không thay đổi `main`. **Q362 tiếp theo.**
