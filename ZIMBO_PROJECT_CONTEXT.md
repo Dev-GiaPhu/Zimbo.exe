@@ -3083,3 +3083,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OH. Q378 — Đóng Inventory trả Stack đang cầm về ô nguồn (05/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q378 — Đóng Inventory khi đang cầm vật phẩm bằng chuột: A. Tự trả vật phẩm về ô nguồn ban đầu rồi đóng Inventory”. Nếu đang nhấc item hoặc Stack bằng chuột mà chưa đặt xuống, khi đóng Inventory hệ thống **trả phần đang cầm về đúng ô nguồn trước rồi mới đóng**; không tự thả xuống World, không ép người chơi đặt thủ công. Bảo toàn số lượng/trạng thái, kể cả chia Stack theo Q354. Đây là quy tắc thiết kế, chưa có code hoặc test Unity và không thay đổi `main`. **Câu mới tiếp theo Q379.**
+
+## OI. Q379 — Inventory vẫn mở khi Player nhận sát thương (05/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q379 — Inventory khi Player nhận sát thương: A. Inventory vẫn mở, Player nhận sát thương bình thường”. Khi Player đang mở Inventory và trúng sát thương từ Zimbo, Inventory **không tự đóng**, Player nhận damage bình thường; không Pause World hoặc bảo vệ Player. Giữ Q355–Q356 (World chạy, WASD được, không tấn công) và Q376–Q377 (scroll theo con trỏ, phím số vẫn chọn Hotbar). **Chưa quyết định riêng trạng thái Inventory khi Player chết trong lúc UI mở**. Chỉ GDD; chưa code/test Unity, không thay đổi `main`. **Câu tiếp theo Q380.**
