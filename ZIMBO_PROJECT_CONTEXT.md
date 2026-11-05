@@ -3181,3 +3181,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## PF. Q402 — Spawn mỗi loại có xác suất riêng, cố định (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q402 — Xác suất Spawn của từng loại Zimbo: A. Xác suất riêng cố định sau mở khóa, chỉnh Inspector”. Small, Big, Axe, Shot có thông số xác suất/trọng số riêng ở Unity Inspector; sau khi mở theo mốc Q401, giá trị cấu hình của loại đó không tự tăng/giảm theo ngày World. Không mở trước loại chưa đủ ngày; không tự gán con số hay công thức chuẩn hóa cụ thể. Các loại đã mở vẫn tham gia tập Spawn theo Q400, còn cơ chế tăng lượng/sức mạnh Zimbo vào các ngày và Blood Moon theo các Q khác vẫn hiệu lực. Đã ghi chi tiết chính thức tại GDD Q401–Q402. Chỉ thiết kế, chưa code/test Unity; không sửa `main`. Câu tiếp theo nếu cần Q403.
+
+
+## PG. Kiểm kê lại ZIP Asset Pack v1.1.2 (06/11/2026) — sửa tiền đề Q403
+
+**[ĐÃ ĐỐI CHIẾU TẬP TIN NGƯỜI DÙNG GỬI]** Đã kiểm tra lại toàn bộ ZIP (1.387 tệp: 1.113 PNG, 273 GIF, 1 LICENSE.txt; CRC không lỗi) và đối chiếu bản quét trước tại Context mục E. **Hồ sơ kiểm kê đầy đủ hơn:** `ZIMBO_ASSET_PACK_AUDIT_V1_1_2.md` tại nhánh `ai-context`, nguồn ZIP SHA-256 `cb4a761f4979412cfad43f42bd37598e1e8bcf6c49f930749c09884f86164937`. Tài liệu này chỉ ghi metadata/danh sách/animation/license, không đưa sprite hay ZIP lên GitHub.
+
+**Phát hiện ảnh hưởng GDD:** Trong ZIP có ba nhóm **nhân vật** `Zombie_Small`, `Zombie_Big`, `Zombie_Axe`. `Enemies/Shot` chỉ có hai hiệu ứng `shot_1/shot_2` dưới dạng PNG/GIF, **không phải asset zombie thứ tư**. `Zombie_Axe/No-Axe` là trạng thái không rìu của Zombie_Axe; có bộ `Taking-Axe` và hình rìu ném/tiếp đất. `Zombie_Small` và `Zombie_Big` đều có hai bộ animation tấn công, Death chỉ Side/Side-left; Zombie_Axe có hai dạng hình, animation tấn công và rìu phụ. ZIP cũng có nhân vật Player/vũ khí, vật phẩm world, UI và môi trường; không có riêng UI Thirst hay world pickup nước trong các thư mục tương ứng. ZIP không chứa code, prefab, animator controller hay Unity meta.
+
+**Q397–Q403:** Q397 A đã chọn “4 loại” theo câu hỏi có sẵn của AI nhưng **Shot đã được AI phân loại nhầm thành enemy**. Không tự giảm scope V1 từ 4 còn 3 và cũng không tự phát minh enemy `Zombie_Shot`. Cần làm rõ đối tượng thứ tư nếu người dùng muốn đủ bốn **nhân vật zombie**; hiện có bằng chứng ba nhóm zombie từ ZIP. Q398–Q402 là luật mở loại/ngày World/xác suất và vẫn được giữ ở mức nguyên tắc. **Q403 chưa được người dùng trả lời**; câu hỏi cũ dựa trên tiền đề Shot là zombie không hợp lệ, phải sửa theo dữ liệu asset trước khi chốt. Chưa code/test Unity; không sửa `main`.
+
+**License nguồn:** `LICENSE.txt` ghi miễn phí phi thương mại, thương mại phải thanh toán tối thiểu 2 USD, không phân phối lại asset; ghi công tùy chọn. Không xác nhận người dùng đã mua license hoặc dự án đã phát hành.
