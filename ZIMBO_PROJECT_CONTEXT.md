@@ -3132,3 +3132,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OT. Q390 — Tấn công hủy lượt ăn/uống đang diễn ra (06/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận “GDD — Q390 — Tấn công khi đang ăn hoặc uống: B. Tấn công sẽ hủy quá trình ăn/uống”. Nếu Player đang ăn/uống có thời gian theo Q388 mà thực hiện thao tác tấn công hợp lệ, lượt ăn/uống bị hủy; không áp hiệu ứng hồi chỉ số vì chưa hoàn tất. Mức giảm tốc do ăn/uống Q389 ngừng khi hủy. Chưa chốt khi hủy có tiêu hao item không (Q391). Click trên Inventory không phải tấn công (Q386) và không hủy lượt ăn/uống đã bắt đầu (Q387). Chỉ quyết định GDD, chưa code/test Unity; không thay đổi `main`. **Câu tiếp theo Q391.**
+
+## OU. Q391 — Không tiêu hao thức ăn/nước uống nếu bị hủy (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q391 — Vật phẩm khi quá trình ăn/uống bị hủy: A. Không tiêu hao, chỉ trừ vật phẩm khi hoàn tất ăn/uống”. Chỉ trừ một item thức ăn/nước uống và hồi chỉ số khi quá trình sử dụng (Q388) **hoàn thành thành công**. Nếu bị hủy giữa chừng do tấn công (Q390) hoặc nguyên nhân được quy định sau, không trừ item, không hồi chỉ số; hiệu ứng giảm tốc do ăn/uống (Q389) kết thúc. Mở Inventory khi đã bắt đầu dùng không tự hủy (Q387), Inventory không cho bắt đầu lượt mới (Q386). Chỉ GDD, chưa triển khai/kiểm thử Unity, không sửa `main`. **Câu tiếp theo Q392.**
