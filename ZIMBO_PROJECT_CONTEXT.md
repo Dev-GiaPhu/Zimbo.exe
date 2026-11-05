@@ -3208,3 +3208,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — B]** User chọn: “GDD — Q404 — Ưu tiên AI khi quay lại nhặt rìu: B. Ưu tiên nhặt rìu, không chủ động đánh thường trong lúc đi nhặt”. Khi tùy chọn chủ động đi nhặt ở **Q403 đang bật** và Zombie_Axe đã bắt đầu **đi về phía rìu đã ném**, zombie ưu tiên nhiệm vụ nhặt rìu, **không chuyển sang đánh thường dù Player tiếp cận**. Nhặt xong phải **lùi về khoảng cách an toàn và chờ rồi mới ném lại** theo Q403. Khi toggle **tắt**, zombie không chủ động tìm rìu, tiếp tục đánh thường trong No-Axe; vẫn nhặt được nếu vô tình chạm lại rìu. Q404 không làm zombie miễn nhiễm sát thương và không thay đổi Spawn/loại Zimbo.
 
 **Nguồn chuẩn:** `ZIMBO_GAME_DESIGN_DOCUMENT.md` — Q403–Q404 trên `ai-context`. **[CHƯA CHỐT]** Cách xử lý khi rìu không thể tiếp cận/bị mất và số liệu thời gian/cự ly. **[CHƯA CODE/TEST UNITY]** Chưa chỉnh script/prefab hoặc `main`; bước hỏi thiết kế tiếp theo nếu cần là Q405 về Zombie_Big.
+
+## PK. Q405 — Zombie_Big: ba đòn thường, một đòn đánh mạnh xuống đất (06/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ ƯU TIÊN]** `Zombie_Big` có **First-Attack đánh thường** và **Second-Attack mạnh hơn nhưng chậm hơn**, gồm giai đoạn gồng và đánh xuống đất. Chu kỳ tấn công: **3 lần First-Attack → 1 lần Second-Attack → lặp lại**. Không tự tính thành ba lần *đánh trúng* hoặc chốt cách đếm đòn bị hủy/chuyển mục tiêu khi chưa có quyết định. **Bắt buộc đồng bộ thời điểm áp dụng damage của đòn mạnh với frame đánh chạm đất**; **hiệu ứng đất văng lên phải phát cùng thời điểm gây damage**.
+
+**[LỜI NHẮC TRIỂN KHAI UNITY — KHÔNG ĐƯỢC BỎ SÓT]** Khi bắt đầu viết/kiểm thử `Zombie_Big` Attack, **chủ động nhắc người dùng chỉnh thời gian/frame gây damage trong Inspector khớp animation `Second-Attack`** và kiểm tra FX đất văng cùng mốc sự kiện. Không bịa sẵn frame chính xác; cần xem clip đã import/chạy thật. Theo ZIP asset v1.1.2, `Zombie_Big` First-Attack có 8 frame và Second-Attack 15 frame mỗi hướng; đó chỉ là số hình, không phải bằng chứng event/timing Unity.
+
+**[CHƯA CHỐT]** Second-Attack gây damage một mục tiêu hay cả vùng, trị số damage, thời lượng/cooldown, quy tắc combo bị hủy, kích thước và cách dựng hiệu ứng. **[CHƯA CODE/TEST UNITY]** Chỉ cập nhật GDD Q405 và hồ sơ `ai-context`, không sửa `main`. Tiếp tục Q406: phạm vi damage đòn đánh mạnh.
