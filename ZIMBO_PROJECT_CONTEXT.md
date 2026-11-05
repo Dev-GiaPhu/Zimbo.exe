@@ -3070,3 +3070,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OE. Q375 — Tự gộp Stack khi tháo từ Hotbar ô 4 vào Inventory (04/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q375 — Gộp Stack khi tháo vật phẩm khỏi Hotbar: A. Tự gộp đến Max Stack, phần dư giữ trong Hotbar”. Khi kéo Stack từ Hotbar ô số 4 vào một ô Inventory đã có cùng loại và còn dung lượng, hệ thống **tự gộp tới Max Stack của vật phẩm**, phần không chứa được **giữ nguyên trong ô Hotbar số 4**; không làm mất hoặc nhân bản vật phẩm. Nếu toàn bộ số lượng chuyển vừa thì Hotbar ô 4 trở thành trống. Đây là thao tác khác Q371 (kéo Inventory → Hotbar), và là ngoại lệ đối với Q373–Q374 về tháo sang ô trống/không tháo khi Inventory đầy. Chỉ chốt thiết kế GDD; chưa có bằng chứng triển khai hoặc test Unity, không thay đổi nhánh `main`. **Câu tiếp theo: Q376.**
+
+
+## OF. Q376 — Cuộn chuột theo vị trí con trỏ khi mở Inventory (05/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng xác nhận “GDD — Q376 — Cuộn chuột khi mở Inventory: C. Tùy vị trí con trỏ chuột”. Khi Inventory mở, con trỏ nằm **trong vùng giao diện Inventory** thì cuộn để cuộn nội dung Inventory (nếu có thể cuộn) và **không chuyển Hotbar**; con trỏ nằm **ngoài vùng Inventory** thì cuộn để chọn Hotbar theo Q372, gồm quay vòng bốn ô. Giữ Q355 (World không Pause) và Q356 (Player WASD được, không tấn công). Q375 đã chốt gộp Stack cùng loại theo chiều Hotbar → Inventory, phần dư giữ trong Hotbar. Đây chỉ là quyết định GDD, chưa có code/test Unity và không thay đổi `main`. **Câu tiếp theo Q377**: hành vi phím số 1–4 khi Inventory đang mở.
