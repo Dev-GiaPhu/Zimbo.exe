@@ -3144,3 +3144,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OW. Q393 — Chuyển Hotbar hủy ăn/uống (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q393 — Chuyển ô Hotbar khi đang ăn hoặc uống: A. Chuyển ô ngay và hủy quá trình ăn/uống”. Trong lúc đang ăn/uống bằng ô Hotbar 4, chọn ô 1/2/3 qua phím số hoặc cuộn chuột lập tức đổi ô đang chọn và hủy lượt dùng item. Theo Q391 không tiêu hao item hay hồi chỉ số khi hủy; giảm tốc do ăn/uống Q389 ngừng. Áp dụng cả khi Inventory đang mở và vẫn chọn ô được theo Q377, nhưng không thể sử dụng item mới/tấn công khi Inventory mở theo Q386. Q392 chỉ nhận damage thì không hủy. Chỉ GDD, chưa triển khai/kiểm thử Unity; không thay đổi `main`. **Câu tiếp theo Q394.**
+
+## OX. Q394 — Kéo Stack đang ăn/uống sang ô khác (06/11/2026)
+
+**[ĐÃ CHỐT — A]** User xác nhận: “GDD — Q394 — Di chuyển vật phẩm đang ăn/uống trong Inventory: A. Tiếp tục ăn/uống, trừ vật phẩm khi hoàn tất”. Sau khi bắt đầu dùng thức ăn/nước uống từ Hotbar ô 4, nếu mở Inventory rồi kéo Stack đang dùng sang ô khác, quá trình tiếp tục; khi hoàn tất trừ đúng một đơn vị ở Stack đã chuyển, hồi chỉ số đúng loại, không trừ nhầm ô cũ/nhân bản item. Phân biệt Q393: thao tác **đổi ô Hotbar đang chọn** vẫn hủy lượt, không tiêu hao; kéo vị trí Stack **không đồng nghĩa đổi ô đang chọn**. Giữ Q386–Q392. Trường hợp thả Stack đang dùng ra World/chuyển ra khỏi Inventory chưa chốt. Chỉ GDD, chưa code/test Unity, không thay đổi `main`. **Câu tiếp theo Q395.**
