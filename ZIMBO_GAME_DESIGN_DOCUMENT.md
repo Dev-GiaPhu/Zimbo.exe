@@ -5080,3 +5080,17 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[CHƯA CHỐT]** Bán kính trong và ngoài cụ thể, bề rộng và tốc độ lan của vành sóng, giá trị damage, cách xử lý mục tiêu nằm trong vùng giữa trước khi vành sóng quét qua, hiệu ứng có gây đẩy lùi không, tác động lên các Zimbo khác/công trình, thông số/trạng thái khi animation bị ngắt, màu và kết cấu đất văng. Không tự suy diễn toàn bộ thông số Bat Wave phải áp nguyên xi cho Zombie_Big.
 
 **[TRẠNG THÁI]** Chỉ **đã chốt GDD Q406**, chưa có bằng chứng triển khai/compile/test Unity. Không sửa `main`, scene, script hoặc prefab. **Câu hỏi GDD tiếp theo Q407 nếu cần: xác định hành vi First-Attack và Second-Attack của Zombie_Small theo asset**, để hoàn thiện ba loại Zimbo trong V1.
+
+### Q407 — Zombie_Small V1 chỉ dùng First-Attack; ghi nhớ động tác Second-Attack cho sau V1 (06/11/2026)
+
+**[ĐÃ CHỐT — C + GHI CHÚ NGƯỜI DÙNG]** Người dùng trả lời nguyên văn: “GDD — Q407 — Hai kiểu tấn công của Zombie_Small: C. V1 chỉ sử dụng First-Attack, Second-Attack để sau”. Ghi chú nguyên văn: “Second nó là dạng lao tới tấn công rồi bay qua rời xuống. aniamtion nó lúc lao qua rồi có animation quay lại nên khi làm thì nhớ thao tác đó là khi animtion này xong là quái đã quay đầu rồi.”
+
+**Quy tắc phạm vi V1:** Trong Game V1, **Zombie_Small chỉ dùng First-Attack** làm hoạt ảnh tấn công. **Không triển khai hoặc tự kích hoạt Second-Attack trong V1**. Việc để dành Second-Attack không loại Zombie_Small khỏi V1 và không thay đổi bộ hoạt ảnh Idle/Walk/Death hoặc các luật spawn đã duyệt.
+
+**Ghi chú thiết kế cho phiên bản sau V1 (CHƯA TRIỂN KHAI):** Khi phát triển Second-Attack của Zombie_Small, chuyển động được người dùng mô tả là **lao tới tấn công, vượt/lướt qua rồi tiếp đất**. **Trong phần cuối của chính animation có động tác quay lại**, nên **sau khi animation kết thúc, quái được hiểu là đã quay đầu**. Đặc biệt cần đảm bảo hướng/logic AI và biểu diễn sprite sau clip phù hợp trạng thái đã quay đầu; **không tự phát thêm một lần quay đầu thứ hai** làm chuyển hướng lặp hoặc giật hình. Cần đối chiếu hướng sprite và cách áp dụng di chuyển thực tế khi triển khai; các clip không tự chứng minh physics/đường đi đã có.
+
+**[BẰNG CHỨNG ASSET]** ZIP PostApocalypse v1.1.2 có `Zombie_Small First-Attack` 4 frame và `Second-Attack` 11 frame mỗi hướng. Đây là thông tin tài nguyên; bản thân số frame không quyết định timing chuyển động, thời gian sát thương hoặc vị trí cuối.
+
+**[CHƯA CHỐT]** Cơ chế sát thương cụ thể và thời điểm trúng đòn của First-Attack, damage/độ dài/khoảng cách lao của Second-Attack về sau, cách di chuyển vật lý tương ứng với từng frame, điểm cuối lao, xử lý vật cản và hướng quay ở mức mã nguồn. Không tự cho phép sử dụng Second-Attack trong V1 chỉ vì có asset.
+
+**[LỜI NHẮC KHI PHÁT TRIỂN SECOND-ATTACK SAU V1]** Kiểm tra phần chuyển hướng **đã nằm sẵn trong animation sau khi lao qua/tiếp đất**; tránh viết AI quay đầu thêm một lần sau khi clip hoàn tất. Chỉ khi người dùng yêu cầu mở rộng sau V1 mới triển khai. **[TRẠNG THÁI]** Đã chốt GDD Q407, chưa code/compile/test Unity; không sửa `main` hoặc asset. Nếu tiếp tục hỏi GDD, Q408 nên tập trung quy tắc chung của đòn đánh cận chiến (ví dụ xác định trúng mục tiêu tại frame tác động) thay vì hỏi các thông số nhỏ riêng từng animation.
