@@ -3087,3 +3087,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OI. Q379 — Inventory vẫn mở khi Player nhận sát thương (05/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q379 — Inventory khi Player nhận sát thương: A. Inventory vẫn mở, Player nhận sát thương bình thường”. Khi Player đang mở Inventory và trúng sát thương từ Zimbo, Inventory **không tự đóng**, Player nhận damage bình thường; không Pause World hoặc bảo vệ Player. Giữ Q355–Q356 (World chạy, WASD được, không tấn công) và Q376–Q377 (scroll theo con trỏ, phím số vẫn chọn Hotbar). **Chưa quyết định riêng trạng thái Inventory khi Player chết trong lúc UI mở**. Chỉ GDD; chưa code/test Unity, không thay đổi `main`. **Câu tiếp theo Q380.**
+
+## OJ. Q380 — Tự đóng Inventory khi Player chết (05/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q380 — Inventory khi Player chết: A. Tự đóng Inventory ngay khi Player chết, hiển thị giao diện hồi sinh”. Khi Player chết trong lúc Inventory mở, UI Inventory tự đóng ngay và UI hồi sinh xuất hiện, không giữ Inventory mở dưới giao diện hồi sinh. Q379 vẫn giữ Inventory mở khi mới nhận damage mà chưa chết. Khi còn Stack bám con trỏ, bảo toàn/hoàn về ô nguồn như Q378 trước khi áp dụng xử lý vật phẩm lúc chết đã duyệt. Không thay đổi quy tắc hồi sinh hoặc Reset World; chưa có code/test Unity, không thay đổi `main`. **Câu tiếp theo Q381.**
