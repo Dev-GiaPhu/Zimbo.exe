@@ -3095,3 +3095,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OK. Q381 — Giữ ô Hotbar đang chọn sau khi tháo trang bị (05/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng chốt: “GDD — Q381 — Tháo vật phẩm đang được chọn khỏi Hotbar: A. Giữ nguyên ô Hotbar đang chọn dù đã trống”. Khi kéo vật phẩm khỏi ô Hotbar hiện được chọn sang Inventory thành công, ô Hotbar vẫn là ô được chọn kể cả khi rỗng; không tự chuyển sang ô khác hoặc ô 1. Tuân thủ Q373–Q375 về tháo và gộp Stack, Q372/Q377 về chuyển ô. Chỉ là GDD, chưa code/test Unity; không thay đổi `main`. **Câu tiếp theo Q382.**
+
+
+## OL. Q382 — Hoán đổi súng giữa ô Hotbar 1 và 2 (05/11/2026)
+
+**[ĐÃ CHỐT — A]** Player kéo súng từ ô 1 sang ô 2 hoặc ngược lại: nếu cả hai ô có súng, hoán đổi trực tiếp; nếu ô đích trống, chuyển súng sang và làm trống ô nguồn. Không cần đưa súng qua Inventory; không làm mất hoặc nhân bản vật phẩm. Không tự áp dụng sang ô 3/4 vì loại vật phẩm khác nhau. Đây là quyết định GDD, chưa triển khai/kiểm thử Unity, không thay đổi main. Câu kế tiếp **Q383**.
