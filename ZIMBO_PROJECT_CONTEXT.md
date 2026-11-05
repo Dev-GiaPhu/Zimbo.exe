@@ -3156,3 +3156,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OZ. Q396 — Quy tắc tổng quát sử dụng item khi quản lý Inventory (06/11/2026)
 
 **[ĐÃ CHỐT — D + GHI CHÚ; SỬA CÁCH HIỂU Q394–Q395]** Khi đang ăn/uống, Player kéo thả, di chuyển/chia/gộp Stack, sắp xếp hoặc thả item ra World thì lượt dùng vẫn tiếp tục nếu trong túi còn **ít nhất một đơn vị của đúng loại vật phẩm đang dùng**; không bắt buộc ở Stack ban đầu. Khi hoàn tất, trừ đúng một vật phẩm còn trong túi và hồi chỉ số. Nếu không còn vật phẩm cùng loại trong túi, hủy lượt ngay, không hồi chỉ số, không tiêu hao thêm. Giữ Q393: chủ động chuyển ô Hotbar **đang chọn** hủy lượt; Inventory thao tác đơn thuần không tính đổi ô đã chọn. Q386–Q392 vẫn có hiệu lực. **Tránh hỏi liên tiếp các trường hợp vi mô** đã được luật chung bao phủ; chỉ hỏi câu mới thực sự quan trọng. Chỉ GDD, **chưa code/test Unity**, không sửa `main`. **Chưa có Q397.**
+
+## PA. Q397 — Chốt bốn loại Zimbo trong V1 (06/11/2026)
+
+**[ĐÃ CHỐT — A]** User xác nhận: “GDD — Q397 — Các loại Zimbo trong Game V1: A. Cả 4 loại hiện có đều thuộc V1”. Bốn nhóm asset Zombie_Small, Zombie_Big, Zombie_Axe và Shot được đưa vào phạm vi Game V1; bổ sung quyết định Q117: nhiều biến thể hành vi khác nhau, V1 không bắt buộc Boss/Miniboss. Việc có sprite/asset không chứng minh đủ code, prefab, AI và test cho từng loại. Hành vi tấn công cụ thể và cơ chế phân bổ spawn chưa được chốt. **Chỉ GDD, chưa code/test Unity cho cả bốn loại, không sửa `main`. Câu GDD kế tiếp nếu cần: Q398.**
