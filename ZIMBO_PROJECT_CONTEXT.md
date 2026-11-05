@@ -3172,3 +3172,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## PD. Q400 — Giữ các loại Zimbo đã mở trong danh sách Spawn (06/11/2026)
 
 **[ĐÃ CHỐT — A]** User xác nhận: “GDD — Q400 — Các loại Zimbo sau khi mở khóa: A. Tất cả loại đã mở tiếp tục có thể xuất hiện”. Các loại Zimbo đã mở theo ngày World (Q398–Q399) vẫn là ứng viên Spawn khi mở loại mới, không bị thay thế hoặc khóa lại. Không bắt buộc tất cả xuất hiện cùng lúc; tỷ lệ, thứ tự và mốc ngày vẫn chưa chốt, cân bằng chỉnh Inspector. Giữ quy tắc Blood Moon, không mặc định mở loại sớm. Chỉ GDD, chưa code/test Unity; không thay đổi `main`. Câu kế tiếp nếu cần: Q401.
+
+
+## PE. Q401 — Small từ ngày đầu, ba loại có mốc ngày riêng (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q401 — Thứ tự mở khóa 4 loại Zimbo: B. Small từ ngày đầu, ba loại còn lại có ngày mở riêng không cố định thứ tự”. Small được phép Spawn từ ngày World 1; Big, Axe, Shot có ngày mở riêng, chỉnh Unity Inspector, không có thứ tự bắt buộc. Theo Q399 hồi sinh trong cùng World không reset, Q400 loại đã mở không mất đi. Chỉ GDD, chưa code/test Unity; không sửa `main`.
+
+## PF. Q402 — Spawn mỗi loại có xác suất riêng, cố định (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q402 — Xác suất Spawn của từng loại Zimbo: A. Xác suất riêng cố định sau mở khóa, chỉnh Inspector”. Small, Big, Axe, Shot có thông số xác suất/trọng số riêng ở Unity Inspector; sau khi mở theo mốc Q401, giá trị cấu hình của loại đó không tự tăng/giảm theo ngày World. Không mở trước loại chưa đủ ngày; không tự gán con số hay công thức chuẩn hóa cụ thể. Các loại đã mở vẫn tham gia tập Spawn theo Q400, còn cơ chế tăng lượng/sức mạnh Zimbo vào các ngày và Blood Moon theo các Q khác vẫn hiệu lực. Đã ghi chi tiết chính thức tại GDD Q401–Q402. Chỉ thiết kế, chưa code/test Unity; không sửa `main`. Câu tiếp theo nếu cần Q403.
