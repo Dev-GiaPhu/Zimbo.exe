@@ -3128,3 +3128,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OS. Q389 — Giảm tốc độ di chuyển khi ăn/uống (06/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q389 — Di chuyển khi đang ăn hoặc uống: B. Vẫn di chuyển nhưng bị giảm tốc độ, chỉnh trong Inspector”. Khi đang ăn/uống trong thời gian sử dụng được định nghĩa riêng theo Q388, Player vẫn di chuyển WASD được nhưng giảm tốc; mức giảm có thể chỉnh ở Unity Inspector. Khi lượt sử dụng kết thúc, hết hạn chế giảm tốc do ăn/uống; các hiệu ứng tốc độ khác không bị xóa. Nếu mở Inventory giữa lượt ăn/uống thì lượt vẫn tiếp tục (Q387), và Player vẫn di chuyển nhưng bị giảm tốc (Q355–Q356). Không tự quyết việc tấn công/ngắt sử dụng. Chỉ GDD, chưa code/test Unity; không thay đổi `main`. **Câu tiếp theo Q390.**
+
+## OT. Q390 — Tấn công hủy lượt ăn/uống đang diễn ra (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận “GDD — Q390 — Tấn công khi đang ăn hoặc uống: B. Tấn công sẽ hủy quá trình ăn/uống”. Nếu Player đang ăn/uống có thời gian theo Q388 mà thực hiện thao tác tấn công hợp lệ, lượt ăn/uống bị hủy; không áp hiệu ứng hồi chỉ số vì chưa hoàn tất. Mức giảm tốc do ăn/uống Q389 ngừng khi hủy. Chưa chốt khi hủy có tiêu hao item không (Q391). Click trên Inventory không phải tấn công (Q386) và không hủy lượt ăn/uống đã bắt đầu (Q387). Chỉ quyết định GDD, chưa code/test Unity; không thay đổi `main`. **Câu tiếp theo Q391.**
