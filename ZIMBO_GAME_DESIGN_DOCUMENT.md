@@ -5136,3 +5136,15 @@ Không nhầm khóa hướng tấn công với tắt **Camera Face** của sprit
 **[CHƯA CHỐT]** Chính xác **điều kiện Knockback nào đủ mạnh để ngắt đòn**, cách thiết lập ngưỡng (nếu dùng), thời gian/loại Stun, thời gian hồi phục, trường hợp liên tục bị khống chế, xử lý chu kỳ ba đòn thường rồi một đòn mạnh của Zombie_Big khi một đòn bị hủy, và hành vi riêng đối với hoạt ảnh đặc biệt. Không mặc nhiên xác nhận những cơ chế này đã được lập trình. Quy tắc bảo vệ damage đã hủy là hệ quả kỹ thuật của việc hủy đòn, không phải quyết định về reset chuỗi combo.
 
 **[TRẠNG THÁI]** Chốt GDD Q411, chưa triển khai/compile/test Unity. Không thay đổi `main`, scene hoặc prefab. Nếu cần hỏi câu thiết kế có ý nghĩa, Q412 xác định điều kiện Knockback ngắt đòn.
+
+### Q412 — Bất kỳ Knockback hợp lệ nào cũng ngắt đòn tấn công Zimbo (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q412 — Điều kiện Knockback làm gián đoạn đòn đánh: A. Bất kỳ Knockback hợp lệ nào cũng hủy đòn”.
+
+**Quy tắc:** Khi Zimbo đang thực hiện đòn tấn công mà **thực sự nhận hiệu ứng Knockback hợp lệ**, phải **hủy ngay đòn tấn công đang diễn ra**, không phân biệt lực Knockback lớn hay nhỏ và **không cần so sánh ngưỡng lực riêng để xác định có hủy đòn hay không**. Hủy trạng thái/animation tấn công và **không gây damage còn chờ từ đòn đã bị ngắt**. Quá trình đẩy lùi/đổi trạng thái và phục hồi sẽ tuân theo hệ thống Knockback và AI thực tế khi triển khai, không tự sáng tạo một quy tắc hồi phục chưa được duyệt.
+
+**Kết hợp Q411:** **Chỉ mất HP / nhận sát thương thông thường không tự ngắt đòn** nếu không tạo Knockback hợp lệ hoặc Stun. Nếu hiệu ứng Stun xảy ra, vẫn ngắt đòn theo Q411. Nếu Zimbo chết, hành vi chết hiện hành ưu tiên. Phân biệt **Knockback hợp lệ đã áp dụng** với lực va chạm không cấu thành Knockback, hoặc cú đánh chỉ gây damage; không suy ra rằng mọi viên đạn trúng đều luôn đẩy lùi. Quy tắc không đặt yêu cầu thêm một ngưỡng gián đoạn hoặc nhiều biến điều chỉnh gây phức tạp Inspector.
+
+**[CHƯA CHỐT / CẦN ĐỐI CHIẾU KHI CODE]** Nguồn nào thật sự gây Knockback hợp lệ, thời lượng phục hồi khi bị đẩy lùi, trạng thái AI quay lại hành động nào sau gián đoạn, cách xử lý bộ đếm combo 3 First-Attack → 1 Second-Attack của Zombie_Big nếu đòn bị hủy. Đây không phải lý do tự tạo ngưỡng lực mới. Q408–Q410 về thời điểm kiểm tra trúng, dừng di chuyển và khóa hướng vẫn giữ cho đòn cận chiến thông thường **chưa bị ngắt**; Q403–Q407 về từng biến thể Zimbo vẫn giữ.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q412, chưa triển khai/compile/test Unity. Không chỉnh `main` hoặc prefab. Câu thiết kế kế tiếp nếu cần Q413: quy tắc gây damage của rìu Zombie_Axe khi đang bay, một khác biệt gameplay quan trọng chưa chốt ở Q403.
