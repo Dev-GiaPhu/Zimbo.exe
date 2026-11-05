@@ -3136,3 +3136,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OU. Q391 — Không tiêu hao thức ăn/nước uống nếu bị hủy (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q391 — Vật phẩm khi quá trình ăn/uống bị hủy: A. Không tiêu hao, chỉ trừ vật phẩm khi hoàn tất ăn/uống”. Chỉ trừ một item thức ăn/nước uống và hồi chỉ số khi quá trình sử dụng (Q388) **hoàn thành thành công**. Nếu bị hủy giữa chừng do tấn công (Q390) hoặc nguyên nhân được quy định sau, không trừ item, không hồi chỉ số; hiệu ứng giảm tốc do ăn/uống (Q389) kết thúc. Mở Inventory khi đã bắt đầu dùng không tự hủy (Q387), Inventory không cho bắt đầu lượt mới (Q386). Chỉ GDD, chưa triển khai/kiểm thử Unity, không sửa `main`. **Câu tiếp theo Q392.**
+
+## OV. Q392 — Nhận sát thương không ngắt lượt ăn/uống (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q392 — Nhận sát thương khi đang ăn hoặc uống: A. Tiếp tục ăn/uống, không bị gián đoạn”. Khi Player nhận sát thương nhưng vẫn sống trong lúc ăn/uống, lượt dùng item tiếp tục, không hủy/tạm dừng/reset thời gian; HP vẫn giảm theo hệ thống combat. Hoàn tất lượt thì hồi chỉ số và trừ một item theo Q388/Q391. Vẫn giảm tốc theo Q389. Phân biệt Q390: Player chủ động tấn công mới hủy lượt ăn/uống. Không áp dụng khẳng định tiếp tục sử dụng sau khi chết; theo cơ chế chết hiện hành. Chỉ là quyết định GDD, chưa triển khai/test Unity; không sửa `main`. **Câu tiếp theo Q393.**
