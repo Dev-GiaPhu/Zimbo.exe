@@ -1,0 +1,1 @@
+Q398 B đã chốt: các loại Zimbo mở dần theo số ngày sống sót. Đã ghi GDD và Project Context tại ai-context commit 895ecf99721f941becd559906e6b14652fe45ce8. Bản phản hồi AI ở trạng thái message.prepared, chưa có xác nhận đã phát hành. Q399 dự kiến hỏi cách đếm ngày khi hồi sinh.
