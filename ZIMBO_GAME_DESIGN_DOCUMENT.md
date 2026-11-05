@@ -5038,3 +5038,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[CHƯA CHỐT]** Ngưỡng khoảng cách ném, cách xác định điểm rơi chính xác và physics của rìu, điều kiện nào ưu tiên đánh thường thay vì ném khi đang cầm rìu, khi chủ động đi nhặt thì mức ưu tiên giao chiến với Player, rìu có thể được Player hoặc Zimbo khác nhặt hay không, trường hợp rìu không còn/không thể tiếp cận, thời gian chờ và khoảng cách an toàn. Không tự phát minh cơ chế mới hoặc giá trị cân bằng.
 
 **[TRẠNG THÁI]** Đã chốt thiết kế Q403; **chưa chứng minh code/compile/test Unity** cho cơ chế AI này; **không sửa `main` hoặc prefab/gameplay**. Vấn đề thiết kế lớn tiếp theo có thể hỏi ở Q404 nếu thực sự cần: ưu tiên AI khi đang chủ động quay lại nhặt rìu.
+
+### Q404 — Zombie_Axe ưu tiên nhặt rìu trong quá trình truy tìm (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q404 — Ưu tiên AI khi quay lại nhặt rìu: B. Ưu tiên nhặt rìu, không chủ động đánh thường trong lúc đi nhặt”.
+
+**Quy tắc hành vi:** Khi đã ném rìu và **tùy chọn chủ động nhặt rìu của Zombie_Axe đang bật** (Q403), trong **giai đoạn AI chủ động di chuyển tới rìu đã rơi**, zombie **ưu tiên hoàn tất hành động nhặt**. Dù Player tiến gần hoặc lọt vào tầm đánh thường trong giai đoạn này, zombie **không tự chuyển mục tiêu để đánh thường Player**; vẫn tiếp tục quá trình tiếp cận/nhặt rìu. Không tự biến hành vi này thành miễn nhiễm sát thương hay bất tử; chỉ quyết định **ưu tiên hành động tấn công so với nhặt rìu**. Nếu chạm rìu và nhặt thành công, Zombie_Axe trở lại trạng thái cầm rìu, **lùi về khoảng cách an toàn so với Player và chờ một khoảng thời gian trước khi ném tiếp**, như Q403.
+
+**Phạm vi và ngoại lệ:** Khi **tùy chọn chủ động tìm rìu tắt**, Q403 vẫn áp dụng: zombie không chủ động đi nhặt mà **lao vào đánh thường ở trạng thái No-Axe**; nếu tình cờ chạm lại rìu vẫn nhặt và quay về trình tự lùi/chờ ném. Q404 **không cấm** đòn đánh thường nói chung, mà cấm **chủ động đánh thường trong lúc đang thực hiện mục tiêu đi nhặt rìu**. Quy tắc này không thay đổi việc Zombie_Axe ném rìu khi đã cầm rìu, cũng không ảnh hưởng ba loại Zimbo trong V1 hay mở khóa Spawn theo Q397–Q402.
+
+**[CHƯA CHỐT]** Trường hợp rìu bị chặn, mất khả năng tiếp cận, biến mất hoặc bị đối tượng khác nhặt; khi nào AI bỏ ý định tìm rìu để quay về chiến đấu; thời gian chờ và cự ly cụ thể. Không ngầm mặc định AI đứng mãi hoặc tự huỷ rìu. Các số liệu triển khai và Inspector tiếp tục để cấu hình/test theo luật chung, không đưa trị số đề xuất thành quyết định.
+
+**[TRẠNG THÁI]** Q404 mới chốt thiết kế, **chưa triển khai/compile/test Unity**. Không sửa `main`/prefab/asset. Câu GDD tiếp theo Q405 nên chuyển sang đặc trưng của **Zombie_Big** để tránh hỏi thêm những biến thể nhỏ của cùng hành vi nhặt rìu khi chưa cần.
