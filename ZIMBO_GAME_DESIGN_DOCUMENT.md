@@ -5148,3 +5148,15 @@ Không nhầm khóa hướng tấn công với tắt **Camera Face** của sprit
 **[CHƯA CHỐT / CẦN ĐỐI CHIẾU KHI CODE]** Nguồn nào thật sự gây Knockback hợp lệ, thời lượng phục hồi khi bị đẩy lùi, trạng thái AI quay lại hành động nào sau gián đoạn, cách xử lý bộ đếm combo 3 First-Attack → 1 Second-Attack của Zombie_Big nếu đòn bị hủy. Đây không phải lý do tự tạo ngưỡng lực mới. Q408–Q410 về thời điểm kiểm tra trúng, dừng di chuyển và khóa hướng vẫn giữ cho đòn cận chiến thông thường **chưa bị ngắt**; Q403–Q407 về từng biến thể Zimbo vẫn giữ.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q412, chưa triển khai/compile/test Unity. Không chỉnh `main` hoặc prefab. Câu thiết kế kế tiếp nếu cần Q413: quy tắc gây damage của rìu Zombie_Axe khi đang bay, một khác biệt gameplay quan trọng chưa chốt ở Q403.
+
+### Q413 — Rìu Zombie_Axe chỉ gây damage khi bay va chạm Player (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q413 — Cách rìu Zombie_Axe gây sát thương: A. Gây damage khi bay va chạm Player, không gây damage thêm khi rơi”.
+
+**Quy tắc gameplay:** Khi `Zombie_Axe` ném rìu theo Q403, rìu **gây damage cho Player khi đang bay và thực sự va chạm Player**. Không khóa kết quả gây damage ngay khi bắt đầu animation ném. Nếu rìu bay không va chạm Player thì **không gây damage cho Player chỉ vì đòn ném đã được thực hiện**. Khi rìu tiếp đất, nằm trên mặt đất hoặc được Zombie_Axe nhặt lại, **không phát sinh thêm damage vì sự kiện tiếp đất/nhặt rìu**. Không tự thêm vùng sát thương nổ đất hoặc sóng gây damage như Second-Attack của Zombie_Big (Q405–Q406).
+
+**Giữ Q403–Q404:** Rìu rời tay, Zimbo chuyển trạng thái **No-Axe** và có thể đánh thường. Rìu rơi vào World và có thể được nhặt lại; toggle Inspector chỉ điều khiển **chủ động trở lại nhặt** hay không, còn vô tình chạm rìu vẫn nhặt. Nếu đang chủ động đi nhặt rìu thì ưu tiên nhặt, không chủ động đánh thường theo Q404. Nhặt lại thành công phải **lùi về khoảng cách an toàn và chờ** trước khi ném tiếp. Q411–Q412 về gián đoạn animation do Stun/Knockback hợp lệ tiếp tục được giữ ở phạm vi phù hợp.
+
+**[CHƯA CHỐT]** Điểm/đường bay, tốc độ, Collider và vật lý của rìu; vị trí rìu rơi sau khi **trúng Player**, trượt hoặc va chạm vật cản; liệu một lượt ném có thể trúng nhiều mục tiêu hay không; rìu có thể bị đối tượng khác nhặt hoặc mất hay không. Không tự suy diễn rìu xuyên qua Player, tự quay về tay, gây damage nhiều lần hoặc tiêu biến ngay sau khi va chạm. Các số liệu cân bằng cần kiểm tra cùng asset và mã khi triển khai.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q413, chưa code/compile/test Unity. Không sửa `main` hay prefab. Câu GDD tiếp theo Q414 nếu cần có giá trị: cách xử lý vị trí rìu dừng/rơi khi đã va chạm Player hoặc địa hình.
