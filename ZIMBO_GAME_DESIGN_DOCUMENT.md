@@ -5050,3 +5050,18 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[CHƯA CHỐT]** Trường hợp rìu bị chặn, mất khả năng tiếp cận, biến mất hoặc bị đối tượng khác nhặt; khi nào AI bỏ ý định tìm rìu để quay về chiến đấu; thời gian chờ và cự ly cụ thể. Không ngầm mặc định AI đứng mãi hoặc tự huỷ rìu. Các số liệu triển khai và Inspector tiếp tục để cấu hình/test theo luật chung, không đưa trị số đề xuất thành quyết định.
 
 **[TRẠNG THÁI]** Q404 mới chốt thiết kế, **chưa triển khai/compile/test Unity**. Không sửa `main`/prefab/asset. Câu GDD tiếp theo Q405 nên chuyển sang đặc trưng của **Zombie_Big** để tránh hỏi thêm những biến thể nhỏ của cùng hành vi nhặt rìu khi chưa cần.
+
+### Q405 — Zombie_Big: ba đòn thường rồi một đòn đánh mạnh xuống đất (06/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ NGƯỜI DÙNG]** Người dùng trả lời nguyên văn: “GDD — Q405 — Hai kiểu tấn công của Zombie_Big: A. First-Attack đánh thường; Second-Attack mạnh hơn nhưng chậm hơn”. Ghi chú nguyên văn: “theo asset thì First là đánh thường. Second thì sẽ là đòn đánh mạnh và có thời gian animation gồng đnahs xuống đất. tôi muốn bước này nhắc tôi chỉnh thời gian gây dame khớp với animation, và tôi muốn đòn này có hiệu ứng đất văng lên đúng lúc gây damage. và đánh 3 đòn thường sẽ có 1 đòn này”.
+
+**Quy tắc gameplay đã chốt:**
+1. **First-Attack** của `Zombie_Big` là **đòn đánh thường**; **Second-Attack** là **đòn đánh mạnh**, có giai đoạn **gồng lấy đà rồi đánh xuống đất** trong animation, sức tấn công mạnh hơn nhưng thực hiện chậm hơn First-Attack.
+2. Chuỗi hành động chiến đấu lặp theo thứ tự **First-Attack × 3 → Second-Attack × 1 → lặp lại**. Cần tính theo lần **thực hiện đòn đánh**, **không tự đánh đồng thành ba lần đánh trúng Player**; cách xử lý đòn bị ngắt/hủy và reset chu kỳ khi đổi mục tiêu chưa chốt.
+3. **Thời điểm áp dụng damage của Second-Attack phải khớp chính xác khoảnh khắc đòn đánh chạm đất trong animation**, không gây damage ngay khi bắt đầu gồng hoặc chỉ dựa trên toàn bộ chiều dài clip. Hiệu ứng **đất văng lên** phát **cùng thời điểm damage**. Đây là điểm yêu cầu triển khai quan trọng, không chỉ là trang trí độc lập.
+4. **[LỜI NHẮC BẮT BUỘC KHI THỰC HIỆN TÍNH NĂNG TRONG UNITY]** Chủ động **nhắc người dùng chỉnh/matching thời điểm gây damage theo frame hoặc timeline của `Zombie_Big_Second-Attack` trong Inspector**, và kiểm tra Particle đất phát đúng **frame chạm đất / thời điểm áp dụng damage**. Không tự ấn định frame/số giây dựa vào số frame sheet; cần xem clip và thử trực tiếp trong Unity rồi điều chỉnh. Hệ thống nên có thời điểm tác động chỉnh được trong Inspector và dùng **một mốc sự kiện chung** để kích hoạt damage + FX đất.
+5. Asset ZIP v1.1.2 có First-Attack 8 frame và Second-Attack 15 frame theo bốn hướng của Zombie_Big; đó là **bằng chứng tài nguyên hình**, không chứng minh độ dài hoạt ảnh thực tế, frame chạm đất đã chốt, prefab hiệu ứng hay mã AI đã chạy.
+
+**[CHƯA CHỐT]** Tỷ lệ sát thương mạnh so với thường, thời gian ra đòn/cooldown cụ thể, kích thước và hình dạng vùng damage khi đánh đất (chỉ trúng một mục tiêu hay tác động một vùng), phạm vi/vị trí đất văng, trường hợp combo bị ngắt hoặc Player ra khỏi tầm đánh và quy tắc AI tiếp tục chuỗi. Không tự coi đòn nện đất là sát thương diện rộng khi người dùng mới mô tả hiệu ứng.
+
+**[TRẠNG THÁI]** Chốt thiết kế Q405; **chưa triển khai/compile/test Unity**. Không sửa gameplay, prefab, animation hoặc `main`. Giữ GDD Q403–Q404 và phạm vi ba loại Zimbo V1 không đổi. Câu hỏi thiết kế kế tiếp Q406 nên xác định **phạm vi damage của đòn Second-Attack**, vì ảnh hưởng trực tiếp kỹ thuật va chạm/FX/AI.
