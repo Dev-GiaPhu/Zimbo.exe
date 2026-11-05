@@ -3108,3 +3108,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## ON. Q384 — Giữ ô Hotbar đang chọn sau hoán đổi súng (06/11/2026)
 
 **[ĐÃ CHỐT — A]** User xác nhận “GDD — Q384 — Ô đang chọn khi hoán đổi hai khẩu súng: A. Giữ nguyên ô đang chọn và sử dụng súng mới trong ô đó”. Sau khi hoán đổi súng giữa Hotbar 1–2 theo Q382, lựa chọn Hotbar gắn với **vị trí ô**, không theo khẩu súng cũ. Ví dụ chọn ô 1 rồi đổi hai khẩu súng: vẫn chọn ô 1, trang bị khẩu súng mới ở ô này. Nếu chuyển súng sang ô trống thì ô đã chọn vẫn được giữ dù trống theo Q381. Không tự mất/nhân bản dữ liệu vũ khí. Khi Inventory mở vẫn không tấn công theo Q356. Đây chỉ là GDD, chưa code/test Unity; không thay đổi `main`. **Câu tiếp theo Q385.**
+
+## OO. Q385 — Kiểm tra chỉ số theo loại item trước khi sử dụng (06/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng chọn Q385 A: chỉ số tương ứng đầy thì không sử dụng và không tiêu hao. Ghi chú xác định **mỗi loại item kiểm tra chỉ số riêng**: item hồi máu kiểm tra HP; thức ăn kiểm tra thanh đói; nước uống kiểm tra thanh khát. Không dùng tình trạng HP làm lý do chặn thức ăn/nước uống nếu thanh đói/khát vẫn cần hồi. Hiệu ứng hồi HP phụ của ăn/uống vẫn có trần riêng theo Q128, không làm thay đổi chỉ số được dùng để kiểm tra khả năng ăn/uống. Chỉ GDD; chưa code/test Unity, không sửa `main`. **Câu mới tiếp theo Q386.**
