@@ -3075,3 +3075,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OF. Q376 — Cuộn chuột theo vị trí con trỏ khi mở Inventory (05/11/2026)
 
 **[ĐÃ CHỐT — C]** Người dùng xác nhận “GDD — Q376 — Cuộn chuột khi mở Inventory: C. Tùy vị trí con trỏ chuột”. Khi Inventory mở, con trỏ nằm **trong vùng giao diện Inventory** thì cuộn để cuộn nội dung Inventory (nếu có thể cuộn) và **không chuyển Hotbar**; con trỏ nằm **ngoài vùng Inventory** thì cuộn để chọn Hotbar theo Q372, gồm quay vòng bốn ô. Giữ Q355 (World không Pause) và Q356 (Player WASD được, không tấn công). Q375 đã chốt gộp Stack cùng loại theo chiều Hotbar → Inventory, phần dư giữ trong Hotbar. Đây chỉ là quyết định GDD, chưa có code/test Unity và không thay đổi `main`. **Câu tiếp theo Q377**: hành vi phím số 1–4 khi Inventory đang mở.
+
+## OG. Q377 — Phím số 1–4 vẫn chọn Hotbar khi Inventory mở (05/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q377 — Phím số khi mở Inventory: A. Vẫn dùng phím 1–4 để chuyển ô Hotbar”. Khi đang mở Inventory, Player vẫn dùng phím số 1–4 để chọn đúng ô Hotbar; không bị khóa bởi thao tác giao diện Inventory. Giữ Q355 World không Pause, Q356 Player đi WASD nhưng không tấn công, và Q376 con lăn chuột phân biệt con trỏ trong/ngoài Inventory. Chọn ô không đồng nghĩa kích hoạt dùng item. Chưa code/test Unity, không thay đổi `main`; **câu tiếp theo Q378**.
