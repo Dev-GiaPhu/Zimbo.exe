@@ -3148,3 +3148,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OX. Q394 — Kéo Stack đang ăn/uống sang ô khác (06/11/2026)
 
 **[ĐÃ CHỐT — A]** User xác nhận: “GDD — Q394 — Di chuyển vật phẩm đang ăn/uống trong Inventory: A. Tiếp tục ăn/uống, trừ vật phẩm khi hoàn tất”. Sau khi bắt đầu dùng thức ăn/nước uống từ Hotbar ô 4, nếu mở Inventory rồi kéo Stack đang dùng sang ô khác, quá trình tiếp tục; khi hoàn tất trừ đúng một đơn vị ở Stack đã chuyển, hồi chỉ số đúng loại, không trừ nhầm ô cũ/nhân bản item. Phân biệt Q393: thao tác **đổi ô Hotbar đang chọn** vẫn hủy lượt, không tiêu hao; kéo vị trí Stack **không đồng nghĩa đổi ô đang chọn**. Giữ Q386–Q392. Trường hợp thả Stack đang dùng ra World/chuyển ra khỏi Inventory chưa chốt. Chỉ GDD, chưa code/test Unity, không thay đổi `main`. **Câu tiếp theo Q395.**
+
+## OY. Q395 — Thả Stack đang ăn/uống ra World (06/11/2026)
+
+**[ĐÃ TRẢ LỜI A, SAU ĐÓ ĐƯỢC Q396 ĐÍNH CHÍNH]** Lựa chọn ban đầu: “GDD — Q395 — Thả vật phẩm đang ăn/uống ra World: A. Cho thả và hủy lượt ăn/uống ngay, không tiêu hao thêm”. **Không sử dụng nghĩa hủy ngay tuyệt đối**: ghi chú mới nhất Q396 xác định hủy chỉ khi Player không còn một vật phẩm cùng loại trong túi. Xem GDD Q396 là nguồn quyết định hiện hành.
+
+## OZ. Q396 — Quy tắc tổng quát sử dụng item khi quản lý Inventory (06/11/2026)
+
+**[ĐÃ CHỐT — D + GHI CHÚ; SỬA CÁCH HIỂU Q394–Q395]** Khi đang ăn/uống, Player kéo thả, di chuyển/chia/gộp Stack, sắp xếp hoặc thả item ra World thì lượt dùng vẫn tiếp tục nếu trong túi còn **ít nhất một đơn vị của đúng loại vật phẩm đang dùng**; không bắt buộc ở Stack ban đầu. Khi hoàn tất, trừ đúng một vật phẩm còn trong túi và hồi chỉ số. Nếu không còn vật phẩm cùng loại trong túi, hủy lượt ngay, không hồi chỉ số, không tiêu hao thêm. Giữ Q393: chủ động chuyển ô Hotbar **đang chọn** hủy lượt; Inventory thao tác đơn thuần không tính đổi ô đã chọn. Q386–Q392 vẫn có hiệu lực. **Tránh hỏi liên tiếp các trường hợp vi mô** đã được luật chung bao phủ; chỉ hỏi câu mới thực sự quan trọng. Chỉ GDD, **chưa code/test Unity**, không sửa `main`. **Chưa có Q397.**
