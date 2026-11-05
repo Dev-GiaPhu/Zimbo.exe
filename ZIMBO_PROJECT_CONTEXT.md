@@ -3168,3 +3168,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## PC. Q399 — Hồi sinh giữ tiến trình mở loại Zimbo (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Mở dần các loại Zimbo theo ngày World (Q398). Hồi sinh bằng tiền trong cùng World không reset ngày hoặc các loại đã mở; tạo World mới khởi đầu tiến trình ngày mới. Chưa chốt thứ tự/mốc ngày và tỷ lệ spawn. Xem GDD Q399; cân bằng chỉnh Inspector. Chưa code/test Unity; không đổi `main`.
+
+## PD. Q400 — Giữ các loại Zimbo đã mở trong danh sách Spawn (06/11/2026)
+
+**[ĐÃ CHỐT — A]** User xác nhận: “GDD — Q400 — Các loại Zimbo sau khi mở khóa: A. Tất cả loại đã mở tiếp tục có thể xuất hiện”. Các loại Zimbo đã mở theo ngày World (Q398–Q399) vẫn là ứng viên Spawn khi mở loại mới, không bị thay thế hoặc khóa lại. Không bắt buộc tất cả xuất hiện cùng lúc; tỷ lệ, thứ tự và mốc ngày vẫn chưa chốt, cân bằng chỉnh Inspector. Giữ quy tắc Blood Moon, không mặc định mở loại sớm. Chỉ GDD, chưa code/test Unity; không thay đổi `main`. Câu kế tiếp nếu cần: Q401.
