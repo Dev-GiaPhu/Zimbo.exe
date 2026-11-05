@@ -78,3 +78,7 @@
 2. Tên thư mục hoặc GIF chỉ chứng minh tài nguyên hình có sẵn; mọi quyết định về hành vi, sát thương, tầm đánh, độ khó, spawn, AI phải dựa trên GDD đã chốt hoặc cần được duyệt.
 3. Không tự tạo animator, animation Death Up/Down, enemy `Zombie_Shot`, trạng thái/clip không có trong ZIP.
 4. Kết quả này là quét **tệp ZIP nguồn v1.1.2**. Trạng thái import vào Unity, slicing, prefab, component, code và asset người dùng thêm bên ngoài pack phải được kiểm chứng riêng trong repository/Unity khi cần.
+
+## 6. Quyết định phạm vi từ người dùng sau kiểm kê (06/11/2026)
+
+**[ĐÃ CHỐT, ƯU TIÊN Q397 CŨ]** Người dùng xác nhận “3 loại theo asset”. Game V1 dùng **Zombie_Small, Zombie_Big, Zombie_Axe** là ba loại Zimbo; Shot chỉ là hiệu ứng và No-Axe là trạng thái visual của Axe. Lịch sử Q397 có lựa chọn “4 loại” do AI gọi nhầm Shot là enemy; người dùng đã đính chính sau kiểm kê. Xem GDD mục “Đính chính phạm vi V1: 3 loại Zimbo theo asset”. Các quy tắc spawn Q398–Q402 chỉ áp dụng ba loại. Q403 chưa chốt.
