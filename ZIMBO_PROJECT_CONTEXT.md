@@ -3104,3 +3104,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OM. Q383 — Từ chối vật phẩm sai loại ô Hotbar (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q383 — Kéo vật phẩm vào ô Hotbar không phù hợp: A. Từ chối thao tác, vật phẩm giữ nguyên ở ô nguồn”. Khi kéo item vào ô Hotbar sai loại, không đặt và không tự tìm ô thay thế; item vẫn ở ô nguồn, ô đích không đổi. Hạn chế loại ô theo Q364–Q365: ô 1/2 súng, ô 3 cận chiến hoặc công cụ, ô 4 item sử dụng. Giữ nguyên số lượng/trạng thái, không mất/nhân bản; hoán đổi/gộp chỉ khi hợp lệ. Mới là GDD, chưa code/test Unity, không thay đổi `main`. **Câu tiếp theo Q384.**
+
+## ON. Q384 — Giữ ô Hotbar đang chọn sau hoán đổi súng (06/11/2026)
+
+**[ĐÃ CHỐT — A]** User xác nhận “GDD — Q384 — Ô đang chọn khi hoán đổi hai khẩu súng: A. Giữ nguyên ô đang chọn và sử dụng súng mới trong ô đó”. Sau khi hoán đổi súng giữa Hotbar 1–2 theo Q382, lựa chọn Hotbar gắn với **vị trí ô**, không theo khẩu súng cũ. Ví dụ chọn ô 1 rồi đổi hai khẩu súng: vẫn chọn ô 1, trang bị khẩu súng mới ở ô này. Nếu chuyển súng sang ô trống thì ô đã chọn vẫn được giữ dù trống theo Q381. Không tự mất/nhân bản dữ liệu vũ khí. Khi Inventory mở vẫn không tấn công theo Q356. Đây chỉ là GDD, chưa code/test Unity; không thay đổi `main`. **Câu tiếp theo Q385.**
