@@ -5116,3 +5116,11 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[KHI TRIỂN KHAI]** Phối hợp cơ chế AI tìm đường NavMeshAgent và dịch chuyển bằng CharacterController đang có, tránh việc quái trượt theo quỹ đạo đuổi trong lúc animation đánh, nhưng không phá thiết lập đồng bộ agent/CharacterController hiện hữu. Kiểm tra kết hợp Q408 để Player có thể né khỏi vùng đánh.
 
 **[TRẠNG THÁI]** Chỉ GDD Q409 đã chốt; chưa code/compile/test Unity. Nhánh gameplay `main` không được chỉnh. Câu tiếp theo nếu có giá trị Q410: Zimbo có được tiếp tục xoay mặt theo vị trí Player khi đang đánh tại chỗ hay khóa hướng trong suốt clip?
+
+### Q410 — Khóa hướng đánh trong animation cận chiến (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q410 — Hướng đánh của Zimbo khi đứng tấn công: A. Khóa hướng đánh từ lúc bắt đầu animation”.
+
+Với các đòn cận chiến thông thường, Zimbo **chốt hướng đánh khi bắt đầu animation**, đứng lại đến khi clip hoàn tất theo Q409 và **không tự xoay hướng đánh theo Player** trong lúc ra đòn. Đúng thời điểm damage, Q408 kiểm tra lại phạm vi và vùng/hướng đánh **theo hướng đã khóa**: Player né ra khỏi vùng thì đòn trượt. Sau khi hoàn tất animation, Zimbo mới cập nhật hướng và tiếp tục di chuyển.
+
+Không nhầm khóa hướng tấn công với tắt **Camera Face** của sprite. Đòn đặc biệt (sóng tròn Zombie_Big Q405–Q406, hành vi lao vượt và tự quay lại của Zombie_Small ở phiên bản sau V1 Q407) giữ đặc tả riêng, không tự áp dụng hướng đánh thường. **[CHƯA CHỐT]** Có ngắt đòn khi trúng đạn/knockback không. **[CHƯA CODE/TEST UNITY]** Không chỉnh `main`. Q411 có thể hỏi cách xử lý gián đoạn tấn công.
