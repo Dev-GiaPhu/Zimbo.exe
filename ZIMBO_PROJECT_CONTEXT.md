@@ -3116,3 +3116,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OP. Q386 — Không dùng vật phẩm Hotbar khi Inventory mở (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q386 — Sử dụng vật phẩm Hotbar khi Inventory đang mở: A. Không thể sử dụng; chuột trái chỉ thao tác giao diện”. Trong lúc Inventory mở, chuột trái chỉ làm thao tác UI, không dùng vật phẩm ô Hotbar 4 và không tấn công dù con trỏ ở ngoài vùng Inventory. Q377 cho phép phím 1–4 chọn ô, Q376 cho phép cuộn Hotbar ở ngoài vùng Inventory nhưng không kích hoạt item. Giữ Q355–Q356 World chạy/WASD được/không tấn công. Chưa có code/test Unity; không thay đổi `main`. **Câu tiếp theo Q387.**
+
+## OQ. Q387 — Sử dụng bằng nhấp chuột, tiếp tục khi Inventory mở (06/11/2026)
+
+**[ĐÃ CHỐT — D + GHI CHÚ; SỬA Q368]** Người dùng đính chính: “vật phẩm sử dụng dạng click chứ không giữ chuột. khi đã ấn và đang dùng thì mở inventory thì vẫn dùng bình thường”. **Q368 cũ bị thay thế:** Hotbar ô 4 dùng theo từng click chuột trái; giữ nút chuột không tự kích hoạt lặp lại. **Q387:** nếu Player đã click khởi động một lượt dùng item và đang sử dụng, mở Inventory vẫn cho lượt đó tiếp tục bình thường, không hủy hoặc tạm dừng. **Q386 giữ nguyên:** khi Inventory đã mở không khởi động được lượt sử dụng mới bằng chuột trái, chuột chỉ thao tác UI. Không đặt mặc định thời gian sử dụng cho mọi item; băng gạc vẫn sử dụng tức thì theo Q129–Q131. Mới là GDD, chưa triển khai/kiểm thử Unity, không thay đổi `main`. **Câu tiếp theo Q388.**
