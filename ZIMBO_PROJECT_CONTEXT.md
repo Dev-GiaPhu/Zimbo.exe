@@ -3112,3 +3112,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OO. Q385 — Kiểm tra chỉ số theo loại item trước khi sử dụng (06/11/2026)
 
 **[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng chọn Q385 A: chỉ số tương ứng đầy thì không sử dụng và không tiêu hao. Ghi chú xác định **mỗi loại item kiểm tra chỉ số riêng**: item hồi máu kiểm tra HP; thức ăn kiểm tra thanh đói; nước uống kiểm tra thanh khát. Không dùng tình trạng HP làm lý do chặn thức ăn/nước uống nếu thanh đói/khát vẫn cần hồi. Hiệu ứng hồi HP phụ của ăn/uống vẫn có trần riêng theo Q128, không làm thay đổi chỉ số được dùng để kiểm tra khả năng ăn/uống. Chỉ GDD; chưa code/test Unity, không sửa `main`. **Câu mới tiếp theo Q386.**
+
+## OP. Q386 — Không dùng vật phẩm Hotbar khi Inventory mở (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận “GDD — Q386 — Sử dụng vật phẩm Hotbar khi Inventory đang mở: A. Không thể sử dụng; chuột trái chỉ thao tác giao diện”. Trong lúc Inventory mở, chuột trái chỉ làm thao tác UI, không dùng vật phẩm ô Hotbar 4 và không tấn công dù con trỏ ở ngoài vùng Inventory. Q377 cho phép phím 1–4 chọn ô, Q376 cho phép cuộn Hotbar ở ngoài vùng Inventory nhưng không kích hoạt item. Giữ Q355–Q356 World chạy/WASD được/không tấn công. Chưa có code/test Unity; không thay đổi `main`. **Câu tiếp theo Q387.**
