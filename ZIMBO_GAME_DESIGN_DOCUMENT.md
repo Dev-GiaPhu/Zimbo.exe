@@ -5094,3 +5094,25 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 **[CHƯA CHỐT]** Cơ chế sát thương cụ thể và thời điểm trúng đòn của First-Attack, damage/độ dài/khoảng cách lao của Second-Attack về sau, cách di chuyển vật lý tương ứng với từng frame, điểm cuối lao, xử lý vật cản và hướng quay ở mức mã nguồn. Không tự cho phép sử dụng Second-Attack trong V1 chỉ vì có asset.
 
 **[LỜI NHẮC KHI PHÁT TRIỂN SECOND-ATTACK SAU V1]** Kiểm tra phần chuyển hướng **đã nằm sẵn trong animation sau khi lao qua/tiếp đất**; tránh viết AI quay đầu thêm một lần sau khi clip hoàn tất. Chỉ khi người dùng yêu cầu mở rộng sau V1 mới triển khai. **[TRẠNG THÁI]** Đã chốt GDD Q407, chưa code/compile/test Unity; không sửa `main` hoặc asset. Nếu tiếp tục hỏi GDD, Q408 nên tập trung quy tắc chung của đòn đánh cận chiến (ví dụ xác định trúng mục tiêu tại frame tác động) thay vì hỏi các thông số nhỏ riêng từng animation.
+
+### Q408 — Kiểm tra phạm vi và hướng đánh đúng thời điểm hiệu lực (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q408 — Cách xác định trúng đòn cận chiến của Zimbo: A. Kiểm tra phạm vi và hướng tại thời điểm damage; Player ra khỏi vùng thì đòn trượt”.
+
+**Quy tắc:** Khi bắt đầu animation đánh cận chiến thông thường, Zimbo **không khóa sẵn kết quả trúng đòn lên Player**. Tại **thời điểm tác động của animation**, hệ thống kiểm tra **lại cả phạm vi và hướng/vùng đánh hợp lệ**. Nếu Player đã né ra ngoài vùng hợp lệ trước mốc đó thì **đòn trượt**, không áp dụng sát thương. Nếu còn nằm trong vùng hợp lệ thì đòn có thể trúng theo logic va chạm của hệ thống. Mốc kiểm tra phải khớp animation tương ứng và có thể cân chỉnh theo kỹ thuật trong Inspector theo quy tắc dự án; **không suy diễn một frame/số giây cố định từ số sprite sheet**.
+
+**Phạm vi:** Áp dụng đòn cận chiến thông thường của Zimbo theo quy tắc chung, đặc biệt First-Attack Zombie_Small V1 và First-Attack Zombie_Big. **Không làm mất ngoại lệ đã chốt ở Q405–Q406**: Second-Attack Zombie_Big đánh xuống đất phát sóng tròn lan; tại mốc nện bắt đầu sóng và hiệu ứng, còn mục tiêu được kiểm tra khi sóng quét qua vị trí của họ. Các điều kiện trúng đòn không được đánh đồng với khóa mục tiêu lúc bắt đầu animation.
+
+**[TRẠNG THÁI]** Đây là quyết định thiết kế của người dùng từ lượt Q408 trước Q409; lần ghi GitHub trực tiếp ở Q408 trước đó không thực hiện được, nay đồng bộ vào GDD chính thức cùng Q409. **Chưa triển khai/kiểm thử Unity; không sửa `main`.**
+
+### Q409 — Zimbo dừng di chuyển trong lúc thực hiện animation cận chiến thông thường (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q409 — Di chuyển khi Zimbo tấn công cận chiến: A. Dừng di chuyển khi bắt đầu đánh, hoàn tất animation mới di chuyển tiếp”.
+
+**Quy tắc:** Khi Zimbo khởi động **animation đánh cận chiến thông thường**, AI **ngừng di chuyển tịnh tiến ngay từ lúc bắt đầu animation**. Trong thời gian clip tấn công còn đang phát, **không tiếp tục chạy/đuổi Player bằng di chuyển thông thường**; chỉ tiếp tục di chuyển và truy đuổi khi animation đã hoàn tất. Nếu Player né đi trong khoảng đó, Zimbo không tự tiến theo để bù khoảng cách khi đang đánh; **Q408 vẫn kiểm tra phạm vi và hướng tại đúng mốc tác động**, do đó đòn có thể trượt.
+
+**Giới hạn diễn giải:** Quyết định nói về **di chuyển khi đánh cận chiến thông thường**, chưa tự chốt có khóa hoàn toàn hướng quay/aim hay không, xử lý knockback/physics ngoài ý muốn, đòn bị hủy, phản ứng va chạm hoặc điều kiện ngắt animation. Không diễn giải thành cấm mọi di chuyển do tác động vật lý, hoặc phủ định **sóng nện đất của Zombie_Big** (Q405–Q406) hay **Second-Attack lao qua mục tiêu của Zombie_Small được để dành sau V1** (Q407). Những chuyển động đặc biệt của kỹ năng, nếu có, phải được thiết kế/triển khai riêng đúng animation và quyết định liên quan; không tự áp chuyển động lao vào V1.
+
+**[KHI TRIỂN KHAI]** Phối hợp cơ chế AI tìm đường NavMeshAgent và dịch chuyển bằng CharacterController đang có, tránh việc quái trượt theo quỹ đạo đuổi trong lúc animation đánh, nhưng không phá thiết lập đồng bộ agent/CharacterController hiện hữu. Kiểm tra kết hợp Q408 để Player có thể né khỏi vùng đánh.
+
+**[TRẠNG THÁI]** Chỉ GDD Q409 đã chốt; chưa code/compile/test Unity. Nhánh gameplay `main` không được chỉnh. Câu tiếp theo nếu có giá trị Q410: Zimbo có được tiếp tục xoay mặt theo vị trí Player khi đang đánh tại chỗ hay khóa hướng trong suốt clip?
