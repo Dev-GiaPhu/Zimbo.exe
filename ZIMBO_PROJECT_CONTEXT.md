@@ -3100,3 +3100,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OL. Q382 — Hoán đổi súng giữa ô Hotbar 1 và 2 (05/11/2026)
 
 **[ĐÃ CHỐT — A]** Player kéo súng từ ô 1 sang ô 2 hoặc ngược lại: nếu cả hai ô có súng, hoán đổi trực tiếp; nếu ô đích trống, chuyển súng sang và làm trống ô nguồn. Không cần đưa súng qua Inventory; không làm mất hoặc nhân bản vật phẩm. Không tự áp dụng sang ô 3/4 vì loại vật phẩm khác nhau. Đây là quyết định GDD, chưa triển khai/kiểm thử Unity, không thay đổi main. Câu kế tiếp **Q383**.
+
+## OM. Q383 — Từ chối vật phẩm sai loại ô Hotbar (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q383 — Kéo vật phẩm vào ô Hotbar không phù hợp: A. Từ chối thao tác, vật phẩm giữ nguyên ở ô nguồn”. Khi kéo item vào ô Hotbar sai loại, không đặt và không tự tìm ô thay thế; item vẫn ở ô nguồn, ô đích không đổi. Hạn chế loại ô theo Q364–Q365: ô 1/2 súng, ô 3 cận chiến hoặc công cụ, ô 4 item sử dụng. Giữ nguyên số lượng/trạng thái, không mất/nhân bản; hoán đổi/gộp chỉ khi hợp lệ. Mới là GDD, chưa code/test Unity, không thay đổi `main`. **Câu tiếp theo Q384.**
