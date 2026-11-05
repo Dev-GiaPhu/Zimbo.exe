@@ -5124,3 +5124,15 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 Với các đòn cận chiến thông thường, Zimbo **chốt hướng đánh khi bắt đầu animation**, đứng lại đến khi clip hoàn tất theo Q409 và **không tự xoay hướng đánh theo Player** trong lúc ra đòn. Đúng thời điểm damage, Q408 kiểm tra lại phạm vi và vùng/hướng đánh **theo hướng đã khóa**: Player né ra khỏi vùng thì đòn trượt. Sau khi hoàn tất animation, Zimbo mới cập nhật hướng và tiếp tục di chuyển.
 
 Không nhầm khóa hướng tấn công với tắt **Camera Face** của sprite. Đòn đặc biệt (sóng tròn Zombie_Big Q405–Q406, hành vi lao vượt và tự quay lại của Zombie_Small ở phiên bản sau V1 Q407) giữ đặc tả riêng, không tự áp dụng hướng đánh thường. **[CHƯA CHỐT]** Có ngắt đòn khi trúng đạn/knockback không. **[CHƯA CODE/TEST UNITY]** Không chỉnh `main`. Q411 có thể hỏi cách xử lý gián đoạn tấn công.
+
+### Q411 — Nhận sát thương thường không ngắt đòn; choáng hoặc Knockback đủ điều kiện mới ngắt (06/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng xác nhận nguyên văn: “GDD — Q411 — Zimbo nhận sát thương khi đang tấn công: C. Chỉ hủy khi choáng hoặc Knockback đáp ứng điều kiện, damage thường không hủy”.
+
+**Quy tắc gameplay:** Khi Zimbo đang thực hiện animation tấn công, việc **nhận damage thông thường** (ví dụ trúng đạn nhưng còn sống) **không tự hủy, không tự khởi động lại đòn đang thực hiện**; animation và thời điểm tác động có thể tiếp tục theo Q408–Q410. Chỉ **trạng thái choáng (Stun)** hoặc **Knockback đủ điều kiện gây gián đoạn** mới cho phép **hủy đòn tấn công đang phát**. Nếu Zimbo chết trong khi đánh, thực hiện quy trình chết hiện hành thay vì tiếp tục tấn công sau khi chết. Khi hủy đòn do choáng/Knockback hợp lệ, **không được thực thi damage còn chờ của chính đòn đã hủy**, tránh gây sát thương từ animation không còn đang diễn ra.
+
+**Phạm vi:** Đây là luật gián đoạn đòn đánh Zimbo, không tự tạo hệ thống Stun hoặc ngưỡng Knockback mới nếu hiện chưa có. Phải bảo toàn quy tắc Q408 kiểm tra vùng trúng tại thời điểm damage, Q409 đứng lại trong animation cận chiến thường, Q410 khóa hướng đánh, cùng các mô tả riêng về Axe/B ig/Small tại Q403–Q407. Không diễn giải mọi va chạm hoặc bất kỳ lần trừ HP nào thành Knockback đủ điều kiện.
+
+**[CHƯA CHỐT]** Chính xác **điều kiện Knockback nào đủ mạnh để ngắt đòn**, cách thiết lập ngưỡng (nếu dùng), thời gian/loại Stun, thời gian hồi phục, trường hợp liên tục bị khống chế, xử lý chu kỳ ba đòn thường rồi một đòn mạnh của Zombie_Big khi một đòn bị hủy, và hành vi riêng đối với hoạt ảnh đặc biệt. Không mặc nhiên xác nhận những cơ chế này đã được lập trình. Quy tắc bảo vệ damage đã hủy là hệ quả kỹ thuật của việc hủy đòn, không phải quyết định về reset chuỗi combo.
+
+**[TRẠNG THÁI]** Chốt GDD Q411, chưa triển khai/compile/test Unity. Không thay đổi `main`, scene hoặc prefab. Nếu cần hỏi câu thiết kế có ý nghĩa, Q412 xác định điều kiện Knockback ngắt đòn.
