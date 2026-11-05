@@ -3140,3 +3140,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OV. Q392 — Nhận sát thương không ngắt lượt ăn/uống (06/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q392 — Nhận sát thương khi đang ăn hoặc uống: A. Tiếp tục ăn/uống, không bị gián đoạn”. Khi Player nhận sát thương nhưng vẫn sống trong lúc ăn/uống, lượt dùng item tiếp tục, không hủy/tạm dừng/reset thời gian; HP vẫn giảm theo hệ thống combat. Hoàn tất lượt thì hồi chỉ số và trừ một item theo Q388/Q391. Vẫn giảm tốc theo Q389. Phân biệt Q390: Player chủ động tấn công mới hủy lượt ăn/uống. Không áp dụng khẳng định tiếp tục sử dụng sau khi chết; theo cơ chế chết hiện hành. Chỉ là quyết định GDD, chưa triển khai/test Unity; không sửa `main`. **Câu tiếp theo Q393.**
+
+## OW. Q393 — Chuyển Hotbar hủy ăn/uống (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q393 — Chuyển ô Hotbar khi đang ăn hoặc uống: A. Chuyển ô ngay và hủy quá trình ăn/uống”. Trong lúc đang ăn/uống bằng ô Hotbar 4, chọn ô 1/2/3 qua phím số hoặc cuộn chuột lập tức đổi ô đang chọn và hủy lượt dùng item. Theo Q391 không tiêu hao item hay hồi chỉ số khi hủy; giảm tốc do ăn/uống Q389 ngừng. Áp dụng cả khi Inventory đang mở và vẫn chọn ô được theo Q377, nhưng không thể sử dụng item mới/tấn công khi Inventory mở theo Q386. Q392 chỉ nhận damage thì không hủy. Chỉ GDD, chưa triển khai/kiểm thử Unity; không thay đổi `main`. **Câu tiếp theo Q394.**
