@@ -4986,3 +4986,7 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 ### Q398 — Phân bố các loại Zimbo trong World (06/11/2026)
 
 **[ĐÃ CHỐT — B]** Người dùng xác nhận: “GDD — Q398 — Phân bố các loại Zimbo trong World: B. Các loại mở dần theo số ngày sống sót”. Bốn loại đã chọn tại Q397 được mở dần điều kiện xuất hiện khi tăng số ngày sống sót, không mặc định cả bốn có thể xuất hiện ngay ngày đầu. Mốc ngày, thứ tự mở từng loại, xác suất xuất hiện và cách tính số ngày sau khi hồi sinh bằng tiền chưa chốt. Mọi thông số cân bằng chỉnh Inspector theo §77. Giữ nguyên quy tắc Blood Moon và các cơ chế đã chốt. **[TRẠNG THÁI]** GDD, chưa code/test Unity, không sửa `main`. Câu GDD kế tiếp nếu cần: Q399.
+
+### Q399 — Ngày World quyết định mở khóa Zimbo (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q399 — Cách đếm ngày mở khóa Zimbo: A. Theo ngày World, hồi sinh không reset tiến trình”. Mở dần các loại Zimbo theo số ngày của World đang chơi. Hồi sinh bằng tiền trong cùng World giữ nguyên ngày và các loại đã mở, không tính lại từ lúc Player hồi sinh. Khi tạo World mới hoàn toàn theo quy tắc đã chốt, tiến trình ngày bắt đầu lại theo World mới. Thứ tự, mốc ngày và tỷ lệ Spawn chưa chốt; thông số cân bằng chỉnh Inspector theo §77. Chỉ GDD, chưa code/test Unity, không sửa `main`. Câu tiếp theo nếu cần: Q400.

@@ -3164,3 +3164,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## PB. Q398 — Thứ tự mở loại Zimbo (06/11/2026)
 
 **[ĐÃ CHỐT — B]** Các loại Zimbo mở dần theo số ngày sống sót (bốn loại đã xác nhận tại Q397). Thứ tự và mốc ngày chưa chốt. Xem GDD Q398. Chưa code hoặc test Unity, không sửa `main`.
+
+## PC. Q399 — Hồi sinh giữ tiến trình mở loại Zimbo (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Mở dần các loại Zimbo theo ngày World (Q398). Hồi sinh bằng tiền trong cùng World không reset ngày hoặc các loại đã mở; tạo World mới khởi đầu tiến trình ngày mới. Chưa chốt thứ tự/mốc ngày và tỷ lệ spawn. Xem GDD Q399; cân bằng chỉnh Inspector. Chưa code/test Unity; không đổi `main`.
