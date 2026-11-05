@@ -3079,3 +3079,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## OG. Q377 — Phím số 1–4 vẫn chọn Hotbar khi Inventory mở (05/11/2026)
 
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q377 — Phím số khi mở Inventory: A. Vẫn dùng phím 1–4 để chuyển ô Hotbar”. Khi đang mở Inventory, Player vẫn dùng phím số 1–4 để chọn đúng ô Hotbar; không bị khóa bởi thao tác giao diện Inventory. Giữ Q355 World không Pause, Q356 Player đi WASD nhưng không tấn công, và Q376 con lăn chuột phân biệt con trỏ trong/ngoài Inventory. Chọn ô không đồng nghĩa kích hoạt dùng item. Chưa code/test Unity, không thay đổi `main`; **câu tiếp theo Q378**.
+
+## OH. Q378 — Đóng Inventory trả Stack đang cầm về ô nguồn (05/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q378 — Đóng Inventory khi đang cầm vật phẩm bằng chuột: A. Tự trả vật phẩm về ô nguồn ban đầu rồi đóng Inventory”. Nếu đang nhấc item hoặc Stack bằng chuột mà chưa đặt xuống, khi đóng Inventory hệ thống **trả phần đang cầm về đúng ô nguồn trước rồi mới đóng**; không tự thả xuống World, không ép người chơi đặt thủ công. Bảo toàn số lượng/trạng thái, kể cả chia Stack theo Q354. Đây là quy tắc thiết kế, chưa có code hoặc test Unity và không thay đổi `main`. **Câu mới tiếp theo Q379.**
