@@ -3256,3 +3256,9 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q412 — Điều kiện Knockback làm gián đoạn đòn đánh: A. Bất kỳ Knockback hợp lệ nào cũng hủy đòn”. Khi **Knockback thực sự được áp dụng hợp lệ cho Zimbo đang tấn công**, **ngắt đòn ngay**, không đòi ngưỡng lực làm gián đoạn; hủy damage còn chờ của đòn. Theo Q411: nhận HP damage thông thường không ngắt, Stun vẫn ngắt, chết thì xử lý chết. Không đồng nhất **mọi hit** với **Knockback hợp lệ**, và không tự sinh Inspector threshold riêng.
 
 **[CHƯA CHỐT]** Nguồn và điều kiện phát sinh Knockback theo vũ khí/hệ thống thực tế, phục hồi sau đẩy lùi, cách xử lý combo Zombie_Big khi đòn bị ngắt. Không tự quyết định khi lập trình. **[CHƯA CODE/TEST UNITY]** Chỉ GDD trên `ai-context`; không thay đổi `main`. Câu tiếp theo nếu cần Q413 về cách rìu Zombie_Axe gây damage khi bay; xem Q403–Q404.
+
+## PS. Q413 — Rìu Zombie_Axe gây damage khi bay va chạm Player; rơi không gây thêm damage (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q413 — Cách rìu Zombie_Axe gây sát thương: A. Gây damage khi bay va chạm Player, không gây damage thêm khi rơi”. Rìu chỉ gây damage khi **rìu đang bay thực sự chạm Player**; nếu trượt không tự gây damage. **Rìu tiếp đất/đang nằm trên đất không tạo thêm damage**. Không tự tạo sóng/area damage khi rìu tiếp đất, phân biệt đòn nện đất của Zombie_Big Q405–Q406.
+
+**Giữ Q403–Q404:** Zombie_Axe ném xong thành No-Axe, rìu là vật rơi có thể nhặt, bật toggle thì chủ động tìm nhặt, tắt thì đánh thường nhưng vô tình chạm rìu vẫn nhặt, đang tìm nhặt thì không đánh thường, nhặt xong lùi về vị trí an toàn và chờ rồi ném tiếp. **[CHƯA CHỐT]** Vị trí rìu sau va chạm Player hoặc vật cản, đường bay/Collider/physics, tương tác đa mục tiêu, thời gian tồn tại rìu trong World. **[CHƯA CODE/TEST UNITY]** Đã ghi nguồn chuẩn Q413 trong GDD trên `ai-context`; không sửa `main`. Câu kế tiếp có thể hỏi Q414 về rìu dừng/rơi sau va chạm.
