@@ -3160,3 +3160,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## PA. Q397 — Chốt bốn loại Zimbo trong V1 (06/11/2026)
 
 **[ĐÃ CHỐT — A]** User xác nhận: “GDD — Q397 — Các loại Zimbo trong Game V1: A. Cả 4 loại hiện có đều thuộc V1”. Bốn nhóm asset Zombie_Small, Zombie_Big, Zombie_Axe và Shot được đưa vào phạm vi Game V1; bổ sung quyết định Q117: nhiều biến thể hành vi khác nhau, V1 không bắt buộc Boss/Miniboss. Việc có sprite/asset không chứng minh đủ code, prefab, AI và test cho từng loại. Hành vi tấn công cụ thể và cơ chế phân bổ spawn chưa được chốt. **Chỉ GDD, chưa code/test Unity cho cả bốn loại, không sửa `main`. Câu GDD kế tiếp nếu cần: Q398.**
+
+## PB. Q398 — Thứ tự mở loại Zimbo (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Các loại Zimbo mở dần theo số ngày sống sót (bốn loại đã xác nhận tại Q397). Thứ tự và mốc ngày chưa chốt. Xem GDD Q398. Chưa code hoặc test Unity, không sửa `main`.
