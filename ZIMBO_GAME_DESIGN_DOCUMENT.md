@@ -4739,8 +4739,77 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q357** | Thả vật phẩm từ Inventory ra World | C | Đã chốt — hỗ trợ kéo vật phẩm ra ngoài Inventory và dùng phím thả đồ |
 | **Q358** | Số lượng vật phẩm được thả | C | Thả từng item hoặc cả Stack theo thao tác tương tự Minecraft |
 | **Q359** | Vị trí vật phẩm khi thả ra World | A | Vật phẩm xuất hiện tại chân Player |
+| **Q360** | Thời gian tồn tại của vật phẩm thả ra World | xem nội dung | Đã ghi nhận — xem mục Q360 |
+| **Q361** | Gộp vật phẩm cùng loại trên mặt đất | A | Đã ghi nhận — xem mục Q361 |
+| **Q362** | Thanh Hotbar của Player | xem nội dung | Đã ghi nhận — xem mục Q362 |
+| **Q363** | Mối quan hệ giữa Hotbar và Inventory | A | Đã ghi nhận — xem mục Q363 |
+| **Q364** | Số ô trang bị Hotbar | A | Đã ghi nhận — xem mục Q364 |
+| **Q365** | Vị trí trang bị công cụ | A | Đã ghi nhận — xem mục Q365 |
+| **Q366** | Cách sử dụng vật phẩm ở ô Hotbar số 4 | B | Đã ghi nhận — xem mục Q366 |
+| **Q367** | Trang bị sau khi sử dụng vật phẩm ô 4 | A | Đã ghi nhận — xem mục Q367 |
+| **Q368** | Sử dụng liên tục vật phẩm ở ô Hotbar số 4 | B | Đã ghi nhận — xem mục Q368 |
+| **Q369** | Tự bổ sung vật phẩm vào Hotbar số 4 | B | Đã ghi nhận — xem mục Q369 |
+| **Q370** | Thay thế vật phẩm đang có trong Hotbar | A | Đã ghi nhận — xem mục Q370 |
+| **Q371** | Gộp Stack vật phẩm trong ô Hotbar số 4 | A | Đã ghi nhận — xem mục Q371 |
+| **Q372** | Chuyển đổi ô Hotbar bằng con lăn chuột | A | Đã ghi nhận — xem mục Q372 |
+| **Q373** | Tháo trang bị khỏi Hotbar | A | Đã ghi nhận — xem mục Q373 |
+| **Q374** | Tháo trang bị khi Inventory đầy | A | Đã ghi nhận — xem mục Q374 |
+| **Q375** | Gộp Stack khi tháo vật phẩm khỏi Hotbar | A | Đã ghi nhận — xem mục Q375 |
+| **Q376** | Cuộn chuột khi mở Inventory | C | Đã ghi nhận — xem mục Q376 |
+| **Q377** | Phím số khi mở Inventory | A | Đã ghi nhận — xem mục Q377 |
+| **Q378** | Đóng Inventory khi đang cầm vật phẩm bằng chuột | A | Đã ghi nhận — xem mục Q378 |
+| **Q379** | Inventory khi Player nhận sát thương | A | Đã ghi nhận — xem mục Q379 |
+| **Q380** | Inventory khi Player chết | A | Đã ghi nhận — xem mục Q380 |
+| **Q381** | Tháo vật phẩm đang được chọn khỏi Hotbar | A | Đã ghi nhận — xem mục Q381 |
+| **Q382** | Hoán đổi trực tiếp giữa hai ô súng Hotbar | A | Đã ghi nhận — xem mục Q382 |
+| **Q383** | Kéo vật phẩm vào ô Hotbar không phù hợp | A | Đã ghi nhận — xem mục Q383 |
+| **Q384** | Ô đang chọn khi hoán đổi hai khẩu súng | A | Đã ghi nhận — xem mục Q384 |
+| **Q385** | Dùng vật phẩm hồi phục khi chỉ số đã đầy | A | Đã ghi nhận — xem mục Q385 |
+| **Q386** | Sử dụng vật phẩm Hotbar khi Inventory đang mở | A | Đã ghi nhận — xem mục Q386 |
+| **Q387** | Mở Inventory khi vật phẩm đã bắt đầu được sử dụng | D | Đã ghi nhận — xem mục Q387 |
+| **Q388** | Thời gian sử dụng thức ăn và nước uống | B | Đã ghi nhận — xem mục Q388 |
+| **Q389** | Di chuyển khi đang ăn hoặc uống | B | Đã ghi nhận — xem mục Q389 |
+| **Q390** | Tấn công khi đang ăn hoặc uống | B | Đã ghi nhận — xem mục Q390 |
+| **Q391** | Vật phẩm khi quá trình ăn/uống bị hủy | A | Đã ghi nhận — xem mục Q391 |
+| **Q392** | Nhận sát thương khi đang ăn hoặc uống | A | Đã ghi nhận — xem mục Q392 |
+| **Q393** | Chuyển ô Hotbar khi đang ăn hoặc uống | A | Đã ghi nhận — xem mục Q393 |
+| **Q394** | Di chuyển Stack vật phẩm đang ăn/uống trong Inventory | A | Đã ghi nhận — xem mục Q394 |
+| **Q395** | Thả vật phẩm đang ăn/uống ra World | xem nội dung | Đã đính chính bởi Q396 |
+| **Q396** | Một quy tắc chung cho mọi thao tác Inventory khi đang ăn/uống | D | Đã ghi nhận — xem mục Q396 |
+| **Q397** | Các loại Zimbo thuộc phạm vi Game V1 | A | Có đính chính phạm vi V1 phía sau |
+| **Q398** | Phân bố các loại Zimbo trong World | B | Đã ghi nhận — xem mục Q398 |
+| **Q399** | Ngày World quyết định mở khóa Zimbo | A | Đã ghi nhận — xem mục Q399 |
+| **Q400** | Các loại Zimbo đã mở tiếp tục có thể Spawn | A | Đã ghi nhận — xem mục Q400 |
+| **Q401** | Ngày mở riêng cho Big, Axe và Shot | B | Đã ghi nhận — xem mục Q401 |
+| **Q402** | Xác suất Spawn riêng cố định sau mở khóa | A | Đã ghi nhận — xem mục Q402 |
+| **Q403** | Zombie_Axe: ném rìu, No-Axe và tùy chọn chủ động nhặt lại | A | Đã ghi nhận — xem mục Q403 |
+| **Q404** | Zombie_Axe ưu tiên nhặt rìu trong quá trình truy tìm | B | Đã ghi nhận — xem mục Q404 |
+| **Q405** | Zombie_Big: ba đòn thường rồi một đòn đánh mạnh xuống đất | A | Đã ghi nhận — xem mục Q405 |
+| **Q406** | Second-Attack Zombie_Big tạo sóng tròn lan từ điểm nện đất, theo cơ chế Bat Wave | B | Đã ghi nhận — xem mục Q406 |
+| **Q407** | Zombie_Small V1 chỉ dùng First-Attack; ghi nhớ động tác Second-Attack cho sau V1 | C | Đã ghi nhận — xem mục Q407 |
+| **Q408** | Kiểm tra phạm vi và hướng đánh đúng thời điểm hiệu lực | A | Đã ghi nhận — xem mục Q408 |
+| **Q409** | Zimbo dừng di chuyển trong lúc thực hiện animation cận chiến thông thường | A | Đã ghi nhận — xem mục Q409 |
+| **Q410** | Khóa hướng đánh trong animation cận chiến | A | Đã ghi nhận — xem mục Q410 |
+| **Q411** | Nhận sát thương thường không ngắt đòn; choáng hoặc Knockback đủ điều kiện mới ngắt | C | Đã ghi nhận — xem mục Q411 |
+| **Q412** | Bất kỳ Knockback hợp lệ nào cũng ngắt đòn tấn công Zimbo | A | Đã ghi nhận — xem mục Q412 |
+| **Q413** | Rìu Zombie_Axe chỉ gây damage khi bay va chạm Player | A | Đã ghi nhận — xem mục Q413 |
+| **Q414** | Rìu Zombie_Axe sau va chạm | A | Đã ghi nhận — xem mục Q414 |
+| **Q415** | Quyền nhặt/sử dụng rìu Zombie_Axe | A + ghi chú | Đã ghi nhận — xem mục Q415 |
+| **Q416** | Zombie_Axe khi rìu biến mất | A + ghi chú | Đã chốt, có phần trùng Q403–Q404 |
+| **Q417** | Friendly fire giữa các Zimbo | A | Đã ghi nhận — xem mục Q417 |
+| **Q418** | Mất dấu Player và tìm kiếm | B + ghi chú | Đã ghi nhận — xem mục Q418 |
+| **Q419** | Tầm nhìn, thính giác và điều tra tiếng động | B | Đã ghi nhận — xem mục Q419 |
+| **Q420** | Chia sẻ cảnh báo giữa Zimbo gần nhau | B | Đã ghi nhận — xem mục Q420 |
+| **Q421** | Tránh chen chúc khi truy đuổi theo đàn | B | Đã ghi nhận — xem mục Q421 |
+| **Q422** | Lang thang tự do trong World | C | Đã ghi nhận — xem mục Q422 |
+| **Q423** | Tìm đường vòng rồi phá vật cản khi cần | B | Đã ghi nhận — xem mục Q423 |
+| **Q424** | Mô phỏng ngầm khi Chunk Unload | B + ghi chú | Đã ghi nhận — xem mục Q424 |
+| **Q425** | Không gây damage hay phá công trình khi Chunk Unload | A | Đã ghi nhận — xem mục Q425 |
+| **Q426** | Hành vi Zimbo ngày/đêm thường | A | Đã ghi nhận — xem mục Q426 |
+| **Q427** | Điều tra vùng nghi ngờ khi bị tấn công từ xa | B + ghi chú | Đã ghi nhận — xem mục Q427 |
+| **Q428** | Tấn công Player, phá vật cản và thỉnh thoảng đánh đồ vật | A + ghi chú | Đã chốt — có ngoại lệ đánh đồ vật ngẫu nhiên |
 
-**Tổng kiểm kê:** 171 câu/mục truy vết bổ sung, **Q189–Q359**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q360**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 240 câu/mục truy vết bổ sung, **Q189–Q428**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q429**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
