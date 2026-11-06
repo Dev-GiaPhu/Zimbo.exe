@@ -3352,3 +3352,15 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Danh mục cụ thể vật thể có thể bị phá bằng đòn nào; chi tiết chọn vật cản, xác nhận không có lối vòng, chuyển trạng thái nếu phá không thành; các thông số thời gian/phạm vi/cân bằng; cách mô phỏng Zimbo trong Chunk Unload. Không biến các trường hợp kỹ thuật nhỏ thành hàng loạt câu hỏi GDD trùng nhau.
 
 **[TRẠNG THÁI]** Q423 đã chốt GDD, chưa code/compile/test Unity; không sửa nhánh `main`. Do GDD chính hiện quá lớn và công cụ đọc trực tiếp trả nội dung rỗng, cập nhật ghi nhận chính xác vào hồ sơ bàn giao trên `ai-context`; không tuyên bố GDD chính đã đồng bộ.
+
+## GDD Q424 — MÔ PHỎNG NGẦM ZIMBO KHI CHUNK UNLOAD (07/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ NGƯỜI DÙNG]** Xác nhận nguyên văn: “GDD — Q424 — Xử lý Zimbo khi Chunk bị Unload: B. Lưu trạng thái và mô phỏng đơn giản hoạt động Zimbo theo thời gian World khi Chunk Unload”. Ghi chú nguyên văn: “khi unload thì vẫn mất nhưng hệ thống vẫn tính ngầm cách nó di chuyển và hoạt động cho đến khi vào chunk load”.
+
+**Thiết kế đã duyệt:** Khi Chunk Unload, **GameObject/biểu diễn Zimbo đang hoạt động được gỡ khỏi Scene** để tiết kiệm tài nguyên, nhưng **dữ liệu mô phỏng từng Zimbo được giữ lại**. Khi không có đối tượng Unity đang hoạt động, hệ thống vẫn **tính ngầm di chuyển và hoạt động AI** theo tiến trình thời gian World; Zimbo không bị đóng băng ở tọa độ và trạng thái thời điểm Unload. Mô phỏng cần cho phép thay đổi vị trí, bao gồm chuyển qua khu vực Chunk khác khi hợp lý, và khi Chunk liên quan Load trở lại phải dựng Zimbo với **vị trí và trạng thái mô phỏng mới nhất**, không khôi phục máy móc vị trí cũ. Tiếp tục bảo toàn dữ liệu qua Save/Load World phù hợp các luật Save/Load; không coi đây là chạy AI đầy đủ trong Scene khi Unload.
+
+**[ĐỊNH HƯỚNG TRIỂN KHAI, CHƯA DUYỆT CHI TIẾT]** Có thể lưu position/HP/trạng thái AI/mục tiêu và sử dụng cập nhật nhẹ hoặc theo bước thời gian, thay cho toàn bộ Animator, CharacterController, NavMeshAgent và physics của từng Zombie khi Unload. Tần suất tick, cách tránh vật cản, phân bố vị trí qua Chunk, xử lý lúc game tắt và các tương tác thế giới vẫn cần thiết kế để vừa hợp lý vừa tối ưu. Không tự coi có hệ thống nền hoạt động ngoài tiến trình game; không hứa chạy khi game tắt.
+
+**[RANH GIỚI]** Q424 xác nhận sự *tiếp tục hoạt động mô phỏng ngầm* khi Chunk Unload, nhưng **chưa chốt** có mô phỏng phá công trình, phá trạm Crafting hoặc tương tác combat ngoài vùng đã Load hay không. Q423 về ưu tiên tìm đường vòng rồi phá vật cản phù hợp vẫn giữ cho AI trong khu vực hoạt động; không tự suy diễn toàn bộ tương tác vật lý phải chạy ở những Chunk đang Unload.
+
+**[TRẠNG THÁI]** Thiết kế Q424 đã chốt; chưa code/compile/test Unity; không sửa `main` hoặc asset. Ưu tiên hỏi một quyết định cấp hệ thống còn mở về phạm vi mô phỏng tương tác khi Unload; không hỏi lại liệu Zimbo mất GameObject nhưng vẫn di chuyển ngầm.
