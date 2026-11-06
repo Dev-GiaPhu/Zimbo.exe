@@ -4808,8 +4808,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q426** | Hành vi Zimbo ngày/đêm thường | A | Đã ghi nhận — xem mục Q426 |
 | **Q427** | Điều tra vùng nghi ngờ khi bị tấn công từ xa | B + ghi chú | Đã ghi nhận — xem mục Q427 |
 | **Q428** | Tấn công Player, phá vật cản và thỉnh thoảng đánh đồ vật | A + ghi chú | Đã chốt — có ngoại lệ đánh đồ vật ngẫu nhiên |
+| **Q429** | Đòn đánh ngẫu nhiên của Zimbo gây sát thương thật lên đồ vật có HP, phá hủy được | A | Đã chốt — xem mục Q429 |
 
-**Tổng kiểm kê:** 240 câu/mục truy vết bổ sung, **Q189–Q428**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q429**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 241 câu/mục truy vết bổ sung, **Q189–Q429**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q430**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5363,6 +5364,17 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 
 **Quy tắc gameplay:** Player là mục tiêu **chủ động ưu tiên** của AI Zimbo. Khi truy đuổi, Zimbo ưu tiên tìm đường vòng; chỉ phá vật cản thực sự phá hủy được nếu không có đường hợp lệ theo Q423. **Ngoại lệ hành vi tự phát:** Thỉnh thoảng Zimbo có thể đánh vài đòn vào đồ vật xung quanh mà không xem công trình là đối tượng phải liên tục truy sát/phá cho bằng được. Hành vi ngẫu nhiên có thể xảy ra cả lúc không truy đuổi Player. Không tự suy ra Zimbo tự săn lùng công trình, tàn phá có hệ thống hoặc chủ động xóa toàn bộ căn cứ khi Player không có mặt. Q425 vẫn ưu tiên: Zimbo trong Chunk Unload chỉ được mô phỏng nhẹ AI/di chuyển, **không gây damage hay phá đồ vật/công trình**.
 
-**[CHƯA CHỐT CHI TIẾT]** Chưa xác định loại đồ vật nào có thể bị đánh tự phát, hành vi đó có trừ HP vật thể hay chỉ là animation, tần suất/xác suất, số đòn, thời điểm tạm dừng và xử lý gián đoạn nếu phát hiện Player. Những điểm này cần được quyết định hoặc cân chỉnh khi triển khai, không được áp đặt trị số mới.
+**[CHƯA CHỐT CHI TIẾT]** Chưa xác định danh sách loại đồ vật có thể bị đánh tự phát, tần suất/xác suất, số đòn, thời điểm tạm dừng và xử lý gián đoạn nếu phát hiện Player. **Q429 đã làm rõ: nếu đồ vật có HP và phá hủy được, đòn đánh ngẫu nhiên hợp lệ gây sát thương thật; không chỉ là animation.** Những điểm này cần được quyết định hoặc cân chỉnh khi triển khai, không được áp đặt trị số mới.
 
 **[TRẠNG THÁI]** Đã chốt quyết định GDD Q428; chưa code/compile/test Unity; không chỉnh `main`, prefab hoặc asset.
+
+
+### Q429 — Đòn đánh ngẫu nhiên của Zimbo gây sát thương thật lên đồ vật hợp lệ (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q429 — Đòn đánh ngẫu nhiên của Zimbo vào đồ vật có gây sát thương thật không: A. Có, nếu đồ vật có HP và có thể phá hủy thì đòn đánh trừ HP thật”.
+
+**Quy tắc gameplay:** Bổ sung Q428: khi Zimbo thỉnh thoảng đánh vào một đồ vật trong World mà **đồ vật có HP và được phép bị phá hủy**, cú đánh hợp lệ **gây damage thật và trừ HP của đồ vật**. Có thể phá hủy đồ vật khi cơ chế HP/điều kiện phá hủy của chính đối tượng cho phép. Hành vi này mang tính thỉnh thoảng/đánh vài cái theo Q428, không phải nhiệm vụ liên tục tìm kiếm công trình và phá sạch. Trong lúc truy đuổi Player, vẫn ưu tiên di chuyển vòng, và chỉ cần phá vật cản hợp lệ nếu không có lối đi (Q423). Khi Chunk Unload, **không gây sát thương hay phá công trình** (Q425).
+
+**[CHƯA CHỐT]** Danh mục đối tượng chịu đòn ngẫu nhiên, xác suất/tần suất, số đòn cụ thể, giá trị damage, cách chọn mục tiêu và độ ưu tiên gián đoạn. Không tự coi mọi đồ vật đều có HP hoặc được phép phá.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q429, chưa triển khai/compile/test Unity. Không sửa `main` hoặc asset.
