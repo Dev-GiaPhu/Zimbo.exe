@@ -3278,3 +3278,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÍNH CHÍNH QUY TRÌNH]** Q416 phần lớn lặp lại Q403–Q404 vốn đã chốt: toggle Inspector bật thì Zombie_Axe chủ động tìm/nhặt lại rìu rơi còn tồn tại; tắt thì không chủ động nhặt và tiếp tục cận chiến No-Axe; dù tắt, vô tình chạm rìu vẫn nhặt. Khi nhặt thành công phải lùi khoảng cách an toàn và chờ mới ném lại. Q416 chỉ xác nhận thêm **nếu rìu đã hết thời gian và biến mất**, Zombie_Axe **không tự có rìu mới**, tiếp tục đánh thường No-Axe cho đến khi chết. **Không hỏi lại** những trường hợp/tình huống đã được bao phủ bởi Q403–Q404, không biến ngoại lệ vi mô thành câu hỏi GDD mới. Trước khi đưa câu tiếp theo phải kiểm tra GDD và các câu đã chốt, chỉ hỏi khoảng trống thiết kế thực sự có giá trị.
 
 **[TRẠNG THÁI]** Chỉ chốt yêu cầu thiết kế, chưa code/compile/test Unity; không sửa `main`.
+
+## GDD Q417 — ZIMBO KHÔNG GÂY SÁT THƯƠNG CHO NHAU (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q417 — Zimbo có thể gây sát thương cho nhau không: A. Mọi đòn đánh của Zimbo đều không gây sát thương cho Zimbo khác”.
+
+**Quy tắc chiến đấu V1:** Mọi loại Zimbo **không gây damage cho Zimbo khác** bởi bất kỳ đòn đánh nào của chúng. Bao gồm đòn cận chiến thường, rìu bay `Zombie_Axe` và đòn diện rộng của `Zombie_Big`. Quy tắc chặn friendly fire chỉ áp dụng sát thương Zimbo → Zimbo; **không làm mất sát thương tới Player** khi thỏa điều kiện trúng đòn đã chốt ở Q408/Q413. Không tự suy diễn thêm về collision, đẩy lùi, sát thương từ nguồn khác hoặc phá công trình khi chưa được hỏi/chốt.
+
+**[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity. Không chỉnh gameplay hoặc nhánh `main`. Sau Q417, không hỏi lại các tình huống nhỏ của cùng quy tắc miễn nhiễm sát thương giữa Zimbo.
+
