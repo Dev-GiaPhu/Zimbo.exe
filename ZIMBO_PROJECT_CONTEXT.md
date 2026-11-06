@@ -3400,6 +3400,17 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng xác nhận nguyên văn: “GDD — Q428 — AI Zimbo có thể tấn công những mục tiêu nào ngoài Player: A. Chỉ chủ động tấn công Player; phá vật cản khi cần mở đường truy đuổi”. Ghi chú: “kiểu lâu lâu có thể zimbo đánh vài cái vào đồ vật”.
 
-**Quy tắc:** Player là mục tiêu chủ động chính của Zimbo. Khi truy đuổi, ưu tiên đi vòng và chỉ phá vật cản có thể phá hủy nếu không còn đường hợp lệ (Q423). **Ngoại lệ được người dùng bổ sung:** Zimbo đôi khi có hành vi tự phát đánh vài cái vào đồ vật xung quanh, kể cả khi không truy đuổi Player; hành vi này không biến công trình thành mục tiêu phá hủy có hệ thống. Khi Chunk Unload, không gây damage hay phá công trình (Q425). **Chưa chốt** danh sách vật có thể bị đánh, việc trừ HP đồ vật hay chỉ đánh animation, tần suất, số đòn và quy tắc gián đoạn. Không tự gán các thông số cân bằng.
+**Quy tắc:** Player là mục tiêu chủ động chính của Zimbo. Khi truy đuổi, ưu tiên đi vòng và chỉ phá vật cản có thể phá hủy nếu không còn đường hợp lệ (Q423). **Ngoại lệ được người dùng bổ sung:** Zimbo đôi khi có hành vi tự phát đánh vài cái vào đồ vật xung quanh, kể cả khi không truy đuổi Player; hành vi này không biến công trình thành mục tiêu phá hủy có hệ thống. Khi Chunk Unload, không gây damage hay phá công trình (Q425). **Chưa chốt** danh sách vật có thể bị đánh, tần suất, số đòn và quy tắc gián đoạn. **Q429 đã chốt gây sát thương thật lên đồ vật có HP và phá hủy được**, không chỉ đánh animation. Không tự gán các thông số cân bằng.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q428; chưa code/compile/test Unity; không sửa `main`. GDD chính đã đồng bộ Q414–Q428 và cập nhật sổ câu hỏi trên `ai-context`. Mã kế tiếp: **Q429**, chỉ hỏi nếu là vấn đề mới có giá trị.
+
+
+## GDD Q429 — ZIMBO ĐÁNH NGẪU NHIÊN GÂY DAMAGE THẬT CHO ĐỒ VẬT HỢP LỆ (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Xác nhận nguyên văn: “GDD — Q429 — Đòn đánh ngẫu nhiên của Zimbo vào đồ vật có gây sát thương thật không: A. Có, nếu đồ vật có HP và có thể phá hủy thì đòn đánh trừ HP thật”.
+
+**Thiết kế:** Khi Zimbo tự phát đánh vài đòn vào đồ vật theo Q428, các cú đánh hợp lệ thực sự trừ HP nếu vật thể **có HP và thuộc loại phá hủy được**. Không áp dụng damage cho đồ vật không có HP/không phá hủy được. Không chuyển thành AI phá công trình có chủ đích và liên tục. Giữ Q423 (ưu tiên đi đường vòng; phá vật cản cần thiết khi không còn đường) và Q425 (không gây damage/phá công trình trong Chunk Unload).
+
+**[CHƯA CHỐT]** Xác suất, lượng damage, số đòn tự phát, danh sách loại vật thể nhận damage và lựa chọn mục tiêu. Thông số cân chỉnh cần chỉnh Inspector khi triển khai.
+
+**[ĐỒNG BỘ]** Q429 đã cập nhật vào GDD chính và sổ câu hỏi tại nhánh `ai-context`; mã câu hỏi mới tiếp theo là **Q430**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
