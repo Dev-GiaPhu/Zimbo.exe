@@ -3374,3 +3374,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[KHÔNG TỰ SUY DIỄN]** Chưa chốt chi tiết xử lý kẹt đường trong mô phỏng ngầm, tốc độ tick, hành vi động trước vật cản, chiến đấu với đối tượng khác ngoài phạm vi mô phỏng hay thuật toán chính xác. Q425 không vô hiệu hóa Q423 trong Chunk đang Load và không có nghĩa Zimbo hoàn toàn bất động khi Unload.
 
 **[TRẠNG THÁI]** Đã chốt thiết kế Q425, chưa code/compile/test Unity; không chỉnh `main`. Tránh hỏi lặp các biến thể vi mô về “đã bắt đầu phá thì sao, khi nào khôi phục phá” vì đã có nguyên tắc tổng quát. Câu tiếp theo nếu cần nên giải quyết khoảng trống thiết kế cấp hệ thống mới: liệu Zimbo có sự khác biệt giữa ban ngày và ban đêm thường (khác với Blood Moon), kiểm tra để không xung đột đặc tính Blood Moon đã chốt.
+
+## GDD Q426 — NGÀY VÀ ĐÊM THƯỜNG KHÔNG THAY ĐỔI CHỈ SỐ/HÀNH VI ZIMBO (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q426 — Zimbo vào ban đêm thường có nguy hiểm hơn ban ngày không: A. Không khác biệt, Zimbo có sức mạnh và hành vi như nhau giữa ngày và đêm thường”.
+
+**Quy tắc V1:** Trong **ngày thường và đêm thường**, Zimbo có **chỉ số sức mạnh và hành vi AI tương đương**. Thời điểm trời tối **không tự cấp** bonus HP, damage, tốc độ, phạm vi phát hiện, độ hung hãn, hay những hành vi AI mới. Các hành vi Q418–Q425 (mất dấu/tìm kiếm, tầm nhìn-thính giác, chia sẻ cảnh báo, tránh chen chúc, lang thang World, tìm vòng-phá vật cản khi truy đuổi, mô phỏng ngầm khi Chunk Unload và không phá trong Chunk Unload) không bị đổi riêng vì đêm thường.
+
+**[GIỮ NGUYÊN QUY TẮC KHÁC]** Blood Moon có cơ chế tăng độ nguy hiểm riêng đã duyệt, không bị Q426 xóa bỏ. Tăng độ khó theo ngày World nếu đã duyệt vẫn độc lập với chu kỳ ngày/đêm; không đồng nhất đêm thường với Blood Moon. Q426 không tự quy định spawn theo ngày/đêm hoặc thay đổi hiệu ứng ánh sáng của World khi đêm.
+
+**[TRẠNG THÁI]** Chốt GDD Q426, chưa code/compile/test Unity; không sửa `main` hoặc asset. Không hỏi lặp về chỉ số từng loại Zimbo giữa ngày và đêm khi quy tắc chung đã chốt. GDD chính hiện chưa đồng bộ được vì fetch_file nội dung rỗng với file lớn; bản quyết định được ghi vào hồ sơ Context trên `ai-context`.
