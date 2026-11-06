@@ -3340,3 +3340,15 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[RANH GIỚI QUAN TRỌNG]** “Tự do lang thang khắp World” là **phạm vi thiết kế hành vi**, không đồng nghĩa Unity phải mô phỏng mọi Zimbo ở các Chunk đã Unload bằng AI/NavMesh chạy liên tục. Cách lưu vị trí, trạng thái, spawn/despawn hoặc mô phỏng Zimbo khi Chunk Unload/Save–Load chưa được quyết định tại Q422, không tự đặt luật. Cũng không mặc định Zimbo đi xuyên vật cản hoặc mất giới hạn hiệu năng.
 
 **[TRẠNG THÁI]** Chốt GDD Q422, **chưa code/compile/test Unity**. Không sửa `main`. Khi có câu tiếp theo, ưu tiên khoảng trống thiết kế có tác động đến gameplay chứ không chia các biến thể nhỏ của Q418–Q422.
+
+## GDD Q423 — ZIMBO ƯU TIÊN ĐƯỜNG VÒNG, PHÁ VẬT CẢN NẾU KHÔNG CÓ ĐƯỜNG (07/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q423 — Zimbo xử lý vật cản khi truy đuổi Player: B. Ưu tiên tìm đường vòng; nếu không có đường hợp lệ thì có thể phá vật cản phá hủy được để mở đường”.
+
+**Quy tắc hành vi:** Khi truy đuổi Player và gặp vật cản, Zimbo trước hết sử dụng hệ thống tìm đường hợp lệ để **đi vòng/né vật cản**. Chỉ khi **không có đường hợp lệ** để tiếp cận Player, AI **có thể tấn công các vật cản thực sự có thể bị phá hủy** để mở lối; sau khi có lối, tiếp tục truy đuổi. Không tự giả định mọi vật cản đều bị phá được, không cho phép Zimbo xuyên Collider và không tự đổi cơ chế NavMeshAgent tìm đường/CharacterController di chuyển đã kiểm thử. Đây là thứ tự ưu tiên hành vi AI, không tự xác định nguyên tắc kiểm tra đường hoặc phạm vi vật thể cụ thể trong code.
+
+**[LIÊN QUAN GDD ĐÃ CHỐT]** Trạm Crafting có HP và có thể bị Zimbo/Player tấn công phá hủy theo §§164–170. Q423 **không đồng nghĩa** AI sẽ phá mọi trạm, nhà, vách hoặc đồ trang trí ở mọi tình huống; điều kiện phải là vật cản phá được đang chặn đường và không tìm được lối vòng. Giữ Q418–Q422: tìm kiếm vị trí cuối, thị giác/thính giác, chia sẻ cảnh báo, phân tán giảm chen chúc, lang thang World.
+
+**[CHƯA CHỐT]** Danh mục cụ thể vật thể có thể bị phá bằng đòn nào; chi tiết chọn vật cản, xác nhận không có lối vòng, chuyển trạng thái nếu phá không thành; các thông số thời gian/phạm vi/cân bằng; cách mô phỏng Zimbo trong Chunk Unload. Không biến các trường hợp kỹ thuật nhỏ thành hàng loạt câu hỏi GDD trùng nhau.
+
+**[TRẠNG THÁI]** Q423 đã chốt GDD, chưa code/compile/test Unity; không sửa nhánh `main`. Do GDD chính hiện quá lớn và công cụ đọc trực tiếp trả nội dung rỗng, cập nhật ghi nhận chính xác vào hồ sơ bàn giao trên `ai-context`; không tuyên bố GDD chính đã đồng bộ.
