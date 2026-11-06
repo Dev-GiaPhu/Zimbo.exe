@@ -3320,3 +3320,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Cách truyền tín hiệu (logic hoặc tiếng kêu), bán kính mặc định, độ trễ, truyền tiếp nhiều tầng, mức chính xác của vị trí Player, cơ chế ưu tiên giữa cảnh báo và việc đang làm, thuật toán phối hợp chiến thuật. Không tự suy diễn cảnh báo xuyên suốt toàn World hoặc cập nhật tọa độ Player chính xác liên tục khi không có nguồn quan sát. Định hướng AI thông minh đã chốt Q418 vẫn giữ.
 
 **[TRẠNG THÁI]** Thiết kế đã chốt, chưa code/compile/test Unity. Không sửa `main` hoặc gameplay. Không hỏi lại các trường hợp điều tra/truy đuổi hiển nhiên đã bao hàm trong Q418–Q420. GDD chính lớn, nếu không ghi được thì báo đúng trạng thái.
+
+## GDD Q421 — DI CHUYỂN ĐÀN ZIMBO TRÁNH CHEN CHÚC, KHÔNG PHỐI HỢP CHIẾN THUẬT PHỨC TẠP (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q421 — AI Zimbo có phối hợp bao vây Player không: B. Zimbo tránh chen chúc và phân tán tiếp cận nhiều hướng, không có chiến thuật nhóm phức tạp”.
+
+**Thiết kế AI Zimbo khi cùng truy đuổi:** Mỗi Zimbo giữ hệ thống tìm đường/di chuyển tránh vật cản; đồng thời tránh chen chúc, chồng lấn để có thể **phân tán tiếp cận Player từ nhiều hướng** theo điều kiện thực tế, nhưng **không có chiến thuật nhóm phức tạp** như chia đội hình/đánh bọc sườn có chủ đích, đoán hướng chạy hay lập kế hoạch chặn đường. Không diễn giải việc phân tán thành cơ chế bao vây chủ động. Giữ Q420 cảnh báo giữa Zimbo gần nhau và Q418–Q419 về tìm kiếm, tầm nhìn và thính giác; **không biến AI thành quái chỉ chạy máy móc theo Player**.
+
+**[CHƯA CHỐT]** Thuật toán separation/avoidance cụ thể, giới hạn đông địch, trọng số phân tán, bán kính, ưu tiên va chạm và đánh giá hiệu năng. Trị số dùng cân chỉnh cần cấu hình Unity Inspector với Tooltip Việt; không tự gán mặc định thành quyết định gameplay.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q421, chưa code/compile/test Unity; không sửa `main`. Kiểm tra phần đã duyệt trước câu tiếp theo để tránh câu hỏi trùng; phần AI khi không có Player/không có mục tiêu chưa có quyết định rõ ràng trong bản GDD đã đọc.
