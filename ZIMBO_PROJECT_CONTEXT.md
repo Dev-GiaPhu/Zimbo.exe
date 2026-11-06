@@ -3394,3 +3394,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[INSPECTOR / CHƯA CHỐT SỐ]** Kích thước/bán kính vùng nghi ngờ, thời gian và cách chọn các điểm điều tra bên trong vùng là thông số cần điều chỉnh/thiết kế khi triển khai; chưa chốt số hoặc thuật toán. Không hỏi các nhánh hiển nhiên đã bao phủ: thấy Player thì tấn công; không thấy thì quay lại trạng thái trước đó. Không tự tạo cơ chế biết tọa độ khi chỉ nhận sát thương.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q427, chưa code/compile/test Unity; không sửa `main` hoặc asset. GDD chính trên `ai-context` chưa cập nhật vì giới hạn thao tác với file quá lớn; ghi nhận đúng vào Context và không tuyên bố đã ghi GDD chính.
+
+
+## GDD Q428 — ZIMBO ƯU TIÊN PLAYER, THỈNH THOẢNG ĐÁNH VÀO ĐỒ VẬT (07/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng xác nhận nguyên văn: “GDD — Q428 — AI Zimbo có thể tấn công những mục tiêu nào ngoài Player: A. Chỉ chủ động tấn công Player; phá vật cản khi cần mở đường truy đuổi”. Ghi chú: “kiểu lâu lâu có thể zimbo đánh vài cái vào đồ vật”.
+
+**Quy tắc:** Player là mục tiêu chủ động chính của Zimbo. Khi truy đuổi, ưu tiên đi vòng và chỉ phá vật cản có thể phá hủy nếu không còn đường hợp lệ (Q423). **Ngoại lệ được người dùng bổ sung:** Zimbo đôi khi có hành vi tự phát đánh vài cái vào đồ vật xung quanh, kể cả khi không truy đuổi Player; hành vi này không biến công trình thành mục tiêu phá hủy có hệ thống. Khi Chunk Unload, không gây damage hay phá công trình (Q425). **Chưa chốt** danh sách vật có thể bị đánh, việc trừ HP đồ vật hay chỉ đánh animation, tần suất, số đòn và quy tắc gián đoạn. Không tự gán các thông số cân bằng.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q428; chưa code/compile/test Unity; không sửa `main`. GDD chính đã đồng bộ Q414–Q428 và cập nhật sổ câu hỏi trên `ai-context`. Mã kế tiếp: **Q429**, chỉ hỏi nếu là vấn đề mới có giá trị.
