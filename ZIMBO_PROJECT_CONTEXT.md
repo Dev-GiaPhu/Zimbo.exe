@@ -3262,3 +3262,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ CHỐT — A]** Người dùng xác nhận: “GDD — Q413 — Cách rìu Zombie_Axe gây sát thương: A. Gây damage khi bay va chạm Player, không gây damage thêm khi rơi”. Rìu chỉ gây damage khi **rìu đang bay thực sự chạm Player**; nếu trượt không tự gây damage. **Rìu tiếp đất/đang nằm trên đất không tạo thêm damage**. Không tự tạo sóng/area damage khi rìu tiếp đất, phân biệt đòn nện đất của Zombie_Big Q405–Q406.
 
 **Giữ Q403–Q404:** Zombie_Axe ném xong thành No-Axe, rìu là vật rơi có thể nhặt, bật toggle thì chủ động tìm nhặt, tắt thì đánh thường nhưng vô tình chạm rìu vẫn nhặt, đang tìm nhặt thì không đánh thường, nhặt xong lùi về vị trí an toàn và chờ rồi ném tiếp. **[CHƯA CHỐT]** Vị trí rìu sau va chạm Player hoặc vật cản, đường bay/Collider/physics, tương tác đa mục tiêu, thời gian tồn tại rìu trong World. **[CHƯA CODE/TEST UNITY]** Đã ghi nguồn chuẩn Q413 trong GDD trên `ai-context`; không sửa `main`. Câu kế tiếp có thể hỏi Q414 về rìu dừng/rơi sau va chạm.
+
+## BỔ SUNG GDD Q414–Q415 — RÌU ZOMBIE_AXE (06/11/2026)
+
+**[Q414 ĐÃ CHỐT A]** Khi rìu Zombie_Axe đang bay va chạm Player hoặc vật cản, rìu dừng bay, rơi trên đất, tồn tại tạm thời rồi tự biến mất sau thời gian chỉnh **Unity Inspector**. Q413 vẫn chỉ gây sát thương khi bay va chạm Player, không gây thêm damage lúc rơi/tiếp đất. Q403–Q404 đã duyệt việc Zombie_Axe nhặt rìu còn tồn tại và chọn chủ động tìm nhặt bằng checkbox Inspector, nên không hỏi lại.
+
+**[Q415 ĐÃ CHỐT A + GHI CHÚ]** Rìu đã ném **không thể được Player nhặt hoặc sử dụng** trong Game V1; **chỉ Zombie mới được nhặt**. Quy trình Zombie_Axe nhặt lại đã chốt Q403–Q404. Không tự coi mọi Zombie khác đều có animation hoặc AI nhặt rìu. **Hiện chưa có asset rìu cho Player**; người dùng nói tương lai *có thể* thêm asset rìu để Player nhặt và đánh cận chiến — ghi **[Ý TƯỞNG TƯƠNG LAI/CHƯA CHỐT]**, không tự biến thành phạm vi V1.
+
+**[CHƯA CHỐT]** Rìu mất vì hết thời gian mà Zombie_Axe chưa nhặt thì AI duy trì No-Axe hay tái sinh/tìm rìu khác; chi tiết thời gian cụ thể và vật lý của rìu. **[CHƯA TRIỂN KHAI/CHƯA TEST UNITY]** Đây chỉ là cập nhật GDD; tuyệt đối không sửa main/gameplay/prefab. Câu hỏi GDD tiếp theo: Q416 về hậu quả rìu biến mất.
