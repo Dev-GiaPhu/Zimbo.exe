@@ -3384,3 +3384,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[GIỮ NGUYÊN QUY TẮC KHÁC]** Blood Moon có cơ chế tăng độ nguy hiểm riêng đã duyệt, không bị Q426 xóa bỏ. Tăng độ khó theo ngày World nếu đã duyệt vẫn độc lập với chu kỳ ngày/đêm; không đồng nhất đêm thường với Blood Moon. Q426 không tự quy định spawn theo ngày/đêm hoặc thay đổi hiệu ứng ánh sáng của World khi đêm.
 
 **[TRẠNG THÁI]** Chốt GDD Q426, chưa code/compile/test Unity; không sửa `main` hoặc asset. Không hỏi lặp về chỉ số từng loại Zimbo giữa ngày và đêm khi quy tắc chung đã chốt. GDD chính hiện chưa đồng bộ được vì fetch_file nội dung rỗng với file lớn; bản quyết định được ghi vào hồ sơ Context trên `ai-context`.
+
+## GDD Q427 — ZIMBO BỊ TẤN CÔNG CHỈ PHÁT HIỆN VÙNG NGHI NGỜ (07/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ NGƯỜI DÙNG]** Người dùng xác nhận nguyên văn: “GDD — Q427 — AI Zimbo phản ứng khi bị Player tấn công từ xa nhưng chưa phát hiện Player: B. Nhận biết hướng hoặc khu vực nguồn tấn công, đến điều tra và tìm Player bằng tầm nhìn, thính giác”. Ghi chú nguyên văn: “sẽ chỉ phát hiện 1 vùng rộng quanh player chứ không biết cụ thể vị trí khi tới vùng đó nếu thầy player thì tầng công còn khôgn thấy thì vẫn về trạng thái ban đầu”.
+
+**Quy tắc gameplay:** Khi Zimbo bị Player gây sát thương từ xa mà **chưa nhìn thấy Player và chưa xác định vị trí bằng nghe**, AI chỉ có được **một vùng nghi ngờ tương đối rộng quanh vị trí Player vào thời điểm tấn công**, không biết chính xác tọa độ. Zimbo di chuyển đến vùng nghi ngờ và điều tra bằng khả năng quan sát/thính giác đã chốt Q419. Nếu tới khu vực và **phát hiện Player**, chuyển sang truy đuổi/tấn công phù hợp; nếu **không phát hiện**, **trở về trạng thái AI trước đó**, trong trường hợp đang lang thang thì tiếp tục lang thang tự do Q422. Không tự biến hướng/vùng nghi ngờ thành điểm định vị Player chính xác, không tự khóa mục tiêu vào Player xuyên vật cản hoặc tiếp tục cập nhật vị trí Player khi không có dữ kiện. Điều kiện chuyển trạng thái khi đã nhìn thấy và sau đó mất dấu tiếp tục do Q418 điều chỉnh, không lẫn với trường hợp chưa từng phát hiện mục tiêu ở Q427.
+
+**[INSPECTOR / CHƯA CHỐT SỐ]** Kích thước/bán kính vùng nghi ngờ, thời gian và cách chọn các điểm điều tra bên trong vùng là thông số cần điều chỉnh/thiết kế khi triển khai; chưa chốt số hoặc thuật toán. Không hỏi các nhánh hiển nhiên đã bao phủ: thấy Player thì tấn công; không thấy thì quay lại trạng thái trước đó. Không tự tạo cơ chế biết tọa độ khi chỉ nhận sát thương.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q427, chưa code/compile/test Unity; không sửa `main` hoặc asset. GDD chính trên `ai-context` chưa cập nhật vì giới hạn thao tác với file quá lớn; ghi nhận đúng vào Context và không tuyên bố đã ghi GDD chính.
