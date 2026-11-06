@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 1,
+  "session_count": 2,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -16,6 +16,26 @@
         {
           "kind": "historical_message_backfill",
           "reason": "Ba tin nhắn được lưu commit riêng trước rồi nhập trễ vào chuỗi sự kiện; thời gian gửi và message ID gốc của nền tảng không được cung cấp."
+        }
+      ]
+    },
+    {
+      "session_id": "20261107T045007-a6c47c70",
+      "session_path": "conversations/2026/11/07/20261107T045007-a6c47c70",
+      "platform": "chatgpt",
+      "title": "GDD Q428 — hành vi đánh đồ vật của Zimbo",
+      "created_at": "2026-11-07T04:50:07.045554+07:00",
+      "event_count": 1,
+      "last_event_hash": "44d9b6a28b2d1b96d919eecfb5f70cafcd84d27f7c092d252d330e4534f82b51",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID cuộc trò chuyện/tin nhắn và thời điểm phát hành gốc từ ChatGPT; recorded_at chỉ là thời điểm lưu."
+        },
+        {
+          "kind": "historical_capture_gap",
+          "reason": "Phiên lưu thủ công bắt đầu tại tin nhắn Q428; không suy diễn rằng những tin trước đã được bộ ghi này chụp."
         }
       ]
     }
