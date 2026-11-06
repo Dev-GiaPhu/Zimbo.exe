@@ -5160,3 +5160,140 @@ Không nhầm khóa hướng tấn công với tắt **Camera Face** của sprit
 **[CHƯA CHỐT]** Điểm/đường bay, tốc độ, Collider và vật lý của rìu; vị trí rìu rơi sau khi **trúng Player**, trượt hoặc va chạm vật cản; liệu một lượt ném có thể trúng nhiều mục tiêu hay không; rìu có thể bị đối tượng khác nhặt hoặc mất hay không. Không tự suy diễn rìu xuyên qua Player, tự quay về tay, gây damage nhiều lần hoặc tiêu biến ngay sau khi va chạm. Các số liệu cân bằng cần kiểm tra cùng asset và mã khi triển khai.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q413, chưa code/compile/test Unity. Không sửa `main` hay prefab. Câu GDD tiếp theo Q414 nếu cần có giá trị: cách xử lý vị trí rìu dừng/rơi khi đã va chạm Player hoặc địa hình.
+
+
+---
+
+## PHỤ LỤC C — QUYẾT ĐỊNH GDD Q414–Q428 (ĐỒNG BỘ NGÀY 07/11/2026)
+
+Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ bàn giao đã ghi nhận trước đó; giữ nguyên mã câu và phạm vi quyết định. Những chú thích về tình trạng đồng bộ trong hồ sơ cũ chỉ mô tả thời điểm trước khi phụ lục này được đưa vào GDD. Các quyết định ghi nhận **thiết kế**, không xác nhận đã code hoặc kiểm thử Unity.
+
+### BỔ SUNG GDD Q414–Q415 — RÌU ZOMBIE_AXE (06/11/2026)
+
+**[Q414 ĐÃ CHỐT A]** Khi rìu Zombie_Axe đang bay va chạm Player hoặc vật cản, rìu dừng bay, rơi trên đất, tồn tại tạm thời rồi tự biến mất sau thời gian chỉnh **Unity Inspector**. Q413 vẫn chỉ gây sát thương khi bay va chạm Player, không gây thêm damage lúc rơi/tiếp đất. Q403–Q404 đã duyệt việc Zombie_Axe nhặt rìu còn tồn tại và chọn chủ động tìm nhặt bằng checkbox Inspector, nên không hỏi lại.
+
+**[Q415 ĐÃ CHỐT A + GHI CHÚ]** Rìu đã ném **không thể được Player nhặt hoặc sử dụng** trong Game V1; **chỉ Zombie mới được nhặt**. Quy trình Zombie_Axe nhặt lại đã chốt Q403–Q404. Không tự coi mọi Zombie khác đều có animation hoặc AI nhặt rìu. **Hiện chưa có asset rìu cho Player**; người dùng nói tương lai *có thể* thêm asset rìu để Player nhặt và đánh cận chiến — ghi **[Ý TƯỞNG TƯƠNG LAI/CHƯA CHỐT]**, không tự biến thành phạm vi V1.
+
+**[CHƯA CHỐT]** Rìu mất vì hết thời gian mà Zombie_Axe chưa nhặt thì AI duy trì No-Axe hay tái sinh/tìm rìu khác; chi tiết thời gian cụ thể và vật lý của rìu. **[CHƯA TRIỂN KHAI/CHƯA TEST UNITY]** Đây chỉ là cập nhật GDD; tuyệt đối không sửa main/gameplay/prefab. Câu hỏi GDD tiếp theo: Q416 về hậu quả rìu biến mất.
+
+### ĐÍNH CHÍNH GDD Q416 — TRÙNG Ý Q403–Q404 (06/11/2026)
+
+**[Q416 ĐÃ CHỐT A + GHI CHÚ]** Người dùng xác nhận: “GDD — Q416 — Khi rìu đã biến mất, Zombie_Axe sẽ làm gì: A. Tiếp tục chiến đấu bằng đòn đánh thường trong trạng thái No-Axe cho đến khi chết”. Ghi chú: “tôi nhớ phần này tôi từng nói rồi mà, quái sẽ có thể bật tắt ở inspector zimbo có thể đi nhặt rìu hoặc khi ném rìu ròi thì chỉ đánh thường, đừng hỏi lại mấy cái tôi đã nói rồi chứ”.
+
+**[ĐÍNH CHÍNH QUY TRÌNH]** Q416 phần lớn lặp lại Q403–Q404 vốn đã chốt: toggle Inspector bật thì Zombie_Axe chủ động tìm/nhặt lại rìu rơi còn tồn tại; tắt thì không chủ động nhặt và tiếp tục cận chiến No-Axe; dù tắt, vô tình chạm rìu vẫn nhặt. Khi nhặt thành công phải lùi khoảng cách an toàn và chờ mới ném lại. Q416 chỉ xác nhận thêm **nếu rìu đã hết thời gian và biến mất**, Zombie_Axe **không tự có rìu mới**, tiếp tục đánh thường No-Axe cho đến khi chết. **Không hỏi lại** những trường hợp/tình huống đã được bao phủ bởi Q403–Q404, không biến ngoại lệ vi mô thành câu hỏi GDD mới. Trước khi đưa câu tiếp theo phải kiểm tra GDD và các câu đã chốt, chỉ hỏi khoảng trống thiết kế thực sự có giá trị.
+
+**[TRẠNG THÁI]** Chỉ chốt yêu cầu thiết kế, chưa code/compile/test Unity; không sửa `main`.
+
+### GDD Q417 — ZIMBO KHÔNG GÂY SÁT THƯƠNG CHO NHAU (06/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q417 — Zimbo có thể gây sát thương cho nhau không: A. Mọi đòn đánh của Zimbo đều không gây sát thương cho Zimbo khác”.
+
+**Quy tắc chiến đấu V1:** Mọi loại Zimbo **không gây damage cho Zimbo khác** bởi bất kỳ đòn đánh nào của chúng. Bao gồm đòn cận chiến thường, rìu bay `Zombie_Axe` và đòn diện rộng của `Zombie_Big`. Quy tắc chặn friendly fire chỉ áp dụng sát thương Zimbo → Zimbo; **không làm mất sát thương tới Player** khi thỏa điều kiện trúng đòn đã chốt ở Q408/Q413. Không tự suy diễn thêm về collision, đẩy lùi, sát thương từ nguồn khác hoặc phá công trình khi chưa được hỏi/chốt.
+
+**[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity. Không chỉnh gameplay hoặc nhánh `main`. Sau Q417, không hỏi lại các tình huống nhỏ của cùng quy tắc miễn nhiễm sát thương giữa Zimbo.
+
+### GDD Q418 — ZIMBO GHI NHỚ VỊ TRÍ CUỐI VÀ TÌM KIẾM PLAYER (06/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ NGƯỜI DÙNG]** Người dùng xác nhận nguyên văn: “GDD — Q418 — Zimbo mất dấu Player khi truy đuổi: B. Đến vị trí cuối cùng phát hiện Player, tìm kiếm một khoảng thời gian rồi bỏ cuộc”. Ghi chú nguyên văn: “hệ thông AI thông minh chứ không chỉ đơn thuần là quái di chuyển theo code”.
+
+**Quy tắc gameplay:** Khi Zimbo mất dấu Player (ra ngoài phạm vi phát hiện / không còn xác định Player), Zimbo **ghi nhớ vị trí Player được phát hiện lần cuối**, tiếp tục di chuyển đến đó và **chủ động tìm kiếm trong một khoảng thời gian**. Nếu phát hiện lại Player trong thời gian tìm, quay lại truy đuổi; nếu không, bỏ cuộc và trở lại trạng thái hành vi bình thường. Thời gian, chuyển trạng thái, hoạt ảnh và chiến thuật tìm kiếm chi tiết có thể cấu hình khi triển khai; **chưa có giá trị cân bằng được chốt**.
+
+**[ĐỊNH HƯỚNG AI ĐÃ XÁC NHẬN]** Hệ thống AI Zimbo phải có phản ứng hợp lý, linh hoạt và nhận biết tình huống, không chỉ di chuyển máy móc theo Player bằng một đoạn code đuổi đơn giản. Mô tả này **không tự phê duyệt** nghe tiếng động, điều tra âm thanh, hợp tác bầy đàn, dự đoán đường chạy, né đạn hoặc cảm biến đặc biệt: các cơ chế đó chỉ được coi là đã chốt khi người dùng xác nhận riêng. Giữ nguyên quy tắc AI/NavMesh/CharacterController đã xác nhận ở phần kỹ thuật; đây là GDD, **chưa code/compile/test Unity**.
+
+**[TRÁNH HỎI TRÙNG]** Q418 đã bao gồm trường hợp phát hiện lại Player trong lúc tìm kiếm và thất bại khi tìm kiếm. Không hỏi lại các nhánh hiển nhiên đó. Nếu hỏi câu tiếp theo, ưu tiên vấn đề cấp hệ thống còn trống, như những tín hiệu Zimbo có thể dùng để nhận biết Player.
+
+### GDD Q419 — ZIMBO PHÁT HIỆN PLAYER BẰNG TẦM NHÌN VÀ THÍNH GIÁC (06/11/2026)
+
+**[Q419 ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q419 — Khả năng phát hiện Player của AI Zimbo: B. Kết hợp tầm nhìn và thính giác, điều tra nguồn tiếng động”.
+
+**Quy tắc gameplay:** Zimbo có thể phát hiện Player bằng **quan sát hợp lệ** và bằng **nghe tiếng động** phát ra trong World, gồm tiếng súng hoặc hoạt động phát tiếng động của Player. Khi nghe nguồn âm thanh đáng chú ý, Zimbo có khả năng **điều tra khu vực phát ra âm thanh**, không chỉ đi thẳng theo Player đã nhìn thấy. Hệ nhận biết cần phù hợp định hướng AI linh hoạt đã chốt tại Q418, với hành vi ghi nhớ vị trí cuối cùng phát hiện Player và tìm kiếm một thời gian nếu mất dấu; khi tìm lại thấy Player thì tiếp tục đuổi.
+
+**[CHƯA CHỐT CHI TIẾT]** Cách kiểm tra vật che tầm nhìn, phân nhóm mức độ âm thanh, bán kính/độ nhạy, loại tiếng động cụ thể ngoài ví dụ, độ chính xác của vị trí nguồn âm, thời gian điều tra, điều kiện hủy điều tra, cách các Zombie chia sẻ thông tin. Không tự gán khả năng đánh hơi, theo dấu chân hay định vị chính xác qua mọi bức tường. Thông số phục vụ cân chỉnh (ví dụ bán kính, thời gian, độ nhạy) cần có Tooltip tiếng Việt và chỉnh Inspector khi triển khai, không ấn định số.
+
+**[HỎI TIẾP, TRÁNH LẶP]** Q419 đã bao hàm quan sát, nghe và điều tra tiếng động. Không hỏi lại từng hành vi đó; nếu cần làm rõ tiếp thì hỏi riêng vấn đề cấp hệ thống mới, ví dụ việc phát hiện Player của một Zimbo có truyền thông tin/thu hút những Zimbo khác hay không.
+
+### GDD Q420 — ZIMBO CHIA SẺ CẢNH BÁO TRONG PHẠM VI GẦN (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q420 — Zimbo có chia sẻ thông tin phát hiện Player không: B. Zimbo gần nhau truyền trạng thái cảnh báo để cùng điều tra hoặc truy đuổi”.
+
+**Quy tắc gameplay:** Khi một Zimbo phát hiện Player, nó **có thể truyền trạng thái cảnh báo đến những Zimbo ở gần**, khiến các cá thể nhận cảnh báo **tham gia điều tra hoặc truy đuổi** phù hợp với thông tin được truyền. **Không yêu cầu tất cả Zimbo phải tự nhìn thấy Player** mới có phản ứng. Kết hợp Q418 (ghi nhớ vị trí cuối và tìm kiếm khi mất dấu) và Q419 (cảm nhận bằng tầm nhìn/thính giác, điều tra tiếng động). Phạm vi và tham số cảnh báo phải có khả năng điều chỉnh trong Unity Inspector với Tooltip tiếng Việt.
+
+**[CHƯA CHỐT]** Cách truyền tín hiệu (logic hoặc tiếng kêu), bán kính mặc định, độ trễ, truyền tiếp nhiều tầng, mức chính xác của vị trí Player, cơ chế ưu tiên giữa cảnh báo và việc đang làm, thuật toán phối hợp chiến thuật. Không tự suy diễn cảnh báo xuyên suốt toàn World hoặc cập nhật tọa độ Player chính xác liên tục khi không có nguồn quan sát. Định hướng AI thông minh đã chốt Q418 vẫn giữ.
+
+### GDD Q421 — DI CHUYỂN ĐÀN ZIMBO TRÁNH CHEN CHÚC, KHÔNG PHỐI HỢP CHIẾN THUẬT PHỨC TẠP (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q421 — AI Zimbo có phối hợp bao vây Player không: B. Zimbo tránh chen chúc và phân tán tiếp cận nhiều hướng, không có chiến thuật nhóm phức tạp”.
+
+**Thiết kế AI Zimbo khi cùng truy đuổi:** Mỗi Zimbo giữ hệ thống tìm đường/di chuyển tránh vật cản; đồng thời tránh chen chúc, chồng lấn để có thể **phân tán tiếp cận Player từ nhiều hướng** theo điều kiện thực tế, nhưng **không có chiến thuật nhóm phức tạp** như chia đội hình/đánh bọc sườn có chủ đích, đoán hướng chạy hay lập kế hoạch chặn đường. Không diễn giải việc phân tán thành cơ chế bao vây chủ động. Giữ Q420 cảnh báo giữa Zimbo gần nhau và Q418–Q419 về tìm kiếm, tầm nhìn và thính giác; **không biến AI thành quái chỉ chạy máy móc theo Player**.
+
+**[CHƯA CHỐT]** Thuật toán separation/avoidance cụ thể, giới hạn đông địch, trọng số phân tán, bán kính, ưu tiên va chạm và đánh giá hiệu năng. Trị số dùng cân chỉnh cần cấu hình Unity Inspector với Tooltip Việt; không tự gán mặc định thành quyết định gameplay.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q421, chưa code/compile/test Unity; không sửa `main`. Kiểm tra phần đã duyệt trước câu tiếp theo để tránh câu hỏi trùng; phần AI khi không có Player/không có mục tiêu chưa có quyết định rõ ràng trong bản GDD đã đọc.
+
+### GDD Q422 — ZIMBO LANG THANG TỰ DO TRONG WORLD (07/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng xác nhận nguyên văn: “GDD — Q422 — Hành vi Zimbo khi chưa phát hiện Player: C. Tự do lang thang khắp World, tìm đường và tránh vật cản”.
+
+**Thiết kế AI:** Khi chưa phát hiện Player bằng các kênh Q419 (tầm nhìn/thính giác) và chưa nhận cảnh báo Q420, Zimbo **không bị khóa trong bán kính quanh điểm Spawn**, mà có thể **lang thang tự do trong World**, sử dụng tìm đường để tránh vật cản hiện hữu. Khi có tín hiệu Player/tiếng động/cảnh báo, AI chuyển hành vi nhận biết, điều tra hoặc truy đuổi theo Q418–Q420. Nếu mất dấu, tìm kiếm thất bại và quay về bình thường theo Q418, Zimbo có thể tiếp tục trạng thái lang thang tự do. Không thêm đội hình phức tạp (Q421).
+
+**[RANH GIỚI QUAN TRỌNG]** “Tự do lang thang khắp World” là **phạm vi thiết kế hành vi**, không đồng nghĩa Unity phải mô phỏng mọi Zimbo ở các Chunk đã Unload bằng AI/NavMesh chạy liên tục. Cách lưu vị trí, trạng thái, spawn/despawn hoặc mô phỏng Zimbo khi Chunk Unload/Save–Load chưa được quyết định tại Q422, không tự đặt luật. Cũng không mặc định Zimbo đi xuyên vật cản hoặc mất giới hạn hiệu năng.
+
+**[TRẠNG THÁI]** Chốt GDD Q422, **chưa code/compile/test Unity**. Không sửa `main`. Khi có câu tiếp theo, ưu tiên khoảng trống thiết kế có tác động đến gameplay chứ không chia các biến thể nhỏ của Q418–Q422.
+
+### GDD Q423 — ZIMBO ƯU TIÊN ĐƯỜNG VÒNG, PHÁ VẬT CẢN NẾU KHÔNG CÓ ĐƯỜNG (07/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q423 — Zimbo xử lý vật cản khi truy đuổi Player: B. Ưu tiên tìm đường vòng; nếu không có đường hợp lệ thì có thể phá vật cản phá hủy được để mở đường”.
+
+**Quy tắc hành vi:** Khi truy đuổi Player và gặp vật cản, Zimbo trước hết sử dụng hệ thống tìm đường hợp lệ để **đi vòng/né vật cản**. Chỉ khi **không có đường hợp lệ** để tiếp cận Player, AI **có thể tấn công các vật cản thực sự có thể bị phá hủy** để mở lối; sau khi có lối, tiếp tục truy đuổi. Không tự giả định mọi vật cản đều bị phá được, không cho phép Zimbo xuyên Collider và không tự đổi cơ chế NavMeshAgent tìm đường/CharacterController di chuyển đã kiểm thử. Đây là thứ tự ưu tiên hành vi AI, không tự xác định nguyên tắc kiểm tra đường hoặc phạm vi vật thể cụ thể trong code.
+
+**[LIÊN QUAN GDD ĐÃ CHỐT]** Trạm Crafting có HP và có thể bị Zimbo/Player tấn công phá hủy theo §§164–170. Q423 **không đồng nghĩa** AI sẽ phá mọi trạm, nhà, vách hoặc đồ trang trí ở mọi tình huống; điều kiện phải là vật cản phá được đang chặn đường và không tìm được lối vòng. Giữ Q418–Q422: tìm kiếm vị trí cuối, thị giác/thính giác, chia sẻ cảnh báo, phân tán giảm chen chúc, lang thang World.
+
+**[CHƯA CHỐT]** Danh mục cụ thể vật thể có thể bị phá bằng đòn nào; chi tiết chọn vật cản, xác nhận không có lối vòng, chuyển trạng thái nếu phá không thành; các thông số thời gian/phạm vi/cân bằng; cách mô phỏng Zimbo trong Chunk Unload. Không biến các trường hợp kỹ thuật nhỏ thành hàng loạt câu hỏi GDD trùng nhau.
+
+### GDD Q424 — MÔ PHỎNG NGẦM ZIMBO KHI CHUNK UNLOAD (07/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ NGƯỜI DÙNG]** Xác nhận nguyên văn: “GDD — Q424 — Xử lý Zimbo khi Chunk bị Unload: B. Lưu trạng thái và mô phỏng đơn giản hoạt động Zimbo theo thời gian World khi Chunk Unload”. Ghi chú nguyên văn: “khi unload thì vẫn mất nhưng hệ thống vẫn tính ngầm cách nó di chuyển và hoạt động cho đến khi vào chunk load”.
+
+**Thiết kế đã duyệt:** Khi Chunk Unload, **GameObject/biểu diễn Zimbo đang hoạt động được gỡ khỏi Scene** để tiết kiệm tài nguyên, nhưng **dữ liệu mô phỏng từng Zimbo được giữ lại**. Khi không có đối tượng Unity đang hoạt động, hệ thống vẫn **tính ngầm di chuyển và hoạt động AI** theo tiến trình thời gian World; Zimbo không bị đóng băng ở tọa độ và trạng thái thời điểm Unload. Mô phỏng cần cho phép thay đổi vị trí, bao gồm chuyển qua khu vực Chunk khác khi hợp lý, và khi Chunk liên quan Load trở lại phải dựng Zimbo với **vị trí và trạng thái mô phỏng mới nhất**, không khôi phục máy móc vị trí cũ. Tiếp tục bảo toàn dữ liệu qua Save/Load World phù hợp các luật Save/Load; không coi đây là chạy AI đầy đủ trong Scene khi Unload.
+
+**[ĐỊNH HƯỚNG TRIỂN KHAI, CHƯA DUYỆT CHI TIẾT]** Có thể lưu position/HP/trạng thái AI/mục tiêu và sử dụng cập nhật nhẹ hoặc theo bước thời gian, thay cho toàn bộ Animator, CharacterController, NavMeshAgent và physics của từng Zombie khi Unload. Tần suất tick, cách tránh vật cản, phân bố vị trí qua Chunk, xử lý lúc game tắt và các tương tác thế giới vẫn cần thiết kế để vừa hợp lý vừa tối ưu. Không tự coi có hệ thống nền hoạt động ngoài tiến trình game; không hứa chạy khi game tắt.
+
+**[RANH GIỚI]** Q424 xác nhận sự *tiếp tục hoạt động mô phỏng ngầm* khi Chunk Unload, nhưng **chưa chốt** có mô phỏng phá công trình, phá trạm Crafting hoặc tương tác combat ngoài vùng đã Load hay không. Q423 về ưu tiên tìm đường vòng rồi phá vật cản phù hợp vẫn giữ cho AI trong khu vực hoạt động; không tự suy diễn toàn bộ tương tác vật lý phải chạy ở những Chunk đang Unload.
+
+**[TRẠNG THÁI]** Thiết kế Q424 đã chốt; chưa code/compile/test Unity; không sửa `main` hoặc asset. Ưu tiên hỏi một quyết định cấp hệ thống còn mở về phạm vi mô phỏng tương tác khi Unload; không hỏi lại liệu Zimbo mất GameObject nhưng vẫn di chuyển ngầm.
+
+### GDD Q425 — CHUNK UNLOAD CHỈ MÔ PHỎNG AI/DI CHUYỂN, KHÔNG PHÁ CÔNG TRÌNH (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q425 — Zimbo khi Unload có tiếp tục phá công trình không: A. Chỉ mô phỏng di chuyển và hành vi AI, không gây sát thương hay phá hủy công trình trong Chunk Unload”.
+
+**Quy tắc gameplay và World:** Khi Chunk chứa Zimbo đang **Loaded**, AI và cơ chế chiến đấu/phá vật cản hoạt động theo Q423 và quy tắc sát thương đã chốt. Khi **Chunk Unload**, đối tượng Zimbo rời Scene, dữ liệu/AI được mô phỏng nhẹ liên tục theo thời gian World như Q424: lưu và tính vị trí, di chuyển và trạng thái hoạt động. Trong chế độ mô phỏng ngầm này, **không áp dụng damage hoặc phá hủy công trình/vật cản**. Không giả lập phá công trình khi không có GameObject; không thay đổi HP/cấu trúc của công trình trong Chunk Unload do Zimbo. Khi Zimbo đi vào Chunk được Load, khôi phục đối tượng và tiếp tục hành vi hợp lệ, có thể kiểm tra lại đường đi/vật cản tại thực trạng hiện tại.
+
+**[KHÔNG TỰ SUY DIỄN]** Chưa chốt chi tiết xử lý kẹt đường trong mô phỏng ngầm, tốc độ tick, hành vi động trước vật cản, chiến đấu với đối tượng khác ngoài phạm vi mô phỏng hay thuật toán chính xác. Q425 không vô hiệu hóa Q423 trong Chunk đang Load và không có nghĩa Zimbo hoàn toàn bất động khi Unload.
+
+**[TRẠNG THÁI]** Đã chốt thiết kế Q425, chưa code/compile/test Unity; không chỉnh `main`. Tránh hỏi lặp các biến thể vi mô về “đã bắt đầu phá thì sao, khi nào khôi phục phá” vì đã có nguyên tắc tổng quát. Câu tiếp theo nếu cần nên giải quyết khoảng trống thiết kế cấp hệ thống mới: liệu Zimbo có sự khác biệt giữa ban ngày và ban đêm thường (khác với Blood Moon), kiểm tra để không xung đột đặc tính Blood Moon đã chốt.
+
+### GDD Q426 — NGÀY VÀ ĐÊM THƯỜNG KHÔNG THAY ĐỔI CHỈ SỐ/HÀNH VI ZIMBO (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q426 — Zimbo vào ban đêm thường có nguy hiểm hơn ban ngày không: A. Không khác biệt, Zimbo có sức mạnh và hành vi như nhau giữa ngày và đêm thường”.
+
+**Quy tắc V1:** Trong **ngày thường và đêm thường**, Zimbo có **chỉ số sức mạnh và hành vi AI tương đương**. Thời điểm trời tối **không tự cấp** bonus HP, damage, tốc độ, phạm vi phát hiện, độ hung hãn, hay những hành vi AI mới. Các hành vi Q418–Q425 (mất dấu/tìm kiếm, tầm nhìn-thính giác, chia sẻ cảnh báo, tránh chen chúc, lang thang World, tìm vòng-phá vật cản khi truy đuổi, mô phỏng ngầm khi Chunk Unload và không phá trong Chunk Unload) không bị đổi riêng vì đêm thường.
+
+**[GIỮ NGUYÊN QUY TẮC KHÁC]** Blood Moon có cơ chế tăng độ nguy hiểm riêng đã duyệt, không bị Q426 xóa bỏ. Tăng độ khó theo ngày World nếu đã duyệt vẫn độc lập với chu kỳ ngày/đêm; không đồng nhất đêm thường với Blood Moon. Q426 không tự quy định spawn theo ngày/đêm hoặc thay đổi hiệu ứng ánh sáng của World khi đêm.
+
+### GDD Q427 — ZIMBO BỊ TẤN CÔNG CHỈ PHÁT HIỆN VÙNG NGHI NGỜ (07/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ NGƯỜI DÙNG]** Người dùng xác nhận nguyên văn: “GDD — Q427 — AI Zimbo phản ứng khi bị Player tấn công từ xa nhưng chưa phát hiện Player: B. Nhận biết hướng hoặc khu vực nguồn tấn công, đến điều tra và tìm Player bằng tầm nhìn, thính giác”. Ghi chú nguyên văn: “sẽ chỉ phát hiện 1 vùng rộng quanh player chứ không biết cụ thể vị trí khi tới vùng đó nếu thầy player thì tầng công còn khôgn thấy thì vẫn về trạng thái ban đầu”.
+
+**Quy tắc gameplay:** Khi Zimbo bị Player gây sát thương từ xa mà **chưa nhìn thấy Player và chưa xác định vị trí bằng nghe**, AI chỉ có được **một vùng nghi ngờ tương đối rộng quanh vị trí Player vào thời điểm tấn công**, không biết chính xác tọa độ. Zimbo di chuyển đến vùng nghi ngờ và điều tra bằng khả năng quan sát/thính giác đã chốt Q419. Nếu tới khu vực và **phát hiện Player**, chuyển sang truy đuổi/tấn công phù hợp; nếu **không phát hiện**, **trở về trạng thái AI trước đó**, trong trường hợp đang lang thang thì tiếp tục lang thang tự do Q422. Không tự biến hướng/vùng nghi ngờ thành điểm định vị Player chính xác, không tự khóa mục tiêu vào Player xuyên vật cản hoặc tiếp tục cập nhật vị trí Player khi không có dữ kiện. Điều kiện chuyển trạng thái khi đã nhìn thấy và sau đó mất dấu tiếp tục do Q418 điều chỉnh, không lẫn với trường hợp chưa từng phát hiện mục tiêu ở Q427.
+
+**[INSPECTOR / CHƯA CHỐT SỐ]** Kích thước/bán kính vùng nghi ngờ, thời gian và cách chọn các điểm điều tra bên trong vùng là thông số cần điều chỉnh/thiết kế khi triển khai; chưa chốt số hoặc thuật toán. Không hỏi các nhánh hiển nhiên đã bao phủ: thấy Player thì tấn công; không thấy thì quay lại trạng thái trước đó. Không tự tạo cơ chế biết tọa độ khi chỉ nhận sát thương.
+
+### Q428 — Mục tiêu tấn công chính và hành vi đánh đồ vật ngẫu nhiên của Zimbo (07/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ]** Người dùng xác nhận: “GDD — Q428 — AI Zimbo có thể tấn công những mục tiêu nào ngoài Player: A. Chỉ chủ động tấn công Player; phá vật cản khi cần mở đường truy đuổi”. Ghi chú nguyên văn: “kiểu lâu lâu có thể zimbo đánh vài cái vào đồ vật”.
+
+**Quy tắc gameplay:** Player là mục tiêu **chủ động ưu tiên** của AI Zimbo. Khi truy đuổi, Zimbo ưu tiên tìm đường vòng; chỉ phá vật cản thực sự phá hủy được nếu không có đường hợp lệ theo Q423. **Ngoại lệ hành vi tự phát:** Thỉnh thoảng Zimbo có thể đánh vài đòn vào đồ vật xung quanh mà không xem công trình là đối tượng phải liên tục truy sát/phá cho bằng được. Hành vi ngẫu nhiên có thể xảy ra cả lúc không truy đuổi Player. Không tự suy ra Zimbo tự săn lùng công trình, tàn phá có hệ thống hoặc chủ động xóa toàn bộ căn cứ khi Player không có mặt. Q425 vẫn ưu tiên: Zimbo trong Chunk Unload chỉ được mô phỏng nhẹ AI/di chuyển, **không gây damage hay phá đồ vật/công trình**.
+
+**[CHƯA CHỐT CHI TIẾT]** Chưa xác định loại đồ vật nào có thể bị đánh tự phát, hành vi đó có trừ HP vật thể hay chỉ là animation, tần suất/xác suất, số đòn, thời điểm tạm dừng và xử lý gián đoạn nếu phát hiện Player. Những điểm này cần được quyết định hoặc cân chỉnh khi triển khai, không được áp đặt trị số mới.
+
+**[TRẠNG THÁI]** Đã chốt quyết định GDD Q428; chưa code/compile/test Unity; không chỉnh `main`, prefab hoặc asset.
