@@ -3299,3 +3299,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[ĐỒNG BỘ]** Nội dung GDD này được ghi bản tóm tắt vào hồ sơ trên `ai-context`; GDD chính có thể cần đồng bộ sau vì GitHub trả về rỗng cho `fetch_file` với file quá lớn. Không sửa `main`.
 
+## GDD Q419 — ZIMBO PHÁT HIỆN PLAYER BẰNG TẦM NHÌN VÀ THÍNH GIÁC (06/11/2026)
+
+**[Q419 ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q419 — Khả năng phát hiện Player của AI Zimbo: B. Kết hợp tầm nhìn và thính giác, điều tra nguồn tiếng động”.
+
+**Quy tắc gameplay:** Zimbo có thể phát hiện Player bằng **quan sát hợp lệ** và bằng **nghe tiếng động** phát ra trong World, gồm tiếng súng hoặc hoạt động phát tiếng động của Player. Khi nghe nguồn âm thanh đáng chú ý, Zimbo có khả năng **điều tra khu vực phát ra âm thanh**, không chỉ đi thẳng theo Player đã nhìn thấy. Hệ nhận biết cần phù hợp định hướng AI linh hoạt đã chốt tại Q418, với hành vi ghi nhớ vị trí cuối cùng phát hiện Player và tìm kiếm một thời gian nếu mất dấu; khi tìm lại thấy Player thì tiếp tục đuổi.
+
+**[CHƯA CHỐT CHI TIẾT]** Cách kiểm tra vật che tầm nhìn, phân nhóm mức độ âm thanh, bán kính/độ nhạy, loại tiếng động cụ thể ngoài ví dụ, độ chính xác của vị trí nguồn âm, thời gian điều tra, điều kiện hủy điều tra, cách các Zombie chia sẻ thông tin. Không tự gán khả năng đánh hơi, theo dấu chân hay định vị chính xác qua mọi bức tường. Thông số phục vụ cân chỉnh (ví dụ bán kính, thời gian, độ nhạy) cần có Tooltip tiếng Việt và chỉnh Inspector khi triển khai, không ấn định số.
+
+**[TRẠNG THÁI]** Đã chốt thiết kế, chưa code/compile/test Unity. Không thay `main`, không tự coi là cơ chế AI đã triển khai. GDD chính quá lớn và công cụ hiện chưa ghi được; nội dung quyết định được đồng bộ vào hồ sơ bàn giao, cần lưu vào GDD chính khi có khả năng cập nhật an toàn.
+
+**[HỎI TIẾP, TRÁNH LẶP]** Q419 đã bao hàm quan sát, nghe và điều tra tiếng động. Không hỏi lại từng hành vi đó; nếu cần làm rõ tiếp thì hỏi riêng vấn đề cấp hệ thống mới, ví dụ việc phát hiện Player của một Zimbo có truyền thông tin/thu hút những Zimbo khác hay không.
