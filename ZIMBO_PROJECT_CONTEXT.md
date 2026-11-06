@@ -3330,3 +3330,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Thuật toán separation/avoidance cụ thể, giới hạn đông địch, trọng số phân tán, bán kính, ưu tiên va chạm và đánh giá hiệu năng. Trị số dùng cân chỉnh cần cấu hình Unity Inspector với Tooltip Việt; không tự gán mặc định thành quyết định gameplay.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q421, chưa code/compile/test Unity; không sửa `main`. Kiểm tra phần đã duyệt trước câu tiếp theo để tránh câu hỏi trùng; phần AI khi không có Player/không có mục tiêu chưa có quyết định rõ ràng trong bản GDD đã đọc.
+
+## GDD Q422 — ZIMBO LANG THANG TỰ DO TRONG WORLD (07/11/2026)
+
+**[ĐÃ CHỐT — C]** Người dùng xác nhận nguyên văn: “GDD — Q422 — Hành vi Zimbo khi chưa phát hiện Player: C. Tự do lang thang khắp World, tìm đường và tránh vật cản”.
+
+**Thiết kế AI:** Khi chưa phát hiện Player bằng các kênh Q419 (tầm nhìn/thính giác) và chưa nhận cảnh báo Q420, Zimbo **không bị khóa trong bán kính quanh điểm Spawn**, mà có thể **lang thang tự do trong World**, sử dụng tìm đường để tránh vật cản hiện hữu. Khi có tín hiệu Player/tiếng động/cảnh báo, AI chuyển hành vi nhận biết, điều tra hoặc truy đuổi theo Q418–Q420. Nếu mất dấu, tìm kiếm thất bại và quay về bình thường theo Q418, Zimbo có thể tiếp tục trạng thái lang thang tự do. Không thêm đội hình phức tạp (Q421).
+
+**[RANH GIỚI QUAN TRỌNG]** “Tự do lang thang khắp World” là **phạm vi thiết kế hành vi**, không đồng nghĩa Unity phải mô phỏng mọi Zimbo ở các Chunk đã Unload bằng AI/NavMesh chạy liên tục. Cách lưu vị trí, trạng thái, spawn/despawn hoặc mô phỏng Zimbo khi Chunk Unload/Save–Load chưa được quyết định tại Q422, không tự đặt luật. Cũng không mặc định Zimbo đi xuyên vật cản hoặc mất giới hạn hiệu năng.
+
+**[TRẠNG THÁI]** Chốt GDD Q422, **chưa code/compile/test Unity**. Không sửa `main`. Khi có câu tiếp theo, ưu tiên khoảng trống thiết kế có tác động đến gameplay chứ không chia các biến thể nhỏ của Q418–Q422.
