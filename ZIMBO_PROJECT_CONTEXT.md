@@ -3287,3 +3287,15 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[TRẠNG THÁI]** GDD đã chốt, chưa code/compile/test Unity. Không chỉnh gameplay hoặc nhánh `main`. Sau Q417, không hỏi lại các tình huống nhỏ của cùng quy tắc miễn nhiễm sát thương giữa Zimbo.
 
+## GDD Q418 — ZIMBO GHI NHỚ VỊ TRÍ CUỐI VÀ TÌM KIẾM PLAYER (06/11/2026)
+
+**[ĐÃ CHỐT — B + GHI CHÚ NGƯỜI DÙNG]** Người dùng xác nhận nguyên văn: “GDD — Q418 — Zimbo mất dấu Player khi truy đuổi: B. Đến vị trí cuối cùng phát hiện Player, tìm kiếm một khoảng thời gian rồi bỏ cuộc”. Ghi chú nguyên văn: “hệ thông AI thông minh chứ không chỉ đơn thuần là quái di chuyển theo code”.
+
+**Quy tắc gameplay:** Khi Zimbo mất dấu Player (ra ngoài phạm vi phát hiện / không còn xác định Player), Zimbo **ghi nhớ vị trí Player được phát hiện lần cuối**, tiếp tục di chuyển đến đó và **chủ động tìm kiếm trong một khoảng thời gian**. Nếu phát hiện lại Player trong thời gian tìm, quay lại truy đuổi; nếu không, bỏ cuộc và trở lại trạng thái hành vi bình thường. Thời gian, chuyển trạng thái, hoạt ảnh và chiến thuật tìm kiếm chi tiết có thể cấu hình khi triển khai; **chưa có giá trị cân bằng được chốt**.
+
+**[ĐỊNH HƯỚNG AI ĐÃ XÁC NHẬN]** Hệ thống AI Zimbo phải có phản ứng hợp lý, linh hoạt và nhận biết tình huống, không chỉ di chuyển máy móc theo Player bằng một đoạn code đuổi đơn giản. Mô tả này **không tự phê duyệt** nghe tiếng động, điều tra âm thanh, hợp tác bầy đàn, dự đoán đường chạy, né đạn hoặc cảm biến đặc biệt: các cơ chế đó chỉ được coi là đã chốt khi người dùng xác nhận riêng. Giữ nguyên quy tắc AI/NavMesh/CharacterController đã xác nhận ở phần kỹ thuật; đây là GDD, **chưa code/compile/test Unity**.
+
+**[TRÁNH HỎI TRÙNG]** Q418 đã bao gồm trường hợp phát hiện lại Player trong lúc tìm kiếm và thất bại khi tìm kiếm. Không hỏi lại các nhánh hiển nhiên đó. Nếu hỏi câu tiếp theo, ưu tiên vấn đề cấp hệ thống còn trống, như những tín hiệu Zimbo có thể dùng để nhận biết Player.
+
+**[ĐỒNG BỘ]** Nội dung GDD này được ghi bản tóm tắt vào hồ sơ trên `ai-context`; GDD chính có thể cần đồng bộ sau vì GitHub trả về rỗng cho `fetch_file` với file quá lớn. Không sửa `main`.
+
