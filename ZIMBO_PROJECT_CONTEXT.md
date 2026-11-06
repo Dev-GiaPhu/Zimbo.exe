@@ -3270,3 +3270,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[Q415 ĐÃ CHỐT A + GHI CHÚ]** Rìu đã ném **không thể được Player nhặt hoặc sử dụng** trong Game V1; **chỉ Zombie mới được nhặt**. Quy trình Zombie_Axe nhặt lại đã chốt Q403–Q404. Không tự coi mọi Zombie khác đều có animation hoặc AI nhặt rìu. **Hiện chưa có asset rìu cho Player**; người dùng nói tương lai *có thể* thêm asset rìu để Player nhặt và đánh cận chiến — ghi **[Ý TƯỞNG TƯƠNG LAI/CHƯA CHỐT]**, không tự biến thành phạm vi V1.
 
 **[CHƯA CHỐT]** Rìu mất vì hết thời gian mà Zombie_Axe chưa nhặt thì AI duy trì No-Axe hay tái sinh/tìm rìu khác; chi tiết thời gian cụ thể và vật lý của rìu. **[CHƯA TRIỂN KHAI/CHƯA TEST UNITY]** Đây chỉ là cập nhật GDD; tuyệt đối không sửa main/gameplay/prefab. Câu hỏi GDD tiếp theo: Q416 về hậu quả rìu biến mất.
+
+## ĐÍNH CHÍNH GDD Q416 — TRÙNG Ý Q403–Q404 (06/11/2026)
+
+**[Q416 ĐÃ CHỐT A + GHI CHÚ]** Người dùng xác nhận: “GDD — Q416 — Khi rìu đã biến mất, Zombie_Axe sẽ làm gì: A. Tiếp tục chiến đấu bằng đòn đánh thường trong trạng thái No-Axe cho đến khi chết”. Ghi chú: “tôi nhớ phần này tôi từng nói rồi mà, quái sẽ có thể bật tắt ở inspector zimbo có thể đi nhặt rìu hoặc khi ném rìu ròi thì chỉ đánh thường, đừng hỏi lại mấy cái tôi đã nói rồi chứ”.
+
+**[ĐÍNH CHÍNH QUY TRÌNH]** Q416 phần lớn lặp lại Q403–Q404 vốn đã chốt: toggle Inspector bật thì Zombie_Axe chủ động tìm/nhặt lại rìu rơi còn tồn tại; tắt thì không chủ động nhặt và tiếp tục cận chiến No-Axe; dù tắt, vô tình chạm rìu vẫn nhặt. Khi nhặt thành công phải lùi khoảng cách an toàn và chờ mới ném lại. Q416 chỉ xác nhận thêm **nếu rìu đã hết thời gian và biến mất**, Zombie_Axe **không tự có rìu mới**, tiếp tục đánh thường No-Axe cho đến khi chết. **Không hỏi lại** những trường hợp/tình huống đã được bao phủ bởi Q403–Q404, không biến ngoại lệ vi mô thành câu hỏi GDD mới. Trước khi đưa câu tiếp theo phải kiểm tra GDD và các câu đã chốt, chỉ hỏi khoảng trống thiết kế thực sự có giá trị.
+
+**[TRẠNG THÁI]** Chỉ chốt yêu cầu thiết kế, chưa code/compile/test Unity; không sửa `main`.
