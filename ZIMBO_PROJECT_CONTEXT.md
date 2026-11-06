@@ -3310,3 +3310,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[TRẠNG THÁI]** Đã chốt thiết kế, chưa code/compile/test Unity. Không thay `main`, không tự coi là cơ chế AI đã triển khai. GDD chính quá lớn và công cụ hiện chưa ghi được; nội dung quyết định được đồng bộ vào hồ sơ bàn giao, cần lưu vào GDD chính khi có khả năng cập nhật an toàn.
 
 **[HỎI TIẾP, TRÁNH LẶP]** Q419 đã bao hàm quan sát, nghe và điều tra tiếng động. Không hỏi lại từng hành vi đó; nếu cần làm rõ tiếp thì hỏi riêng vấn đề cấp hệ thống mới, ví dụ việc phát hiện Player của một Zimbo có truyền thông tin/thu hút những Zimbo khác hay không.
+
+## GDD Q420 — ZIMBO CHIA SẺ CẢNH BÁO TRONG PHẠM VI GẦN (06/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q420 — Zimbo có chia sẻ thông tin phát hiện Player không: B. Zimbo gần nhau truyền trạng thái cảnh báo để cùng điều tra hoặc truy đuổi”.
+
+**Quy tắc gameplay:** Khi một Zimbo phát hiện Player, nó **có thể truyền trạng thái cảnh báo đến những Zimbo ở gần**, khiến các cá thể nhận cảnh báo **tham gia điều tra hoặc truy đuổi** phù hợp với thông tin được truyền. **Không yêu cầu tất cả Zimbo phải tự nhìn thấy Player** mới có phản ứng. Kết hợp Q418 (ghi nhớ vị trí cuối và tìm kiếm khi mất dấu) và Q419 (cảm nhận bằng tầm nhìn/thính giác, điều tra tiếng động). Phạm vi và tham số cảnh báo phải có khả năng điều chỉnh trong Unity Inspector với Tooltip tiếng Việt.
+
+**[CHƯA CHỐT]** Cách truyền tín hiệu (logic hoặc tiếng kêu), bán kính mặc định, độ trễ, truyền tiếp nhiều tầng, mức chính xác của vị trí Player, cơ chế ưu tiên giữa cảnh báo và việc đang làm, thuật toán phối hợp chiến thuật. Không tự suy diễn cảnh báo xuyên suốt toàn World hoặc cập nhật tọa độ Player chính xác liên tục khi không có nguồn quan sát. Định hướng AI thông minh đã chốt Q418 vẫn giữ.
+
+**[TRẠNG THÁI]** Thiết kế đã chốt, chưa code/compile/test Unity. Không sửa `main` hoặc gameplay. Không hỏi lại các trường hợp điều tra/truy đuổi hiển nhiên đã bao hàm trong Q418–Q420. GDD chính lớn, nếu không ghi được thì báo đúng trạng thái.
