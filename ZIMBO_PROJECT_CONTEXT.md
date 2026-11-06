@@ -3364,3 +3364,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[RANH GIỚI]** Q424 xác nhận sự *tiếp tục hoạt động mô phỏng ngầm* khi Chunk Unload, nhưng **chưa chốt** có mô phỏng phá công trình, phá trạm Crafting hoặc tương tác combat ngoài vùng đã Load hay không. Q423 về ưu tiên tìm đường vòng rồi phá vật cản phù hợp vẫn giữ cho AI trong khu vực hoạt động; không tự suy diễn toàn bộ tương tác vật lý phải chạy ở những Chunk đang Unload.
 
 **[TRẠNG THÁI]** Thiết kế Q424 đã chốt; chưa code/compile/test Unity; không sửa `main` hoặc asset. Ưu tiên hỏi một quyết định cấp hệ thống còn mở về phạm vi mô phỏng tương tác khi Unload; không hỏi lại liệu Zimbo mất GameObject nhưng vẫn di chuyển ngầm.
+
+## GDD Q425 — CHUNK UNLOAD CHỈ MÔ PHỎNG AI/DI CHUYỂN, KHÔNG PHÁ CÔNG TRÌNH (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q425 — Zimbo khi Unload có tiếp tục phá công trình không: A. Chỉ mô phỏng di chuyển và hành vi AI, không gây sát thương hay phá hủy công trình trong Chunk Unload”.
+
+**Quy tắc gameplay và World:** Khi Chunk chứa Zimbo đang **Loaded**, AI và cơ chế chiến đấu/phá vật cản hoạt động theo Q423 và quy tắc sát thương đã chốt. Khi **Chunk Unload**, đối tượng Zimbo rời Scene, dữ liệu/AI được mô phỏng nhẹ liên tục theo thời gian World như Q424: lưu và tính vị trí, di chuyển và trạng thái hoạt động. Trong chế độ mô phỏng ngầm này, **không áp dụng damage hoặc phá hủy công trình/vật cản**. Không giả lập phá công trình khi không có GameObject; không thay đổi HP/cấu trúc của công trình trong Chunk Unload do Zimbo. Khi Zimbo đi vào Chunk được Load, khôi phục đối tượng và tiếp tục hành vi hợp lệ, có thể kiểm tra lại đường đi/vật cản tại thực trạng hiện tại.
+
+**[KHÔNG TỰ SUY DIỄN]** Chưa chốt chi tiết xử lý kẹt đường trong mô phỏng ngầm, tốc độ tick, hành vi động trước vật cản, chiến đấu với đối tượng khác ngoài phạm vi mô phỏng hay thuật toán chính xác. Q425 không vô hiệu hóa Q423 trong Chunk đang Load và không có nghĩa Zimbo hoàn toàn bất động khi Unload.
+
+**[TRẠNG THÁI]** Đã chốt thiết kế Q425, chưa code/compile/test Unity; không chỉnh `main`. Tránh hỏi lặp các biến thể vi mô về “đã bắt đầu phá thì sao, khi nào khôi phục phá” vì đã có nguyên tắc tổng quát. Câu tiếp theo nếu cần nên giải quyết khoảng trống thiết kế cấp hệ thống mới: liệu Zimbo có sự khác biệt giữa ban ngày và ban đêm thường (khác với Blood Moon), kiểm tra để không xung đột đặc tính Blood Moon đã chốt.
