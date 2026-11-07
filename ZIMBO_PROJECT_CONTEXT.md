@@ -3433,6 +3433,17 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **Quy tắc:** Mỗi nguồn âm vẫn có **bán kính thu hút riêng** (Q430). Tường, nhà hoặc các vật cản không giảm bán kính và không chặn tiếng động; Zimbo ở trong phạm vi có thể nghe và điều tra (Q419). **Không áp dụng cho tầm nhìn:** Zimbo không nhìn xuyên tường và không định vị Player chính xác chỉ vì nghe được âm thanh. Việc tiếp cận vẫn dùng đường đi hợp lệ theo Q423. Các hành vi Q418–Q420 và Q427 giữ nguyên.
 
-**[CHƯA CHỐT]** Độ chính xác vị trí/khu vực điều tra âm, ưu tiên nhiều nguồn âm, nguồn âm cụ thể và thông số từng bán kính. Các giá trị đều có thể cấu hình phù hợp Unity Inspector, có Tooltip tiếng Việt.
+**[CHƯA CHỐT]** Độ rộng khu vực điều tra âm (Q432 đã chốt chỉ là vùng nghi ngờ rộng), ưu tiên nhiều nguồn âm, nguồn âm cụ thể và thông số từng bán kính. Các giá trị đều có thể cấu hình phù hợp Unity Inspector, có Tooltip tiếng Việt.
 
 **[ĐỒNG BỘ]** Q431 đã được thêm vào GDD và sổ câu hỏi trên nhánh `ai-context`, mã câu hỏi kế tiếp là **Q432**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q432 — ZIMBO CHỈ PHÁT HIỆN VÙNG NGHI NGỜ RỘNG TỪ TIẾNG ĐỘNG (08/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q432 — Zimbo xác định vị trí nguồn tiếng động chính xác đến mức nào: B. Chỉ xác định vùng nghi ngờ tương đối rộng, đến điều tra bằng tầm nhìn và thính giác”.
+
+**Quy tắc:** Khi có tiếng động hợp lệ trong bán kính nghe theo loại nguồn âm (Q430), Zimbo chỉ nhận biết **vùng nghi ngờ tương đối rộng quanh nơi phát âm**, không biết tọa độ chính xác của nguồn tiếng hay Player chỉ vì nghe thấy. AI đi đến vùng nghi ngờ và dùng **tầm nhìn + thính giác** (Q419) để tìm. Nếu phát hiện Player thì truy đuổi; không tìm được thì xử lý tìm kiếm/bỏ cuộc theo hành vi AI Q418. Không cập nhật tọa độ Player liên tục khi không có dữ liệu. Q431 vẫn cho nghe xuyên vật cản về mặt phạm vi nhưng không cho thấy hoặc đi xuyên tường. Tình huống bị tấn công từ xa Q427 vẫn sử dụng vùng nghi ngờ riêng như đã chốt.
+
+**[CHƯA CHỐT]** Bán kính/kích thước vùng nghi ngờ, điểm điều tra, thời gian, ưu tiên nhiều nguồn tiếng hoặc tín hiệu khi đang truy đuổi Player. Các tham số cân chỉnh cần Tooltip tiếng Việt và Unity Inspector.
+
+**[ĐỒNG BỘ]** Q432 đã ghi vào GDD chính và sổ câu hỏi nhánh `ai-context`; mã câu hỏi mới tiếp theo **Q433**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.

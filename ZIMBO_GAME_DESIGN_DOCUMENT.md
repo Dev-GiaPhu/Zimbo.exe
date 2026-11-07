@@ -4811,8 +4811,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q429** | Đòn đánh ngẫu nhiên của Zimbo gây sát thương thật lên đồ vật có HP, phá hủy được | A | Đã chốt — xem mục Q429 |
 | **Q430** | Phạm vi nghe/thu hút Zimbo theo loại nguồn tiếng động | A | Đã chốt — mỗi loại nguồn tiếng động có phạm vi riêng chỉnh Inspector |
 | **Q431** | Vật cản ảnh hưởng đến khả năng nghe Zimbo | B | Đã chốt — không giảm/chặn âm thanh qua vật cản; vẫn nghe theo bán kính riêng Q430 |
+| **Q432** | Độ chính xác của nhận biết nguồn tiếng động | B | Đã chốt — chỉ phát hiện vùng nghi ngờ rộng, điều tra bằng tầm nhìn/thính giác |
 
-**Tổng kiểm kê:** 243 câu/mục truy vết bổ sung, **Q189–Q431**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q432**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 244 câu/mục truy vết bổ sung, **Q189–Q432**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q433**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5388,7 +5389,7 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 
 **Quy tắc gameplay:** Mỗi **loại nguồn tiếng động** hợp lệ trong World có **bán kính/phạm vi thu hút AI Zimbo riêng**; mỗi thông số phải **chỉnh được trong Unity Inspector** và có Tooltip tiếng Việt phù hợp quy tắc kỹ thuật dự án. Khi tiếng động phát sinh, những Zimbo ở phạm vi nghe hợp lệ có thể điều tra khu vực nguồn âm theo Q419, phối hợp Q420 (truyền trạng thái cảnh báo giữa Zimbo ở gần), Q418 (ghi nhớ, tìm kiếm và từ bỏ khi không tìm thấy) và Q427 (chỉ điều tra vùng nghi ngờ khi bị tấn công từ xa). Đây là phạm vi phát hiện/thu hút riêng theo **loại nguồn tiếng động**, không áp cùng một bán kính cho mọi âm; không tự giới hạn hai nhóm tiếng lớn/nhỏ.
 
-**[CHƯA CHỐT]** Danh sách chính xác các loại nguồn phát tiếng động trong V1, bán kính mặc định từng nguồn, độ chính xác suy ra vị trí âm thanh, quy tắc vật cản đã được Q431 xác nhận không gây giảm âm, mức ưu tiên so với hành vi AI hiện hành và cách xử lý nhiều nguồn tiếng cùng lúc. Các vấn đề này chưa được tự động xác nhận chỉ bởi việc chọn A; không tự đặt giá trị Inspector cố định.
+**[CHƯA CHỐT]** Danh sách chính xác các loại nguồn phát tiếng động trong V1, bán kính mặc định từng nguồn, độ chính xác xác định vị trí âm thanh đã được Q432 chốt là **chỉ vùng nghi ngờ rộng**, quy tắc vật cản đã được Q431 xác nhận không gây giảm âm, mức ưu tiên so với hành vi AI hiện hành và cách xử lý nhiều nguồn tiếng cùng lúc. Các vấn đề này chưa được tự động xác nhận chỉ bởi việc chọn A; không tự đặt giá trị Inspector cố định.
 
 **[TRẠNG THÁI]** Chốt thiết kế Q430, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.
 
@@ -5404,3 +5405,16 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Cách xác định khu vực điều tra từ nguồn âm, ưu tiên khi có nhiều tín hiệu hoặc đang truy đuổi, danh mục nguồn âm, bán kính cụ thể. Thông số cấu hình phải có Tooltip tiếng Việt khi triển khai.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q431, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.
+
+
+### Q432 — Tiếng động chỉ cho Zimbo biết vùng nghi ngờ, không xác định chính xác vị trí (08/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q432 — Zimbo xác định vị trí nguồn tiếng động chính xác đến mức nào: B. Chỉ xác định vùng nghi ngờ tương đối rộng, đến điều tra bằng tầm nhìn và thính giác”.
+
+**Quy tắc gameplay:** Khi Zimbo nghe một nguồn tiếng động hợp lệ trong **phạm vi thu hút riêng của loại âm thanh** (Q430), AI **chỉ xác định được một khu vực nghi ngờ tương đối rộng quanh nguồn phát tiếng**, không được biết tọa độ chính xác của nguồn âm hoặc Player chỉ từ tín hiệu nghe được. Zimbo có thể tìm đường đến vùng nghi ngờ và **điều tra bằng cả tầm nhìn và thính giác** đã chốt ở Q419. Trong quá trình điều tra, nếu thực sự phát hiện Player bằng cảm biến hợp lệ thì bắt đầu truy đuổi/tấn công theo AI đã chốt; nếu không tìm ra mục tiêu thì xử lý theo cơ chế điều tra/tìm kiếm/bỏ cuộc phù hợp với Q418. Không cập nhật vị trí Player chính xác liên tục nếu chưa có dữ liệu mới; không đồng nhất nơi nghe tiếng với vị trí Player hiện tại.
+
+**[LIÊN KẾT ĐÃ CHỐT]** Q431: tường/nhà không làm giảm hoặc chặn phạm vi **nghe** tiếng động nhưng vẫn có thể cản đường đi hoặc tầm nhìn; không cho Zimbo đi xuyên Collider hoặc nhìn xuyên vật cản. Q427: Zimbo bị Player tấn công từ xa mà chưa phát hiện Player cũng chỉ biết một vùng nghi ngờ. Q432 mở rộng nguyên tắc không định vị chính xác **cho tín hiệu tiếng động**, không thay thế tình huống bị tấn công Q427 hoặc cơ chế đã nhìn thấy/mất dấu Q418.
+
+**[CHƯA CHỐT]** Kích thước vùng nghi ngờ, cách chọn điểm kiểm tra và thời gian điều tra, loại âm nào có thể tạo tín hiệu, ưu tiên khi có nhiều âm hoặc đang truy đuổi Player. Chưa xác nhận thuật toán/ngẫu nhiên hay giá trị Inspector cụ thể; tham số cần Tooltip tiếng Việt khi triển khai.
+
+**[TRẠNG THÁI]** Thiết kế Q432 đã chốt, chưa code/compile/test Unity; không sửa `main`, prefab hay asset.
