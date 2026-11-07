@@ -3422,6 +3422,17 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **Quy tắc:** Mỗi loại nguồn tiếng động hợp lệ có phạm vi/bán kính thu hút Zimbo **riêng và có thể cấu hình qua Unity Inspector** (Tooltip tiếng Việt), dùng trong hệ thống thính giác/điều tra Q419. Không dùng chung một bán kính cho mọi tiếng động và không giới hạn chỉ hai mức lớn/nhỏ. Kết hợp các quy tắc AI hiện hành Q418–Q420 và Q427, không làm Zimbo biết chính xác mọi tọa độ Player xuyên vật cản khi thiếu dữ kiện.
 
-**[CHƯA CHỐT]** Danh sách nguồn tiếng, trị số bán kính, độ chính xác của vị trí âm, che khuất/giảm âm qua vật cản, ưu tiên khi đang truy đuổi và xử lý nhiều tiếng động. Không tự mặc định các trường hợp chưa quyết định.
+**[CHƯA CHỐT]** Danh sách nguồn tiếng, trị số bán kính, độ chính xác của vị trí âm, Q431 đã chốt vật cản không làm suy giảm/chặn âm thanh, ưu tiên khi đang truy đuổi và xử lý nhiều tiếng động. Không tự mặc định các trường hợp chưa quyết định.
 
 **[ĐỒNG BỘ]** GDD chính và sổ câu hỏi đã bổ sung Q430 trên `ai-context`. Mã câu hỏi mới tiếp theo là **Q431**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q431 — KHÔNG GIẢM HOẶC CHẶN TIẾNG ĐỘNG VÌ VẬT CẢN (07/11/2026)
+
+**[ĐÃ CHỐT — B]** Xác nhận nguyên văn: “GDD — Q431 — Vật cản có ảnh hưởng đến khả năng nghe của Zimbo không: B. Không, Zimbo nghe theo bán kính riêng bất kể vật cản”.
+
+**Quy tắc:** Mỗi nguồn âm vẫn có **bán kính thu hút riêng** (Q430). Tường, nhà hoặc các vật cản không giảm bán kính và không chặn tiếng động; Zimbo ở trong phạm vi có thể nghe và điều tra (Q419). **Không áp dụng cho tầm nhìn:** Zimbo không nhìn xuyên tường và không định vị Player chính xác chỉ vì nghe được âm thanh. Việc tiếp cận vẫn dùng đường đi hợp lệ theo Q423. Các hành vi Q418–Q420 và Q427 giữ nguyên.
+
+**[CHƯA CHỐT]** Độ chính xác vị trí/khu vực điều tra âm, ưu tiên nhiều nguồn âm, nguồn âm cụ thể và thông số từng bán kính. Các giá trị đều có thể cấu hình phù hợp Unity Inspector, có Tooltip tiếng Việt.
+
+**[ĐỒNG BỘ]** Q431 đã được thêm vào GDD và sổ câu hỏi trên nhánh `ai-context`, mã câu hỏi kế tiếp là **Q432**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.

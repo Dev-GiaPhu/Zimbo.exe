@@ -4810,8 +4810,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q428** | Tấn công Player, phá vật cản và thỉnh thoảng đánh đồ vật | A + ghi chú | Đã chốt — có ngoại lệ đánh đồ vật ngẫu nhiên |
 | **Q429** | Đòn đánh ngẫu nhiên của Zimbo gây sát thương thật lên đồ vật có HP, phá hủy được | A | Đã chốt — xem mục Q429 |
 | **Q430** | Phạm vi nghe/thu hút Zimbo theo loại nguồn tiếng động | A | Đã chốt — mỗi loại nguồn tiếng động có phạm vi riêng chỉnh Inspector |
+| **Q431** | Vật cản ảnh hưởng đến khả năng nghe Zimbo | B | Đã chốt — không giảm/chặn âm thanh qua vật cản; vẫn nghe theo bán kính riêng Q430 |
 
-**Tổng kiểm kê:** 242 câu/mục truy vết bổ sung, **Q189–Q430**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q431**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 243 câu/mục truy vết bổ sung, **Q189–Q431**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q432**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5387,6 +5388,19 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 
 **Quy tắc gameplay:** Mỗi **loại nguồn tiếng động** hợp lệ trong World có **bán kính/phạm vi thu hút AI Zimbo riêng**; mỗi thông số phải **chỉnh được trong Unity Inspector** và có Tooltip tiếng Việt phù hợp quy tắc kỹ thuật dự án. Khi tiếng động phát sinh, những Zimbo ở phạm vi nghe hợp lệ có thể điều tra khu vực nguồn âm theo Q419, phối hợp Q420 (truyền trạng thái cảnh báo giữa Zimbo ở gần), Q418 (ghi nhớ, tìm kiếm và từ bỏ khi không tìm thấy) và Q427 (chỉ điều tra vùng nghi ngờ khi bị tấn công từ xa). Đây là phạm vi phát hiện/thu hút riêng theo **loại nguồn tiếng động**, không áp cùng một bán kính cho mọi âm; không tự giới hạn hai nhóm tiếng lớn/nhỏ.
 
-**[CHƯA CHỐT]** Danh sách chính xác các loại nguồn phát tiếng động trong V1, bán kính mặc định từng nguồn, độ chính xác suy ra vị trí âm thanh, cách che khuất/giảm âm do công trình hoặc địa hình, mức ưu tiên so với hành vi AI hiện hành và cách xử lý nhiều nguồn tiếng cùng lúc. Các vấn đề này chưa được tự động xác nhận chỉ bởi việc chọn A; không tự đặt giá trị Inspector cố định.
+**[CHƯA CHỐT]** Danh sách chính xác các loại nguồn phát tiếng động trong V1, bán kính mặc định từng nguồn, độ chính xác suy ra vị trí âm thanh, quy tắc vật cản đã được Q431 xác nhận không gây giảm âm, mức ưu tiên so với hành vi AI hiện hành và cách xử lý nhiều nguồn tiếng cùng lúc. Các vấn đề này chưa được tự động xác nhận chỉ bởi việc chọn A; không tự đặt giá trị Inspector cố định.
 
 **[TRẠNG THÁI]** Chốt thiết kế Q430, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.
+
+
+### Q431 — Vật cản không ảnh hưởng đến phạm vi Zimbo nghe tiếng động (07/11/2026)
+
+**[ĐÃ CHỐT — B]** Người dùng xác nhận nguyên văn: “GDD — Q431 — Vật cản có ảnh hưởng đến khả năng nghe của Zimbo không: B. Không, Zimbo nghe theo bán kính riêng bất kể vật cản”.
+
+**Quy tắc gameplay:** Hệ thống **thính giác** AI Zimbo kiểm tra nguồn tiếng động trong **bán kính thu hút tương ứng với loại nguồn âm thanh** đã chốt Q430. **Tường, nhà và các vật cản giữa nguồn tiếng và Zimbo không làm giảm hoặc loại bỏ phạm vi nghe**; không yêu cầu đường truyền trực tiếp (line-of-sight) cho âm thanh. Zimbo nằm trong phạm vi hợp lệ có thể nhận tín hiệu âm thanh và điều tra theo Q419. Không tạo hiệu ứng cách âm, giảm bán kính vì vật cản hoặc chặn tiếng từ phía bên kia tường trong V1 nếu không có đính chính thiết kế sau này.
+
+**[RANH GIỚI]** Quyết định này chỉ áp dụng **nghe tiếng động**, không cho phép Zimbo nhìn xuyên tường, không xác nhận Player như mục tiêu đã được nhìn thấy, không cập nhật liên tục vị trí Player khi không có dữ kiện. Q418–Q420, Q427 về điều tra vùng nghi ngờ, mất dấu, chia sẻ cảnh báo và Q423 tìm đường vẫn giữ. Nghe được tiếng không có nghĩa đi xuyên tường; Zimbo vẫn phải tìm đường hợp lệ. Q431 không tự ấn định tọa độ chính xác của nguồn tiếng, thời gian điều tra hay mức ưu tiên các kích thích cùng lúc.
+
+**[CHƯA CHỐT]** Cách xác định khu vực điều tra từ nguồn âm, ưu tiên khi có nhiều tín hiệu hoặc đang truy đuổi, danh mục nguồn âm, bán kính cụ thể. Thông số cấu hình phải có Tooltip tiếng Việt khi triển khai.
+
+**[TRẠNG THÁI]** Đã chốt GDD Q431, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.
