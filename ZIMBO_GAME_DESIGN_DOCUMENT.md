@@ -4812,8 +4812,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q430** | Phạm vi nghe/thu hút Zimbo theo loại nguồn tiếng động | A | Đã chốt — mỗi loại nguồn tiếng động có phạm vi riêng chỉnh Inspector |
 | **Q431** | Vật cản ảnh hưởng đến khả năng nghe Zimbo | B | Đã chốt — không giảm/chặn âm thanh qua vật cản; vẫn nghe theo bán kính riêng Q430 |
 | **Q432** | Độ chính xác của nhận biết nguồn tiếng động | B | Đã chốt — chỉ phát hiện vùng nghi ngờ rộng, điều tra bằng tầm nhìn/thính giác |
+| **Q433** | Tiếng động khác khi đang truy đuổi Player | A | Đã chốt — ưu tiên Player khi còn theo dấu; chỉ cân nhắc âm khác khi mất dấu |
 
-**Tổng kiểm kê:** 244 câu/mục truy vết bổ sung, **Q189–Q432**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q433**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 245 câu/mục truy vết bổ sung, **Q189–Q433**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q434**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5418,3 +5419,16 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Kích thước vùng nghi ngờ, cách chọn điểm kiểm tra và thời gian điều tra, loại âm nào có thể tạo tín hiệu, ưu tiên khi có nhiều âm hoặc đang truy đuổi Player. Chưa xác nhận thuật toán/ngẫu nhiên hay giá trị Inspector cụ thể; tham số cần Tooltip tiếng Việt khi triển khai.
 
 **[TRẠNG THÁI]** Thiết kế Q432 đã chốt, chưa code/compile/test Unity; không sửa `main`, prefab hay asset.
+
+
+### Q433 — Ưu tiên truy đuổi Player hơn tiếng động khác khi còn theo dấu (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q433 — Khi đang truy đuổi Player, Zimbo có bị phân tâm bởi tiếng động khác không: A. Ưu tiên Player khi còn theo dấu, chỉ cân nhắc tiếng động khác khi mất dấu”.
+
+**Quy tắc gameplay:** Khi Zimbo đã phát hiện và **vẫn còn theo dấu được Player**, AI **tiếp tục ưu tiên truy đuổi Player**; tiếng động từ nguồn khác không làm Zimbo tự động bỏ Player để chuyển hướng điều tra. Chỉ khi **mất dấu Player**, AI mới **cân nhắc** tiếng động khác như thông tin điều tra, phối hợp Q418 (ghi nhớ vị trí cuối cùng và tìm kiếm một thời gian, sau đó bỏ cuộc nếu thất bại), Q419 (tầm nhìn và thính giác), Q430 (bán kính theo từng loại nguồn âm), Q431 (vật cản không làm giảm/chặn tiếng) và Q432 (nghe âm chỉ xác định vùng nghi ngờ rộng). Không mặc định mất dấu là lập tức quên vị trí cuối hay chắc chắn chuyển sang tiếng động mới nhất.
+
+**[RANH GIỚI]** Q433 chỉ chốt **thứ tự ưu tiên mục tiêu đang theo dấu so với các tiếng động khác**; không thay đổi việc Zimbo vẫn có thính giác, không hủy hệ tìm kiếm sau khi mất dấu, và không tự tạo quy tắc về tiếng động của Player đang bị đuổi hoặc thông báo cảnh báo Q420. Nếu mất dấu Player nhưng có nhiều tín hiệu đồng thời, cách xếp ưu tiên và chọn khu vực điều tra chưa được quyết định.
+
+**[CHƯA CHỐT]** Điều kiện cụ thể để xác định còn theo dấu/mất dấu trong code, thứ tự ưu tiên giữa vùng tìm kiếm cuối và tiếng mới khi đã mất dấu, xử lý nhiều âm đồng thời, thời lượng và bán kính cân chỉnh. Không tự gán thông số hay thuật toán.
+
+**[TRẠNG THÁI]** Q433 đã chốt thiết kế, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.

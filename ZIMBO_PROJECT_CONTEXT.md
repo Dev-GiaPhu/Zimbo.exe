@@ -3447,3 +3447,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Bán kính/kích thước vùng nghi ngờ, điểm điều tra, thời gian, ưu tiên nhiều nguồn tiếng hoặc tín hiệu khi đang truy đuổi Player. Các tham số cân chỉnh cần Tooltip tiếng Việt và Unity Inspector.
 
 **[ĐỒNG BỘ]** Q432 đã ghi vào GDD chính và sổ câu hỏi nhánh `ai-context`; mã câu hỏi mới tiếp theo **Q433**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q433 — KHI CÒN THEO DẤU PLAYER, ZIMBO KHÔNG BỎ TRUY ĐUỔI VÌ TIẾNG ĐỘNG KHÁC (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q433 — Khi đang truy đuổi Player, Zimbo có bị phân tâm bởi tiếng động khác không: A. Ưu tiên Player khi còn theo dấu, chỉ cân nhắc tiếng động khác khi mất dấu”.
+
+**Quy tắc:** Zimbo đang đuổi và **còn theo dấu Player** thì ưu tiên Player, không bỏ mục tiêu chỉ vì tiếng động khác. Khi **mất dấu**, AI mới có thể cân nhắc tiếng mới và tiếp tục xử lý tìm kiếm/bỏ cuộc theo Q418. Tiếng động mới vẫn chỉ cho vùng nghi ngờ rộng Q432; mỗi nguồn có bán kính riêng Q430; vật cản không suy giảm nghe Q431; điều tra tầm nhìn/thính giác Q419. Không tự quy định rằng mất dấu phải lập tức bỏ vị trí cuối hoặc chuyển sang tiếng gần nhất. Cơ chế cảnh báo đàn Q420 vẫn giữ.
+
+**[CHƯA CHỐT]** Cách xác định đang theo dấu trong code, xếp ưu tiên vị trí cuối và âm mới sau khi mất dấu, nhiều nguồn âm đồng thời. Không tự quyết số/thuật toán.
+
+**[ĐỒNG BỘ]** GDD chính và sổ câu hỏi đã thêm Q433 trên `ai-context`; mã câu hỏi mới tiếp theo là **Q434**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
