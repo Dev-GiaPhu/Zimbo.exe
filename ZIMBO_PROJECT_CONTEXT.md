@@ -3414,3 +3414,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Xác suất, lượng damage, số đòn tự phát, danh sách loại vật thể nhận damage và lựa chọn mục tiêu. Thông số cân chỉnh cần chỉnh Inspector khi triển khai.
 
 **[ĐỒNG BỘ]** Q429 đã cập nhật vào GDD chính và sổ câu hỏi tại nhánh `ai-context`; mã câu hỏi mới tiếp theo là **Q430**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q430 — MỖI LOẠI TIẾNG ĐỘNG CÓ PHẠM VI THU HÚT ZIMBO RIÊNG (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q430 — Zimbo phân biệt độ lớn của tiếng động như thế nào: A. Mỗi loại nguồn tiếng động có phạm vi thu hút Zimbo riêng, chỉnh được trong Inspector”.
+
+**Quy tắc:** Mỗi loại nguồn tiếng động hợp lệ có phạm vi/bán kính thu hút Zimbo **riêng và có thể cấu hình qua Unity Inspector** (Tooltip tiếng Việt), dùng trong hệ thống thính giác/điều tra Q419. Không dùng chung một bán kính cho mọi tiếng động và không giới hạn chỉ hai mức lớn/nhỏ. Kết hợp các quy tắc AI hiện hành Q418–Q420 và Q427, không làm Zimbo biết chính xác mọi tọa độ Player xuyên vật cản khi thiếu dữ kiện.
+
+**[CHƯA CHỐT]** Danh sách nguồn tiếng, trị số bán kính, độ chính xác của vị trí âm, che khuất/giảm âm qua vật cản, ưu tiên khi đang truy đuổi và xử lý nhiều tiếng động. Không tự mặc định các trường hợp chưa quyết định.
+
+**[ĐỒNG BỘ]** GDD chính và sổ câu hỏi đã bổ sung Q430 trên `ai-context`. Mã câu hỏi mới tiếp theo là **Q431**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.

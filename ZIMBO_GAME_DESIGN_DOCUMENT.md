@@ -4809,8 +4809,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q427** | Điều tra vùng nghi ngờ khi bị tấn công từ xa | B + ghi chú | Đã ghi nhận — xem mục Q427 |
 | **Q428** | Tấn công Player, phá vật cản và thỉnh thoảng đánh đồ vật | A + ghi chú | Đã chốt — có ngoại lệ đánh đồ vật ngẫu nhiên |
 | **Q429** | Đòn đánh ngẫu nhiên của Zimbo gây sát thương thật lên đồ vật có HP, phá hủy được | A | Đã chốt — xem mục Q429 |
+| **Q430** | Phạm vi nghe/thu hút Zimbo theo loại nguồn tiếng động | A | Đã chốt — mỗi loại nguồn tiếng động có phạm vi riêng chỉnh Inspector |
 
-**Tổng kiểm kê:** 241 câu/mục truy vết bổ sung, **Q189–Q429**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q430**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 242 câu/mục truy vết bổ sung, **Q189–Q430**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q431**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5378,3 +5379,14 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Danh mục đối tượng chịu đòn ngẫu nhiên, xác suất/tần suất, số đòn cụ thể, giá trị damage, cách chọn mục tiêu và độ ưu tiên gián đoạn. Không tự coi mọi đồ vật đều có HP hoặc được phép phá.
 
 **[TRẠNG THÁI]** Đã chốt GDD Q429, chưa triển khai/compile/test Unity. Không sửa `main` hoặc asset.
+
+
+### Q430 — Phạm vi thu hút Zimbo theo loại nguồn tiếng động (07/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q430 — Zimbo phân biệt độ lớn của tiếng động như thế nào: A. Mỗi loại nguồn tiếng động có phạm vi thu hút Zimbo riêng, chỉnh được trong Inspector”.
+
+**Quy tắc gameplay:** Mỗi **loại nguồn tiếng động** hợp lệ trong World có **bán kính/phạm vi thu hút AI Zimbo riêng**; mỗi thông số phải **chỉnh được trong Unity Inspector** và có Tooltip tiếng Việt phù hợp quy tắc kỹ thuật dự án. Khi tiếng động phát sinh, những Zimbo ở phạm vi nghe hợp lệ có thể điều tra khu vực nguồn âm theo Q419, phối hợp Q420 (truyền trạng thái cảnh báo giữa Zimbo ở gần), Q418 (ghi nhớ, tìm kiếm và từ bỏ khi không tìm thấy) và Q427 (chỉ điều tra vùng nghi ngờ khi bị tấn công từ xa). Đây là phạm vi phát hiện/thu hút riêng theo **loại nguồn tiếng động**, không áp cùng một bán kính cho mọi âm; không tự giới hạn hai nhóm tiếng lớn/nhỏ.
+
+**[CHƯA CHỐT]** Danh sách chính xác các loại nguồn phát tiếng động trong V1, bán kính mặc định từng nguồn, độ chính xác suy ra vị trí âm thanh, cách che khuất/giảm âm do công trình hoặc địa hình, mức ưu tiên so với hành vi AI hiện hành và cách xử lý nhiều nguồn tiếng cùng lúc. Các vấn đề này chưa được tự động xác nhận chỉ bởi việc chọn A; không tự đặt giá trị Inspector cố định.
+
+**[TRẠNG THÁI]** Chốt thiết kế Q430, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.
