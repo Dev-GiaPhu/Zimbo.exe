@@ -2,21 +2,17 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Hợp đồng lưu dữ liệu của một hệ thống thuộc World.
-/// SaveKey phải duy nhất và ổn định giữa các lần chạy game.
+/// Hợp đồng dữ liệu cho các hệ thống được lưu theo World.
+/// SaveKey phải ổn định và duy nhất trong World.
 /// </summary>
 public interface IZimboWorldSaveParticipant
 {
     string SaveKey { get; }
-
     string CaptureWorldState();
-
     void ApplyWorldState(string json);
-
     void InitializeForNewWorld();
 }
 
@@ -34,7 +30,6 @@ public class ZimboWorldSaveDocument
     public string worldId;
     public string worldName;
     public int worldSeed;
-
     public string createdUtc;
     public string lastSavedUtc;
 
@@ -52,14 +47,13 @@ public class ZimboWorldInfo
 }
 
 /// <summary>
-/// Quản lý danh sách World, Seed, lưu/tải dữ liệu
-/// và trạng thái của các gameplay system.
+/// Quản lý lưu trữ nhiều World độc lập.
 ///
-/// Mỗi World có một file JSON độc lập.
-/// Các hệ thống có thể đăng ký bằng SaveKey.
+/// Mỗi World có ID, Seed và file Save riêng.
+/// Khi Save, giữ lại một bản dự phòng hợp lệ.
+/// Khi đổi World, bảo vệ trạng thái World trước đó.
 ///
-/// Script không tạo World GameObject, không Spawn Player
-/// và không thay đổi gameplay các component cũ.
+/// Không điều khiển Player, Weapon hoặc Zimbo.
 /// </summary>
 [DefaultExecutionOrder(-10000)]
 [DisallowMultipleComponent]
@@ -72,42 +66,43 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     }
 
     private const int SaveVersion = 1;
+
     private const string SelectedWorldPrefKey =
         "Zimbo.ActiveWorldId.V1";
 
-    [Header("1. AutoSave")]
+    [Header("1. Tự động lưu")]
 
     [Tooltip(
-        "Bật để tự lưu trạng thái World sau mỗi khoảng thời gian.\n" +
-        "Chỉ lưu nếu World đã được khởi tạo hợp lệ.\n" +
-        "Không thay đổi tốc độ thời gian World."
+        "Bật để hệ thống tự lưu World theo chu kỳ.\n" +
+        "AutoSave sử dụng dữ liệu gameplay thật.\n" +
+        "Không lưu nếu World đang chuyển hoặc dữ liệu bị lỗi."
     )]
     [SerializeField]
     private bool enableAutoSave = true;
 
     [Tooltip(
-        "Khoảng thời gian giữa hai AutoSave, tính bằng giây thực.\n" +
-        "Ví dụ: 120 = 2 phút.\n" +
-        "Giá trị phải lớn hơn 0.\n" +
-        "Dùng thời gian thực, không bị tăng tốc theo World Time."
+        "Thời gian giữa các lần AutoSave.\n" +
+        "Đơn vị: giây thực.\n" +
+        "Mặc định 120 giây = 2 phút.\n" +
+        "Chỉ nhận giá trị lớn hơn 0.\n" +
+        "Không phụ thuộc tốc độ World Time."
     )]
     [SerializeField]
     private float autoSaveIntervalSeconds = 120f;
 
     [Tooltip(
         "Bật để lưu khi ứng dụng thoát hoặc chuyển xuống nền.\n" +
-        "Không thay thế cho thao tác Manual Save.\n" +
-        "Không tự tạo World mới khi Save cũ bị lỗi."
+        "Không tự ghi đè dữ liệu nếu Save bị đánh dấu lỗi."
     )]
     [SerializeField]
     private bool saveOnExit = true;
 
-    [Header("2. Debug")]
+    [Header("2. Nhật ký")]
 
     [Tooltip(
-        "Bật để ghi log khi tạo, chọn, tải và lưu World.\n" +
-        "Không ghi log mỗi frame.\n" +
-        "Tắt khi không cần kiểm tra hệ thống."
+        "Bật thông báo tạo, tải và lưu World trong Console.\n" +
+        "Dùng khi kiểm thử hệ thống Save.\n" +
+        "Không tạo thông báo liên tục mỗi frame."
     )]
     [SerializeField]
     private bool logSaveOperations = false;
@@ -122,8 +117,8 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     private ZimboWorldSaveDocument currentDocument;
 
     private string worldsDirectory;
-    private float autoSaveTimer;
 
+    private float autoSaveTimer;
     private bool isReady;
     private bool saveBlocked;
     private bool isSwitchingWorld;
@@ -155,7 +150,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         if (Instance != null && Instance != this)
         {
             Debug.LogError(
-                "[Zimbo Save] Phát hiện SaveSystem trùng.",
+                "[Zimbo Save] Có SaveSystem trùng.",
                 this
             );
 
@@ -180,7 +175,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         catch (Exception exception)
         {
             BlockSaving(
-                "Không khởi tạo được dữ liệu World.",
+                "Không khởi tạo được thư mục World.",
                 exception
             );
         }
@@ -191,8 +186,8 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         if (!IsReady)
             return;
 
-        // Đăng ký mọi component có khả năng lưu.
-        // Hệ thống xuất hiện sau có thể tự Register.
+        // Tự tìm các hệ thống có hỗ trợ Save trong Scene.
+        // Component được tạo sau có thể đăng ký thủ công.
         MonoBehaviour[] behaviours =
             FindObjectsByType<MonoBehaviour>(
                 FindObjectsInactive.Include,
@@ -202,7 +197,9 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         foreach (MonoBehaviour behaviour in behaviours)
         {
             if (behaviour is IZimboWorldSaveParticipant participant)
+            {
                 Register(participant);
+            }
         }
 
         if (IsReady)
@@ -211,7 +208,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
 
     private void Update()
     {
-        if (!IsReady || !enableAutoSave)
+        if (!IsReady || !enableAutoSave || isSwitchingWorld)
             return;
 
         if (autoSaveIntervalSeconds <= 0f)
@@ -226,10 +223,16 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         }
     }
 
+    private static int GenerateSeed()
+    {
+        byte[] bytes = Guid.NewGuid().ToByteArray();
+        int value = BitConverter.ToInt32(bytes, 0);
+
+        return value == 0 ? 1 : value;
+    }
+
     private string GetWorldPath(string worldId)
     {
-        // Chỉ GUID hợp lệ được tạo thành đường dẫn.
-        // Ngăn đường dẫn tùy ý hoặc trùng tên file.
         if (!Guid.TryParseExact(worldId, "N", out _))
         {
             throw new ArgumentException(
@@ -243,137 +246,67 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         );
     }
 
-    private static int GenerateSeed()
+    private static string GetBackupPath(string primary)
     {
-        // Không thay đổi UnityEngine.Random.state,
-        // tránh ảnh hưởng các thuật toán gameplay khác.
-        byte[] bytes = Guid.NewGuid().ToByteArray();
-        int value = BitConverter.ToInt32(bytes, 0);
-
-        return value == 0 ? 1 : value;
+        return primary.Substring(0, primary.Length - 5) +
+               ".backup.json";
     }
 
     private void InitializeWorldStorage()
     {
-        string selectedWorldId =
-            PlayerPrefs.GetString(
-                SelectedWorldPrefKey,
-                string.Empty
-            );
+        string selectedId = PlayerPrefs.GetString(
+            SelectedWorldPrefKey,
+            string.Empty
+        );
 
-        if (!string.IsNullOrEmpty(selectedWorldId))
+        if (!string.IsNullOrEmpty(selectedId))
+        {
+            if (TryLoadWorldDocument(selectedId, out var selected))
+            {
+                SetDocumentInMemory(selected);
+                CommitWorldSelection(selected.worldId);
+                isReady = true;
+                return;
+            }
+
+            BlockSaving(
+                "World đã chọn bị lỗi và không có bản " +
+                "dự phòng đọc được. Không tạo World mới.",
+                null
+            );
+            return;
+        }
+
+        List<ZimboWorldInfo> existing = GetWorlds();
+
+        if (existing.Count > 0)
         {
             if (TryLoadWorldDocument(
-                selectedWorldId,
-                out ZimboWorldSaveDocument selected))
+                existing[0].worldId,
+                out var latest))
             {
-                ActivateDocument(selected);
+                SetDocumentInMemory(latest);
+                CommitWorldSelection(latest.worldId);
+                isReady = true;
                 return;
             }
-
-            // Có Save nhưng bị lỗi: không tự tạo World mới.
-            BlockSaving(
-                "Không thể tải World đã chọn. " +
-                "Hãy kiểm tra Save và bản dự phòng.",
-                null
-            );
-
-            return;
         }
 
-        string[] existingFiles =
-            Directory.GetFiles(
-                worldsDirectory,
-                "*.json",
-                SearchOption.TopDirectoryOnly
-            )
-            .Where(path =>
-                !path.EndsWith(
-                    ".backup.json",
-                    StringComparison.OrdinalIgnoreCase
-                ) &&
-                !path.EndsWith(
-                    ".tmp.json",
-                    StringComparison.OrdinalIgnoreCase
-                )
-            )
-            .ToArray();
-
-        if (existingFiles.Length > 0)
+        // Nếu có file Save nhưng không đọc được,
+        // không tự khởi tạo World và ghi đè dữ liệu.
+        if (Directory.GetFiles(
+            worldsDirectory,
+            "*.json").Length > 0)
         {
-            // Không tự chọn một World bất kỳ.
-            // Nếu không có lựa chọn lưu, ưu tiên World
-            // hợp lệ được lưu gần đây nhất.
-            ZimboWorldSaveDocument latest = null;
-
-            foreach (string file in existingFiles)
-            {
-                string id =
-                    Path.GetFileNameWithoutExtension(file);
-
-                if (!TryLoadWorldDocument(id, out var candidate))
-                    continue;
-
-                if (latest == null ||
-                    string.CompareOrdinal(
-                        candidate.lastSavedUtc,
-                        latest.lastSavedUtc
-                    ) > 0)
-                {
-                    latest = candidate;
-                }
-            }
-
-            if (latest != null)
-            {
-                ActivateDocument(latest);
-                return;
-            }
-
             BlockSaving(
-                "Có dữ liệu World cũ nhưng không đọc được. " +
-                "Không tự tạo World mới để tránh mất dữ liệu.",
+                "Có dữ liệu World nhưng không đọc được. " +
+                "Kiểm tra file trước khi tiếp tục.",
                 null
             );
-
             return;
         }
 
-        // Chỉ lần đầu, khi chưa từng có World, mới
-        // tạo một World khởi đầu tự động.
         CreateNewWorld("World 1");
-    }
-
-    private static void ValidateDocument(
-        ZimboWorldSaveDocument document,
-        string expectedId)
-    {
-        if (document == null ||
-            document.version != SaveVersion ||
-            document.entries == null ||
-            document.worldSeed == 0 ||
-            document.worldId != expectedId ||
-            !Guid.TryParseExact(document.worldId, "N", out _))
-        {
-            throw new InvalidDataException(
-                "Header Save không hợp lệ."
-            );
-        }
-
-        HashSet<string> usedKeys = new HashSet<string>();
-
-        foreach (ZimboWorldSaveEntry entry in document.entries)
-        {
-            if (entry == null ||
-                string.IsNullOrWhiteSpace(entry.key) ||
-                entry.json == null ||
-                !usedKeys.Add(entry.key))
-            {
-                throw new InvalidDataException(
-                    "Dữ liệu Save có SaveKey trùng hoặc bị lỗi."
-                );
-            }
-        }
     }
 
     private static bool TryReadFile(
@@ -388,20 +321,41 @@ public class ZimboWorldSaveSystem : MonoBehaviour
 
         try
         {
-            string json = File.ReadAllText(path);
+            ZimboWorldSaveDocument loaded =
+                JsonUtility.FromJson<ZimboWorldSaveDocument>(
+                    File.ReadAllText(path)
+                );
 
-            ZimboWorldSaveDocument result =
-                JsonUtility.FromJson<ZimboWorldSaveDocument>(json);
+            if (loaded == null ||
+                loaded.version != SaveVersion ||
+                loaded.worldId != expectedId ||
+                !Guid.TryParseExact(loaded.worldId, "N", out _) ||
+                loaded.worldSeed == 0 ||
+                loaded.entries == null)
+            {
+                return false;
+            }
 
-            ValidateDocument(result, expectedId);
+            HashSet<string> keys = new HashSet<string>();
 
-            document = result;
+            foreach (ZimboWorldSaveEntry entry in loaded.entries)
+            {
+                if (entry == null ||
+                    string.IsNullOrWhiteSpace(entry.key) ||
+                    entry.json == null ||
+                    !keys.Add(entry.key))
+                {
+                    return false;
+                }
+            }
+
+            document = loaded;
             return true;
         }
         catch (Exception exception)
         {
             Debug.LogWarning(
-                "[Zimbo Save] Không đọc được " +
+                "[Zimbo Save] Không đọc được file: " +
                 path + "\n" + exception.Message
             );
 
@@ -415,105 +369,155 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     {
         document = null;
 
-        string path;
-
-        try
-        {
-            path = GetWorldPath(worldId);
-        }
-        catch
-        {
+        if (!Guid.TryParseExact(worldId, "N", out _))
             return false;
-        }
 
+        string path = GetWorldPath(worldId);
+
+        // Ưu tiên bản chính hợp lệ.
         if (TryReadFile(path, worldId, out document))
             return true;
 
-        return TryReadFile(
+        // Chỉ dùng backup khi bản chính không hợp lệ.
+        bool restored = TryReadFile(
             GetBackupPath(path),
             worldId,
             out document
         );
+
+        if (restored)
+        {
+            Debug.LogWarning(
+                "[Zimbo Save] Đã sử dụng bản dự phòng: " +
+                worldId
+            );
+        }
+
+        return restored;
     }
 
-    private static string GetBackupPath(string path)
-    {
-        return path.Substring(0, path.Length - 5) +
-               ".backup.json";
-    }
-
-    private static void WriteDocument(
-        string path,
+    /// <summary>
+    /// Ghi file an toàn. Không bao giờ dùng primary bị lỗi
+    /// làm nguồn ghi đè backup hợp lệ.
+    /// </summary>
+    private void WriteDocument(
         ZimboWorldSaveDocument document)
     {
-        string backupPath = GetBackupPath(path);
-        string temporaryPath =
-            path.Substring(0, path.Length - 5) +
-            ".tmp.json";
+        string path = GetWorldPath(document.worldId);
+        string backup = GetBackupPath(path);
+        string temporary = path + ".tmp";
 
         string json = JsonUtility.ToJson(document, true);
 
-        // Đầu tiên ghi ra file tạm.
-        // Không đụng đến file Save đang hoạt động
-        // nếu chuyển đổi JSON thất bại.
-        File.WriteAllText(temporaryPath, json);
+        File.WriteAllText(temporary, json);
 
         if (!TryReadFile(
-            temporaryPath,
+            temporary,
             document.worldId,
             out _))
         {
             throw new IOException(
-                "File Save tạm không vượt qua xác thực."
+                "File Save tạm không hợp lệ."
             );
         }
 
-        if (File.Exists(path))
+        if (!File.Exists(path))
         {
-            try
-            {
-                // Hệ điều hành hỗ trợ thay file nguyên tử:
-                // Save cũ được chuyển thành backup.
-                File.Replace(
-                    temporaryPath,
-                    path,
-                    backupPath
-                );
+            // Nếu đã có backup từ lượt trước, giữ nguyên.
+            File.Move(temporary, path);
 
-                return;
-            }
-            catch (PlatformNotSupportedException)
-            {
-                // Sử dụng cơ chế dự phòng bên dưới.
-            }
+            if (!File.Exists(backup))
+                File.Copy(path, backup);
 
-            // Chỉ cập nhật backup khi file chính hợp lệ.
-            if (TryReadFile(
-                path,
-                document.worldId,
-                out _))
-            {
-                File.Copy(path, backupPath, true);
-            }
-            else if (!File.Exists(backupPath))
-            {
-                throw new IOException(
-                    "Save chính bị lỗi và không có backup."
-                );
-            }
-
-            // Backup còn tồn tại trước khi thay file chính.
-            File.Delete(path);
-            File.Move(temporaryPath, path);
+            return;
         }
-        else
+
+        bool primaryIsValid = TryReadFile(
+            path,
+            document.worldId,
+            out _
+        );
+
+        if (!primaryIsValid)
         {
-            File.Move(temporaryPath, path);
-            File.Copy(path, backupPath, true);
+            // Bản chính hỏng: giữ nguyên backup.
+            // Chuyển file hỏng sang tên riêng để điều tra.
+            // Tuyệt đối không File.Replace ở trường hợp này.
+            string corruptedPath =
+                path + ".corrupt-" +
+                DateTime.UtcNow.ToString(
+                    "yyyyMMddHHmmssfff"
+                ) +
+                "-" + Guid.NewGuid().ToString("N");
+
+            File.Move(path, corruptedPath);
+            File.Move(temporary, path);
+
+            if (!File.Exists(backup))
+                File.Copy(path, backup);
+
+            return;
+        }
+
+        try
+        {
+            // Bản chính hợp lệ: thay file nguyên tử nếu
+            // hệ điều hành hỗ trợ. Primary cũ thành backup.
+            File.Replace(temporary, path, backup);
+        }
+        catch (PlatformNotSupportedException)
+        {
+            FallbackReplace(path, backup, temporary);
+        }
+        catch (NotSupportedException)
+        {
+            FallbackReplace(path, backup, temporary);
+        }
+
+        if (!TryReadFile(path, document.worldId, out _))
+        {
+            throw new IOException(
+                "File Save chính bị lỗi sau khi ghi."
+            );
         }
     }
 
-    private void ActivateDocument(ZimboWorldSaveDocument document)
+    private static void FallbackReplace(
+        string path,
+        string backup,
+        string temporary)
+    {
+        // Chỉ được gọi sau khi primary đã được xác thực.
+        // Lưu primary hợp lệ thành backup trước khi thay.
+        File.Copy(path, backup, true);
+
+        string rollbackPath =
+            path + ".previous-" + Guid.NewGuid().ToString("N");
+
+        File.Move(path, rollbackPath);
+
+        try
+        {
+            File.Move(temporary, path);
+        }
+        catch
+        {
+            // Khôi phục primary cũ nếu thao tác thay thất bại.
+            if (!File.Exists(path) &&
+                File.Exists(rollbackPath))
+            {
+                File.Move(rollbackPath, path);
+            }
+
+            throw;
+        }
+
+        if (File.Exists(rollbackPath))
+            File.Delete(rollbackPath);
+    }
+
+    private void SetDocumentInMemory(
+        ZimboWorldSaveDocument document)
     {
         currentDocument = document;
 
@@ -521,120 +525,130 @@ public class ZimboWorldSaveSystem : MonoBehaviour
 
         foreach (ZimboWorldSaveEntry entry in document.entries)
             storedStates.Add(entry.key, entry.json);
-
-        isReady = true;
-        saveBlocked = false;
-        autoSaveTimer = 0f;
-
-        PlayerPrefs.SetString(
-            SelectedWorldPrefKey,
-            document.worldId
-        );
-        PlayerPrefs.Save();
-
-        if (logSaveOperations)
-        {
-            Debug.Log(
-                "[Zimbo Save] World: " +
-                document.worldName +
-                " | ID: " + document.worldId +
-                " | Seed: " + document.worldSeed
-            );
-        }
     }
 
-    /// <summary>
-    /// Tạo một World hoàn toàn độc lập.
-    /// Có thể gọi từ menu tạo World trong tương lai.
-    /// Không được gọi khi đang có World active
-    /// mà chưa lưu được trạng thái cũ.
-    /// </summary>
-    public bool CreateNewWorld(string name)
+    private static void CommitWorldSelection(string worldId)
     {
-        if (isSwitchingWorld)
-            return false;
+        PlayerPrefs.SetString(
+            SelectedWorldPrefKey,
+            worldId
+        );
 
-        if (saveBlocked)
-            return false;
+        PlayerPrefs.Save();
+    }
 
-        if (currentDocument != null && !SaveNow())
-            return false;
+    private ZimboWorldSaveDocument CaptureDocument()
+    {
+        Dictionary<string, string> snapshot =
+            new Dictionary<string, string>(storedStates);
 
-        isSwitchingWorld = true;
+        foreach (var pair in participants)
+        {
+            if (pair.Value is UnityEngine.Object unityObject &&
+                unityObject == null)
+            {
+                throw new InvalidOperationException(
+                    "Component Save đã bị Destroy: " + pair.Key
+                );
+            }
+
+            string json = pair.Value.CaptureWorldState();
+
+            if (json == null)
+            {
+                throw new InvalidDataException(
+                    "Snapshot null: " + pair.Key
+                );
+            }
+
+            snapshot[pair.Key] = json;
+        }
+
+        ZimboWorldSaveDocument document =
+            new ZimboWorldSaveDocument
+            {
+                version = SaveVersion,
+                worldId = WorldId,
+                worldName = WorldName,
+                worldSeed = WorldSeed,
+                createdUtc = currentDocument.createdUtc,
+                lastSavedUtc = DateTime.UtcNow.ToString("O")
+            };
+
+        foreach (var pair in snapshot)
+        {
+            document.entries.Add(new ZimboWorldSaveEntry
+            {
+                key = pair.Key,
+                json = pair.Value
+            });
+        }
+
+        return document;
+    }
+
+    public bool SaveNow()
+    {
+        if (!IsReady || isSwitchingWorld)
+            return false;
 
         try
         {
-            string id = Guid.NewGuid().ToString("N");
-
             ZimboWorldSaveDocument document =
-                new ZimboWorldSaveDocument
-                {
-                    version = SaveVersion,
-                    worldId = id,
-                    worldName =
-                        string.IsNullOrWhiteSpace(name)
-                            ? "New World"
-                            : name.Trim(),
-                    worldSeed = GenerateSeed(),
-                    createdUtc = DateTime.UtcNow.ToString("O"),
-                    lastSavedUtc = DateTime.UtcNow.ToString("O")
-                };
+                CaptureDocument();
 
-            // Tạo file trước rồi mới chuyển World đang chạy.
-            string path = GetWorldPath(id);
-            WriteDocument(path, document);
+            WriteDocument(document);
+            SetDocumentInMemory(document);
 
-            ActivateDocument(document);
+            autoSaveTimer = 0f;
 
-            foreach (var pair in participants)
-                pair.Value.InitializeForNewWorld();
+            if (logSaveOperations)
+            {
+                Debug.Log(
+                    "[Zimbo Save] Đã lưu World: " + WorldName
+                );
+            }
 
-            isSwitchingWorld = false;
-
-            if (!SaveNow())
-                return false;
-
-            WorldLoaded?.Invoke();
+            WorldSaved?.Invoke();
             return true;
         }
         catch (Exception exception)
         {
-            BlockSaving(
-                "Tạo World mới thất bại.",
+            Debug.LogError(
+                "[Zimbo Save] Lưu World thất bại:\n" +
                 exception
             );
 
             return false;
         }
-        finally
-        {
-            isSwitchingWorld = false;
-        }
     }
 
     /// <summary>
-    /// Tải World bằng ID. Chỉ chuyển khi dữ liệu nguồn
-    /// đọc được và Save của World hiện tại thành công.
+    /// Chuyển World có khả năng hoàn tác trong bộ nhớ
+    /// nếu bất kỳ participant nào áp dụng dữ liệu lỗi.
     /// </summary>
-    public bool LoadWorld(string worldId)
+    private bool SwitchToDocument(
+        ZimboWorldSaveDocument target,
+        bool newWorld)
     {
-        if (!IsReady || isSwitchingWorld)
+        if (isSwitchingWorld || saveBlocked)
             return false;
 
-        if (worldId == WorldId)
-            return true;
+        ZimboWorldSaveDocument previous = currentDocument;
 
-        if (!TryLoadWorldDocument(worldId, out var document))
-            return false;
+        Dictionary<string, string> previousStates =
+            new Dictionary<string, string>(storedStates);
 
-        if (!SaveNow())
-            return false;
+        bool previousReady = isReady;
+        bool rollbackFailed = false;
+        bool success = false;
 
         isSwitchingWorld = true;
 
         try
         {
-            ActivateDocument(document);
+            SetDocumentInMemory(target);
+            isReady = true;
 
             foreach (var pair in participants)
             {
@@ -650,22 +664,141 @@ public class ZimboWorldSaveSystem : MonoBehaviour
                 }
             }
 
-            WorldLoaded?.Invoke();
-            return true;
+            // World mới cần snapshot sau khi các component
+            // đã khởi tạo, không lưu trạng thái giả/rỗng.
+            if (newWorld)
+            {
+                ZimboWorldSaveDocument initial =
+                    CaptureDocument();
+
+                WriteDocument(initial);
+                SetDocumentInMemory(initial);
+            }
+
+            CommitWorldSelection(target.worldId);
+
+            autoSaveTimer = 0f;
+            success = true;
         }
         catch (Exception exception)
         {
-            BlockSaving(
-                "Không áp dụng được World vừa tải.",
+            Debug.LogError(
+                "[Zimbo Save] Chuyển World thất bại:\n" +
                 exception
             );
 
-            return false;
+            // Khôi phục cả dữ liệu manager và participant.
+            currentDocument = previous;
+            storedStates.Clear();
+
+            foreach (var pair in previousStates)
+                storedStates.Add(pair.Key, pair.Value);
+
+            isReady = previousReady;
+
+            if (previous != null)
+            {
+                foreach (var pair in participants)
+                {
+                    try
+                    {
+                        if (previousStates.TryGetValue(
+                            pair.Key,
+                            out string original))
+                        {
+                            pair.Value.ApplyWorldState(original);
+                        }
+                        else
+                        {
+                            pair.Value.InitializeForNewWorld();
+                        }
+                    }
+                    catch (Exception restoreException)
+                    {
+                        rollbackFailed = true;
+
+                        Debug.LogError(
+                            "[Zimbo Save] Không thể phục hồi " +
+                            pair.Key + ":\n" + restoreException
+                        );
+                    }
+                }
+            }
+            else
+            {
+                rollbackFailed = true;
+            }
         }
         finally
         {
             isSwitchingWorld = false;
         }
+
+        if (rollbackFailed)
+        {
+            BlockSaving(
+                "Phục hồi World sau lỗi không thành công. " +
+                "Dừng ghi để bảo vệ dữ liệu.",
+                null
+            );
+        }
+
+        if (success)
+        {
+            if (logSaveOperations)
+            {
+                Debug.Log(
+                    "[Zimbo Save] Đã chuyển World: " + WorldName
+                );
+            }
+
+            WorldLoaded?.Invoke();
+        }
+
+        return success;
+    }
+
+    public bool CreateNewWorld(string name)
+    {
+        if (saveBlocked || isSwitchingWorld)
+            return false;
+
+        if (currentDocument != null && !SaveNow())
+            return false;
+
+        string newId = Guid.NewGuid().ToString("N");
+
+        ZimboWorldSaveDocument document =
+            new ZimboWorldSaveDocument
+            {
+                version = SaveVersion,
+                worldId = newId,
+                worldName = string.IsNullOrWhiteSpace(name)
+                    ? "New World"
+                    : name.Trim(),
+                worldSeed = GenerateSeed(),
+                createdUtc = DateTime.UtcNow.ToString("O"),
+                lastSavedUtc = DateTime.UtcNow.ToString("O")
+            };
+
+        return SwitchToDocument(document, true);
+    }
+
+    public bool LoadWorld(string worldId)
+    {
+        if (!IsReady || isSwitchingWorld)
+            return false;
+
+        if (worldId == WorldId)
+            return true;
+
+        if (!TryLoadWorldDocument(worldId, out var target))
+            return false;
+
+        if (!SaveNow())
+            return false;
+
+        return SwitchToDocument(target, false);
     }
 
     public List<ZimboWorldInfo> GetWorlds()
@@ -673,42 +806,60 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         List<ZimboWorldInfo> result =
             new List<ZimboWorldInfo>();
 
-        if (!Directory.Exists(worldsDirectory))
-            return result;
-
-        string[] paths =
-            Directory.GetFiles(
-                worldsDirectory,
-                "*.json"
-            );
-
-        foreach (string path in paths)
+        if (string.IsNullOrEmpty(worldsDirectory) ||
+            !Directory.Exists(worldsDirectory))
         {
-            if (path.EndsWith(
+            return result;
+        }
+
+        HashSet<string> visited = new HashSet<string>();
+
+        foreach (string path in Directory.GetFiles(
+            worldsDirectory,
+            "*.json"))
+        {
+            string filename = Path.GetFileName(path);
+            string id;
+
+            if (filename.EndsWith(
                 ".backup.json",
-                StringComparison.OrdinalIgnoreCase
-            ) ||
-                path.EndsWith(
-                ".tmp.json",
-                StringComparison.OrdinalIgnoreCase
-            ))
+                StringComparison.OrdinalIgnoreCase))
+            {
+                id = filename.Substring(
+                    0,
+                    filename.Length - ".backup.json".Length
+                );
+            }
+            else if (filename.EndsWith(
+                ".json",
+                StringComparison.OrdinalIgnoreCase) &&
+                !filename.EndsWith(
+                    ".tmp.json",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                id = Path.GetFileNameWithoutExtension(filename);
+            }
+            else
             {
                 continue;
             }
 
-            string id =
-                Path.GetFileNameWithoutExtension(path);
-
-            if (TryLoadWorldDocument(id, out var document))
+            if (!Guid.TryParseExact(id, "N", out _) ||
+                !visited.Add(id))
             {
-                result.Add(new ZimboWorldInfo
-                {
-                    worldId = document.worldId,
-                    worldName = document.worldName,
-                    worldSeed = document.worldSeed,
-                    lastSavedUtc = document.lastSavedUtc
-                });
+                continue;
             }
+
+            if (!TryLoadWorldDocument(id, out var document))
+                continue;
+
+            result.Add(new ZimboWorldInfo
+            {
+                worldId = document.worldId,
+                worldName = document.worldName,
+                worldSeed = document.worldSeed,
+                lastSavedUtc = document.lastSavedUtc
+            });
         }
 
         result.Sort((a, b) =>
@@ -721,12 +872,6 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         return result;
     }
 
-    /// <summary>
-    /// Xóa một World không đang hoạt động.
-    /// Không xóa World active để tránh làm các component
-    /// tiếp tục chơi trên trạng thái đã bị xóa.
-    /// World Reset về sau phải chuyển World trước khi xóa.
-    /// </summary>
     public bool DeleteWorld(string worldId)
     {
         if (!IsReady ||
@@ -752,7 +897,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogError(
-                "[Zimbo Save] Không thể xóa World: " +
+                "[Zimbo Save] Xóa World thất bại:\n" +
                 exception
             );
 
@@ -762,7 +907,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
 
     public bool Register(IZimboWorldSaveParticipant participant)
     {
-        if (!IsReady || participant == null)
+        if (!IsReady || participant == null || isSwitchingWorld)
             return false;
 
         string key = participant.SaveKey;
@@ -771,7 +916,16 @@ public class ZimboWorldSaveSystem : MonoBehaviour
             return false;
 
         if (participants.TryGetValue(key, out var existing))
-            return ReferenceEquals(existing, participant);
+        {
+            if (ReferenceEquals(existing, participant))
+                return true;
+
+            BlockSaving(
+                "Trùng SaveKey: " + key,
+                null
+            );
+            return false;
+        }
 
         participants.Add(key, participant);
 
@@ -789,7 +943,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
             participants.Remove(key);
 
             BlockSaving(
-                "Lỗi khôi phục dữ liệu: " + key,
+                "Không áp dụng được SaveKey: " + key,
                 exception
             );
 
@@ -817,100 +971,24 @@ public class ZimboWorldSaveSystem : MonoBehaviour
                 string json = participant.CaptureWorldState();
 
                 if (json == null)
+                {
                     throw new InvalidDataException(
-                        "Snapshot trả về null."
+                        "Snapshot null."
                     );
+                }
 
                 storedStates[key] = json;
             }
             catch (Exception exception)
             {
                 BlockSaving(
-                    "Không lưu được dữ liệu Unregister.",
+                    "Không lưu được dữ liệu Unregister: " + key,
                     exception
                 );
-
-                return;
             }
         }
 
         participants.Remove(key);
-    }
-
-    public bool SaveNow()
-    {
-        if (!IsReady || isSwitchingWorld)
-            return false;
-
-        try
-        {
-            Dictionary<string, string> snapshot =
-                new Dictionary<string, string>(storedStates);
-
-            foreach (var pair in participants)
-            {
-                string json =
-                    pair.Value.CaptureWorldState();
-
-                if (json == null)
-                {
-                    throw new InvalidDataException(
-                        "Snapshot null: " + pair.Key
-                    );
-                }
-
-                snapshot[pair.Key] = json;
-            }
-
-            ZimboWorldSaveDocument document =
-                new ZimboWorldSaveDocument
-                {
-                    version = SaveVersion,
-                    worldId = WorldId,
-                    worldName = WorldName,
-                    worldSeed = WorldSeed,
-                    createdUtc = currentDocument.createdUtc,
-                    lastSavedUtc = DateTime.UtcNow.ToString("O")
-                };
-
-            foreach (var pair in snapshot)
-            {
-                document.entries.Add(
-                    new ZimboWorldSaveEntry
-                    {
-                        key = pair.Key,
-                        json = pair.Value
-                    }
-                );
-            }
-
-            WriteDocument(
-                GetWorldPath(WorldId),
-                document
-            );
-
-            currentDocument = document;
-
-            storedStates.Clear();
-
-            foreach (var pair in snapshot)
-                storedStates.Add(pair.Key, pair.Value);
-
-            if (logSaveOperations)
-                Debug.Log("[Zimbo Save] Save thành công.");
-
-            WorldSaved?.Invoke();
-            return true;
-        }
-        catch (Exception exception)
-        {
-            Debug.LogError(
-                "[Zimbo Save] Save thất bại:\n" +
-                exception
-            );
-
-            return false;
-        }
     }
 
     private void BlockSaving(
@@ -924,7 +1002,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
             "[Zimbo Save] " + message +
             (exception != null
                 ? "\n" + exception
-                : "\nKhông ghi đè Save cũ."),
+                : "\nĐã dừng ghi để tránh mất dữ liệu."),
             this
         );
     }
