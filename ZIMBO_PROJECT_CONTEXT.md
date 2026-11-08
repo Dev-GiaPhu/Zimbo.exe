@@ -3491,3 +3491,16 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Kích thước vùng nghi ngờ, thời gian tồn tại cảnh báo, quy tắc cập nhật khi người phát tiếp tục phát hiện, cách xử lý nhiều cảnh báo cùng lúc và thuật toán chọn điểm điều tra. Thông số nếu dùng Inspector phải có Tooltip tiếng Việt.
 
 **[ĐỒNG BỘ]** Đã thêm Q436 vào GDD chính và sổ câu hỏi trên `ai-context`; mã câu tiếp theo **Q437**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q437 — ZIMBO KÊU CẢNH BÁO; DỪNG HỎI VI MÔ, CHUYỂN SANG UNITY (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Nguyên văn: “GDD — Q437 — Khi phát hiện Player, Zimbo có phát ra tiếng kêu cảnh báo không: A. Có, Zimbo phát tiếng kêu cảnh báo Player có thể nghe, cơ chế cảnh báo AI vẫn theo Q420 và Q435”. Ghi chú nguyên văn: “sao hỏi hoài z tôi cần làm unity hỏi ý chính đầy đủ đi”.
+
+**Thiết kế:** Khi tự phát hiện Player, Zimbo phát tiếng kêu cảnh báo mà Player nghe được. Cảnh báo AI vẫn chỉ từ cá thể tự phát hiện đến Zimbo gần (Q420/Q435), không relay và chỉ truyền vùng nghi ngờ rộng (Q436). Chưa chốt file âm thanh, âm lượng, cooldown hay tần suất lặp; không biến từng thông số thành một câu GDD mới.
+
+**[ƯU TIÊN MỚI — ĐỪNG TIẾP TỤC Q438 MÁY MÓC]** Người dùng không muốn bị hỏi nối tiếp các tình huống nhỏ, muốn **triển khai Unity ngay sau các quyết định chính**. Chỉ hỏi khi gặp khoảng trống thiết kế cấp hệ thống không thể giải quyết từ GDD; thông số cân chỉnh đưa vào Unity Inspector với Tooltip tiếng Việt. Không tự đặt Q438 cho câu hỏi vi mô. Giữ Q438 làm mã tiếp theo khi thật sự cần.
+
+**[ĐỐI CHIẾU CODE — MAIN 08/11/2026]** Unity 6000.0.70f1, URP 17.0.4, AI Navigation 2.0.16. Đã đọc `Assets/_Project/Scripts/Enemies/ZimboEnemyMovement.cs`: script dùng NavMeshAgent + CharacterController, tìm Player và đuổi dựa trên phạm vi khoảng cách đơn giản. Chưa thấy logic tầm nhìn hình nón Q434, tiếng động Q430–Q432, tìm kiếm/mất dấu Q418, cảnh báo Q420/Q435/Q436 trong script này. `ZimboEnemyVisual.cs`, `ZimboEnemyHealth.cs`, `PF_ZimboSmall.prefab` hiện có trên main. Đề xuất mốc Unity kế tiếp: triển khai nhận biết/AI Zimbo theo GDD bằng cách sửa tối thiểu và bảo toàn hệ movement/visual/health đang có; sau đó hoàn thiện đòn đánh Zimbo và Player HP, chết/hồi sinh, Spawner. Cần đối chiếu bản Unity local nếu khác GitHub trước khi thay code. **Chưa chạy Unity/compile/test, không sửa main.**
+
+**[ĐỒNG BỘ]** Q437 đã ghi vào GDD chính và sổ câu hỏi trên `ai-context`; tạm dừng chuỗi câu hỏi; mã Q438 chỉ dùng cho câu hỏi lớn mới thật sự. Không sửa `main`.

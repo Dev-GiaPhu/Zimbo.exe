@@ -4816,8 +4816,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q434** | Hình dạng và tham số vùng tầm nhìn Zimbo | A | Đã chốt — hình nón phía trước, góc nhìn và tầm xa chỉnh Inspector |
 | **Q435** | Cảnh báo phát hiện Player có truyền tiếp qua nhiều Zimbo không | A | Đã chốt — chỉ cá thể trực tiếp phát hiện phát cảnh báo tới Zimbo gần; cá thể nhận không relay |
 | **Q436** | Độ chính xác thông tin Player mà Zimbo nhận cảnh báo biết được | A | Đã chốt — chỉ vùng nghi ngờ rộng, không có tọa độ Player chính xác |
+| **Q437** | Tiếng kêu cảnh báo khi Zimbo phát hiện Player; đổi trọng tâm làm việc sang Unity | A + ghi chú | Đã chốt — phát tiếng kêu Player nghe được, giữ Q420/Q435; tạm dừng hỏi GDD vi mô |
 
-**Tổng kiểm kê:** 248 câu/mục truy vết bổ sung, **Q189–Q436**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q437**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 249 câu/mục truy vết bổ sung, **Q189–Q437**. **Mã tiếp theo nếu có câu hỏi lớn thật sự là Q438; hiện tạm dừng hỏi để ưu tiên Unity**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5472,3 +5473,16 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Bán kính của vùng nghi ngờ được truyền, cách chọn điểm điều tra, thời lượng và độ trễ cảnh báo, cách xử lý khi người phát cảnh báo liên tục nhìn thấy Player, nhiều cảnh báo đồng thời. Không tự chốt các giá trị, thuật toán hoặc chức năng cập nhật định vị.
 
 **[TRẠNG THÁI]** Đã chốt thiết kế Q436, chưa code/compile/test Unity; không thay `main`, prefab hoặc asset.
+
+
+### Q437 — Zimbo phát tiếng kêu cảnh báo khi phát hiện Player (08/11/2026)
+
+**[ĐÃ CHỐT — A + GHI CHÚ QUAN TRỌNG]** Người dùng xác nhận nguyên văn: “GDD — Q437 — Khi phát hiện Player, Zimbo có phát ra tiếng kêu cảnh báo không: A. Có, Zimbo phát tiếng kêu cảnh báo Player có thể nghe, cơ chế cảnh báo AI vẫn theo Q420 và Q435”. Ghi chú nguyên văn: “sao hỏi hoài z tôi cần làm unity hỏi ý chính đầy đủ đi”.
+
+**Quy tắc gameplay:** Khi **tự phát hiện Player**, Zimbo phát **âm thanh cảnh báo nghe được đối với Player**. Đây là phản hồi âm thanh trong gameplay; không tự thay cơ chế AI cảnh báo đã chốt: Q420 truyền trạng thái cho Zimbo ở gần, Q435 chỉ cá thể trực tiếp phát hiện Player gửi cảnh báo và không cho cá thể nhận tin truyền tiếp, Q436 người nhận chỉ biết vùng nghi ngờ rộng, không có vị trí Player chính xác. Không đồng nhất tiếng kêu âm thanh với việc tạo chuỗi cảnh báo AI vô hạn. Chưa tự xác nhận asset âm thanh, âm lượng, biến thể tiếng kêu, tần suất phát lặp hay bán kính nghe của Player.
+
+**[CHỈ ĐẠO QUY TRÌNH MỚI NHẤT — ƯU TIÊN UNITY]** Người dùng yêu cầu **không kéo dài chuỗi hỏi GDD vi mô**. Sau Q437, **tạm dừng cấp câu hỏi GDD mới** trừ khi thực sự có khoảng trống thiết kế *cấp hệ thống* gây trở ngại cho việc triển khai; không tự đặt Q438 chỉ để giữ nhịp hỏi. Chuyển trọng tâm sang **triển khai và kiểm thử Unity**, sử dụng những lựa chọn đã chốt, để thông số thời gian/góc/bán kính/xác suất có thể cân chỉnh trong Inspector khi phù hợp. Nếu cần quyết định lớn, gom câu hỏi trọng tâm và tránh trùng lặp; không ép người dùng hoàn thành mọi chi tiết GDD rồi mới được lập trình.
+
+**[ĐỐI CHIẾU CODE MAIN 08/11/2026, CHƯA TEST UNITY]** Unity `6000.0.70f1`; trên `main` hiện có `Assets/_Project/Scripts/Enemies/ZimboEnemyMovement.cs` dùng `NavMeshAgent` + `CharacterController` đi tới Player theo `detectionRange` khoảng cách; chưa có triển khai đầy đủ thị giác hình nón, thính giác theo nguồn, trạng thái lang thang/tìm kiếm/cảnh báo. `ZimboEnemyVisual.cs`, `ZimboEnemyHealth.cs`, prefab `PF_ZimboSmall.prefab` đã hiện diện. **Mã Unity local có thể mới hơn main**, phải đối chiếu khi bàn giao code, không tự ghi đè chức năng đang chạy. Bước phát triển đề xuất: hoàn thiện bộ nhận biết/AI trạng thái Zimbo, sau đó Zimbo Attack + Player HP, chết/hồi sinh, Spawner và World/Chunk theo GDD. Chỉ mới đọc file, **chưa compile, chưa chạy test** và không thay `main`.
+
+**[TRẠNG THÁI]** Q437 đã chốt về thiết kế. Sổ câu hỏi ghi Q437; **mã Q438 được giữ cho câu hỏi lớn mới khi thực sự cần**, không đặt ngay sau Q437. Không sửa source, scene hoặc prefab.
