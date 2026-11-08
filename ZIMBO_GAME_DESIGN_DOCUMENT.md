@@ -4813,8 +4813,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q431** | Vật cản ảnh hưởng đến khả năng nghe Zimbo | B | Đã chốt — không giảm/chặn âm thanh qua vật cản; vẫn nghe theo bán kính riêng Q430 |
 | **Q432** | Độ chính xác của nhận biết nguồn tiếng động | B | Đã chốt — chỉ phát hiện vùng nghi ngờ rộng, điều tra bằng tầm nhìn/thính giác |
 | **Q433** | Tiếng động khác khi đang truy đuổi Player | A | Đã chốt — ưu tiên Player khi còn theo dấu; chỉ cân nhắc âm khác khi mất dấu |
+| **Q434** | Hình dạng và tham số vùng tầm nhìn Zimbo | A | Đã chốt — hình nón phía trước, góc nhìn và tầm xa chỉnh Inspector |
 
-**Tổng kiểm kê:** 245 câu/mục truy vết bổ sung, **Q189–Q433**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q434**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 246 câu/mục truy vết bổ sung, **Q189–Q434**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q435**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5432,3 +5433,14 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Điều kiện cụ thể để xác định còn theo dấu/mất dấu trong code, thứ tự ưu tiên giữa vùng tìm kiếm cuối và tiếng mới khi đã mất dấu, xử lý nhiều âm đồng thời, thời lượng và bán kính cân chỉnh. Không tự gán thông số hay thuật toán.
 
 **[TRẠNG THÁI]** Q433 đã chốt thiết kế, chưa code/compile/test Unity; không sửa `main`, prefab hoặc asset.
+
+
+### Q434 — Tầm nhìn Zimbo dùng hình nón phía trước, góc nhìn và khoảng cách phát hiện chỉnh Inspector (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q434 — Phạm vi tầm nhìn của Zimbo được xác định như thế nào: A. Hình nón phía trước, góc nhìn và khoảng cách phát hiện chỉnh được trong Inspector”.
+
+**Quy tắc gameplay:** Zimbo chỉ **phát hiện Player bằng tầm nhìn** khi mục tiêu ở trong **hình nón quan sát phía trước**, thỏa mãn cả **góc nhìn** và **khoảng cách phát hiện** hợp lệ, đồng thời không bị vật cản che khuất tầm nhìn theo hệ quan sát đã chốt Q419/Q431. **Góc mở hình nón và khoảng cách nhìn là hai thông số độc lập**, phải cho chỉnh trong Unity Inspector với Tooltip tiếng Việt. Không tự thêm phạm vi quan sát 360° toàn thân, khoảng phát hiện gần 360°, hoặc tầm nhìn xuyên vật cản. Việc nghe tiếng động vẫn hoạt động độc lập theo Q419, Q430–Q432; nghe được không đồng nghĩa nhìn thấy Player. Nếu Player ra khỏi vùng quan sát và không còn theo dấu bằng cảm biến hợp lệ, áp dụng quy tắc mất dấu/tìm kiếm Q418 và ưu tiên Q433 phù hợp.
+
+**[CHƯA CHỐT]** Góc nhìn mặc định, khoảng cách nhìn, kiểm tra điểm trên Player khi bị che một phần, độ cao/điểm xuất phát tia nhìn, tốc độ cập nhật và các tham số cân bằng. Không tự áp trị số. Q434 xác nhận hình dạng và Inspector, không xác nhận Zimbo có hay không cơ chế quay đầu tự động để tìm mục tiêu.
+
+**[TRẠNG THÁI]** Đã chốt thiết kế Q434; chưa code/compile/test Unity; không chỉnh `main`, prefab hoặc asset.

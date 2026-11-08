@@ -3458,3 +3458,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Cách xác định đang theo dấu trong code, xếp ưu tiên vị trí cuối và âm mới sau khi mất dấu, nhiều nguồn âm đồng thời. Không tự quyết số/thuật toán.
 
 **[ĐỒNG BỘ]** GDD chính và sổ câu hỏi đã thêm Q433 trên `ai-context`; mã câu hỏi mới tiếp theo là **Q434**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q434 — TẦM NHÌN ZIMBO LÀ HÌNH NÓN PHÍA TRƯỚC (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q434 — Phạm vi tầm nhìn của Zimbo được xác định như thế nào: A. Hình nón phía trước, góc nhìn và khoảng cách phát hiện chỉnh được trong Inspector”.
+
+**Quy tắc:** Tầm nhìn Zimbo chỉ quan sát theo **hình nón phía trước**, với **góc nhìn** và **khoảng cách phát hiện** độc lập, cả hai chỉnh được trong Unity Inspector (Tooltip tiếng Việt). Phát hiện Player qua tầm nhìn phải hợp lệ theo vùng quan sát và điều kiện không bị che khuất; không tự thêm quan sát 360° hay nhìn xuyên tường. Thính giác Q419, Q430–Q432 hoạt động độc lập, không bị Q434 thu hẹp. Khi mất dấu và điều tra tiếp tục theo Q418/Q433.
+
+**[CHƯA CHỐT]** Góc/tầm xa mặc định, điểm kiểm tra khi che khuất một phần, độ cao phát tia, tốc độ cập nhật, quay đầu/tìm kiếm theo hướng. Không tự đặt thông số.
+
+**[ĐỒNG BỘ]** Đã thêm Q434 vào GDD chính và sổ câu hỏi trên `ai-context`; mã câu tiếp theo **Q435**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
