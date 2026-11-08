@@ -4815,8 +4815,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q433** | Tiếng động khác khi đang truy đuổi Player | A | Đã chốt — ưu tiên Player khi còn theo dấu; chỉ cân nhắc âm khác khi mất dấu |
 | **Q434** | Hình dạng và tham số vùng tầm nhìn Zimbo | A | Đã chốt — hình nón phía trước, góc nhìn và tầm xa chỉnh Inspector |
 | **Q435** | Cảnh báo phát hiện Player có truyền tiếp qua nhiều Zimbo không | A | Đã chốt — chỉ cá thể trực tiếp phát hiện phát cảnh báo tới Zimbo gần; cá thể nhận không relay |
+| **Q436** | Độ chính xác thông tin Player mà Zimbo nhận cảnh báo biết được | A | Đã chốt — chỉ vùng nghi ngờ rộng, không có tọa độ Player chính xác |
 
-**Tổng kiểm kê:** 247 câu/mục truy vết bổ sung, **Q189–Q435**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q436**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 248 câu/mục truy vết bổ sung, **Q189–Q436**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q437**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5458,3 +5459,16 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Phạm vi mặc định và thời gian hiệu lực của cảnh báo, dữ liệu cụ thể được gửi cho Zimbo gần đó (trạng thái, vùng nghi ngờ, tọa độ quan sát cuối...), độ trễ, xử lý nhiều cảnh báo đồng thời và cập nhật khi mục tiêu di chuyển. Các thông số được cấu hình khi cần theo quy tắc Inspector/Tooltip tiếng Việt.
 
 **[TRẠNG THÁI]** Đã chốt thiết kế Q435; chưa code/compile/test Unity; không sửa `main`, prefab hay asset.
+
+
+### Q436 — Zimbo nhận cảnh báo chỉ có vùng nghi ngờ rộng quanh Player, không biết vị trí chính xác (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q436 — Zimbo nhận cảnh báo từ đồng loại biết vị trí Player chính xác đến mức nào: A. Nhận vùng nghi ngờ rộng quanh Player để điều tra, không biết vị trí chính xác”.
+
+**Quy tắc gameplay:** Theo Q420, khi Zimbo trực tiếp phát hiện Player và gửi cảnh báo cho các cá thể ở gần, **Zimbo nhận cảnh báo chỉ nhận một khu vực nghi ngờ tương đối rộng quanh vị trí Player đã được báo**. Cá thể nhận cảnh báo **không được biết tọa độ Player chính xác, không tự khóa mục tiêu vào Player và không được tự cập nhật liên tục vị trí Player** khi chưa có dữ liệu nhận biết hợp lệ của chính nó. AI có thể tìm đường đến vùng nghi ngờ, điều tra bằng tầm nhìn và thính giác (Q419), và chỉ chuyển sang truy đuổi/tấn công khi điều kiện phát hiện hoặc thông tin hợp lệ theo hệ AI đã chốt cho phép. Nếu không tìm được, trở về luồng tìm kiếm/bỏ cuộc theo Q418. Nơi Player thực sự đang đứng có thể khác vùng nghi ngờ nếu đã di chuyển sau lúc phát cảnh báo.
+
+**[LIÊN HỆ CÁC QUYẾT ĐỊNH]** Q435: chỉ cá thể **tự phát hiện** Player có quyền phát cảnh báo đến Zimbo gần đó, cá thể **chỉ nhận tin không truyền tiếp**. Q432: tiếng động cũng chỉ tạo vùng nghi ngờ rộng; Q427: bị Player tấn công từ xa khi chưa phát hiện cũng chỉ biết vùng nghi ngờ. Q434: tầm nhìn vẫn là hình nón phía trước, không bị cảnh báo biến thành nhìn xuyên tường. Cơ chế nhận cảnh báo khác với việc cá thể nhận trực tiếp nhìn thấy Player.
+
+**[CHƯA CHỐT]** Bán kính của vùng nghi ngờ được truyền, cách chọn điểm điều tra, thời lượng và độ trễ cảnh báo, cách xử lý khi người phát cảnh báo liên tục nhìn thấy Player, nhiều cảnh báo đồng thời. Không tự chốt các giá trị, thuật toán hoặc chức năng cập nhật định vị.
+
+**[TRẠNG THÁI]** Đã chốt thiết kế Q436, chưa code/compile/test Unity; không thay `main`, prefab hoặc asset.

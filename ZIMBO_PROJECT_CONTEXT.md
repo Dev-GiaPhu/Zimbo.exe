@@ -3480,3 +3480,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Nội dung chính xác truyền trong cảnh báo, bán kính liên lạc mặc định, thời gian có hiệu lực, xử lý nhiều nguồn cảnh báo. Các thông số cần chỉnh trong Inspector và Tooltip tiếng Việt nếu triển khai.
 
 **[ĐỒNG BỘ]** Q435 đã cập nhật trong GDD chính và sổ câu hỏi trên `ai-context`; mã câu mới tiếp theo **Q436**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q436 — ZIMBO NHẬN CẢNH BÁO CHỈ BIẾT VÙNG NGHI NGỜ RỘNG QUANH PLAYER (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q436 — Zimbo nhận cảnh báo từ đồng loại biết vị trí Player chính xác đến mức nào: A. Nhận vùng nghi ngờ rộng quanh Player để điều tra, không biết vị trí chính xác”.
+
+**Quy tắc:** Zimbo nhận cảnh báo theo Q420/Q435 chỉ biết **khu vực nghi ngờ rộng quanh Player**, không nhận tọa độ chính xác hay cập nhật vị trí Player liên tục. Nó có thể tìm đường đến khu vực và điều tra bằng tầm nhìn, thính giác Q419; khi tự phát hiện Player thì áp dụng truy đuổi, khi không tìm thấy thì quay về hành vi tìm kiếm/bỏ cuộc Q418. Không chuyển cảnh báo thành khả năng nhìn xuyên vật cản; tầm nhìn hình nón Q434 vẫn giữ. Q435 không cho cá thể chỉ nhận cảnh báo truyền tiếp cho cá thể khác. Đây là cơ chế vùng nghi ngờ tương tự nguyên tắc nhận biết nguồn tiếng Q432 và nhận đòn tấn công chưa phát hiện Player Q427.
+
+**[CHƯA CHỐT]** Kích thước vùng nghi ngờ, thời gian tồn tại cảnh báo, quy tắc cập nhật khi người phát tiếp tục phát hiện, cách xử lý nhiều cảnh báo cùng lúc và thuật toán chọn điểm điều tra. Thông số nếu dùng Inspector phải có Tooltip tiếng Việt.
+
+**[ĐỒNG BỘ]** Đã thêm Q436 vào GDD chính và sổ câu hỏi trên `ai-context`; mã câu tiếp theo **Q437**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
