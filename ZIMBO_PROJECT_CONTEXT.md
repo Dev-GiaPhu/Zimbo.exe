@@ -3528,3 +3528,9 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## M01 — XÁC NHẬN HOẠT ĐỘNG VÀ COMMIT GAMEPLAY (08/11/2026)
 
 **[USER CONFIRMED]** Người dùng trả lời “rồi hoạt động rồi” sau khi chạy bản sửa SaveSystem trên Unity, xác nhận M01 WorldSystems/Save/Time đang hoạt động. Không yêu cầu test lại những bước đã trả lời. **[MAIN COMMITTED]** `main` commit `32714a506eaf59a399350bef429df95ebf1e2327` (`M01: World Systems initial working version`) đã đưa World Save/Time/Editor vào repo cùng Scene; commit sau `4961b173a7f9d51e7122ffad4ece2dbdddaae81e` (`Complete M01 - World Save and World Time`) đã cập nhật `ZimboWorldSaveSystem.cs`. **Không bịa log QA:** chưa có bằng chứng kiểm thử tự động cho file corruption/backup hoặc bản PC Build ngoài Unity. **Mốc kế tiếp:** M02 Player HP/damage/heal và HUD HP, đọc Player prefab và các code combat trước khi viết. Giữ nguyên code M01 và vũ khí đã test.
+
+## 08/11/2026 — TIẾP TỤC M02 SAU XÁC NHẬN M01
+
+**[HIỆN TRẠNG ĐƯỢC XÁC MINH]** Người dùng đã xác nhận M01 hoạt động trong Unity; `main` HEAD `4961b173a7f9d51e7122ffad4ece2dbdddaae81e` là commit `Complete M01 - World Save and World Time`. Sau khi người dùng hỏi Map vô hạn đã làm chưa, AI giải thích rõ M07 Infinite World/Chunk chưa triển khai, còn trên roadmap nằm sau M02–M06. Người dùng đáp “oke vậy tiếp tục”; tiếp tục M02 theo thứ tự hiện tại, chưa được hiểu là lệnh đảo roadmap.
+
+**[M02 CHƯA ÁP DỤNG]** Hai file `Assets/_Project/Scripts/Player/ZimboPlayerHealth.cs`, `Assets/_Project/Scripts/Player/ZimboPlayerHealthHUD.cs` đã được gửi nguyên file ở chat; truy vấn `main` hiện tại trả 404 cho cả hai, không có bằng chứng đã import/compile/test trong Unity. Đã cung cấp hướng dẫn gắn HP vào Player prefab, Canvas HUD cùng phép thử damage/heal/Save/Load; chỉ tiếp tục chức năng sau khi người dùng xác nhận M02 thực sự chạy. Không làm lại hệ Save/Time đã test hoặc coi M07 Map hoàn thành.
