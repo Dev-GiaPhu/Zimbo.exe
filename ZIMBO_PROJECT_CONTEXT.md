@@ -3469,3 +3469,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CHƯA CHỐT]** Góc/tầm xa mặc định, điểm kiểm tra khi che khuất một phần, độ cao phát tia, tốc độ cập nhật, quay đầu/tìm kiếm theo hướng. Không tự đặt thông số.
 
 **[ĐỒNG BỘ]** Đã thêm Q434 vào GDD chính và sổ câu hỏi trên `ai-context`; mã câu tiếp theo **Q435**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.
+
+
+## GDD Q435 — CHỈ ZIMBO TRỰC TIẾP PHÁT HIỆN PLAYER GỬI CẢNH BÁO, KHÔNG RELAY (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q435 — Cảnh báo phát hiện Player có được truyền tiếp giữa nhiều Zimbo không: A. Chỉ Zimbo trực tiếp phát hiện Player truyền cảnh báo đến các Zimbo gần nó, không truyền tiếp”.
+
+**Quy tắc:** Chỉ **cá thể Zimbo tự phát hiện Player hợp lệ** mới truyền cảnh báo tới các Zimbo gần nó theo Q420. Các cá thể **chỉ nhận cảnh báo** có thể tham gia điều tra hoặc truy đuổi, nhưng **không truyền tiếp thông tin nhận được** tới cá thể ở ngoài phạm vi liên lạc ban đầu. Nếu tự phát hiện Player sau đó thì có thể phát cảnh báo mới dựa trên nguồn phát hiện trực tiếp của chính nó. Không xây dựng chuỗi relay cảnh báo nhiều tầng hay mặc định mọi Zimbo trên World biết vị trí Player. Q419–Q421, Q432 và Q434 giữ nguyên.
+
+**[CHƯA CHỐT]** Nội dung chính xác truyền trong cảnh báo, bán kính liên lạc mặc định, thời gian có hiệu lực, xử lý nhiều nguồn cảnh báo. Các thông số cần chỉnh trong Inspector và Tooltip tiếng Việt nếu triển khai.
+
+**[ĐỒNG BỘ]** Q435 đã cập nhật trong GDD chính và sổ câu hỏi trên `ai-context`; mã câu mới tiếp theo **Q436**. **[CHƯA CODE/TEST UNITY]** Không sửa `main`.

@@ -4814,8 +4814,9 @@ Giữ nguyên quy tắc: hủy khi ở gần trạm hoàn 100% nguyên liệu, t
 | **Q432** | Độ chính xác của nhận biết nguồn tiếng động | B | Đã chốt — chỉ phát hiện vùng nghi ngờ rộng, điều tra bằng tầm nhìn/thính giác |
 | **Q433** | Tiếng động khác khi đang truy đuổi Player | A | Đã chốt — ưu tiên Player khi còn theo dấu; chỉ cân nhắc âm khác khi mất dấu |
 | **Q434** | Hình dạng và tham số vùng tầm nhìn Zimbo | A | Đã chốt — hình nón phía trước, góc nhìn và tầm xa chỉnh Inspector |
+| **Q435** | Cảnh báo phát hiện Player có truyền tiếp qua nhiều Zimbo không | A | Đã chốt — chỉ cá thể trực tiếp phát hiện phát cảnh báo tới Zimbo gần; cá thể nhận không relay |
 
-**Tổng kiểm kê:** 246 câu/mục truy vết bổ sung, **Q189–Q434**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q435**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
+**Tổng kiểm kê:** 247 câu/mục truy vết bổ sung, **Q189–Q435**. **Mã kế tiếp dành cho một câu hỏi mới thực sự là Q436**. Mục này là chỉ mục đối chiếu; **không biến quyết định lịch sử thành luật hiện hành**, không tự tạo câu hỏi mới. Các ghi chú, sửa sai và phản hồi tiếp theo cho cùng câu phải liên kết mã đã cấp. Mỗi câu hỏi giao diện phải hiển thị rõ mã và khi gửi lựa chọn/ghi chú phải kèm mã đó. GDD là nguồn chính, Context dẫn tới mã hiện hành.
 
 
 ### Q347 — Nguồn nâng cấp mở rộng Inventory (04/11/2026)
@@ -5444,3 +5445,16 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[CHƯA CHỐT]** Góc nhìn mặc định, khoảng cách nhìn, kiểm tra điểm trên Player khi bị che một phần, độ cao/điểm xuất phát tia nhìn, tốc độ cập nhật và các tham số cân bằng. Không tự áp trị số. Q434 xác nhận hình dạng và Inspector, không xác nhận Zimbo có hay không cơ chế quay đầu tự động để tìm mục tiêu.
 
 **[TRẠNG THÁI]** Đã chốt thiết kế Q434; chưa code/compile/test Unity; không chỉnh `main`, prefab hoặc asset.
+
+
+### Q435 — Cảnh báo Zimbo chỉ lan trực tiếp từ cá thể tự phát hiện Player, không truyền tiếp (08/11/2026)
+
+**[ĐÃ CHỐT — A]** Người dùng xác nhận nguyên văn: “GDD — Q435 — Cảnh báo phát hiện Player có được truyền tiếp giữa nhiều Zimbo không: A. Chỉ Zimbo trực tiếp phát hiện Player truyền cảnh báo đến các Zimbo gần nó, không truyền tiếp”.
+
+**Quy tắc gameplay:** Khi một Zimbo **tự phát hiện Player theo cơ chế nhận biết hợp lệ** (Q419), cá thể đó có thể gửi trạng thái cảnh báo đến những Zimbo **ở gần trong phạm vi chia sẻ cảnh báo** đã chốt Q420. Những Zimbo nhận cảnh báo có thể điều tra hoặc truy đuổi theo trạng thái thông tin nhận được, nhưng **không được truyền tiếp cảnh báo ấy cho một vòng Zimbo khác chỉ vì vừa được cảnh báo**. Nhờ đó cảnh báo **không tạo chuỗi truyền nhiều tầng** vượt quá phạm vi của cá thể trực tiếp phát hiện. Nếu một cá thể nhận cảnh báo sau đó **tự phát hiện Player**, quyền cảnh báo mới của nó được xét theo chính điều kiện phát hiện trực tiếp, không phải việc lan truyền tiếp từ cảnh báo cũ. Không tự cấp tọa độ Player chính xác hoặc khả năng cảm nhận xuyên tường thông qua mạng cảnh báo.
+
+**[RANH GIỚI]** Q435 chỉ xác định quy tắc **không relay cảnh báo**, không thay đổi Q420 (Zimbo gần nhau nhận trạng thái cảnh báo để cùng điều tra/truy đuổi), Q421 (tránh chen chúc, không lập chiến thuật phức tạp), Q432 (tiếng động chỉ cho vùng nghi ngờ) hay Q434 (tầm nhìn hình nón). Không suy diễn cảnh báo của một cá thể lan tới toàn World.
+
+**[CHƯA CHỐT]** Phạm vi mặc định và thời gian hiệu lực của cảnh báo, dữ liệu cụ thể được gửi cho Zimbo gần đó (trạng thái, vùng nghi ngờ, tọa độ quan sát cuối...), độ trễ, xử lý nhiều cảnh báo đồng thời và cập nhật khi mục tiêu di chuyển. Các thông số được cấu hình khi cần theo quy tắc Inspector/Tooltip tiếng Việt.
+
+**[TRẠNG THÁI]** Đã chốt thiết kế Q435; chưa code/compile/test Unity; không sửa `main`, prefab hay asset.
