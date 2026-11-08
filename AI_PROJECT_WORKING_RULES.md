@@ -97,6 +97,17 @@ Với mọi thiết lập hiển thị trong Inspector, EditorWindow, Custom Ins
 - **Giữ nguyên mức chi tiết đã thiết lập** khi sửa lại một file. Không tự rút ngắn comment cũ nếu không có lý do kỹ thuật chính đáng.
 - Biến nội bộ không xuất hiện trên giao diện không nhất thiết phải có Tooltip; thay vào đó giải thích tại nơi xử lý nếu cần.
 
+### 6.3. Zimbo.exe — TextMeshPro là chuẩn chữ duy nhất cho UI (08/11/2026)
+
+**[QUYẾT ĐỊNH TRIỂN KHAI ĐÃ XÁC NHẬN]** Trong dự án Unity **Zimbo.exe**, mọi chữ hiển thị của HUD, HP bar, Inventory, Crafting, thẻ nâng cấp, menu, thông báo và các giao diện bổ sung về sau **phải dùng TextMeshPro (TMP)**. Đây là lựa chọn công nghệ trình bày UI do người dùng yêu cầu, không phải thay đổi luật gameplay.
+
+- Với giao diện dùng **Canvas/uGUI**, tạo **UI → Text - TextMeshPro**, dùng component **`TextMeshProUGUI`**; kiểu tham chiếu C# có thể dùng `TextMeshProUGUI` hoặc `TMP_Text` khi phù hợp, nhớ `using TMPro;`.
+- Với chữ đặt trong World, dùng `TextMeshPro` phù hợp ngữ cảnh; không nhầm với chữ uGUI của HUD.
+- **Tuyệt đối không tạo mới hoặc hướng dẫn sử dụng `UnityEngine.UI.Text`, `UI → Legacy → Text` hoặc kiểu Text cũ** cho các phần việc Zimbo.exe về sau. `UnityEngine.UI.Image` và các component UI khác không phải chữ vẫn được sử dụng bình thường.
+- Nếu một file hoặc hướng dẫn trước đây của AI đã sử dụng Text cũ, **khi đang triển khai hoặc sửa tính năng liên quan phải cung cấp lại nguyên file đã đổi sang TMP**, hướng dẫn thay component trong Scene/Prefab và gán lại reference. Không để code mới vẫn yêu cầu người dùng kéo legacy Text; không âm thầm phá những giao diện đã hoạt động ở nơi khác.
+- Nêu rõ cách cài tài nguyên TMP cần thiết nếu Unity chưa khởi tạo TMP Essentials; không tự phát minh API hoặc tự nhận đã xác nhận có TMP khi chưa kiểm tra Unity thực tế.
+- Quy định này áp dụng cho **Zimbo.exe** ở các cuộc trò chuyện tiếp theo. Dự án khác chỉ áp dụng khi người dùng dự án đó chọn cùng công nghệ.
+
 ## 7. Quy tắc thiết kế thông số và Inspector
 
 - Người dùng ưu tiên **khả năng tinh chỉnh trực tiếp**; không tự đặt slider [Range], [Min], [Max] hoặc giới hạn UI tùy tiện nếu chưa được yêu cầu.
