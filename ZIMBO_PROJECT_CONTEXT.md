@@ -3524,3 +3524,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 ## M01 — XÁC NHẬN WORLD SYSTEMS KHỞI CHẠY TRONG UNITY 08/11/2026
 
 **[NGƯỜI DÙNG ĐÃ XÁC NHẬN — PHẠM VI HẸP]** Người dùng báo “oke ZimboWorldSystems đã hoạt động”. Chỉ xác nhận GameObject/hệ thống World Systems chạy trong Unity theo trải nghiệm của người dùng, **không đồng nghĩa** đã nghiệm thu toàn bộ M01 (nhiều World, lưu/tải, phục hồi từ backup hỏng, ngày/đêm, Blood Moon). Đã nhắc checkpoint cho phần đang chạy nhưng **chưa có bằng chứng đã commit gameplay lên `main`**. Tiếp tục M01, ưu tiên sửa lỗi backup ghi đè đã nhận diện và hoàn thành kiểm thử chức năng thật, không nhảy M02.
+
+## M01 — XÁC NHẬN HOẠT ĐỘNG VÀ COMMIT GAMEPLAY (08/11/2026)
+
+**[USER CONFIRMED]** Người dùng trả lời “rồi hoạt động rồi” sau khi chạy bản sửa SaveSystem trên Unity, xác nhận M01 WorldSystems/Save/Time đang hoạt động. Không yêu cầu test lại những bước đã trả lời. **[MAIN COMMITTED]** `main` commit `32714a506eaf59a399350bef429df95ebf1e2327` (`M01: World Systems initial working version`) đã đưa World Save/Time/Editor vào repo cùng Scene; commit sau `4961b173a7f9d51e7122ffad4ece2dbdddaae81e` (`Complete M01 - World Save and World Time`) đã cập nhật `ZimboWorldSaveSystem.cs`. **Không bịa log QA:** chưa có bằng chứng kiểm thử tự động cho file corruption/backup hoặc bản PC Build ngoài Unity. **Mốc kế tiếp:** M02 Player HP/damage/heal và HUD HP, đọc Player prefab và các code combat trước khi viết. Giữ nguyên code M01 và vũ khí đã test.
