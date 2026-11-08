@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261109-m02-commit-status-audit",
+  "title": "M02 — Git per-message commit status audit",
+  "platform": "chatgpt",
+  "author": "unspecified",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Original platform message ID, conversation ID and send timestamp unavailable; occurred_at=null and local IDs used."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "This session captures only the verified current user message. Previous M01/M02 exchanges were not committed individually; it does not claim complete historical capture."
+    }
+  ],
+  "created_at": "2026-11-09T01:17:49.831+07:00",
+  "event_count": 1,
+  "last_event_hash": "b3adc500d8f167f82d662265394e8b4a67823479c3056786688099567b0e1185",
+  "attachments": [],
+  "segment_count": 0
+}

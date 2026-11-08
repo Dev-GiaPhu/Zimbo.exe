@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 2,
+  "session_count": 3,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -36,6 +36,26 @@
         {
           "kind": "historical_capture_gap",
           "reason": "Phiên lưu thủ công bắt đầu tại tin nhắn Q428; không suy diễn rằng những tin trước đã được bộ ghi này chụp."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261109-m02-commit-status-audit",
+      "session_path": "conversations/2026/11/09/local-20261109-m02-commit-status-audit",
+      "platform": "chatgpt",
+      "title": "M02 — Git per-message commit status audit",
+      "created_at": "2026-11-09T01:17:49.831+07:00",
+      "event_count": 1,
+      "last_event_hash": "b3adc500d8f167f82d662265394e8b4a67823479c3056786688099567b0e1185",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Original platform message ID, conversation ID and send timestamp unavailable; occurred_at=null and local IDs used."
+        },
+        {
+          "kind": "historical_capture_gap",
+          "reason": "This session captures only the verified current user message. Previous M01/M02 exchanges were not committed individually; it does not claim complete historical capture."
         }
       ]
     }
