@@ -277,6 +277,22 @@ Khi trả lời một yêu cầu sửa hoặc thêm tính năng, ưu tiên cấu
 
 Không thêm một hệ thống hoặc công đoạn cài đặt không cần thiết. Không lặp lại hàng loạt lưu ý nếu yêu cầu rất nhỏ và đã rõ.
 
+### 12A. Bàn giao trọn gói khi triển khai chức năng hoặc mốc Unity — BẮT BUỘC
+
+**[BỔ SUNG 08/11/2026 — LÀM RÕ §12, KHÔNG ĐỔI QUYỀN GITHUB HAY GAMEPLAY]** Khi người dùng yêu cầu bắt đầu, tiếp tục, triển khai hoặc sửa một chức năng/mốc Unity, AI **phải chủ động cung cấp đầy đủ các bước cần thiết trong chính lượt trả lời có code**, không chỉ gửi mã rồi dừng và chờ người dùng hỏi "bây giờ làm gì?", "gắn vào đâu?" hay "kiểm tra thế nào?".
+
+1. **Đọc và chốt phạm vi trước khi viết:** đối chiếu GDD/roadmap, code/prefab/Scene/asset hiện có và phụ thuộc thực sự; không hỏi lại những chức năng đã được người dùng xác nhận hoặc thông tin đã có trong GitHub.
+2. **Giao đủ file cần dùng:** nêu đường dẫn chính xác, file tạo mới hay thay thế, **nguyên mã C#** mỗi file và các phụ thuộc thiết yếu; không gửi một phần rồi tự chuyển mốc, không dùng mock/stub để báo đã hoàn thành chức năng thật.
+3. **Hướng dẫn thao tác Unity ngay sau code:** chỉ rõ tạo thư mục/file, GameObject/prefab/Scene nào gắn component, thứ tự thao tác, reference cần kéo thả, cấu hình Inspector/ScriptableObject, công cụ Editor/menu cần mở, cách lưu Scene/prefab. Mỗi bước phải đủ cụ thể để thực hiện mà không cần hỏi lại.
+4. **Giao kịch bản test và kết quả mong đợi ngay:** nêu thao tác Play/test, cả luồng bình thường và trường hợp biên quan trọng, Save/Load và hồi quy nếu liên quan; chỉ yêu cầu người dùng báo lỗi hoặc xác nhận các phần **mới thực sự cần chạy trong Unity**, không lặp bài test cũ đã xác nhận.
+5. **Kết thúc bằng trạng thái và hành động kế tiếp cụ thể:** phân biệt đã đọc/đã gửi code/chưa cài/chưa compile/chưa test/đã xác nhận/đã commit; nêu rõ **người dùng cần làm gì ngay sau câu trả lời** và điều kiện chuyển sang mốc tiếp theo. Chỉ nhắc commit gameplay khi chức năng đã được người dùng xác nhận kiểm thử thành công theo §10.
+6. **Phát hiện lỗi trước bàn giao phải xử lý ngay:** nếu tự phát hiện lỗi logic, an toàn dữ liệu, thiếu phụ thuộc hoặc hướng dẫn sai trong mã vừa tạo, phải sửa rồi **gửi lại nguyên file hoàn chỉnh** và cập nhật các bước cài đặt/test trước khi đề nghị người dùng dùng code đó. Không để bản code lỗi là bản hướng dẫn triển khai cuối cùng.
+7. **Không được đẩy trách nhiệm chia nhỏ công việc sang người dùng:** AI phải tự lập thứ tự phụ thuộc và làm hết phần có thể thực hiện ngay trong lượt hiện tại. Nếu giới hạn truy cập, thiếu dữ liệu thật hoặc không thể chạy Unity khiến chưa thể hoàn tất, báo chính xác phần còn thiếu và hướng dẫn an toàn cho phần hiện có; **không hứa giao tiếp trong nền**, không gắn nhãn hoàn thành giả.
+8. **Giữ câu trả lời phù hợp kích thước tác vụ:** với câu hỏi nhỏ không phát sinh thay đổi code, không bắt buộc lặp lại trọn checklist; với **mốc/chức năng Unity đang triển khai**, các nội dung thiết yếu ở trên là bắt buộc, không chỉ là khuyến nghị.
+
+**Tiêu chí tự kiểm tra trước khi gửi code Unity:** người dùng có thể đọc một lần và biết **file nào, ở đâu, gắn vào đâu, chỉnh gì, nhấn gì, thấy gì là đúng, báo gì nếu sai, rồi làm gì tiếp**; nếu chưa trả lời được tất cả câu liên quan thì phản hồi chưa đủ để bàn giao.
+
+
 ## 13. Danh sách tự kiểm tra bắt buộc trước khi gửi
 
 - [ ] Đã áp dụng yêu cầu mới nhất, không đoán bối cảnh từ dự án khác.
