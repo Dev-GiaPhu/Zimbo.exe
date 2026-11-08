@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 066cf82f8f80d408c856e48fc8f1127b, type: 3}
+  m_Name: vFavorites Data
+  m_EditorClassIdentifier: 
+  pages:
+  - items:
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-c0686996ca90a1542886a903a58a2b02-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: c0686996ca90a1542886a903a58a2b02, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1053941278
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-419a452e6d03d924a961493281647d85-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 419a452e6d03d924a961493281647d85, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1032928929
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-6f6c491162ea04bea8b66105917e5484-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 6f6c491162ea04bea8b66105917e5484, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1063136488
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-f018d67a6b69b4093b89218a0d50b095-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: f018d67a6b69b4093b89218a0d50b095, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1054977078
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-1ab2385026d4544c9bb905539e68d492-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 1ab2385026d4544c9bb905539e68d492, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1055159742
+    name: Scripts
+    _id: 1041736953
+  - items:
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-025a1a844cb1246679391e94c80ff5fb-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 025a1a844cb1246679391e94c80ff5fb, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1044276409
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-6eec6756d57be48c8947d4a0c4f7d346-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 6eec6756d57be48c8947d4a0c4f7d346, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1062733746
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-740f1d6873c4e4947bc651cf38eb3af1-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 740f1d6873c4e4947bc651cf38eb3af1, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1040918081
+    name: Art
+    _id: 1064872234
+  - items:
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-235f372ac49c7e04e9ddeeafbd07606b-7690839421359051745-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 7690839421359051745, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1056554942
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-c00029cedd53c424a9de483888aaafbe-829178611248063171-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 829178611248063171, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1054320598
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-7a0d35c0af5077649bf62c4e85647ff4-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 7a0d35c0af5077649bf62c4e85647ff4, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1063398432
+    name: Objects
+    _id: 1046807962
+  - items: []
+    name: Page 4
+    _id: 0
+  rowScale: 1
