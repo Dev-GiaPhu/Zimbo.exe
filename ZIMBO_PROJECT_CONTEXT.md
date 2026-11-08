@@ -3520,3 +3520,7 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[RÀ SOÁT AN TOÀN CẦN SỬA TRƯỚC NGHIỆM THU]** Trong phiên bản đầu `ZimboWorldSaveSystem.cs` vừa gửi, luồng khôi phục từ backup trong trường hợp Save chính hỏng cần gia cố: nếu load từ backup thành công nhưng Save kế tiếp gọi `File.Replace` khi primary đã hỏng thì có nguy cơ bản backup bị ghi đè bằng primary lỗi. Cần sửa và gửi **nguyên file thay thế** trước khi dùng với dữ liệu quan trọng, không sửa dạng patch. Đồng thời phải test chuyển World bằng API, Save/Load, backup failover, tính nguyên tử/tính toàn vẹn, vòng đời participant và World Time qua ranh giới 05:00/19:00. Không ghi code gameplay lên `main` khi chưa được người dùng áp dụng và xác nhận.
 
 **[KHÔNG HỎI LẠI]** Nền tảng combat cũ đã được người dùng xác nhận hoạt động, không kiểm tra lại hàng loạt. Tiếp tục hoàn thiện và nghiệm thu **M01**, không nhảy sang M02 và không giả lập chức năng phụ thuộc.
+
+## M01 — XÁC NHẬN WORLD SYSTEMS KHỞI CHẠY TRONG UNITY 08/11/2026
+
+**[NGƯỜI DÙNG ĐÃ XÁC NHẬN — PHẠM VI HẸP]** Người dùng báo “oke ZimboWorldSystems đã hoạt động”. Chỉ xác nhận GameObject/hệ thống World Systems chạy trong Unity theo trải nghiệm của người dùng, **không đồng nghĩa** đã nghiệm thu toàn bộ M01 (nhiều World, lưu/tải, phục hồi từ backup hỏng, ngày/đêm, Blood Moon). Đã nhắc checkpoint cho phần đang chạy nhưng **chưa có bằng chứng đã commit gameplay lên `main`**. Tiếp tục M01, ưu tiên sửa lỗi backup ghi đè đã nhận diện và hoàn thành kiểm thử chức năng thật, không nhảy M02.
