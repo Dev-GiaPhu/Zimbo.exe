@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_00
+      name: Character_side_death3_NoHands-Sheet6_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a6569c5e2f6e44343b4053b36537a6f7
-      internalID: 1094248785
+      spriteID: f1e5dadb166304e8bb94aa96b143f846
+      internalID: 1949835302
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_01
+      name: Character_side_death3_NoHands-Sheet6_1
       rect:
         serializedVersion: 2
         x: 21
@@ -127,21 +127,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b84e5105263104a7fa87d6c6f72bd1e1
-      internalID: 1176706961
+      spriteID: 92567b6bd0adf4b189bfc2a072296714
+      internalID: 1195871623
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_02
+      name: Character_side_death3_NoHands-Sheet6_2
       rect:
         serializedVersion: 2
         x: 42
@@ -149,21 +149,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6a6c8b36811414f958ed2db22f25a8ae
-      internalID: 439081549
+      spriteID: 6fc4b29ac74384a719a2226ec35fe019
+      internalID: -986042189
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_03
+      name: Character_side_death3_NoHands-Sheet6_3
       rect:
         serializedVersion: 2
         x: 63
@@ -171,21 +171,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d862fe2545eca4b51ae173c52bdc355f
-      internalID: -1185979094
+      spriteID: 197f80e5fe7d34346857af5a401c440a
+      internalID: 1138200472
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_04
+      name: Character_side_death3_NoHands-Sheet6_4
       rect:
         serializedVersion: 2
         x: 84
@@ -193,21 +193,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0c8e05e7ae4824f9aa345be4d35bc79d
-      internalID: 1008483029
+      spriteID: 73f5f918eba5f45abac6eb0c951cd229
+      internalID: -990879285
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_05
+      name: Character_side_death3_NoHands-Sheet6_5
       rect:
         serializedVersion: 2
         x: 105
@@ -215,21 +215,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 647875b29e190435085cd4bc15956276
-      internalID: 1441098286
+      spriteID: b786c60215e194bb481b053ca55ce4cb
+      internalID: 1639833392
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side_death3_NoHands-Sheet6_06
+      name: Character_side_death3_NoHands-Sheet6_6
       rect:
         serializedVersion: 2
         x: 126
@@ -237,15 +237,15 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.2857143, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02c8a8fc151cf42319ecbab91bbe9082
-      internalID: -628261747
+      spriteID: b21fdfba61aad4d8ab1cbbba21bfd64a
+      internalID: -1602612671
       vertices: []
       indices: 
       edges: []
@@ -264,13 +264,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Character_side_death3_NoHands-Sheet6_00: 1094248785
-      Character_side_death3_NoHands-Sheet6_01: 1176706961
-      Character_side_death3_NoHands-Sheet6_02: 439081549
-      Character_side_death3_NoHands-Sheet6_03: -1185979094
-      Character_side_death3_NoHands-Sheet6_04: 1008483029
-      Character_side_death3_NoHands-Sheet6_05: 1441098286
-      Character_side_death3_NoHands-Sheet6_06: -628261747
+      Character_side_death3_NoHands-Sheet6_0: 1949835302
+      Character_side_death3_NoHands-Sheet6_1: 1195871623
+      Character_side_death3_NoHands-Sheet6_2: -986042189
+      Character_side_death3_NoHands-Sheet6_3: 1138200472
+      Character_side_death3_NoHands-Sheet6_4: -990879285
+      Character_side_death3_NoHands-Sheet6_5: 1639833392
+      Character_side_death3_NoHands-Sheet6_6: -1602612671
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_00
+      name: Character_side-left_death2-Sheet7_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 81a614c4da3f54e838a7e0e3692b11c3
-      internalID: -731845124
+      spriteID: d37dd0bd1de104a20b9b7f1b2807e931
+      internalID: 2063326394
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_01
+      name: Character_side-left_death2-Sheet7_1
       rect:
         serializedVersion: 2
         x: 21
@@ -127,21 +127,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b4babc8b8bd804288a35c8f754f924dc
-      internalID: 1521374594
+      spriteID: 73122440d02ca435694dd2d81c146022
+      internalID: 2046262521
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_02
+      name: Character_side-left_death2-Sheet7_2
       rect:
         serializedVersion: 2
         x: 42
@@ -149,21 +149,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bb0b3987c404241729913a88d7e7d36e
-      internalID: 94521532
+      spriteID: 8b3a54f22e56b47f4bbd1e8acc36ee9d
+      internalID: -1774988606
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_03
+      name: Character_side-left_death2-Sheet7_3
       rect:
         serializedVersion: 2
         x: 63
@@ -171,21 +171,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f41996d7cfa9146febf7ff6b9ff76f9d
-      internalID: 1718771344
+      spriteID: 7a1f22ed97ed844f99a83b750cd5ffb6
+      internalID: 1987104103
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_04
+      name: Character_side-left_death2-Sheet7_4
       rect:
         serializedVersion: 2
         x: 84
@@ -193,21 +193,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9baee58e8d0064e8b81f273206b83597
-      internalID: 503248266
+      spriteID: eb940ffd8b39c4376a6a5a1643ab3d16
+      internalID: -1810179180
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_05
+      name: Character_side-left_death2-Sheet7_5
       rect:
         serializedVersion: 2
         x: 105
@@ -215,21 +215,21 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 843ca03eff12a4420904a3bc9546c588
-      internalID: 1963966438
+      spriteID: 62c3c386661334dea94916bda5464f6b
+      internalID: 492700048
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Character_side-left_death2-Sheet7_06
+      name: Character_side-left_death2-Sheet7_6
       rect:
         serializedVersion: 2
         x: 126
@@ -237,15 +237,15 @@ TextureImporter:
         width: 21
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.7142857, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a0032d252bd8e4a328a8d263f47f883c
-      internalID: -408221179
+      spriteID: cb0cd8d9a315046979ec1d20d818076f
+      internalID: -2024511080
       vertices: []
       indices: 
       edges: []
@@ -264,13 +264,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Character_side-left_death2-Sheet7_00: -731845124
-      Character_side-left_death2-Sheet7_01: 1521374594
-      Character_side-left_death2-Sheet7_02: 94521532
-      Character_side-left_death2-Sheet7_03: 1718771344
-      Character_side-left_death2-Sheet7_04: 503248266
-      Character_side-left_death2-Sheet7_05: 1963966438
-      Character_side-left_death2-Sheet7_06: -408221179
+      Character_side-left_death2-Sheet7_0: 2063326394
+      Character_side-left_death2-Sheet7_1: 2046262521
+      Character_side-left_death2-Sheet7_2: -1774988606
+      Character_side-left_death2-Sheet7_3: 1987104103
+      Character_side-left_death2-Sheet7_4: -1810179180
+      Character_side-left_death2-Sheet7_5: 492700048
+      Character_side-left_death2-Sheet7_6: -2024511080
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
