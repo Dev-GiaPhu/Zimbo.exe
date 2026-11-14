@@ -590,6 +590,9 @@ GameObject:
   - component: {fileID: 1357920730838551796}
   - component: {fileID: 1585707759944869619}
   - component: {fileID: 1495888289133628511}
+  - component: {fileID: 629420446235826848}
+  - component: {fileID: 7433125775276094292}
+  - component: {fileID: 8629026909197231619}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -655,8 +658,8 @@ MonoBehaviour:
   gameplayCamera: {fileID: 0}
   visual: {fileID: 7955831589798202785}
   bodyAnimator: {fileID: 4669491349005375034}
+  weaponVisual: {fileID: 0}
   moveSpeed: 4
-  shootingSpeedMultiplier: 0.85
   shootingSlowDuration: 0.12
   maxVisualYaw: 30
   invertVisualYaw: 0
@@ -723,3 +726,63 @@ MonoBehaviour:
   logProjectileHits: 0
   logCombatSettings: 0
   showAmmoDebugHUD: 1
+--- !u!114 &629420446235826848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2c3f572bfc014bd1a9436d92aab69d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  baseMaxHealth: 100
+  foodDrinkHealingCap: 0.5
+  logHealthEvents: 0
+--- !u!114 &7433125775276094292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8425cbba5310843ff930a1462eb6f019, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerHealth: {fileID: 629420446235826848}
+  playerMovement: {fileID: 1357920730838551796}
+  bodyAnimator: {fileID: 4669491349005375034}
+  playerEquipment: {fileID: 1585707759944869619}
+  playerVisualAim: {fileID: 3772472669266259323}
+  weaponVisual: {fileID: 4108286900492116102}
+  weaponRenderer: {fileID: 4726262214504098844}
+  showBloodEffects: 0
+  deathPlaybackSpeed: 1
+  alignWeaponToDeathSide: 1
+  deathWeaponPositionOffset: {x: 0, y: 0, z: 0}
+  logDeath: 0
+--- !u!114 &8629026909197231619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 479c17dc281ee425fa6e678ae2e30bdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDebugHotkeys: 1
+  playerHealth: {fileID: 629420446235826848}
+  damageKey: 101
+  healKey: 102
+  resetKey: 103
+  instantDeathKey: 100
+  damageAmount: 25
+  healAmount: 25
+  logDebugActions: 1

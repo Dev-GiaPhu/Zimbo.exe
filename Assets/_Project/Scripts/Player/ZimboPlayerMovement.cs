@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,20 +13,48 @@ public class ZimboPlayerMovement : MonoBehaviour
     [SerializeField] private Transform visual;
     [SerializeField] private Animator bodyAnimator;
 
+    [Tooltip(
+        "PlayerEquipmentVisual trên Player: xác định đang cầm súng hay tay không.\n" +
+        "Để trống sẽ tự lấy trên cùng GameObject."
+    )]
+    [SerializeField] private PlayerEquipmentVisual playerEquipment;
+
+    [Tooltip(
+        "WeaponVisualDirection tại Player/Visual/Weapon: đọc WD đang cầm.\n" +
+        "Để trống sẽ tự tìm, kể cả khi Weapon bị tắt."
+    )]
+    [SerializeField] private WeaponVisualDirection weaponVisual;
+
     [Header("2. Di chuyển")]
 
+    [Tooltip(
+        "Tốc độ di chuyển gốc khi tay không. " +
+        "Khi cầm súng sẽ nhân hệ số trong WD."
+    )]
     [Min(0f)]
     [SerializeField] private float moveSpeed = 4f;
 
-    [Header("3. Làm chậm khi bắn")]
+    [Header("3. Cầm súng và bật lùi")]
 
-    [Tooltip("0.85 = Player còn 85% tốc độ khi bắn.")]
-    [Range(0.1f, 1f)]
-    [SerializeField] private float shootingSpeedMultiplier = 0.85f;
+    [Tooltip(
+        "Bật/tắt recoil của Player khi bắn. " +
+        "Không ảnh hưởng hệ số tốc độ khi đang cầm súng."
+    )]
+    [SerializeField] private bool enablePlayerRecoil = true;
 
-    [Tooltip("Thời gian giảm tốc sau mỗi lần bắn.")]
-    [Min(0f)]
-    [SerializeField] private float shootingSlowDuration = 0.12f;
+    [Tooltip(
+        "Bật log khi một phát bắn tạo recoil."
+    )]
+    [SerializeField] private bool logRecoil = false;
+
+    [Tooltip(
+        "Độ mạnh của quá trình giảm tốc bật lùi.\n" +
+        "1 = tốc độ giảm tuyến tính từ đầu đến 0 khi hết thời gian.\n" +
+        "2 = giảm nhanh hơn ở đầu, rất nhẹ ở cuối.\n" +
+        "Khoảng cách và thời gian vẫn lấy riêng từ từng WD."
+    )]
+    [Range(1f, 3f)]
+    [SerializeField] private float recoilDecelerationPower = 1f;
 
     [Header("4. Xoay Body 2.5D")]
 
@@ -63,7 +92,18 @@ public class ZimboPlayerMovement : MonoBehaviour
     private int activeAnimationHash;
     private string lastMissingAnimation = "";
 
-    private float shootingSlowUntil;
+    // Mỗi phát bắn có tiến trình recoil riêng.
+    // Bắn tiếp không reset thời gian của các phát trước.
+    private struct RecoilPulse
+    {
+        public Vector3 direction;
+        public float distance;
+        public float duration;
+        public float elapsed;
+    }
+
+    private readonly List<RecoilPulse> recoilPulses =
+        new List<RecoilPulse>();
 
     private void Awake()
     {
@@ -81,6 +121,15 @@ public class ZimboPlayerMovement : MonoBehaviour
 
             if (body)
                 bodyAnimator = body.GetComponent<Animator>();
+        }
+
+        if (!playerEquipment)
+            playerEquipment = GetComponent<PlayerEquipmentVisual>();
+
+        if (!weaponVisual)
+        {
+            weaponVisual =
+                GetComponentInChildren<WeaponVisualDirection>(true);
         }
 
         if (visual)
@@ -103,12 +152,182 @@ public class ZimboPlayerMovement : MonoBehaviour
         ApplyBodyYawImmediately();
     }
 
+    private void OnDisable()
+    {
+        // Không để recoil tiếp tục sau khi
+        // Player bị vô hiệu hóa hoặc chết.
+        recoilPulses.Clear();
+    }
+
+    private WeaponData GetEquippedGun()
+    {
+        if (!playerEquipment)
+            playerEquipment = GetComponent<PlayerEquipmentVisual>();
+
+        if (!weaponVisual)
+        {
+            weaponVisual =
+                GetComponentInChildren<WeaponVisualDirection>(true);
+        }
+
+        if (!playerEquipment ||
+            !playerEquipment.IsEquipped ||
+            !weaponVisual ||
+            !weaponVisual.gameObject.activeInHierarchy)
+        {
+            return null;
+        }
+
+        WeaponData data = weaponVisual.EquippedWeapon;
+
+        return data && !data.IsMelee ? data : null;
+    }
+
+    /// <summary>
+    /// API giữ tên cũ để tương thích ZimboWeaponCombat.
+    /// Hiện chỉ kích hoạt recoil, không giảm tốc khi bắn.
+    /// </summary>
     public void ApplyShootingSlowdown()
     {
-        shootingSlowUntil = Mathf.Max(
-            shootingSlowUntil,
-            Time.time + shootingSlowDuration
+        ApplyWeaponRecoil();
+    }
+
+    /// <summary>
+    /// Tạo một đợt bật lùi theo WD.
+    /// Mỗi phát giảm tốc độc lập, không reset các phát trước.
+    /// </summary>
+    public void ApplyWeaponRecoil()
+    {
+        if (!enablePlayerRecoil || !isActiveAndEnabled)
+            return;
+
+        WeaponData gun = GetEquippedGun();
+
+        if (!gun ||
+            gun.playerRecoilDistance <= 0f ||
+            gun.playerRecoilDuration <= 0f)
+        {
+            return;
+        }
+
+        Vector3 aim = AimDirectionWorldXZ;
+        aim.y = 0f;
+
+        if (aim.sqrMagnitude < 0.000001f)
+            return;
+
+        // Tính tổng quãng recoil chưa thực hiện
+        // để tuân thủ Stack Limit của WD.
+        float pendingDistance = 0f;
+
+        for (int i = 0; i < recoilPulses.Count; i++)
+        {
+            RecoilPulse pulse = recoilPulses[i];
+
+            float progress = Mathf.Clamp01(
+                pulse.elapsed / pulse.duration
+            );
+
+            pendingDistance += pulse.distance *
+                (1f - EvaluateRecoilProgress(progress));
+        }
+
+        float cap = gun.playerRecoilDistance *
+            Mathf.Max(1f, gun.playerRecoilStackLimit);
+
+        float allowedDistance = Mathf.Min(
+            gun.playerRecoilDistance,
+            Mathf.Max(0f, cap - pendingDistance)
         );
+
+        if (allowedDistance <= 0.00001f)
+            return;
+
+        // Lưu một recoil mới với thời gian riêng.
+        recoilPulses.Add(new RecoilPulse
+        {
+            direction = -aim.normalized,
+            distance = allowedDistance,
+            duration = gun.playerRecoilDuration,
+            elapsed = 0f
+        });
+
+        if (logRecoil)
+        {
+            Debug.Log(
+                "[Zimbo Recoil] " + gun.weaponName +
+                " | Quang duong=" +
+                allowedDistance.ToString("F3") +
+                " | Thoi gian=" +
+                gun.playerRecoilDuration.ToString("F2") +
+                " | Giam toc=" +
+                recoilDecelerationPower.ToString("F2"),
+                this
+            );
+        }
+    }
+
+    /// <summary>
+    /// Trả về tỷ lệ quãng đường đã dịch chuyển.
+    ///
+    /// p = 1: tốc độ giảm tuyến tính từ đầu đến 0.
+    /// p = 2: tốc độ giảm mạnh hơn ở đầu,
+    ///        giảm rất nhẹ ở cuối.
+    ///
+    /// Vận tốc luôn tiến về 0 khi t tiến đến 1.
+    /// </summary>
+    private float EvaluateRecoilProgress(float t)
+    {
+        t = Mathf.Clamp01(t);
+
+        return 1f - Mathf.Pow(
+            1f - t,
+            Mathf.Max(1f, recoilDecelerationPower) + 1f
+        );
+    }
+
+    private Vector3 CalculateRecoilVelocity(float deltaTime)
+    {
+        if (deltaTime <= 0f || recoilPulses.Count == 0)
+            return Vector3.zero;
+
+        Vector3 displacement = Vector3.zero;
+
+        // Mỗi recoil được cập nhật độc lập.
+        for (int i = recoilPulses.Count - 1; i >= 0; i--)
+        {
+            RecoilPulse pulse = recoilPulses[i];
+
+            float from = Mathf.Clamp01(
+                pulse.elapsed / pulse.duration
+            );
+
+            float to = Mathf.Clamp01(
+                (pulse.elapsed + deltaTime) / pulse.duration
+            );
+
+            // Tính đúng lượng dịch chuyển trong frame.
+            // Không cắt vận tốc đột ngột ở frame cuối.
+            float traveled =
+                EvaluateRecoilProgress(to) -
+                EvaluateRecoilProgress(from);
+
+            displacement +=
+                pulse.direction * pulse.distance * traveled;
+
+            pulse.elapsed += deltaTime;
+
+            if (pulse.elapsed >= pulse.duration)
+            {
+                recoilPulses.RemoveAt(i);
+            }
+            else
+            {
+                recoilPulses[i] = pulse;
+            }
+        }
+
+        return displacement / deltaTime;
     }
 
     private void UpdateMovement()
@@ -139,14 +358,25 @@ public class ZimboPlayerMovement : MonoBehaviour
         if (movement.sqrMagnitude > 1f)
             movement.Normalize();
 
-        float speedMultiplier =
-            Time.time < shootingSlowUntil
-            ? shootingSpeedMultiplier
+        WeaponData gun = GetEquippedGun();
+
+        float equippedSpeedMultiplier = gun
+            ? Mathf.Clamp(
+                gun.equippedMoveSpeedMultiplier,
+                0.1f,
+                1f
+            )
             : 1f;
 
-        controller.SimpleMove(
-            movement * moveSpeed * speedMultiplier
-        );
+        // Tốc độ đi bộ khi cầm súng lấy từ WD.
+        // Recoil chỉ cộng một vận tốc bật lùi riêng.
+        Vector3 velocity =
+            movement * moveSpeed * equippedSpeedMultiplier;
+
+        velocity += CalculateRecoilVelocity(Time.deltaTime);
+
+        // Chỉ gọi SimpleMove một lần mỗi frame.
+        controller.SimpleMove(velocity);
     }
 
     private void UpdateMouseAim()
@@ -165,16 +395,14 @@ public class ZimboPlayerMovement : MonoBehaviour
             transform.position
         );
 
-        if (!groundPlane.Raycast(ray, out float distance))
+        if (!groundPlane.Raycast(ray, out float distance) ||
+            distance < 0f)
+        {
             return;
-
-        if (distance < 0f)
-            return;
+        }
 
         Vector3 hitPoint = ray.GetPoint(distance);
-
-        Vector3 direction =
-            hitPoint - transform.position;
+        Vector3 direction = hitPoint - transform.position;
 
         direction.y = 0f;
 
@@ -189,8 +417,7 @@ public class ZimboPlayerMovement : MonoBehaviour
     {
         Vector3 aim = AimDirectionWorldXZ;
 
-        string nearestDirection =
-            GetNearestDirection(aim);
+        string nearestDirection = GetNearestDirection(aim);
 
         if (directionSwitchMargin <= 0f)
         {
@@ -229,8 +456,7 @@ public class ZimboPlayerMovement : MonoBehaviour
         string fallbackState =
             action + FacingDirection;
 
-        int stateHash =
-            FindAnimatorState(preferredState);
+        int stateHash = FindAnimatorState(preferredState);
 
         if (stateHash == 0)
             stateHash = FindAnimatorState(fallbackState);
@@ -243,8 +469,7 @@ public class ZimboPlayerMovement : MonoBehaviour
 
                 Debug.LogWarning(
                     "[Zimbo Animator] Không tìm thấy state: " +
-                    preferredState + " hoặc " +
-                    fallbackState,
+                    preferredState + " hoặc " + fallbackState,
                     this
                 );
             }
@@ -258,7 +483,6 @@ public class ZimboPlayerMovement : MonoBehaviour
             return;
 
         activeAnimationHash = stateHash;
-
         bodyAnimator.Play(stateHash, 0, 0f);
 
         if (logAnimationChanges)
@@ -273,15 +497,11 @@ public class ZimboPlayerMovement : MonoBehaviour
 
     private int FindAnimatorState(string shortName)
     {
-        if (!bodyAnimator ||
-            bodyAnimator.layerCount == 0)
+        if (!bodyAnimator || bodyAnimator.layerCount == 0)
             return 0;
 
-        string layerName =
-            bodyAnimator.GetLayerName(0);
-
         string fullPath =
-            layerName + "." + shortName;
+            bodyAnimator.GetLayerName(0) + "." + shortName;
 
         int hash = Animator.StringToHash(fullPath);
 
@@ -354,10 +574,13 @@ public class ZimboPlayerMovement : MonoBehaviour
         {
             case "Right":
                 return 0f;
+
             case "Up":
                 return 90f;
+
             case "Left":
                 return 180f;
+
             default:
                 return -90f;
         }

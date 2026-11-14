@@ -34,5 +34,9 @@ MonoBehaviour:
   projectileDamage: 10
   knockbackForce: 5
   deathVariant: 2
+  equippedMoveSpeedMultiplier: 0.5
+  playerRecoilDistance: 0.8
+  playerRecoilDuration: 0.2
+  playerRecoilStackLimit: 2
   meleeDamage: 15
   meleeRange: 1.2
