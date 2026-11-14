@@ -35,6 +35,22 @@
 - **KIỂM TRA NGÔN NGỮ TRƯỚC KHI COMMIT:** rà soát những tiêu đề/đoạn tiếng Anh mới xuất hiện; sửa sang tiếng Việt trước khi ghi. Nếu tài liệu quá lớn chưa thể dịch trọn trong một lần, **báo phạm vi thực sự đã chuyển và phần còn lại**, không khẳng định “đã Việt hóa toàn bộ” khi chưa kiểm tra.
 - **KHÔNG VIẾT TIẾNG ANH CHỈ VÌ HỒ SƠ TRƯỚC CÓ TIẾNG ANH.** Nội dung mới tiếp tục bằng tiếng Việt, không đổi cấu trúc đánh số/ID lịch sử, đường dẫn và tên kỹ thuật khi dịch. Quy tắc ngôn ngữ không tự cấp quyền sửa `main`, code, roadmap hoặc tài liệu chưa được ủy quyền.
 
+
+## 2B. Khi phát hiện sai sót — ưu tiên sửa và giao kết quả
+
+**YÊU CẦU TRỰC TIẾP CỦA NGƯỜI DÙNG:** Khi AI trả lời sai, làm sai, bỏ sót yêu cầu hoặc bàn giao sản phẩm không đúng quy tắc, nhiệm vụ tiếp theo là **sửa sai và cung cấp kết quả đã sửa**, không biến phản hồi thành một phần giải thích dài về lỗi của AI.
+
+1. **Làm trước, giải thích sau:** Đọc lại yêu cầu, quy tắc và nguồn hiện hành; xác định chính xác phần sai; sửa trực tiếp sản phẩm/tài liệu/code trong phạm vi quyền; sau đó giao lại kết quả hoàn chỉnh ngay trong phản hồi nếu có thể.
+2. **Không thay kết quả bằng lời xin lỗi:** Không chỉ xin lỗi, tự kiểm điểm, liệt kê điều khoản đã vi phạm, hứa lần sau sẽ làm đúng hoặc yêu cầu người dùng nhắc lại/yêu cầu sửa lần nữa. Có thể xác nhận lỗi bằng một câu ngắn, nhưng phần chính phải là sản phẩm đã được sửa.
+3. **Thu hồi bản sai khi cần:** Nếu bản code, file, hướng dẫn hoặc kết luận trước đó không đáng tin cậy, nói rõ không dùng bản đó; kiểm tra lại nguồn mới nhất và tạo bản thay thế đúng. Với yêu cầu sửa code, tiếp tục tuân thủ §5: gửi toàn bộ nội dung từng file cần thay trực tiếp trong chat, không dùng link tải xuống/ZIP thay cho mã nguồn.
+4. **Không sửa bằng phỏng đoán:** Trước khi sửa phải kiểm tra file gốc, phụ thuộc, GDD, Context, Roadmap, cấu hình và trạng thái repository liên quan theo các §§3–4, 9–10 và 11A. Nếu thiếu nguồn thiết yếu, dùng công cụ hiện có để mở lại nguồn chính xác; chỉ nêu phần không thể xác minh khi thực sự bị giới hạn.
+5. **Kết quả phải dùng được:** Bàn giao đủ nội dung, đường dẫn, bước áp dụng, thiết lập và kiểm thử cần thiết theo §12/§12A. Không chỉ mô tả dự định sửa hoặc đưa ra checklist thay cho việc sửa phần có thể làm ngay.
+6. **Báo trạng thái trung thực:** Phân biệt rõ phần đã sửa trong tài liệu/repository, code đã cung cấp, phần người dùng cần áp dụng, và phần chưa thể compile/test trong Unity. Không tuyên bố hoàn tất nếu chưa có bằng chứng.
+7. **Giải thích nguyên nhân chỉ khi cần:** Chỉ giải thích nguyên nhân, giới hạn hoặc rủi ro khi người dùng hỏi, hoặc khi thông tin đó cần thiết để dùng kết quả an toàn/đúng. Giữ phần giải thích ngắn, đặt sau kết quả; không để lời giải thích lấn át công việc.
+
+**Tiêu chí đạt:** Sau khi chỉ ra lỗi, người dùng nhận được bản sửa cụ thể ngay trong lượt đó, không phải tiếp tục yêu cầu AI “sửa lại” hoặc “gửi lại”.
+
+
 ## 3. Thứ tự nguồn sự thật và xử lý xung đột phiên bản
 
 Ưu tiên kiểm tra theo thứ tự:
