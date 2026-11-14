@@ -3748,3 +3748,11 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[BẢN ĐÍNH CHÍNH CỤ THỂ]** Đã tạo và giao nguyên file `Assets/_Project/Scripts/Enemies/ZimboAwarenessIndicator.cs` theo phiên bản SpriteRenderer + Face Camera có Tooltip tiếng Việt **chi tiết hơn cho cả 24 trường Inspector** (mỗi trường nêu ý nghĩa, đơn vị, ảnh hưởng, ví dụ, điều kiện). Đã so sánh bản trước/bản sau khi loại `[Tooltip]`: **mọi logic, API, tên field, giá trị mặc định và cấu trúc khác giống hệt**, không thay đổi gameplay. Đã kiểm tra tĩnh số lượng: 24/24 trường có Tooltip, cấu trúc ngoặc cân bằng. Chưa biên dịch hoặc chạy Unity; không thay đổi `main`/prefab. Người dùng phải rê chuột lên label trường Inspector để hiện tooltip; nếu không thấy cần xác nhận Unity compile và đúng script/component.
 
+## M03/2 — SỬA TOOLTIP KHÔNG HIỂN THỊ VÌ MIN ATTRIBUTE (15/11/2026)
+
+**[NGƯỜI DÙNG BÁO]** Không thấy Tooltip của riêng `suspiciousDisplaySeconds` và `alertedDisplaySeconds`; yêu cầu kiểm tra toàn bộ biến trong `ZimboAwarenessIndicator.cs`.
+
+**[ĐÃ TÌM ĐƯỢC NGUYÊN NHÂN VÀ GIAO FILE CHỈNH SỬA]** Đã kiểm tra bản nguồn đã giao `/mnt/data/ZimboAwarenessIndicator_Tooltips.cs`: có đúng 24 serialized fields và 24 `[Tooltip]`. Duy nhất hai field kể trên có `[Min(0f)]` ngoài Tooltip; Unity 6 có issue UUM-150176: với nhãn dài bị rút gọn, Inspector UI Toolkit có thể hiện nhãn thay vì nội dung Tooltip khi field có Min/Range attribute. Đã tạo phiên bản thay thế nguyên file `ZimboAwarenessIndicator.cs` chỉ bỏ 2 `[Min(0f)]` cho hai field đó; vẫn giữ OnValidate ép giá trị >=0, giữ nguyên toàn bộ 24 Tooltip và mọi mã logic. So sánh text cho thấy không có thay đổi nào khác. Đã kiểm tra tĩnh 24/24 Tooltip, cấu trúc dấu ngoặc, chưa compile/test Unity. Không tự sửa main hoặc prefab.
+
+**[TEST CẦN LÀM]** Thay file, đợi Unity compile, mở rộng chiều ngang Inspector để tên field không bị rút gọn rồi hover lên label; xác nhận hai Tooltip đầy đủ. Kiểm tra thời gian ?/!, Fade, Pop, Bob, Face Camera như trước, không cần reset reference Sprite. Nếu vấn đề chỉ ở nhãn bị cắt thì có thể khắc phục ngay bằng kéo rộng Inspector.
+
