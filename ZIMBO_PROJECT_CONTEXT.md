@@ -3756,3 +3756,8 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[TEST CẦN LÀM]** Thay file, đợi Unity compile, mở rộng chiều ngang Inspector để tên field không bị rút gọn rồi hover lên label; xác nhận hai Tooltip đầy đủ. Kiểm tra thời gian ?/!, Fade, Pop, Bob, Face Camera như trước, không cần reset reference Sprite. Nếu vấn đề chỉ ở nhãn bị cắt thì có thể khắc phục ngay bằng kéo rộng Inspector.
 
+## M03/2 — XÁC NHẬN ICON SPRITERENDERER ĐÃ HOẠT ĐỘNG (15/11/2026)
+
+**[NGƯỜI DÙNG XÁC NHẬN]** Sau khi áp dụng bản cuối `ZimboAwarenessIndicator.cs` dùng SpriteRenderer face camera, thời gian tự tắt theo `suspiciousDisplaySeconds`/`alertedDisplaySeconds` và chỉnh Tooltip Inspector cho hai trường này, người dùng xác nhận nguyên văn: “rồi mọi thứ hoạt động oke”. Ghi nhận **phần icon trạng thái M03/2 đã chạy ổn trong Unity local** theo xác nhận người dùng; không yêu cầu kiểm tra lại icon ở bước tiếp. Đây không phải bằng chứng toàn bộ M03 đã nghiệm thu hoặc code đã push lên `main`.
+
+**[BƯỚC KẾ TIẾP]** Người dùng cần tự commit/push checkpoint gameplay vào `main` sau khi nghiệm thu, tránh tự đẩy ghi đè code local. Tiếp tục M03/3: Q421 tránh chen chúc, phân tán tiếp cận Player nhiều hướng nhưng không chiến thuật nhóm phức tạp; Q423 ưu tiên đường vòng, chỉ phá vật cản thực sự phá được khi không còn đường. Cần kiểm tra script `ZimboEnemyMovement.cs` local mới nhất trước khi viết bản thay thế (GitHub main có thể không trùng local). Chưa xác nhận test M03/3.
