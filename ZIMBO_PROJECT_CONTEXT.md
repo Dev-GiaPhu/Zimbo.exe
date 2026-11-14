@@ -3697,3 +3697,20 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐỐI CHIẾU GDD]** Q419/Q430/Q431/Q432: nghe theo bán kính từng nguồn, không bị vật cản cản tiếng và chỉ suy đoán vùng rộng; Q433: ưu tiên Player khi còn nhìn thấy; Q435/Q436: chỉ cá thể trực tiếp nhìn thấy phát cảnh báo, người nhận không relay và chỉ điều tra vùng nghi ngờ; Q437: tiếng kêu cho Player khi đã gán clip. Giới hạn: ZimboEnemyHealth.HealthChanged hiện không chứa nguồn gây sát thương, nhánh điều tra Q427 hiện giả định nguồn damage là Player; cần xem xét khi hệ thống khác có thể gây damage.
 
 **[BƯỚC TEST TIẾP]** Play Mode thử nghe Pistol/Rifle/Shotgun/Bat/footsteps với các bán kính khác nhau, âm thanh xuyên tường nhưng không nhìn xuyên tường, bắn từ xa khi chưa nhìn, nhiều Zimbo A-B-C không truyền tiếp, không phân tâm khi truy đuổi, tiếng kêu có AudioClip. Hoàn thành các test mới và người dùng xác nhận thì nhắc commit trước khi mở mốc tiếp.
+
+
+## M03/2 — ĐÍNH CHÍNH VÀ BÀN GIAO BẢN THAY THẾ (15/11/2026)
+
+**[THU HỒI BẢN BÀN GIAO TRƯỚC]** Gói ZIP và Markdown được gửi ở phản hồi trước **không dùng làm bản triển khai**. Phản hồi đó đã không tuân thủ §5/§12A vì không gửi nguyên file code trực tiếp trong chat và chưa xác minh đủ các phụ thuộc. Các file trong gói cũ không được coi là code đã kiểm chứng.
+
+**[BẢN CODE THAY THẾ ĐƯỢC GỬI TRỰC TIẾP TRONG CHAT — CHƯA ÁP DỤNG/CHƯA TEST UNITY]**
+- Thay `Assets/_Project/Scripts/Enemies/ZimboEnemyMovement.cs`: nối M03/2 vào M03/1; bảo toàn đủ 21 trường Inspector cũ và API công khai `LookDirection`, `IsMoving`, `Target`, `CurrentMode`, `CanSeePlayer`, `LastSeenPosition`; bổ sung 17 trường mới cho thính giác, điều tra, cảnh báo, tiếng kêu và phản ứng khi bị damage.
+- Tạo `Assets/_Project/Scripts/Enemies/ZimboWorldNoiseSignals.cs`: lớp static phát sự kiện tiếng động và cảnh báo, không phải MonoBehaviour, không cần tạo GameObject.
+- Tạo `Assets/_Project/Scripts/Player/ZimboPlayerNoiseEmitter.cs`: gắn trên GameObject gốc Player; tự tìm `WeaponVisualDirection`, `ZimboPlayerMovement`, `CharacterController`; dùng `CurrentAttackEndTime` + `IsShootAnimationPlaying` để nhận đòn đã được chấp nhận, và vận tốc ngang để phát tín hiệu bước chân.
+- Tiếng kêu có công tắc và cooldown riêng, độc lập với bật/tắt chia sẻ cảnh báo AI. Nhiều tín hiệu điều tra/cảnh báo được giới hạn retarget để tránh liên tục reset đường đi.
+- Q427 hiện dùng `ZimboEnemyHealth.HealthChanged`; các callsite damage đã đối chiếu trong `ZimboWeaponCombat` (melee) và `ZimboProjectile` (projectile) là đòn Player. Nếu bổ sung nguồn damage không phải Player, phải bổ sung phân loại nguồn trước khi giữ hành vi này.
+
+**[ĐỐI CHIẾU]** GDD chính đã đọc trực tiếp bằng blob trên `ai-context`, bao gồm Q418–Q437; Roadmap M03; Project Context; M03/1 local; các file main `ZimboEnemyHealth.cs`, `ZimboEnemyVisual.cs`, `ZimboPlayerMovement.cs`, `WeaponVisualDirection.cs`, `ZimboWeaponCombat.cs`, `ZimboProjectile.cs`, `WeaponData.cs` và `PF_ZimboSmall.prefab`. Prefab Small hiện giữ nguyên các giá trị serialized M03/1; không yêu cầu sửa prefab Zimbo cho phần này. Player prefab cần thêm component `ZimboPlayerNoiseEmitter` vào GameObject gốc cùng `ZimboPlayerMovement`.
+
+**[TRẠNG THÁI]** Đã kiểm tra tĩnh số lượng trường serialized/API cũ được bảo toàn, dấu ngoặc và token C# bằng bộ phân tích từ vựng; **chưa compile bằng Unity, chưa chạy Play Mode và chưa kiểm thử gameplay**. Không sửa `main`, prefab, Scene hoặc code trên GitHub. Chỉ đánh dấu M03/2 hoàn thành sau khi người dùng áp dụng, chạy Unity và xác nhận.
+
