@@ -3687,3 +3687,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 - Test từ đằng trước/đằng sau, che bởi tường, sau mất dấu, Player chết, vô đường NavMesh, nhiều Zimbo; tránh đổi Vision Blocker Layers thành Nothing. Collider Player/Enemy bỏ qua đúng tầng Transform, các vật cản vật lý hợp lệ phải thuộc LayerMask.
 
 **[XÁC MINH]** Đã kiểm tra file chính và dependencies GitHub, kiểm tra sơ bộ cấu trúc code (brace 59 cặp) tại container, chưa compile Unity 6000.0.70f1 / Play Test. Không sửa gameplay `main` vì chưa cấp quyền ghi cụ thể; chờ người dùng tự test. Tin nhắn yêu cầu đã commit thủ công lên `feature/ai-project-memory`: `f88c2360c9ca63f9de9d4fef5895aa0e4dcac2d3`.
+
+## M03 — Enemy Movement hoàn thành, bắt đầu thính giác (15/11/2026)
+
+**[M03/1 — NGƯỜI DÙNG XÁC NHẬN HOÀN THÀNH]** Trong chat 15/11/2026, người dùng đã xác nhận phần Enemy Movement xong. Xem đây là xác nhận của người dùng đối với M03/1 về tầm nhìn/lang thang/truy đuổi/tìm kiếm. Chưa thấy code tương ứng trên main tính đến lần kiểm tra hiện tại (HEAD b69242e), cần nhắc người dùng tự commit/push checkpoint trước khi tiếp tục. Không hỏi lại test M03/1.
+
+**[M03/2 — ĐÃ CHUẨN BỊ CODE, CHƯA TEST UNITY]** Ba file giao để tự áp dụng tại local: Assets/_Project/Scripts/Enemies/ZimboEnemyMovement.cs (thay bản M03/1, giữ toàn bộ serialized fields/API cũ và thêm Investigating, vùng nghi ngờ, damage reaction, cảnh báo trực tiếp, audio); Assets/_Project/Scripts/Enemies/ZimboWorldNoiseSignals.cs (mới, static events không relay); Assets/_Project/Scripts/Player/ZimboPlayerNoiseEmitter.cs (mới, nhận ra attack đã chấp nhận qua WeaponVisualDirection.NextAttackTime, bán kính riêng từng loại súng, melee và footsteps). Không thay Combat/Health/Visual/WeaponData. Hiện chưa biên dịch hoặc chạy Play Mode; chưa gán AudioClip tiếng kêu; không đánh dấu M03/2 hoàn thành.
+
+**[ĐỐI CHIẾU GDD]** Q419/Q430/Q431/Q432: nghe theo bán kính từng nguồn, không bị vật cản cản tiếng và chỉ suy đoán vùng rộng; Q433: ưu tiên Player khi còn nhìn thấy; Q435/Q436: chỉ cá thể trực tiếp nhìn thấy phát cảnh báo, người nhận không relay và chỉ điều tra vùng nghi ngờ; Q437: tiếng kêu cho Player khi đã gán clip. Giới hạn: ZimboEnemyHealth.HealthChanged hiện không chứa nguồn gây sát thương, nhánh điều tra Q427 hiện giả định nguồn damage là Player; cần xem xét khi hệ thống khác có thể gây damage.
+
+**[BƯỚC TEST TIẾP]** Play Mode thử nghe Pistol/Rifle/Shotgun/Bat/footsteps với các bán kính khác nhau, âm thanh xuyên tường nhưng không nhìn xuyên tường, bắn từ xa khi chưa nhìn, nhiều Zimbo A-B-C không truyền tiếp, không phân tâm khi truy đuổi, tiếng kêu có AudioClip. Hoàn thành các test mới và người dùng xác nhận thì nhắc commit trước khi mở mốc tiếp.
