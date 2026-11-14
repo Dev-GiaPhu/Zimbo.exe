@@ -268,14 +268,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_ZimboSmall (2)
       objectReference: {fileID: 0}
-    - target: {fileID: 1504738102243696550, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
-      propertyPath: gameplayCamera
-      value: 
-      objectReference: {fileID: 330585545}
-    - target: {fileID: 8365186646690461423, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
-      propertyPath: logDamage
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 8977005536351269526, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.35
@@ -928,13 +920,13 @@ PrefabInstance:
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
-    - target: {fileID: 8365186646690461423, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
-      propertyPath: logDamage
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 5008062205237831997, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
+      propertyPath: gameplayCamera
+      value: 
+      objectReference: {fileID: 330585545}
     - target: {fileID: 8977005536351269526, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.28
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8977005536351269526, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_LocalPosition.y
@@ -942,7 +934,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8977005536351269526, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.11
+      value: -2.67
       objectReference: {fileID: 0}
     - target: {fileID: 8977005536351269526, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1174,14 +1166,6 @@ PrefabInstance:
     - target: {fileID: 829178611248063171, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_Name
       value: PF_ZimboSmall (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: 1504738102243696550, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
-      propertyPath: gameplayCamera
-      value: 
-      objectReference: {fileID: 330585545}
-    - target: {fileID: 8365186646690461423, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
-      propertyPath: logDamage
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8977005536351269526, guid: c00029cedd53c424a9de483888aaafbe, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1564,14 +1548,6 @@ PrefabInstance:
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
-    - target: {fileID: 7523732098630868754, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: logDirectionChanges
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7523732098630868754, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
-      propertyPath: logEveryFrameToConsole
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7690839421359051745, guid: 235f372ac49c7e04e9ddeeafbd07606b, type: 3}
       propertyPath: m_Name
       value: Player

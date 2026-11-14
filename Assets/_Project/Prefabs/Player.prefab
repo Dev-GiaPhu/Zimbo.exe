@@ -72,8 +72,8 @@ MonoBehaviour:
   weaponRenderer: {fileID: 4726262214504098844}
   recordSeconds: 20
   showOverlay: 0
-  logEveryFrameToConsole: 1
-  logDirectionChanges: 1
+  logEveryFrameToConsole: 0
+  logDirectionChanges: 0
 --- !u!1 &828380650443010199
 GameObject:
   m_ObjectHideFlags: 0
@@ -593,6 +593,7 @@ GameObject:
   - component: {fileID: 629420446235826848}
   - component: {fileID: 7433125775276094292}
   - component: {fileID: 8629026909197231619}
+  - component: {fileID: 4153078074856773080}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -789,3 +790,27 @@ MonoBehaviour:
   damageAmount: 25
   healAmount: 25
   logDebugActions: 1
+--- !u!114 &4153078074856773080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bd1cecf5f1245ffa6037686d1c4273, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponVisual: {fileID: 4108286900492116102}
+  playerMovement: {fileID: 1357920730838551796}
+  playerController: {fileID: 5886667878175856307}
+  pistolNoiseRadius: 12
+  rifleNoiseRadius: 18
+  shotgunNoiseRadius: 20
+  meleeNoiseRadius: 3
+  enableFootstepNoise: 1
+  footstepNoiseRadius: 1
+  footstepInterval: 0.5
+  footstepMinSpeed: 0.2
+  logNoiseEvents: 0

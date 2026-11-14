@@ -1,13 +1,11 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// M03/1: Zimbo di chuyển bằng CharacterController,
-/// NavMeshAgent chỉ tìm đường.
-/// Nhìn thấy Player -> truy đuổi; mất dấu -> đến vị trí
-/// thấy cuối, tìm kiếm; thất bại -> lang thang tự do.
-/// Thính giác và cảnh báo đồng loại làm ở bước M03 tiếp theo.
+/// M03/2: Giữ nguyên điều hướng/tầm nhìn/tìm kiếm của M03/1.
+/// Bổ sung nghe tiếng động, điều tra vùng nghi ngờ rộng,
+/// phản ứng khi bị tấn công, cảnh báo trực tiếp và tiếng kêu.
+/// NavMeshAgent tìm đường, CharacterController thực sự di chuyển.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(NavMeshAgent))]
@@ -18,7 +16,8 @@ public class ZimboEnemyMovement : MonoBehaviour
     {
         Wandering,
         Chasing,
-        Searching
+        Searching,
+        Investigating
     }
 
     [Header("1. Mục tiêu")]
@@ -160,17 +159,153 @@ public class ZimboEnemyMovement : MonoBehaviour
     [Min(0.5f)]
     [SerializeField] private float maxTravelToLastSeen = 12f;
 
-    [Header("6. Kiểm tra")]
+    [Header("6. Thính giác và vùng điều tra — Q419/Q430-Q433")]
 
     [Tooltip(
-        "Vẽ hình nón quan sát, điểm cuối thấy Player " +
-        "và điểm AI đang đi khi chọn Zimbo ở Scene View."
+        "Bật nhận tín hiệu tiếng động gameplay (súng, Bat, bước chân, nguồn khác).\n" +
+        "Mỗi nguồn phát có bán kính riêng; tường không cản tiếng theo Q431.\n" +
+        "Tắt chỉ vô hiệu hóa thính giác; tầm nhìn/cảnh báo đồng loại vẫn chạy."
+    )]
+    [SerializeField] private bool enableHearing = true;
+
+    [Tooltip(
+        "Bán kính NGHI NGỜ khi nghe tiếng động, không phải bán kính nghe.\n" +
+        "Đơn vị World; ví dụ 4 nghĩa là Zimbo chỉ suy đoán một vùng rộng,\n" +
+        "không biết tọa độ chính xác của nguồn hoặc Player.\n" +
+        "Tăng làm vị trí điều tra kém chính xác hơn; phải > 0."
+    )]
+    [Min(0.1f)]
+    [SerializeField] private float soundSuspicionRadius = 4f;
+
+    [Tooltip(
+        "Số giây Zimbo dò tìm quanh vùng nghi ngờ SAU KHI tới vùng.\n" +
+        "Kết thúc mà không nhìn thấy Player sẽ trở lại hành vi trước đó.\n" +
+        "Tăng giúp tìm lâu hơn nhưng có thể khiến AI bận điều tra lâu."
+    )]
+    [Min(0.1f)]
+    [SerializeField] private float investigationDuration = 6f;
+
+    [Tooltip(
+        "Bán kính đi đến các điểm kiểm tra quanh TÂM NGHI NGỜ, đơn vị World.\n" +
+        "Khác với Sound Suspicion Radius (độ thiếu chính xác của âm).\n" +
+        "Tăng giúp tìm rộng hơn nhưng tốn thêm đường đi NavMesh."
+    )]
+    [Min(0.5f)]
+    [SerializeField] private float investigationStepRadius = 4f;
+
+    [Tooltip(
+        "Thời gian tối đa cố đi tới tâm vùng nghi ngờ, đơn vị giây.\n" +
+        "Hết giờ sẽ quay về hành vi trước đó khi đường bị chặn/không hợp lệ."
+    )]
+    [Min(0.5f)]
+    [SerializeField] private float maxInvestigationTravel = 12f;
+
+    [Tooltip(
+        "Khoảng thời gian tối thiểu giữa các tín hiệu mới được phép đổi tâm điều tra (tiếng động hoặc cảnh báo đồng loại), tính bằng giây.\n" +
+        "Giúp tiếng súng liên tục hoặc nhiều Zimbo cùng phát cảnh báo không liên tục đặt lại đường đi.\n" +
+        "Không cản việc nhìn thấy Player; 0 = nhận mọi tín hiệu."
+    )]
+    [Min(0f)]
+    [SerializeField] private float investigationRetargetInterval = 0.8f;
+
+    [Header("7. Cảnh báo trực tiếp — Q420/Q435-Q437")]
+
+    [Tooltip(
+        "Cho phép cá thể này GỬI cảnh báo khi trực tiếp phát hiện Player bằng tầm nhìn hoặc nghe tín hiệu do Player phát ra.\n" +
+        "Cá thể chỉ NHẬN cảnh báo không được truyền tiếp theo Q435. Tắt mục này không ngăn nhận cảnh báo.\n" +
+        "Không ảnh hưởng việc truy đuổi khi cá thể tự nhìn thấy Player."
+    )]
+    [SerializeField] private bool enableDirectAlerts = true;
+
+    [Tooltip(
+        "Phạm vi truyền cảnh báo tính từ Zimbo trực tiếp phát hiện Player, đơn vị World.\n" +
+        "Các Zimbo trong phạm vi nhận vùng nghi ngờ rộng; không có relay.\n" +
+        "0 = không truyền tới cá thể khác. Không bị vật cản làm giảm."
+    )]
+    [Min(0f)]
+    [SerializeField] private float allyAlertRadius = 11f;
+
+    [Tooltip(
+        "Độ rộng vùng nghi ngờ Zimbo NHẬN cảnh báo dùng để điều tra.\n" +
+        "Đơn vị World, không phải bán kính truyền cảnh báo.\n" +
+        "Tăng làm thông tin cảnh báo kém chính xác hơn theo Q436."
+    )]
+    [Min(0.1f)]
+    [SerializeField] private float allySuspicionRadius = 5f;
+
+    [Tooltip(
+        "Khoảng nghỉ tối thiểu giữa các lần Zimbo gửi cảnh báo cho đồng loại, đơn vị giây.\n" +
+        "Tránh spam khi Zimbo liên tục phát hiện lại Player.\n" +
+        "Chỉ ảnh hưởng chia sẻ cảnh báo AI; tiếng kêu có thiết lập bật/tắt và thời gian chờ riêng. Không trì hoãn việc truy đuổi Player."
+    )]
+    [Min(0f)]
+    [SerializeField] private float directAlertCooldown = 4f;
+
+    [Tooltip(
+        "Bật/tắt tiếng kêu Player nghe được khi Zimbo trực tiếp phát hiện Player bằng tầm nhìn hoặc tiếng động do Player phát ra.\n" +
+        "Độc lập với Enable Direct Alerts: tắt chia sẻ cảnh báo AI không làm tắt tiếng kêu.\n" +
+        "Chưa gán AudioClip thì không có âm thanh thực tế."
+    )]
+    [SerializeField] private bool enableWarningCry = true;
+
+    [Tooltip(
+        "Khoảng nghỉ tối thiểu giữa hai lần phát tiếng kêu cảnh báo, tính bằng giây.\n" +
+        "Áp dụng giữa hai lần phát tiếng kêu khi Zimbo trực tiếp phát hiện lại Player.\n" +
+        "Tăng để giảm tiếng kêu lặp; đặt 0 để không giới hạn bởi thời gian chờ."
+    )]
+    [Min(0f)]
+    [SerializeField] private float warningCryCooldown = 4f;
+
+    [Tooltip(
+        "Clip tiếng kêu cảnh báo 3D mà Player nghe được khi Zimbo trực tiếp phát hiện Player.\n" +
+        "Nếu chưa gán clip, hệ thống AI vẫn hoạt động nhưng không phát tiếng.\n" +
+        "Khi gán AudioSource, nên đặt Spatial Blend = 1 để âm thanh phát từ vị trí Zimbo."
+    )]
+    [SerializeField] private AudioClip warningCryClip;
+
+    [Tooltip(
+        "AudioSource trên Zimbo dùng phát tiếng kêu khi trực tiếp phát hiện Player (nên đặt Spatial Blend = 1).\n" +
+        "Có thể để trống: script tìm AudioSource trên gốc Zimbo,\n" +
+        "nếu vẫn không có sẽ dùng PlayClipAtPoint ở vị trí hiện tại."
+    )]
+    [SerializeField] private AudioSource warningCrySource;
+
+    [Tooltip(
+        "Hệ số âm lượng phát tiếng kêu, khoảng 0..1.\n" +
+        "0 = im lặng, 1 = âm lượng clip gốc. Không thay bán kính cảnh báo AI."
+    )]
+    [Range(0f, 1f)]
+    [SerializeField] private float warningCryVolume = 0.8f;
+
+    [Header("8. Phản ứng khi nhận sát thương — Q427")]
+
+    [Tooltip(
+        "Khi Zimbo mất HP mà chưa nhìn thấy Player, đi điều tra vùng nghi ngờ.\n" +
+        "Các callsite melee/projectile của Player đã đối chiếu hiện gây damage từ Player.\n" +
+        "Bật để khi chưa nhìn thấy Player, Zimbo điều tra một vùng nghi ngờ quanh vị trí Player lúc nhận đòn.\n" +
+        "Nếu bổ sung nguồn sát thương từ môi trường hoặc AI khác, cần phân biệt nguồn trước khi tiếp tục dùng mặc định này."
+    )]
+    [SerializeField] private bool investigateWhenDamaged = true;
+
+    [Tooltip(
+        "Độ rộng vùng nghi ngờ quanh nơi Player gây đòn khi Zimbo bị đánh\n" +
+        "mà chưa nhìn thấy Player, đơn vị World.\n" +
+        "Không dùng tọa độ chính xác làm đích; chỉ lấy mẫu một vùng rộng."
+    )]
+    [Min(0.1f)]
+    [SerializeField] private float damageSuspicionRadius = 6f;
+
+    [Header("9. Kiểm tra")]
+
+    [Tooltip(
+        "Vẽ hình nón quan sát, vị trí nhìn thấy cuối, điểm AI đang đi và vùng điều tra khi chọn Zimbo ở Scene View.\n" +
+        "Chỉ phục vụ debug trong Editor, không ảnh hưởng logic hoặc hiệu năng gameplay đáng kể."
     )]
     [SerializeField] private bool showDebugGizmos = true;
 
     [Tooltip(
-        "Ghi Console khi Zimbo chuyển giữa " +
-        "Wandering, Chasing, Searching."
+        "Ghi Console khi Zimbo chuyển giữa Wandering, Chasing, Searching và Investigating.\n" +
+        "Chỉ bật khi debug vì nhiều Zimbo có thể tạo nhiều log trong Console."
     )]
     [SerializeField] private bool logStateChanges = false;
 
@@ -209,6 +344,38 @@ public class ZimboEnemyMovement : MonoBehaviour
     private Vector3 waypoint;
     private bool warnedAboutNavMesh;
 
+    // Vùng điều tra được lấy mẫu một lần khi nghe tin, không bám theo Player.
+    private Vector3 investigationCenter;
+    private bool reachedInvestigation;
+    private float investigationClock;
+    private float investigationTravelClock;
+    private float nextInvestigationRetargetTime;
+    private bool investigationIsPlayerRelated;
+    private float nextDirectAlertTime;
+    private float nextWarningCryTime;
+    private AwarenessMode resumeMode = AwarenessMode.Wandering;
+    private ZimboEnemyHealth ownHealth;
+
+    private void OnEnable()
+    {
+        ZimboWorldNoiseSignals.NoiseEmitted += OnWorldNoise;
+        ZimboWorldNoiseSignals.DirectAlertRaised += OnDirectAlert;
+
+        // Theo dõi HP hiện có mà không sửa logic damage đã hoàn thành.
+        ownHealth = GetComponent<ZimboEnemyHealth>();
+        if (ownHealth)
+            ownHealth.HealthChanged += OnOwnHealthChanged;
+    }
+
+    private void OnDisable()
+    {
+        // Gỡ tất cả static events: không giữ tham chiếu khi Zimbo chết/unload.
+        ZimboWorldNoiseSignals.NoiseEmitted -= OnWorldNoise;
+        ZimboWorldNoiseSignals.DirectAlertRaised -= OnDirectAlert;
+        if (ownHealth)
+            ownHealth.HealthChanged -= OnOwnHealthChanged;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -220,6 +387,9 @@ public class ZimboEnemyMovement : MonoBehaviour
         agent.updateUpAxis = false;
         agent.speed = moveSpeed;
         agent.stoppingDistance = 0f;
+
+        if (!warningCrySource)
+            warningCrySource = GetComponent<AudioSource>();
     }
 
     private void Start()
@@ -279,6 +449,10 @@ public class ZimboEnemyMovement : MonoBehaviour
                 UpdateSearching();
                 break;
 
+            case AwarenessMode.Investigating:
+                UpdateInvestigating();
+                break;
+
             default:
                 UpdateWandering();
                 break;
@@ -314,6 +488,9 @@ public class ZimboEnemyMovement : MonoBehaviour
             if (CurrentMode != AwarenessMode.Chasing)
             {
                 ChangeMode(AwarenessMode.Chasing);
+                // Nhánh này xử lý phát hiện bằng tầm nhìn.
+                // Phát hiện Player qua tiếng động được xử lý riêng trong OnWorldNoise.
+                RaiseDirectAlert(LastSeenPosition);
             }
         }
         else if (CurrentMode == AwarenessMode.Chasing)
@@ -341,6 +518,22 @@ public class ZimboEnemyMovement : MonoBehaviour
         }
 
         return !targetHealth || !targetHealth.IsDead;
+    }
+
+    /// <summary>
+    /// Làm mới kiểm tra tầm nhìn ngay khi có sự kiện tiếng động/cảnh báo/damage.
+    /// Tránh dùng cờ CanSeePlayer cũ trong tối đa một chu kỳ visionCheckInterval.
+    /// Nếu đã mất tầm nhìn, chuyển sang Searching để tín hiệu mới có thể điều tra
+    /// rồi quay lại đúng trạng thái tìm kiếm trước đó.
+    /// </summary>
+    private bool IsPlayerStillVisibleNow()
+    {
+        CanSeePlayer = HasValidTarget() && CheckPlayerVisible();
+
+        if (!CanSeePlayer && CurrentMode == AwarenessMode.Chasing)
+            ChangeMode(AwarenessMode.Searching);
+
+        return CanSeePlayer;
     }
 
     private bool CheckPlayerVisible()
@@ -562,6 +755,348 @@ public class ZimboEnemyMovement : MonoBehaviour
         }
 
         MoveTo(waypoint, waypointArrivalDistance);
+    }
+
+    // ========================================
+    // ĐIỀU TRA TIẾNG ĐỘNG, BỊ TẤN CÔNG, CẢNH BÁO
+    // ========================================
+
+    private void OnWorldNoise(ZimboNoiseSignal noise)
+    {
+        if (!enableHearing || !isActiveAndEnabled ||
+            (ownHealth && ownHealth.IsDead) ||
+            noise.radius <= 0f ||
+            Flat(noise.position - transform.position).sqrMagnitude >
+                noise.radius * noise.radius)
+            return;
+
+        // Nhận diện nguồn Player trước để phân biệt tiếng của Player với tiếng khác.
+        // Transform nguồn chỉ dùng nhận diện chủ thể, không dùng làm tọa độ điều tra.
+        bool playerNoise = TryAssignPlayerFromNoise(noise.source);
+
+        // CanSeePlayer là kết quả lần kiểm tra định kỳ trước đó.
+        // Khi có tiếng mới, kiểm tra lại ngay để không bỏ qua tiếng phát ra
+        // đúng lúc Player vừa khuất khỏi tầm nhìn.
+        if (CurrentMode == AwarenessMode.Chasing && CanSeePlayer &&
+            IsPlayerStillVisibleNow())
+        {
+            return;
+        }
+
+        // Theo Q433, khi vẫn đang truy dấu Player (Chasing/Searching),
+        // tiếng từ nguồn KHÁC không được kéo Zimbo rời mục tiêu.
+        // Tiếng do Player phát ra vẫn là manh mối hợp lệ và được điều tra.
+        if (IsStillTrackingPlayer() && !playerNoise)
+            return;
+
+        if (Time.time < nextInvestigationRetargetTime)
+            return;
+
+        nextInvestigationRetargetTime = Time.time +
+            Mathf.Max(0f, investigationRetargetInterval);
+
+        BeginInvestigation(
+            noise.position,
+            soundSuspicionRadius,
+            playerNoise
+        );
+
+        // Nếu tín hiệu thực sự phát ra từ Player (súng, Bat, bước chân),
+        // Zimbo đã trực tiếp nhận biết Player bằng thính giác theo Q419.
+        // Nó chỉ dùng vị trí tiếng động làm vùng nghi ngờ, không đuổi theo
+        // Transform Player hoặc đọc tọa độ Player để tìm đường.
+        if (playerNoise)
+        {
+            RaiseDirectAlert(noise.position);
+        }
+    }
+
+    /// <summary>
+    /// Q433: khi còn truy dấu Player, tiếng từ nguồn khác không được làm đổi mục tiêu.
+    /// Trạng thái Investigating vẫn được coi là đang truy dấu nếu nó sẽ quay lại Searching.
+    /// </summary>
+    private bool IsStillTrackingPlayer()
+    {
+        if (CurrentMode == AwarenessMode.Chasing ||
+            CurrentMode == AwarenessMode.Searching)
+        {
+            return true;
+        }
+
+        return CurrentMode == AwarenessMode.Investigating &&
+               (resumeMode == AwarenessMode.Searching ||
+                investigationIsPlayerRelated);
+    }
+
+    /// <summary>
+    /// Xác nhận tiếng động do Player phát ra và gán lại Target để lần kiểm tra
+    /// tầm nhìn kế tiếp có thể tiếp tục phát hiện Player. Transform chỉ dùng
+    /// nhận diện chủ thể; vị trí điều tra vẫn lấy từ noise.position đã phát ra.
+    /// </summary>
+    private bool TryAssignPlayerFromNoise(Transform noiseSource)
+    {
+        if (!noiseSource)
+            return false;
+
+        ZimboPlayerMovement player =
+            noiseSource.GetComponentInParent<ZimboPlayerMovement>();
+
+        if (!player || !player.isActiveAndEnabled)
+            return false;
+
+        target = player.transform;
+        targetHealth = target.GetComponent<ZimboPlayerHealth>();
+
+        return !targetHealth || !targetHealth.IsDead;
+    }
+
+    private void OnDirectAlert(ZimboDirectAlert signal)
+    {
+        if (!isActiveAndEnabled || signal.sender == this ||
+            (ownHealth && ownHealth.IsDead) ||
+            signal.radius <= 0f ||
+            Flat(signal.senderPosition - transform.position).sqrMagnitude >
+                signal.radius * signal.radius)
+            return;
+
+        // Người nhận chỉ có vùng nghi ngờ và KHÔNG truyền tiếp.
+        // Nếu vẫn nhìn thấy Player ngay tại thời điểm nhận thì tiếp tục truy đuổi.
+        if (CurrentMode == AwarenessMode.Chasing && CanSeePlayer &&
+            IsPlayerStillVisibleNow())
+        {
+            return;
+        }
+
+        // Dùng chung khoảng nghỉ với tín hiệu âm thanh để nhiều Zimbo
+        // phát cảnh báo cùng lúc không liên tục đặt lại tâm điều tra.
+        if (Time.time < nextInvestigationRetargetTime)
+            return;
+
+        nextInvestigationRetargetTime = Time.time +
+            Mathf.Max(0f, investigationRetargetInterval);
+
+        BeginInvestigation(
+            signal.reportedPosition,
+            allySuspicionRadius,
+            true
+        );
+    }
+
+    private void OnOwnHealthChanged(float currentHp, float maximumHp)
+    {
+        // Các callsite melee/projectile của Player đã đối chiếu hiện gây damage từ Player.
+        // Nếu bổ sung nguồn damage môi trường/AI về sau, cần truyền nguồn sát thương
+        // riêng thay vì tiếp tục mặc định mọi lần mất HP đều do Player.
+        if (!investigateWhenDamaged || currentHp <= 0f)
+            return;
+
+        // Chỉ bỏ qua phản ứng nếu Player vẫn thật sự nằm trong tầm nhìn lúc nhận damage.
+        if (CurrentMode == AwarenessMode.Chasing && CanSeePlayer &&
+            IsPlayerStillVisibleNow())
+        {
+            return;
+        }
+
+        FindPlayerIfNeeded();
+        if (!HasValidTarget())
+            return;
+
+        // Chỉ sử dụng vị trí ở THỜI ĐIỂM bị đánh để lấy vùng nhiễu.
+        // Không lưu tọa độ thật và không truy đuổi vị trí Player từ đây.
+        BeginInvestigation(
+            target.position,
+            damageSuspicionRadius,
+            true
+        );
+    }
+
+    private void RaiseDirectAlert(Vector3 reportedPlayerPosition)
+    {
+        if (!HasValidTarget())
+            return;
+
+        // Chia sẻ cảnh báo AI và phát tiếng kêu là hai chức năng độc lập.
+        // Tắt một chức năng không được vô hiệu hóa chức năng còn lại.
+        if (enableDirectAlerts &&
+            allyAlertRadius > 0f &&
+            Time.time >= nextDirectAlertTime)
+        {
+            nextDirectAlertTime = Time.time +
+                Mathf.Max(0f, directAlertCooldown);
+
+            // Chỉ Zimbo trực tiếp phát hiện Player bằng cảm biến hợp lệ mới gọi hàm này.
+            // Người nhận chỉ nhận một vùng nghi ngờ và không relay tiếp.
+            ZimboWorldNoiseSignals.EmitDirectAlert(
+                this,
+                transform.position,
+                reportedPlayerPosition,
+                allyAlertRadius
+            );
+        }
+
+        if (enableWarningCry &&
+            warningCryClip &&
+            warningCryVolume > 0f &&
+            Time.time >= nextWarningCryTime)
+        {
+            nextWarningCryTime = Time.time +
+                Mathf.Max(0f, warningCryCooldown);
+
+            // AudioSource gán trong Inspector được ưu tiên để giữ cấu hình âm thanh.
+            // Nếu không gán, PlayClipAtPoint tạo âm thanh 3D tạm tại vị trí Zimbo.
+            if (warningCrySource)
+            {
+                warningCrySource.PlayOneShot(
+                    warningCryClip,
+                    warningCryVolume
+                );
+            }
+            else
+            {
+                AudioSource.PlayClipAtPoint(
+                    warningCryClip,
+                    transform.position,
+                    warningCryVolume
+                );
+            }
+        }
+    }
+
+    private void BeginInvestigation(
+        Vector3 source,
+        float uncertaintyRadius,
+        bool playerRelated)
+    {
+        // Ghi nhận loại mục tiêu điều tra để Q433 có thể bỏ qua tiếng khác
+        // trong khi Zimbo vẫn đang theo dấu Player qua âm thanh/cảnh báo/damage.
+        investigationIsPlayerRelated = playerRelated;
+
+        // Trạng thái trước khi điều tra được lưu để quay về khi thất bại.
+        // Không coi tín hiệu gián tiếp là Chasing và không relay.
+        if (CurrentMode != AwarenessMode.Investigating)
+        {
+            if (CurrentMode == AwarenessMode.Searching ||
+                (CurrentMode == AwarenessMode.Chasing && !CanSeePlayer))
+            {
+                // Nếu đang mất dấu Player, sau điều tra phải tiếp tục luồng tìm kiếm,
+                // không được bỏ cuộc và chuyển nhầm sang lang thang.
+                resumeMode = AwarenessMode.Searching;
+            }
+            else
+            {
+                resumeMode = AwarenessMode.Wandering;
+            }
+            ChangeMode(AwarenessMode.Investigating);
+        }
+        else
+        {
+            hasWaypoint = false;
+            if (agent && agent.enabled && agent.isOnNavMesh)
+                agent.ResetPath();
+        }
+
+        Vector2 offset = Random.insideUnitCircle *
+            Mathf.Max(0.1f, uncertaintyRadius);
+
+        // Tâm tìm kiếm là điểm dự đoán lệch ngẫu nhiên từ vị trí phát tín hiệu.
+        // Sau khi chọn xong, không cập nhật lại tâm theo tọa độ Player.
+        Vector3 candidateCenter = source +
+            new Vector3(offset.x, 0f, offset.y);
+
+        // Chốt tâm vào một điểm NavMesh có đường đi hoàn chỉnh nếu tìm được.
+        // Nếu không snap, tâm có thể nằm ngoài NavMesh: Agent đi tới điểm đã
+        // SamplePosition nhưng phép kiểm tra khoảng cách vẫn so với tâm cũ,
+        // khiến Zimbo tưởng chưa tới và hết giờ điều tra dù đã đến gần nhất.
+        if (agent && agent.enabled && agent.isOnNavMesh &&
+            NavMesh.SamplePosition(
+                candidateCenter,
+                out NavMeshHit centerHit,
+                targetSampleDistance,
+                agent.areaMask
+            ) &&
+            agent.CalculatePath(centerHit.position, pathProbe) &&
+            pathProbe.status == NavMeshPathStatus.PathComplete)
+        {
+            investigationCenter = centerHit.position;
+        }
+        else
+        {
+            investigationCenter = candidateCenter;
+        }
+
+        reachedInvestigation = false;
+        investigationClock = 0f;
+        investigationTravelClock = 0f;
+        pauseUntil = 0f;
+        nextRepathTime = 0f;
+    }
+
+    private void UpdateInvestigating()
+    {
+        if (!reachedInvestigation)
+        {
+            investigationTravelClock += Time.deltaTime;
+
+            if (investigationTravelClock >= maxInvestigationTravel)
+            {
+                EndInvestigation();
+                return;
+            }
+
+            if (Flat(investigationCenter - transform.position).magnitude <=
+                waypointArrivalDistance)
+            {
+                reachedInvestigation = true;
+                hasWaypoint = false;
+                StopMoving();
+                return;
+            }
+
+            MoveTo(investigationCenter, waypointArrivalDistance);
+            return;
+        }
+
+        investigationClock += Time.deltaTime;
+        if (investigationClock >= investigationDuration)
+        {
+            EndInvestigation();
+            return;
+        }
+
+        if (hasWaypoint && HasReached(waypoint))
+        {
+            hasWaypoint = false;
+            pauseUntil = Time.time + Random.Range(0.2f, 0.65f);
+        }
+
+        if (Time.time < pauseUntil)
+        {
+            StopMoving();
+            return;
+        }
+
+        if (!hasWaypoint)
+        {
+            if (!TryFindReachablePoint(
+                investigationCenter, investigationStepRadius, out waypoint))
+            {
+                pauseUntil = Time.time + 0.5f;
+                StopMoving();
+                return;
+            }
+
+            hasWaypoint = true;
+            nextRepathTime = 0f;
+        }
+
+        MoveTo(waypoint, waypointArrivalDistance);
+    }
+
+    private void EndInvestigation()
+    {
+        ChangeMode(resumeMode);
+        investigationIsPlayerRelated = false;
+        StopMoving();
     }
 
     // ========================================
@@ -874,6 +1409,14 @@ public class ZimboEnemyMovement : MonoBehaviour
                     waypoint
                 );
             }
+
+            if (CurrentMode == AwarenessMode.Investigating)
+            {
+                Gizmos.color = Color.blue;
+                Gizmos.DrawWireSphere(
+                    investigationCenter, investigationStepRadius);
+                Gizmos.DrawLine(transform.position, investigationCenter);
+            }
         }
 
         Gizmos.color = Color.magenta;
@@ -923,5 +1466,17 @@ public class ZimboEnemyMovement : MonoBehaviour
 
         destinationAttempts =
             Mathf.Clamp(destinationAttempts, 1, 30);
+
+        soundSuspicionRadius = Mathf.Max(0.1f, soundSuspicionRadius);
+        investigationDuration = Mathf.Max(0.1f, investigationDuration);
+        investigationStepRadius = Mathf.Max(0.5f, investigationStepRadius);
+        maxInvestigationTravel = Mathf.Max(0.5f, maxInvestigationTravel);
+        investigationRetargetInterval = Mathf.Max(0f, investigationRetargetInterval);
+        allyAlertRadius = Mathf.Max(0f, allyAlertRadius);
+        allySuspicionRadius = Mathf.Max(0.1f, allySuspicionRadius);
+        directAlertCooldown = Mathf.Max(0f, directAlertCooldown);
+        warningCryCooldown = Mathf.Max(0f, warningCryCooldown);
+        warningCryVolume = Mathf.Clamp01(warningCryVolume);
+        damageSuspicionRadius = Mathf.Max(0.1f, damageSuspicionRadius);
     }
 }
