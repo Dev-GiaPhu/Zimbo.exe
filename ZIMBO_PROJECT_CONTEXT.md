@@ -3724,3 +3724,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[KIỂM THỬ CẦN THỰC HIỆN]** Không nghe/không thấy => ẩn; tiếng súng/Bat/bước chân sau tường => ? (không nhìn xuyên tường); trực tiếp nhìn => !; A thấy và cảnh báo B thì A !, B ? cho tới khi tự thấy; mất dấu thì ? theo tùy chọn và sau đó fade-out; Zimbo chết => icon ẩn; xoay camera thì biểu tượng luôn hướng camera. Chỉ đánh dấu hoàn thành sau khi người dùng áp dụng và xác nhận Play Mode.
 
+## M03/2 — ĐÍNH CHÍNH ICON: SPRITERENDERER + FACE CAMERA (15/11/2026)
+
+**[YÊU CẦU MỚI NHẤT — GHI ĐÈ PHƯƠNG ÁN TMP Ở PHẦN TRƯỚC]** Người dùng xác nhận sẽ tự chuẩn bị sprite icon và đặt trên đầu Zimbo bằng **SpriteRenderer**, icon phải **face camera**. Không dùng TextMeshPro hoặc auto-create child TMP cho chức năng icon này; bản `ZimboAwarenessIndicator.cs` TMP trước đó bị thay thế.
+
+**[BẢN THAY THẾ — ĐÃ TẠO CODE VÀ BÀN GIAO, CHƯA UNITY TEST]** Chỉ thay `Assets/_Project/Scripts/Enemies/ZimboAwarenessIndicator.cs` bằng phiên bản SpriteRenderer. Gắn script trên root `PF_ZimboSmall`; trong Prefab tạo child trực tiếp `FX_ZimboAwareness` (cùng cấp với `Visual`, KHÔNG là con `Visual` để tránh scale death). Gắn SpriteRenderer vào child, drag reference này vào trường `Icon Renderer` trên root. Hai Sprite (dấu hỏi/chấm than) kéo vào `Suspicious Sprite`/`Alerted Sprite`; script điều khiển `sprite`, màu alpha, pop, bob, vị trí overhead, sorting order và `transform.rotation = gameplayCamera.transform.rotation * Quaternion.Euler(offset)`. Giữ child active; script bật/tắt SpriteRenderer. Nếu không gán, chỉ tự tìm đúng child tên `FX_ZimboAwareness`, không bao giờ tự lấy SpriteRenderer body.
+
+**[QUY TẮC HIỂN THỊ]** `Investigating` và `Searching` (có thể tắt riêng) => ?; `Chasing` + `CanSeePlayer` => !; `Wandering`/chết => ẩn. Người chỉ nhận alert ở dạng vùng nghi ngờ giữ ?, không tự động chuyển !. Tùy chọn `Alert Icon On Heard Player` mặc định tắt; nếu bật thì chính Zimbo phát cảnh báo trực tiếp sau khi nghe tiếng Player có ! tạm thời theo event `ZimboWorldNoiseSignals.DirectAlertRaised`. Bản này **chỉ phụ thuộc API M03/2 local của user**, không viết lại AI/Health/Visual/Combat/NoiseEmitter.
+
+**[KIỂM THỬ]** Quan sát dấu ?, ! trong Play Mode, Zimbo nhận cảnh báo B chỉ ?, thay hai Sprite từ Inspector, quay camera nhiều góc, Pop/Bob/Fade, Zimbo death => tắt renderer ngay. Chưa compile/Play Test trong Unity; không chỉnh `main` hoặc prefab trên GitHub. Chỉ nhắc commit gameplay sau khi user xác nhận hoạt động.
+
