@@ -3714,3 +3714,13 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[TRẠNG THÁI]** Đã kiểm tra tĩnh số lượng trường serialized/API cũ được bảo toàn, dấu ngoặc và token C# bằng bộ phân tích từ vựng; **chưa compile bằng Unity, chưa chạy Play Mode và chưa kiểm thử gameplay**. Không sửa `main`, prefab, Scene hoặc code trên GitHub. Chỉ đánh dấu M03/2 hoàn thành sau khi người dùng áp dụng, chạy Unity và xác nhận.
 
+## M03/2 — ICON TRẠNG THÁI AI TRÊN ĐẦU ZIMBO (15/11/2026)
+
+**[YÊU CẦU NGƯỜI DÙNG]** Khi Zimbo phát hiện tiếng động cần icon dấu **?** phía trên đầu; khi trực tiếp nhìn thấy Player và phát cảnh báo cho các Zimbo khác cần icon dễ hiểu khác. Chọn **! màu đỏ**, icon ? màu vàng. Những Zimbo chỉ nhận cảnh báo/điều tra vẫn hiển thị ?, vì theo Q436 chưa biết Player chính xác. Không tạo câu GDD vi mô mới.
+
+**[CODE ĐÃ BÀN GIAO TRONG CHAT, CHƯA COMPILE/TEST UNITY]** Tạo **duy nhất** file `Assets/_Project/Scripts/Enemies/ZimboAwarenessIndicator.cs` (TextMeshPro 3D), gắn trên GameObject gốc `PF_ZimboSmall`; runtime tạo child `FX_ZimboAwareness_TMP` hướng về gameplay Camera. Dựa trên `ZimboEnemyMovement.CurrentMode` + `CanSeePlayer` của bản M03/2 local, không thay `ZimboEnemyMovement.cs`, `ZimboWorldNoiseSignals.cs`, Player Combat hay prefab trên GitHub. `Investigating`/tùy chọn `Searching` => ?, `Chasing` + nhìn thấy => !; trạng thái bình thường/đã chết => ẩn. Có tùy chọn riêng (mặc định tắt) để cho ! thoáng qua khi **chỉ nghe** tiếng Player nhưng chính Zimbo phát cảnh báo, mặc định vẫn là ? để nhất quán khi nghe vùng nghi ngờ.
+
+**[INSPECTOR]** Ký tự và màu riêng, font TMP tùy chọn, độ cao XYZ, font size, world scale, sorting order, hiệu ứng fade/pop/bob, thời gian flash; mọi trường serialized có Tooltip tiếng Việt. Không gán Canvas/HUD hoặc dùng Unity Legacy Text. Tôn trọng các thông số M03/2 trên prefab và không tự commit gameplay vào `main`.
+
+**[KIỂM THỬ CẦN THỰC HIỆN]** Không nghe/không thấy => ẩn; tiếng súng/Bat/bước chân sau tường => ? (không nhìn xuyên tường); trực tiếp nhìn => !; A thấy và cảnh báo B thì A !, B ? cho tới khi tự thấy; mất dấu thì ? theo tùy chọn và sau đó fade-out; Zimbo chết => icon ẩn; xoay camera thì biểu tượng luôn hướng camera. Chỉ đánh dấu hoàn thành sau khi người dùng áp dụng và xác nhận Play Mode.
+
