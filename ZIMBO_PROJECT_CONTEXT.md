@@ -3734,3 +3734,10 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 
 **[KIỂM THỬ]** Quan sát dấu ?, ! trong Play Mode, Zimbo nhận cảnh báo B chỉ ?, thay hai Sprite từ Inspector, quay camera nhiều góc, Pop/Bob/Fade, Zimbo death => tắt renderer ngay. Chưa compile/Play Test trong Unity; không chỉnh `main` hoặc prefab trên GitHub. Chỉ nhắc commit gameplay sau khi user xác nhận hoạt động.
 
+## M03/2 — SỬA ICON HIỂN THỊ VĨNH VIỄN (15/11/2026)
+
+**[LỖI DO NGƯỜI DÙNG BÁO]** Icon `?` hoặc `!` không biến mất sau một thời gian, vì script kiểm tra `AwarenessMode` + `CanSeePlayer` mỗi frame và giữ alpha=1 suốt khi trạng thái còn duy trì.
+
+**[ĐÃ SỬA VÀ BÀN GIAO FILE ĐẦY ĐỦ — CHƯA TEST UNITY]** Chỉ thay `Assets/_Project/Scripts/Enemies/ZimboAwarenessIndicator.cs` (SpriteRenderer + Face Camera). Giữ nguyên tên trường Inspector/serialized references và hiệu ứng cũ. Thêm `suspiciousDisplaySeconds` (mặc định 1.5s) và `alertedDisplaySeconds` (mặc định 1.2s), Tooltip tiếng Việt. Tách `observedState` của AI với `visibleUntil` của icon: khi trạng thái chuyển vào Investigating/Searching/Chasing-CanSeePlayer thì phát icon một lần và đặt thời gian hết hạn; không gia hạn mỗi frame nếu AI vẫn ở trạng thái đó. Hết hạn => Fade Out và tự tắt SpriteRenderer. Nếu AI mất trạng thái, Fade Out ngay. Khi chết/disable ẩn ngay; nếu mất dấu rồi thấy lại thì hiện icon mới. Tùy chọn `alertIconOnHeardPlayer` giữ `directAlertFlashSeconds` khi tự phát cảnh báo từ tiếng động. Không thay `ZimboEnemyMovement`, Health hoặc GameObject/prefab trên GitHub.
+
+**[BƯỚC TEST]** Player trong tầm nhìn liên tục > 1.2s => icon ! ẩn, Zimbo vẫn truy đuổi; khi vào Investigating lâu hơn 1.5s => ? ẩn dù còn điều tra; thử mất dấu/tìm lại, Fade Out = 0, thời gian icon = 0, chết, xoay camera. Chưa có bằng chứng chạy compiler/Play Mode. Không tự commit `main`.
