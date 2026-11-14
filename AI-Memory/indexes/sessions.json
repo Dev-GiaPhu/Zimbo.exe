@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 4,
+  "session_count": 5,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -76,6 +76,22 @@
         {
           "kind": "sender_identity",
           "reason": "Không có metadata xác thực owner/member trong nguồn hiện tại; người gửi được giữ là unattributed, không suy đoán."
+        }
+      ]
+    },
+    {
+      "session_id": "20261115T032000-5083bfce",
+      "session_path": "conversations/2026/11/15/20261115T032000-5083bfce",
+      "platform": "chatgpt",
+      "title": "M03 — icon nghi ngờ và phát hiện Player",
+      "created_at": "2026-11-15T03:20:23+07:00",
+      "event_count": 1,
+      "last_event_hash": "7dfb7e829f41c679d6e5c2e458e8fc663e6ba8f8fd4974aeb389eb6978e5a22c",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID cuộc trò chuyện/tin nhắn và thời điểm gửi gốc; recorded_at là lúc ghi, occurred_at=null."
         }
       ]
     }
