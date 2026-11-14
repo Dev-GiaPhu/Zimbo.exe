@@ -76,11 +76,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 0}
   moveSpeed: 1.4
-  detectionRange: 20
   stoppingDistance: 0.85
   repathInterval: 0.25
   targetSampleDistance: 1
+  detectionRange: 7
+  visionAngle: 120
+  eyeHeight: 0.4
+  playerViewHeight: 0.85
+  visionBlockerLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  visionCheckInterval: 0.12
+  wanderStepRadius: 6
+  waypointArrivalDistance: 0.6
+  wanderPauseMin: 0.3
+  wanderPauseMax: 5
+  destinationAttempts: 3
+  searchDuration: 6
+  searchRadius: 4
+  maxTravelToLastSeen: 12
   showDebugGizmos: 1
+  logStateChanges: 0
 --- !u!114 &1504738102243696550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -167,11 +183,11 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  deathHoldTime: 0.2
-  disappearMode: 3
-  disappearDuration: 0.35
-  finalScale: 0
-  blinkFrequency: 12
+  deathHoldTime: 2
+  disappearMode: 2
+  disappearDuration: 2
+  finalScale: 1
+  blinkFrequency: 2
   logDamage: 1
 --- !u!1 &2086032652100124875
 GameObject:

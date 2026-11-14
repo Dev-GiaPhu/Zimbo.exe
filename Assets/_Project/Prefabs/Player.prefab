@@ -658,10 +658,13 @@ MonoBehaviour:
   gameplayCamera: {fileID: 0}
   visual: {fileID: 7955831589798202785}
   bodyAnimator: {fileID: 4669491349005375034}
+  playerEquipment: {fileID: 0}
   weaponVisual: {fileID: 0}
   moveSpeed: 4
-  shootingSlowDuration: 0.12
-  maxVisualYaw: 30
+  enablePlayerRecoil: 1
+  logRecoil: 0
+  recoilDecelerationPower: 1
+  maxVisualYaw: 20
   invertVisualYaw: 0
   directionSwitchMargin: 1
   logAnimationChanges: 0
