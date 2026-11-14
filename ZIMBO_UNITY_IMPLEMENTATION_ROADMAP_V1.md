@@ -55,7 +55,7 @@ Các mã M00–M30 là thứ tự cố định đề xuất. Không bỏ qua m�
 
 **M06 — Zombie_Axe hoàn chỉnh.** Ném rìu, trạng thái có/không rìu, vị trí rìu thật trong World, thu hồi theo quy tắc đã chốt, tấn công, hit logic, HP/death; không biến trạng thái No-Axe thành loại Zimbo thứ tư. **Nghiệm thu:** mọi chuyển trạng thái rìu và chiến đấu chính xác, có thể lưu/khôi phục khi World rời tầm.
 
-- **M03/2 UI phản hồi trạng thái — [ĐÃ BÀN GIAO BẢN THAY THẾ, CHƯA TEST]:** Theo yêu cầu cập nhật, `ZimboAwarenessIndicator.cs` dùng **SpriteRenderer** trên child `FX_ZimboAwareness` do user tạo ở root `PF_ZimboSmall` (không dùng TMP); gán hai Sprite `?` và `!`, xoay icon face camera. `?` cho Investigating/(Searching tùy chọn); `!` khi Chasing trực tiếp nhìn thấy Player; Zimbo chỉ nhận alert hiện ?; ẩn khi lang thang/chết. Bản TMP trước đó **hết hiệu lực**. Script riêng, không sửa AI/Combat; nghiệm thu sau Play Mode.
+- **M03/2 UI phản hồi trạng thái — [NGƯỜI DÙNG XÁC NHẬN HOẠT ĐỘNG 15/11/2026]:** Theo yêu cầu cập nhật, `ZimboAwarenessIndicator.cs` dùng **SpriteRenderer** trên child `FX_ZimboAwareness` do user tạo ở root `PF_ZimboSmall` (không dùng TMP); gán hai Sprite `?` và `!`, xoay icon face camera. `?` cho Investigating/(Searching tùy chọn); `!` khi Chasing trực tiếp nhìn thấy Player; Zimbo chỉ nhận alert hiện ?; ẩn khi lang thang/chết. Bản TMP trước đó **hết hiệu lực**. Script riêng, không sửa AI/Combat; nghiệm thu sau Play Mode.
 
 ### B — WORLD VÀ TỒN TẠI DỮ LIỆU (M07–M09)
 
