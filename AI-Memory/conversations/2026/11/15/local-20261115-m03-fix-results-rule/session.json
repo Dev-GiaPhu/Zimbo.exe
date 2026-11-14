@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261115-m03-fix-results-rule",
+  "title": "Sửa bàn giao M03/2 và bổ sung quy tắc ưu tiên kết quả",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID tin nhắn/cuộc trò chuyện và thời điểm gửi gốc từ nền tảng; occurred_at=null, dùng ID cục bộ và thời điểm ghi."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có metadata xác thực owner/member trong nguồn hiện tại; người gửi được giữ là unattributed, không suy đoán."
+    }
+  ],
+  "created_at": "2026-11-15T01:58:00+07:00",
+  "event_count": 1,
+  "last_event_hash": "5f61440d675c25ae77ca617490e60e86b143d8f381f7e0e5a6872bcf6dc89760",
+  "attachments": [],
+  "segment_count": 0
+}

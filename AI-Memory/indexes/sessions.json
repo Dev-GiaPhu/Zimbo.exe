@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 3,
+  "session_count": 4,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -56,6 +56,26 @@
         {
           "kind": "historical_capture_gap",
           "reason": "This session captures only the verified current user message. Previous M01/M02 exchanges were not committed individually; it does not claim complete historical capture."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261115-m03-fix-results-rule",
+      "session_path": "conversations/2026/11/15/local-20261115-m03-fix-results-rule",
+      "platform": "chatgpt",
+      "title": "Sửa bàn giao M03/2 và bổ sung quy tắc ưu tiên kết quả",
+      "created_at": "2026-11-15T01:58:00+07:00",
+      "event_count": 1,
+      "last_event_hash": "5f61440d675c25ae77ca617490e60e86b143d8f381f7e0e5a6872bcf6dc89760",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID tin nhắn/cuộc trò chuyện và thời điểm gửi gốc từ nền tảng; occurred_at=null, dùng ID cục bộ và thời điểm ghi."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không có metadata xác thực owner/member trong nguồn hiện tại; người gửi được giữ là unattributed, không suy đoán."
         }
       ]
     }
