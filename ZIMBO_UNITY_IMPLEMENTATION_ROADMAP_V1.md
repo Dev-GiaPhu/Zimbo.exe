@@ -41,6 +41,14 @@ Các mã M00–M30 là thứ tự cố định đề xuất. Không bỏ qua m�
 
 **M03 — Zimbo nhận biết, tìm kiếm và cảnh báo (Q418–Q437).** Tiếp tục dùng NavMeshAgent tìm đường + CharacterController di chuyển; trạng thái phát hiện bằng hình nón có vật cản, tiếng động/vùng nghi ngờ rộng, điều tra, mất dấu/bỏ cuộc, mục tiêu ưu tiên, cảnh báo đàn **không truyền tiếp**, kêu cảnh báo Player nghe được, phản ứng khi bị bắn mà chưa phát hiện. **Nghiệm thu:** các luồng AI được test trên prefab thực, nhiều Zimbo cùng tồn tại, không biết chính xác vị trí Player nhờ cảnh báo gián tiếp.
 
+**Phân rã tiến độ M03 (15/11/2026):**
+- **M03/1 — [NGƯỜI DÙNG XÁC NHẬN HOÀN THÀNH TẠI LOCAL]:** hình nón tầm nhìn, truy đuổi, mất dấu, tìm kiếm và lang thang. Chưa có bằng chứng phần code này đã được đưa lên `main`; không suy ra trạng thái commit từ xác nhận chạy ở local.
+- **M03/2 — [ĐÃ GỬI BẢN CODE THAY THẾ TRỰC TIẾP TRONG CHAT, CHƯA ÁP DỤNG/CHƯA TEST]:** thính giác theo bán kính riêng từng nguồn, không bị vật cản chặn, điều tra vùng nghi ngờ, ưu tiên Player đang nhìn thấy, phản ứng Q427, cảnh báo trực tiếp không relay và tiếng kêu Q437. Chỉ gồm ba file: thay `ZimboEnemyMovement.cs`, tạo static `ZimboWorldNoiseSignals.cs`, tạo `ZimboPlayerNoiseEmitter.cs` gắn trên Player root. Không dùng gói ZIP bàn giao cũ đã bị thu hồi.
+- **M03/3 — [CHƯA TRIỂN KHAI]:** kiểm chứng/hoàn thiện Q421 tránh chen chúc bằng NavMeshAgent hiện có; chỉ bổ sung logic riêng nếu test nhiều Zimbo chứng minh tránh va chạm hiện tại chưa đáp ứng. Triển khai Q423 tìm đường vòng và phá vật cản khi thực sự cần sau khi kiểm tra hệ phá công trình của M08.
+- Q424–Q425 về mô phỏng khi Chunk Unload thuộc tích hợp M09; Q426 không yêu cầu khác biệt AI ngày/đêm; Q428–Q429 về tấn công và phá vật thể phải phối hợp các mốc M04–M08, không đánh dấu hoàn thành chỉ vì M03/2 có thính giác.
+
+
+
 **M04 — Zombie_Small chiến đấu đầy đủ.** First/Second Attack từ asset; khóa hướng/đứng yên khi tấn công, thời điểm gây damage và kiểm tra range/hướng, choáng/Knockback ngắt đúng GDD, HP/death/loot hook thực. **Nghiệm thu:** kẻ địch hoạt động từ nhận biết → đánh Player thật → hết HP → death, không gây sát thương sai frame hoặc sau khi chết.
 
 **M05 — Zombie_Big hoàn chỉnh.** Visual/animation, trạng thái AI kế thừa, cách đánh của Big dựa asset và GDD, damage, HP/Knockback/Death và hiệu suất. **Nghiệm thu:** Big hoạt động độc lập và cùng Small, không chỉ là thay Sprite/HP.
