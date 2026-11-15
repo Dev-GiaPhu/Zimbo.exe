@@ -1,107 +1,130 @@
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Inspector quản lý toàn bộ Sprite Animation của Zimbo.
+/// Custom Inspector cho ZimboEnemyVisualData.
 ///
-/// Idle, Walk, First-Attack và Death được gán
-/// trong cùng một Visual Data.
+/// Mọi Sprite Animation được lưu trong Visual Data.
+/// Tự xác định loại Zimbo dựa trên tên Visual Data:
+/// - ZV_ZimboSmall -> Zombie_Small
+/// - ZV_ZimboBig   -> Zombie_Big
+/// - ZV_ZimboAxe   -> Zombie_Axe
 ///
-/// M04/1: bổ sung First-Attack bốn hướng
-/// và Auto Find Sprite Sheet tương ứng.
-///
-/// Không ghi đè những mảng Sprite đã có frame.
+/// Auto Find:
+/// - Điền animation còn thiếu.
+/// - Sửa Sprite nhầm loại sau khi duplicate Visual Data.
+/// - Không ghi đè frame hợp lệ hoặc Sprite tùy chỉnh.
+/// - Không lấy Sprite loại khác làm fallback.
+/// - Giữ nguyên thứ tự animation và khả năng chỉnh tay.
 /// </summary>
 [CustomEditor(typeof(ZimboEnemyVisualData))]
 public class ZimboEnemyVisualDataEditor : Editor
 {
-    private static readonly string[] Directions =
-    {
-        "down", "up", "left", "right"
-    };
+    private const string EnemyArtFolder =
+        "Assets/_Project/Art/" +
+        "PostApocalypse_AssetPack_v1.1.2/Enemies";
 
-    private static readonly string[] Labels =
+    /// <summary>
+    /// Định nghĩa một animation trong Visual Data.
+    /// Không lưu Sprite thật trong Editor.
+    /// </summary>
+    private struct AnimationDefinition
     {
-        "DOWN", "UP", "LEFT", "RIGHT"
-    };
+        public string label;
+        public string framesField;
+        public string sourceField;
+        public string sheetToken;
 
-    // Thứ tự các cột phải khớp FrameFields,
-    // SourceFields và AnimationLabels.
-    //
-    // 0: Idle
-    // 1: Walk
-    // 2: First-Attack
-    // 3: First Death
-    // 4: Second Death
-    private static readonly string[,] SheetNames =
-    {
+        public AnimationDefinition(
+            string label,
+            string framesField,
+            string sourceField,
+            string sheetToken)
         {
-            "Zombie_Small_Down_Idle-Sheet6",
-            "Zombie_Small_Down_walk-Sheet6",
-            "Zombie_Small_Down_First-Attack-Sheet4",
-            null,
-            null
-        },
-        {
-            "Zombie_Small_Up_Idle-Sheet6",
-            "Zombie_Small_Up_Walk-Sheet6",
-            "Zombie_Small_Up_First-Attack-Sheet4",
-            null,
-            null
-        },
-        {
-            "Zombie_Small_Side-left_Idle-Sheet6",
-            "Zombie_Small_Side-left_Walk-Sheet6",
-            "Zombie_Small_Side-left_First-Attack-Sheet4",
-            "Zombie_Small_Side-left_First-Death-Sheet6",
-            "Zombie_Small_Side-left_Second-Death-Sheet7"
-        },
-        {
-            "Zombie_Small_Side_Idle-Sheet6",
-            "Zombie_Small_Side_Walk-Sheet6",
-            "Zombie_Small_Side_First-Attack-Sheet4",
-            "Zombie_Small_Side_First-Death-Sheet6",
-            "Zombie_Small_Side_Second-Death-Sheet7"
+            this.label = label;
+            this.framesField = framesField;
+            this.sourceField = sourceField;
+            this.sheetToken = sheetToken;
         }
-    };
+    }
 
-    private static readonly string[] FrameFields =
+    private static readonly string[] DirectionFields =
     {
-        "idle",
-        "walk",
-        "firstAttack",
-        "firstDeath",
-        "secondDeath"
+        "down",
+        "up",
+        "left",
+        "right"
     };
 
-    private static readonly string[] SourceFields =
+    private static readonly string[] DirectionLabels =
     {
-        "idleSource",
-        "walkSource",
-        "firstAttackSource",
-        "firstDeathSource",
-        "secondDeathSource"
+        "DOWN",
+        "UP",
+        "LEFT",
+        "RIGHT"
     };
 
-    private static readonly string[] AnimationLabels =
+    // Tên hướng chính xác trong các Sprite Sheet.
+    private static readonly string[] DirectionSheetTokens =
     {
-        "Idle",
-        "Walk",
-        "First-Attack",
-        "First Death",
-        "Second Death"
+        "Down",
+        "Up",
+        "Side-left",
+        "Side"
     };
 
+    private static readonly AnimationDefinition[] Animations =
+    {
+        new AnimationDefinition(
+            "Idle",
+            "idle",
+            "idleSource",
+            "Idle"
+        ),
+
+        new AnimationDefinition(
+            "Walk",
+            "walk",
+            "walkSource",
+            "Walk"
+        ),
+
+        new AnimationDefinition(
+            "First-Attack",
+            "firstAttack",
+            "firstAttackSource",
+            "First-Attack"
+        ),
+
+        new AnimationDefinition(
+            "First Death",
+            "firstDeath",
+            "firstDeathSource",
+            "First-Death"
+        ),
+
+        new AnimationDefinition(
+            "Second Death",
+            "secondDeath",
+            "secondDeathSource",
+            "Second-Death"
+        )
+    };
+
+    // Lưu trạng thái đóng/mở Inspector.
     private readonly bool[] directionOpen =
     {
-        true, false, false, false
+        true,
+        false,
+        false,
+        false
     };
 
-    // 4 hướng, 5 nhóm animation.
     private readonly bool[,] previewOpen =
         new bool[4, 5];
 
@@ -116,82 +139,129 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         EditorGUILayout.Space(8);
 
-        EditorGUILayout.HelpBox(
-            "Nguồn Sprite Animation duy nhất của Zimbo.\n" +
-            "Idle, Walk, First-Attack: 4 hướng.\n" +
-            "First/Second Death: chỉ Left và Right.\n\n" +
-            "Kéo Sprite Sheet vào từng ô để tự gán frame.\n" +
-            "Auto Find chỉ gán phần còn thiếu.\n" +
-            "Những frame đã gán trước đó được giữ nguyên.\n\n" +
-            "M04/1: Zombie_Small sử dụng First-Attack.\n" +
-            "Damage Frame và Attack FPS chỉnh ở " +
-            "ZimboEnemyAttack, không đặt Sprite tại đó.",
-            MessageType.Info
+        string enemyType = ResolveEnemyType(
+            target.name
         );
 
-        if (GUILayout.Button(
-            new GUIContent(
-                "AUTO FIND MISSING SPRITE SHEETS",
-                "Tìm tất cả Sprite Sheet Idle, Walk, " +
-                "First-Attack và Death còn thiếu.\n" +
-                "Chỉ gán khi mảng Sprite tương ứng trống.\n" +
-                "Không ghi đè các frame đã chỉnh thủ công."
-            ),
-            GUILayout.Height(32)))
+        if (string.IsNullOrEmpty(enemyType))
         {
-            int count = AutoFindMissing();
-
-            serializedObject.ApplyModifiedProperties();
-
-            EditorUtility.SetDirty(target);
-            AssetDatabase.SaveAssets();
-
-            Debug.Log(
-                "[Zimbo Enemy Visual] " +
-                "Đã gán thêm " + count +
-                " Sprite Sheets. " +
-                "Các frame cũ được giữ nguyên."
+            EditorGUILayout.HelpBox(
+                "Không nhận diện được loại Zimbo.\n\n" +
+                "Đặt tên Visual Data theo một trong ba dạng:\n" +
+                "ZV_ZimboSmall\n" +
+                "ZV_ZimboBig\n" +
+                "ZV_ZimboAxe\n\n" +
+                "Auto Find sẽ không hoạt động khi " +
+                "chưa xác định được loại.",
+                MessageType.Error
+            );
+        }
+        else
+        {
+            EditorGUILayout.HelpBox(
+                "Visual Data: " + target.name + "\n" +
+                "Loại Sprite: " + enemyType + "\n\n" +
+                "Auto Find tự tìm đúng sheet theo loại, " +
+                "hướng và animation.\n" +
+                "Có thể sửa các Sprite nhầm loại " +
+                "do nhân bản từ Visual Data khác.\n" +
+                "Frame hợp lệ và Sprite tùy chỉnh " +
+                "được giữ nguyên.",
+                MessageType.Info
             );
 
-            serializedObject.Update();
+            if (GUILayout.Button(
+                new GUIContent(
+                    "AUTO FIND / SYNC " + enemyType.ToUpperInvariant(),
+                    "Tự tìm Sprite Sheet theo đúng loại Zimbo.\n" +
+                    "Điền các animation đang trống.\n" +
+                    "Thay những frame lấy nhầm từ loại khác.\n" +
+                    "Không ghi đè frame hợp lệ hoặc tùy chỉnh.\n" +
+                    "Chỉ sửa Visual Data đang được chọn."
+                ),
+                GUILayout.Height(36)))
+            {
+                AutoFindAndSynchronize(enemyType);
+            }
         }
 
-        EditorGUILayout.Space(8);
+        EditorGUILayout.Space(10);
 
-        for (int i = 0; i < Directions.Length; i++)
+        // Giữ nguyên Inspector quản lý từng hướng.
+        for (int i = 0; i < DirectionFields.Length; i++)
+        {
             DrawDirection(i);
+        }
 
         if (serializedObject.ApplyModifiedProperties())
+        {
             EditorUtility.SetDirty(target);
+        }
     }
 
     /// <summary>
-    /// Vẽ toàn bộ các animation của một hướng.
-    /// Down/Up không hiển thị Death vì asset hiện tại
-    /// chỉ cung cấp Death cho hướng bên.
+    /// Xác định loại từ tên asset.
+    ///
+    /// StartsWith cũng hỗ trợ tên có hậu tố,
+    /// ví dụ ZV_ZimboBig_Test.
+    ///
+    /// Không mặc định Small khi tên không hợp lệ,
+    /// vì làm vậy sẽ gán nhầm dữ liệu.
     /// </summary>
-    private void DrawDirection(int index)
+    private static string ResolveEnemyType(
+        string visualDataName)
+    {
+        if (visualDataName.StartsWith(
+            "ZV_ZimboSmall",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return "Zombie_Small";
+        }
+
+        if (visualDataName.StartsWith(
+            "ZV_ZimboBig",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return "Zombie_Big";
+        }
+
+        if (visualDataName.StartsWith(
+            "ZV_ZimboAxe",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return "Zombie_Axe";
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Hiển thị một hướng animation.
+    ///
+    /// Idle, Walk và First-Attack dùng 4 hướng.
+    /// Death của asset hiện tại chỉ có Left và Right.
+    /// </summary>
+    private void DrawDirection(int directionIndex)
     {
         EditorGUILayout.Space(5);
 
-        directionOpen[index] = EditorGUILayout.Foldout(
-            directionOpen[index],
-            new GUIContent(
-                Labels[index],
-                "Mở nhóm Sprite Animation hướng " +
-                Labels[index] + ".\n" +
-                "Mọi frame thuộc hướng này " +
-                "được quản lý trong cùng Visual Data."
-            ),
-            true
-        );
+        directionOpen[directionIndex] =
+            EditorGUILayout.Foldout(
+                directionOpen[directionIndex],
+                new GUIContent(
+                    DirectionLabels[directionIndex],
+                    "Mở nhóm Sprite Animation hướng " +
+                    DirectionLabels[directionIndex] + "."
+                ),
+                true
+            );
 
-        if (!directionOpen[index])
+        if (!directionOpen[directionIndex])
             return;
 
         SerializedProperty group =
             serializedObject.FindProperty(
-                Directions[index]
+                DirectionFields[directionIndex]
             );
 
         if (group == null)
@@ -199,42 +269,60 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         EditorGUI.indentLevel++;
 
-        DrawAnimation(group, index, 0);
-        DrawAnimation(group, index, 1);
-
-        // First-Attack được dùng ở cả bốn hướng.
-        DrawAnimation(group, index, 2);
-
-        // Giữ nguyên giới hạn Death của asset.
-        if (index == 2 || index == 3)
+        for (int animationIndex = 0;
+             animationIndex < Animations.Length;
+             animationIndex++)
         {
-            EditorGUILayout.Space(4);
+            if (!IsSupportedDirection(
+                directionIndex,
+                animationIndex))
+            {
+                continue;
+            }
 
-            DrawAnimation(group, index, 3);
-            DrawAnimation(group, index, 4);
+            DrawAnimation(
+                group,
+                directionIndex,
+                animationIndex
+            );
         }
 
         EditorGUI.indentLevel--;
     }
 
     /// <summary>
-    /// Một nhóm gồm nguồn Sprite Sheet và các frame.
-    /// Tất cả đều được ghi vào Visual Data,
-    /// không ghi vào script Attack hoặc Movement.
+    /// Death chỉ dùng hướng Left và Right.
+    /// Các animation khác dùng đủ bốn hướng.
+    /// </summary>
+    private static bool IsSupportedDirection(
+        int directionIndex,
+        int animationIndex)
+    {
+        bool isDeath = animationIndex >= 3;
+
+        return !isDeath || directionIndex >= 2;
+    }
+
+    /// <summary>
+    /// Hiển thị nguồn Sprite Sheet và mảng frame.
+    /// Giữ thao tác kéo thả, cập nhật và chỉnh tay.
     /// </summary>
     private void DrawAnimation(
         SerializedProperty group,
         int directionIndex,
         int animationIndex)
     {
+        AnimationDefinition definition =
+            Animations[animationIndex];
+
         SerializedProperty frames =
             group.FindPropertyRelative(
-                FrameFields[animationIndex]
+                definition.framesField
             );
 
         SerializedProperty source =
             group.FindPropertyRelative(
-                SourceFields[animationIndex]
+                definition.sourceField
             );
 
         if (frames == null || source == null)
@@ -245,7 +333,7 @@ public class ZimboEnemyVisualDataEditor : Editor
         );
 
         EditorGUILayout.LabelField(
-            AnimationLabels[animationIndex],
+            definition.label,
             EditorStyles.boldLabel
         );
 
@@ -255,11 +343,10 @@ public class ZimboEnemyVisualDataEditor : Editor
             EditorGUILayout.ObjectField(
                 new GUIContent(
                     "Sprite Sheet",
-                    "Kéo Texture2D Sprite Sheet " +
-                    "hoặc một Sprite thuộc sheet vào đây.\n" +
-                    "Editor sẽ lấy tất cả các Sprite " +
-                    "đã Slice trong sheet và sắp theo thứ tự.\n" +
-                    "Chỉ thay đổi nhóm animation hiện tại."
+                    "Nguồn Sprite Sheet của animation này.\n" +
+                    "Có thể kéo Texture2D hoặc Sprite thuộc sheet.\n" +
+                    "Kéo thủ công sẽ cập nhật frame của nhóm này.\n" +
+                    "Không sửa các animation khác."
                 ),
                 source.objectReferenceValue,
                 typeof(UnityEngine.Object),
@@ -270,8 +357,7 @@ public class ZimboEnemyVisualDataEditor : Editor
         {
             if (selected == null)
             {
-                // Xóa tham chiếu nguồn không tự xóa
-                // các frame đang được gán.
+                // Xóa nguồn nhưng giữ frame đã gán.
                 source.objectReferenceValue = null;
             }
             else if (
@@ -279,13 +365,17 @@ public class ZimboEnemyVisualDataEditor : Editor
                 selected is Sprite)
             {
                 if (FillFrames(selected, frames))
-                    source.objectReferenceValue = selected;
+                {
+                    source.objectReferenceValue =
+                        selected;
+                }
             }
             else
             {
                 Debug.LogWarning(
-                    "[Zimbo Enemy Visual] " +
-                    "Chỉ nhận Texture2D hoặc Sprite."
+                    "[Zimbo Visual Data] " +
+                    "Chỉ nhận Texture2D hoặc Sprite.",
+                    target
                 );
             }
         }
@@ -304,11 +394,9 @@ public class ZimboEnemyVisualDataEditor : Editor
             if (GUILayout.Button(
                 new GUIContent(
                     "Cập nhật",
-                    "Đọc lại toàn bộ frame từ Sprite Sheet " +
-                    "đang gán cho nhóm này.\n" +
-                    "Có thể thay thế thứ tự frame " +
-                    "đã chỉnh thủ công trong nhóm hiện tại.\n" +
-                    "Không thay đổi các animation khác."
+                    "Đọc lại frame từ Sprite Sheet đã gán.\n" +
+                    "Thay thế frame trong nhóm hiện tại.\n" +
+                    "Không ảnh hưởng các nhóm khác."
                 ),
                 GUILayout.Width(90)))
             {
@@ -331,10 +419,9 @@ public class ZimboEnemyVisualDataEditor : Editor
             ],
             new GUIContent(
                 "Xem / Chỉnh Frames",
-                "Mở danh sách Sprite đã được gán.\n" +
-                "Có thể chỉnh trực tiếp từng frame.\n" +
-                "Thứ tự phần tử chính là " +
-                "thứ tự phát animation."
+                "Xem và chỉnh danh sách Sprite.\n" +
+                "Thứ tự phần tử quyết định thứ tự phát.\n" +
+                "Frame đầu tiên có Index = 0."
             ),
             true
         );
@@ -347,10 +434,10 @@ public class ZimboEnemyVisualDataEditor : Editor
                 frames,
                 new GUIContent(
                     "Sprites",
-                    "Danh sách các frame trong Visual Data.\n" +
-                    "Index 0 là frame đầu tiên.\n" +
-                    "Thêm, xóa hoặc đổi thứ tự Sprite " +
-                    "sẽ thay đổi animation tương ứng."
+                    "Danh sách Sprite của animation.\n" +
+                    "Có thể thay đổi từng frame thủ công.\n" +
+                    "Auto Find sẽ giữ nguyên frame " +
+                    "hợp lệ và Sprite tùy chỉnh."
                 ),
                 true
             );
@@ -360,79 +447,205 @@ public class ZimboEnemyVisualDataEditor : Editor
     }
 
     /// <summary>
-    /// Tự tìm các nhóm Sprite còn thiếu.
-    /// Không ghi đè một mảng đã có Sprite.
+    /// Tìm và đồng bộ Sprite của đúng loại Zimbo.
+    ///
+    /// Khi duplicate Visual Data Small thành Big:
+    /// - Frame Small bị nhận diện là sai loại.
+    /// - Frame Big tương ứng được tự động thay thế.
+    ///
+    /// Những frame đúng loại hoặc Sprite tùy chỉnh
+    /// không bị ghi đè.
     /// </summary>
-    private int AutoFindMissing()
+    private void AutoFindAndSynchronize(
+        string enemyType)
     {
-        int assigned = 0;
+        string folder =
+            EnemyArtFolder + "/" + enemyType;
 
-        for (int direction = 0;
-             direction < Directions.Length;
-             direction++)
+        if (!AssetDatabase.IsValidFolder(folder))
+        {
+            Debug.LogError(
+                "[Zimbo Visual Data] " +
+                "Không tồn tại thư mục Sprite: " +
+                folder,
+                target
+            );
+
+            return;
+        }
+
+        // Chỉ quét AssetDatabase một lần mỗi lần nhấn.
+        List<Texture2D> sheets =
+            CollectSpriteSheets(folder);
+
+        int assignedCount = 0;
+        int repairedCount = 0;
+        int sourceUpdatedCount = 0;
+        int missingCount = 0;
+
+        for (int directionIndex = 0;
+             directionIndex < DirectionFields.Length;
+             directionIndex++)
         {
             SerializedProperty group =
                 serializedObject.FindProperty(
-                    Directions[direction]
+                    DirectionFields[directionIndex]
                 );
 
             if (group == null)
                 continue;
 
-            for (int animation = 0;
-                 animation < FrameFields.Length;
-                 animation++)
+            for (int animationIndex = 0;
+                 animationIndex < Animations.Length;
+                 animationIndex++)
             {
-                string sheetName =
-                    SheetNames[direction, animation];
-
-                if (string.IsNullOrEmpty(sheetName))
+                if (!IsSupportedDirection(
+                    directionIndex,
+                    animationIndex))
+                {
                     continue;
+                }
+
+                AnimationDefinition definition =
+                    Animations[animationIndex];
 
                 SerializedProperty frames =
                     group.FindPropertyRelative(
-                        FrameFields[animation]
+                        definition.framesField
                     );
 
                 SerializedProperty source =
                     group.FindPropertyRelative(
-                        SourceFields[animation]
+                        definition.sourceField
                     );
 
                 if (frames == null || source == null)
                     continue;
 
-                // Bảo vệ những animation đã setup.
-                if (frames.arraySize > 0)
+                // Ví dụ:
+                // Zombie_Big_Down_Idle-Sheet6
+                // Zombie_Axe_Side_First-Attack-Sheet7
+                string expectedPrefix =
+                    enemyType + "_" +
+                    DirectionSheetTokens[directionIndex] +
+                    "_" +
+                    definition.sheetToken +
+                    "-Sheet";
+
+                bool hasFrames = frames.arraySize > 0;
+
+                bool needsRepair =
+                    HasMissingOrWrongFrames(
+                        frames,
+                        expectedPrefix
+                    );
+
+                bool needsSourceUpdate =
+                    source.objectReferenceValue == null ||
+                    IsKnownWrongSource(
+                        source.objectReferenceValue,
+                        expectedPrefix
+                    );
+
+                // Đã có frame đúng loại và nguồn đúng:
+                // tuyệt đối không ghi đè dữ liệu.
+                if (!needsRepair &&
+                    !needsSourceUpdate)
+                {
                     continue;
+                }
 
-                Texture2D sheet =
-                    FindSheet(sheetName);
+                Texture2D correctSheet =
+                    FindMatchingSheet(
+                        sheets,
+                        expectedPrefix
+                    );
 
-                if (!sheet)
+                if (!correctSheet)
+                {
+                    // Nếu có Sprite chắc chắn sai loại,
+                    // xóa chúng thay vì giữ Sprite Small
+                    // trong Visual Data Big.
+                    if (hasFrames && needsRepair &&
+                        HasKnownWrongFrames(
+                            frames,
+                            expectedPrefix))
+                    {
+                        frames.ClearArray();
+                        source.objectReferenceValue = null;
+                    }
+
+                    missingCount++;
                     continue;
+                }
 
-                if (!FillFrames(sheet, frames))
-                    continue;
+                if (needsRepair)
+                {
+                    bool success = FillFrames(
+                        correctSheet,
+                        frames
+                    );
 
-                source.objectReferenceValue = sheet;
-                assigned++;
+                    if (!success)
+                    {
+                        missingCount++;
+                        continue;
+                    }
+
+                    source.objectReferenceValue =
+                        correctSheet;
+
+                    if (hasFrames)
+                        repairedCount++;
+                    else
+                        assignedCount++;
+                }
+                else if (needsSourceUpdate)
+                {
+                    // Mảng frame đang hợp lệ.
+                    // Chỉ sửa nguồn bị trống hoặc nhầm.
+                    source.objectReferenceValue =
+                        correctSheet;
+
+                    sourceUpdatedCount++;
+                }
             }
         }
 
-        return assigned;
+        serializedObject.ApplyModifiedProperties();
+
+        EditorUtility.SetDirty(target);
+        AssetDatabase.SaveAssets();
+
+        Debug.Log(
+            "[Zimbo Visual Data] " +
+            target.name + " / " + enemyType +
+            "\nGán mới: " + assignedCount +
+            "\nSửa frame nhầm loại: " + repairedCount +
+            "\nCập nhật nguồn: " + sourceUpdatedCount +
+            "\nKhông tìm thấy sheet: " + missingCount,
+            target
+        );
+
+        serializedObject.Update();
     }
 
     /// <summary>
-    /// Tìm Texture2D đúng tên.
-    /// Không chọn kết quả gần đúng để tránh gán
-    /// sprite thuộc animation hoặc nhân vật khác.
+    /// Đọc toàn bộ Texture2D PNG của đúng thư mục Zimbo.
+    ///
+    /// Không quét thư mục Zombie khác.
+    /// Không lấy GIF hoặc Texture ngoài thư mục
+    /// Sprite Sheet của loại đã chọn.
     /// </summary>
-    private static Texture2D FindSheet(
-        string exactName)
+    private static List<Texture2D> CollectSpriteSheets(
+        string folder)
     {
+        List<Texture2D> results =
+            new List<Texture2D>();
+
         string[] guids = AssetDatabase.FindAssets(
-            exactName + " t:Texture2D"
+            "t:Texture2D",
+            new[] { folder }
         );
 
         foreach (string guid in guids)
@@ -440,41 +653,231 @@ public class ZimboEnemyVisualDataEditor : Editor
             string path =
                 AssetDatabase.GUIDToAssetPath(guid);
 
-            string name =
-                Path.GetFileNameWithoutExtension(path);
-
             if (!string.Equals(
-                name,
-                exactName,
+                Path.GetExtension(path),
+                ".png",
                 StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            return AssetDatabase.LoadAssetAtPath<
-                Texture2D
-            >(path);
+            string directory =
+                Path.GetDirectoryName(path);
+
+            if (string.IsNullOrEmpty(directory))
+                continue;
+
+            directory =
+                directory.Replace('\\', '/');
+
+            // Chỉ nhận PNG nằm trực tiếp trong
+            // thư mục của loại Zimbo.
+            if (!string.Equals(
+                directory,
+                folder,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            Texture2D texture =
+                AssetDatabase.LoadAssetAtPath<Texture2D>(
+                    path
+                );
+
+            if (texture)
+                results.Add(texture);
         }
 
-        Debug.LogWarning(
-            "[Zimbo Enemy Visual] Không tìm thấy: " +
-            exactName
-        );
-
-        return null;
+        return results;
     }
 
     /// <summary>
-    /// Lấy các Sprite đã Slice từ sheet.
-    /// Sắp thứ tự theo hàng từ trên xuống,
-    /// trong mỗi hàng từ trái sang phải.
-    /// Giữ nguyên thuật toán sắp xếp đã có.
+    /// Kiểm tra tên Sheet chính xác theo loại,
+    /// hướng và animation.
+    ///
+    /// Không phân biệt chữ hoa/chữ thường:
+    /// hỗ trợ tên "walk" trong asset Small.
+    ///
+    /// Phần sau "-Sheet" bắt buộc là số frame.
+    /// </summary>
+    private static bool MatchesExpectedSheet(
+        string actualName,
+        string expectedPrefix)
+    {
+        if (!actualName.StartsWith(
+            expectedPrefix,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        string frameCountText =
+            actualName.Substring(
+                expectedPrefix.Length
+            );
+
+        return int.TryParse(
+            frameCountText,
+            out int frameCount
+        ) && frameCount > 0;
+    }
+
+    /// <summary>
+    /// Tìm đúng sheet dựa trên prefix.
+    /// Không trả về kết quả gần đúng.
+    ///
+    /// Nếu tồn tại nhiều sheet cùng khớp một
+    /// animation, từ chối tự gán để tránh nhầm.
+    /// </summary>
+    private static Texture2D FindMatchingSheet(
+        List<Texture2D> sheets,
+        string expectedPrefix)
+    {
+        Texture2D found = null;
+
+        foreach (Texture2D sheet in sheets)
+        {
+            if (!sheet)
+                continue;
+
+            if (!MatchesExpectedSheet(
+                sheet.name,
+                expectedPrefix))
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                Debug.LogWarning(
+                    "[Zimbo Visual Data] " +
+                    "Có nhiều Sprite Sheet khớp " +
+                    expectedPrefix +
+                    ". Không tự chọn để tránh gán nhầm."
+                );
+
+                return null;
+            }
+
+            found = sheet;
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Kiểm tra mảng frame đang trống,
+    /// có phần tử null hoặc chứa Sprite thuộc
+    /// sai loại/sai hướng/sai animation.
+    ///
+    /// Sprite tùy chỉnh không mang tên Zombie_*
+    /// được giữ nguyên.
+    /// </summary>
+    private static bool HasMissingOrWrongFrames(
+        SerializedProperty frames,
+        string expectedPrefix)
+    {
+        if (frames.arraySize == 0)
+            return true;
+
+        for (int i = 0; i < frames.arraySize; i++)
+        {
+            Sprite sprite =
+                frames.GetArrayElementAtIndex(i)
+                    .objectReferenceValue as Sprite;
+
+            if (!sprite)
+                return true;
+
+            if (IsKnownWrongSource(
+                sprite,
+                expectedPrefix))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Xác định có ít nhất một frame từ
+    /// sai loại hoặc sai animation đã biết.
+    /// </summary>
+    private static bool HasKnownWrongFrames(
+        SerializedProperty frames,
+        string expectedPrefix)
+    {
+        for (int i = 0; i < frames.arraySize; i++)
+        {
+            UnityEngine.Object sprite =
+                frames.GetArrayElementAtIndex(i)
+                    .objectReferenceValue;
+
+            if (sprite &&
+                IsKnownWrongSource(
+                    sprite,
+                    expectedPrefix))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Chỉ coi nguồn là sai khi nó rõ ràng
+    /// thuộc một Sprite Sheet Zombie_* khác
+    /// với animation đang cần.
+    ///
+    /// Không tự coi Sprite tùy chỉnh là sai.
+    /// </summary>
+    private static bool IsKnownWrongSource(
+        UnityEngine.Object source,
+        string expectedPrefix)
+    {
+        if (!source)
+            return false;
+
+        string path =
+            AssetDatabase.GetAssetPath(source);
+
+        if (string.IsNullOrEmpty(path))
+            return false;
+
+        string currentName =
+            Path.GetFileNameWithoutExtension(path);
+
+        if (!currentName.StartsWith(
+            "Zombie_",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return !MatchesExpectedSheet(
+            currentName,
+            expectedPrefix
+        );
+    }
+
+    /// <summary>
+    /// Đọc các Sprite đã Slice từ sheet.
+    ///
+    /// Thứ tự:
+    /// - Hàng phía trên trước.
+    /// - Trong mỗi hàng, trái sang phải.
+    ///
+    /// Giữ nguyên thuật toán sắp xếp của Editor cũ.
     /// </summary>
     private static bool FillFrames(
         UnityEngine.Object sheet,
         SerializedProperty frames)
     {
-        string path = AssetDatabase.GetAssetPath(sheet);
+        string path =
+            AssetDatabase.GetAssetPath(sheet);
 
         if (string.IsNullOrEmpty(path))
             return false;
@@ -489,9 +892,8 @@ public class ZimboEnemyVisualDataEditor : Editor
         if (sprites.Length == 0)
         {
             Debug.LogWarning(
-                "[Zimbo Enemy Visual] " +
-                "Sprite Sheet chưa Slice: " +
-                path
+                "[Zimbo Visual Data] " +
+                "Sprite Sheet chưa Slice: " + path
             );
 
             return false;

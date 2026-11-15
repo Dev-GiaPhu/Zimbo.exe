@@ -3,23 +3,27 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// M04/1 - Zombie_Small First-Attack.
+/// M04 - First-Attack dùng chung cho Zombie_Small
+/// và Zombie_Big.
 ///
-/// Sprite Animation được đọc trực tiếp từ
-/// ZimboEnemyVisual.VisualData (ZV_ZimboSmall).
+/// Sprite Animation lấy từ ZimboEnemyVisualData.
+/// Không lưu danh sách Sprite riêng tại Attack.
 ///
-/// Không chứa Sprite[] hoặc nguồn Sprite Sheet riêng.
+/// Quy tắc:
+/// - Chỉ tấn công khi trực tiếp nhìn thấy Player.
+/// - Đứng yên trong toàn bộ animation.
+/// - Khóa hướng đánh từ khi bắt đầu.
+/// - Kiểm tra phạm vi và góc tại Damage Frame.
+/// - Mỗi đòn gây damage tối đa một lần.
+/// - Damage thông thường không ngắt đòn.
+/// - Knockback hợp lệ hoặc Death hủy đòn.
+/// - Không gây sát thương cho Zimbo đồng loại.
 ///
-/// Gameplay:
-/// - Chỉ đánh khi trực tiếp phát hiện Player.
-/// - Dừng di chuyển trong animation.
-/// - Khóa hướng đánh khi bắt đầu.
-/// - Kiểm tra phạm vi/góc tại Damage Frame.
-/// - Damage thường không ngắt animation.
-/// - Knockback hợp lệ hủy đòn.
-/// - Không gây damage cho Zimbo khác.
-///
-/// Zombie_Small Second-Attack không dùng trong V1.
+/// Sửa lỗi:
+/// - Sprite Attack được giữ ổn định trong mỗi frame.
+/// - Visual không được ghi đè bằng Idle/Walk.
+/// - Camera Face dùng hướng đánh đã khóa.
+/// - Không tự reset animation khi Player dịch chuyển.
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(300)]
@@ -33,57 +37,58 @@ public class ZimboEnemyAttack : MonoBehaviour
     [Header("1. Attack Settings")]
 
     [Tooltip(
-        "Bật hoặc tắt khả năng First-Attack của Zombie_Small.\n" +
-        "Bật: Zimbo đánh khi trực tiếp nhìn thấy Player và đủ gần.\n" +
-        "Tắt: Zimbo vẫn sử dụng Movement và Awareness bình thường.\n" +
-        "Không ảnh hưởng Sprite Animation được lưu trong Visual Data."
+        "Bật hoặc tắt khả năng First-Attack của Zimbo.\n" +
+        "Áp dụng cho Small và Big khi sử dụng component này.\n" +
+        "Bật: được tấn công khi trực tiếp thấy Player và đủ gần.\n" +
+        "Tắt: chỉ Movement và Awareness hoạt động.\n" +
+        "Không thay đổi Sprite trong Visual Data."
     )]
     [SerializeField] private bool enableAttack = true;
 
     [Tooltip(
-        "Khoảng cách tối đa để bắt đầu và xác nhận đòn đánh.\n" +
+        "Khoảng cách tối đa để bắt đầu và gây sát thương cận chiến.\n" +
         "Đơn vị: Unity Unit.\n" +
-        "Giá trị thử: 1.05.\n" +
-        "Prefab hiện tại có Stopping Distance = 0.85.\n" +
-        "Attack Range cần phù hợp khoảng cách dừng của Movement.\n" +
-        "Tăng để đánh từ xa hơn, giảm để cần tiếp cận gần hơn.\n" +
-        "Tại Damage Frame sẽ kiểm tra khoảng cách lần nữa."
+        "Giá trị mặc định thử nghiệm: 1.05.\n" +
+        "Cần phù hợp Stopping Distance của Movement.\n" +
+        "Tăng để đánh từ xa hơn; giảm để đánh gần hơn.\n" +
+        "Tại Damage Frame kiểm tra lại khoảng cách này.\n" +
+        "Player né ra ngoài vùng sẽ không nhận damage."
     )]
     [Min(0f)]
     [SerializeField] private float attackRange = 1.05f;
 
     [Tooltip(
-        "Góc mở toàn phần của vùng đánh.\n" +
+        "Góc mở toàn phần của vùng đánh cận chiến.\n" +
         "Đơn vị: độ.\n" +
-        "90 = 45 độ mỗi bên hướng đánh.\n" +
-        "180 = nửa vòng tròn phía trước.\n" +
-        "360 = mọi hướng.\n" +
-        "Giá trị thử: 100 độ.\n" +
-        "Hướng đánh được khóa khi bắt đầu animation.\n" +
-        "Player né khỏi góc đánh trước Damage Frame sẽ không mất HP."
+        "90: góc 45 độ mỗi bên.\n" +
+        "180: nửa vòng tròn phía trước.\n" +
+        "360: toàn bộ xung quanh.\n" +
+        "Mặc định: 100 độ.\n" +
+        "Góc đánh tính theo hướng đã khóa khi bắt đầu animation.\n" +
+        "Player né ra ngoài góc tại Damage Frame sẽ không mất HP."
     )]
     [Range(0f, 360f)]
     [SerializeField] private float attackAngle = 100f;
 
     [Tooltip(
-        "Sát thương gây cho Player khi First-Attack trúng.\n" +
+        "Sát thương First-Attack gây cho Player.\n" +
         "Đơn vị: HP.\n" +
-        "Giá trị thử: 10 HP.\n" +
-        "Tăng để Zimbo gây sát thương mạnh hơn.\n" +
-        "Giảm để Zimbo gây sát thương yếu hơn.\n" +
-        "Đặt 0 để phát animation mà không gây damage.\n" +
-        "Mỗi đòn chỉ được áp dụng damage tối đa một lần."
+        "Mặc định thử nghiệm: 10 HP.\n" +
+        "Tăng để đòn mạnh hơn; giảm để đòn yếu hơn.\n" +
+        "0: animation vẫn phát nhưng không gây damage.\n" +
+        "Mỗi đòn chỉ được áp dụng sát thương một lần."
     )]
     [Min(0f)]
     [SerializeField] private float attackDamage = 10f;
 
     [Tooltip(
-        "Khoảng cách tối thiểu giữa hai lần bắt đầu tấn công.\n" +
+        "Khoảng cách thời gian tối thiểu giữa hai lần BẮT ĐẦU đánh.\n" +
         "Đơn vị: giây.\n" +
-        "Giá trị thử: 1.2 giây.\n" +
-        "Tăng để Zimbo đánh thưa hơn.\n" +
-        "Giảm để Zimbo đánh liên tục hơn.\n" +
-        "Đặt 0 vẫn phải chờ animation trước hoàn tất."
+        "Mặc định: 1.2 giây.\n" +
+        "Tăng để đánh thưa hơn; giảm để đánh thường xuyên hơn.\n" +
+        "0: không có khoảng nghỉ do cooldown.\n" +
+        "Đòn mới vẫn không bắt đầu khi animation cũ đang chạy.\n" +
+        "Không làm thay đổi Attack Frames Per Second."
     )]
     [Min(0f)]
     [SerializeField] private float attackCooldown = 1.2f;
@@ -91,28 +96,27 @@ public class ZimboEnemyAttack : MonoBehaviour
     [Header("2. Animation Timing")]
 
     [Tooltip(
-        "Tốc độ phát First-Attack lấy từ Visual Data.\n" +
+        "Tốc độ phát các frame First-Attack từ Visual Data.\n" +
         "Đơn vị: frame/giây.\n" +
-        "Giá trị thử: 12 FPS.\n" +
-        "Tăng để animation đánh diễn ra nhanh hơn.\n" +
-        "Giảm để animation đánh diễn ra chậm hơn.\n" +
-        "Không thay đổi Sprite hay FPS của Idle/Walk/Death.\n" +
-        "Thời lượng animation = tổng số frame / FPS."
+        "Mặc định thử nghiệm: 12 FPS.\n" +
+        "Small có 4 frame; Big có 8 frame First-Attack.\n" +
+        "Tăng để animation đánh nhanh hơn.\n" +
+        "Giảm để animation đánh chậm hơn.\n" +
+        "Thời lượng = số Sprite / FPS.\n" +
+        "Không ảnh hưởng FPS của Idle, Walk hoặc Death."
     )]
     [Min(0.1f)]
     [SerializeField]
     private float attackFramesPerSecond = 12f;
 
     [Tooltip(
-        "Frame thực hiện kiểm tra damage trong First-Attack.\n" +
+        "Frame kiểm tra sát thương trong First-Attack.\n" +
         "Đếm từ 1, không phải 0.\n" +
-        "Frame 1: Sprite đầu tiên.\n" +
-        "Frame 2: Sprite thứ hai.\n" +
-        "Giá trị thử: 2.\n" +
-        "Cần chỉnh đúng frame Zimbo thực sự chạm Player.\n" +
-        "Nếu Player đã né ra khỏi vùng hợp lệ thì đòn trượt.\n" +
-        "Nếu nhập lớn hơn số frame, dùng frame cuối.\n" +
-        "Sprite được lấy từ ZV_ZimboSmall, không gán ở đây."
+        "Small và Big có thể đặt Damage Frame khác nhau.\n" +
+        "Mặc định thử nghiệm: 2.\n" +
+        "Cần chỉnh đúng khoảnh khắc Sprite chạm Player.\n" +
+        "Nếu nhập lớn hơn tổng frame, dùng frame cuối.\n" +
+        "Chỉ kiểm tra damage một lần trong mỗi đòn."
     )]
     [Min(1)]
     [SerializeField] private int damageFrame = 2;
@@ -120,21 +124,41 @@ public class ZimboEnemyAttack : MonoBehaviour
     [Header("3. Debug")]
 
     [Tooltip(
-        "Bật ghi Console khi Zimbo bắt đầu, trúng, trượt,\n" +
+        "Bật ghi log khi bắt đầu, trúng, trượt,\n" +
         "bị ngắt hoặc hoàn tất First-Attack.\n" +
-        "Không làm thay đổi damage hay animation.\n" +
-        "Nên tắt khi kết thúc kiểm thử."
+        "Không thay đổi damage hoặc animation.\n" +
+        "Nên TẮT khi test nhiều Zimbo đồng thời.\n" +
+        "Debug.Log kèm Stack Trace liên tục có thể\n" +
+        "gây khựng hình trong Unity Editor."
     )]
     [SerializeField] private bool logAttackEvents = false;
 
     [Tooltip(
-        "Vẽ Attack Range khi chọn Zimbo trong Scene View.\n" +
-        "Khi đang đánh, đường đỏ chỉ hướng đã khóa.\n" +
-        "Chỉ phục vụ debug, không tạo collider mới."
+        "Vẽ Attack Range trong Scene View.\n" +
+        "Khi đang đánh, đường đỏ thể hiện hướng đã khóa.\n" +
+        "Không tạo thêm Collider hay thay đổi Physics.\n" +
+        "Chỉ dùng để kiểm thử phạm vi và hướng tấn công."
     )]
     [SerializeField] private bool showDebugGizmos = true;
 
+    /// <summary>
+    /// True từ BeginAttack đến Finish/Cancel.
+    /// Visual sử dụng cờ này để không ghi Idle/Walk
+    /// đè lên Sprite đang phát của Attack.
+    /// </summary>
     public bool IsAttacking { get; private set; }
+
+    /// <summary>
+    /// Hướng đánh trên mặt phẳng XZ, khóa từ đầu animation.
+    /// ZimboEnemyVisual dùng để tiếp tục Camera Face.
+    /// </summary>
+    public Vector3 LockedDirection => lockedDirection;
+
+    /// <summary>
+    /// Hướng Sprite đã khóa: Down, Up, Left hoặc Right.
+    /// Không cập nhật lại theo Player trong lúc đánh.
+    /// </summary>
+    public string LockedDirectionName => lockedDirectionName;
 
     private ZimboEnemyMovement movement;
     private ZimboEnemyVisual visual;
@@ -147,12 +171,12 @@ public class ZimboEnemyAttack : MonoBehaviour
     private ZimboPlayerHealth targetHealth;
     private Transform attackTarget;
 
-    // Chỉ giữ tham chiếu runtime tới frame trong Visual Data.
-    // Không Serialize và không sao chép sang Inspector Attack.
+    // Chỉ tham chiếu mảng trong Visual Data tại runtime.
+    // Không Serialize, không tạo mảng Sprite trong Inspector.
     private Sprite[] activeFrames;
 
     private Vector3 lockedDirection;
-    private string lockedDirectionName;
+    private string lockedDirectionName = "Down";
 
     private float attackStartTime;
     private float nextAttackTime;
@@ -195,9 +219,9 @@ public class ZimboEnemyAttack : MonoBehaviour
             !visual.VisualData)
         {
             Debug.LogError(
-                "[Zimbo M04] Thiếu component hoặc Visual Data trên " +
-                name +
-                ". Kiểm tra ZimboEnemyVisual và ZV_ZimboSmall.",
+                "[Zimbo M04] " + name +
+                " thiếu component hoặc Visual Data. " +
+                "Kiểm tra ZimboEnemyVisual và Prefab.",
                 this
             );
 
@@ -207,7 +231,7 @@ public class ZimboEnemyAttack : MonoBehaviour
 
     private void Update()
     {
-        // Death ưu tiên hơn tất cả animation tấn công.
+        // Death có độ ưu tiên cao nhất.
         if (health.IsDead)
         {
             ClearAttack();
@@ -215,8 +239,8 @@ public class ZimboEnemyAttack : MonoBehaviour
             return;
         }
 
-        // Sau khi Knockback ngắt đòn, chỉ mở lại Movement
-        // khi trạng thái đẩy lùi đã kết thúc.
+        // Khi bị Knockback hủy đòn, chờ cho
+        // hiệu ứng đẩy kết thúc rồi mới bật lại Movement.
         if (waitingForKnockback)
         {
             if (health.IsKnockedBack)
@@ -227,8 +251,8 @@ public class ZimboEnemyAttack : MonoBehaviour
             return;
         }
 
-        // Q411–Q412: Knockback hợp lệ hủy đòn.
-        // Damage thường không được hủy First-Attack.
+        // Damage thông thường không hủy đòn.
+        // Chỉ Knockback hợp lệ mới hủy.
         if (health.IsKnockedBack)
         {
             if (IsAttacking)
@@ -245,6 +269,8 @@ public class ZimboEnemyAttack : MonoBehaviour
             return;
         }
 
+        // Không cho Update khởi động lại animation
+        // khi một animation Attack còn đang phát.
         if (IsAttacking)
             return;
 
@@ -254,9 +280,8 @@ public class ZimboEnemyAttack : MonoBehaviour
         if (!movement || !movement.enabled)
             return;
 
-        // Phải trực tiếp nhìn thấy Player.
-        // Cảnh báo từ Zimbo khác hoặc tiếng động
-        // không tự động cho phép gây damage.
+        // Chỉ cá thể thật sự nhìn thấy Player mới đánh.
+        // Nhận cảnh báo hoặc đi theo đàn không đủ điều kiện.
         if (movement.CurrentMode !=
                 ZimboEnemyMovement.AwarenessMode.Chasing ||
             !movement.CanSeePlayer)
@@ -285,8 +310,9 @@ public class ZimboEnemyAttack : MonoBehaviour
             return;
         }
 
-        Vector3 toPlayer =
-            Flat(candidate.position - transform.position);
+        Vector3 toPlayer = Flat(
+            candidate.position - transform.position
+        );
 
         if (toPlayer.magnitude > attackRange)
             return;
@@ -335,25 +361,40 @@ public class ZimboEnemyAttack : MonoBehaviour
             activeFrames.Length - 1
         );
 
-        // ZimboEnemyVisual đã xử lý Camera Face.
-        // Attack chỉ cập nhật Sprite, không xoay Visual.
-        if (frame != currentFrame)
+        // Ghi nhớ frame đang phát để kiểm tra/debug.
+        currentFrame = frame;
+
+        // QUAN TRỌNG:
+        // Luôn kiểm tra Sprite thực tế của Renderer.
+        //
+        // Bản cũ:
+        // if (frame != currentFrame)
+        //     spriteRenderer.sprite = activeFrames[frame];
+        //
+        // Cách cũ sai khi Visual vừa ghi đè Sprite khác,
+        // vì frame không thay đổi nên Attack không ghi lại.
+        //
+        // Bản mới:
+        // Sprite của Attack luôn được giữ đúng trong
+        // toàn bộ thời lượng của frame hiện tại.
+        Sprite currentAttackSprite = activeFrames[frame];
+
+        if (currentAttackSprite &&
+            spriteRenderer.sprite != currentAttackSprite)
         {
-            currentFrame = frame;
-
-            Sprite sprite = activeFrames[frame];
-
-            if (sprite)
-                spriteRenderer.sprite = sprite;
+            spriteRenderer.sprite = currentAttackSprite;
         }
 
-        // Q408: chỉ kiểm tra một lần ở mốc damage.
+        // Chỉ kiểm tra đúng một lần trong mỗi đòn.
+        // Frame được đánh số từ 1 ở Inspector.
         if (!damageChecked &&
             frame >= activeDamageFrame - 1)
         {
             ApplyDamageAtImpact();
         }
 
+        // Không kết thúc trước khi đủ số giây
+        // tương ứng với tổng số frame.
         if (elapsed >= duration)
             FinishAttack();
     }
@@ -365,7 +406,8 @@ public class ZimboEnemyAttack : MonoBehaviour
         if (!movement || !movement.enabled)
             return;
 
-        // Chốt hướng đánh từ Movement.
+        // Khóa hướng ngay khi bắt đầu Attack.
+        // Không cập nhật hướng khi Player chạy vòng qua.
         lockedDirection = Flat(
             movement.LookDirection
         );
@@ -385,11 +427,13 @@ public class ZimboEnemyAttack : MonoBehaviour
         lockedDirectionName =
             GetDirectionName(lockedDirection);
 
-        // Nguồn Sprite duy nhất:
-        // ZimboEnemyVisual -> ZimboEnemyVisualData.
-        activeFrames = visual.VisualData.GetFirstAttackFrames(
-            lockedDirectionName
-        );
+        // Chỉ lấy Sprite từ Visual Data của đúng Zimbo.
+        // Small -> ZV_ZimboSmall.
+        // Big -> ZV_ZimboBig.
+        activeFrames =
+            visual.VisualData.GetFirstAttackFrames(
+                lockedDirectionName
+            );
 
         if (activeFrames == null ||
             activeFrames.Length == 0)
@@ -399,11 +443,10 @@ public class ZimboEnemyAttack : MonoBehaviour
                 missingFramesWarningShown = true;
 
                 Debug.LogError(
-                    "[Zimbo M04] Thiếu First-Attack hướng " +
-                    lockedDirectionName +
+                    "[Zimbo M04] Thiếu First-Attack " +
+                    "hướng " + lockedDirectionName +
                     " trong Visual Data: " +
-                    visual.VisualData.name +
-                    ". Hãy mở ZV_ZimboSmall và Auto Find.",
+                    visual.VisualData.name,
                     this
                 );
             }
@@ -416,8 +459,8 @@ public class ZimboEnemyAttack : MonoBehaviour
 
         attackSequence++;
 
-        // Mỗi lần bắt đầu là một hit key riêng.
-        // Không dùng mã cố định gây khóa damage về sau.
+        // Mã riêng từng đòn để PlayerHealth
+        // không tính một hit nhiều lần.
         currentHitKey =
             GetInstanceID() +
             "_FirstAttack_" +
@@ -429,6 +472,9 @@ public class ZimboEnemyAttack : MonoBehaviour
             activeFrames.Length
         );
 
+        // Tạo timeline riêng cho một animation.
+        // Không dùng Time.time trực tiếp để lấy frame
+        // vì như vậy Attack sẽ bắt đầu giữa animation.
         attackStartTime = Time.time;
 
         nextAttackTime =
@@ -436,6 +482,9 @@ public class ZimboEnemyAttack : MonoBehaviour
 
         currentFrame = -1;
         damageChecked = false;
+
+        // Đặt cờ trước khi LateUpdate của Visual chạy.
+        // Visual sẽ ngừng Idle/Walk và giữ LockedDirection.
         IsAttacking = true;
 
         movementWasEnabled = movement.enabled;
@@ -451,11 +500,13 @@ public class ZimboEnemyAttack : MonoBehaviour
         }
 
         if (controller && controller.enabled)
+        {
             controller.SimpleMove(Vector3.zero);
+        }
 
-        // Tạm khóa Movement trong lúc phát animation.
-        // Giữ nguyên LookDirection đã chốt.
-        // Không thay đổi Collider của Zimbo/Player.
+        // Giữ hành vi khóa Movement của M04 hiện tại.
+        // Không tắt NavMeshAgent hoặc CharacterController.
+        // Knockback từ Health vẫn có thể đẩy Zimbo.
         movement.enabled = false;
 
         if (logAttackEvents)
@@ -473,8 +524,8 @@ public class ZimboEnemyAttack : MonoBehaviour
 
     private void ApplyDamageAtImpact()
     {
-        // Đánh dấu trước mọi nhánh return.
-        // Một animation không thể gây damage hai lần.
+        // Đánh dấu trước khi kiểm tra điều kiện,
+        // tránh xử lý lại ở LateUpdate tiếp theo.
         damageChecked = true;
 
         if (!attackTarget ||
@@ -493,15 +544,14 @@ public class ZimboEnemyAttack : MonoBehaviour
 
         float distance = toPlayer.magnitude;
 
-        // Kiểm tra lại khoảng cách tại đúng Damage Frame.
+        // Q408: kiểm tra khoảng cách ngay tại Damage Frame.
         if (distance > attackRange)
         {
             LogMiss("Player đã ra ngoài Attack Range.");
             return;
         }
 
-        // Kiểm tra góc theo hướng đã khóa.
-        // Không xoay theo Player giữa animation.
+        // Q410: kiểm tra góc theo hướng đã khóa.
         if (toPlayer.sqrMagnitude > 0.0001f)
         {
             float halfAngle = attackAngle * 0.5f;
@@ -518,8 +568,8 @@ public class ZimboEnemyAttack : MonoBehaviour
             }
         }
 
-        // API HP hiện tại của Player.
-        // Không gây damage cho Zimbo khác.
+        // Chỉ gây sát thương cho Player.
+        // Không áp dụng damage lên Zimbo khác.
         bool applied = targetHealth.TakeDamage(
             attackDamage,
             currentHitKey
@@ -532,7 +582,8 @@ public class ZimboEnemyAttack : MonoBehaviour
                     ? "[Zimbo M04] " + name +
                       " đánh trúng Player: -" +
                       attackDamage + " HP."
-                    : "[Zimbo M04] Player Health từ chối hit.",
+                    : "[Zimbo M04] " +
+                      "Player Health từ chối hit.",
                 this
             );
         }
@@ -543,6 +594,9 @@ public class ZimboEnemyAttack : MonoBehaviour
         if (!IsAttacking)
             return;
 
+        // Hoàn tất toàn bộ animation.
+        // Từ frame tiếp theo Visual sẽ được phép
+        // quay lại Idle hoặc Walk.
         ClearAttack();
         RestoreMovement();
 
@@ -561,10 +615,9 @@ public class ZimboEnemyAttack : MonoBehaviour
         if (!IsAttacking)
             return;
 
-        // Hủy cả animation và damage đang chờ.
+        // Hủy animation và cả damage đang chờ.
         ClearAttack();
 
-        // Đợi hết Knockback mới khôi phục AI.
         waitingForKnockback = true;
 
         if (logAttackEvents)
@@ -578,8 +631,8 @@ public class ZimboEnemyAttack : MonoBehaviour
     }
 
     /// <summary>
-    /// API dành cho Stun hoặc hiệu ứng gián đoạn hợp lệ.
-    /// Chưa tự tạo hệ thống Stun tại M04/1.
+    /// API cho Stun hoặc hiệu ứng ngắt đòn hợp lệ.
+    /// Không tự tạo hệ thống Stun ở bước sửa lỗi này.
     /// </summary>
     public void InterruptAttack()
     {
@@ -607,6 +660,10 @@ public class ZimboEnemyAttack : MonoBehaviour
         attackTarget = null;
         targetHealth = null;
         currentHitKey = null;
+
+        // Không reset LockedDirection.
+        // Đây là hướng cuối cùng của animation vừa phát.
+        // Movement sẽ cập nhật lại khi được phép di chuyển.
     }
 
     private void RestoreMovement()
@@ -636,7 +693,6 @@ public class ZimboEnemyAttack : MonoBehaviour
     private static string GetDirectionName(
         Vector3 direction)
     {
-        // Cùng quy tắc chọn hướng của ZimboEnemyVisual.
         if (Mathf.Abs(direction.x) >=
             Mathf.Abs(direction.z))
         {
@@ -664,8 +720,8 @@ public class ZimboEnemyAttack : MonoBehaviour
 
     private void OnDisable()
     {
-        // Không để AI bị khóa nếu component Attack
-        // bị tắt giữa animation khi Zimbo còn sống.
+        // Không giữ Movement bị vô hiệu hóa khi
+        // component Attack bị tắt giữa animation.
         if (gameObject.activeInHierarchy &&
             movementWasEnabled &&
             health &&

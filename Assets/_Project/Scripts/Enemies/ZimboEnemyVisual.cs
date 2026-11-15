@@ -3,11 +3,17 @@ using UnityEngine;
 
 /// <summary>
 /// Điều khiển Sprite Animation và Camera Face của Zimbo.
-/// Giữ nguyên Idle, Walk, Death và cách xoay Visual hiện tại.
 ///
-/// M04/1: cho phép hệ thống Attack đọc chung Visual Data.
-/// Không lưu thêm bất kỳ danh sách Sprite Animation nào
-/// ngoài ZimboEnemyVisualData.
+/// Mọi Sprite lấy từ ZimboEnemyVisualData.
+/// Giữ nguyên Idle, Walk, Death và Camera Face hiện tại.
+///
+/// Sửa lỗi M04:
+/// - Khi Attack đang chạy, không phát Idle/Walk.
+/// - Attack độc quyền hiển thị Sprite trong thời gian đánh.
+/// - Camera Face vẫn hoạt động theo hướng đánh đã khóa.
+/// - Death luôn có ưu tiên cao nhất.
+///
+/// Không lưu thêm Sprite[] trong component này.
 /// </summary>
 [DefaultExecutionOrder(200)]
 public class ZimboEnemyVisual : MonoBehaviour
@@ -22,10 +28,11 @@ public class ZimboEnemyVisual : MonoBehaviour
     [Header("1. Tham chiếu")]
 
     [Tooltip(
-        "Visual Data chứa toàn bộ các Sprite Animation của Zimbo.\n" +
-        "Ví dụ Zombie_Small dùng ZV_ZimboSmall.\n" +
-        "Idle, Walk, Death và First-Attack cùng lấy từ asset này.\n" +
-        "Không tạo một bộ Sprite Animation riêng ở Attack."
+        "Visual Data chứa toàn bộ Sprite Animation của Zimbo.\n" +
+        "Zombie_Small dùng ZV_ZimboSmall.\n" +
+        "Zombie_Big dùng ZV_ZimboBig.\n" +
+        "Idle, Walk, Attack và Death đều lấy từ asset này.\n" +
+        "Không gán Sprite Animation riêng trong Attack."
     )]
     [SerializeField]
     private ZimboEnemyVisualData visualData;
@@ -40,13 +47,14 @@ public class ZimboEnemyVisual : MonoBehaviour
     [Tooltip(
         "SpriteRenderer chính dùng để hiển thị Zimbo.\n" +
         "Idle, Walk, Attack và Death dùng chung renderer này.\n" +
-        "Để trống sẽ tự tìm SpriteRenderer trong các object con."
+        "Để trống sẽ tự tìm SpriteRenderer trong các object con.\n" +
+        "Không gán SpriteRenderer của FX_ZimboAwareness."
     )]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Tooltip(
         "Component điều khiển AI và hướng nhìn của Zimbo.\n" +
-        "Dùng để xác định hướng animation Idle/Walk.\n" +
+        "Dùng để xác định hướng Idle/Walk.\n" +
         "Để trống sẽ tự tìm trên GameObject gốc."
     )]
     [SerializeField] private ZimboEnemyMovement movement;
@@ -65,22 +73,23 @@ public class ZimboEnemyVisual : MonoBehaviour
         "Mặc định: 8 FPS.\n" +
         "Tăng để hoạt ảnh chạy nhanh hơn.\n" +
         "Giảm để hoạt ảnh chạy chậm hơn.\n" +
-        "Attack có FPS riêng trong ZimboEnemyAttack."
+        "Thông số này không điều khiển tốc độ Attack."
     )]
     [Min(0.1f)]
     [SerializeField] private float framesPerSecond = 8f;
 
     [Tooltip(
-        "Bật để mỗi Zimbo bắt đầu Idle/Walk ở một pha ngẫu nhiên.\n" +
-        "Giúp nhiều Zimbo không phát animation hoàn toàn đồng bộ.\n" +
-        "Không ảnh hưởng thời điểm damage của Attack."
+        "Bật để mỗi Zimbo bắt đầu Idle/Walk ở pha ngẫu nhiên.\n" +
+        "Giúp nhiều Zimbo không phát animation đồng bộ.\n" +
+        "Không áp dụng cho Attack hoặc Death.\n" +
+        "Attack luôn bắt đầu từ frame đầu tiên."
     )]
     [SerializeField] private bool randomizeAnimationPhase = true;
 
     [Header("3. Death")]
 
     [Tooltip(
-        "Chỉ dùng khi không có WD quyết định kiểu Death.\n" +
+        "Chỉ dùng khi nguồn sát thương không quyết định kiểu Death.\n" +
         "Random: chọn ngẫu nhiên First hoặc Second Death.\n" +
         "First: luôn dùng First Death.\n" +
         "Second: luôn dùng Second Death."
@@ -103,17 +112,19 @@ public class ZimboEnemyVisual : MonoBehaviour
 
     [Tooltip(
         "Bật để Visual hướng theo Camera gameplay.\n" +
+        "Vẫn hoạt động trong lúc Zimbo đang tấn công.\n" +
         "Tắt để dùng Local Rotation gốc và độ lệch Yaw.\n" +
         "Không xoay CharacterController hoặc NavMeshAgent."
     )]
     [SerializeField] private bool faceCamera = true;
 
     [Tooltip(
-        "Độ lệch góc Yaw tối đa của sprite trong mỗi hướng.\n" +
+        "Độ lệch góc Yaw tối đa của Sprite trong mỗi hướng.\n" +
         "Đơn vị: độ.\n" +
         "0: không có độ lệch Yaw trong từng hướng.\n" +
-        "Tăng để sprite xoay theo hướng nhìn linh hoạt hơn.\n" +
-        "Không ảnh hưởng hướng tính damage của Attack."
+        "Tăng để Sprite xoay theo hướng nhìn linh hoạt hơn.\n" +
+        "Trong Attack, góc này tính từ hướng đánh đã khóa.\n" +
+        "Không thay đổi hướng tính damage."
     )]
     [Range(0f, 45f)]
     [SerializeField] private float maxVisualYaw = 30f;
@@ -124,8 +135,8 @@ public class ZimboEnemyVisual : MonoBehaviour
         "Giới hạn dưới của góc Camera Pitch X áp dụng lên Visual.\n" +
         "Đơn vị: độ.\n" +
         "Mặc định: -90.\n" +
-        "Giá trị này chỉ giới hạn Camera Face của Sprite,\n" +
-        "không giới hạn góc nhìn Camera của Player."
+        "Chỉ giới hạn cách Sprite Face Camera.\n" +
+        "Không giới hạn góc nhìn Camera của Player."
     )]
     [Range(-90f, 90f)]
     [SerializeField] private float minCameraPitchX = -90f;
@@ -134,8 +145,8 @@ public class ZimboEnemyVisual : MonoBehaviour
         "Giới hạn trên của góc Camera Pitch X áp dụng lên Visual.\n" +
         "Đơn vị: độ.\n" +
         "Mặc định: 90.\n" +
-        "Đặt cùng Min Camera Pitch X để khóa trục Pitch Visual.\n" +
-        "Không ảnh hưởng hệ thống di chuyển hoặc collider."
+        "Đặt cùng Min Camera Pitch X để khóa Pitch Visual.\n" +
+        "Không ảnh hưởng hệ thống di chuyển hoặc Collider."
     )]
     [Range(-90f, 90f)]
     [SerializeField] private float maxCameraPitchX = 90f;
@@ -150,9 +161,7 @@ public class ZimboEnemyVisual : MonoBehaviour
     public SpriteRenderer MainSpriteRenderer => spriteRenderer;
 
     /// <summary>
-    /// Nguồn dữ liệu Sprite Animation duy nhất của Zimbo.
-    /// M04 Attack truy cập qua property này.
-    /// Không tạo thêm mảng Sprite ở Attack.
+    /// Nguồn Sprite Animation duy nhất của Zimbo.
     /// </summary>
     public ZimboEnemyVisualData VisualData => visualData;
 
@@ -164,10 +173,18 @@ public class ZimboEnemyVisual : MonoBehaviour
     private Sprite[] activeDeathFrames;
     private float deathTimer;
 
+    // M04: tham chiếu runtime, không cần thêm ô Inspector.
+    // Không lưu bất kỳ Sprite Attack nào ở Visual.
+    private ZimboEnemyAttack attack;
+
     private void Awake()
     {
         if (!movement)
             movement = GetComponent<ZimboEnemyMovement>();
+
+        // Lấy Attack đang nằm trên cùng GameObject gốc.
+        // Không cần kéo thả thủ công.
+        attack = GetComponent<ZimboEnemyAttack>();
 
         if (!spriteRenderer)
         {
@@ -191,6 +208,8 @@ public class ZimboEnemyVisual : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Ưu tiên 1: Death.
+        // Attack không được ghi đè animation chết.
         if (IsPlayingDeath)
         {
             Vector3 sideAim = DeathSide == "Left"
@@ -205,6 +224,50 @@ public class ZimboEnemyVisual : MonoBehaviour
         if (!visualData || !spriteRenderer || !movement)
             return;
 
+        // Ưu tiên 2: Attack.
+        //
+        // Lỗi cũ:
+        // Visual ghi Idle/Walk mỗi frame, còn Attack
+        // chỉ ghi lại Sprite khi frame Attack thay đổi.
+        //
+        // Sửa:
+        // Trong suốt Attack, Visual KHÔNG được gọi
+        // UpdateSprite(Idle/Walk).
+        //
+        // Visual chỉ cập nhật Camera Face theo
+        // hướng đánh đã khóa từ lúc BeginAttack.
+        if (attack && attack.IsAttacking)
+        {
+            Vector3 lockedAim = attack.LockedDirection;
+
+            lockedAim.y = 0f;
+
+            if (lockedAim.sqrMagnitude < 0.0001f)
+                lockedAim = Vector3.back;
+
+            lockedAim.Normalize();
+
+            FacingDirection = attack.LockedDirectionName;
+
+            if (FacingDirection == "Left" ||
+                FacingDirection == "Right")
+            {
+                lastSideDirection = FacingDirection;
+            }
+
+            // Chỉ xoay Visual cho Camera Face.
+            // Không đụng vào spriteRenderer.sprite.
+            // ZimboEnemyAttack sở hữu Sprite khi đang đánh.
+            UpdateRotation(
+                lockedAim,
+                FacingDirection
+            );
+
+            return;
+        }
+
+        // Ưu tiên 3: Idle/Walk.
+        // Chỉ được chạy khi không Death và không Attack.
         Vector3 aim = movement.LookDirection;
         aim.y = 0f;
 
