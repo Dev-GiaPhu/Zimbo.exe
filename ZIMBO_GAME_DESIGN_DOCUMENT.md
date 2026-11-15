@@ -5506,3 +5506,12 @@ Các quyết định Q414–Q427 dưới đây được chuyển từ hồ sơ b
 **[RÀNG BUỘC GDD Q435/Q436 GIỮ NGUYÊN]** Chỉ cá thể **trực tiếp** phát hiện Player mới phát cảnh báo, **không truyền tiếp**. Cá thể chỉ nhận tin vẫn không biết tọa độ chính xác của Player; khi bám đàn dùng Transform đồng loại đang trực tiếp phát hiện/đang dẫn, **không đọc tọa độ Player từ Leader để đặt làm đích**. Một Zimbo chỉ bám đàn không được đặt CanSeePlayer=true hoặc hiện dấu '!' như tự nhìn thấy Player. Có thể tùy chọn bỏ qua Collider đồng loại **trong kiểm tra Raycast nhìn** để tránh che khuất không cần thiết, nhưng **không được tắt va chạm vật lý của Collider**.
 
 **[TRẠNG THÁI]** Đã gửi đề xuất code đầy đủ trong chat cho `ZimboAwarenessIndicator.cs` và `ZimboEnemyMovement.cs`, chưa có xác nhận đã áp dụng, biên dịch hay kiểm thử Unity, **không sửa gameplay trên nhánh main**. Không coi đây là thay đổi đã nghiệm thu cho M03/2.
+
+
+## PLAYER NHẬN DAMAGE — KNOCKBACK MƯỢT VÀ NHÁY TRẮNG SPRITE (15/11/2026)
+
+**[YÊU CẦU MỚI]** Chủ dự án chấp nhận sửa lỗi Sprite Enemy Attack nhấp nháy do Idle/Walk ghi đè, cho phép tạo commit gameplay cho lỗi đó. Tiếp theo muốn **Player mỗi khi thực sự nhận sát thương (HP giảm) có Knockback và hiệu ứng nháy trắng**. Vùng va chạm vật lý Player phải giữ; không đổi behavior Weapon Recoil, Health HUD (đã có flash riêng) hay Death. Knockback phải giảm tốc về 0 mượt, có giá trị Inspector điều chỉnh khoảng cách, thời gian, đường cong/độ mạnh giảm tốc; flash có số lần nháy, thời gian và độ đậm chỉnh Inspector, ưu tiên trắng thực trên Sprite thay vì tint trắng vốn không làm mất màu texture. Không tự coi việc hồi HP hoặc thay MaxHP là nhận damage. Đòn fatal phải ưu tiên death. Hướng bật lùi khi trúng Zimbo dự kiến ra xa kẻ đang đánh; nếu nguồn khác không xác định được cần xử lý fallback rõ ràng, không suy diễn có data nguồn damage trong Health hiện tại.
+
+**[QUY TẮC GIỮ NGUYÊN]** Sprite Animation vẫn chỉ lưu trong Visual Data; shader/overlay phản hồi màu khi bị đánh không tạo thêm mảng animation riêng. Tách animation Enemy Attack đã nghiệm thu khỏi hệ thống phản ứng damage của Player, không tự gộp commit cũ nếu user đã cho phép commit trước.
+
+**[CẦN TEST THỰC TẾ]** Có thể cần tinh chỉnh Inspector và hiệu ứng khi số lượng Zimbo đông; không coi code mới đã nghiệm thu.
