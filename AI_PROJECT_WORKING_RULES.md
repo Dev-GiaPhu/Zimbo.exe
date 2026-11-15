@@ -133,6 +133,16 @@ Với mọi thiết lập hiển thị trong Inspector, EditorWindow, Custom Ins
 - Không tự thay default đã được serialize và chạy ổn. Tránh generator/công cụ setup ghi đè prefab, material hoặc cấu hình người dùng đã chỉnh tay.
 - Các ví dụ trong Tooltip là gợi ý, **không mặc nhiên là giới hạn cứng**.
 
+### 7A. Sprite Animation tập trung trong Visual Data — bắt buộc (15/11/2026)
+
+**[QUY TẮC NGƯỜI DÙNG YÊU CẦU]** Với các hệ thống Sprite Animation của dự án Unity, **tất cả danh sách Sprite/frame và nguồn Sprite Sheet của một nhân vật hoặc đối tượng phải được tập trung tại một file/asset Visual Data tương ứng**. Khi dự án đã có Visual Data, phải mở rộng và sử dụng đúng nguồn đó, không tạo một bộ mảng Sprite/Sheet trùng lặp tại script Attack, Movement, Animation Controller hoặc các component gameplay khác.
+
+- Riêng Zimbo.exe: **`ZV_ZimboSmall.asset` (`ZimboEnemyVisualData`) là nguồn dữ liệu sprite animation duy nhất của Zombie_Small**, gồm Idle, Walk, Death, First-Attack và các animation mới được chấp thuận về sau; các biến thể Zimbo khác dùng Visual Data tương ứng, không nhét chung sprite của nhiều nhân vật vào một asset không liên quan.
+- **Script gameplay chỉ quản lý trạng thái, điều kiện, thời điểm gây damage, hướng, tốc độ phát; không lưu các mảng Sprite animation cạnh tranh**. Script hiển thị và gameplay chỉ tra frame từ Visual Data của đúng đối tượng, tốt nhất dùng tham chiếu đã có trên Visual component; không bắt người dùng gán lại cùng một dãy frame trên mỗi component.
+- Khi mở rộng animation, **đồng thời cập nhật lớp Visual Data, custom Inspector/auto-find/preview liên quan và luồng phát animation** để người dùng quản lý toàn bộ các dãy Sprite ở cùng một nơi. Tự tìm Sprite Sheet phải bổ sung dữ liệu còn thiếu, không ghi đè các frame đã chỉnh tay.
+- **Bảo toàn tài nguyên và serialization cũ**: giữ tên asset, GUID, các trường Idle/Walk/Death hiện có và dữ liệu đã setup; không tạo asset mới trùng chức năng chỉ để thêm Attack. Mỗi lần sửa gửi toàn bộ mã nguồn của từng file liên quan trực tiếp trong chat theo §5, có Tooltip/chú thích tiếng Việt theo §6 và hướng dẫn setup/test theo §12A.
+- Quy tắc này nói về **một nguồn lưu Sprite Animation**, không cấm cấu hình riêng các thông số gameplay (damage, cooldown, phạm vi hit) trong script gameplay. Không nhầm Sprite Data với Weapon Data/Combat Data.
+
 ## 8. Tôn trọng kiến trúc và tính năng đã hoàn thành
 
 - Chức năng đã được người dùng xác nhận hoạt động là **mốc ổn định**; sửa phần khác không được vô tình phá mốc đó.
