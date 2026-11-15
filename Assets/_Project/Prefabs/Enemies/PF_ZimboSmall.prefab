@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8365186646690461423}
   - component: {fileID: 1882799350495706934}
   - component: {fileID: 5008062205237831997}
+  - component: {fileID: 3730900240137662147}
   m_Layer: 0
   m_Name: PF_ZimboSmall
   m_TagString: Untagged
@@ -342,6 +343,27 @@ MonoBehaviour:
   popDuration: 0.5
   bobAmplitude: 0.1
   bobFrequency: 2
+--- !u!114 &3730900240137662147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 829178611248063171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6368a86a86fcb9ba5604717555fda9c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableAttack: 1
+  attackRange: 0.8
+  attackAngle: 90
+  attackDamage: 10
+  attackCooldown: 1.2
+  attackFramesPerSecond: 12
+  damageFrame: 2
+  logAttackEvents: 0
+  showDebugGizmos: 1
 --- !u!1 &2086032652100124875
 GameObject:
   m_ObjectHideFlags: 0

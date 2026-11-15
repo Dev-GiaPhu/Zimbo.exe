@@ -176,6 +176,18 @@ public class ZimboEnemyHealth : MonoBehaviour
     public bool IsDead { get; private set; }
 
     /// <summary>
+    /// True khi Zimbo đang chịu Knockback hợp lệ.
+    /// Damage không kèm lực hoặc hướng Knockback sẽ không bật trạng thái này.
+    /// Dùng để hủy đòn tấn công đang phát mà không hủy vì damage thường.
+    /// </summary>
+    public bool IsKnockedBack =>
+        !IsDead &&
+        enableKnockback &&
+        knockbackTimer > 0f &&
+        controller != null &&
+        controller.enabled;
+
+    /// <summary>
     /// Phát khi nhận sát thương hợp lệ; tham số là (HP hiện tại, HP tối đa).
     /// </summary>
     public event Action<float, float> HealthChanged;

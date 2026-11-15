@@ -1,11 +1,25 @@
+
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// M03/2: Giữ nguyên điều hướng/tầm nhìn/tìm kiếm của M03/1.
-/// Bổ sung nghe tiếng động, điều tra vùng nghi ngờ rộng,
-/// phản ứng khi bị tấn công, cảnh báo trực tiếp và tiếng kêu.
-/// NavMeshAgent tìm đường, CharacterController thực sự di chuyển.
+/// M03 - AI di chuyển, quan sát, nghe tiếng động và bám đàn.
+///
+/// Giữ nguyên:
+/// - Điều hướng NavMesh.
+/// - Di chuyển và va chạm bằng CharacterController.
+/// - Lang thang, truy đuổi, tìm kiếm và điều tra.
+/// - Nghe tiếng động, cảnh báo trực tiếp, tiếng kêu.
+/// - Phản ứng khi nhận sát thương.
+/// - GDD Q418-Q437.
+///
+/// Bổ sung:
+/// - Tùy chọn bỏ qua Collider Zimbo khác khi Raycast tầm nhìn.
+/// - Bám theo đồng loại đang trực tiếp nhìn thấy Player.
+/// - Không truyền tiếp cảnh báo AI.
+/// - Không cấp vị trí chính xác của Player cho Zimbo chỉ bám đàn.
+/// - Có thời gian duy trì bám đàn khi tầm nhìn gián đoạn.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(NavMeshAgent))]
@@ -19,6 +33,12 @@ public class ZimboEnemyMovement : MonoBehaviour
         Searching,
         Investigating
     }
+
+    // Danh sách những Zimbo đang hoạt động.
+    // Chỉ dùng tìm đồng loại gần đó, không phát cảnh báo.
+    // Xóa thành viên trong OnDisable để tránh giữ object đã unload.
+    private static readonly List<ZimboEnemyMovement> activeEnemies =
+        new List<ZimboEnemyMovement>();
 
     [Header("1. Mục tiêu")]
 
@@ -295,17 +315,91 @@ public class ZimboEnemyMovement : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float damageSuspicionRadius = 6f;
 
-    [Header("9. Kiểm tra")]
+    [Header("9. Hành vi bám đàn")]
 
     [Tooltip(
-        "Vẽ hình nón quan sát, vị trí nhìn thấy cuối, điểm AI đang đi và vùng điều tra khi chọn Zimbo ở Scene View.\n" +
-        "Chỉ phục vụ debug trong Editor, không ảnh hưởng logic hoặc hiệu năng gameplay đáng kể."
+        "Bật khả năng bám theo đồng loại khi Zimbo mất tầm nhìn Player.\n" +
+        "Chỉ sử dụng khi bản thân đã thấy hoặc đã nhận tín hiệu liên quan Player.\n" +
+        "Chỉ chọn đồng loại đang trực tiếp thấy Player, không chọn\n" +
+        "một Zimbo chỉ đang nhận cảnh báo gián tiếp.\n" +
+        "Không truyền cảnh báo dây chuyền và không lấy tọa độ Player\n" +
+        "từ đồng loại để làm điểm đuổi chính xác.\n" +
+        "Tắt để giữ hành vi Searching/Investigating độc lập như trước."
+    )]
+    [SerializeField] private bool enablePackFollowing = true;
+
+    [Tooltip(
+        "Bỏ qua Collider Zimbo khác khi Raycast kiểm tra tầm nhìn Player.\n" +
+        "Bật: thân đồng loại không che khuất Player trong phép nhìn.\n" +
+        "Tắt: Zimbo khác có thể che tầm nhìn như vật cản.\n" +
+        "Chỉ ảnh hưởng Physics Raycast của AI.\n" +
+        "KHÔNG tắt Collider, không thay Layer và không cho\n" +
+        "Zimbo hoặc Player xuyên qua nhau khi di chuyển."
+    )]
+    [SerializeField] private bool ignoreAlliedBodiesForVision = true;
+
+    [Tooltip(
+        "Bán kính nhận biết một đồng loại đang trực tiếp nhìn thấy Player.\n" +
+        "Đơn vị: Unity World. Giá trị thử: 10.\n" +
+        "Tăng để đàn giữ liên kết ở khoảng cách xa hơn.\n" +
+        "Giảm để đàn chỉ bám nhau khi đứng gần.\n" +
+        "Không phải phạm vi truyền cảnh báo AI.\n" +
+        "Việc quét đồng loại dùng danh sách Zimbo đang hoạt động."
+    )]
+    [Min(0f)]
+    [SerializeField] private float packFollowRadius = 10f;
+
+    [Tooltip(
+        "Khoảng cách Zimbo cố giữ với đồng loại đang dẫn đàn.\n" +
+        "Đơn vị: Unity World. Giá trị thử: 0.7.\n" +
+        "Tăng để các thành viên đi giãn ra hơn.\n" +
+        "Giảm để bám sát đồng loại hơn.\n" +
+        "Collider và CharacterController vẫn ngăn chồng lấn thực tế.\n" +
+        "Khoảng cách dừng thực tế lấy giá trị lớn hơn giữa\n" +
+        "Pack Follow Spacing và Stopping Distance."
+    )]
+    [Min(0f)]
+    [SerializeField] private float packFollowSpacing = 0.7f;
+
+    [Tooltip(
+        "Số giây tối đa tiếp tục bám đồng loại đã chọn sau khi\n" +
+        "không còn xác nhận được nó đang nhìn thấy Player.\n" +
+        "Giá trị thử: 2 giây.\n" +
+        "Giúp không tách đàn khi Leader tạm mất dấu hoặc\n" +
+        "Movement bị khóa trong animation tấn công.\n" +
+        "Hết thời gian sẽ trở về Searching hoặc Investigating.\n" +
+        "0: bỏ qua thời gian duy trì này."
+    )]
+    [Min(0f)]
+    [SerializeField] private float packFollowGraceSeconds = 2f;
+
+    [Tooltip(
+        "Thời gian ghi nhớ Zimbo đã có thông tin liên quan Player.\n" +
+        "Đơn vị: giây. Giá trị thử: 12.\n" +
+        "Nhận tín hiệu mới hoặc tiếp tục bám đồng loại đang thấy Player\n" +
+        "sẽ làm mới thời gian ghi nhớ.\n" +
+        "Tăng để các cá thể dễ tái nhập đàn sau khi tách ra.\n" +
+        "Giảm để cá thể bỏ theo đàn sớm hơn sau khi hết dấu vết.\n" +
+        "Không giúp chúng tự biết tọa độ Player."
+    )]
+    [Min(0f)]
+    [SerializeField] private float packAwarenessMemorySeconds = 12f;
+
+    [Header("10. Kiểm tra")]
+
+    [Tooltip(
+        "Vẽ hình nón quan sát, vị trí nhìn thấy cuối, điểm AI đang đi\n" +
+        "và vùng điều tra khi chọn Zimbo trong Scene View.\n" +
+        "Khi đang bám đàn, vẽ thêm đường tới đồng loại dẫn đàn.\n" +
+        "Chỉ phục vụ debug, không thay đổi gameplay."
     )]
     [SerializeField] private bool showDebugGizmos = true;
 
     [Tooltip(
-        "Ghi Console khi Zimbo chuyển giữa Wandering, Chasing, Searching và Investigating.\n" +
-        "Chỉ bật khi debug vì nhiều Zimbo có thể tạo nhiều log trong Console."
+        "Ghi Console khi Zimbo chuyển giữa Wandering, Chasing,\n" +
+        "Searching và Investigating.\n" +
+        "Khi bật cũng ghi thay đổi bám đàn nếu cần kiểm thử.\n" +
+        "Nên tắt khi có nhiều Zimbo để tránh quá nhiều log."
     )]
     [SerializeField] private bool logStateChanges = false;
 
@@ -323,12 +417,19 @@ public class ZimboEnemyMovement : MonoBehaviour
 
     public Vector3 LastSeenPosition { get; private set; }
 
+    /// <summary>
+    /// True khi Zimbo không trực tiếp nhìn thấy Player nhưng
+    /// vẫn đang truy đuổi nhờ quan sát đồng loại dẫn đàn.
+    /// Không đồng nghĩa CanSeePlayer = true.
+    /// </summary>
+    public bool IsFollowingPack { get; private set; }
+
     private CharacterController controller;
     private NavMeshAgent agent;
     private ZimboPlayerHealth targetHealth;
     private NavMeshPath pathProbe;
 
-    // Bộ đệm cố định hạn chế cấp phát khi kiểm tra tia nhìn.
+    // Giữ bộ đệm Raycast hiện tại để tránh cấp phát mỗi frame.
     private readonly RaycastHit[] visionHits =
         new RaycastHit[32];
 
@@ -344,7 +445,6 @@ public class ZimboEnemyMovement : MonoBehaviour
     private Vector3 waypoint;
     private bool warnedAboutNavMesh;
 
-    // Vùng điều tra được lấy mẫu một lần khi nghe tin, không bám theo Player.
     private Vector3 investigationCenter;
     private bool reachedInvestigation;
     private float investigationClock;
@@ -356,24 +456,45 @@ public class ZimboEnemyMovement : MonoBehaviour
     private AwarenessMode resumeMode = AwarenessMode.Wandering;
     private ZimboEnemyHealth ownHealth;
 
+    // Thông tin dùng cho hành vi bám đàn.
+    // lastPlayerCueTime chỉ ghi thời gian biết về Player.
+    // Không lưu vị trí Player từ cảnh báo của đồng loại.
+    private float lastPlayerCueTime = float.NegativeInfinity;
+    private float lastConfirmedPackTime = float.NegativeInfinity;
+
+    private bool hasPersonallySeenPlayer;
+
+    private ZimboEnemyMovement packLeader;
+    private Vector3 lastPackLeaderPosition;
+
     private void OnEnable()
     {
         ZimboWorldNoiseSignals.NoiseEmitted += OnWorldNoise;
         ZimboWorldNoiseSignals.DirectAlertRaised += OnDirectAlert;
 
-        // Theo dõi HP hiện có mà không sửa logic damage đã hoàn thành.
         ownHealth = GetComponent<ZimboEnemyHealth>();
+
         if (ownHealth)
             ownHealth.HealthChanged += OnOwnHealthChanged;
+
+        // Không đăng ký hai lần khi component được tắt/bật.
+        if (!activeEnemies.Contains(this))
+            activeEnemies.Add(this);
     }
 
     private void OnDisable()
     {
-        // Gỡ tất cả static events: không giữ tham chiếu khi Zimbo chết/unload.
         ZimboWorldNoiseSignals.NoiseEmitted -= OnWorldNoise;
         ZimboWorldNoiseSignals.DirectAlertRaised -= OnDirectAlert;
+
         if (ownHealth)
             ownHealth.HealthChanged -= OnOwnHealthChanged;
+
+        activeEnemies.Remove(this);
+
+        // Không reset LastSeenPosition và trạng thái AI.
+        // M04 có thể tạm tắt Movement trong animation Attack.
+        // Khi được bật lại, AI tiếp tục từ trạng thái hiện có.
     }
 
     private void Awake()
@@ -385,6 +506,7 @@ public class ZimboEnemyMovement : MonoBehaviour
         agent.updatePosition = false;
         agent.updateRotation = false;
         agent.updateUpAxis = false;
+
         agent.speed = moveSpeed;
         agent.stoppingDistance = 0f;
 
@@ -467,6 +589,8 @@ public class ZimboEnemyMovement : MonoBehaviour
 
     private void UpdatePerception()
     {
+        bool wasVisible = CanSeePlayer;
+
         bool visible =
             HasValidTarget() && CheckPlayerVisible();
 
@@ -474,7 +598,13 @@ public class ZimboEnemyMovement : MonoBehaviour
 
         if (visible)
         {
-            // Chỉ cập nhật tọa độ chính xác khi nhìn thấy.
+            hasPersonallySeenPlayer = true;
+            lastPlayerCueTime = Time.time;
+
+            // Khi đã tự nhìn thấy Player thì không cần Leader.
+            IsFollowingPack = false;
+
+            // Chỉ cập nhật tọa độ chính xác khi trực tiếp nhìn thấy.
             LastSeenPosition = target.position;
 
             Vector3 towardsPlayer =
@@ -486,18 +616,46 @@ public class ZimboEnemyMovement : MonoBehaviour
             }
 
             if (CurrentMode != AwarenessMode.Chasing)
-            {
                 ChangeMode(AwarenessMode.Chasing);
-                // Nhánh này xử lý phát hiện bằng tầm nhìn.
-                // Phát hiện Player qua tiếng động được xử lý riêng trong OnWorldNoise.
+
+            // Cá thể đã bám đàn nhưng nay tự nhìn thấy Player
+            // được coi là phát hiện trực tiếp.
+            // Không báo lại chỉ vì vẫn nhìn liên tục.
+            if (!wasVisible)
                 RaiseDirectAlert(LastSeenPosition);
-            }
+
+            return;
         }
-        else if (CurrentMode == AwarenessMode.Chasing)
+
+        // Khi bản thân bị che tầm nhìn, kiểm tra xem
+        // có đồng loại đang trực tiếp nhìn thấy Player không.
+        if (HasValidTarget() && TryFindPackLeader())
         {
-            // Mất tầm nhìn: không đọc vị trí Player mới
-            // trong quá trình đi tìm.
-            ChangeMode(AwarenessMode.Searching);
+            bool wasFollowing = IsFollowingPack;
+
+            IsFollowingPack = true;
+            lastPlayerCueTime = Time.time;
+
+            if (CurrentMode != AwarenessMode.Chasing)
+                ChangeMode(AwarenessMode.Chasing);
+
+            if (!wasFollowing && logStateChanges)
+            {
+                Debug.Log(
+                    "[Zimbo Pack] " + name +
+                    " bắt đầu bám đàn.",
+                    this
+                );
+            }
+
+            return;
+        }
+
+        if (CurrentMode == AwarenessMode.Chasing)
+        {
+            // Chỉ mất dấu bản thân và không có đồng loại hỗ trợ
+            // mới chuyển về luồng tìm kiếm riêng.
+            LeavePackAndResumeSearching();
         }
         else if (!HasValidTarget() &&
                  CurrentMode == AwarenessMode.Searching)
@@ -521,19 +679,37 @@ public class ZimboEnemyMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Làm mới kiểm tra tầm nhìn ngay khi có sự kiện tiếng động/cảnh báo/damage.
-    /// Tránh dùng cờ CanSeePlayer cũ trong tối đa một chu kỳ visionCheckInterval.
-    /// Nếu đã mất tầm nhìn, chuyển sang Searching để tín hiệu mới có thể điều tra
-    /// rồi quay lại đúng trạng thái tìm kiếm trước đó.
+    /// Làm mới kiểm tra tầm nhìn ngay khi có sự kiện.
+    /// Không làm Zimbo tách đàn nếu mất dấu nhưng vẫn
+    /// còn đồng loại trực tiếp nhìn thấy Player.
     /// </summary>
     private bool IsPlayerStillVisibleNow()
     {
         CanSeePlayer = HasValidTarget() && CheckPlayerVisible();
 
-        if (!CanSeePlayer && CurrentMode == AwarenessMode.Chasing)
-            ChangeMode(AwarenessMode.Searching);
+        if (CanSeePlayer)
+        {
+            hasPersonallySeenPlayer = true;
+            lastPlayerCueTime = Time.time;
+            LastSeenPosition = target.position;
+            IsFollowingPack = false;
+            return true;
+        }
 
-        return CanSeePlayer;
+        if (CurrentMode == AwarenessMode.Chasing)
+        {
+            if (HasValidTarget() && TryFindPackLeader())
+            {
+                IsFollowingPack = true;
+                lastPlayerCueTime = Time.time;
+            }
+            else
+            {
+                LeavePackAndResumeSearching();
+            }
+        }
+
+        return false;
     }
 
     private bool CheckPlayerVisible()
@@ -552,9 +728,7 @@ public class ZimboEnemyMovement : MonoBehaviour
         Vector3 forward = Flat(LookDirection);
 
         if (forward.sqrMagnitude < 0.0001f)
-        {
             forward = Vector3.back;
-        }
 
         float dot = Vector3.Dot(
             forward.normalized,
@@ -589,8 +763,8 @@ public class ZimboEnemyMovement : MonoBehaviour
             QueryTriggerInteraction.Ignore
         );
 
-        // Quá nhiều Collider: không coi là nhìn thấy,
-        // tránh trường hợp ray bỏ sót vật cản.
+        // Nếu bộ đệm đầy, không coi là nhìn thấy
+        // vì có thể còn vật cản chưa được ghi nhận.
         if (hitCount >= visionHits.Length)
             return false;
 
@@ -601,19 +775,217 @@ public class ZimboEnemyMovement : MonoBehaviour
             if (!hit)
                 continue;
 
-            // Bỏ qua collider của chính Zimbo.
+            // Collider chính Zimbo không che tầm nhìn bản thân.
             if (hit == transform || hit.IsChildOf(transform))
                 continue;
 
-            // Bỏ qua collider của Player.
+            // Collider Player không phải vật cản.
             if (hit == target || hit.IsChildOf(target))
                 continue;
 
-            // Còn lại là vật cản hợp lệ.
+            // Bỏ qua Collider của Zimbo đồng loại nếu được bật.
+            // Không hề tắt va chạm vật lý của Collider đó.
+            if (ignoreAlliedBodiesForVision)
+            {
+                ZimboEnemyMovement ally =
+                    hit.GetComponentInParent<ZimboEnemyMovement>();
+
+                if (ally && ally != this)
+                    continue;
+            }
+
+            // Vật cản môi trường vẫn chặn tia nhìn.
             return false;
         }
 
         return true;
+    }
+
+    // ========================================
+    // HÀNH VI BÁM ĐÀN
+    // ========================================
+
+    /// <summary>
+    /// Chỉ bám đàn khi Zimbo đã trực tiếp nhận thông tin
+    /// liên quan Player và còn trong khoảng thời gian ghi nhớ.
+    ///
+    /// Ứng viên dẫn đàn bắt buộc:
+    /// - Đang hoạt động và còn sống.
+    /// - Cùng Target Player.
+    /// - Đang trực tiếp nhìn thấy Player.
+    /// - Nằm trong Pack Follow Radius.
+    ///
+    /// Không chọn Zimbo chỉ nhận cảnh báo gián tiếp làm Leader.
+    /// Không truy cập LastSeenPosition của Leader.
+    /// </summary>
+    private bool TryFindPackLeader()
+    {
+        if (!enablePackFollowing ||
+            packFollowRadius <= 0f ||
+            !HasValidTarget())
+        {
+            packLeader = null;
+            return false;
+        }
+
+        // Zimbo chưa từng có tín hiệu Player không tự biết
+        // mục tiêu chỉ nhờ đồng loại đứng gần.
+        if (Time.time - lastPlayerCueTime >
+            Mathf.Max(0f, packAwarenessMemorySeconds))
+        {
+            packLeader = null;
+            return false;
+        }
+
+        float radiusSqr =
+            packFollowRadius * packFollowRadius;
+
+        ZimboEnemyMovement best = null;
+        float bestDistanceSqr = float.MaxValue;
+
+        // Quét trong chu kỳ Vision Check, không quét mỗi frame.
+        // Không cấp phát mảng Physics Collider mới.
+        for (int i = 0; i < activeEnemies.Count; i++)
+        {
+            ZimboEnemyMovement candidate = activeEnemies[i];
+
+            if (!candidate ||
+                candidate == this ||
+                !candidate.isActiveAndEnabled ||
+                !candidate.CanSeePlayer ||
+                candidate.CurrentMode != AwarenessMode.Chasing ||
+                candidate.target != target ||
+                (candidate.ownHealth &&
+                 candidate.ownHealth.IsDead))
+            {
+                continue;
+            }
+
+            float distanceSqr =
+                Flat(candidate.transform.position -
+                     transform.position).sqrMagnitude;
+
+            if (distanceSqr > radiusSqr)
+                continue;
+
+            if (distanceSqr >= bestDistanceSqr)
+                continue;
+
+            best = candidate;
+            bestDistanceSqr = distanceSqr;
+        }
+
+        if (best)
+        {
+            packLeader = best;
+            lastConfirmedPackTime = Time.time;
+
+            // Chỉ lưu vị trí đồng loại, không lưu
+            // tọa độ Player mà đồng loại đang nhìn thấy.
+            lastPackLeaderPosition =
+                best.transform.position;
+
+            return true;
+        }
+
+        // Trong một khoảng ngắn, tiếp tục theo Leader cũ
+        // dù Leader tạm bị mất tầm nhìn hoặc đang Attack.
+        if (HasUsablePackLeader())
+            return true;
+
+        packLeader = null;
+        return false;
+    }
+
+    /// <summary>
+    /// Kiểm tra Leader đã được xác nhận trước đó.
+    /// Giữ liên kết tối đa Pack Follow Grace Seconds.
+    /// </summary>
+    private bool HasUsablePackLeader()
+    {
+        if (!packLeader ||
+            !packLeader.gameObject.activeInHierarchy ||
+            (packLeader.ownHealth &&
+             packLeader.ownHealth.IsDead) ||
+            packLeader.target != target)
+        {
+            return false;
+        }
+
+        if (Time.time - lastConfirmedPackTime >
+            Mathf.Max(0f, packFollowGraceSeconds))
+        {
+            return false;
+        }
+
+        float maximumDistance =
+            packFollowRadius * 1.5f;
+
+        float distanceSqr = Flat(
+            packLeader.transform.position -
+            transform.position
+        ).sqrMagnitude;
+
+        return distanceSqr <=
+            maximumDistance * maximumDistance;
+    }
+
+    /// <summary>
+    /// Trả vị trí hiện tại của đồng loại đang dẫn đàn.
+    /// Không dùng Target.position hoặc LastSeenPosition
+    /// của đồng loại để điều hướng cá thể nhận tin.
+    /// </summary>
+    private bool TryGetPackDestination(out Vector3 destination)
+    {
+        destination = lastPackLeaderPosition;
+
+        if (!IsFollowingPack ||
+            !enablePackFollowing ||
+            !HasUsablePackLeader())
+        {
+            return false;
+        }
+
+        destination = packLeader.transform.position;
+        lastPackLeaderPosition = destination;
+        return true;
+    }
+
+    /// <summary>
+    /// Khi không còn ai dẫn đàn:
+    /// - Cá thể từng thấy Player quay lại Searching.
+    /// - Cá thể chỉ nhận tin điều tra vùng quanh Leader cuối.
+    /// Không tìm Player ở vị trí (0,0,0) khi chưa từng thấy.
+    /// </summary>
+    private void LeavePackAndResumeSearching()
+    {
+        bool wasFollowing = IsFollowingPack;
+        IsFollowingPack = false;
+        packLeader = null;
+
+        if (!HasValidTarget())
+        {
+            ChangeMode(AwarenessMode.Wandering);
+            return;
+        }
+
+        if (wasFollowing && !hasPersonallySeenPlayer)
+        {
+            // Chuyển tạm về Wandering trước để BeginInvestigation
+            // thiết lập trạng thái trở về là Wandering.
+            // Không dùng LastSeenPosition chưa được ghi nhận.
+            ChangeMode(AwarenessMode.Wandering);
+
+            BeginInvestigation(
+                lastPackLeaderPosition,
+                allySuspicionRadius,
+                true
+            );
+
+            return;
+        }
+
+        ChangeMode(AwarenessMode.Searching);
     }
 
     // ========================================
@@ -626,6 +998,11 @@ public class ZimboEnemyMovement : MonoBehaviour
             return;
 
         CurrentMode = next;
+
+        // Rời Chasing nghĩa là không còn thực hiện
+        // di chuyển bám đàn trong trạng thái đó.
+        if (next != AwarenessMode.Chasing)
+            IsFollowingPack = false;
 
         hasWaypoint = false;
         reachedLastSeen = false;
@@ -660,13 +1037,34 @@ public class ZimboEnemyMovement : MonoBehaviour
         if (!HasValidTarget())
         {
             CanSeePlayer = false;
+            IsFollowingPack = false;
 
             ChangeMode(AwarenessMode.Wandering);
             StopMoving();
             return;
         }
 
-        // Chỉ sử dụng vị trí được nhìn thấy gần nhất.
+        if (IsFollowingPack)
+        {
+            if (TryGetPackDestination(out Vector3 destination))
+            {
+                // Bám theo đồng loại chứ không đuổi tới
+                // tọa độ Player mà bản thân chưa nhìn thấy.
+                MoveTo(
+                    destination,
+                    Mathf.Max(stoppingDistance, packFollowSpacing)
+                );
+
+                return;
+            }
+
+            LeavePackAndResumeSearching();
+            StopMoving();
+            return;
+        }
+
+        // Tự nhìn thấy Player: giữ điều hướng trực tiếp như cũ.
+        // LastSeenPosition chỉ được ghi khi thực sự nhìn thấy.
         Vector3 toLastSeen =
             Flat(LastSeenPosition - transform.position);
 
@@ -768,24 +1166,29 @@ public class ZimboEnemyMovement : MonoBehaviour
             noise.radius <= 0f ||
             Flat(noise.position - transform.position).sqrMagnitude >
                 noise.radius * noise.radius)
+        {
             return;
+        }
 
-        // Nhận diện nguồn Player trước để phân biệt tiếng của Player với tiếng khác.
-        // Transform nguồn chỉ dùng nhận diện chủ thể, không dùng làm tọa độ điều tra.
+        // Transform nguồn chỉ dùng để nhận diện Player.
         bool playerNoise = TryAssignPlayerFromNoise(noise.source);
 
-        // CanSeePlayer là kết quả lần kiểm tra định kỳ trước đó.
-        // Khi có tiếng mới, kiểm tra lại ngay để không bỏ qua tiếng phát ra
-        // đúng lúc Player vừa khuất khỏi tầm nhìn.
-        if (CurrentMode == AwarenessMode.Chasing && CanSeePlayer &&
+        if (playerNoise)
+            lastPlayerCueTime = Time.time;
+
+        if (CurrentMode == AwarenessMode.Chasing &&
+            CanSeePlayer &&
             IsPlayerStillVisibleNow())
         {
             return;
         }
 
-        // Theo Q433, khi vẫn đang truy dấu Player (Chasing/Searching),
-        // tiếng từ nguồn KHÁC không được kéo Zimbo rời mục tiêu.
-        // Tiếng do Player phát ra vẫn là manh mối hợp lệ và được điều tra.
+        // Đang bám đàn thì không rời đàn vì một tiếng động
+        // mới, kể cả tín hiệu phát ra từ Player.
+        if (IsFollowingPack && HasUsablePackLeader())
+            return;
+
+        // Q433: đang truy dấu Player thì không bị âm khác lôi đi.
         if (IsStillTrackingPlayer() && !playerNoise)
             return;
 
@@ -801,19 +1204,16 @@ public class ZimboEnemyMovement : MonoBehaviour
             playerNoise
         );
 
-        // Nếu tín hiệu thực sự phát ra từ Player (súng, Bat, bước chân),
-        // Zimbo đã trực tiếp nhận biết Player bằng thính giác theo Q419.
-        // Nó chỉ dùng vị trí tiếng động làm vùng nghi ngờ, không đuổi theo
-        // Transform Player hoặc đọc tọa độ Player để tìm đường.
         if (playerNoise)
         {
+            // Chỉ cá thể trực tiếp nghe tín hiệu Player
+            // mới được gửi cảnh báo, không có relay.
             RaiseDirectAlert(noise.position);
         }
     }
 
     /// <summary>
-    /// Q433: khi còn truy dấu Player, tiếng từ nguồn khác không được làm đổi mục tiêu.
-    /// Trạng thái Investigating vẫn được coi là đang truy dấu nếu nó sẽ quay lại Searching.
+    /// Q433: khi còn truy dấu Player, bỏ qua tiếng động từ nguồn khác.
     /// </summary>
     private bool IsStillTrackingPlayer()
     {
@@ -829,9 +1229,7 @@ public class ZimboEnemyMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Xác nhận tiếng động do Player phát ra và gán lại Target để lần kiểm tra
-    /// tầm nhìn kế tiếp có thể tiếp tục phát hiện Player. Transform chỉ dùng
-    /// nhận diện chủ thể; vị trí điều tra vẫn lấy từ noise.position đã phát ra.
+    /// Xác nhận nguồn tiếng động thực sự do Player tạo ra.
     /// </summary>
     private bool TryAssignPlayerFromNoise(Transform noiseSource)
     {
@@ -852,29 +1250,41 @@ public class ZimboEnemyMovement : MonoBehaviour
 
     private void OnDirectAlert(ZimboDirectAlert signal)
     {
-        if (!isActiveAndEnabled || signal.sender == this ||
+        if (!isActiveAndEnabled ||
+            signal.sender == this ||
             (ownHealth && ownHealth.IsDead) ||
             signal.radius <= 0f ||
             Flat(signal.senderPosition - transform.position).sqrMagnitude >
                 signal.radius * signal.radius)
+        {
             return;
+        }
 
-        // Người nhận chỉ có vùng nghi ngờ và KHÔNG truyền tiếp.
-        // Nếu vẫn nhìn thấy Player ngay tại thời điểm nhận thì tiếp tục truy đuổi.
-        if (CurrentMode == AwarenessMode.Chasing && CanSeePlayer &&
+        // Được biết có tín hiệu Player, không được biết
+        // tọa độ chính xác thông qua sự kiện này.
+        lastPlayerCueTime = Time.time;
+
+        if (CurrentMode == AwarenessMode.Chasing &&
+            CanSeePlayer &&
             IsPlayerStillVisibleNow())
         {
             return;
         }
 
-        // Dùng chung khoảng nghỉ với tín hiệu âm thanh để nhiều Zimbo
-        // phát cảnh báo cùng lúc không liên tục đặt lại tâm điều tra.
+        // Đã có người dẫn đàn còn hiệu lực thì tiếp tục bám đàn.
+        // Không chuyển ngược về một điểm điều tra ngẫu nhiên
+        // mỗi khi nghe thêm cảnh báo từ đồng loại.
+        if (IsFollowingPack && HasUsablePackLeader())
+            return;
+
         if (Time.time < nextInvestigationRetargetTime)
             return;
 
         nextInvestigationRetargetTime = Time.time +
             Mathf.Max(0f, investigationRetargetInterval);
 
+        // Vùng nghi ngờ rộng, không dùng vị trí báo cáo
+        // làm đích truy đuổi chính xác.
         BeginInvestigation(
             signal.reportedPosition,
             allySuspicionRadius,
@@ -882,27 +1292,33 @@ public class ZimboEnemyMovement : MonoBehaviour
         );
     }
 
-    private void OnOwnHealthChanged(float currentHp, float maximumHp)
+    private void OnOwnHealthChanged(
+        float currentHp,
+        float maximumHp)
     {
-        // Các callsite melee/projectile của Player đã đối chiếu hiện gây damage từ Player.
-        // Nếu bổ sung nguồn damage môi trường/AI về sau, cần truyền nguồn sát thương
-        // riêng thay vì tiếp tục mặc định mọi lần mất HP đều do Player.
+        // Phản ứng damage giữ nguyên quy tắc Q427.
         if (!investigateWhenDamaged || currentHp <= 0f)
             return;
 
-        // Chỉ bỏ qua phản ứng nếu Player vẫn thật sự nằm trong tầm nhìn lúc nhận damage.
-        if (CurrentMode == AwarenessMode.Chasing && CanSeePlayer &&
+        if (CurrentMode == AwarenessMode.Chasing &&
+            CanSeePlayer &&
             IsPlayerStillVisibleNow())
         {
             return;
         }
 
         FindPlayerIfNeeded();
+
         if (!HasValidTarget())
             return;
 
-        // Chỉ sử dụng vị trí ở THỜI ĐIỂM bị đánh để lấy vùng nhiễu.
-        // Không lưu tọa độ thật và không truy đuổi vị trí Player từ đây.
+        lastPlayerCueTime = Time.time;
+
+        if (IsFollowingPack && HasUsablePackLeader())
+            return;
+
+        // Chỉ dùng vị trí Player ở thời điểm nhận damage
+        // để tạo vùng điều tra không chính xác.
         BeginInvestigation(
             target.position,
             damageSuspicionRadius,
@@ -915,8 +1331,6 @@ public class ZimboEnemyMovement : MonoBehaviour
         if (!HasValidTarget())
             return;
 
-        // Chia sẻ cảnh báo AI và phát tiếng kêu là hai chức năng độc lập.
-        // Tắt một chức năng không được vô hiệu hóa chức năng còn lại.
         if (enableDirectAlerts &&
             allyAlertRadius > 0f &&
             Time.time >= nextDirectAlertTime)
@@ -924,8 +1338,7 @@ public class ZimboEnemyMovement : MonoBehaviour
             nextDirectAlertTime = Time.time +
                 Mathf.Max(0f, directAlertCooldown);
 
-            // Chỉ Zimbo trực tiếp phát hiện Player bằng cảm biến hợp lệ mới gọi hàm này.
-            // Người nhận chỉ nhận một vùng nghi ngờ và không relay tiếp.
+            // Chỉ cá thể trực tiếp phát hiện gửi cảnh báo.
             ZimboWorldNoiseSignals.EmitDirectAlert(
                 this,
                 transform.position,
@@ -942,8 +1355,6 @@ public class ZimboEnemyMovement : MonoBehaviour
             nextWarningCryTime = Time.time +
                 Mathf.Max(0f, warningCryCooldown);
 
-            // AudioSource gán trong Inspector được ưu tiên để giữ cấu hình âm thanh.
-            // Nếu không gán, PlayClipAtPoint tạo âm thanh 3D tạm tại vị trí Zimbo.
             if (warningCrySource)
             {
                 warningCrySource.PlayOneShot(
@@ -967,30 +1378,26 @@ public class ZimboEnemyMovement : MonoBehaviour
         float uncertaintyRadius,
         bool playerRelated)
     {
-        // Ghi nhận loại mục tiêu điều tra để Q433 có thể bỏ qua tiếng khác
-        // trong khi Zimbo vẫn đang theo dấu Player qua âm thanh/cảnh báo/damage.
         investigationIsPlayerRelated = playerRelated;
 
-        // Trạng thái trước khi điều tra được lưu để quay về khi thất bại.
-        // Không coi tín hiệu gián tiếp là Chasing và không relay.
         if (CurrentMode != AwarenessMode.Investigating)
         {
             if (CurrentMode == AwarenessMode.Searching ||
                 (CurrentMode == AwarenessMode.Chasing && !CanSeePlayer))
             {
-                // Nếu đang mất dấu Player, sau điều tra phải tiếp tục luồng tìm kiếm,
-                // không được bỏ cuộc và chuyển nhầm sang lang thang.
                 resumeMode = AwarenessMode.Searching;
             }
             else
             {
                 resumeMode = AwarenessMode.Wandering;
             }
+
             ChangeMode(AwarenessMode.Investigating);
         }
         else
         {
             hasWaypoint = false;
+
             if (agent && agent.enabled && agent.isOnNavMesh)
                 agent.ResetPath();
         }
@@ -998,15 +1405,11 @@ public class ZimboEnemyMovement : MonoBehaviour
         Vector2 offset = Random.insideUnitCircle *
             Mathf.Max(0.1f, uncertaintyRadius);
 
-        // Tâm tìm kiếm là điểm dự đoán lệch ngẫu nhiên từ vị trí phát tín hiệu.
-        // Sau khi chọn xong, không cập nhật lại tâm theo tọa độ Player.
         Vector3 candidateCenter = source +
             new Vector3(offset.x, 0f, offset.y);
 
-        // Chốt tâm vào một điểm NavMesh có đường đi hoàn chỉnh nếu tìm được.
-        // Nếu không snap, tâm có thể nằm ngoài NavMesh: Agent đi tới điểm đã
-        // SamplePosition nhưng phép kiểm tra khoảng cách vẫn so với tâm cũ,
-        // khiến Zimbo tưởng chưa tới và hết giờ điều tra dù đã đến gần nhất.
+        // Chỉ nhận điểm NavMesh có đường đi hoàn chỉnh.
+        // Không cho AI xuyên vật cản để đến vùng điều tra.
         if (agent && agent.enabled && agent.isOnNavMesh &&
             NavMesh.SamplePosition(
                 candidateCenter,
@@ -1057,6 +1460,7 @@ public class ZimboEnemyMovement : MonoBehaviour
         }
 
         investigationClock += Time.deltaTime;
+
         if (investigationClock >= investigationDuration)
         {
             EndInvestigation();
@@ -1078,7 +1482,9 @@ public class ZimboEnemyMovement : MonoBehaviour
         if (!hasWaypoint)
         {
             if (!TryFindReachablePoint(
-                investigationCenter, investigationStepRadius, out waypoint))
+                investigationCenter,
+                investigationStepRadius,
+                out waypoint))
             {
                 pauseUntil = Time.time + 0.5f;
                 StopMoving();
@@ -1124,8 +1530,6 @@ public class ZimboEnemyMovement : MonoBehaviour
 
         if (!hasWaypoint)
         {
-            // Mỗi điểm mới lấy quanh vị trí hiện tại,
-            // không cố định quanh điểm Spawn.
             if (!TryFindReachablePoint(
                 transform.position,
                 wanderStepRadius,
@@ -1247,8 +1651,6 @@ public class ZimboEnemyMovement : MonoBehaviour
 
         if (velocity.sqrMagnitude > 0.0001f)
         {
-            // Khi thấy Player: nhìn về Player.
-            // Khi lang thang/tìm kiếm: nhìn theo đường đi.
             if (CurrentMode != AwarenessMode.Chasing ||
                 !CanSeePlayer)
             {
@@ -1413,9 +1815,32 @@ public class ZimboEnemyMovement : MonoBehaviour
             if (CurrentMode == AwarenessMode.Investigating)
             {
                 Gizmos.color = Color.blue;
+
                 Gizmos.DrawWireSphere(
-                    investigationCenter, investigationStepRadius);
-                Gizmos.DrawLine(transform.position, investigationCenter);
+                    investigationCenter,
+                    investigationStepRadius
+                );
+
+                Gizmos.DrawLine(
+                    transform.position,
+                    investigationCenter
+                );
+            }
+
+            // Xem đồng loại nào đang được dùng làm Leader.
+            if (IsFollowingPack && packLeader)
+            {
+                Gizmos.color = Color.green;
+
+                Gizmos.DrawLine(
+                    transform.position,
+                    packLeader.transform.position
+                );
+
+                Gizmos.DrawWireSphere(
+                    packLeader.transform.position,
+                    0.25f
+                );
             }
         }
 
@@ -1437,6 +1862,7 @@ public class ZimboEnemyMovement : MonoBehaviour
         detectionRange = Mathf.Max(0.1f, detectionRange);
         stoppingDistance = Mathf.Max(0f, stoppingDistance);
         repathInterval = Mathf.Max(0.05f, repathInterval);
+
         targetSampleDistance =
             Mathf.Max(0.1f, targetSampleDistance);
 
@@ -1467,16 +1893,49 @@ public class ZimboEnemyMovement : MonoBehaviour
         destinationAttempts =
             Mathf.Clamp(destinationAttempts, 1, 30);
 
-        soundSuspicionRadius = Mathf.Max(0.1f, soundSuspicionRadius);
-        investigationDuration = Mathf.Max(0.1f, investigationDuration);
-        investigationStepRadius = Mathf.Max(0.5f, investigationStepRadius);
-        maxInvestigationTravel = Mathf.Max(0.5f, maxInvestigationTravel);
-        investigationRetargetInterval = Mathf.Max(0f, investigationRetargetInterval);
-        allyAlertRadius = Mathf.Max(0f, allyAlertRadius);
-        allySuspicionRadius = Mathf.Max(0.1f, allySuspicionRadius);
-        directAlertCooldown = Mathf.Max(0f, directAlertCooldown);
-        warningCryCooldown = Mathf.Max(0f, warningCryCooldown);
-        warningCryVolume = Mathf.Clamp01(warningCryVolume);
-        damageSuspicionRadius = Mathf.Max(0.1f, damageSuspicionRadius);
+        soundSuspicionRadius =
+            Mathf.Max(0.1f, soundSuspicionRadius);
+
+        investigationDuration =
+            Mathf.Max(0.1f, investigationDuration);
+
+        investigationStepRadius =
+            Mathf.Max(0.5f, investigationStepRadius);
+
+        maxInvestigationTravel =
+            Mathf.Max(0.5f, maxInvestigationTravel);
+
+        investigationRetargetInterval =
+            Mathf.Max(0f, investigationRetargetInterval);
+
+        allyAlertRadius =
+            Mathf.Max(0f, allyAlertRadius);
+
+        allySuspicionRadius =
+            Mathf.Max(0.1f, allySuspicionRadius);
+
+        directAlertCooldown =
+            Mathf.Max(0f, directAlertCooldown);
+
+        warningCryCooldown =
+            Mathf.Max(0f, warningCryCooldown);
+
+        warningCryVolume =
+            Mathf.Clamp01(warningCryVolume);
+
+        damageSuspicionRadius =
+            Mathf.Max(0.1f, damageSuspicionRadius);
+
+        packFollowRadius =
+            Mathf.Max(0f, packFollowRadius);
+
+        packFollowSpacing =
+            Mathf.Max(0f, packFollowSpacing);
+
+        packFollowGraceSeconds =
+            Mathf.Max(0f, packFollowGraceSeconds);
+
+        packAwarenessMemorySeconds =
+            Mathf.Max(0f, packAwarenessMemorySeconds);
     }
 }

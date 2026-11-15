@@ -27,10 +27,16 @@ MonoBehaviour:
     - {fileID: 701212588, guid: 4de1b473dda914018ade50e8c2841956, type: 3}
     - {fileID: -69166886, guid: 4de1b473dda914018ade50e8c2841956, type: 3}
     - {fileID: 2138572600, guid: 4de1b473dda914018ade50e8c2841956, type: 3}
+    firstAttack:
+    - {fileID: 824365296, guid: f0dc5784e0b0143fa930babda691b585, type: 3}
+    - {fileID: -331989590, guid: f0dc5784e0b0143fa930babda691b585, type: 3}
+    - {fileID: -1714150981, guid: f0dc5784e0b0143fa930babda691b585, type: 3}
+    - {fileID: 121084540, guid: f0dc5784e0b0143fa930babda691b585, type: 3}
     firstDeath: []
     secondDeath: []
     idleSource: {fileID: 0}
     walkSource: {fileID: 0}
+    firstAttackSource: {fileID: 2800000, guid: f0dc5784e0b0143fa930babda691b585, type: 3}
     firstDeathSource: {fileID: 0}
     secondDeathSource: {fileID: 0}
   up:
@@ -48,10 +54,16 @@ MonoBehaviour:
     - {fileID: -458079241, guid: 227d3ccac59f24f22a198298ef2e3940, type: 3}
     - {fileID: 1336223919, guid: 227d3ccac59f24f22a198298ef2e3940, type: 3}
     - {fileID: 717794768, guid: 227d3ccac59f24f22a198298ef2e3940, type: 3}
+    firstAttack:
+    - {fileID: 66984273, guid: 724b78f11994d400ea0c13a49cea05ea, type: 3}
+    - {fileID: -761086253, guid: 724b78f11994d400ea0c13a49cea05ea, type: 3}
+    - {fileID: -690928053, guid: 724b78f11994d400ea0c13a49cea05ea, type: 3}
+    - {fileID: 1556852637, guid: 724b78f11994d400ea0c13a49cea05ea, type: 3}
     firstDeath: []
     secondDeath: []
     idleSource: {fileID: 0}
     walkSource: {fileID: 0}
+    firstAttackSource: {fileID: 2800000, guid: 724b78f11994d400ea0c13a49cea05ea, type: 3}
     firstDeathSource: {fileID: 0}
     secondDeathSource: {fileID: 0}
   left:
@@ -69,6 +81,11 @@ MonoBehaviour:
     - {fileID: -476965975, guid: 909fc81baec864f6797518b0e0cf1b4b, type: 3}
     - {fileID: -1265670321, guid: 909fc81baec864f6797518b0e0cf1b4b, type: 3}
     - {fileID: 44712248, guid: 909fc81baec864f6797518b0e0cf1b4b, type: 3}
+    firstAttack:
+    - {fileID: -859036789, guid: e63260facf28945e2bf18b64dcca23bd, type: 3}
+    - {fileID: 333747917, guid: e63260facf28945e2bf18b64dcca23bd, type: 3}
+    - {fileID: -1763805627, guid: e63260facf28945e2bf18b64dcca23bd, type: 3}
+    - {fileID: -528721783, guid: e63260facf28945e2bf18b64dcca23bd, type: 3}
     firstDeath:
     - {fileID: -539477790, guid: 8610e114f04ad4138a8668c486468826, type: 3}
     - {fileID: 701715184, guid: 8610e114f04ad4138a8668c486468826, type: 3}
@@ -86,6 +103,7 @@ MonoBehaviour:
     - {fileID: -786859107, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
     idleSource: {fileID: 0}
     walkSource: {fileID: 0}
+    firstAttackSource: {fileID: 2800000, guid: e63260facf28945e2bf18b64dcca23bd, type: 3}
     firstDeathSource: {fileID: 2800000, guid: 8610e114f04ad4138a8668c486468826, type: 3}
     secondDeathSource: {fileID: 2800000, guid: 0fb0e0780fb624d46be9a998ab697e13, type: 3}
   right:
@@ -103,6 +121,11 @@ MonoBehaviour:
     - {fileID: -203779839, guid: ba16242a2d69e4f4092aaa72d9ef114a, type: 3}
     - {fileID: -390403936, guid: ba16242a2d69e4f4092aaa72d9ef114a, type: 3}
     - {fileID: 2096523922, guid: ba16242a2d69e4f4092aaa72d9ef114a, type: 3}
+    firstAttack:
+    - {fileID: 1389044056, guid: 9dd72de6c23d04266b7da68436423310, type: 3}
+    - {fileID: 1880862447, guid: 9dd72de6c23d04266b7da68436423310, type: 3}
+    - {fileID: -818334548, guid: 9dd72de6c23d04266b7da68436423310, type: 3}
+    - {fileID: -903631806, guid: 9dd72de6c23d04266b7da68436423310, type: 3}
     firstDeath:
     - {fileID: -1075346055, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
     - {fileID: -1554161538, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
@@ -120,5 +143,6 @@ MonoBehaviour:
     - {fileID: 1752451289, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
     idleSource: {fileID: 0}
     walkSource: {fileID: 0}
+    firstAttackSource: {fileID: 2800000, guid: 9dd72de6c23d04266b7da68436423310, type: 3}
     firstDeathSource: {fileID: 2800000, guid: b798d0c1d7ba3430192baa5bc4e13cf6, type: 3}
     secondDeathSource: {fileID: 2800000, guid: cb19f864a88324ccfae48150297b4a51, type: 3}
