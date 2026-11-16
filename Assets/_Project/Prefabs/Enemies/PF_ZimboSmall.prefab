@@ -85,6 +85,8 @@ MonoBehaviour:
   targetSampleDistance: 1
   detectionRange: 7
   visionAngle: 120
+  enableNear360Detection: 1
+  near360DetectionRadius: 3
   eyeHeight: 0.25
   playerViewHeight: 0.85
   visionBlockerLayers:
@@ -96,12 +98,12 @@ MonoBehaviour:
   wanderPauseMin: 0.3
   wanderPauseMax: 5
   destinationAttempts: 3
-  searchDuration: 6
-  searchRadius: 4
+  searchDuration: 5
+  searchRadius: 3
   maxTravelToLastSeen: 12
   enableHearing: 1
   soundSuspicionRadius: 4
-  investigationDuration: 6
+  investigationDuration: 5
   investigationStepRadius: 4
   maxInvestigationTravel: 12
   investigationRetargetInterval: 0.8
@@ -371,6 +373,27 @@ MonoBehaviour:
   attackCooldown: 2
   attackFramesPerSecond: 12
   damageFrame: 3
+  enableSecondAttack: 0
+  firstAttacksPerCombo: 3
+  secondAttackFramesPerSecond: 15
+  secondAttackImpactFrame: 9
+  secondAttackDamage: 20
+  shockwaveRadius: 3.5
+  shockwaveTravelSeconds: 0.55
+  shockwaveHitBand: 0.25
+  shockwaveVisualWidth: 0.12
+  shockwaveVisualHeight: 0.08
+  shockwaveColor: {r: 0.85, g: 0.7, b: 0.4, a: 0.85}
+  dirtColor: {r: 0.45, g: 0.3, b: 0.16, a: 0.9}
+  dirtParticlesPerSecond: 60
+  shockwaveAffectedLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  shockwaveUpwardVelocity: 6.5
+  shockwaveOutwardVelocity: 1.5
+  shockwaveControllerGravity: 18
+  shockwaveMaxFlightSeconds: 2
+  shockwaveContactHeight: 1.4
   logAttackEvents: 0
   showDebugGizmos: 1
 --- !u!1 &2086032652100124875

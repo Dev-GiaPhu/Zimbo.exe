@@ -27,12 +27,20 @@ public class ZimboEnemyDirectionSprites
 
     [Tooltip(
         "Các frame First-Attack theo thứ tự phát.\n" +
-        "Zombie_Small V1 chỉ sử dụng animation này để đánh.\n" +
-        "Asset Zombie_Small có 4 frame cho mỗi hướng.\n" +
+        "Zimbo Small V1 chỉ sử dụng animation này để đánh.\n" +
+        "Asset Zimbo Small có 4 frame cho mỗi hướng.\n" +
         "Thời điểm gây damage và FPS được chỉnh ở Combat,\n" +
         "không lưu trong mảng Sprite."
     )]
     public Sprite[] firstAttack = new Sprite[0];
+
+    [Tooltip(
+        "Các frame Second-Attack theo đúng thứ tự phát.\n" +
+        "Zimbo Big dùng animation này để nện đất.\n" +
+        "Zimbo Small V1 không sử dụng Second-Attack.\n" +
+        "Thời điểm phát sóng và tốc độ được chỉnh trong Combat."
+    )]
+    public Sprite[] secondAttack = new Sprite[0];
 
     [Tooltip(
         "Các frame First Death theo thứ tự.\n" +
@@ -59,6 +67,9 @@ public class ZimboEnemyDirectionSprites
 
     [HideInInspector]
     public UnityEngine.Object firstAttackSource;
+
+    [HideInInspector]
+    public UnityEngine.Object secondAttackSource;
 
     [HideInInspector]
     public UnityEngine.Object firstDeathSource;
@@ -141,6 +152,20 @@ public class ZimboEnemyVisualData : ScriptableObject
             GetDirectionGroup(direction);
 
         return group.firstAttack ??
+            Array.Empty<Sprite>();
+    }
+
+    /// <summary>
+    /// Lấy Second-Attack đúng hướng từ Visual Data.
+    /// Không fallback để tránh đánh khi thiếu frame.
+    /// </summary>
+    public Sprite[] GetSecondAttackFrames(
+        string direction)
+    {
+        ZimboEnemyDirectionSprites group =
+            GetDirectionGroup(direction);
+
+        return group.secondAttack ??
             Array.Empty<Sprite>();
     }
 

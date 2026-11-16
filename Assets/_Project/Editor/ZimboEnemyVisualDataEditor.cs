@@ -102,6 +102,13 @@ public class ZimboEnemyVisualDataEditor : Editor
         ),
 
         new AnimationDefinition(
+            "Second-Attack",
+            "secondAttack",
+            "secondAttackSource",
+            "Second-Attack"
+        ),
+
+        new AnimationDefinition(
             "First Death",
             "firstDeath",
             "firstDeathSource",
@@ -126,7 +133,7 @@ public class ZimboEnemyVisualDataEditor : Editor
     };
 
     private readonly bool[,] previewOpen =
-        new bool[4, 5];
+        new bool[4, 6];
 
     public override void OnInspectorGUI()
     {
@@ -238,7 +245,7 @@ public class ZimboEnemyVisualDataEditor : Editor
     /// <summary>
     /// Hiển thị một hướng animation.
     ///
-    /// Idle, Walk và First-Attack dùng 4 hướng.
+    /// Idle, Walk và Attack dùng 4 hướng.
     /// Death của asset hiện tại chỉ có Left và Right.
     /// </summary>
     private void DrawDirection(int directionIndex)
@@ -292,15 +299,19 @@ public class ZimboEnemyVisualDataEditor : Editor
 
     /// <summary>
     /// Death chỉ dùng hướng Left và Right.
-    /// Các animation khác dùng đủ bốn hướng.
+    /// Second-Attack không áp dụng cho Small V1.
     /// </summary>
-    private static bool IsSupportedDirection(
+    private bool IsSupportedDirection(
         int directionIndex,
         int animationIndex)
     {
-        bool isDeath = animationIndex >= 3;
+        bool isDeath = animationIndex >= 4;
+        bool isSecond = animationIndex == 3;
+        bool isSmall =
+            ResolveEnemyType(target.name) == "Zombie_Small";
 
-        return !isDeath || directionIndex >= 2;
+        return (!isDeath || directionIndex >= 2) &&
+               (!isSecond || !isSmall);
     }
 
     /// <summary>

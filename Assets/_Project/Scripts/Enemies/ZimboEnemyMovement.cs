@@ -20,6 +20,7 @@ using UnityEngine.AI;
 /// - Không truyền tiếp cảnh báo AI.
 /// - Không cấp vị trí chính xác của Player cho Zimbo chỉ bám đàn.
 /// - Có thời gian duy trì bám đàn khi tầm nhìn gián đoạn.
+/// - Phát hiện Player 360 độ trong một bán kính gần tùy chỉnh.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(NavMeshAgent))]
@@ -88,6 +89,30 @@ public class ZimboEnemyMovement : MonoBehaviour
     )]
     [Range(1f, 179f)]
     [SerializeField] private float visionAngle = 110f;
+
+    [Header("3A. Phát hiện gần 360 độ")]
+
+    [Tooltip(
+        "Bật khả năng phát hiện Player trong bán kính gần 360 độ.\n" +
+        "Bật: Player đứng trước, sau hoặc hai bên đều có thể bị phát hiện.\n" +
+        "Không cần nằm trong góc Vision Angle.\n" +
+        "Vẫn kiểm tra vật cản bằng Raycast.\n" +
+        "Không thay đổi tầm nhìn hình nón ở khoảng cách xa.\n" +
+        "Không thay đổi cơ chế nghe tiếng và cảnh báo đồng loại."
+    )]
+    [SerializeField] private bool enableNear360Detection = true;
+
+    [Tooltip(
+        "Bán kính phát hiện Player 360 độ quanh Zimbo.\n" +
+        "Đơn vị: Unity Unit.\n" +
+        "Giá trị thử nghiệm: 2.\n" +
+        "Player trong bán kính này được phát hiện ở mọi hướng.\n" +
+        "Player nằm ngoài bán kính sử dụng hình nón bình thường.\n" +
+        "Tường và vật cản vẫn chặn phát hiện.\n" +
+        "0: tắt hiệu lực của vùng phát hiện gần.\n" +
+        "Bán kính này độc lập với Detection Range."
+    )]
+    [SerializeField] private float near360DetectionRadius = 2f;
 
     [Tooltip(
         "Độ cao mắt Zimbo so với chân (Y), đơn vị Unity. " +
@@ -712,6 +737,13 @@ public class ZimboEnemyMovement : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// Kiểm tra hai vùng quan sát:
+    /// 1. Cự ly gần: 360 độ, bỏ qua Vision Angle.
+    /// 2. Cự ly xa: hình nón phía trước như trước.
+    ///
+    /// Cả hai vùng đều dùng chung Raycast kiểm tra vật cản.
+    /// </summary>
     private bool CheckPlayerVisible()
     {
         Vector3 flat =
@@ -719,29 +751,41 @@ public class ZimboEnemyMovement : MonoBehaviour
 
         float distance = flat.magnitude;
 
+        bool insideNearRadius =
+            enableNear360Detection &&
+            near360DetectionRadius > 0f &&
+            distance <= near360DetectionRadius;
+
+        // Phạm vi gần độc lập với Detection Range.
+        // Nếu không ở vùng gần, tiếp tục giới hạn nhìn xa.
         if (distance < 0.0001f ||
-            distance > detectionRange)
+            (!insideNearRadius && distance > detectionRange))
         {
             return false;
         }
 
-        Vector3 forward = Flat(LookDirection);
+        // Chỉ áp dụng góc nhìn khi Player ngoài vùng gần.
+        if (!insideNearRadius)
+        {
+            Vector3 forward = Flat(LookDirection);
 
-        if (forward.sqrMagnitude < 0.0001f)
-            forward = Vector3.back;
+            if (forward.sqrMagnitude < 0.0001f)
+                forward = Vector3.back;
 
-        float dot = Vector3.Dot(
-            forward.normalized,
-            flat / distance
-        );
+            float dot = Vector3.Dot(
+                forward.normalized,
+                flat / distance
+            );
 
-        float minDot = Mathf.Cos(
-            visionAngle * 0.5f * Mathf.Deg2Rad
-        );
+            float minDot = Mathf.Cos(
+                visionAngle * 0.5f * Mathf.Deg2Rad
+            );
 
-        if (dot < minDot)
-            return false;
+            if (dot < minDot)
+                return false;
+        }
 
+        // Cả hai vùng đều phải có đường nhìn hợp lệ.
         Vector3 origin =
             transform.position + Vector3.up * eyeHeight;
 
@@ -1747,6 +1791,22 @@ public class ZimboEnemyMovement : MonoBehaviour
             detectionRange
         );
 
+        // Hiển thị vùng phát hiện gần 360 độ.
+        // Vòng này độc lập với hình nón phía trước.
+        if (enableNear360Detection &&
+            near360DetectionRadius > 0f)
+        {
+            Gizmos.color = Color.cyan;
+
+            Gizmos.DrawWireSphere(
+                transform.position,
+                near360DetectionRadius
+            );
+
+            Gizmos.color =
+                CanSeePlayer ? Color.green : Color.yellow;
+        }
+
         const int steps = 14;
 
         Vector3 left = Quaternion.AngleAxis(
@@ -1860,6 +1920,8 @@ public class ZimboEnemyMovement : MonoBehaviour
     {
         moveSpeed = Mathf.Max(0f, moveSpeed);
         detectionRange = Mathf.Max(0.1f, detectionRange);
+        near360DetectionRadius = Mathf.Max(
+            0f, near360DetectionRadius);
         stoppingDistance = Mathf.Max(0f, stoppingDistance);
         repathInterval = Mathf.Max(0.05f, repathInterval);
 

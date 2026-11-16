@@ -38,11 +38,28 @@ MonoBehaviour:
     - {fileID: 1887779246, guid: 961baa49a5297424d8ed191f630611b5, type: 3}
     - {fileID: -1101353737, guid: 961baa49a5297424d8ed191f630611b5, type: 3}
     - {fileID: 1999598727, guid: 961baa49a5297424d8ed191f630611b5, type: 3}
+    secondAttack:
+    - {fileID: 1668653537, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -712937283, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: 1421317255, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -225429636, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: 1180057948, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: 1751927088, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -840139195, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: 175252428, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -1083599634, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -1374409093, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -1607400079, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: 2136242633, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -2027415483, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: 658387449, guid: 1d225009720e14b0db548cda85668abb, type: 3}
+    - {fileID: -307437668, guid: 1d225009720e14b0db548cda85668abb, type: 3}
     firstDeath: []
     secondDeath: []
     idleSource: {fileID: 2800000, guid: 39eaf5b449a0f4bdebb4089e277afd6c, type: 3}
     walkSource: {fileID: 2800000, guid: 72acc87571f8245459bb26d90b1eaf08, type: 3}
     firstAttackSource: {fileID: 2800000, guid: 961baa49a5297424d8ed191f630611b5, type: 3}
+    secondAttackSource: {fileID: 2800000, guid: 1d225009720e14b0db548cda85668abb, type: 3}
     firstDeathSource: {fileID: 0}
     secondDeathSource: {fileID: 0}
   up:
@@ -71,11 +88,28 @@ MonoBehaviour:
     - {fileID: -1727649860, guid: 28bbd71b7c54045f392e47ec744e5f1f, type: 3}
     - {fileID: -2838077, guid: 28bbd71b7c54045f392e47ec744e5f1f, type: 3}
     - {fileID: 260319367, guid: 28bbd71b7c54045f392e47ec744e5f1f, type: 3}
+    secondAttack:
+    - {fileID: -802834631, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: -1396908370, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: -331443597, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 1211817290, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 1766890931, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 606659246, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 351518747, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 2047127134, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 1376647331, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 591659643, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 1926434606, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 1500144163, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: -1128999406, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: 440834666, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
+    - {fileID: -303629972, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
     firstDeath: []
     secondDeath: []
     idleSource: {fileID: 2800000, guid: 293db33e39e3d4c3bbbcb7309923e8ec, type: 3}
     walkSource: {fileID: 2800000, guid: b9ccc5dcbdd7444ea973eb24a855feb2, type: 3}
     firstAttackSource: {fileID: 2800000, guid: 28bbd71b7c54045f392e47ec744e5f1f, type: 3}
+    secondAttackSource: {fileID: 2800000, guid: 0efada2ad8d604fd29cc9d21d43fff66, type: 3}
     firstDeathSource: {fileID: 0}
     secondDeathSource: {fileID: 0}
   left:
@@ -104,6 +138,22 @@ MonoBehaviour:
     - {fileID: -316452240, guid: 541f458a8867149ffbbff4b5b95fa5ed, type: 3}
     - {fileID: -633303710, guid: 541f458a8867149ffbbff4b5b95fa5ed, type: 3}
     - {fileID: -1360535037, guid: 541f458a8867149ffbbff4b5b95fa5ed, type: 3}
+    secondAttack:
+    - {fileID: -336268601, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 531679720, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 308972710, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 346339946, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 675381309, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 810283679, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: -845704691, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 1410784357, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 1762970061, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: -1838878537, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: -575286735, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 1260036474, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 280008773, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: 511237922, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
+    - {fileID: -1813778480, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
     firstDeath:
     - {fileID: -1918242101, guid: c243d934bc41c4ad291e5efbe88cda5e, type: 3}
     - {fileID: -1760159335, guid: c243d934bc41c4ad291e5efbe88cda5e, type: 3}
@@ -124,6 +174,7 @@ MonoBehaviour:
     idleSource: {fileID: 2800000, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
     walkSource: {fileID: 2800000, guid: 0d3e5c650ada54c65a07e35a0324aa45, type: 3}
     firstAttackSource: {fileID: 2800000, guid: 541f458a8867149ffbbff4b5b95fa5ed, type: 3}
+    secondAttackSource: {fileID: 2800000, guid: 3ff875993b3464dc2866e352c6dfac90, type: 3}
     firstDeathSource: {fileID: 2800000, guid: c243d934bc41c4ad291e5efbe88cda5e, type: 3}
     secondDeathSource: {fileID: 2800000, guid: 50602a03c0b5c415192ca57c5f4f35bc, type: 3}
   right:
@@ -152,6 +203,22 @@ MonoBehaviour:
     - {fileID: -672239328, guid: d01addb75ee624749bb1ca8c7d3d711f, type: 3}
     - {fileID: 165241879, guid: d01addb75ee624749bb1ca8c7d3d711f, type: 3}
     - {fileID: -171765638, guid: d01addb75ee624749bb1ca8c7d3d711f, type: 3}
+    secondAttack:
+    - {fileID: 1639927946, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 1788470949, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: -646480939, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: -1518867478, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 911869404, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 139637760, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 251810526, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: -1810035749, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 774220601, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 686436141, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: -1136656458, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: -303890611, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: -1158632450, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 1732300478, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
+    - {fileID: 1870987102, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
     firstDeath:
     - {fileID: 2004743323, guid: 8fb0e916bd0724550b93cfbabdeda297, type: 3}
     - {fileID: -1199661297, guid: 8fb0e916bd0724550b93cfbabdeda297, type: 3}
@@ -172,5 +239,6 @@ MonoBehaviour:
     idleSource: {fileID: 2800000, guid: 3be5c1d535ba64cbcbac11c4e42458b9, type: 3}
     walkSource: {fileID: 2800000, guid: fe3e057a366e84343a51c11162120ef0, type: 3}
     firstAttackSource: {fileID: 2800000, guid: d01addb75ee624749bb1ca8c7d3d711f, type: 3}
+    secondAttackSource: {fileID: 2800000, guid: a605e1dc7ed6e4fbbb0b9a5403f54011, type: 3}
     firstDeathSource: {fileID: 2800000, guid: 8fb0e916bd0724550b93cfbabdeda297, type: 3}
     secondDeathSource: {fileID: 2800000, guid: 172e3bb509d02453d974f52b3b93834c, type: 3}
