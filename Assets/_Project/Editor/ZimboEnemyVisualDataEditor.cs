@@ -9,11 +9,17 @@ using UnityEngine;
 /// <summary>
 /// Custom Inspector cho ZimboEnemyVisualData.
 ///
-/// Mọi Sprite Animation được lưu trong Visual Data.
-/// Tự xác định loại Zimbo dựa trên tên Visual Data:
-/// - ZV_ZimboSmall -> Zombie_Small
-/// - ZV_ZimboBig   -> Zombie_Big
-/// - ZV_ZimboAxe   -> Zombie_Axe
+/// Tên nhân vật trong game:
+/// - Zimbo Small
+/// - Zimbo Big
+/// - Zimbo Axe
+///
+/// Prefix của Sprite Sheet gốc trong asset pack:
+/// - Zombie_Small
+/// - Zombie_Big
+/// - Zombie_Axe
+///
+/// Không đổi prefix asset gốc vì Auto Find dùng tên thật.
 ///
 /// Auto Find:
 /// - Điền animation còn thiếu.
@@ -21,6 +27,13 @@ using UnityEngine;
 /// - Không ghi đè frame hợp lệ hoặc Sprite tùy chỉnh.
 /// - Không lấy Sprite loại khác làm fallback.
 /// - Giữ nguyên thứ tự animation và khả năng chỉnh tay.
+///
+/// Zimbo Axe:
+/// - Tìm animation cầm rìu ở thư mục gốc.
+/// - Tìm animation không cầm rìu ở No-Axe.
+/// - Tìm animation của vật thể rìu ở Axe.
+/// - Dùng đúng Sheet Vertical cho Thrown Up/Down.
+/// - Không tự gán Landing Up khi asset không cung cấp.
 /// </summary>
 [CustomEditor(typeof(ZimboEnemyVisualData))]
 public class ZimboEnemyVisualDataEditor : Editor
@@ -69,7 +82,7 @@ public class ZimboEnemyVisualDataEditor : Editor
         "RIGHT"
     };
 
-    // Tên hướng chính xác trong các Sprite Sheet.
+    // Các tên hướng thực tế trong Sprite Sheet gốc.
     private static readonly string[] DirectionSheetTokens =
     {
         "Down",
@@ -78,6 +91,26 @@ public class ZimboEnemyVisualDataEditor : Editor
         "Side"
     };
 
+    // Tên SerializedProperty của dữ liệu No-Axe.
+    private static readonly string[] NoAxeDirectionFields =
+    {
+        "noAxeDown",
+        "noAxeUp",
+        "noAxeLeft",
+        "noAxeRight"
+    };
+
+    // Tên SerializedProperty của vật thể rìu.
+    private static readonly string[] AxeProjectileFields =
+    {
+        "axeDown",
+        "axeUp",
+        "axeLeft",
+        "axeRight"
+    };
+
+    // Bộ animation cầm rìu, Small hoặc Big.
+    // Giữ thứ tự và tên field của Editor hiện tại.
     private static readonly AnimationDefinition[] Animations =
     {
         new AnimationDefinition(
@@ -123,6 +156,77 @@ public class ZimboEnemyVisualDataEditor : Editor
         )
     };
 
+    // Animation khi Zimbo Axe không cầm rìu.
+    private static readonly AnimationDefinition[] NoAxeAnimations =
+    {
+        new AnimationDefinition(
+            "No-Axe Idle",
+            "idle",
+            "idleSource",
+            "Idle"
+        ),
+
+        new AnimationDefinition(
+            "No-Axe Walk",
+            "walk",
+            "walkSource",
+            "Walk"
+        ),
+
+        new AnimationDefinition(
+            "No-Axe First-Attack",
+            "firstAttack",
+            "firstAttackSource",
+            "First-Attack"
+        ),
+
+        new AnimationDefinition(
+            "Taking-Axe",
+            "takingAxe",
+            "takingAxeSource",
+            "Taking-Axe"
+        ),
+
+        new AnimationDefinition(
+            "No-Axe First Death",
+            "firstDeath",
+            "firstDeathSource",
+            "First-Death"
+        ),
+
+        new AnimationDefinition(
+            "No-Axe Second Death",
+            "secondDeath",
+            "secondDeathSource",
+            "Second-Death"
+        )
+    };
+
+    // Animation của chiếc rìu bay/tiếp đất.
+    private static readonly AnimationDefinition[] AxeAnimations =
+    {
+        new AnimationDefinition(
+            "Axe Thrown",
+            "thrown",
+            "thrownSource",
+            "Thrown"
+        ),
+
+        new AnimationDefinition(
+            "Axe Landing",
+            "landing",
+            "landingSource",
+            "Landing"
+        ),
+
+        new AnimationDefinition(
+            "Axe Landed",
+            "landed",
+            "landedSource",
+            "Landed"
+        )
+    };
+
     // Lưu trạng thái đóng/mở Inspector.
     private readonly bool[] directionOpen =
     {
@@ -135,6 +239,22 @@ public class ZimboEnemyVisualDataEditor : Editor
     private readonly bool[,] previewOpen =
         new bool[4, 6];
 
+    private readonly bool[,] noAxePreviewOpen =
+        new bool[4, 6];
+
+    private readonly bool[,] axePreviewOpen =
+        new bool[4, 3];
+
+    private readonly bool[] noAxeOpen =
+    {
+        false, false, false, false
+    };
+
+    private readonly bool[] axeProjectileOpen =
+    {
+        false, false, false, false
+    };
+
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
@@ -146,9 +266,8 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         EditorGUILayout.Space(8);
 
-        string enemyType = ResolveEnemyType(
-            target.name
-        );
+        string enemyType = ResolveEnemyType(target.name);
+        string displayName = GetDisplayEnemyName(enemyType);
 
         if (string.IsNullOrEmpty(enemyType))
         {
@@ -167,8 +286,8 @@ public class ZimboEnemyVisualDataEditor : Editor
         {
             EditorGUILayout.HelpBox(
                 "Visual Data: " + target.name + "\n" +
-                "Loại Sprite: " + enemyType + "\n\n" +
-                "Auto Find tự tìm đúng sheet theo loại, " +
+                "Loại Zimbo: " + displayName + "\n\n" +
+                "Auto Find tự tìm đúng Sheet theo loại, " +
                 "hướng và animation.\n" +
                 "Có thể sửa các Sprite nhầm loại " +
                 "do nhân bản từ Visual Data khác.\n" +
@@ -177,13 +296,28 @@ public class ZimboEnemyVisualDataEditor : Editor
                 MessageType.Info
             );
 
+            if (enemyType == "Zombie_Axe")
+            {
+                EditorGUILayout.HelpBox(
+                    "Zimbo Axe có ba bộ dữ liệu:\n" +
+                    "1. Cầm rìu: thư mục gốc.\n" +
+                    "2. Không cầm rìu: No-Axe.\n" +
+                    "3. Rìu đã ném: Axe.\n\n" +
+                    "Auto Find xử lý cả ba bộ khi nhấn một lần.\n" +
+                    "Tên file Sprite gốc không bị thay đổi.",
+                    MessageType.Info
+                );
+            }
+
             if (GUILayout.Button(
                 new GUIContent(
-                    "AUTO FIND / SYNC " + enemyType.ToUpperInvariant(),
+                    "AUTO FIND / SYNC " +
+                    displayName.ToUpperInvariant(),
                     "Tự tìm Sprite Sheet theo đúng loại Zimbo.\n" +
                     "Điền các animation đang trống.\n" +
                     "Thay những frame lấy nhầm từ loại khác.\n" +
                     "Không ghi đè frame hợp lệ hoặc tùy chỉnh.\n" +
+                    "Zimbo Axe: hỗ trợ cả No-Axe và Axe.\n" +
                     "Chỉ sửa Visual Data đang được chọn."
                 ),
                 GUILayout.Height(36)))
@@ -194,10 +328,10 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         EditorGUILayout.Space(10);
 
-        // Giữ nguyên Inspector quản lý từng hướng.
+        // Giữ Inspector quản lý từng hướng.
         for (int i = 0; i < DirectionFields.Length; i++)
         {
-            DrawDirection(i);
+            DrawDirection(i, enemyType);
         }
 
         if (serializedObject.ApplyModifiedProperties())
@@ -207,13 +341,36 @@ public class ZimboEnemyVisualDataEditor : Editor
     }
 
     /// <summary>
-    /// Xác định loại từ tên asset.
+    /// Tên game hiển thị cho người chỉnh Inspector.
+    /// Không dùng prefix của Sprite Sheet làm tên nhân vật.
+    /// </summary>
+    private static string GetDisplayEnemyName(
+        string enemyType)
+    {
+        switch (enemyType)
+        {
+            case "Zombie_Small":
+                return "Zimbo Small";
+
+            case "Zombie_Big":
+                return "Zimbo Big";
+
+            case "Zombie_Axe":
+                return "Zimbo Axe";
+
+            default:
+                return "Zimbo";
+        }
+    }
+
+    /// <summary>
+    /// Xác định loại từ tên asset Visual Data.
     ///
-    /// StartsWith cũng hỗ trợ tên có hậu tố,
-    /// ví dụ ZV_ZimboBig_Test.
+    /// StartsWith hỗ trợ asset có hậu tố,
+    /// ví dụ ZV_ZimboAxe_Test.
     ///
-    /// Không mặc định Small khi tên không hợp lệ,
-    /// vì làm vậy sẽ gán nhầm dữ liệu.
+    /// Trả về prefix THỰC TẾ trong asset pack,
+    /// không phải tên nhân vật trong game.
     /// </summary>
     private static string ResolveEnemyType(
         string visualDataName)
@@ -245,10 +402,12 @@ public class ZimboEnemyVisualDataEditor : Editor
     /// <summary>
     /// Hiển thị một hướng animation.
     ///
-    /// Idle, Walk và Attack dùng 4 hướng.
-    /// Death của asset hiện tại chỉ có Left và Right.
+    /// Small và Big giữ nguyên các mục đang có.
+    /// Zimbo Axe có thêm nhóm No-Axe và Axe.
     /// </summary>
-    private void DrawDirection(int directionIndex)
+    private void DrawDirection(
+        int directionIndex,
+        string enemyType)
     {
         EditorGUILayout.Space(5);
 
@@ -276,6 +435,13 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         EditorGUI.indentLevel++;
 
+        EditorGUILayout.LabelField(
+            enemyType == "Zombie_Axe"
+                ? "ZIMBO AXE — CẦM RÌU"
+                : "ANIMATION CHÍNH",
+            EditorStyles.boldLabel
+        );
+
         for (int animationIndex = 0;
              animationIndex < Animations.Length;
              animationIndex++)
@@ -294,12 +460,20 @@ public class ZimboEnemyVisualDataEditor : Editor
             );
         }
 
+        if (enemyType == "Zombie_Axe")
+        {
+            DrawNoAxeDirection(directionIndex);
+            DrawAxeProjectileDirection(directionIndex);
+        }
+
         EditorGUI.indentLevel--;
     }
 
     /// <summary>
     /// Death chỉ dùng hướng Left và Right.
     /// Second-Attack không áp dụng cho Small V1.
+    ///
+    /// Điều kiện của các animation cũ được giữ nguyên.
     /// </summary>
     private bool IsSupportedDirection(
         int directionIndex,
@@ -307,24 +481,166 @@ public class ZimboEnemyVisualDataEditor : Editor
     {
         bool isDeath = animationIndex >= 4;
         bool isSecond = animationIndex == 3;
+
         bool isSmall =
-            ResolveEnemyType(target.name) == "Zombie_Small";
+            ResolveEnemyType(target.name) ==
+            "Zombie_Small";
 
         return (!isDeath || directionIndex >= 2) &&
                (!isSecond || !isSmall);
     }
 
     /// <summary>
-    /// Hiển thị nguồn Sprite Sheet và mảng frame.
-    /// Giữ thao tác kéo thả, cập nhật và chỉnh tay.
+    /// Hiển thị animation khi Zimbo Axe đã ném rìu.
+    ///
+    /// Không cho Death Up/Down vì asset không có.
+    /// </summary>
+    private void DrawNoAxeDirection(
+        int directionIndex)
+    {
+        EditorGUILayout.Space(8);
+
+        noAxeOpen[directionIndex] =
+            EditorGUILayout.Foldout(
+                noAxeOpen[directionIndex],
+                new GUIContent(
+                    "ZIMBO AXE — KHÔNG CẦM RÌU",
+                    "Nhóm Idle, Walk, First-Attack,\n" +
+                    "Taking-Axe và Death của trạng thái No-Axe.\n" +
+                    "Sprite chỉ lấy từ thư mục No-Axe."
+                ),
+                true
+            );
+
+        if (!noAxeOpen[directionIndex])
+            return;
+
+        SerializedProperty group =
+            serializedObject.FindProperty(
+                NoAxeDirectionFields[directionIndex]
+            );
+
+        if (group == null)
+            return;
+
+        EditorGUI.indentLevel++;
+
+        for (int i = 0; i < NoAxeAnimations.Length; i++)
+        {
+            bool isDeath = i >= 4;
+
+            if (isDeath && directionIndex < 2)
+                continue;
+
+            DrawAnimation(
+                group,
+                directionIndex,
+                i,
+                NoAxeAnimations,
+                noAxePreviewOpen
+            );
+        }
+
+        EditorGUI.indentLevel--;
+    }
+
+    /// <summary>
+    /// Sprite của vật thể rìu.
+    /// Không gắn chung với Renderer cơ thể Zimbo.
+    /// </summary>
+    private void DrawAxeProjectileDirection(
+        int directionIndex)
+    {
+        EditorGUILayout.Space(8);
+
+        axeProjectileOpen[directionIndex] =
+            EditorGUILayout.Foldout(
+                axeProjectileOpen[directionIndex],
+                new GUIContent(
+                    "ZIMBO AXE — RÌU BAY / TIẾP ĐẤT",
+                    "Dữ liệu hình ảnh của rìu được ném ra.\n" +
+                    "Thrown: bay.\n" +
+                    "Landing: đang tiếp đất.\n" +
+                    "Landed: đã nằm trên đất."
+                ),
+                true
+            );
+
+        if (!axeProjectileOpen[directionIndex])
+            return;
+
+        SerializedProperty group =
+            serializedObject.FindProperty(
+                AxeProjectileFields[directionIndex]
+            );
+
+        if (group == null)
+            return;
+
+        EditorGUI.indentLevel++;
+
+        for (int i = 0; i < AxeAnimations.Length; i++)
+        {
+            // Asset thực tế không có Axe_Up_Landing-Sheet.
+            // Không tạo dữ liệu giả hoặc lấy nhầm hướng Down.
+            if (directionIndex == 1 && i == 1)
+                continue;
+
+            DrawAnimation(
+                group,
+                directionIndex,
+                i,
+                AxeAnimations,
+                axePreviewOpen
+            );
+        }
+
+        if (directionIndex == 1)
+        {
+            EditorGUILayout.HelpBox(
+                "Asset gốc không cung cấp animation " +
+                "Landing hướng Up.\n" +
+                "Trường Landing Up được để trống.\n" +
+                "M06/2 sẽ xử lý trường hợp này.",
+                MessageType.Info
+            );
+        }
+
+        EditorGUI.indentLevel--;
+    }
+
+    /// <summary>
+    /// Wrapper giữ nguyên lệnh gọi của Editor cũ.
     /// </summary>
     private void DrawAnimation(
         SerializedProperty group,
         int directionIndex,
         int animationIndex)
     {
+        DrawAnimation(
+            group,
+            directionIndex,
+            animationIndex,
+            Animations,
+            previewOpen
+        );
+    }
+
+    /// <summary>
+    /// Hiển thị nguồn Sprite Sheet và mảng frame.
+    /// Giữ thao tác kéo thả, cập nhật và chỉnh tay.
+    ///
+    /// Dùng chung cho bộ chính, No-Axe và Axe Projectile.
+    /// </summary>
+    private void DrawAnimation(
+        SerializedProperty group,
+        int directionIndex,
+        int animationIndex,
+        AnimationDefinition[] definitions,
+        bool[,] previewState)
+    {
         AnimationDefinition definition =
-            Animations[animationIndex];
+            definitions[animationIndex];
 
         SerializedProperty frames =
             group.FindPropertyRelative(
@@ -355,7 +671,7 @@ public class ZimboEnemyVisualDataEditor : Editor
                 new GUIContent(
                     "Sprite Sheet",
                     "Nguồn Sprite Sheet của animation này.\n" +
-                    "Có thể kéo Texture2D hoặc Sprite thuộc sheet.\n" +
+                    "Có thể kéo Texture2D hoặc Sprite thuộc Sheet.\n" +
                     "Kéo thủ công sẽ cập nhật frame của nhóm này.\n" +
                     "Không sửa các animation khác."
                 ),
@@ -420,11 +736,11 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         EditorGUILayout.EndHorizontal();
 
-        previewOpen[
+        previewState[
             directionIndex,
             animationIndex
         ] = EditorGUILayout.Foldout(
-            previewOpen[
+            previewState[
                 directionIndex,
                 animationIndex
             ],
@@ -437,7 +753,7 @@ public class ZimboEnemyVisualDataEditor : Editor
             true
         );
 
-        if (previewOpen[
+        if (previewState[
             directionIndex,
             animationIndex])
         {
@@ -460,12 +776,12 @@ public class ZimboEnemyVisualDataEditor : Editor
     /// <summary>
     /// Tìm và đồng bộ Sprite của đúng loại Zimbo.
     ///
-    /// Khi duplicate Visual Data Small thành Big:
-    /// - Frame Small bị nhận diện là sai loại.
-    /// - Frame Big tương ứng được tự động thay thế.
+    /// Giữ quy trình đã có:
+    /// - Điền frame trống.
+    /// - Sửa frame nhầm loại.
+    /// - Giữ Sprite custom hợp lệ.
     ///
-    /// Những frame đúng loại hoặc Sprite tùy chỉnh
-    /// không bị ghi đè.
+    /// Zimbo Axe sẽ quét thêm No-Axe và Axe.
     /// </summary>
     private void AutoFindAndSynchronize(
         string enemyType)
@@ -485,7 +801,7 @@ public class ZimboEnemyVisualDataEditor : Editor
             return;
         }
 
-        // Chỉ quét AssetDatabase một lần mỗi lần nhấn.
+        // Chỉ quét thư mục chính một lần mỗi lần nhấn.
         List<Texture2D> sheets =
             CollectSpriteSheets(folder);
 
@@ -533,6 +849,9 @@ public class ZimboEnemyVisualDataEditor : Editor
                 if (frames == null || source == null)
                     continue;
 
+                // Prefix THỰC TẾ của Sprite Sheet.
+                // Không thay bằng tên game Zimbo.
+                //
                 // Ví dụ:
                 // Zombie_Big_Down_Idle-Sheet6
                 // Zombie_Axe_Side_First-Attack-Sheet7
@@ -576,7 +895,7 @@ public class ZimboEnemyVisualDataEditor : Editor
                 {
                     // Nếu có Sprite chắc chắn sai loại,
                     // xóa chúng thay vì giữ Sprite Small
-                    // trong Visual Data Big.
+                    // trong Visual Data của Zimbo khác.
                     if (hasFrames && needsRepair &&
                         HasKnownWrongFrames(
                             frames,
@@ -623,6 +942,19 @@ public class ZimboEnemyVisualDataEditor : Editor
             }
         }
 
+        // Chỉ mở rộng dữ liệu Zimbo Axe.
+        // Không sửa cách Auto Find của Small và Big.
+        if (enemyType == "Zombie_Axe")
+        {
+            SynchronizeAxeAdditionalAnimations(
+                folder,
+                ref assignedCount,
+                ref repairedCount,
+                ref sourceUpdatedCount,
+                ref missingCount
+            );
+        }
+
         serializedObject.ApplyModifiedProperties();
 
         EditorUtility.SetDirty(target);
@@ -630,11 +962,12 @@ public class ZimboEnemyVisualDataEditor : Editor
 
         Debug.Log(
             "[Zimbo Visual Data] " +
-            target.name + " / " + enemyType +
+            target.name + " / " +
+            GetDisplayEnemyName(enemyType) +
             "\nGán mới: " + assignedCount +
             "\nSửa frame nhầm loại: " + repairedCount +
             "\nCập nhật nguồn: " + sourceUpdatedCount +
-            "\nKhông tìm thấy sheet: " + missingCount,
+            "\nKhông tìm thấy Sheet: " + missingCount,
             target
         );
 
@@ -642,11 +975,370 @@ public class ZimboEnemyVisualDataEditor : Editor
     }
 
     /// <summary>
-    /// Đọc toàn bộ Texture2D PNG của đúng thư mục Zimbo.
+    /// Đồng bộ bộ No-Axe và hình ảnh của rìu bay.
     ///
-    /// Không quét thư mục Zombie khác.
+    /// Không sửa animation cầm rìu vốn đã đồng bộ
+    /// trong AutoFindAndSynchronize.
+    /// </summary>
+    private void SynchronizeAxeAdditionalAnimations(
+        string axeRootFolder,
+        ref int assignedCount,
+        ref int repairedCount,
+        ref int sourceUpdatedCount,
+        ref int missingCount)
+    {
+        string noAxeFolder =
+            axeRootFolder + "/No-Axe";
+
+        string projectileFolder =
+            axeRootFolder + "/Axe";
+
+        if (!AssetDatabase.IsValidFolder(noAxeFolder))
+        {
+            Debug.LogError(
+                "[Zimbo Axe] Thiếu thư mục: " +
+                noAxeFolder,
+                target
+            );
+
+            return;
+        }
+
+        if (!AssetDatabase.IsValidFolder(projectileFolder))
+        {
+            Debug.LogError(
+                "[Zimbo Axe] Thiếu thư mục: " +
+                projectileFolder,
+                target
+            );
+
+            return;
+        }
+
+        // Quét chính xác hai thư mục bổ sung.
+        // Không lấy Sprite từ Gif hoặc loại Zimbo khác.
+        List<Texture2D> noAxeSheets =
+            CollectSpriteSheets(noAxeFolder);
+
+        List<Texture2D> projectileSheets =
+            CollectSpriteSheets(projectileFolder);
+
+        for (int directionIndex = 0;
+             directionIndex < DirectionFields.Length;
+             directionIndex++)
+        {
+            SerializedProperty noAxeGroup =
+                serializedObject.FindProperty(
+                    NoAxeDirectionFields[directionIndex]
+                );
+
+            if (noAxeGroup != null)
+            {
+                for (int animationIndex = 0;
+                     animationIndex < NoAxeAnimations.Length;
+                     animationIndex++)
+                {
+                    // No-Axe Death chỉ có Left và Right.
+                    if (animationIndex >= 4 &&
+                        directionIndex < 2)
+                    {
+                        continue;
+                    }
+
+                    AnimationDefinition definition =
+                        NoAxeAnimations[animationIndex];
+
+                    string expectedPrefix =
+                        "Zombie_Axe_No-axe_" +
+                        DirectionSheetTokens[directionIndex] +
+                        "_" +
+                        definition.sheetToken +
+                        "-Sheet";
+
+                    SyncAxeAnimation(
+                        noAxeGroup,
+                        definition,
+                        noAxeSheets,
+                        expectedPrefix,
+                        false,
+                        ref assignedCount,
+                        ref repairedCount,
+                        ref sourceUpdatedCount,
+                        ref missingCount
+                    );
+                }
+            }
+
+            SerializedProperty projectileGroup =
+                serializedObject.FindProperty(
+                    AxeProjectileFields[directionIndex]
+                );
+
+            if (projectileGroup == null)
+                continue;
+
+            for (int animationIndex = 0;
+                 animationIndex < AxeAnimations.Length;
+                 animationIndex++)
+            {
+                // Asset gốc không có Landing hướng Up.
+                if (directionIndex == 1 &&
+                    animationIndex == 1)
+                {
+                    continue;
+                }
+
+                AnimationDefinition definition =
+                    AxeAnimations[animationIndex];
+
+                string expectedName;
+                bool exactFilename = false;
+
+                if (animationIndex == 0)
+                {
+                    // Down/Up dùng cùng Sheet Vertical.
+                    expectedName = directionIndex <= 1
+                        ? "Axe_Vertical_Thrown-Sheet"
+                        : "Axe_" +
+                          DirectionSheetTokens[directionIndex] +
+                          "_Thrown-Sheet";
+                }
+                else if (animationIndex == 1)
+                {
+                    expectedName =
+                        "Axe_" +
+                        DirectionSheetTokens[directionIndex] +
+                        "_Landing-Sheet";
+                }
+                else
+                {
+                    // Sprite Landed là PNG một hình.
+                    expectedName =
+                        "Axe_" +
+                        DirectionSheetTokens[directionIndex] +
+                        "_Landed";
+
+                    exactFilename = true;
+                }
+
+                SyncAxeAnimation(
+                    projectileGroup,
+                    definition,
+                    projectileSheets,
+                    expectedName,
+                    exactFilename,
+                    ref assignedCount,
+                    ref repairedCount,
+                    ref sourceUpdatedCount,
+                    ref missingCount
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Đồng bộ một animation thuộc No-Axe hoặc Axe.
+    ///
+    /// Dùng cùng nguyên tắc an toàn như Auto Find cũ:
+    /// - Gán khi trống.
+    /// - Sửa Sprite thuộc Sheet sai đã biết.
+    /// - Giữ Sprite tùy chỉnh hợp lệ.
+    /// - Không lấy Sheet gần giống khi không có bản đúng.
+    /// </summary>
+    private static void SyncAxeAnimation(
+        SerializedProperty group,
+        AnimationDefinition definition,
+        List<Texture2D> sheets,
+        string expectedName,
+        bool exactFilename,
+        ref int assignedCount,
+        ref int repairedCount,
+        ref int sourceUpdatedCount,
+        ref int missingCount)
+    {
+        SerializedProperty frames =
+            group.FindPropertyRelative(
+                definition.framesField
+            );
+
+        SerializedProperty source =
+            group.FindPropertyRelative(
+                definition.sourceField
+            );
+
+        if (frames == null || source == null)
+            return;
+
+        bool hasFrames = frames.arraySize > 0;
+        bool needsRepair = !hasFrames;
+        bool hasKnownWrongFrame = false;
+
+        for (int i = 0; i < frames.arraySize; i++)
+        {
+            UnityEngine.Object sprite =
+                frames.GetArrayElementAtIndex(i)
+                    .objectReferenceValue;
+
+            if (!sprite)
+            {
+                needsRepair = true;
+                continue;
+            }
+
+            if (IsKnownWrongAxeSource(
+                sprite,
+                expectedName,
+                exactFilename))
+            {
+                needsRepair = true;
+                hasKnownWrongFrame = true;
+            }
+        }
+
+        bool needsSourceUpdate =
+            !source.objectReferenceValue ||
+            IsKnownWrongAxeSource(
+                source.objectReferenceValue,
+                expectedName,
+                exactFilename
+            );
+
+        if (!needsRepair && !needsSourceUpdate)
+            return;
+
+        Texture2D correctSheet = exactFilename
+            ? FindExactTexture(sheets, expectedName)
+            : FindMatchingSheet(sheets, expectedName);
+
+        if (!correctSheet)
+        {
+            // Xóa dữ liệu thuộc Sheet sai đã biết.
+            // Không xóa Sprite tùy chỉnh khi thiếu Sheet.
+            if (hasKnownWrongFrame)
+            {
+                frames.ClearArray();
+                source.objectReferenceValue = null;
+            }
+
+            missingCount++;
+            return;
+        }
+
+        if (needsRepair)
+        {
+            if (!FillFrames(correctSheet, frames))
+            {
+                missingCount++;
+                return;
+            }
+
+            source.objectReferenceValue = correctSheet;
+
+            if (hasFrames)
+                repairedCount++;
+            else
+                assignedCount++;
+        }
+        else if (needsSourceUpdate)
+        {
+            // Giữ nguyên các Sprite đang đúng/custom.
+            source.objectReferenceValue = correctSheet;
+            sourceUpdatedCount++;
+        }
+    }
+
+    /// <summary>
+    /// Nhận diện nguồn sai trong hai thư mục Axe/No-Axe.
+    ///
+    /// Các nguồn có tên Axe_* hoặc Zombie_* được xem là
+    /// Sprite của asset pack, có thể kiểm tra chặt chẽ.
+    /// Các Sprite custom tên khác được giữ nguyên.
+    /// </summary>
+    private static bool IsKnownWrongAxeSource(
+        UnityEngine.Object source,
+        string expectedName,
+        bool exactFilename)
+    {
+        if (!source)
+            return false;
+
+        string path =
+            AssetDatabase.GetAssetPath(source);
+
+        if (string.IsNullOrEmpty(path))
+            return false;
+
+        string currentName =
+            Path.GetFileNameWithoutExtension(path);
+
+        if (!currentName.StartsWith(
+                "Axe_",
+                StringComparison.OrdinalIgnoreCase) &&
+            !currentName.StartsWith(
+                "Zombie_",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        bool matching = exactFilename
+            ? string.Equals(
+                currentName,
+                expectedName,
+                StringComparison.OrdinalIgnoreCase)
+            : MatchesExpectedSheet(
+                currentName,
+                expectedName
+            );
+
+        return !matching;
+    }
+
+    /// <summary>
+    /// Tìm Texture PNG có tên chính xác.
+    /// Dùng cho Axe_*_Landed.png, không có hậu tố Sheet.
+    /// </summary>
+    private static Texture2D FindExactTexture(
+        List<Texture2D> sheets,
+        string expectedName)
+    {
+        Texture2D found = null;
+
+        foreach (Texture2D sheet in sheets)
+        {
+            if (!sheet)
+                continue;
+
+            if (!string.Equals(
+                sheet.name,
+                expectedName,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                Debug.LogWarning(
+                    "[Zimbo Axe] Có nhiều Texture trùng tên: " +
+                    expectedName
+                );
+
+                return null;
+            }
+
+            found = sheet;
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Đọc toàn bộ Texture2D PNG của đúng thư mục.
+    ///
+    /// Không quét thư mục của loại Zimbo khác.
     /// Không lấy GIF hoặc Texture ngoài thư mục
-    /// Sprite Sheet của loại đã chọn.
+    /// Sprite Sheet đã chọn.
     /// </summary>
     private static List<Texture2D> CollectSpriteSheets(
         string folder)
@@ -681,8 +1373,8 @@ public class ZimboEnemyVisualDataEditor : Editor
             directory =
                 directory.Replace('\\', '/');
 
-            // Chỉ nhận PNG nằm trực tiếp trong
-            // thư mục của loại Zimbo.
+            // Chỉ nhận PNG nằm trực tiếp trong thư mục.
+            // Loại trừ Gif và các thư mục lồng nhau.
             if (!string.Equals(
                 directory,
                 folder,
@@ -735,11 +1427,11 @@ public class ZimboEnemyVisualDataEditor : Editor
     }
 
     /// <summary>
-    /// Tìm đúng sheet dựa trên prefix.
+    /// Tìm đúng Sheet dựa trên prefix.
     /// Không trả về kết quả gần đúng.
     ///
-    /// Nếu tồn tại nhiều sheet cùng khớp một
-    /// animation, từ chối tự gán để tránh nhầm.
+    /// Nếu có nhiều Sheet cùng khớp một animation,
+    /// từ chối tự gán để tránh nhầm.
     /// </summary>
     private static Texture2D FindMatchingSheet(
         List<Texture2D> sheets,
@@ -875,13 +1567,18 @@ public class ZimboEnemyVisualDataEditor : Editor
     }
 
     /// <summary>
-    /// Đọc các Sprite đã Slice từ sheet.
+    /// Đọc các Sprite đã Slice từ Sheet.
     ///
     /// Thứ tự:
     /// - Hàng phía trên trước.
     /// - Trong mỗi hàng, trái sang phải.
     ///
-    /// Giữ nguyên thuật toán sắp xếp của Editor cũ.
+    /// Giữ thuật toán sắp xếp đã sử dụng trước đây.
+    ///
+    /// Riêng Axe_*_Landed.png:
+    /// nếu Texture đang Sprite Multiple mà chưa có Slice,
+    /// chuyển sang Sprite Single để lấy một frame.
+    /// Không chỉnh các Sheet nhiều frame khác.
     /// </summary>
     private static bool FillFrames(
         UnityEngine.Object sheet,
@@ -893,18 +1590,41 @@ public class ZimboEnemyVisualDataEditor : Editor
         if (string.IsNullOrEmpty(path))
             return false;
 
-        Sprite[] sprites =
-            AssetDatabase.LoadAllAssetsAtPath(path)
-                .OfType<Sprite>()
-                .OrderByDescending(s => s.rect.y)
-                .ThenBy(s => s.rect.x)
-                .ToArray();
+        Sprite[] sprites = LoadOrderedSprites(path);
+
+        if (sprites.Length == 0 &&
+            Path.GetFileNameWithoutExtension(path)
+                .EndsWith(
+                    "_Landed",
+                    StringComparison.OrdinalIgnoreCase))
+        {
+            TextureImporter importer =
+                AssetImporter.GetAtPath(path)
+                    as TextureImporter;
+
+            if (importer &&
+                importer.textureType ==
+                    TextureImporterType.Sprite &&
+                importer.spriteImportMode ==
+                    SpriteImportMode.Multiple)
+            {
+                // Sprite Landed của asset là một PNG đơn.
+                // Chỉ sửa import khi chưa có Sprite nào.
+                importer.spriteImportMode =
+                    SpriteImportMode.Single;
+
+                importer.SaveAndReimport();
+
+                sprites = LoadOrderedSprites(path);
+            }
+        }
 
         if (sprites.Length == 0)
         {
             Debug.LogWarning(
                 "[Zimbo Visual Data] " +
-                "Sprite Sheet chưa Slice: " + path
+                "Sprite Sheet chưa Slice hoặc chưa " +
+                "đặt Texture Type = Sprite: " + path
             );
 
             return false;
@@ -919,5 +1639,19 @@ public class ZimboEnemyVisualDataEditor : Editor
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Lấy Sprite theo thứ tự Y giảm, X tăng.
+    /// Cùng thứ tự với Auto Find hiện tại.
+    /// </summary>
+    private static Sprite[] LoadOrderedSprites(
+        string assetPath)
+    {
+        return AssetDatabase.LoadAllAssetsAtPath(assetPath)
+            .OfType<Sprite>()
+            .OrderByDescending(sprite => sprite.rect.y)
+            .ThenBy(sprite => sprite.rect.x)
+            .ToArray();
     }
 }
