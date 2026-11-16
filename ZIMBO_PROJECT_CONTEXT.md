@@ -3874,3 +3874,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[CẤU HÌNH KHỞI TẠO ĐỂ TEST — KHÔNG PHẢI CÂN BẰNG GDD]** Combo 3; Second FPS 15; Impact Frame 9/15 (phải căn lại theo sprite chạm đất); Second Damage 20 HP; sóng bán kính 3.5 Unity Unit, lan trong 0.55 giây, hit band 0.25; viền rộng 0.12, cao 0.08, hạt đất 60/giây. Mọi field mới có Tooltip tiếng Việt. User cần giải nén vào root Unity, compile, mở `ZV_ZimboBig` và nhấn AUTO FIND / SYNC, bật Second Attack trên `PF_ZimboBig`, test combo và damage theo thời điểm mép sóng chạm Player, interrupt và small regression. Chỉ đề nghị commit gameplay sau khi user test đạt: `feat(enemy): add Zombie Big combo and ground shockwave`.
 
 **[GIỚI HẠN CHƯA XỬ LÝ]** Code chưa compile/Play Mode thực tế; `ZimboPlayerDamageFeedback` vẫn suy đoán hướng đẩy từ Zimbo đang Attack gần nhất, có thể fallback ở mép sóng xa; `ZimboEnemyAttack` vẫn tạm disable `ZimboEnemyMovement` trong animation như code main, có thể bỏ lỡ event noise/alert trong lúc tấn công. Chưa giải quyết hai nợ kỹ thuật này trong M04/2.2; không tự thay đổi GDD.
+
+
+## ĐÍNH CHÍNH BÀN GIAO M04/2.2 — KHÔNG RÚT GỌN CODE GỐC (16/11/2026)
+
+**[CHỈ ĐẠO NGƯỜI DÙNG]** Mã nguồn Unity phải được gửi **nguyên file trực tiếp trong chat**, không dùng ZIP thay thế. Người dùng phản hồi các bản thay thế do AI gửi ngắn hơn code gốc, yêu cầu tuân thủ nghiêm quy tắc giữ nguyên code đã hoạt động. Các bản rút gọn trước đó của `ZimboEnemyAttack.cs`, `ZimboEnemyVisualData.cs` và `ZimboEnemyVisualDataEditor.cs` **KHÔNG ĐƯỢC DÙNG**; chúng không chứng minh bảo toàn Tooltip, chú thích và logic cũ.
+
+**[ĐÃ ĐỐI CHIẾU GỐC `main`]** Blob gốc: `ZimboEnemyAttack.cs` SHA `323dd01e7a40d5b9e2954d4e42e2e947d5e03269` (785 dòng); `ZimboEnemyVisualData.cs` SHA `0b6804547d0245c13eef1cc24fd35c4267118159` (200 dòng); `ZimboEnemyVisualDataEditor.cs` SHA `4936af0e97fb9fed9b80384ab5630060a9c732ad` (913 dòng). Phiên này đã trình bày lại nguyên mã đầy đủ của ba file, dựa vào nội dung các file gốc và chỉ bổ sung Second-Attack/Visual Data/Auto Find, giữ các trường cũ và thuật toán cũ; `ZimboGroundShockwave.cs` là file mới đã được gửi nguyên mã trực tiếp trong chat trước đó.
+
+**[TRẠNG THÁI]** Đây mới là **CODE ĐÃ GỬI — CHƯA COMPILE, CHƯA TEST UNITY, CHƯA ÁP DỤNG VÀ CHƯA COMMIT GAMEPLAY**. Không tự nhận hoàn tất M04/2.2; hướng dẫn user chạy Auto Find trên `ZV_ZimboBig`, bật Second Attack trên `PF_ZimboBig`, test Small regression, combo 3 First → 1 Second, sóng, Knockback, Death; chỉ đề xuất commit khi user xác nhận hoạt động. Repo `main` không bị sửa qua GitHub connector.
