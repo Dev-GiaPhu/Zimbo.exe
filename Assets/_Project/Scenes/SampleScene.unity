@@ -1876,46 +1876,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1778263840907126862, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 1923109462, guid: 17eee4c6601ee48ffaaf83399f7afdfa, type: 3}
-    - target: {fileID: 3681545752341142757, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: visualData
-      value: 
-      objectReference: {fileID: 11400000, guid: 616f555f382e049f99cc2bf15a98770b, type: 2}
     - target: {fileID: 3681545752341142757, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
+    - target: {fileID: 4411984783039897710, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
+      propertyPath: retreatDistance
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 4430898861262803604, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
       propertyPath: m_Name
       value: PF_ZimboAxe
       objectReference: {fileID: 0}
-    - target: {fileID: 5397453291018897071, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: moveSpeed
-      value: 1.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6548940986065415490, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: attackDamage
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6548940986065415490, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: attackCooldown
-      value: 2
-      objectReference: {fileID: 0}
     - target: {fileID: 6635103714202186158, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
       propertyPath: gameplayCamera
       value: 
       objectReference: {fileID: 330585545}
-    - target: {fileID: 6635103714202186158, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: overheadOffset.y
-      value: 1.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8525412465923566955, guid: 656fe8ca363854cca94118e99e7bd7b6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 1.2
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

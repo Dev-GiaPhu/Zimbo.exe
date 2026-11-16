@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 4576541569131057175}
   - component: {fileID: 6635103714202186158}
   - component: {fileID: 6548940986065415490}
+  - component: {fileID: 4411984783039897710}
   m_Layer: 0
   m_Name: PF_ZimboAxe
   m_TagString: Untagged
@@ -361,7 +362,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4430898861262803604}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6368a86a86fcb9ba5604717555fda9c5, type: 3}
   m_Name: 
@@ -395,6 +396,63 @@ MonoBehaviour:
   shockwaveMaxFlightSeconds: 2
   shockwaveContactHeight: 1.4
   logAttackEvents: 0
+  showDebugGizmos: 1
+--- !u!114 &4411984783039897710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4430898861262803604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdce843e00866e5535198ebba7f5e84d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startsWithAxe: 1
+  autoRetrieveAxe: 1
+  throwRange: 4
+  minimumThrowDistance: 0.5
+  throwCooldown: 1.2
+  throwAnimationFPS: 12
+  throwReleaseFrame: 5
+  throwDamage: 20
+  projectileSpeed: 10
+  projectileMaxDistance: 12
+  throwSpawnHeight: 1.1
+  throwSpawnForward: 0.45
+  throwTargetHeight: 0.3
+  projectileRadius: 0.14
+  projectileGravity: 18
+  axeLandedLifetime: 10
+  projectileFlyingFPS: 12
+  projectileLandingFPS: 12
+  projectileCollisionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  projectileGroundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  projectileSortingOffset: 1
+  meleeRange: 1.1
+  meleeAngle: 90
+  meleeDamage: 5
+  meleeAnimationFPS: 12
+  meleeDamageFrame: 4
+  meleeCooldown: 1.1
+  pickupDistance: 0.65
+  pickupHeightTolerance: 1.25
+  retrieveMoveSpeed: 1.6
+  retrieveRepathInterval: 0.25
+  retrieveTimeout: 8
+  takingAxeFPS: 10
+  retreatDistance: 3
+  retreatMoveSpeed: 1.8
+  retreatTimeout: 2.5
+  waitAfterPickup: 1
+  noAxeMovementFPS: 12
+  noAxeDeathFPS: 12
+  logEvents: 0
   showDebugGizmos: 1
 --- !u!1 &8177967636769050044
 GameObject:
