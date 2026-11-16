@@ -172,12 +172,12 @@ public class ZimboGroundShockwave : MonoBehaviour
     /// </summary>
     private void CreateEffects()
     {
-        Shader shader = Shader.Find("Sprites/Default");
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
 
         if (!shader)
         {
             shader = Shader.Find(
-                "Universal Render Pipeline/Unlit");
+                "Universal Render Pipeline/Simple Lit");
         }
 
         if (!shader)
@@ -194,6 +194,26 @@ public class ZimboGroundShockwave : MonoBehaviour
         runtimeMaterial = new Material(shader);
         runtimeMaterial.name =
             "Zimbo_Big_Shockwave_Runtime";
+
+        runtimeMaterial.SetFloat("_Surface", 1f);
+        runtimeMaterial.SetFloat("_ZWrite", 0f);
+        runtimeMaterial.SetInt("_SrcBlend", 5);
+        runtimeMaterial.SetInt("_DstBlend", 10);
+        runtimeMaterial.SetOverrideTag(
+            "RenderType", "Transparent");
+        runtimeMaterial.EnableKeyword(
+            "_SURFACE_TYPE_TRANSPARENT");
+        runtimeMaterial.renderQueue = 3000;
+
+        runtimeMaterial.SetFloat("_Surface", 1f);
+        runtimeMaterial.SetFloat("_ZWrite", 0f);
+        runtimeMaterial.SetInt("_SrcBlend", 5);
+        runtimeMaterial.SetInt("_DstBlend", 10);
+        runtimeMaterial.SetOverrideTag(
+            "RenderType", "Transparent");
+        runtimeMaterial.EnableKeyword(
+            "_SURFACE_TYPE_TRANSPARENT");
+        runtimeMaterial.renderQueue = 3000;
 
         GameObject ringObject =
             new GameObject("WaveRing");

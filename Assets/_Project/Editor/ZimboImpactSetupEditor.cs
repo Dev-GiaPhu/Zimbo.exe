@@ -482,7 +482,7 @@ public static class ZimboImpactSetupEditor
             ps.GetComponent<ParticleSystemRenderer>();
 
         renderer.sharedMaterial = material;
-        renderer.sortingOrder = 90;
+        renderer.sortingOrder = 0;
 
         renderer.renderMode = stretched
             ? ParticleSystemRenderMode.Stretch
@@ -628,7 +628,7 @@ public static class ZimboImpactSetupEditor
             return existing;
 
         Shader shader = Shader.Find(
-            "Universal Render Pipeline/Particles/Unlit");
+            "Universal Render Pipeline/Particles/Simple Lit");
 
         if (!shader)
         {

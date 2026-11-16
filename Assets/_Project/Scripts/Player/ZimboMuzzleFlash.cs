@@ -335,16 +335,15 @@ public class ZimboMuzzleFlash : MonoBehaviour
                     renderer.sortingOrder -
                     originalMainOrder;
 
-                renderer.sortingLayerID = sortingLayer;
-                renderer.sortingOrder =
-                    sortingOrder + relativeOrder;
+                renderer.sortingLayerID = 0;
+                renderer.sortingOrder = 0;
             }
         }
 
         if (!hasAssignedRenderer)
         {
-            main.sortingLayerID = sortingLayer;
-            main.sortingOrder = sortingOrder;
+            main.sortingLayerID = 0;
+            main.sortingOrder = 0;
         }
     }
 }

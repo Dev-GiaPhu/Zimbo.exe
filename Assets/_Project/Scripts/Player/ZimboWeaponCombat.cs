@@ -334,13 +334,9 @@ public class ZimboWeaponCombat : MonoBehaviour
         SpriteRenderer renderer =
             weaponVisual.GetComponent<SpriteRenderer>();
 
-        int sortingLayer = renderer
-            ? renderer.sortingLayerID
-            : 0;
+        int sortingLayer = 0;
 
-        int sortingOrder = renderer
-            ? renderer.sortingOrder + 5
-            : 100;
+        int sortingOrder = 0;
 
         ZimboProjectile prefab =
             GetProjectilePrefab(pendingWeapon.weaponType);
@@ -388,7 +384,7 @@ public class ZimboWeaponCombat : MonoBehaviour
             pendingDirection,
             gameplayCamera,
             sortingLayer,
-            sortingOrder + 1
+            sortingOrder
         );
     }
 

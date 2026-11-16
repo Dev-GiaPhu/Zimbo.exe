@@ -669,9 +669,7 @@ public class WeaponVisualDirectionEditor : Editor
             ? weaponRenderer.sortingLayerID
             : 0;
 
-        int order = weaponRenderer
-            ? weaponRenderer.sortingOrder + 6
-            : 106;
+        int order = 0;
 
         previewFlash.InitializePreview(
             layer,

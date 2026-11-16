@@ -174,12 +174,6 @@ public class ZimboAxeCombat : MonoBehaviour
     )]
     [SerializeField] private LayerMask projectileGroundLayers = ~0;
 
-    [Tooltip(
-        "Độ lệch Sorting Order của rìu so với Sprite Zimbo.\n" +
-        "Ví dụ 1 đặt rìu cao hơn một bậc hiển thị."
-    )]
-    [SerializeField] private int projectileSortingOffset = 1;
-
     [Header("4. First-Attack cận chiến")]
 
     [Tooltip(
@@ -729,8 +723,7 @@ public class ZimboAxeCombat : MonoBehaviour
         ZimboAxeProjectile newProjectile =
             axeObject.AddComponent<ZimboAxeProjectile>();
 
-        int sortingOrder = bodyRenderer.sortingOrder +
-            projectileSortingOffset;
+        int sortingOrder = 0;
 
         newProjectile.Initialize(
             this,

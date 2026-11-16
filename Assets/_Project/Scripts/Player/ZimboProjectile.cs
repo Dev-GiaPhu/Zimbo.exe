@@ -315,11 +315,8 @@ public class ZimboProjectile : MonoBehaviour
         gameplayCamera = camera;
         logHits = enableHitLogs;
 
-        spriteRenderer.sortingLayerID =
-            sortingLayer;
-
-        spriteRenderer.sortingOrder =
-            sortingOrder;
+        spriteRenderer.sortingLayerID = 0;
+        spriteRenderer.sortingOrder = 0;
 
         traveledDistance = 0f;
         touchedGrass.Clear();

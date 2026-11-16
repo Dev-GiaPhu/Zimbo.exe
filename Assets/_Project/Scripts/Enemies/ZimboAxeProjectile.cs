@@ -147,11 +147,12 @@ public class ZimboAxeProjectile : MonoBehaviour
 
         if (ownerRenderer)
         {
-            spriteRenderer.sortingLayerID =
-                ownerRenderer.sortingLayerID;
+            spriteRenderer.sharedMaterial =
+                ownerRenderer.sharedMaterial;
         }
 
-        spriteRenderer.sortingOrder = sortingOrder;
+        spriteRenderer.sortingLayerID = 0;
+        spriteRenderer.sortingOrder = 0;
 
         pickupCollider =
             GetComponent<SphereCollider>();

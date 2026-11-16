@@ -657,7 +657,7 @@ public static class ZimboGrassLeafSetupEditor
             ParticleSystemRenderMode.Billboard;
 
         renderer.sharedMaterial = material;
-        renderer.sortingOrder = 100;
+        renderer.sortingOrder = 0;
 
         ps.Stop(
             true,
@@ -737,7 +737,7 @@ public static class ZimboGrassLeafSetupEditor
             ParticleSystemRenderMode.Billboard;
 
         renderer.sharedMaterial = material;
-        renderer.sortingOrder = 90;
+        renderer.sortingOrder = 0;
 
         ps.Stop(
             true,
@@ -862,7 +862,7 @@ public static class ZimboGrassLeafSetupEditor
             return existing;
 
         Shader shader = Shader.Find(
-            "Universal Render Pipeline/Particles/Unlit");
+            "Universal Render Pipeline/Particles/Simple Lit");
 
         if (!shader)
         {

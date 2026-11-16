@@ -191,7 +191,12 @@ public static class ZimboEnemySetupEditor
                     : null;
 
             renderer.sprite = firstSprite;
-            renderer.sortingOrder = 10;
+            renderer.sortingLayerID = 0;
+            renderer.sortingOrder = 0;
+            renderer.sharedMaterial =
+                AssetDatabase.LoadAssetAtPath<Material>(
+                    "Assets/_Project/Art/Material/M_Pixel.mat"
+                );
 
             // Tạm căn chân sprite về cao độ root.
             // Có thể chỉnh Transform Visual trong Prefab.

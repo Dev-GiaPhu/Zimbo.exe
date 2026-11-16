@@ -445,7 +445,7 @@ public class ZimboParticleRenderSetupEditor : EditorWindow
                     sortingLayerName;
 
                 renderer.sortingOrder =
-                    sortingOrder + oldRelativeOrder;
+                    0;
 
                 // Particle không tạo shadow map mới.
                 renderer.shadowCastingMode =

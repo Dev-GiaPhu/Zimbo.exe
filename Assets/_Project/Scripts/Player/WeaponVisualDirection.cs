@@ -764,12 +764,9 @@ public class WeaponVisualDirection : MonoBehaviour
         if (!bodyRenderer)
             return;
 
-        weaponRenderer.sortingLayerID =
-            bodyRenderer.sortingLayerID;
+        weaponRenderer.sortingLayerID = 0;
 
-        weaponRenderer.sortingOrder =
-            bodyRenderer.sortingOrder +
-            (direction == "Up" ? -1 : 1);
+        weaponRenderer.sortingOrder = 0;
     }
 
     // ======================================

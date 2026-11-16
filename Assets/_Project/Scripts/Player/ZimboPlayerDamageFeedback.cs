@@ -554,7 +554,7 @@ public class ZimboPlayerDamageFeedback : MonoBehaviour
         if (!whiteFlashShader)
         {
             whiteFlashShader = Shader.Find(
-                "Zimbo/PlayerHitWhiteFlash"
+                "Zimbo/PlayerHitWhiteFlashLit"
             );
         }
 
@@ -618,6 +618,10 @@ public class ZimboPlayerDamageFeedback : MonoBehaviour
         );
 
         overlayTransform.localPosition = Vector3.zero;
+        Camera overlayCamera = Camera.main;
+        if (overlayCamera)
+            overlayTransform.position -=
+                overlayCamera.transform.forward * 0.01f;
         overlayTransform.localRotation = Quaternion.identity;
         overlayTransform.localScale = Vector3.one;
 
@@ -743,8 +747,8 @@ public class ZimboPlayerDamageFeedback : MonoBehaviour
             overlay.drawMode = source.drawMode;
             overlay.size = source.size;
 
-            overlay.sortingLayerID = source.sortingLayerID;
-            overlay.sortingOrder = source.sortingOrder + 1;
+            overlay.sortingLayerID = 0;
+            overlay.sortingOrder = 0;
 
             overlay.spriteSortPoint = source.spriteSortPoint;
             overlay.maskInteraction = source.maskInteraction;

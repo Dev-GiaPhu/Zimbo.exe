@@ -151,7 +151,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 0
   m_Sprite: {fileID: -223941239, guid: 1e44b02deec584c019c55fd547ed75ae, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -293,7 +293,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  - {fileID: 2100000, guid: af72d83f88a794562a9730dc5c825575, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -594,6 +594,7 @@ GameObject:
   - component: {fileID: 7433125775276094292}
   - component: {fileID: 8629026909197231619}
   - component: {fileID: 4153078074856773080}
+  - component: {fileID: 2412267681026409584}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -814,3 +815,33 @@ MonoBehaviour:
   footstepInterval: 0.5
   footstepMinSpeed: 0.2
   logNoiseEvents: 0
+--- !u!114 &2412267681026409584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31694a61059fc4b65b7cf4aa311e6452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerHealth: {fileID: 629420446235826848}
+  characterController: {fileID: 5886667878175856307}
+  playerMovement: {fileID: 1357920730838551796}
+  bodyRenderer: {fileID: 2285846127693983149}
+  weaponRenderer: {fileID: 4726262214504098844}
+  whiteFlashShader: {fileID: 4800000, guid: 1432d8b2fa6f441b782269e93602846d, type: 3}
+  enableDamageKnockback: 1
+  knockbackDistance: 0.65
+  knockbackDuration: 0.22
+  knockbackDecelerationPower: 1.5
+  attackerSearchRadius: 2.5
+  enableWhiteFlash: 1
+  flashWeapon: 1
+  flashDuration: 0.3
+  flashCount: 2
+  flashOpacity: 1
+  flashFadePower: 1
+  logDamageFeedback: 0

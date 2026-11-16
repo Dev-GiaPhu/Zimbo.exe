@@ -156,14 +156,6 @@ public class ZimboAwarenessIndicator : MonoBehaviour
     [SerializeField] private Vector3 cameraRotationOffsetEuler =
         Vector3.zero;
 
-    [Tooltip(
-        "Sorting Order của SpriteRenderer icon.\n" +
-        "Mặc định: 100.\n" +
-        "Tăng nếu icon bị Sprite thân Zimbo che.\n" +
-        "Không làm icon hiển thị xuyên vật cản 3D."
-    )]
-    [SerializeField] private int sortingOrder = 100;
-
     [Header("4. Thời gian hiển thị icon")]
 
     [Tooltip(
@@ -547,7 +539,7 @@ public class ZimboAwarenessIndicator : MonoBehaviour
         }
 
         iconRenderer.enabled = true;
-        iconRenderer.sortingOrder = sortingOrder;
+        iconRenderer.sortingOrder = 0;
 
         iconRenderer.color = new Color(
             currentColor.r,
