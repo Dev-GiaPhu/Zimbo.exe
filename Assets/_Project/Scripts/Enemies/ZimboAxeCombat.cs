@@ -12,6 +12,12 @@ using UnityEngine.AI;
 /// - Khi nhặt: Taking-Axe, lùi lại, chờ, rồi tiếp tục.
 /// - Rìu đã mất không tự xuất hiện lại.
 ///
+/// Sửa animation:
+/// - Khi lùi thực sự thì Walk.
+/// - Khi đứng chờ sau khi nhặt rìu thì Idle.
+/// - Không dùng cờ IsMoving cũ khi Movement bị khóa.
+/// - Khi bị vật cản chặn, không tiếp tục Walk tại chỗ.
+///
 /// Không thay đổi logic Small/Big.
 /// </summary>
 [DisallowMultipleComponent]
@@ -1015,6 +1021,8 @@ public class ZimboAxeCombat : MonoBehaviour
         actionDeadline =
             Time.time + Mathf.Max(0f, waitAfterPickup);
 
+        // FIX: Đã đến vị trí lùi hoặc hết thời gian lùi.
+        // Reset vận tốc điều khiển riêng ngay lập tức.
         customVelocity = Vector3.zero;
 
         if (agent &&
@@ -1023,6 +1031,14 @@ public class ZimboAxeCombat : MonoBehaviour
         {
             agent.isStopped = true;
             agent.ResetPath();
+            agent.nextPosition = transform.position;
+        }
+
+        // FIX: Đồng bộ CharacterController về trạng thái
+        // đứng yên, thay vì chỉ dừng NavMeshAgent.
+        if (controller && controller.enabled)
+        {
+            controller.SimpleMove(Vector3.zero);
         }
 
         LogEvent("Đứng chờ trước khi tiếp tục.");
@@ -1048,6 +1064,9 @@ public class ZimboAxeCombat : MonoBehaviour
     /// Di chuyển riêng khi tìm rìu hoặc lùi.
     /// Vẫn dùng NavMeshAgent để tìm đường,
     /// CharacterController để thực hiện di chuyển.
+    ///
+    /// Animation dựa trên vận tốc đã thực hiện,
+    /// không dựa vào vận tốc NavMesh đang mong muốn.
     /// </summary>
     private void MoveAlongNavMesh(
         Vector3 destination,
@@ -1099,15 +1118,21 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        customVelocity = Flat(agent.desiredVelocity);
+        Vector3 requestedVelocity =
+            Flat(agent.desiredVelocity);
 
-        customVelocity = Vector3.ClampMagnitude(
-            customVelocity,
+        requestedVelocity = Vector3.ClampMagnitude(
+            requestedVelocity,
             Mathf.Max(0.1f, speed)
         );
 
-        controller.SimpleMove(customVelocity);
+        controller.SimpleMove(requestedVelocity);
         agent.nextPosition = transform.position;
+
+        // FIX: Vận tốc di chuyển thực tế.
+        // Khi CharacterController bị chặn,
+        // animation không tiếp tục Walk tại chỗ.
+        customVelocity = Flat(controller.velocity);
     }
 
     private void LockMovement()
@@ -1181,7 +1206,6 @@ public class ZimboAxeCombat : MonoBehaviour
     /// <summary>
     /// Chạy sau ZimboEnemyVisual LateUpdate.
     /// Chỉ ghi đè Sprite của riêng Zimbo Axe.
-    /// Vì vậy không cần thay script Visual đang ổn định.
     /// </summary>
     private void LateUpdate()
     {
@@ -1204,17 +1228,44 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        if (hasAxe && state != AxeAction.Retreating)
+        // FIX: Khi có rìu, trạng thái Waiting cũng
+        // phải được ZimboAxeCombat điều khiển Sprite.
+        //
+        // Trước đây chỉ Retreating được xử lý,
+        // khiến Waiting giữ Walk của Movement cũ.
+        if (hasAxe &&
+            state != AxeAction.Retreating &&
+            state != AxeAction.Waiting)
+        {
             return;
+        }
 
         Vector3 aim = GetVisualAim();
         string direction = DirectionFromVector(aim);
 
-        bool isMoving =
-            state == AxeAction.Retrieving ||
-            state == AxeAction.Retreating
-                ? customVelocity.sqrMagnitude > 0.0001f
-                : movement.IsMoving;
+        bool isMoving;
+
+        if (state == AxeAction.Waiting)
+        {
+            // FIX: Trong lúc chờ trước khi ném tiếp,
+            // Zimbo đã dừng nên bắt buộc phát Idle.
+            //
+            // Không đọc movement.IsMoving vì
+            // Movement đang bị tạm khóa.
+            isMoving = false;
+        }
+        else if (state == AxeAction.Retrieving ||
+                 state == AxeAction.Retreating)
+        {
+            // Vận tốc thực tế do CharacterController
+            // thực hiện ở MoveAlongNavMesh.
+            isMoving =
+                customVelocity.sqrMagnitude > 0.0001f;
+        }
+        else
+        {
+            isMoving = movement.IsMoving;
+        }
 
         Sprite[] frames = hasAxe
             ? visualData.GetFrames(direction, isMoving)
