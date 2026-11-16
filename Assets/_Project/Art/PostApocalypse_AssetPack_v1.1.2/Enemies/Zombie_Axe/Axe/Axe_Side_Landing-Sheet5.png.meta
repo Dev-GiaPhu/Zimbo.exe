@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Axe_Side_Landing-Sheet5_00
+      name: Axe_Side_Landing-Sheet5_0
       rect:
         serializedVersion: 2
         x: 0
@@ -105,21 +105,21 @@ TextureImporter:
         width: 19
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0.5263158, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 42d5352b4f1a64191ae74843ffb4b030
-      internalID: 1729116786
+      spriteID: f31624186626341b69ee0ca541182b55
+      internalID: 1767734671
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Side_Landing-Sheet5_01
+      name: Axe_Side_Landing-Sheet5_1
       rect:
         serializedVersion: 2
         x: 19
@@ -127,21 +127,21 @@ TextureImporter:
         width: 19
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0.5263158, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e94934f0dfc304dff9055b351eba0b22
-      internalID: 2044493249
+      spriteID: cb15f123d6ba84a9eb289316c2eb164c
+      internalID: -1247245413
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Side_Landing-Sheet5_02
+      name: Axe_Side_Landing-Sheet5_2
       rect:
         serializedVersion: 2
         x: 38
@@ -149,21 +149,21 @@ TextureImporter:
         width: 19
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0.5263158, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 21a47fb3947a745dbafb451acdc2ef61
-      internalID: -57956192
+      spriteID: 371583d956f264464bb7745d1ca1c57e
+      internalID: 442737895
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Side_Landing-Sheet5_03
+      name: Axe_Side_Landing-Sheet5_3
       rect:
         serializedVersion: 2
         x: 57
@@ -171,21 +171,21 @@ TextureImporter:
         width: 19
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0.5263158, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 83f7fcdf1916a4c439200577c60d03cb
-      internalID: -543748094
+      spriteID: c9f8041511b7d4e31b65b7dd3f66a7c0
+      internalID: 327697979
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Side_Landing-Sheet5_04
+      name: Axe_Side_Landing-Sheet5_4
       rect:
         serializedVersion: 2
         x: 76
@@ -193,15 +193,15 @@ TextureImporter:
         width: 19
         height: 16
       alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0.5263158, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 03c321178361c41b7a023cb024c580da
-      internalID: 273843713
+      spriteID: c312dda17e8ad46698245f57b7b9a64e
+      internalID: -1865358379
       vertices: []
       indices: 
       edges: []
@@ -220,11 +220,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Axe_Side_Landing-Sheet5_00: 1729116786
-      Axe_Side_Landing-Sheet5_01: 2044493249
-      Axe_Side_Landing-Sheet5_02: -57956192
-      Axe_Side_Landing-Sheet5_03: -543748094
-      Axe_Side_Landing-Sheet5_04: 273843713
+      Axe_Side_Landing-Sheet5_0: 1767734671
+      Axe_Side_Landing-Sheet5_1: -1247245413
+      Axe_Side_Landing-Sheet5_2: 442737895
+      Axe_Side_Landing-Sheet5_3: 327697979
+      Axe_Side_Landing-Sheet5_4: -1865358379
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

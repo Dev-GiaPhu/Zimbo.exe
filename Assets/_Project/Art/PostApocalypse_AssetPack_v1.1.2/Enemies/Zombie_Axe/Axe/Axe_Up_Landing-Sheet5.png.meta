@@ -97,111 +97,111 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Axe_Up_Landing-Sheet5_00
+      name: Axe_Up_Landing-Sheet5_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 13
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f53c1c11ffcef4e138dc0d13cf343a1c
-      internalID: 648921423
+      spriteID: c35014db300644d5685fca302611960a
+      internalID: 219744483
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Up_Landing-Sheet5_01
+      name: Axe_Up_Landing-Sheet5_1
       rect:
         serializedVersion: 2
         x: 13
         y: 0
         width: 13
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4258994500b584f2aa24d8e8ad4b7625
-      internalID: -289790132
+      spriteID: 135a255cdb2954e19891fa0081378cdf
+      internalID: -554470227
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Up_Landing-Sheet5_02
+      name: Axe_Up_Landing-Sheet5_2
       rect:
         serializedVersion: 2
         x: 26
         y: 0
         width: 13
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8f9c1f4519f634e5ba328341b8a8c081
-      internalID: -195782835
+      spriteID: 4989230d4cc6042bbb1d466edea045d6
+      internalID: -1512879918
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Up_Landing-Sheet5_03
+      name: Axe_Up_Landing-Sheet5_3
       rect:
         serializedVersion: 2
         x: 39
         y: 0
         width: 13
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7e1e56ca52e8d49128a5f057598292a9
-      internalID: -681494623
+      spriteID: 12656e42332f14b789039888180fb1a3
+      internalID: -1465147641
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Axe_Up_Landing-Sheet5_04
+      name: Axe_Up_Landing-Sheet5_4
       rect:
         serializedVersion: 2
         x: 52
         y: 0
         width: 13
         height: 15
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 62d3bfe25a4ab463e9e3e9a959b2270a
-      internalID: 820427400
+      spriteID: 4128493323410440fae954f651c0fe11
+      internalID: 1868314696
       vertices: []
       indices: 
       edges: []
@@ -220,11 +220,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Axe_Up_Landing-Sheet5_00: 648921423
-      Axe_Up_Landing-Sheet5_01: -289790132
-      Axe_Up_Landing-Sheet5_02: -195782835
-      Axe_Up_Landing-Sheet5_03: -681494623
-      Axe_Up_Landing-Sheet5_04: 820427400
+      Axe_Up_Landing-Sheet5_0: 219744483
+      Axe_Up_Landing-Sheet5_1: -554470227
+      Axe_Up_Landing-Sheet5_2: -1512879918
+      Axe_Up_Landing-Sheet5_3: -1465147641
+      Axe_Up_Landing-Sheet5_4: 1868314696
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
