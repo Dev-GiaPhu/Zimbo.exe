@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -6,39 +7,71 @@ using UnityEngine.Rendering;
 
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.SceneManagement;
 #endif
 
+/// <summary>
+/// Chuyển Tilemap XZ thành MeshCollider 3D.
+///
+/// Hỗ trợ nhiều Chunk prefab độc lập.
+/// Mỗi Tilemap có Mesh Asset riêng, tránh việc
+/// nhân bản Chunk rồi vô tình ghi đè Mesh gốc.
+///
+/// Mesh được tạo trong Unity Editor.
+/// Khi Play, các Chunk sử dụng Mesh đã lưu.
+/// </summary>
 [ExecuteAlways]
 [RequireComponent(typeof(Tilemap))]
+[DisallowMultipleComponent]
 public class TilemapToMeshCollider : MonoBehaviour
 {
-    [Header("Settings")]
+    [Header("1. Settings")]
 
     [Tooltip(
-        "Độ lệch chiều cao Y của MeshCollider " +
-        "so với Grass, tính bằng Unity unit."
+        "Độ lệch chiều cao của MeshCollider.\n" +
+        "Đơn vị: Unity unit, theo trục Y.\n" +
+        "0 = cùng cao độ với Tilemap.\n" +
+        "Giá trị dương nâng Collider lên.\n" +
+        "Giá trị âm hạ Collider xuống."
     )]
-    [SerializeField] private float heightOffset = 0f;
+    [SerializeField]
+    private float heightOffset = 0f;
 
     [Tooltip(
-        "Tự tạo lại MeshCollider khi các ô Tile " +
-        "trong Grass được thay đổi ở Editor."
+        "Tự tạo lại Mesh khi Tilemap thay đổi\n" +
+        "trong Unity Editor.\n" +
+        "Chỉ áp dụng khi không Play.\n" +
+        "Có thể tắt nếu đang vẽ rất nhiều Tile\n" +
+        "để tránh tạo Mesh liên tục."
     )]
-    [SerializeField] private bool autoRebuild = true;
+    [SerializeField]
+    private bool autoRebuild = true;
 
-    [Header("Generated")]
-
-    [Tooltip(
-        "Mesh Asset đã tạo từ Grass Tilemap. " +
-        "Script sẽ cập nhật lại Asset này."
-    )]
-    [SerializeField] private Mesh generatedMesh;
+    [Header("2. Generated")]
 
     [Tooltip(
-        "MeshCollider 3D gắn trực tiếp " +
-        "trên chính GameObject Grass."
+        "Mesh Asset được tạo cho Tilemap này.\n" +
+        "Mỗi Chunk prefab cần sở hữu Mesh riêng.\n" +
+        "Khi nhân bản Chunk, hệ thống sẽ tạo\n" +
+        "Mesh mới ở lần Generate đầu tiên."
     )]
-    [SerializeField] private MeshCollider collider3D;
+    [SerializeField]
+    private Mesh generatedMesh;
+
+    [Tooltip(
+        "MeshCollider 3D trên GameObject Tilemap.\n" +
+        "Được tự tạo hoặc cập nhật khi Generate.\n" +
+        "Không cần tạo MeshCollider thủ công."
+    )]
+    [SerializeField]
+    private MeshCollider collider3D;
+
+    // Khóa xác nhận chủ sở hữu của Mesh.
+    // Khi nhân bản Prefab, khóa được sao chép,
+    // nhưng GUID của Prefab mới sẽ khác.
+    // Nhờ vậy Mesh cũ không bị ghi đè.
+    [SerializeField, HideInInspector]
+    private string generatedMeshOwnerKey;
 
     private const string LegacyChildName =
         "Grass_3DCollider";
@@ -47,6 +80,7 @@ public class TilemapToMeshCollider : MonoBehaviour
         "Assets/GeneratedTilemapMeshes";
 
 #if UNITY_EDITOR
+
     private bool rebuildQueued;
 
     private void OnEnable()
@@ -57,7 +91,9 @@ public class TilemapToMeshCollider : MonoBehaviour
     private void OnDisable()
     {
         Tilemap.tilemapTileChanged -= OnTilesChanged;
+
         EditorApplication.delayCall -= DelayedRebuild;
+
         rebuildQueued = false;
     }
 
@@ -65,16 +101,18 @@ public class TilemapToMeshCollider : MonoBehaviour
         Tilemap changed,
         Tilemap.SyncTile[] changes)
     {
-        if (!autoRebuild || Application.isPlaying)
+        if (!autoRebuild ||
+            Application.isPlaying ||
+            changed != GetComponent<Tilemap>())
+        {
             return;
-
-        if (changed != GetComponent<Tilemap>())
-            return;
+        }
 
         if (rebuildQueued)
             return;
 
         rebuildQueued = true;
+
         EditorApplication.delayCall += DelayedRebuild;
     }
 
@@ -87,30 +125,46 @@ public class TilemapToMeshCollider : MonoBehaviour
 
         Generate3DCollider();
     }
+
 #endif
 
     [ContextMenu("Generate 3D Collider")]
     public void Generate3DCollider()
     {
 #if UNITY_EDITOR
+
         if (Application.isPlaying)
             return;
 
         Tilemap tilemap = GetComponent<Tilemap>();
 
-        var vertices = new List<Vector3>();
-        var triangles = new List<int>();
+        if (!tilemap)
+        {
+            Debug.LogError(
+                "[Zimbo Tilemap] Không tìm thấy Tilemap.",
+                this
+            );
+            return;
+        }
+
+        List<Vector3> vertices =
+            new List<Vector3>();
+
+        List<int> triangles =
+            new List<int>();
 
         BoundsInt bounds = tilemap.cellBounds;
 
         int processedTiles = 0;
         int fallbackTiles = 0;
 
-        // Giữ nguyên cách đọc Tilemap Orientation XZ.
+        // Giữ nguyên thuật toán Tilemap XZ
+        // đã dùng trong dự án.
         Matrix4x4 orientation =
             tilemap.orientationMatrix;
 
-        foreach (Vector3Int cell in bounds.allPositionsWithin)
+        foreach (Vector3Int cell
+                 in bounds.allPositionsWithin)
         {
             if (!tilemap.HasTile(cell))
                 continue;
@@ -131,26 +185,30 @@ public class TilemapToMeshCollider : MonoBehaviour
 
             bool added = false;
 
-            // Ưu tiên Physics Shape của Sprite.
+            // Ưu tiên Physics Shape do Unity
+            // cung cấp trên từng Sprite.
             int shapeCount =
                 sprite.GetPhysicsShapeCount();
 
             if (shapeCount > 0)
             {
-                var tileVertices =
+                List<Vector3> tileVertices =
                     new List<Vector3>();
 
-                var tileTriangles =
+                List<int> tileTriangles =
                     new List<int>();
 
                 bool valid = true;
 
                 for (int s = 0; s < shapeCount; s++)
                 {
-                    var outline =
+                    List<Vector2> outline =
                         new List<Vector2>();
 
-                    sprite.GetPhysicsShape(s, outline);
+                    sprite.GetPhysicsShape(
+                        s,
+                        outline
+                    );
 
                     if (outline.Count < 3)
                         continue;
@@ -188,8 +246,7 @@ public class TilemapToMeshCollider : MonoBehaviour
                     }
                 }
 
-                if (valid &&
-                    tileTriangles.Count > 0)
+                if (valid && tileTriangles.Count > 0)
                 {
                     int offset = vertices.Count;
 
@@ -206,7 +263,8 @@ public class TilemapToMeshCollider : MonoBehaviour
                 }
             }
 
-            // Giữ cách dự phòng từ Sprite Mesh.
+            // Nếu Physics Shape không hợp lệ,
+            // dùng Sprite Mesh như bản cũ.
             if (!added)
             {
                 Vector2[] spriteVertices =
@@ -253,29 +311,26 @@ public class TilemapToMeshCollider : MonoBehaviour
         if (triangles.Count < 3)
         {
             Debug.LogError(
-                "Không tạo được Mesh. " +
-                "Kiểm tra Sprite của Grass Tilemap.",
+                "[Zimbo Tilemap] Không tạo được Mesh.\n" +
+                "Hãy kiểm tra Tilemap có Tile hợp lệ " +
+                "và các Tile có Sprite.",
                 this
             );
-
             return;
         }
 
-        // MeshCollider giờ nằm ngay trên Grass.
-        // Cộng Height Offset trực tiếp vào các đỉnh
-        // để giữ vị trí va chạm như object con cũ.
+        // Chỉnh cao độ trực tiếp trên đỉnh Mesh.
         if (!Mathf.Approximately(heightOffset, 0f))
         {
             Vector3 offset =
                 Vector3.up * heightOffset;
 
             for (int i = 0; i < vertices.Count; i++)
-            {
                 vertices[i] += offset;
-            }
         }
 
-        // Giữ nguyên cách chỉnh hướng tam giác.
+        // Bảo đảm pháp tuyến của các tam giác
+        // hướng lên phía trên theo World Y.
         for (int i = 0; i < triangles.Count; i += 3)
         {
             Vector3 a = vertices[triangles[i]];
@@ -294,22 +349,18 @@ public class TilemapToMeshCollider : MonoBehaviour
             {
                 int temp = triangles[i + 1];
 
-                triangles[i + 1] =
-                    triangles[i + 2];
-
+                triangles[i + 1] = triangles[i + 2];
                 triangles[i + 2] = temp;
             }
         }
 
-        Mesh mesh = new Mesh();
-
-        mesh.name =
-            gameObject.name + "_3DCollider";
+        Mesh mesh = new Mesh
+        {
+            name = gameObject.name + "_3DCollider"
+        };
 
         if (vertices.Count > 65535)
-        {
             mesh.indexFormat = IndexFormat.UInt32;
-        }
 
         mesh.SetVertices(vertices);
         mesh.SetTriangles(triangles, 0);
@@ -317,13 +368,17 @@ public class TilemapToMeshCollider : MonoBehaviour
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
 
+        // Script này được thiết kế cho XZ.
+        // Tilemap XY chưa xoay sẽ tạo Mesh
+        // phẳng theo Z và không dùng được.
         if (mesh.bounds.size.x < 0.001f ||
             mesh.bounds.size.z < 0.001f)
         {
             Debug.LogError(
-                "Mesh vẫn bị ép phẳng. " +
+                "[Zimbo Tilemap] Mesh không nằm " +
+                "đúng trên mặt phẳng XZ.\n" +
                 "Kiểm tra Grid Transform và " +
-                "Tilemap Orientation. Bounds: " +
+                "Tilemap Orientation.\nBounds: " +
                 mesh.bounds.size,
                 this
             );
@@ -332,54 +387,20 @@ public class TilemapToMeshCollider : MonoBehaviour
             return;
         }
 
-        // ===================================
-        // LƯU / CẬP NHẬT MESH ASSET
-        // ===================================
+        // ---------------------------------
+        // LƯU MESH THEO CHUNK RIÊNG
+        // ---------------------------------
 
-        if (!AssetDatabase.IsValidFolder(Folder))
-        {
-            AssetDatabase.CreateFolder(
-                "Assets",
-                "GeneratedTilemapMeshes"
-            );
-        }
+        if (!SaveGeneratedMesh(mesh))
+            return;
 
-        string path = generatedMesh
-            ? AssetDatabase.GetAssetPath(generatedMesh)
-            : "";
-
-        if (!string.IsNullOrEmpty(path) &&
-            path.StartsWith(Folder + "/"))
-        {
-            // Cập nhật Asset hiện tại thay vì
-            // tạo file Mesh mới mỗi lần vẽ Tile.
-            EditorUtility.CopySerialized(
-                mesh,
-                generatedMesh
-            );
-
-            EditorUtility.SetDirty(generatedMesh);
-
-            DestroyImmediate(mesh);
-        }
-        else
-        {
-            path = AssetDatabase.GenerateUniqueAssetPath(
-                Folder + "/" + mesh.name + ".asset"
-            );
-
-            AssetDatabase.CreateAsset(mesh, path);
-
-            generatedMesh = mesh;
-        }
-
-        // ===================================
-        // GẮN MESHCOLLIDER TRỰC TIẾP LÊN GRASS
-        // ===================================
+        // ---------------------------------
+        // GẮN COLLIDER 3D
+        // ---------------------------------
 
         Undo.RecordObject(
             this,
-            "Update Grass Collider Reference"
+            "Update Tilemap Collider Reference"
         );
 
         collider3D = GetComponent<MeshCollider>();
@@ -395,7 +416,7 @@ public class TilemapToMeshCollider : MonoBehaviour
         {
             Undo.RecordObject(
                 collider3D,
-                "Update Grass MeshCollider"
+                "Update Tilemap MeshCollider"
             );
         }
 
@@ -405,9 +426,9 @@ public class TilemapToMeshCollider : MonoBehaviour
         collider3D.sharedMesh = generatedMesh;
         collider3D.enabled = true;
 
-        // ===================================
-        // DỌN OBJECT CON CŨ
-        // ===================================
+        // ---------------------------------
+        // DỌN COLLIDER CON CŨ
+        // ---------------------------------
 
         Transform oldChild =
             transform.Find(LegacyChildName);
@@ -433,8 +454,6 @@ public class TilemapToMeshCollider : MonoBehaviour
                 }
             }
 
-            // Chỉ xóa object cũ nếu nó
-            // không chứa nội dung do bạn thêm.
             if (hasOldCollider &&
                 oldChild.childCount == 0 &&
                 onlyGeneratedComponents)
@@ -445,9 +464,6 @@ public class TilemapToMeshCollider : MonoBehaviour
             }
             else
             {
-                // Giữ object nếu có thành phần riêng,
-                // nhưng tắt MeshCollider cũ để
-                // không trùng Collider với Grass.
                 MeshCollider obsolete =
                     oldChild.GetComponent<MeshCollider>();
 
@@ -455,34 +471,38 @@ public class TilemapToMeshCollider : MonoBehaviour
                 {
                     Undo.RecordObject(
                         obsolete,
-                        "Disable Old Grass Collider"
+                        "Disable Old Tilemap Collider"
                     );
 
                     obsolete.enabled = false;
-
                     EditorUtility.SetDirty(obsolete);
                 }
 
                 Debug.LogWarning(
-                    "Grass_3DCollider cũ có nội dung " +
-                    "khác nên không tự xóa. " +
-                    "Đã tắt Collider cũ nếu có. " +
-                    "Hãy kiểm tra trước khi xóa thủ công.",
+                    "[Zimbo Tilemap] Object Collider cũ " +
+                    "chứa thành phần khác nên được giữ lại. " +
+                    "Collider 3D cũ đã tắt nếu tồn tại.",
                     this
                 );
             }
         }
 
-        // ===================================
-        // XỬ LÝ PHYSICS 2D CŨ
-        // ===================================
+        // ---------------------------------
+        // TẮT PHYSICS 2D CŨ
+        // ---------------------------------
 
         TilemapCollider2D oldCollider =
             GetComponent<TilemapCollider2D>();
 
         if (oldCollider)
         {
+            Undo.RecordObject(
+                oldCollider,
+                "Disable TilemapCollider2D"
+            );
+
             oldCollider.enabled = false;
+            EditorUtility.SetDirty(oldCollider);
         }
 
         Rigidbody2D oldBody =
@@ -490,7 +510,13 @@ public class TilemapToMeshCollider : MonoBehaviour
 
         if (oldBody)
         {
+            Undo.RecordObject(
+                oldBody,
+                "Disable Rigidbody2D"
+            );
+
             oldBody.simulated = false;
+            EditorUtility.SetDirty(oldBody);
         }
 
         EditorUtility.SetDirty(this);
@@ -499,20 +525,263 @@ public class TilemapToMeshCollider : MonoBehaviour
         AssetDatabase.SaveAssets();
 
         Debug.Log(
-            "Grass MeshCollider generated on Grass!" +
+            "[Zimbo Tilemap] Đã tạo MeshCollider 3D.\n" +
+            "Tilemap: " + gameObject.name +
             "\nTiles: " + processedTiles +
             "\nFallback tiles: " + fallbackTiles +
             "\nTriangles: " + triangles.Count / 3 +
+            "\nMesh Asset: " +
+            AssetDatabase.GetAssetPath(generatedMesh) +
             "\nBounds: " + generatedMesh.bounds.size,
             this
         );
+
 #endif
     }
 
+#if UNITY_EDITOR
+
+    /// <summary>
+    /// Lưu Mesh theo chủ sở hữu thực tế.
+    ///
+    /// Nếu Prefab được Duplicate, GUID mới
+    /// khiến khóa chủ sở hữu thay đổi.
+    /// Tạo Asset mới thay vì sửa Mesh dùng chung.
+    /// </summary>
+    private bool SaveGeneratedMesh(Mesh mesh)
+    {
+        string ownerKey = GetMeshOwnerKey();
+
+        if (string.IsNullOrEmpty(ownerKey))
+        {
+            Debug.LogError(
+                "[Zimbo Tilemap] Không xác định được " +
+                "chủ sở hữu Mesh.",
+                this
+            );
+
+            DestroyImmediate(mesh);
+            return false;
+        }
+
+        if (!AssetDatabase.IsValidFolder(Folder))
+        {
+            AssetDatabase.CreateFolder(
+                "Assets",
+                "GeneratedTilemapMeshes"
+            );
+        }
+
+        string existingPath = generatedMesh
+            ? AssetDatabase.GetAssetPath(generatedMesh)
+            : "";
+
+        // Chỉ sửa Mesh cũ khi khóa chủ sở hữu
+        // trùng với Tilemap hiện tại.
+        // Không cập nhật Mesh của Chunk khác.
+        bool sameOwner =
+            generatedMeshOwnerKey == ownerKey &&
+            !string.IsNullOrEmpty(existingPath) &&
+            existingPath.StartsWith(
+                Folder + "/",
+                StringComparison.Ordinal
+            );
+
+        if (sameOwner && generatedMesh)
+        {
+            Undo.RecordObject(
+                generatedMesh,
+                "Update Tilemap Mesh Asset"
+            );
+
+            EditorUtility.CopySerialized(
+                mesh,
+                generatedMesh
+            );
+
+            EditorUtility.SetDirty(generatedMesh);
+
+            DestroyImmediate(mesh);
+            return true;
+        }
+
+        // Trường hợp nhân bản Prefab hoặc
+        // Mesh chưa từng được tạo.
+        // Luôn cấp một Asset riêng.
+        string safeName = MakeSafeAssetName(
+            gameObject.name
+        );
+
+        uint hash = StableHash(ownerKey);
+
+        string fileName =
+            safeName + "_" +
+            hash.ToString("X8") +
+            "_3DCollider.asset";
+
+        string path =
+            AssetDatabase.GenerateUniqueAssetPath(
+                Folder + "/" + fileName
+            );
+
+        Undo.RecordObject(
+            this,
+            "Assign Unique Tilemap Mesh"
+        );
+
+        AssetDatabase.CreateAsset(mesh, path);
+
+        generatedMesh = mesh;
+        generatedMeshOwnerKey = ownerKey;
+
+        EditorUtility.SetDirty(this);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Tạo khóa định danh theo Prefab GUID
+    /// và vị trí Tilemap trong hierarchy.
+    ///
+    /// Scene object dùng GlobalObjectId.
+    /// Nhờ vậy Scene và Prefab không ghi đè nhau.
+    /// </summary>
+    private string GetMeshOwnerKey()
+    {
+        PrefabStage stage =
+            PrefabStageUtility.GetCurrentPrefabStage();
+
+        if (stage != null &&
+            stage.prefabContentsRoot != null)
+        {
+            Transform root =
+                stage.prefabContentsRoot.transform;
+
+            if (transform == root ||
+                transform.IsChildOf(root))
+            {
+                string guid =
+                    AssetDatabase.AssetPathToGUID(
+                        stage.assetPath
+                    );
+
+                if (!string.IsNullOrEmpty(guid))
+                {
+                    return "prefab:" + guid + ":" +
+                        GetRelativeHierarchyPath(
+                            transform,
+                            root
+                        );
+                }
+            }
+        }
+
+        // Trường hợp thao tác trực tiếp trên
+        // một Prefab Asset, không qua Prefab Mode.
+        if (PrefabUtility.IsPartOfPrefabAsset(gameObject))
+        {
+            string path =
+                AssetDatabase.GetAssetPath(gameObject);
+
+            string guid =
+                AssetDatabase.AssetPathToGUID(path);
+
+            if (!string.IsNullOrEmpty(guid))
+            {
+                return "prefab:" + guid + ":" +
+                    GetRelativeHierarchyPath(
+                        transform,
+                        transform.root
+                    );
+            }
+        }
+
+        // GameObject độc lập trong Scene.
+        // Không dùng Mesh của Prefab nguồn.
+        GlobalObjectId id =
+            GlobalObjectId.GetGlobalObjectIdSlow(this);
+
+        return "scene:" + id.ToString();
+    }
+
+    /// <summary>
+    /// Sử dụng chỉ số sibling của từng cấp.
+    /// Tránh trùng khi có nhiều Tilemap tên Grass.
+    /// </summary>
+    private static string GetRelativeHierarchyPath(
+        Transform node,
+        Transform root)
+    {
+        List<int> indices = new List<int>();
+
+        Transform current = node;
+
+        while (current && current != root)
+        {
+            indices.Add(current.GetSiblingIndex());
+            current = current.parent;
+        }
+
+        indices.Reverse();
+
+        return indices.Count == 0
+            ? "root"
+            : string.Join("_", indices);
+    }
+
+    private static string MakeSafeAssetName(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return "Tilemap";
+
+        char[] chars = name.ToCharArray();
+
+        for (int i = 0; i < chars.Length; i++)
+        {
+            char c = chars[i];
+
+            if (!char.IsLetterOrDigit(c) &&
+                c != '_' &&
+                c != '-')
+            {
+                chars[i] = '_';
+            }
+        }
+
+        return new string(chars);
+    }
+
+    /// <summary>
+    /// FNV-1a: tạo mã ổn định giữa các
+    /// lần mở Unity, không dùng GetHashCode().
+    /// </summary>
+    private static uint StableHash(string value)
+    {
+        unchecked
+        {
+            uint hash = 2166136261u;
+
+            foreach (char c in value)
+            {
+                hash ^= c;
+                hash *= 16777619u;
+            }
+
+            return hash;
+        }
+    }
+
+#endif
+
     // ===================================
-    // TRIANGULATE - THUẬT TOÁN CŨ
+    // TRIANGULATE
     // ===================================
 
+    /// <summary>
+    /// Ear clipping cho Physics Shape.
+    /// Giữ thuật toán từ bản gốc để không
+    /// thay đổi cách tạo tam giác Collider.
+    /// </summary>
     private static List<int> Triangulate(
         List<Vector2> points)
     {
@@ -526,10 +795,10 @@ public class TilemapToMeshCollider : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Vector2 a = points[i];
-            Vector2 b =
-                points[(i + 1) % count];
+            Vector2 b = points[(i + 1) % count];
 
-            area += a.x * b.y - b.x * a.y;
+            area +=
+                a.x * b.y - b.x * a.y;
         }
 
         if (Mathf.Abs(area) < 0.000001f)
@@ -537,13 +806,14 @@ public class TilemapToMeshCollider : MonoBehaviour
 
         float winding = Mathf.Sign(area);
 
-        var remaining = new List<int>();
-        var result = new List<int>();
+        List<int> remaining =
+            new List<int>();
+
+        List<int> result =
+            new List<int>();
 
         for (int i = 0; i < count; i++)
-        {
             remaining.Add(i);
-        }
 
         int safety = count * count;
 
@@ -587,11 +857,7 @@ public class TilemapToMeshCollider : MonoBehaviour
                     }
 
                     if (PointInTriangle(
-                        points[id],
-                        a,
-                        b,
-                        c
-                    ))
+                        points[id], a, b, c))
                     {
                         containsPoint = true;
                         break;
@@ -606,7 +872,6 @@ public class TilemapToMeshCollider : MonoBehaviour
                 result.Add(ic);
 
                 remaining.RemoveAt(i);
-
                 foundEar = true;
                 break;
             }
@@ -654,10 +919,6 @@ public class TilemapToMeshCollider : MonoBehaviour
 
         return !(hasNeg && hasPos);
     }
-
-    // ===================================
-    // DEBUG GIZMO
-    // ===================================
 
     private void OnDrawGizmosSelected()
     {
