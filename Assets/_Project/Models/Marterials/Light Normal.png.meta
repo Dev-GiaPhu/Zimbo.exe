@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: b532a71f74d9c4bca9e61bf513fa0ab4
+guid: 92b0eed01442a4266891109af1540ddf
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -18,10 +18,10 @@ TextureImporter:
   bumpmap:
     convertToNormalMap: 1
     externalNormalMap: 0
-    heightScale: 0.3
+    heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
