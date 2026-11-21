@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "20261121T175353-e38b4c19",
+  "title": "Ưu tiên Game Core Zimbo.exe và yêu cầu lưu GitHub",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID phiên/tin nhắn và thời điểm phát hành gốc; occurred_at=null, dùng ID cục bộ và giờ ghi."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có thông tin xác thực owner/member; người gửi ghi unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Chỉ ghi hai tin nhắn yêu cầu có thể quan sát ở phiên này; không tuyên bố đã lưu đủ lịch sử hội thoại."
+    }
+  ],
+  "created_at": "2026-11-21T17:53:53+07:00",
+  "event_count": 1,
+  "last_event_hash": "e6f5ee35e80dabe9880be6627a099ceae2b6f72fedf185764fd91abec293c929",
+  "attachments": [],
+  "segment_count": 0
+}
