@@ -5,42 +5,39 @@ using UnityEngine;
 using Unity.AI.Navigation;
 
 /// <summary>
-/// Một mẫu Chunk nguyên khối đã được dựng sẵn.
-/// ID phải giữ ổn định sau khi World đã lưu dữ liệu.
+/// Một loại Chunk dựng sẵn. ID là khóa ổn định trong World Save.
 /// </summary>
 [Serializable]
 public class ZimboChunkPrefabOption
 {
-    [Tooltip(
-        "ID duy nhất và ổn định của loại Chunk.\n" +
-        "Ví dụ: chunk_grass_01.\n" +
-        "Không đổi ID sau khi người chơi đã lưu World,\n" +
-        "vì Save sử dụng ID này để khôi phục đúng prefab."
-    )]
+    [Tooltip("ID duy nhất của loại Chunk. Ví dụ: chunk_grass_01.\n" +
+             "Không đổi ID sau khi đã lưu World.")]
     public string id = "chunk_grass_01";
 
-    [Tooltip(
-        "Prefab Chunk nguyên khối được dựng thủ công.\n" +
-        "Bao gồm Tilemap, địa hình, decor và collider.\n" +
-        "Không kéo một GameObject từ Scene vào đây.\n" +
-        "Tất cả prefab dùng chung hệ tọa độ và kích thước."
-    )]
+    [Tooltip("Prefab Chunk nguyên khối có Tilemap, decor và Collider.\n" +
+             "Không kéo GameObject trong Scene vào đây.")]
     public GameObject prefab;
 
-    [Tooltip(
-        "Trọng số lựa chọn Chunk khi tạo tọa độ mới.\n" +
-        "Giá trị nguyên lớn hơn 0.\n" +
-        "Ví dụ trọng số 1 và 3 tương ứng tỷ lệ 1:3\n" +
-        "khi chưa áp dụng luật kề Chunk.\n" +
-        "M07/1 chỉ sử dụng một mẫu Chunk để thử nghiệm."
-    )]
+    [Tooltip("Trọng số sinh Chunk mới. Giá trị tối thiểu 1.\n" +
+             "Nếu các Weight bằng nhau, các loại có cơ hội ngang nhau.\n" +
+             "Luật kề có thể loại những ứng viên không hợp lệ.")]
     public int weight = 1;
 }
 
 /// <summary>
-/// Lưu lựa chọn prefab tại một tọa độ Chunk.
-/// Không lưu GameObject hoặc tham chiếu Unity.
+/// Một cặp Chunk không được chung cạnh theo X hoặc Z.
+/// Quy tắc đối xứng: A-B cũng là B-A.
 /// </summary>
+[Serializable]
+public class ZimboChunkAdjacencyBlock
+{
+    [Tooltip("ID loại Chunk đầu tiên trong cặp không được đứng cạnh nhau.")]
+    public string firstChunkId;
+
+    [Tooltip("ID loại Chunk thứ hai trong cặp không được đứng cạnh nhau.")]
+    public string secondChunkId;
+}
+
 [Serializable]
 public class ZimboChunkLayoutEntry
 {
@@ -50,8 +47,7 @@ public class ZimboChunkLayoutEntry
 }
 
 /// <summary>
-/// Snapshot bố cục các Chunk đã khám phá.
-/// Dữ liệu vật thể riêng trong Chunk sẽ tích hợp ở M07 tiếp theo.
+/// Snapshot ID prefab đã khám phá. Giữ phiên bản 1 cho Save cũ.
 /// </summary>
 [Serializable]
 public class ZimboChunkLayoutState
@@ -63,23 +59,22 @@ public class ZimboChunkLayoutState
 }
 
 /// <summary>
-/// M07/1 - Quản lý thế giới Chunk của Zimbo.exe.
+/// M07 - Quản lý World Chunk vô hạn.
 ///
-/// - Tọa độ Chunk độc lập với tọa độ Transform của Manager.
-/// - Chọn prefab xác định theo World Seed và tọa độ.
-/// - Lưu ID prefab của những Chunk đã khám phá.
-/// - Streaming theo vị trí Player.
-/// - Hỗ trợ NavMeshSurface đã có trong Scene.
-/// - Không tạo địa hình hoặc decor bằng thuật toán.
-/// - Không can thiệp Health, Combat hay Inventory.
-///
-/// Chỉ đặt một Manager trong Scene.
+/// - Lưu/tải bố cục theo Seed và tọa độ.
+/// - Streaming Chunk và cập nhật NavMesh runtime.
+/// - Quy tắc kề 4 hướng, không dựa vào thứ tự khám phá.
+/// - Khi mọi cặp được phép và Weight bằng nhau, phân bố
+///   các loại Chunk xen kẽ theo nhóm 2x2 để tránh cụm
+///   toàn một loại; không ưu tiên Chunk chuyển tiếp.
+/// - Với luật cấm, dùng 2 nhóm ô xen kẽ và Chunk chuyển tiếp
+///   bảo đảm luôn có ít nhất một ứng viên hợp lệ.
+/// - Không thay đổi bố cục đã ghi trong World Save.
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(600)]
 public sealed class ZimboWorldChunkManager :
-    MonoBehaviour,
-    IZimboWorldSaveParticipant
+    MonoBehaviour, IZimboWorldSaveParticipant
 {
     public static ZimboWorldChunkManager Instance
     {
@@ -90,35 +85,29 @@ public sealed class ZimboWorldChunkManager :
     [Header("1. Tham chiếu")]
 
     [Tooltip(
-        "Transform gốc của Player.\n" +
-        "Dùng vị trí XZ để xác định Chunk cần tải.\n" +
-        "Nếu bỏ trống, script tự tìm ZimboPlayerMovement\n" +
-        "đang hoạt động trong Scene."
+        "Transform Player dùng để xác định vùng Chunk.\n" +
+        "Nếu trống, tự tìm ZimboPlayerMovement đang hoạt động."
     )]
     [SerializeField] private Transform player;
 
     [Tooltip(
-        "NavMeshSurface đang có trên ZimboNavigation.\n" +
-        "Dùng để tạo lại đường đi sau khi tải/dỡ Chunk.\n" +
-        "Không tự tạo NavMeshSurface thứ hai."
+        "NavMeshSurface trên ZimboNavigation.\n" +
+        "Cập nhật đường đi sau khi load/unload Chunk."
     )]
     [SerializeField] private NavMeshSurface navigationSurface;
 
     [Tooltip(
-        "Transform chứa các Chunk được tạo trong Play Mode.\n" +
-        "Nếu bỏ trống, Manager tự tạo child Runtime Chunks.\n" +
-        "Không dùng làm prefab nguồn."
+        "Transform cha của các Chunk runtime.\n" +
+        "Nếu trống, tự tạo child Runtime Chunks."
     )]
     [SerializeField] private Transform runtimeChunkRoot;
 
     [Header("2. Thư viện Chunk")]
 
     [Tooltip(
-        "Danh sách Chunk prefab nguyên khối.\n" +
-        "Mỗi loại cần ID duy nhất và prefab hợp lệ.\n" +
-        "M07/1: chỉ gán Chunk.prefab hiện tại.\n" +
-        "Luật kề các loại Chunk sẽ có công cụ riêng\n" +
-        "trước khi triển khai nhiều mẫu khác nhau."
+        "Danh sách tất cả Chunk prefab nguyên khối.\n" +
+        "Mỗi loại có ID riêng, Prefab và Weight >= 1.\n" +
+        "Không đổi ID sau khi World đã lưu dữ liệu."
     )]
     [SerializeField]
     private ZimboChunkPrefabOption[] chunkPrefabs =
@@ -126,116 +115,135 @@ public sealed class ZimboWorldChunkManager :
         new ZimboChunkPrefabOption()
     };
 
+    [Header("2A. Quy tắc kề Chunk")]
+
+    [Tooltip(
+        "Bật kiểm tra loại Chunk nào được đứng cạnh nhau.\n" +
+        "Tắt: tất cả cặp đều được phép.\n" +
+        "World đã lưu giữ nguyên bố cục cũ."
+    )]
+    [SerializeField]
+    private bool enableAdjacencyRules = false;
+
+    [Tooltip(
+        "ID Chunk chuyển tiếp tương thích với MỌI loại Chunk.\n" +
+        "Ví dụ chunk_grass_01. Chỉ dùng để bảo đảm\n" +
+        "luôn chọn được ứng viên khi có cặp bị cấm.\n" +
+        "KHÔNG tăng xác suất xuất hiện của Chunk này."
+    )]
+    [SerializeField]
+    private string universalConnectorChunkId =
+        "chunk_grass_01";
+
+    [SerializeField, HideInInspector]
+    private List<ZimboChunkAdjacencyBlock> blockedNeighborPairs =
+        new List<ZimboChunkAdjacencyBlock>();
+
     [Header("3. Lưới tọa độ World")]
 
     [Tooltip(
-        "Vị trí World của gốc prefab Chunk (0,0).\n" +
-        "Không phụ thuộc vị trí GameObject Manager.\n" +
-        "Với Chunk hiện tại, để (0,0,0).\n" +
-        "Không thay đổi tùy tiện sau khi đã có World Save."
+        "Gốc World của Chunk tọa độ (0,0).\n" +
+        "Không phụ thuộc vị trí của Manager.\n" +
+        "Không thay đổi nếu World đã được lưu."
     )]
-    [SerializeField] private Vector3 worldOrigin =
-        Vector3.zero;
+    [SerializeField]
+    private Vector3 worldOrigin = Vector3.zero;
 
     [Tooltip(
-        "Kích thước Chunk trên mặt phẳng XZ, Unity Unit.\n" +
+        "Kích thước Chunk trên XZ, đơn vị Unity.\n" +
         "X là chiều rộng, Y của Vector2 là chiều sâu Z.\n" +
-        "Chunk hiện tại có 16 x 16 ô, mỗi ô 1 Unit.\n" +
-        "Giá trị phải lớn hơn 0."
+        "Mặc định 16x16."
     )]
-    [SerializeField] private Vector2 chunkSize =
+    [SerializeField]
+    private Vector2 chunkSize =
         new Vector2(16f, 16f);
 
     [Tooltip(
-        "Góc nhỏ nhất của nội dung Chunk so với prefab root.\n" +
-        "X là trục World X; Y của Vector2 là trục World Z.\n" +
-        "Tilemap hiện tại sử dụng các ô -8 đến 7,\n" +
-        "vì vậy mặc định là (-8,-8).\n" +
-        "Không phải vị trí đặt Manager."
+        "Góc nhỏ nhất của Tilemap so với Chunk root.\n" +
+        "X ứng với World X, Y ứng với World Z.\n" +
+        "Với ô -8 đến 7, đặt (-8,-8)."
     )]
-    [SerializeField] private Vector2 chunkLocalMinimum =
+    [SerializeField]
+    private Vector2 chunkLocalMinimum =
         new Vector2(-8f, -8f);
 
     [Header("4. Streaming")]
 
     [Tooltip(
-        "Số Chunk tải thêm theo mỗi phía quanh Player.\n" +
-        "0 = chỉ Chunk Player đang đứng.\n" +
-        "1 = vùng 3x3 Chunk; 2 = vùng 5x5 Chunk.\n" +
-        "Tăng giá trị sẽ tăng số GameObject và bộ nhớ."
+        "Số Chunk mỗi phía cần tải quanh Player.\n" +
+        "0: 1 Chunk; 1: 3x3; 2: 5x5."
     )]
-    [SerializeField] private int loadRadius = 1;
+    [SerializeField]
+    private int loadRadius = 1;
 
     [Tooltip(
-        "Bán kính giữ Chunk đã tải trước khi dỡ.\n" +
-        "Đơn vị: số ô Chunk tính theo trục X/Z.\n" +
-        "Nên lớn hơn Load Radius để tránh tải/dỡ liên tục.\n" +
-        "Không được nhỏ hơn Load Radius."
+        "Bán kính giữ Chunk trước khi unload.\n" +
+        "Không nhỏ hơn Load Radius. Nên lớn hơn để tránh giật."
     )]
-    [SerializeField] private int unloadRadius = 2;
+    [SerializeField]
+    private int unloadRadius = 2;
 
     [Tooltip(
-        "Số Chunk tối đa được Instantiate trong một frame.\n" +
-        "Giá trị nhỏ giúp giảm giật khi tải nhiều Tilemap.\n" +
-        "1 nghĩa là tối đa một Chunk mỗi frame."
+        "Số Chunk tối đa Instantiate trong một frame.\n" +
+        "Mặc định 1 để hạn chế giật khi tải Tilemap."
     )]
-    [SerializeField] private int maxLoadsPerFrame = 1;
+    [SerializeField]
+    private int maxLoadsPerFrame = 1;
 
     [Tooltip(
         "Khoảng thời gian quét lại vùng Chunk, giây thực.\n" +
-        "Khi Player chuyển sang ô Chunk khác, quét ngay.\n" +
-        "Giảm giá trị làm việc kiểm tra xảy ra thường xuyên hơn."
+        "Khi Player đổi Chunk sẽ quét ngay."
     )]
-    [SerializeField] private float refreshInterval = 0.25f;
+    [SerializeField]
+    private float refreshInterval = 0.25f;
 
     [Tooltip(
-        "Khoảng thời gian tối thiểu giữa hai lần\n" +
-        "tìm lại Player khi chưa có tham chiếu.\n" +
-        "Đơn vị giây thực."
+        "Thời gian tối thiểu giữa các lần tìm Player,\n" +
+        "nếu chưa có tham chiếu. Đơn vị giây thực."
     )]
-    [SerializeField] private float findPlayerInterval = 1f;
+    [SerializeField]
+    private float findPlayerInterval = 1f;
 
     [Header("5. NavMesh Runtime")]
 
     [Tooltip(
-        "Bật: cập nhật NavMeshSurface sau khi Chunk thay đổi.\n" +
-        "Lần đầu BuildNavMesh, các lần sau UpdateNavMesh.\n" +
-        "Tắt: hệ Chunk không động đến NavMesh,\n" +
-        "nhưng Zimbo có thể không tìm đường ở Chunk mới."
+        "Bật cập nhật NavMesh khi Chunk thay đổi.\n" +
+        "Build lần đầu, các lần sau cập nhật bất đồng bộ.\n" +
+        "Tắt có thể khiến Zimbo không tìm được đường."
     )]
-    [SerializeField] private bool updateNavMesh = true;
+    [SerializeField]
+    private bool updateNavMesh = true;
 
     [Tooltip(
-        "Thời gian chờ sau thay đổi Chunk trước khi xây NavMesh.\n" +
-        "Đơn vị giây thực.\n" +
-        "Giúp gom nhiều Chunk được tải liên tiếp vào một lượt.\n" +
-        "Rebuild ban đầu có thể tốn CPU."
+        "Thời gian gom các thay đổi Chunk trước khi\n" +
+        "cập nhật NavMesh, đơn vị giây thực."
     )]
-    [SerializeField] private float navMeshUpdateDelay = 0.35f;
+    [SerializeField]
+    private float navMeshUpdateDelay = 0.35f;
 
     [Header("6. Debug")]
 
     [Tooltip(
-        "Bật để ghi thông tin tải/dỡ Chunk và ID prefab\n" +
-        "vào Unity Console.\n" +
-        "Nên tắt sau khi kiểm thử."
+        "In tọa độ, ID và nguồn dữ liệu mỗi lần Load Chunk.\n" +
+        "[Save] là ID cũ; [New] là ID vừa chọn.\n" +
+        "Tắt sau khi kiểm thử."
     )]
-    [SerializeField] private bool logChunkEvents = false;
+    [SerializeField]
+    private bool logChunkEvents = false;
 
     [Tooltip(
-        "Bật để vẽ lưới Chunk trong Scene View\n" +
-        "khi chọn GameObject Manager.\n" +
-        "Màu cyan: ô nằm trong phạm vi tải.\n" +
-        "Màu vàng: Chunk đã được tạo."
+        "Vẽ lưới Chunk trong Scene View khi chọn Manager.\n" +
+        "Vàng: đang tải; Cyan: vùng load; Xám: còn lại."
     )]
-    [SerializeField] private bool showChunkGizmos = true;
+    [SerializeField]
+    private bool showChunkGizmos = true;
 
     [Tooltip(
-        "Số ô mỗi phía được vẽ trong Scene View.\n" +
-        "Chỉ ảnh hưởng Gizmos, không thay đổi Streaming.\n" +
-        "Nên giữ nhỏ để tránh quá nhiều đường vẽ."
+        "Số ô Chunk mỗi phía để vẽ Gizmos.\n" +
+        "Không ảnh hưởng Streaming."
     )]
-    [SerializeField] private int gizmoRadius = 3;
+    [SerializeField]
+    private int gizmoRadius = 3;
 
     private readonly Dictionary<string, ZimboChunkPrefabOption>
         prefabLookup =
@@ -243,6 +251,14 @@ public sealed class ZimboWorldChunkManager :
 
     private readonly List<ZimboChunkPrefabOption>
         validPrefabs =
+            new List<ZimboChunkPrefabOption>();
+
+    private readonly HashSet<string>
+        blockedPairLookup =
+            new HashSet<string>(StringComparer.Ordinal);
+
+    private readonly List<ZimboChunkPrefabOption>
+        adjacencyCandidates =
             new List<ZimboChunkPrefabOption>();
 
     private readonly Dictionary<Vector2Int, string>
@@ -253,14 +269,25 @@ public sealed class ZimboWorldChunkManager :
         loadedChunks =
             new Dictionary<Vector2Int, GameObject>();
 
-    private readonly List<Vector2Int> pendingLoads =
-        new List<Vector2Int>();
+    private readonly List<Vector2Int>
+        pendingLoads =
+            new List<Vector2Int>();
 
-    private readonly List<Vector2Int> unloadBuffer =
-        new List<Vector2Int>();
+    private readonly List<Vector2Int>
+        unloadBuffer =
+            new List<Vector2Int>();
 
-    private readonly HashSet<Vector2Int> failedCoordinates =
-        new HashSet<Vector2Int>();
+    private readonly HashSet<Vector2Int>
+        failedCoordinates =
+            new HashSet<Vector2Int>();
+
+    private static readonly Vector2Int[] CardinalDirections =
+    {
+        new Vector2Int(1, 0),
+        new Vector2Int(-1, 0),
+        new Vector2Int(0, 1),
+        new Vector2Int(0, -1)
+    };
 
     private ZimboWorldSaveSystem saveSystem;
 
@@ -277,11 +304,19 @@ public sealed class ZimboWorldChunkManager :
     private float nextFindPlayerAt;
     private float nextNavMeshUpdateAt;
 
+    // Chỉ áp dụng cân bằng theo nhóm 2x2 khi mọi Weight
+    // bằng nhau và không có cặp Chunk bị cấm.
+    private bool useBalancedDistribution;
+
     public string SaveKey => "core.world-chunks";
 
     public int LoadedChunkCount => loadedChunks.Count;
     public int DiscoveredChunkCount => discoveredChunks.Count;
+
     public Vector2Int CurrentChunk => currentChunk;
+
+    public bool AdjacencyRulesEnabled =>
+        enableAdjacencyRules;
 
     private void Awake()
     {
@@ -303,8 +338,8 @@ public sealed class ZimboWorldChunkManager :
         if (!configurationValid)
         {
             Debug.LogError(
-                "[Zimbo World] Thư viện Chunk không hợp lệ. " +
-                "Kiểm tra danh sách prefab và ID.",
+                "[Zimbo World] Cấu hình Chunk không hợp lệ. " +
+                "Kiểm tra ID, prefab và luật kề.",
                 this
             );
 
@@ -317,10 +352,8 @@ public sealed class ZimboWorldChunkManager :
         if (Instance == null)
             Instance = this;
 
-        if (Instance != this)
-            return;
-
-        ConnectSaveSystem();
+        if (Instance == this)
+            ConnectSaveSystem();
     }
 
     private void Start()
@@ -330,9 +363,8 @@ public sealed class ZimboWorldChunkManager :
 
         if (!runtimeChunkRoot)
         {
-            GameObject container = new GameObject(
-                "Runtime Chunks"
-            );
+            GameObject container =
+                new GameObject("Runtime Chunks");
 
             runtimeChunkRoot = container.transform;
             runtimeChunkRoot.SetParent(transform, false);
@@ -344,10 +376,7 @@ public sealed class ZimboWorldChunkManager :
 
     private void Update()
     {
-        if (!configurationValid)
-            return;
-
-        if (!ConnectSaveSystem())
+        if (!configurationValid || !ConnectSaveSystem())
             return;
 
         FindPlayerIfNeeded();
@@ -355,17 +384,17 @@ public sealed class ZimboWorldChunkManager :
         if (!player)
             return;
 
-        Vector2Int playerCoordinate =
+        Vector2Int coordinate =
             WorldToChunkCoordinate(player.position);
 
-        bool playerChangedChunk =
+        bool changed =
             !hasCurrentChunk ||
-            currentChunk != playerCoordinate;
+            currentChunk != coordinate;
 
-        if (playerChangedChunk ||
+        if (changed ||
             Time.unscaledTime >= nextRefreshAt)
         {
-            currentChunk = playerCoordinate;
+            currentChunk = coordinate;
             hasCurrentChunk = true;
 
             nextRefreshAt =
@@ -379,10 +408,6 @@ public sealed class ZimboWorldChunkManager :
         UpdateNavigationIfNeeded();
     }
 
-    /// <summary>
-    /// Tự kết nối M01 mà không tạo một SaveSystem khác.
-    /// Register sẽ tự Apply dữ liệu World đang được chọn.
-    /// </summary>
     private bool ConnectSaveSystem()
     {
         ZimboWorldSaveSystem current =
@@ -403,6 +428,7 @@ public sealed class ZimboWorldChunkManager :
 
             saveSystem = current;
             saveRegistered = false;
+
             saveSystem.WorldLoaded += OnWorldLoaded;
         }
 
@@ -414,11 +440,11 @@ public sealed class ZimboWorldChunkManager :
 
     private void FindPlayerIfNeeded()
     {
-        if (player)
+        if (player ||
+            Time.unscaledTime < nextFindPlayerAt)
+        {
             return;
-
-        if (Time.unscaledTime < nextFindPlayerAt)
-            return;
+        }
 
         nextFindPlayerAt =
             Time.unscaledTime +
@@ -431,37 +457,27 @@ public sealed class ZimboWorldChunkManager :
             player = found.transform;
     }
 
-    /// <summary>
-    /// Dùng góc dưới của nội dung Chunk, không dùng
-    /// transform.position của Chunk Manager.
-    /// Mathf.FloorToInt xử lý chính xác tọa độ âm gần gốc.
-    /// </summary>
     public Vector2Int WorldToChunkCoordinate(
-        Vector3 worldPosition)
+        Vector3 position)
     {
-        float firstMinimumX =
+        float minimumX =
             worldOrigin.x + chunkLocalMinimum.x;
 
-        float firstMinimumZ =
+        float minimumZ =
             worldOrigin.z + chunkLocalMinimum.y;
 
-        int x = Mathf.FloorToInt(
-            (worldPosition.x - firstMinimumX) /
-            Mathf.Max(0.01f, chunkSize.x)
+        return new Vector2Int(
+            Mathf.FloorToInt(
+                (position.x - minimumX) /
+                Mathf.Max(0.01f, chunkSize.x)
+            ),
+            Mathf.FloorToInt(
+                (position.z - minimumZ) /
+                Mathf.Max(0.01f, chunkSize.y)
+            )
         );
-
-        int z = Mathf.FloorToInt(
-            (worldPosition.z - firstMinimumZ) /
-            Mathf.Max(0.01f, chunkSize.y)
-        );
-
-        return new Vector2Int(x, z);
     }
 
-    /// <summary>
-    /// Trả về World Position của root prefab Chunk.
-    /// Không phải tọa độ góc dưới Tilemap.
-    /// </summary>
     public Vector3 ChunkCoordinateToWorld(
         Vector2Int coordinate)
     {
@@ -472,18 +488,16 @@ public sealed class ZimboWorldChunkManager :
         );
     }
 
-    /// <summary>
-    /// ID ổn định để hệ object/HouseCell dùng về sau.
-    /// Bao gồm World ID và tọa độ, không dùng InstanceID.
-    /// </summary>
-    public string GetStableChunkId(Vector2Int coordinate)
+    public string GetStableChunkId(
+        Vector2Int coordinate)
     {
         string worldId = saveSystem
             ? saveSystem.WorldId
             : string.Empty;
 
         return worldId + ":chunk:" +
-            coordinate.x + ":" + coordinate.y;
+            coordinate.x + ":" +
+            coordinate.y;
     }
 
     public bool TryGetLoadedChunk(
@@ -496,14 +510,35 @@ public sealed class ZimboWorldChunkManager :
         ) && chunk;
     }
 
-    /// <summary>
-    /// Kiểm tra định nghĩa prefab một lần khi Awake.
-    /// ID trùng sẽ làm Save không thể khôi phục an toàn.
-    /// </summary>
+    public bool CanNeighbor(
+        string firstId,
+        string secondId)
+    {
+        if (!enableAdjacencyRules)
+            return true;
+
+        if (string.IsNullOrWhiteSpace(firstId) ||
+            string.IsNullOrWhiteSpace(secondId))
+        {
+            return false;
+        }
+
+        return !blockedPairLookup.Contains(
+            MakePairKey(
+                firstId.Trim(),
+                secondId.Trim()
+            )
+        );
+    }
+
     private bool BuildPrefabLookup()
     {
         prefabLookup.Clear();
         validPrefabs.Clear();
+        blockedPairLookup.Clear();
+        adjacencyCandidates.Clear();
+
+        useBalancedDistribution = false;
 
         if (chunkPrefabs == null ||
             chunkPrefabs.Length == 0)
@@ -511,10 +546,13 @@ public sealed class ZimboWorldChunkManager :
             return false;
         }
 
+        int firstWeight = -1;
+        bool equalWeights = true;
+
         foreach (ZimboChunkPrefabOption option in chunkPrefabs)
         {
             if (option == null ||
-                option.prefab == null ||
+                !option.prefab ||
                 string.IsNullOrWhiteSpace(option.id) ||
                 option.weight <= 0)
             {
@@ -533,17 +571,135 @@ public sealed class ZimboWorldChunkManager :
                 return false;
             }
 
+            if (firstWeight < 0)
+            {
+                firstWeight = option.weight;
+            }
+            else if (option.weight != firstWeight)
+            {
+                equalWeights = false;
+            }
+
             prefabLookup.Add(id, option);
             validPrefabs.Add(option);
         }
 
-        return validPrefabs.Count > 0;
+        if (enableAdjacencyRules &&
+            !ValidateAdjacencyRules())
+        {
+            return false;
+        }
+
+        // Một nhóm 2x2 có bốn vị trí.
+        // Khi có 2-4 loại, Weight ngang nhau và
+        // không cấm cặp nào, dùng phân bố cân bằng.
+        useBalancedDistribution =
+            equalWeights &&
+            validPrefabs.Count >= 2 &&
+            validPrefabs.Count <= 4 &&
+            blockedPairLookup.Count == 0;
+
+        return true;
     }
 
-    /// <summary>
-    /// Làm mới danh sách cần tải và dỡ.
-    /// Tải các ô gần Player trước để tránh khoảng trống.
-    /// </summary>
+    private bool ValidateAdjacencyRules()
+    {
+        if (string.IsNullOrWhiteSpace(
+            universalConnectorChunkId))
+        {
+            Debug.LogError(
+                "[Zimbo World] Thiếu ID Chunk chuyển tiếp.",
+                this
+            );
+
+            return false;
+        }
+
+        universalConnectorChunkId =
+            universalConnectorChunkId.Trim();
+
+        if (!prefabLookup.ContainsKey(
+            universalConnectorChunkId))
+        {
+            Debug.LogError(
+                "[Zimbo World] Chunk chuyển tiếp không tồn tại: " +
+                universalConnectorChunkId,
+                this
+            );
+
+            return false;
+        }
+
+        if (blockedNeighborPairs == null)
+            return true;
+
+        foreach (ZimboChunkAdjacencyBlock rule
+                 in blockedNeighborPairs)
+        {
+            if (rule == null ||
+                string.IsNullOrWhiteSpace(rule.firstChunkId) ||
+                string.IsNullOrWhiteSpace(rule.secondChunkId))
+            {
+                Debug.LogError(
+                    "[Zimbo World] Có luật kề thiếu ID.",
+                    this
+                );
+
+                return false;
+            }
+
+            string a = rule.firstChunkId.Trim();
+            string b = rule.secondChunkId.Trim();
+
+            if (!prefabLookup.ContainsKey(a) ||
+                !prefabLookup.ContainsKey(b))
+            {
+                Debug.LogError(
+                    "[Zimbo World] Luật kề tham chiếu " +
+                    "Chunk không tồn tại: " +
+                    a + " / " + b,
+                    this
+                );
+
+                return false;
+            }
+
+            if (a == universalConnectorChunkId ||
+                b == universalConnectorChunkId)
+            {
+                Debug.LogError(
+                    "[Zimbo World] Không thể cấm " +
+                    "Chunk chuyển tiếp đứng cạnh loại khác: " +
+                    a + " / " + b,
+                    this
+                );
+
+                return false;
+            }
+
+            blockedPairLookup.Add(
+                MakePairKey(a, b)
+            );
+        }
+
+        return true;
+    }
+
+    private static string MakePairKey(
+        string first,
+        string second)
+    {
+        if (string.CompareOrdinal(first, second) > 0)
+        {
+            string temp = first;
+            first = second;
+            second = temp;
+        }
+
+        return first.Length + ":" + first +
+            "|" + second.Length + ":" + second;
+    }
+
     private void RefreshChunkRequests()
     {
         pendingLoads.Clear();
@@ -580,10 +736,10 @@ public sealed class ZimboWorldChunkManager :
         long bx = (long)b.x - currentChunk.x;
         long bz = (long)b.y - currentChunk.y;
 
-        long distanceA = ax * ax + az * az;
-        long distanceB = bx * bx + bz * bz;
-
-        int result = distanceA.CompareTo(distanceB);
+        int result =
+            (ax * ax + az * az).CompareTo(
+                bx * bx + bz * bz
+            );
 
         if (result != 0)
             return result;
@@ -597,7 +753,10 @@ public sealed class ZimboWorldChunkManager :
 
     private void LoadPendingChunks()
     {
-        int budget = Mathf.Max(1, maxLoadsPerFrame);
+        int budget = Mathf.Max(
+            1,
+            maxLoadsPerFrame
+        );
 
         while (budget > 0 && pendingLoads.Count > 0)
         {
@@ -605,26 +764,24 @@ public sealed class ZimboWorldChunkManager :
             pendingLoads.RemoveAt(0);
 
             LoadChunk(coordinate);
+
             budget--;
         }
     }
 
-    /// <summary>
-    /// Nếu tọa độ đã khám phá, dùng prefab ID đã lưu.
-    /// Nếu chưa, chọn theo World Seed và ghi nhận ID.
-    /// </summary>
-    private void LoadChunk(Vector2Int coordinate)
+    private void LoadChunk(
+        Vector2Int coordinate)
     {
         if (loadedChunks.ContainsKey(coordinate))
             return;
 
-        bool previouslyDiscovered =
+        bool fromSave =
             discoveredChunks.TryGetValue(
                 coordinate,
                 out string prefabId
             );
 
-        if (!previouslyDiscovered)
+        if (!fromSave)
             prefabId = SelectPrefabId(coordinate);
 
         if (string.IsNullOrEmpty(prefabId) ||
@@ -633,9 +790,9 @@ public sealed class ZimboWorldChunkManager :
                 out ZimboChunkPrefabOption option))
         {
             Debug.LogError(
-                "[Zimbo World] Không tìm được Chunk prefab " +
-                "cho tọa độ " + coordinate +
-                ". ID trong Save: " + prefabId +
+                "[Zimbo World] Không tìm được Chunk tại " +
+                coordinate +
+                ". ID Save: " + prefabId +
                 ". Không tự thay bằng prefab khác.",
                 this
             );
@@ -644,16 +801,13 @@ public sealed class ZimboWorldChunkManager :
             return;
         }
 
-        Vector3 position =
-            ChunkCoordinateToWorld(coordinate);
-
         GameObject instance;
 
         try
         {
             instance = Instantiate(
                 option.prefab,
-                position,
+                ChunkCoordinateToWorld(coordinate),
                 option.prefab.transform.rotation,
                 runtimeChunkRoot
             );
@@ -682,8 +836,20 @@ public sealed class ZimboWorldChunkManager :
 
         loadedChunks.Add(coordinate, instance);
 
-        if (!previouslyDiscovered)
-            discoveredChunks.Add(coordinate, prefabId);
+        if (!fromSave)
+        {
+            discoveredChunks.Add(
+                coordinate,
+                prefabId
+            );
+        }
+        else if (enableAdjacencyRules)
+        {
+            WarnAboutLegacyNeighbors(
+                coordinate,
+                prefabId
+            );
+        }
 
         MarkNavigationDirty();
 
@@ -691,22 +857,300 @@ public sealed class ZimboWorldChunkManager :
         {
             Debug.Log(
                 "[Zimbo World] Load " +
-                coordinate + " -> " + prefabId,
+                coordinate + " -> " + prefabId +
+                (fromSave
+                    ? " [Save]"
+                    : useBalancedDistribution
+                        ? " [New/Balanced]"
+                        : " [New/Weighted]"),
                 this
             );
         }
     }
 
     /// <summary>
-    /// Hash số nguyên ổn định theo Seed và tọa độ.
-    /// Không dùng UnityEngine.Random toàn cục.
-    /// Không dùng string.GetHashCode vì không bảo đảm
-    /// ổn định giữa các môi trường thực thi.
+    /// Không sửa các Chunk đã lưu chỉ vì thay luật kề.
+    /// Nếu Save cũ có cặp không hợp lệ, chỉ cảnh báo.
     /// </summary>
-    private string SelectPrefabId(Vector2Int coordinate)
+    private void WarnAboutLegacyNeighbors(
+        Vector2Int coordinate,
+        string prefabId)
+    {
+        foreach (Vector2Int offset in CardinalDirections)
+        {
+            Vector2Int neighbor =
+                coordinate + offset;
+
+            if (!discoveredChunks.TryGetValue(
+                neighbor,
+                out string neighborId))
+            {
+                continue;
+            }
+
+            if (CanNeighbor(prefabId, neighborId))
+                continue;
+
+            bool logThisSide =
+                coordinate.x < neighbor.x ||
+                (
+                    coordinate.x == neighbor.x &&
+                    coordinate.y < neighbor.y
+                );
+
+            if (!logThisSide)
+                continue;
+
+            Debug.LogWarning(
+                "[Zimbo World] World Save có hai " +
+                "Chunk không phù hợp luật kề mới: " +
+                coordinate + "=" + prefabId +
+                " và " +
+                neighbor + "=" + neighborId +
+                ". Giữ nguyên dữ liệu cũ.",
+                this
+            );
+        }
+    }
+
+    /// <summary>
+    /// Chọn Chunk ở một tọa độ chưa khám phá.
+    /// Kết quả dựa trên World Seed và tọa độ.
+    /// </summary>
+    private string SelectPrefabId(
+        Vector2Int coordinate)
     {
         if (validPrefabs.Count == 1)
             return validPrefabs[0].id.Trim();
+
+        if (useBalancedDistribution)
+            return SelectBalancedPrefab(coordinate);
+
+        if (!enableAdjacencyRules ||
+            blockedPairLookup.Count == 0)
+        {
+            return SelectWeightedPrefab(
+                coordinate,
+                validPrefabs
+            );
+        }
+
+        // Chia lưới thành hai nhóm chẵn/lẻ.
+        // Mọi hàng xóm chung cạnh thuộc nhóm đối diện.
+        bool primary =
+            ((coordinate.x ^ coordinate.y) & 1) == 0;
+
+        adjacencyCandidates.Clear();
+
+        if (primary)
+        {
+            // Khi đã có Chunk thuộc Save cũ,
+            // kiểm tra để không tạo cặp bị cấm.
+            foreach (ZimboChunkPrefabOption candidate
+                     in validPrefabs)
+            {
+                if (CompatibleWithDiscoveredNeighbors(
+                    coordinate,
+                    candidate.id.Trim()))
+                {
+                    adjacencyCandidates.Add(candidate);
+                }
+            }
+        }
+        else
+        {
+            // Hàng xóm thuộc nhóm chẵn.
+            // Có thể tính trước từ Seed mà không
+            // cần Instantiate các Chunk đó.
+            foreach (ZimboChunkPrefabOption candidate
+                     in validPrefabs)
+            {
+                bool allowed = true;
+                string candidateId = candidate.id.Trim();
+
+                foreach (Vector2Int offset
+                         in CardinalDirections)
+                {
+                    Vector2Int neighbor =
+                        coordinate + offset;
+
+                    string neighborId =
+                        GetPrimaryNeighborId(neighbor);
+
+                    if (!CanNeighbor(
+                        candidateId,
+                        neighborId))
+                    {
+                        allowed = false;
+                        break;
+                    }
+                }
+
+                if (allowed)
+                    adjacencyCandidates.Add(candidate);
+            }
+        }
+
+        if (adjacencyCandidates.Count > 0)
+        {
+            return SelectWeightedPrefab(
+                coordinate,
+                adjacencyCandidates
+            );
+        }
+
+        // Phương án dự phòng khi dữ liệu Save cũ
+        // hoặc luật kề khiến không có ứng viên khác.
+        Debug.LogWarning(
+            "[Zimbo World] Không có ứng viên " +
+            "phù hợp tại " + coordinate +
+            ". Dùng Chunk chuyển tiếp " +
+            universalConnectorChunkId + ".",
+            this
+        );
+
+        return universalConnectorChunkId;
+    }
+
+    private bool CompatibleWithDiscoveredNeighbors(
+        Vector2Int coordinate,
+        string candidateId)
+    {
+        foreach (Vector2Int offset in CardinalDirections)
+        {
+            if (!discoveredChunks.TryGetValue(
+                coordinate + offset,
+                out string neighborId))
+            {
+                continue;
+            }
+
+            if (!CanNeighbor(
+                candidateId,
+                neighborId))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Lấy ID hàng xóm nhóm chẵn.
+    /// Ưu tiên ID đã khám phá.
+    /// Nếu chưa có thì tính từ Seed.
+    /// </summary>
+    private string GetPrimaryNeighborId(
+        Vector2Int coordinate)
+    {
+        if (discoveredChunks.TryGetValue(
+            coordinate,
+            out string prefabId))
+        {
+            return prefabId;
+        }
+
+        return SelectWeightedPrefab(
+            coordinate,
+            validPrefabs
+        );
+    }
+
+    /// <summary>
+    /// Phân bố cân bằng theo nhóm 2x2.
+    ///
+    /// Áp dụng khi các Weight bằng nhau và
+    /// tất cả các cặp Chunk đều được phép.
+    ///
+    /// Với 4 loại:
+    /// - Mỗi nhóm 2x2 có đủ 4 loại Chunk.
+    /// - Thứ tự được xáo theo World Seed.
+    /// - Không ưu tiên Chunk chuyển tiếp.
+    ///
+    /// Không phụ thuộc thứ tự Player khám phá.
+    /// </summary>
+    private string SelectBalancedPrefab(
+        Vector2Int coordinate)
+    {
+        int count = validPrefabs.Count;
+
+        int blockX =
+            FloorDivideByTwo(coordinate.x);
+
+        int blockZ =
+            FloorDivideByTwo(coordinate.y);
+
+        uint state = HashCoordinate(
+            saveSystem.WorldSeed,
+            new Vector2Int(blockX, blockZ)
+        );
+
+        // Tạo thứ tự mới cho từng nhóm 2x2.
+        int[] order = new int[count];
+
+        for (int i = 0; i < count; i++)
+            order[i] = i;
+
+        // Xáo thứ tự Fisher-Yates
+        // bằng hash xác định từ World Seed.
+        for (int i = count - 1; i > 0; i--)
+        {
+            state = MixHash(
+                state + 0x9E3779B9u
+            );
+
+            int j =
+                (int)(state % (uint)(i + 1));
+
+            int temporary = order[i];
+            order[i] = order[j];
+            order[j] = temporary;
+        }
+
+        int localX = coordinate.x & 1;
+        int localZ = coordinate.y & 1;
+
+        int index =
+            (localZ * 2 + localX) % count;
+
+        return validPrefabs[
+            order[index]
+        ].id.Trim();
+    }
+
+    /// <summary>
+    /// Chia lấy sàn cho 2.
+    /// Hỗ trợ tọa độ Chunk âm.
+    /// </summary>
+    private static int FloorDivideByTwo(
+        int value)
+    {
+        int result = value / 2;
+
+        if (value < 0 && (value & 1) != 0)
+            result--;
+
+        return result;
+    }
+
+    /// <summary>
+    /// Chọn Chunk theo trọng số.
+    /// Hash phụ thuộc World Seed và tọa độ.
+    /// Không dùng UnityEngine.Random toàn cục.
+    /// </summary>
+    private string SelectWeightedPrefab(
+        Vector2Int coordinate,
+        IList<ZimboChunkPrefabOption> candidates)
+    {
+        if (candidates == null ||
+            candidates.Count == 0)
+        {
+            return null;
+        }
+
+        if (candidates.Count == 1)
+            return candidates[0].id.Trim();
 
         uint hash = HashCoordinate(
             saveSystem.WorldSeed,
@@ -715,15 +1159,19 @@ public sealed class ZimboWorldChunkManager :
 
         ulong totalWeight = 0;
 
-        foreach (ZimboChunkPrefabOption option in validPrefabs)
+        foreach (ZimboChunkPrefabOption option
+                 in candidates)
+        {
             totalWeight += (ulong)option.weight;
+        }
 
         if (totalWeight == 0)
             return null;
 
         ulong ticket = hash % totalWeight;
 
-        foreach (ZimboChunkPrefabOption option in validPrefabs)
+        foreach (ZimboChunkPrefabOption option
+                 in candidates)
         {
             ulong weight = (ulong)option.weight;
 
@@ -733,35 +1181,47 @@ public sealed class ZimboWorldChunkManager :
             ticket -= weight;
         }
 
-        return validPrefabs[validPrefabs.Count - 1]
-            .id.Trim();
+        return candidates[
+            candidates.Count - 1
+        ].id.Trim();
     }
 
+    /// <summary>
+    /// Hash ổn định theo Seed và tọa độ.
+    /// Không dùng string.GetHashCode.
+    /// </summary>
     private static uint HashCoordinate(
         int seed,
         Vector2Int coordinate)
     {
         unchecked
         {
-            uint hash = (uint)seed ^ 0x9E3779B9u;
+            uint hash =
+                (uint)seed ^ 0x9E3779B9u;
 
-            hash ^= (uint)coordinate.x * 0x85EBCA6Bu;
+            hash ^=
+                (uint)coordinate.x * 0x85EBCA6Bu;
+
             hash = MixHash(hash);
 
-            hash ^= (uint)coordinate.y * 0xC2B2AE35u;
+            hash ^=
+                (uint)coordinate.y * 0xC2B2AE35u;
 
             return MixHash(hash);
         }
     }
 
-    private static uint MixHash(uint value)
+    private static uint MixHash(
+        uint value)
     {
         unchecked
         {
             value ^= value >> 16;
             value *= 0x7FEB352Du;
+
             value ^= value >> 15;
             value *= 0x846CA68Bu;
+
             value ^= value >> 16;
 
             return value;
@@ -772,8 +1232,9 @@ public sealed class ZimboWorldChunkManager :
     {
         unloadBuffer.Clear();
 
-        foreach (KeyValuePair<Vector2Int, GameObject> pair
-                 in loadedChunks)
+        foreach (
+            KeyValuePair<Vector2Int, GameObject> pair
+            in loadedChunks)
         {
             long dx = Math.Abs(
                 (long)pair.Key.x - currentChunk.x
@@ -791,15 +1252,16 @@ public sealed class ZimboWorldChunkManager :
             }
         }
 
-        foreach (Vector2Int coordinate in unloadBuffer)
+        foreach (Vector2Int coordinate
+                 in unloadBuffer)
         {
-            GameObject instance = loadedChunks[coordinate];
+            GameObject instance =
+                loadedChunks[coordinate];
+
             loadedChunks.Remove(coordinate);
 
             if (instance)
             {
-                // Tắt ngay Collider/Renderer.
-                // Destroy thực tế kết thúc vào cuối frame.
                 instance.SetActive(false);
                 Destroy(instance);
             }
@@ -809,7 +1271,8 @@ public sealed class ZimboWorldChunkManager :
             if (logChunkEvents)
             {
                 Debug.Log(
-                    "[Zimbo World] Unload " + coordinate,
+                    "[Zimbo World] Unload " +
+                    coordinate,
                     this
                 );
             }
@@ -828,9 +1291,7 @@ public sealed class ZimboWorldChunkManager :
     }
 
     /// <summary>
-    /// Tái sử dụng NavMeshSurface của Scene.
-    /// Gom những lần Instantiate/Destroy trước khi rebuild.
-    /// Các lần sau dùng UpdateNavMesh bất đồng bộ.
+    /// Giữ nguyên hệ thống NavMesh runtime hiện có.
     /// </summary>
     private void UpdateNavigationIfNeeded()
     {
@@ -845,13 +1306,11 @@ public sealed class ZimboWorldChunkManager :
 
         if (!navMeshDirty ||
             pendingLoads.Count > 0 ||
-            Time.unscaledTime < nextNavMeshUpdateAt)
+            Time.unscaledTime < nextNavMeshUpdateAt ||
+            !navigationSurface.isActiveAndEnabled)
         {
             return;
         }
-
-        if (!navigationSurface.isActiveAndEnabled)
-            return;
 
         navMeshDirty = false;
 
@@ -882,8 +1341,8 @@ public sealed class ZimboWorldChunkManager :
         catch (Exception exception)
         {
             Debug.LogError(
-                "[Zimbo World] Không cập nhật được NavMesh:\n" +
-                exception,
+                "[Zimbo World] Không cập nhật được " +
+                "NavMesh:\n" + exception,
                 this
             );
 
@@ -892,12 +1351,13 @@ public sealed class ZimboWorldChunkManager :
     }
 
     /// <summary>
-    /// Xóa GameObject đang tải, không xóa lịch sử
-    /// đã khám phá trừ khi đổi World hoặc khởi tạo mới.
+    /// Dọn Chunk runtime khi đổi World.
+    /// Không tự xóa lịch sử Chunk đã khám phá.
     /// </summary>
     private void ClearRuntimeChunks()
     {
-        foreach (GameObject instance in loadedChunks.Values)
+        foreach (GameObject instance
+                 in loadedChunks.Values)
         {
             if (!instance)
                 continue;
@@ -912,13 +1372,12 @@ public sealed class ZimboWorldChunkManager :
         failedCoordinates.Clear();
 
         hasCurrentChunk = false;
+
         MarkNavigationDirty();
     }
 
     private void OnWorldLoaded()
     {
-        // SaveSystem đã gọi ApplyWorldState hoặc
-        // InitializeForNewWorld trước sự kiện này.
         ClearRuntimeChunks();
         nextRefreshAt = 0f;
 
@@ -927,30 +1386,34 @@ public sealed class ZimboWorldChunkManager :
             Debug.Log(
                 "[Zimbo World] Đổi World: " +
                 saveSystem.WorldId +
-                ", Seed: " + saveSystem.WorldSeed,
+                ", Seed: " +
+                saveSystem.WorldSeed,
                 this
             );
         }
     }
 
     /// <summary>
-    /// M01 sẽ tự gọi hàm này khi AutoSave/Manual Save.
-    /// Lưu lịch sử bố cục, kể cả Chunk đã Unload.
+    /// Lưu danh sách tất cả Chunk đã khám phá.
+    /// Giữ phiên bản Save 1.
     /// </summary>
     public string CaptureWorldState()
     {
         ZimboChunkLayoutState state =
             new ZimboChunkLayoutState();
 
-        foreach (KeyValuePair<Vector2Int, string> pair
-                 in discoveredChunks)
+        foreach (
+            KeyValuePair<Vector2Int, string> pair
+            in discoveredChunks)
         {
-            state.entries.Add(new ZimboChunkLayoutEntry
-            {
-                x = pair.Key.x,
-                z = pair.Key.y,
-                prefabId = pair.Value
-            });
+            state.entries.Add(
+                new ZimboChunkLayoutEntry
+                {
+                    x = pair.Key.x,
+                    z = pair.Key.y,
+                    prefabId = pair.Value
+                }
+            );
         }
 
         state.entries.Sort((a, b) =>
@@ -966,10 +1429,11 @@ public sealed class ZimboWorldChunkManager :
     }
 
     /// <summary>
-    /// Không tự sửa dữ liệu lưu bị thiếu ID hoặc trùng tọa độ.
-    /// Exception được SaveSystem M01 bắt để bảo vệ World.
+    /// Khôi phục bố cục Chunk từ World Save.
+    /// Không tự phân bố lại Chunk đã lưu.
     /// </summary>
-    public void ApplyWorldState(string json)
+    public void ApplyWorldState(
+        string json)
     {
         if (string.IsNullOrWhiteSpace(json))
         {
@@ -979,7 +1443,9 @@ public sealed class ZimboWorldChunkManager :
         }
 
         ZimboChunkLayoutState state =
-            JsonUtility.FromJson<ZimboChunkLayoutState>(json);
+            JsonUtility.FromJson<ZimboChunkLayoutState>(
+                json
+            );
 
         if (state == null ||
             state.version != 1 ||
@@ -993,7 +1459,8 @@ public sealed class ZimboWorldChunkManager :
         Dictionary<Vector2Int, string> restored =
             new Dictionary<Vector2Int, string>();
 
-        foreach (ZimboChunkLayoutEntry entry in state.entries)
+        foreach (ZimboChunkLayoutEntry entry
+                 in state.entries)
         {
             if (entry == null ||
                 string.IsNullOrWhiteSpace(entry.prefabId))
@@ -1004,7 +1471,10 @@ public sealed class ZimboWorldChunkManager :
             }
 
             Vector2Int coordinate =
-                new Vector2Int(entry.x, entry.z);
+                new Vector2Int(
+                    entry.x,
+                    entry.z
+                );
 
             if (restored.ContainsKey(coordinate))
             {
@@ -1020,18 +1490,26 @@ public sealed class ZimboWorldChunkManager :
             );
         }
 
-        // Chỉ thay dữ liệu đang dùng sau khi toàn bộ
-        // snapshot đã vượt qua kiểm tra cơ bản.
+        // Chỉ thay đổi dữ liệu sau khi kiểm tra
+        // toàn bộ snapshot thành công.
         ClearRuntimeChunks();
+
         discoveredChunks.Clear();
 
-        foreach (KeyValuePair<Vector2Int, string> pair
-                 in restored)
+        foreach (
+            KeyValuePair<Vector2Int, string> pair
+            in restored)
         {
-            discoveredChunks.Add(pair.Key, pair.Value);
+            discoveredChunks.Add(
+                pair.Key,
+                pair.Value
+            );
         }
     }
 
+    /// <summary>
+    /// Khởi tạo dữ liệu bố cục cho World mới.
+    /// </summary>
     public void InitializeForNewWorld()
     {
         ClearRuntimeChunks();
@@ -1059,10 +1537,14 @@ public sealed class ZimboWorldChunkManager :
 
     private void OnValidate()
     {
-        chunkSize.x = Mathf.Max(0.01f, chunkSize.x);
-        chunkSize.y = Mathf.Max(0.01f, chunkSize.y);
+        chunkSize.x =
+            Mathf.Max(0.01f, chunkSize.x);
 
-        loadRadius = Mathf.Max(0, loadRadius);
+        chunkSize.y =
+            Mathf.Max(0.01f, chunkSize.y);
+
+        loadRadius =
+            Mathf.Max(0, loadRadius);
 
         unloadRadius =
             Mathf.Max(loadRadius, unloadRadius);
@@ -1079,15 +1561,20 @@ public sealed class ZimboWorldChunkManager :
         navMeshUpdateDelay =
             Mathf.Max(0f, navMeshUpdateDelay);
 
-        gizmoRadius = Mathf.Clamp(gizmoRadius, 0, 15);
+        gizmoRadius =
+            Mathf.Clamp(gizmoRadius, 0, 15);
 
         if (chunkPrefabs == null)
             return;
 
-        foreach (ZimboChunkPrefabOption option in chunkPrefabs)
+        foreach (ZimboChunkPrefabOption option
+                 in chunkPrefabs)
         {
             if (option != null)
-                option.weight = Mathf.Max(1, option.weight);
+            {
+                option.weight =
+                    Mathf.Max(1, option.weight);
+            }
         }
     }
 
@@ -1098,12 +1585,18 @@ public sealed class ZimboWorldChunkManager :
 
         Vector2Int center =
             player
-                ? WorldToChunkCoordinate(player.position)
+                ? WorldToChunkCoordinate(
+                    player.position
+                )
                 : hasCurrentChunk
                     ? currentChunk
                     : Vector2Int.zero;
 
-        int radius = Mathf.Clamp(gizmoRadius, 0, 15);
+        int radius = Mathf.Clamp(
+            gizmoRadius,
+            0,
+            15
+        );
 
         for (int x = -radius; x <= radius; x++)
         {
@@ -1113,15 +1606,17 @@ public sealed class ZimboWorldChunkManager :
                     center + new Vector2Int(x, z);
 
                 bool loaded =
-                    loadedChunks.ContainsKey(coordinate);
+                    loadedChunks.ContainsKey(
+                        coordinate
+                    );
 
-                bool withinLoadRadius =
+                bool withinLoad =
                     Mathf.Abs(x) <= loadRadius &&
                     Mathf.Abs(z) <= loadRadius;
 
                 Gizmos.color = loaded
                     ? Color.yellow
-                    : withinLoadRadius
+                    : withinLoad
                         ? Color.cyan
                         : Color.gray;
 
@@ -1138,9 +1633,15 @@ public sealed class ZimboWorldChunkManager :
                 Gizmos.DrawWireCube(
                     centerPoint,
                     new Vector3(
-                        Mathf.Max(0.01f, chunkSize.x),
+                        Mathf.Max(
+                            0.01f,
+                            chunkSize.x
+                        ),
                         0.02f,
-                        Mathf.Max(0.01f, chunkSize.y)
+                        Mathf.Max(
+                            0.01f,
+                            chunkSize.y
+                        )
                     )
                 );
             }
