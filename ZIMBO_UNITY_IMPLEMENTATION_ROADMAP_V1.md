@@ -7,6 +7,34 @@
 > **Quy tắc:** `AI_PROJECT_WORKING_RULES.md`. Tài liệu chỉ thuộc `ai-context`; không merge vào `main`.
 > **Lưu ý:** Các mốc trong văn bản này là **đề xuất thứ tự triển khai** dựa trên GDD; chúng không tự sửa GDD, không khẳng định đã code/test.
 
+## ƯU TIÊN GAME CORE ĐÃ YÊU CẦU — 21/11/2026
+
+> **Nguồn:** Yêu cầu trực tiếp của người dùng ngày 21/11/2026 trong cuộc trò chuyện Zimbo.exe. Đây là **thay đổi thứ tự thực hiện trước mắt**, không xóa các mốc M00–M30, không tự sửa các quyết định gameplay đã chốt trong GDD. Vì chưa có metadata xác thực vai trò owner/member ở phiên này, nếu cần công bố đây là thay đổi roadmap **toàn dự án** thì đánh dấu **CHỜ CHỦ DỰ ÁN DUYỆT**; có thể áp dụng thứ tự này cho phiên làm việc hiện tại theo chỉ đạo người dùng.
+> **Trạng thái:** ĐÃ XÁC NHẬN YÊU CẦU VỀ PHẠM VI / CHƯA TRIỂN KHAI XONG. Không đánh dấu hoàn thành từ code đã gửi qua chat. Các bước vẫn phải nghiệm thu Unity trước khi người dùng commit gameplay.
+
+**Mục tiêu ưu tiên:** Có một vòng chơi cốt lõi thật: tạo/tiếp tục World → khám phá Chunk → Zimbo spawn, đuổi, đánh và unload/reload an toàn → nhặt/nhận loot, mở hoặc phá box → quản lý Inventory → diệt Zimbo nhận loot/XP, lên Level và chọn nâng cấp → HUD, menu, âm thanh → nhiều Player cùng chơi nhất quán. Sau đó quay lại các hệ V1 chưa triển khai.
+
+**Thứ tự ưu tiên công việc trước mắt (CORE-01 đến CORE-10):**
+
+1. **CORE-01 — Zimbo unload không rơi:** giải quyết ngay lỗi hiện tại khi Chunk mất Collider nhưng Zimbo vẫn chịu Physics. Lưu cá thể, HP/vị trí/trạng thái; mô phỏng AI giản lược theo World Time khi unload (không gây damage hoặc phá công trình); load lại không rơi, không mất, không nhân đôi; Zimbo đuổi Player qua ranh giới Chunk phải đúng. Liên hệ M07/M09 và Q424–Q425.
+2. **CORE-02 — Nền tảng Multiplayer:** chuẩn bị kiến trúc thẩm quyền World/Enemy/Item/Save, quản lý đối tượng theo ID ổn định, ownership và mô hình đồng bộ; không tự chốt thư viện mạng, phạm vi người chơi hay kiểu kết nối khi chưa được quyết định. Đây là bước nền sớm, **chưa được coi là Multiplayer hoàn chỉnh**.
+3. **CORE-03 — Zimbo Spawner:** spawn ba loại Zimbo theo ngày World, xác suất riêng và giới hạn Inspector, kiểm tra vị trí hợp lệ/đường đi, tích hợp unload và Save; không spawn trùng. Liên hệ M09.
+4. **CORE-04 — Item Database, Inventory và Hotbar:** item ID/data thật; stack, chia/gộp/kéo thả/sắp xếp, hotbar 4 ô, sử dụng/trang bị và Save; phù hợp quy tắc GDD. Liên hệ M10.
+5. **CORE-05 — Item rải trong World và Box có loot:** vật phẩm rải theo World/Chunk, nhặt/thả đúng phạm vi; container/box có Inventory loot, cho **ấn tương tác mở hoặc phá hủy để lấy đồ**; trạng thái đã mở/phá/đã lấy được lưu qua unload và Save/Load, không tạo loot vô hạn hoặc nhân đôi. Liên hệ M07/M08/M11.
+6. **CORE-06 — Zimbo Drops, XP, Level và thẻ nâng cấp:** Zimbo chết rơi vật phẩm và XP; XP thu hút về Player theo GDD, lên Level, giao diện chọn 1/3 nâng cấp, áp dụng hiệu ứng thật, lưu và đồng bộ. Phạm vi các thẻ phải gắn với hệ thống đã hoạt động, không dựng cơ chế giả. Liên hệ M11/M20/M21.
+7. **CORE-07 — Gameplay UI:** HUD ngày/giờ World và đạn/nạp đạn, HP, XP/Level và Hotbar; UI Inventory, UI box/loot và giao diện chọn nâng cấp; văn bản bằng TextMeshPro theo quy tắc dự án. Liên hệ M24. UI tối thiểu cần dùng được của từng hệ phải được làm cùng hệ đó, **không trì hoãn tất cả UI đến đây**.
+8. **CORE-08 — Menu, tạo và mở World:** Main Menu, New World, tiếp tục/mở World đã lưu, chọn World, lưu/tải, Pause/Exit phù hợp bản Build, dự phòng luồng Multiplayer. Liên hệ M01/M26.
+9. **CORE-09 — Âm thanh:** súng, Bat, Zimbo/tiếng báo, chân bước, mở/phá box, nhặt đồ, tăng Level, UI và môi trường; cơ chế điều chỉnh âm lượng phù hợp. Liên hệ M25. Âm báo quan trọng của từng hệ có thể bổ sung khi triển khai hệ đó.
+10. **CORE-10 — Multiplayer gameplay hoàn chỉnh + QA Game Core:** hai hoặc nhiều người cùng World, đồng bộ chiến đấu, AI/spawn/unload, item/box, Inventory, XP/nâng cấp, thời gian, quản lý World; kiểm tra join/leave, mất kết nối, Save/Load, không tạo trùng vật phẩm/quái; không tự khẳng định multiplayer có trên main trước khi code và test.
+
+**Tạm hoãn, không hủy khỏi GDD/V1:** hệ đói/khát, tiền/hồi sinh nâng cao, thu thập tài nguyên/tái sinh, Crafting thường/trạm, xây dựng/HouseCell, Blood Moon gameplay, nội dung bổ sung/cân bằng và tối ưu phát hành toàn diện. Không xóa dữ liệu/thiết kế cũ.
+
+**Tình trạng kỹ thuật tại thời điểm nhận yêu cầu:** `main` commit `92fc1b2a55a749cf5e0fc72c359d844a40470e86` đã có Chunk streaming, prefab adjacency và inspector matrix; `ZimboWorldChunkManager.cs` đã có Save bố cục nhưng **M07 chưa hoàn tất Object ID/State**, Zimbo có thể rơi khi Chunk unload; spawner/inventory/loot box/XP/menus/multiplayer chưa được xác nhận có code hoàn chỉnh. Các file Object Persistence từng gửi trong chat **chưa được xác nhận chạy và chưa thấy trên main**, không đánh dấu đã hoàn thành.
+
+**Quy tắc tiếp tục:** Khi người dùng nói “tiếp”, bắt đầu từ CORE-01 (vấn đề Zimbo rơi khi Chunk unload), đối chiếu mã Unity/Save/Enemy trên `main` và thay đổi mới hơn tại local; gửi **nguyên file C# trực tiếp trong chat** và thao tác Unity/test, không gửi link thay code; không commit gameplay hộ user; chỉ chuyển bước sau nghiệm thu và commit của user.
+
+---
+
 ## I. Mục tiêu và nguyên tắc khóa mốc
 
 **Mục tiêu:** xây Game V1 hoàn chỉnh, không làm demo thay thế, không làm một phần rồi bỏ, không yêu cầu một tính năng phải chờ tính năng chưa tồn tại. Sau khi mở một mốc, phải hoàn tất phạm vi của mốc đó, bao gồm tích hợp với hệ thống đã có, dữ liệu thực, inspector, UI cần thiết, Save/Load liên quan, trường hợp biên và test Unity, rồi mới chuyển bước.
@@ -29,7 +57,7 @@
 
 ## III. Thứ tự mốc thực thi TUYẾN TÍNH
 
-Các mã M00–M30 là thứ tự cố định đề xuất. Không bỏ qua mốc phụ thuộc; nếu trong GDD có thay đổi thực sự thì sửa thứ tự trong chính tài liệu này sau khi đối chiếu, không nhảy việc tùy hứng.
+Các mã M00–M30 là lộ trình đầy đủ của V1, giữ nguyên phạm vi và phụ thuộc gốc. **Thứ tự thực thi trước mắt** được ghi riêng tại mục “ƯU TIÊN GAME CORE ĐÃ YÊU CẦU — 21/11/2026” phía trên; trạng thái duyệt toàn dự án được ghi rõ tại đó. Không bỏ qua phụ thuộc thực; không đánh dấu mốc hoàn thành khi mới có code nháp.
 
 ### A — NỀN MÓNG VÀ CHIẾN ĐẤU (M00–M06)
 
