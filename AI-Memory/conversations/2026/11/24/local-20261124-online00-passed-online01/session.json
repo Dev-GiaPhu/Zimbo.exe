@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261124-online00-passed-online01",
+  "title": "ONLINE-00 nghiệm thu và bắt đầu ONLINE-01",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID hoặc timestamp thông điệp gốc."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có metadata xác minh owner/member."
+    },
+    {
+      "kind": "assistant_content_compression",
+      "reason": "Assistant event lưu mô tả nội dung, không lưu full source code trực tiếp trong chat."
+    }
+  ],
+  "created_at": "2026-11-24T02:19:24.580+07:00",
+  "event_count": 1,
+  "last_event_hash": "dc6fbb17fa02a38c3b9672ddbdebdba005eb5da6a46c9ffb97eb9f881075bb26",
+  "attachments": [],
+  "segment_count": 0
+}
