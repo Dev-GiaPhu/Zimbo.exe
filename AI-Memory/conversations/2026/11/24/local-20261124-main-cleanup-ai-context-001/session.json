@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261124-main-cleanup-ai-context-001",
+  "title": "Khôi phục main và cập nhật ai-context đúng quy tắc",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Nền tảng không cung cấp ID/timestamp gửi gốc; thời gian ghi là khi gọi GitHub."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có bằng chứng xác thực vai trò tài khoản; giữ unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Phiên ghi bắt đầu ở tin nhắn này; không tuyên bố đã ghi toàn bộ lịch sử chat."
+    }
+  ],
+  "created_at": "2026-11-24T00:19:14.834+07:00",
+  "event_count": 1,
+  "last_event_hash": "bfe34b3fff2a28d0db504ba24beb64a12781b6aeec6ea788515eb32982f8ad15",
+  "attachments": [],
+  "segment_count": 0
+}

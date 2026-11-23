@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 7,
+  "session_count": 8,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -140,6 +140,30 @@
         {
           "kind": "historical_capture_gap",
           "reason": "Chỉ ghi sự kiện tin nhắn quan sát được trong lượt hiện tại; các tin nhắn trước đó trong cùng cuộc trò chuyện chưa được ghi vào phiên này."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261124-main-cleanup-ai-context-001",
+      "session_path": "conversations/2026/11/24/local-20261124-main-cleanup-ai-context-001",
+      "platform": "chatgpt",
+      "title": "Khôi phục main và cập nhật ai-context đúng quy tắc",
+      "created_at": "2026-11-24T00:19:14.834+07:00",
+      "event_count": 1,
+      "last_event_hash": "bfe34b3fff2a28d0db504ba24beb64a12781b6aeec6ea788515eb32982f8ad15",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Nền tảng không cung cấp ID/timestamp gửi gốc; thời gian ghi là khi gọi GitHub."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không có bằng chứng xác thực vai trò tài khoản; giữ unattributed."
+        },
+        {
+          "kind": "historical_capture_gap",
+          "reason": "Phiên ghi bắt đầu ở tin nhắn này; không tuyên bố đã ghi toàn bộ lịch sử chat."
         }
       ]
     }
