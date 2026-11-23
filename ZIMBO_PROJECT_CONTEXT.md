@@ -4090,3 +4090,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[BƯỚC TIẾP]** ONLINE-01: tích hợp chính prefab Player Zimbo.exe (sử dụng bản sao để kiểm thử, không làm hỏng Player/World Scene hiện tại) vào NGO bằng `NetworkObject` + bridge RPC. Client gửi vector hướng di chuyển/hướng ngắm; Server giới hạn input và áp dụng vào `ZimboPlayerMovement` hiện có để CharacterController, tốc độ/WD, animation chạy trên Server; Client hiển thị position/aim và camera local. Combat/HP/Inventory chưa được coi là server-authoritative trong bước đầu; không dùng test scene hoặc prefab có `ZimboPlayerHealth` trùng SaveKey để giả định multiplayer đã xong.
 
 **[BẢO TOÀN GDD ONLINE]** Dedicated authoritative server, NGO 2.x + Unity Transport; client không tự gửi damage, HP, vật phẩm, XP. Mọi cơ chế multiplayer còn lại theo các milestone ONLINE-02 đến ONLINE-05.
+
+
+## 24/11/2026 — ONLINE-01 PLAYER THẬT ĐÃ HOẠT ĐỘNG Ở LOCAL; TIẾP TỤC TRANG BỊ QUA SERVER
+
+**[XÁC NHẬN NGƯỜI DÙNG]** Sau khi thực hiện ONLINE-01 thay Player kiểm thử bằng Player sprite thật (`ZimboOnlinePlayerBridge` và bản cập nhật `ZimboPlayerMovement`), người dùng xác nhận “oke nó hoạt động đó nhưng cần làm tiếp các code thay thế code cũ. bạn cứ hướng dẫn đi”. Đây là xác nhận chức năng cơ bản hoạt động trên máy, **không** phải xác nhận đã thực hiện kiểm thử bảo mật, tải, lag hoặc combat networked.
+
+**[ĐỐI CHIẾU REPO]** `main` hiện có commit `3929c5f91898e8f2b2ddf8ff512b97be4ef8303e` chứa ONLINE-00: `ZimboNetcodeBootstrap.cs`, `ZimboOnlinePlayerMotor.cs`, NetworkPlayer test prefab, scene, Unity Transport/NGO. Chưa có commit chứa `ZimboOnlinePlayerBridge` hoặc code `ZimboPlayerMovement` ONLINE-01. **Code ONLINE-01 mới nhất đang nằm trên máy người dùng**, phải ưu tiên, không áp đè file từ GitHub.
+
+**[HẠNG MỤC ĐANG TRIỂN KHAI]** ONLINE-01/2: thay `PlayerEquipmentVisual.cs` với API cũ không đổi và gắn `ZimboOnlineEquipmentBridge.cs` vào prefab Online Player; client owner chỉ gửi yêu cầu Equip/Unequip/Toggle/Slot, Server xác thực connection/slot, cập nhật một `NetworkVariable<int>` biểu diễn slot+trạng thái, đồng bộ visual/WD/Animator của mọi client. Không đổi `WeaponVisualDirection.cs` trên `main` trong bước này. Bộ hotkey 1–4 của `PlayerEquipmentVisual` là công cụ thử nghiệm hiện hành, **không phải thiết kế Hotbar 4 ô cuối cùng** theo GDD Q364–Q365. Khi làm Inventory cần chuyển hệ này sang item+hotbar server-authoritative.
+
+**[GIỚI HẠN NGHIỆM THU]** Bắn, damage, HP, tiền, inventory, save theo nhiều Player chưa Server-authoritative; giữ vô hiệu hóa `ZimboWeaponCombat`, `ZimboPlayerHealth`, `ZimboPlayerNoiseEmitter` trong prefab online kiểm thử đến khi tích hợp an toàn. Không commit code Unity hộ người dùng.
