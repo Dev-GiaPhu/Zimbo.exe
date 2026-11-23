@@ -4101,3 +4101,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[HẠNG MỤC ĐANG TRIỂN KHAI]** ONLINE-01/2: thay `PlayerEquipmentVisual.cs` với API cũ không đổi và gắn `ZimboOnlineEquipmentBridge.cs` vào prefab Online Player; client owner chỉ gửi yêu cầu Equip/Unequip/Toggle/Slot, Server xác thực connection/slot, cập nhật một `NetworkVariable<int>` biểu diễn slot+trạng thái, đồng bộ visual/WD/Animator của mọi client. Không đổi `WeaponVisualDirection.cs` trên `main` trong bước này. Bộ hotkey 1–4 của `PlayerEquipmentVisual` là công cụ thử nghiệm hiện hành, **không phải thiết kế Hotbar 4 ô cuối cùng** theo GDD Q364–Q365. Khi làm Inventory cần chuyển hệ này sang item+hotbar server-authoritative.
 
 **[GIỚI HẠN NGHIỆM THU]** Bắn, damage, HP, tiền, inventory, save theo nhiều Player chưa Server-authoritative; giữ vô hiệu hóa `ZimboWeaponCombat`, `ZimboPlayerHealth`, `ZimboPlayerNoiseEmitter` trong prefab online kiểm thử đến khi tích hợp an toàn. Không commit code Unity hộ người dùng.
+
+
+## 24/11/2026 — ONLINE-01/2 SERVER-AUTHORITATIVE EQUIPMENT ĐÃ HOẠT ĐỘNG (LOCAL)
+
+**[NGƯỜI DÙNG XÁC NHẬN]** Sau khi nhận bản thay toàn bộ `PlayerEquipmentVisual.cs` và file mới `ZimboOnlineEquipmentBridge.cs` và hướng dẫn prefab, người dùng báo “rồi hoạt động tốt”. Đây là xác nhận **trang bị vũ khí qua Server** chạy đúng ở local; chưa phải Combat, HP hoặc Persistence online được nghiệm thu.
+
+**[BASELINE GIT]** `main` tại thời điểm tiếp tục là `3929c5f91898e8f2b2ddf8ff512b97be4ef8303e` (`feat(network): establish NGO dedicated server and authoritative player movement test`); source ONLINE-01/1 và ONLINE-01/2 mới nhất ở máy người dùng, **không được ghi đè bằng file cũ từ main**. Sau khi kiểm thử thành công, người dùng tự commit chung toàn bộ thay đổi ONLINE-01 với message đề xuất `feat(network): integrate server-authoritative player movement and equipment synchronization`.
+
+**[VIỆC TIẾP THEO]** ONLINE-03/1 — chuyển Weapon Combat sang Server-authoritative, dùng NGO trên prefab Player Online, giữ Offline Combat cũ nguyên trạng. Client gửi chỉ input bắn/nạp; Server xác minh ownership, equipped weapon, đạn, fire rate, reload, hit/damage, recoil. Broadcast animation/VFX cho Client. Hiện `ZimboProjectile` phiên bản cũ chạy SphereCast/damage; chỉ instantiate nó bên **Server**, Client tuyệt đối không chạy collision/damage của script đó. Các projectile cosmetic nếu thêm phải hoàn toàn không gây damage. Không đánh dấu Online combat hoàn chỉnh trước khi tích hợp Bat shockwave, impacts/grass VFX và Enemy/World authoritative qua mạng; player health per-player/Save chưa giải quyết.
+
+**[AN TOÀN NHÁNH]** `main`: user commit Unity code sau test; `ai-context`: lưu bối cảnh; `feature/ai-project-memory`: nhật ký hội thoại, không gửi vào main.
