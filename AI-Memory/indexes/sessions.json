@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 11,
+  "session_count": 12,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -236,6 +236,30 @@
         {
           "kind": "historical_capture_gap",
           "reason": "Chỉ lưu nội dung tin nhắn trong lượt đang quan sát; không khẳng định thu đủ transcript."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261124-gameplay-loop-description-001",
+      "session_path": "conversations/2026/11/24/local-20261124-gameplay-loop-description-001",
+      "platform": "chatgpt",
+      "title": "Mô tả luồng gameplay Zimbo.exe",
+      "created_at": "2026-11-24T00:50:49.569+07:00",
+      "event_count": 1,
+      "last_event_hash": "f80c7332886502aa7d97cad47be009c1fe25d050d914c7a2be07f47a2c54a04e",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID và thời điểm phát hành gốc, dùng ID cục bộ và recorded_at."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không có xác minh owner/member; ghi unattributed."
+        },
+        {
+          "kind": "historical_capture_gap",
+          "reason": "Chỉ tin nhắn hiện hành được ghi trong phiên cục bộ; không suy diễn đủ toàn bộ hội thoại."
         }
       ]
     }

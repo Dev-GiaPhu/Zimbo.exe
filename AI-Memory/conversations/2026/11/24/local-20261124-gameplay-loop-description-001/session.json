@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261124-gameplay-loop-description-001",
+  "title": "Mô tả luồng gameplay Zimbo.exe",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID và thời điểm phát hành gốc, dùng ID cục bộ và recorded_at."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có xác minh owner/member; ghi unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Chỉ tin nhắn hiện hành được ghi trong phiên cục bộ; không suy diễn đủ toàn bộ hội thoại."
+    }
+  ],
+  "created_at": "2026-11-24T00:50:49.569+07:00",
+  "event_count": 1,
+  "last_event_hash": "f80c7332886502aa7d97cad47be009c1fe25d050d914c7a2be07f47a2c54a04e",
+  "attachments": [],
+  "segment_count": 0
+}
