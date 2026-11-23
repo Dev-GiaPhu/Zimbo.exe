@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261124-core02-purpose-explanation",
+  "title": "Giải thích mục đích CORE-02",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID và thời gian phát hành gốc; sử dụng ID cục bộ và thời gian ghi."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có metadata xác thực vai trò owner/member; ghi unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Chỉ lưu nội dung tin nhắn trong lượt đang quan sát; không khẳng định thu đủ transcript."
+    }
+  ],
+  "created_at": "2026-11-24T00:48:13.437+07:00",
+  "event_count": 1,
+  "last_event_hash": "fe9ee9c9bde88cd3f87f971c726e6d9ce1ada08e4e4b4c483bce1ad943b1ad41",
+  "attachments": [],
+  "segment_count": 0
+}

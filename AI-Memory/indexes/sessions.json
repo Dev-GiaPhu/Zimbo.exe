@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 10,
+  "session_count": 11,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -212,6 +212,30 @@
         {
           "kind": "historical_capture_gap",
           "reason": "Phiên này chỉ ghi tin nhắn hiện tại, không tự nhận đã lưu tất cả hội thoại trước đó."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261124-core02-purpose-explanation",
+      "session_path": "conversations/2026/11/24/local-20261124-core02-purpose-explanation",
+      "platform": "chatgpt",
+      "title": "Giải thích mục đích CORE-02",
+      "created_at": "2026-11-24T00:48:13.437+07:00",
+      "event_count": 1,
+      "last_event_hash": "fe9ee9c9bde88cd3f87f971c726e6d9ce1ada08e4e4b4c483bce1ad943b1ad41",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID và thời gian phát hành gốc; sử dụng ID cục bộ và thời gian ghi."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không có metadata xác thực vai trò owner/member; ghi unattributed."
+        },
+        {
+          "kind": "historical_capture_gap",
+          "reason": "Chỉ lưu nội dung tin nhắn trong lượt đang quan sát; không khẳng định thu đủ transcript."
         }
       ]
     }
