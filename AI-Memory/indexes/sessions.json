@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 14,
+  "session_count": 15,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -308,6 +308,30 @@
         {
           "kind": "historical_capture_gap",
           "reason": "Không khẳng định đã thu đủ toàn bộ lịch sử hội thoại."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261124-netcode-editor-errors-001",
+      "session_path": "conversations/2026/11/24/local-20261124-netcode-editor-errors-001",
+      "platform": "chatgpt",
+      "title": "Kiểm tra lỗi Unity Editor Inspector và UDP queue ở ONLINE-00",
+      "created_at": "2026-11-24T02:03:47.687+07:00",
+      "event_count": 1,
+      "last_event_hash": "54d3483cea8c134e0932b770cbe608dd695990ae8909e253bacea4c82bb4352c",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có platform-native ID/time; ghi ID và recorded_at cục bộ."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không xác minh được vai trò owner/member; unattributed."
+        },
+        {
+          "kind": "partial_text",
+          "reason": "Bản lưu tóm tắt những stack frame lặp trong log; không khẳng định ghi nguyên văn đầy đủ."
         }
       ]
     }
