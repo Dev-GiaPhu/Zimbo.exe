@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261124-next-action-core02-001",
+  "title": "Bắt đầu triển khai CORE-02 với mã nguồn mới nhất",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID/timestamp gốc từ nền tảng; dùng ID cục bộ và recorded_at."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có thông tin xác minh danh tính owner/member; giữ unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Phiên này chỉ ghi tin nhắn hiện tại, không tự nhận đã lưu tất cả hội thoại trước đó."
+    }
+  ],
+  "created_at": "2026-11-24T00:41:42.501+07:00",
+  "event_count": 1,
+  "last_event_hash": "655e66008d9d5bd75ffd2920b769ca93275dcffeeebafd0232676f1c74038b7f",
+  "attachments": [],
+  "segment_count": 0
+}
