@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 17,
+  "session_count": 18,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -380,6 +380,30 @@
         {
           "kind": "assistant_content_compression",
           "reason": "Không có bản text hoàn chỉnh gồm code block để ghi qua connector; assistant event lưu bản tóm tắt."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261124-online01-equipment-verified-combat-start",
+      "session_path": "conversations/2026/11/24/local-20261124-online01-equipment-verified-combat-start",
+      "platform": "chatgpt",
+      "title": "ONLINE-01/2 hoàn thành theo test; bắt đầu server-authoritative combat",
+      "created_at": "2026-11-24T03:36:03.229+07:00",
+      "event_count": 2,
+      "last_event_hash": "78f15ecbfea06f7a0d3578fab72a9c25676bdd5d6399ddf15f13cf00c00f0257",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID và timestamp phát hành gốc."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không có xác thực vai trò owner/member."
+        },
+        {
+          "kind": "assistant_content_compression",
+          "reason": "Chỉ lưu mô tả phản hồi; không phải nguyên văn các code block đã gửi."
         }
       ]
     }
