@@ -2,89 +2,129 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Quản lý trang bị và hiển thị vũ khí của Player.
+///
+/// Offline:
+/// - Giữ phím 1-4 và F6 như code cũ.
+///
+/// Online:
+/// - Chỉ Player có quyền sở hữu đọc phím.
+/// - Yêu cầu đổi vũ khí được gửi đến Server.
+/// - Chỉ trạng thái Server xác nhận mới được áp dụng.
+///
+/// Không thực hiện bắn hoặc gây sát thương.
+/// </summary>
+[DisallowMultipleComponent]
 public class PlayerEquipmentVisual : MonoBehaviour
 {
     [Header("1. Tham chiếu")]
 
     [Tooltip(
-        "Animator của Body tại Player/Visual/Body. " +
-        "Nếu để trống, hệ thống sẽ tự tìm."
+        "Animator tại Player/Visual/Body. " +
+        "Để trống sẽ tự tìm."
     )]
-    [SerializeField] private Animator bodyAnimator;
+    [SerializeField]
+    private Animator bodyAnimator;
 
     [Tooltip(
-        "Object Player/Visual/Weapon. " +
-        "Khi cất vũ khí, object này được tắt."
+        "GameObject Player/Visual/Weapon. " +
+        "Được bật khi cầm vũ khí và tắt khi tay không."
     )]
-    [SerializeField] private GameObject weapon;
+    [SerializeField]
+    private GameObject weapon;
 
-    [Tooltip("Animator Controller của Body khi không mang vũ khí.")]
-    [SerializeField] private RuntimeAnimatorController unarmed;
+    [Tooltip(
+        "Animator Controller của Body khi không cầm vũ khí."
+    )]
+    [SerializeField]
+    private RuntimeAnimatorController unarmed;
 
-    [Tooltip("Animator Override Controller khi đang mang vũ khí.")]
-    [SerializeField] private AnimatorOverrideController armed;
+    [Tooltip(
+        "Animator Override Controller của Body " +
+        "khi đang cầm vũ khí."
+    )]
+    [SerializeField]
+    private AnimatorOverrideController armed;
 
     [Header("2. Trang bị khi bắt đầu")]
 
     [Tooltip(
-        "BẬT: Player bắt đầu với vũ khí đang chọn.\n" +
-        "TẮT: Player bắt đầu tay không.\n\n" +
-        "Dù tắt, bạn vẫn có thể nhấn phím 1-4 để trang bị."
+        "BẬT: Bắt đầu với vũ khí được chọn. " +
+        "TẮT: Bắt đầu tay không. " +
+        "Trong Online, chỉ Server áp dụng thiết lập này."
     )]
-    [SerializeField] private bool startEquipped = true;
+    [SerializeField]
+    private bool startEquipped = true;
 
     [Header("3. Phím tắt trong Play Mode")]
 
     [Tooltip(
-        "Cho phép nhấn F6 để cất hoặc lấy lại " +
-        "vũ khí đang chọn."
+        "Cho phép dùng F6 để cất hoặc lấy lại vũ khí. " +
+        "Trong Online, phím F6 gửi yêu cầu đến Server."
     )]
-    [SerializeField] private bool enableDebugToggleKey = true;
+    [SerializeField]
+    private bool enableDebugToggleKey = true;
 
     [Tooltip(
-        "Bật phím 1-4 để đổi nhanh giữa bốn vũ khí.\n\n" +
-        "1: AK\n" +
-        "2: Pistol\n" +
-        "3: Shotgun\n" +
-        "4: Bat\n\n" +
-        "Khi chọn vũ khí, Player tự động trang bị."
+        "Cho phép dùng phím 1-4 để đổi vũ khí. " +
+        "1: AK, 2: Pistol, 3: Shotgun, 4: Bat. " +
+        "Đây là hotkey kiểm thử; sau này sẽ thay bằng " +
+        "Inventory và Hotbar theo GDD."
     )]
-    [SerializeField] private bool enableWeaponHotkeys = true;
+    [SerializeField]
+    private bool enableWeaponHotkeys = true;
 
     [Header("4. Gán WeaponData cho phím 1-4")]
 
-    [Tooltip("Phím 1: Kéo WD_AK vào đây.")]
-    [SerializeField] private WeaponData slot1AK;
+    [Tooltip("Dữ liệu vũ khí AK dùng cho phím 1.")]
+    [SerializeField]
+    private WeaponData slot1AK;
 
-    [Tooltip("Phím 2: Kéo WD_Pistol vào đây.")]
-    [SerializeField] private WeaponData slot2Pistol;
+    [Tooltip("Dữ liệu Pistol dùng cho phím 2.")]
+    [SerializeField]
+    private WeaponData slot2Pistol;
 
-    [Tooltip("Phím 3: Kéo WD_Shotgun vào đây.")]
-    [SerializeField] private WeaponData slot3Shotgun;
+    [Tooltip("Dữ liệu Shotgun dùng cho phím 3.")]
+    [SerializeField]
+    private WeaponData slot3Shotgun;
 
-    [Tooltip("Phím 4: Kéo WD_Bat vào đây.")]
-    [SerializeField] private WeaponData slot4Bat;
+    [Tooltip("Dữ liệu Bat dùng cho phím 4.")]
+    [SerializeField]
+    private WeaponData slot4Bat;
 
     public bool IsEquipped { get; private set; }
 
     public WeaponData SelectedWeapon => selectedWeapon;
 
+    public int SelectedSlot => selectedSlot;
+
+    public bool StartEquipped => startEquipped;
+
     private WeaponVisualDirection weaponVisual;
     private WeaponData selectedWeapon;
+
+    private ZimboOnlineEquipmentBridge onlineBridge;
+
+    private int selectedSlot;
+    private bool receivedNetworkState;
 
     private void Awake()
     {
         if (!bodyAnimator)
         {
-            Transform body = transform.Find("Visual/Body");
+            Transform body =
+                transform.Find("Visual/Body");
 
             if (body)
-                bodyAnimator = body.GetComponent<Animator>();
+                bodyAnimator =
+                    body.GetComponent<Animator>();
         }
 
         if (!weapon)
         {
-            Transform found = transform.Find("Visual/Weapon");
+            Transform found =
+                transform.Find("Visual/Weapon");
 
             if (found)
                 weapon = found.gameObject;
@@ -96,34 +136,80 @@ public class PlayerEquipmentVisual : MonoBehaviour
                 weapon.GetComponent<WeaponVisualDirection>();
         }
 
-        if (!unarmed && bodyAnimator)
+        if (!weaponVisual)
         {
-            unarmed = bodyAnimator.runtimeAnimatorController;
+            weaponVisual =
+                GetComponentInChildren<WeaponVisualDirection>(
+                    true
+                );
         }
 
-        // Ưu tiên WD đã gán trước đó trên Weapon.
+        if (!unarmed && bodyAnimator)
+        {
+            unarmed =
+                bodyAnimator.runtimeAnimatorController;
+        }
+
+        onlineBridge =
+            GetComponent<ZimboOnlineEquipmentBridge>();
+
+        // Giữ WD đã có trên prefab, nếu hợp lệ.
         if (weaponVisual)
         {
-            selectedWeapon = weaponVisual.EquippedWeapon;
+            selectedWeapon =
+                weaponVisual.EquippedWeapon;
+        }
+
+        selectedSlot = FindSlotForWeapon(selectedWeapon);
+
+        if (selectedSlot == 0)
+        {
+            selectedSlot = GetFirstAssignedSlotIndex();
+            selectedWeapon = GetSlot(selectedSlot);
         }
     }
 
     private void Start()
     {
         if (!selectedWeapon)
-            selectedWeapon = GetFirstAssignedSlot();
+        {
+            selectedSlot = GetFirstAssignedSlotIndex();
+            selectedWeapon = GetSlot(selectedSlot);
+        }
 
+        if (onlineBridge)
+        {
+            // Không để Start() ghi đè trạng thái
+            // mà NGO đã nhận trong OnNetworkSpawn().
+            if (!receivedNetworkState)
+                SetEquipped(false, true);
+
+            return;
+        }
+
+        // Giữ nguyên hành vi Offline.
         SetEquipped(startEquipped, true);
     }
 
     private void Update()
     {
+        if (onlineBridge)
+        {
+            // Server và các Player khác không
+            // đọc bàn phím của máy đang chạy.
+            if (!onlineBridge.IsSpawned ||
+                !onlineBridge.IsClient ||
+                !onlineBridge.IsOwner)
+            {
+                return;
+            }
+        }
+
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard == null)
             return;
 
-        // F6: cất / lấy lại vũ khí.
         if (enableDebugToggleKey &&
             keyboard.f6Key.wasPressedThisFrame)
         {
@@ -133,31 +219,65 @@ public class PlayerEquipmentVisual : MonoBehaviour
         if (!enableWeaponHotkeys)
             return;
 
-        // Phím 1-4, hỗ trợ cả Numpad.
         if (keyboard.digit1Key.wasPressedThisFrame ||
             keyboard.numpad1Key.wasPressedThisFrame)
         {
             EquipSlot(1);
         }
-        else if (keyboard.digit2Key.wasPressedThisFrame ||
-                 keyboard.numpad2Key.wasPressedThisFrame)
+        else if (
+            keyboard.digit2Key.wasPressedThisFrame ||
+            keyboard.numpad2Key.wasPressedThisFrame)
         {
             EquipSlot(2);
         }
-        else if (keyboard.digit3Key.wasPressedThisFrame ||
-                 keyboard.numpad3Key.wasPressedThisFrame)
+        else if (
+            keyboard.digit3Key.wasPressedThisFrame ||
+            keyboard.numpad3Key.wasPressedThisFrame)
         {
             EquipSlot(3);
         }
-        else if (keyboard.digit4Key.wasPressedThisFrame ||
-                 keyboard.numpad4Key.wasPressedThisFrame)
+        else if (
+            keyboard.digit4Key.wasPressedThisFrame ||
+            keyboard.numpad4Key.wasPressedThisFrame)
         {
             EquipSlot(4);
         }
     }
 
+    /// <summary>
+    /// Kiểm tra slot được cấu hình trên prefab.
+    /// Server dùng để từ chối slot không hợp lệ.
+    /// </summary>
+    public bool HasAssignedSlot(int slot)
+    {
+        return GetSlot(slot) != null;
+    }
+
+    /// <summary>
+    /// Lấy slot ban đầu từ WD hiện có.
+    /// Nếu WD không nằm trong bốn slot,
+    /// dùng slot đã gán đầu tiên.
+    /// </summary>
+    public int GetConfiguredInitialSlot()
+    {
+        if (selectedSlot >= 1 &&
+            selectedSlot <= 4 &&
+            HasAssignedSlot(selectedSlot))
+        {
+            return selectedSlot;
+        }
+
+        return GetFirstAssignedSlotIndex();
+    }
+
     public void EquipSlot(int slot)
     {
+        if (onlineBridge)
+        {
+            onlineBridge.RequestEquipSlot(slot);
+            return;
+        }
+
         WeaponData data = GetSlot(slot);
 
         if (!data)
@@ -171,17 +291,29 @@ public class PlayerEquipmentVisual : MonoBehaviour
             return;
         }
 
+        selectedSlot = slot;
         selectedWeapon = data;
 
-        // Tự động trang bị khi chọn phím 1-4.
         SetEquipped(true, true);
     }
 
     [ContextMenu("Equip")]
     public void Equip()
     {
+        if (onlineBridge)
+        {
+            onlineBridge.RequestEquip();
+            return;
+        }
+
         if (!selectedWeapon)
-            selectedWeapon = GetFirstAssignedSlot();
+        {
+            selectedSlot = GetFirstAssignedSlotIndex();
+            selectedWeapon = GetSlot(selectedSlot);
+        }
+
+        if (!selectedWeapon)
+            return;
 
         SetEquipped(true, true);
     }
@@ -189,13 +321,56 @@ public class PlayerEquipmentVisual : MonoBehaviour
     [ContextMenu("Unequip")]
     public void Unequip()
     {
+        if (onlineBridge)
+        {
+            onlineBridge.RequestUnequip();
+            return;
+        }
+
         SetEquipped(false, true);
     }
 
     [ContextMenu("Toggle Equipment")]
     public void ToggleEquipment()
     {
+        if (onlineBridge)
+        {
+            onlineBridge.RequestToggleEquipment();
+            return;
+        }
+
         SetEquipped(!IsEquipped, true);
+    }
+
+    /// <summary>
+    /// Được gọi bởi NetworkEquipmentBridge
+    /// để hiển thị trạng thái Server xác nhận.
+    ///
+    /// Hàm này không gửi RPC và không tự
+    /// lựa chọn vũ khí theo Input.
+    /// </summary>
+    internal void ApplyNetworkEquipmentState(
+        int slot,
+        bool equipped)
+    {
+        if (!onlineBridge || !onlineBridge.IsSpawned)
+            return;
+
+        if (slot < 0 || slot > 4)
+            return;
+
+        if (slot != 0 && !HasAssignedSlot(slot))
+            return;
+
+        receivedNetworkState = true;
+
+        selectedSlot = slot;
+        selectedWeapon = GetSlot(slot);
+
+        SetEquipped(
+            equipped && selectedWeapon != null,
+            true
+        );
     }
 
     private void SetEquipped(bool equipped, bool force)
@@ -205,7 +380,8 @@ public class PlayerEquipmentVisual : MonoBehaviour
 
         IsEquipped = equipped;
 
-        // Đổi WD trong WeaponVisualDirection.
+        // Khi trang bị, cập nhật WeaponData
+        // trước khi bật Visual/Weapon.
         if (equipped &&
             weaponVisual &&
             selectedWeapon)
@@ -213,13 +389,13 @@ public class PlayerEquipmentVisual : MonoBehaviour
             weaponVisual.EquipWeapon(selectedWeapon);
         }
 
-        RuntimeAnimatorController controller =
+        RuntimeAnimatorController targetController =
             equipped ? armed : unarmed;
 
-        SwitchController(controller);
+        SwitchController(targetController);
 
-        // Tắt Weapon khi tay không.
-        if (weapon && weapon.activeSelf != equipped)
+        if (weapon &&
+            weapon.activeSelf != equipped)
         {
             weapon.SetActive(equipped);
         }
@@ -246,18 +422,34 @@ public class PlayerEquipmentVisual : MonoBehaviour
         }
     }
 
+    private int FindSlotForWeapon(WeaponData data)
+    {
+        if (!data)
+            return 0;
+
+        for (int slot = 1; slot <= 4; slot++)
+        {
+            if (GetSlot(slot) == data)
+                return slot;
+        }
+
+        return 0;
+    }
+
+    private int GetFirstAssignedSlotIndex()
+    {
+        for (int slot = 1; slot <= 4; slot++)
+        {
+            if (GetSlot(slot))
+                return slot;
+        }
+
+        return 0;
+    }
+
     private WeaponData GetFirstAssignedSlot()
     {
-        if (slot1AK)
-            return slot1AK;
-
-        if (slot2Pistol)
-            return slot2Pistol;
-
-        if (slot3Shotgun)
-            return slot3Shotgun;
-
-        return slot4Bat;
+        return GetSlot(GetFirstAssignedSlotIndex());
     }
 
     private void SwitchController(
@@ -292,11 +484,14 @@ public class PlayerEquipmentVisual : MonoBehaviour
 
         bodyAnimator.runtimeAnimatorController = target;
 
-        // Giữ thời điểm animation nếu state cũ
-        // cũng tồn tại trong controller mới.
+        // Giữ tiến trình animation nếu state
+        // còn tồn tại trong controller mới.
         if (canRestore &&
             previousStateHash != 0 &&
-            bodyAnimator.HasState(0, previousStateHash))
+            bodyAnimator.HasState(
+                0,
+                previousStateHash
+            ))
         {
             bodyAnimator.Play(
                 previousStateHash,
