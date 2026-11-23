@@ -3,22 +3,21 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// M06/2 - Chiến đấu dành riêng cho Zimbo Axe.
+/// Chiến đấu riêng của Zimbo Axe.
 ///
-/// - Cầm rìu: First-Attack cận chiến hoặc Second-Attack ném rìu.
-/// - Không rìu: sử dụng First-Attack của No-Axe.
-/// - Có thể tự tìm rìu nếu bật Inspector.
-/// - Dù tắt tự tìm, chạm gần rìu vẫn nhặt.
-/// - Khi nhặt: Taking-Axe, lùi lại, chờ, rồi tiếp tục.
-/// - Rìu đã mất không tự xuất hiện lại.
+/// - Cầm rìu: đánh cận chiến hoặc ném rìu.
+/// - Mất rìu: đánh theo bộ animation No-Axe.
+/// - Tự tìm và nhặt rìu nếu được phép.
+/// - Sau khi nhặt: Taking-Axe, lùi và chờ.
+/// - Giữ nguyên tốc độ riêng của nhặt rìu và lùi.
+/// - Animation di chuyển dựa trên vận tốc thực tế.
 ///
-/// Sửa animation:
-/// - Khi lùi thực sự thì Walk.
-/// - Khi đứng chờ sau khi nhặt rìu thì Idle.
-/// - Không dùng cờ IsMoving cũ khi Movement bị khóa.
-/// - Khi bị vật cản chặn, không tiếp tục Walk tại chỗ.
-///
-/// Không thay đổi logic Small/Big.
+/// Chunk Dormancy:
+/// - Giữ trạng thái hành động khi Chunk unload.
+/// - Dừng rìu độc lập để không gây damage ngầm.
+/// - Tiếp tục đúng animation khi Chunk load lại.
+/// - Không tạo lại rìu đã phóng.
+/// - Dọn rìu khi Zimbo ngủ đông bị xóa.
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(500)]
@@ -45,275 +44,272 @@ public class ZimboAxeCombat : MonoBehaviour
     [Tooltip(
         "Bật: Zimbo bắt đầu khi đang cầm rìu.\n" +
         "Tắt: bắt đầu ở trạng thái No-Axe.\n" +
-        "Không tự sinh rìu mới nếu chiếc rìu đã ném biến mất."
+        "Không tự sinh rìu nếu chiếc đã ném biến mất."
     )]
-    [SerializeField] private bool startsWithAxe = true;
+    [SerializeField]
+    private bool startsWithAxe = true;
 
     [Tooltip(
-        "Bật: khi rìu nằm đất, Zimbo ưu tiên tìm và nhặt lại.\n" +
-        "Trong lúc chủ động nhặt sẽ không đánh Player.\n" +
-        "Tắt: tiếp tục First-Attack No-Axe, nhưng vẫn nhặt " +
-        "nếu vô tình đi sát chiếc rìu."
+        "Bật: khi rìu nằm đất, Zimbo tìm và nhặt lại.\n" +
+        "Tắt: vẫn nhặt nếu vô tình đi đủ gần rìu."
     )]
-    [SerializeField] private bool autoRetrieveAxe = true;
+    [SerializeField]
+    private bool autoRetrieveAxe = true;
 
     [Header("2. Ném rìu")]
 
     [Tooltip(
-        "Khoảng cách tối đa để bắt đầu ném rìu, Unity Unit.\n" +
-        "Zimbo phải trực tiếp nhìn thấy Player.\n" +
-        "Không phải tầm bay tối đa của vật thể rìu."
+        "Khoảng cách tối đa bắt đầu ném rìu.\n" +
+        "Cần trực tiếp nhìn thấy Player."
     )]
-    [SerializeField] private float throwRange = 7f;
+    [SerializeField]
+    private float throwRange = 7f;
 
     [Tooltip(
-        "Khoảng cách tối thiểu để ưu tiên ném rìu.\n" +
-        "Khi Player gần hơn, Zimbo ưu tiên First-Attack.\n" +
-        "Đơn vị Unity Unit."
+        "Khoảng cách tối thiểu ưu tiên ném rìu.\n" +
+        "Gần hơn sẽ ưu tiên đánh cận chiến."
     )]
-    [SerializeField] private float minimumThrowDistance = 1.5f;
+    [SerializeField]
+    private float minimumThrowDistance = 1.5f;
 
     [Tooltip(
-        "Thời gian nghỉ sau một lần ném rìu.\n" +
-        "Đơn vị giây. Không bao gồm thời lượng animation."
+        "Thời gian hồi sau một lần ném rìu.\n" +
+        "Đơn vị giây."
     )]
-    [SerializeField] private float throwCooldown = 1.2f;
+    [SerializeField]
+    private float throwCooldown = 1.2f;
 
     [Tooltip(
         "FPS animation Second-Attack ném rìu.\n" +
-        "Asset Zimbo Axe có 9 frame theo mỗi hướng.\n" +
-        "Tăng giá trị làm animation chạy nhanh hơn."
+        "Asset có 9 frame mỗi hướng."
     )]
-    [SerializeField] private float throwAnimationFPS = 12f;
+    [SerializeField]
+    private float throwAnimationFPS = 12f;
 
     [Tooltip(
-        "Frame thực sự thả rìu trong Second-Attack.\n" +
-        "Đếm từ 1, không phải từ 0.\n" +
-        "Ví dụ 5 nghĩa là rìu được tạo khi tới frame thứ 5.\n" +
-        "Phải căn theo hình ảnh animation trong Unity."
+        "Frame thả rìu trong animation ném.\n" +
+        "Đếm từ 1. Ví dụ: 5 là frame thứ 5."
     )]
-    [SerializeField] private int throwReleaseFrame = 5;
+    [SerializeField]
+    private int throwReleaseFrame = 5;
 
     [Tooltip(
-        "Sát thương của chiếc rìu đang bay khi chạm Player.\n" +
-        "Không gây damage khi rìu đang rơi hoặc nằm đất."
+        "Sát thương khi rìu đang bay chạm Player.\n" +
+        "Không gây damage khi rơi hoặc nằm đất."
     )]
-    [SerializeField] private float throwDamage = 12f;
+    [SerializeField]
+    private float throwDamage = 12f;
 
     [Tooltip(
-        "Tốc độ bay của rìu, Unity Unit/giây.\n" +
-        "Vật thể dùng SphereCast để tránh xuyên qua " +
-        "collider khi FPS thấp."
+        "Tốc độ bay của rìu, Unity Unit/giây."
     )]
-    [SerializeField] private float projectileSpeed = 11f;
+    [SerializeField]
+    private float projectileSpeed = 11f;
 
     [Tooltip(
-        "Khoảng cách bay tối đa tính từ điểm phóng.\n" +
-        "Khi đạt giới hạn, rìu bắt đầu rơi xuống đất."
+        "Khoảng cách bay tối đa trước khi rìu rơi."
     )]
-    [SerializeField] private float projectileMaxDistance = 12f;
+    [SerializeField]
+    private float projectileMaxDistance = 12f;
 
     [Tooltip(
-        "Độ cao điểm phóng so với chân Zimbo.\n" +
-        "Đơn vị Unity Unit. Dùng trục Y thế giới."
+        "Chiều cao phóng rìu so với chân Zimbo."
     )]
-    [SerializeField] private float throwSpawnHeight = 0.75f;
+    [SerializeField]
+    private float throwSpawnHeight = 0.75f;
 
     [Tooltip(
-        "Khoảng dịch rìu về phía trước Zimbo khi tạo.\n" +
-        "Giúp tránh xuất hiện giữa cơ thể Zimbo."
+        "Khoảng dịch điểm phóng về trước Zimbo."
     )]
-    [SerializeField] private float throwSpawnForward = 0.45f;
+    [SerializeField]
+    private float throwSpawnForward = 0.45f;
 
     [Tooltip(
-        "Độ cao điểm nhắm trên Transform Player.\n" +
-        "Dùng khi khóa hướng phóng từ đầu Second-Attack."
+        "Độ cao điểm ngắm trên Transform Player."
     )]
-    [SerializeField] private float throwTargetHeight = 0.65f;
+    [SerializeField]
+    private float throwTargetHeight = 0.65f;
 
     [Header("3. Va chạm và rìu rơi")]
 
     [Tooltip(
-        "Bán kính kiểm tra va chạm rìu, Unity Unit.\n" +
-        "Áp dụng cho SphereCast khi bay và " +
-        "SphereCollider trigger của rìu."
+        "Bán kính kiểm tra va chạm rìu."
     )]
-    [SerializeField] private float projectileRadius = 0.14f;
+    [SerializeField]
+    private float projectileRadius = 0.14f;
 
     [Tooltip(
-        "Gia tốc rơi của rìu sau khi ngừng bay.\n" +
-        "Đơn vị Unity Unit/giây bình phương.\n" +
-        "Không ảnh hưởng tốc độ bay trước va chạm."
+        "Gia tốc rơi của rìu sau khi ngừng bay."
     )]
-    [SerializeField] private float projectileGravity = 18f;
+    [SerializeField]
+    private float projectileGravity = 18f;
 
     [Tooltip(
-        "Số giây rìu tồn tại sau khi đã tiếp đất.\n" +
-        "Hết thời gian, rìu tự biến mất.\n" +
-        "Zimbo không tự tạo lại chiếc rìu đã mất."
+        "Thời gian rìu tồn tại sau khi tiếp đất.\n" +
+        "Hết thời gian sẽ biến mất."
     )]
-    [SerializeField] private float axeLandedLifetime = 20f;
+    [SerializeField]
+    private float axeLandedLifetime = 20f;
 
     [Tooltip(
-        "FPS của Sprite rìu đang bay.\n" +
-        "Dùng các frame Thrown trong ZV_ZimboAxe."
+        "FPS Sprite rìu khi đang bay."
     )]
-    [SerializeField] private float projectileFlyingFPS = 15f;
+    [SerializeField]
+    private float projectileFlyingFPS = 15f;
 
     [Tooltip(
-        "FPS animation Landing khi rìu tiếp đất.\n" +
-        "Hướng Up không có Landing Sheet trong asset gốc."
+        "FPS animation rìu tiếp đất."
     )]
-    [SerializeField] private float projectileLandingFPS = 12f;
+    [SerializeField]
+    private float projectileLandingFPS = 12f;
 
     [Tooltip(
-        "Các Layer mà rìu có thể va chạm khi đang bay.\n" +
-        "Phải bao gồm Player, tường, công trình và mặt đất.\n" +
-        "Code tự bỏ qua collider của các Zimbo."
+        "Layer rìu có thể va chạm khi bay.\n" +
+        "Nên bao gồm Player, công trình và mặt đất."
     )]
-    [SerializeField] private LayerMask projectileCollisionLayers = ~0;
+    [SerializeField]
+    private LayerMask projectileCollisionLayers = ~0;
 
     [Tooltip(
-        "Các Layer được dùng để tìm mặt đất cho rìu rơi.\n" +
-        "Nên chọn Ground/Terrain/công trình có mặt sàn.\n" +
-        "Không cần đưa Player vào mask này."
+        "Layer dùng để tìm mặt đất khi rìu rơi."
     )]
-    [SerializeField] private LayerMask projectileGroundLayers = ~0;
+    [SerializeField]
+    private LayerMask projectileGroundLayers = ~0;
 
     [Header("4. First-Attack cận chiến")]
 
     [Tooltip(
-        "Khoảng cách cận chiến khi có rìu hoặc No-Axe.\n" +
-        "Kiểm tra lại tại đúng Damage Frame."
+        "Khoảng cách gây sát thương cận chiến.\n" +
+        "Kiểm tra tại đúng Damage Frame."
     )]
-    [SerializeField] private float meleeRange = 1.1f;
+    [SerializeField]
+    private float meleeRange = 1.1f;
 
     [Tooltip(
-        "Góc đánh cận chiến tổng cộng, đơn vị độ.\n" +
-        "Ví dụ 90 nghĩa là 45 độ mỗi phía so với " +
-        "hướng đã khóa lúc bắt đầu đòn."
+        "Góc đánh cận chiến tổng cộng, tính bằng độ."
     )]
-    [SerializeField] private float meleeAngle = 90f;
+    [SerializeField]
+    private float meleeAngle = 90f;
 
     [Tooltip(
-        "Sát thương First-Attack cận chiến.\n" +
-        "Áp dụng khi có rìu và khi không có rìu.\n" +
-        "Không phải sát thương rìu ném."
+        "Sát thương First-Attack khi có hoặc không có rìu."
     )]
-    [SerializeField] private float meleeDamage = 5f;
+    [SerializeField]
+    private float meleeDamage = 5f;
 
     [Tooltip(
-        "FPS animation First-Attack.\n" +
-        "Dùng bộ Sprite thích hợp với trạng thái cầm rìu."
+        "FPS animation First-Attack."
     )]
-    [SerializeField] private float meleeAnimationFPS = 12f;
+    [SerializeField]
+    private float meleeAnimationFPS = 12f;
 
     [Tooltip(
-        "Frame kiểm tra gây sát thương cận chiến.\n" +
-        "Đếm từ 1. Player phải còn trong vùng đánh " +
-        "tại frame này mới nhận damage."
+        "Frame kiểm tra sát thương cận chiến.\n" +
+        "Đếm từ 1."
     )]
-    [SerializeField] private int meleeDamageFrame = 4;
+    [SerializeField]
+    private int meleeDamageFrame = 4;
 
     [Tooltip(
-        "Thời gian nghỉ sau khi hoàn tất First-Attack.\n" +
-        "Đơn vị giây."
+        "Thời gian hồi sau First-Attack, tính bằng giây."
     )]
-    [SerializeField] private float meleeCooldown = 1.1f;
+    [SerializeField]
+    private float meleeCooldown = 1.1f;
 
     [Header("5. Nhặt rìu")]
 
     [Tooltip(
-        "Khoảng cách cần thiết để nhặt rìu đã nằm đất.\n" +
-        "Đơn vị Unity Unit, tính theo mặt phẳng XZ.\n" +
-        "Áp dụng cả nhặt chủ động và vô tình đi ngang."
+        "Khoảng cách cần đạt để nhặt rìu nằm đất."
     )]
-    [SerializeField] private float pickupDistance = 0.65f;
+    [SerializeField]
+    private float pickupDistance = 0.65f;
 
     [Tooltip(
-        "Độ lệch chiều cao tối đa cho phép nhặt rìu.\n" +
-        "Tránh nhặt rìu ở một tầng khác chỉ vì gần trên XZ."
+        "Độ lệch chiều cao tối đa cho phép nhặt rìu."
     )]
-    [SerializeField] private float pickupHeightTolerance = 1.25f;
+    [SerializeField]
+    private float pickupHeightTolerance = 1.25f;
 
     [Tooltip(
-        "Tốc độ Zimbo đi tới rìu khi tự tìm nhặt.\n" +
-        "Đơn vị Unity Unit/giây."
+        "Tốc độ đi tới rìu khi tự tìm nhặt.\n" +
+        "Chỉ dùng cho hành động nhặt rìu."
     )]
-    [SerializeField] private float retrieveMoveSpeed = 1.6f;
+    [SerializeField]
+    private float retrieveMoveSpeed = 1.6f;
 
     [Tooltip(
-        "Khoảng thời gian cập nhật đường đi tới rìu.\n" +
-        "Đơn vị giây, dùng NavMeshAgent."
+        "Chu kỳ cập nhật đường NavMesh tới rìu."
     )]
-    [SerializeField] private float retrieveRepathInterval = 0.25f;
+    [SerializeField]
+    private float retrieveRepathInterval = 0.25f;
 
     [Tooltip(
-        "Thời gian tối đa thử đi nhặt một chiếc rìu.\n" +
-        "Nếu không tới được thì ngừng chủ động tìm.\n" +
-        "Rìu vẫn có thể được nhặt tình cờ về sau."
+        "Thời gian tối đa thử đi nhặt rìu."
     )]
-    [SerializeField] private float retrieveTimeout = 8f;
+    [SerializeField]
+    private float retrieveTimeout = 8f;
 
     [Tooltip(
-        "FPS animation Taking-Axe khi nhặt lại rìu.\n" +
-        "Asset gốc có 3 frame cho mỗi hướng."
+        "FPS animation Taking-Axe khi nhặt rìu."
     )]
-    [SerializeField] private float takingAxeFPS = 10f;
+    [SerializeField]
+    private float takingAxeFPS = 10f;
 
     [Header("6. Lùi và chờ sau khi nhặt")]
 
     [Tooltip(
-        "Khoảng cách Zimbo cố gắng lùi ra xa Player " +
-        "sau khi nhặt rìu, đơn vị Unity Unit.\n" +
-        "Vị trí đích được kiểm tra trên NavMesh."
+        "Khoảng cách cố gắng lùi khỏi Player\n" +
+        "sau khi đã nhặt lại rìu."
     )]
-    [SerializeField] private float retreatDistance = 3f;
+    [SerializeField]
+    private float retreatDistance = 3f;
 
     [Tooltip(
-        "Tốc độ lùi sau khi nhặt rìu, Unity Unit/giây."
+        "Tốc độ lùi sau khi nhặt rìu.\n" +
+        "Không phải tốc độ di chuyển thông thường."
     )]
-    [SerializeField] private float retreatMoveSpeed = 1.8f;
+    [SerializeField]
+    private float retreatMoveSpeed = 1.8f;
 
     [Tooltip(
-        "Thời gian tối đa dành cho hành động lùi.\n" +
-        "Nếu không có đường đi hợp lệ, chuyển sang chờ."
+        "Thời gian tối đa thực hiện hành động lùi."
     )]
-    [SerializeField] private float retreatTimeout = 2.5f;
+    [SerializeField]
+    private float retreatTimeout = 2.5f;
 
     [Tooltip(
-        "Thời gian Zimbo đứng chờ sau khi lùi.\n" +
-        "Hết thời gian mới tiếp tục AI và có thể ném rìu."
+        "Thời gian đứng chờ sau khi lùi."
     )]
-    [SerializeField] private float waitAfterPickup = 1f;
+    [SerializeField]
+    private float waitAfterPickup = 1f;
 
     [Header("7. Hiển thị No-Axe")]
 
     [Tooltip(
-        "FPS Idle/Walk khi Zimbo không còn rìu.\n" +
-        "Dùng Sprite trong nhóm No-Axe của Visual Data."
+        "FPS Idle/Walk khi Zimbo không còn rìu."
     )]
-    [SerializeField] private float noAxeMovementFPS = 12f;
+    [SerializeField]
+    private float noAxeMovementFPS = 12f;
 
     [Tooltip(
-        "FPS Death animation riêng của trạng thái No-Axe."
+        "FPS Death animation khi không còn rìu."
     )]
-    [SerializeField] private float noAxeDeathFPS = 12f;
+    [SerializeField]
+    private float noAxeDeathFPS = 12f;
 
     [Header("8. Debug")]
 
     [Tooltip(
-        "Bật để ghi sự kiện ném, nhặt, mất rìu " +
-        "và chuyển trạng thái vào Unity Console.\n" +
-        "Tắt khi kiểm tra hiệu năng."
+        "In sự kiện ném, nhặt và thay đổi trạng thái Axe."
     )]
-    [SerializeField] private bool logEvents = false;
+    [SerializeField]
+    private bool logEvents = false;
 
     [Tooltip(
-        "Bật để hiện phạm vi ném, đánh thường " +
-        "và nhặt rìu khi chọn Zimbo trong Scene."
+        "Vẽ phạm vi ném, đánh và nhặt rìu trong Scene."
     )]
-    [SerializeField] private bool showDebugGizmos = true;
+    [SerializeField]
+    private bool showDebugGizmos = true;
 
     public bool HasAxe => hasAxe;
 
@@ -322,6 +318,9 @@ public class ZimboAxeCombat : MonoBehaviour
         state == AxeAction.Melee;
 
     public bool IsBusy => state != AxeAction.Free;
+
+    public bool IsSuspendedForChunkDormancy =>
+        suspendedForChunkDormancy;
 
     public Vector3 LockedDirection => lockedDirection;
     public string LockedDirectionName => lockedDirectionName;
@@ -372,6 +371,11 @@ public class ZimboAxeCombat : MonoBehaviour
 
     private int attackSequence;
 
+    // Trạng thái runtime, không xuất Inspector.
+    private bool suspendedForChunkDormancy;
+    private float chunkDormancyStartedAt;
+    private bool projectileWasActiveBeforeDormancy;
+
     private void Awake()
     {
         movement = GetComponent<ZimboEnemyMovement>();
@@ -411,8 +415,6 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        // Không cho Generic Attack và Axe Combat
-        // cùng gây damage hoặc cùng điều khiển Sprite.
         if (genericAttack && genericAttack.enabled)
             genericAttack.enabled = false;
 
@@ -425,7 +427,7 @@ public class ZimboAxeCombat : MonoBehaviour
 
     private void Update()
     {
-        if (!initialized)
+        if (!initialized || suspendedForChunkDormancy)
             return;
 
         if (health.IsDead)
@@ -434,8 +436,6 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        // Knockback hợp lệ ngắt đòn đang phát.
-        // Nếu đã thả rìu thì không hoàn trả rìu.
         if (health.IsKnockedBack)
         {
             if (!waitingForKnockback)
@@ -454,8 +454,6 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        // Cả hai chế độ đều có thể nhặt tình cờ
-        // nếu đi đủ gần chiếc rìu đã nằm đất.
         if (!hasAxe &&
             projectile &&
             projectile.IsLanded &&
@@ -491,7 +489,6 @@ public class ZimboAxeCombat : MonoBehaviour
                 return;
         }
 
-        // Chỉ bắt đầu tự tìm rìu đã tiếp đất.
         if (!hasAxe &&
             autoRetrieveAxe &&
             !retrievalAbandoned &&
@@ -546,7 +543,6 @@ public class ZimboAxeCombat : MonoBehaviour
 
         float distance = displacement.magnitude;
 
-        // Đủ khoảng cách: ném rìu bằng Second-Attack.
         if (hasAxe &&
             distance >= minimumThrowDistance &&
             distance <= throwRange)
@@ -560,7 +556,6 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        // First-Attack của trạng thái hiện tại.
         if (distance <= meleeRange)
         {
             BeginAttack(
@@ -657,7 +652,6 @@ public class ZimboAxeCombat : MonoBehaviour
         }
 
         float elapsed = Time.time - actionStartedAt;
-
         int frame = Mathf.FloorToInt(elapsed * fps);
 
         if (!actionApplied)
@@ -729,8 +723,6 @@ public class ZimboAxeCombat : MonoBehaviour
         ZimboAxeProjectile newProjectile =
             axeObject.AddComponent<ZimboAxeProjectile>();
 
-        int sortingOrder = 0;
-
         newProjectile.Initialize(
             this,
             visualData,
@@ -745,7 +737,7 @@ public class ZimboAxeCombat : MonoBehaviour
             projectileLandingFPS,
             projectileCollisionLayers,
             projectileGroundLayers,
-            sortingOrder,
+            0,
             currentHitKey + "_Projectile",
             logEvents
         );
@@ -767,9 +759,8 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        Vector3 toPlayer = Flat(
-            attackTarget.position - transform.position
-        );
+        Vector3 toPlayer =
+            Flat(attackTarget.position - transform.position);
 
         float distance = toPlayer.magnitude;
 
@@ -827,11 +818,8 @@ public class ZimboAxeCombat : MonoBehaviour
         Vector3 delta =
             projectile.PickupPosition - transform.position;
 
-        if (Mathf.Abs(delta.y) >
-            pickupHeightTolerance)
-        {
+        if (Mathf.Abs(delta.y) > pickupHeightTolerance)
             return false;
-        }
 
         if (Flat(delta).magnitude > pickupDistance)
             return false;
@@ -861,6 +849,7 @@ public class ZimboAxeCombat : MonoBehaviour
         }
 
         state = AxeAction.Retrieving;
+
         actionDeadline =
             Time.time + Mathf.Max(0.1f, retrieveTimeout);
 
@@ -918,9 +907,10 @@ public class ZimboAxeCombat : MonoBehaviour
 
         LockDirection(aim);
 
-        activeFrames = visualData.GetTakingAxeFrames(
-            lockedDirectionName
-        );
+        activeFrames =
+            visualData.GetTakingAxeFrames(
+                lockedDirectionName
+            );
 
         LogEvent("Đã nhặt rìu, phát Taking-Axe.");
 
@@ -982,8 +972,8 @@ public class ZimboAxeCombat : MonoBehaviour
                 agent.areaMask))
         {
             retreatDestination = hit.position;
-
             state = AxeAction.Retreating;
+
             actionDeadline =
                 Time.time + Mathf.Max(0.1f, retreatTimeout);
 
@@ -1021,8 +1011,6 @@ public class ZimboAxeCombat : MonoBehaviour
         actionDeadline =
             Time.time + Mathf.Max(0f, waitAfterPickup);
 
-        // FIX: Đã đến vị trí lùi hoặc hết thời gian lùi.
-        // Reset vận tốc điều khiển riêng ngay lập tức.
         customVelocity = Vector3.zero;
 
         if (agent &&
@@ -1034,12 +1022,8 @@ public class ZimboAxeCombat : MonoBehaviour
             agent.nextPosition = transform.position;
         }
 
-        // FIX: Đồng bộ CharacterController về trạng thái
-        // đứng yên, thay vì chỉ dừng NavMeshAgent.
         if (controller && controller.enabled)
-        {
             controller.SimpleMove(Vector3.zero);
-        }
 
         LogEvent("Đứng chờ trước khi tiếp tục.");
     }
@@ -1057,17 +1041,10 @@ public class ZimboAxeCombat : MonoBehaviour
         );
 
         ReleaseMovement();
+
         LogEvent("Hoàn tất nhặt rìu và lùi/chờ.");
     }
 
-    /// <summary>
-    /// Di chuyển riêng khi tìm rìu hoặc lùi.
-    /// Vẫn dùng NavMeshAgent để tìm đường,
-    /// CharacterController để thực hiện di chuyển.
-    ///
-    /// Animation dựa trên vận tốc đã thực hiện,
-    /// không dựa vào vận tốc NavMesh đang mong muốn.
-    /// </summary>
     private void MoveAlongNavMesh(
         Vector3 destination,
         float speed,
@@ -1129,10 +1106,8 @@ public class ZimboAxeCombat : MonoBehaviour
         controller.SimpleMove(requestedVelocity);
         agent.nextPosition = transform.position;
 
-        // FIX: Vận tốc di chuyển thực tế.
-        // Khi CharacterController bị chặn,
-        // animation không tiếp tục Walk tại chỗ.
-        customVelocity = Flat(controller.velocity);
+        customVelocity =
+            Flat(controller.velocity);
     }
 
     private void LockMovement()
@@ -1197,20 +1172,147 @@ public class ZimboAxeCombat : MonoBehaviour
             agent.isStopped = true;
             agent.ResetPath();
         }
+    }
 
-        // Khi Knockback đang chạy, không lập tức
-        // mở AI để tránh tranh quyền di chuyển.
-        // Update sẽ mở lại sau khi Knockback kết thúc.
+    // ========================================
+    // CHUNK DORMANCY
+    // ========================================
+
+    /// <summary>
+    /// Đóng băng trạng thái Axe khi Chunk unload.
+    ///
+    /// Không thay đổi HasAxe, state, actionApplied
+    /// hoặc quyền điều khiển của Movement.
+    ///
+    /// Projectile nằm ngoài hierarchy của Zimbo,
+    /// vì vậy phải tạm dừng riêng.
+    /// </summary>
+    public void SuspendForChunkDormancy()
+    {
+        if (!initialized ||
+            suspendedForChunkDormancy)
+        {
+            return;
+        }
+
+        suspendedForChunkDormancy = true;
+        chunkDormancyStartedAt = Time.time;
+
+        customVelocity = Vector3.zero;
+
+        projectileWasActiveBeforeDormancy =
+            projectile &&
+            projectile.gameObject.activeSelf;
+
+        if (projectileWasActiveBeforeDormancy)
+        {
+            projectile.gameObject.SetActive(false);
+        }
+
+        LogEvent(
+            "Suspend Chunk. State=" + state +
+            ", HasAxe=" + hasAxe
+        );
     }
 
     /// <summary>
-    /// Chạy sau ZimboEnemyVisual LateUpdate.
-    /// Chỉ ghi đè Sprite của riêng Zimbo Axe.
+    /// Tiếp tục hành động sau khi NavMesh đã sẵn sàng.
+    ///
+    /// Các mốc thời gian được dời bằng đúng
+    /// thời gian Zimbo bị tạm dừng.
+    ///
+    /// Không tạo rìu mới hoặc phát lại frame damage.
     /// </summary>
+    public void ResumeFromChunkDormancy()
+    {
+        if (!suspendedForChunkDormancy)
+            return;
+
+        float paused = Mathf.Max(
+            0f,
+            Time.time - chunkDormancyStartedAt
+        );
+
+        actionStartedAt += paused;
+
+        if (actionDeadline > 0f)
+            actionDeadline += paused;
+
+        if (nextAttackAt > 0f)
+            nextAttackAt += paused;
+
+        if (deathStartedAt > 0f)
+            deathStartedAt += paused;
+
+        // Đường NavMesh cũ không còn đáng tin
+        // sau khi Chunk đã unload/load lại.
+        nextRepathAt = 0f;
+
+        customVelocity = Vector3.zero;
+
+        // Khôi phục khóa Movement nếu Axe vẫn
+        // đang xử lý một hành động riêng.
+        if (movementLocked && movement)
+            movement.enabled = false;
+
+        if (agent &&
+            agent.enabled &&
+            agent.isOnNavMesh)
+        {
+            agent.nextPosition = transform.position;
+
+            if (state == AxeAction.Retrieving ||
+                state == AxeAction.Retreating)
+            {
+                agent.isStopped = false;
+                agent.ResetPath();
+            }
+        }
+
+        suspendedForChunkDormancy = false;
+
+        if (projectile &&
+            projectileWasActiveBeforeDormancy)
+        {
+            projectile.gameObject.SetActive(true);
+        }
+
+        projectileWasActiveBeforeDormancy = false;
+
+        LogEvent(
+            "Resume Chunk. State=" + state +
+            ", HasAxe=" + hasAxe
+        );
+    }
+
+    /// <summary>
+    /// Xóa projectile độc lập khi chủ sở hữu
+    /// đang ngủ đông bị Destroy vĩnh viễn.
+    /// </summary>
+    public void DisposeChunkDormancy()
+    {
+        if (projectile)
+        {
+            Destroy(projectile.gameObject);
+            projectile = null;
+        }
+
+        projectileWasActiveBeforeDormancy = false;
+        suspendedForChunkDormancy = false;
+    }
+
+    // ========================================
+    // HIỂN THỊ ANIMATION
+    // ========================================
+
     private void LateUpdate()
     {
-        if (!initialized || !bodyRenderer)
+        if (!initialized ||
+            suspendedForChunkDormancy ||
+            !bodyRenderer)
+        {
             return;
+        }
 
         if (visual.IsPlayingDeath)
         {
@@ -1228,11 +1330,6 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        // FIX: Khi có rìu, trạng thái Waiting cũng
-        // phải được ZimboAxeCombat điều khiển Sprite.
-        //
-        // Trước đây chỉ Retreating được xử lý,
-        // khiến Waiting giữ Walk của Movement cũ.
         if (hasAxe &&
             state != AxeAction.Retreating &&
             state != AxeAction.Waiting)
@@ -1247,18 +1344,11 @@ public class ZimboAxeCombat : MonoBehaviour
 
         if (state == AxeAction.Waiting)
         {
-            // FIX: Trong lúc chờ trước khi ném tiếp,
-            // Zimbo đã dừng nên bắt buộc phát Idle.
-            //
-            // Không đọc movement.IsMoving vì
-            // Movement đang bị tạm khóa.
             isMoving = false;
         }
         else if (state == AxeAction.Retrieving ||
                  state == AxeAction.Retreating)
         {
-            // Vận tốc thực tế do CharacterController
-            // thực hiện ở MoveAlongNavMesh.
             isMoving =
                 customVelocity.sqrMagnitude > 0.0001f;
         }
@@ -1286,10 +1376,13 @@ public class ZimboAxeCombat : MonoBehaviour
             return;
         }
 
-        float elapsed = Time.time - actionStartedAt;
+        float elapsed =
+            Time.time - actionStartedAt;
+
         float fps = GetCurrentAnimationFPS();
 
-        int frame = Mathf.FloorToInt(elapsed * fps);
+        int frame =
+            Mathf.FloorToInt(elapsed * fps);
 
         frame = Mathf.Clamp(
             frame,
@@ -1383,21 +1476,25 @@ public class ZimboAxeCombat : MonoBehaviour
             aim = Vector3.back;
 
         lockedDirection = aim.normalized;
-
         lockedDirectionName =
             DirectionFromVector(lockedDirection);
     }
 
-    private static string DirectionFromVector(Vector3 aim)
+    private static string DirectionFromVector(
+        Vector3 aim)
     {
         aim = Flat(aim);
 
         if (Mathf.Abs(aim.x) >= Mathf.Abs(aim.z))
         {
-            return aim.x >= 0f ? "Right" : "Left";
+            return aim.x >= 0f
+                ? "Right"
+                : "Left";
         }
 
-        return aim.z >= 0f ? "Up" : "Down";
+        return aim.z >= 0f
+            ? "Up"
+            : "Down";
     }
 
     private static Vector3 Flat(Vector3 value)
@@ -1411,7 +1508,8 @@ public class ZimboAxeCombat : MonoBehaviour
         if (logEvents)
         {
             Debug.Log(
-                "[Zimbo Axe] " + name + ": " + message,
+                "[Zimbo Axe] " + name +
+                ": " + message,
                 this
             );
         }
@@ -1422,17 +1520,37 @@ public class ZimboAxeCombat : MonoBehaviour
         if (!initialized)
             return;
 
+        // Dormancy đã lưu trạng thái trước khi
+        // GameObject được SetActive(false).
+        //
+        // Không được hủy animation, projectile,
+        // Movement lock hoặc trạng thái nhặt rìu.
+        if (suspendedForChunkDormancy)
+            return;
+
+        // Giữ xử lý ban đầu khi component bị
+        // vô hiệu hóa vì một nguyên nhân khác.
         ClearAttackState();
         waitingForKnockback = false;
 
-        // Không để Movement bị tắt vĩnh viễn
-        // nếu component Axe Combat bị vô hiệu hóa.
         if (movementLocked &&
             movement &&
             health &&
             !health.IsDead)
         {
             ReleaseMovement();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        // Chỉ dọn projectile khi chủ sở hữu
+        // bị Destroy trong lúc đang ngủ đông.
+        // Không thay đổi hành vi hủy Zimbo
+        // bình thường của hệ combat hiện có.
+        if (suspendedForChunkDormancy)
+        {
+            DisposeChunkDormancy();
         }
     }
 
@@ -1485,8 +1603,12 @@ public class ZimboAxeCombat : MonoBehaviour
             Mathf.Max(0.1f, projectileLandingFPS);
 
         meleeRange = Mathf.Max(0f, meleeRange);
-        meleeAngle = Mathf.Clamp(meleeAngle, 0f, 360f);
-        meleeDamage = Mathf.Max(0f, meleeDamage);
+
+        meleeAngle =
+            Mathf.Clamp(meleeAngle, 0f, 360f);
+
+        meleeDamage =
+            Mathf.Max(0f, meleeDamage);
 
         meleeAnimationFPS =
             Mathf.Max(0.1f, meleeAnimationFPS);
@@ -1494,7 +1616,8 @@ public class ZimboAxeCombat : MonoBehaviour
         meleeDamageFrame =
             Mathf.Max(1, meleeDamageFrame);
 
-        meleeCooldown = Mathf.Max(0f, meleeCooldown);
+        meleeCooldown =
+            Mathf.Max(0f, meleeCooldown);
 
         pickupDistance =
             Mathf.Max(0.01f, pickupDistance);
@@ -1511,8 +1634,11 @@ public class ZimboAxeCombat : MonoBehaviour
         retrieveTimeout =
             Mathf.Max(0.1f, retrieveTimeout);
 
-        takingAxeFPS = Mathf.Max(0.1f, takingAxeFPS);
-        retreatDistance = Mathf.Max(0f, retreatDistance);
+        takingAxeFPS =
+            Mathf.Max(0.1f, takingAxeFPS);
+
+        retreatDistance =
+            Mathf.Max(0f, retreatDistance);
 
         retreatMoveSpeed =
             Mathf.Max(0.1f, retreatMoveSpeed);

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b053690f304e64d0abfcd06f9a7388dc, type: 3}
+  m_Name: chunk_grass_04
+  m_EditorClassIdentifier: 
+  chunkId: chunk_grass_04
+  version: 1
+  columns: 32
+  rows: 32
+  chunkWidth: 16
+  chunkDepth: 16
+  groundLocalY: 0
+  blockedBits: 0000000000000000001f0000801f0000801f3800801f7800000078000000000000000000000000000000001c0000001ce0010018e0010000e00100000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0010000c0010000c0010000000000000000000000000000000000
+  contentHash: 22ec8896cfb34055c1dc45f60fb2edcc994908aa08e8ef58acf95b312d52ebf2

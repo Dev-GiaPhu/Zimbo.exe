@@ -354,6 +354,8 @@ GameObject:
   - component: {fileID: 517399543}
   - component: {fileID: 517399545}
   - component: {fileID: 517399544}
+  - component: {fileID: 517399546}
+  - component: {fileID: 517399547}
   m_Layer: 0
   m_Name: ZimboWorldSystems
   m_TagString: Untagged
@@ -408,6 +410,77 @@ MonoBehaviour:
   autoSaveIntervalSeconds: 120
   saveOnExit: 1
   logSaveOperations: 0
+--- !u!114 &517399546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 517399542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b16d371ce17a4ac9a9f0d3f424f61a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chunkManager: {fileID: 728682854}
+  navigation: {fileID: 517399547}
+  discoveryInterval: 0.25
+  simulationInterval: 0.5
+  maxSimulationStepsPerFrame: 8
+  wanderDistance: 6
+  wanderPauseMin: 0.2
+  wanderPauseMax: 1.2
+  lastKnownFocusSeconds: 12
+  planningSegmentDistance: 18
+  maxNewPathsPerStep: 2
+  maxPathSearchNodes: 4096
+  retryPathSeconds: 0.8
+  allowLoadedToUnloadedTravel: 1
+  edgeActivationDistance: 2.5
+  roamingChancePerSecond: 0.45
+  boundaryCheckInterval: 0.5
+  maxBoundarySearchesPerFrame: 2
+  maxTransitionsPerFrame: 1
+  maxTransitionPathCells: 96
+  maxCrossingSeconds: 12
+  wakeInteriorDistance: 0.9
+  minimumDormantSecondsBeforeWake: 1.25
+  boundaryCooldownAfterWake: 3
+  wakeFailureRetrySeconds: 1
+  wakeNavMeshDistance: 1.2
+  maxDormantSeconds: 60
+  logEvents: 0
+  showGizmos: 1
+--- !u!114 &517399547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 517399542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54405273911704d934714eca3a33b984, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chunkManager: {fileID: 728682854}
+  entries:
+  - chunkId: chunk_connect
+    data: {fileID: 11400000, guid: 67d1027e55eda4315846e293f38a5333, type: 2}
+  - chunkId: chunk_grass_00
+    data: {fileID: 11400000, guid: a1e9d900bd86f474bb2733e08f0b56a0, type: 2}
+  - chunkId: chunk_grass_01
+    data: {fileID: 11400000, guid: 5d103716a39ef4b74921399b62a735f6, type: 2}
+  - chunkId: chunk_grass_02
+    data: {fileID: 11400000, guid: 01adfa36c36c24837b286d37471fd81f, type: 2}
+  - chunkId: chunk_grass_03
+    data: {fileID: 11400000, guid: ced037c6e51c04b88adcd7dc07dd5646, type: 2}
+  - chunkId: chunk_grass_04
+    data: {fileID: 11400000, guid: 77738cb2f253c4836a5004ae2b17ff73, type: 2}
+  - chunkId: chunk_grass_05
+    data: {fileID: 11400000, guid: ec8b134754af64ecabc28ee11363a7c5, type: 2}
+  maxExpandedNodes: 4096
+  logMissingNavigation: 1
 --- !u!1 &728682852
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b053690f304e64d0abfcd06f9a7388dc, type: 3}
+  m_Name: chunk_connect
+  m_EditorClassIdentifier: 
+  chunkId: chunk_connect
+  version: 1
+  columns: 32
+  rows: 32
+  chunkWidth: 16
+  chunkDepth: 16
+  groundLocalY: 0
+  blockedBits: 0000000000000000000000000000000000000000000000000000000000000000c0010000c0010000c0010000000000000000e0010000e0010000e001000000000000000000001f0000801f00f0801f00f0801f00f00000000000000000f0000000f0001c00f0001c0060001c0000000000000000000000000000000000000000
+  contentHash: 1a02413309ca752fb6a24ae6685eeb83b71f482f677421d9c04afa39a0b29084

@@ -510,6 +510,93 @@ public sealed class ZimboWorldChunkManager :
         ) && chunk;
     }
 
+    
+    // ========================================
+    // CORE-01 - WORLD NAVIGATION API
+    // ========================================
+
+    /// <summary>
+    /// Kích thước Chunk chuẩn trong World.
+    /// Không lấy từ Collider.bounds.
+    /// </summary>
+    public Vector2 NavigationChunkSize =>
+        chunkSize;
+
+    /// <summary>
+    /// Góc nhỏ nhất của Chunk trên mặt phẳng XZ.
+    /// </summary>
+    public Vector2 NavigationChunkLocalMinimum =>
+        chunkLocalMinimum;
+
+    /// <summary>
+    /// Tọa độ World của góc nhỏ nhất một Chunk.
+    /// </summary>
+    public Vector3 NavigationChunkMinimumWorld(
+        Vector2Int coordinate)
+    {
+        Vector3 origin =
+            ChunkCoordinateToWorld(coordinate);
+
+        return new Vector3(
+            origin.x + chunkLocalMinimum.x,
+            origin.y,
+            origin.z + chunkLocalMinimum.y
+        );
+    }
+
+    /// <summary>
+    /// Xác định loại Chunk ở bất kỳ tọa độ.
+    ///
+    /// - Đã có trong Save: ưu tiên ID đã lưu.
+    /// - Chưa khám phá: dùng Seed và cùng thuật
+    ///   toán SelectPrefabId của Chunk Manager.
+    /// - Không Instantiate GameObject.
+    /// - Không đánh dấu Chunk là đã khám phá.
+    ///
+    /// Dùng chung cho gameplay và World Navigation.
+    /// </summary>
+    public bool TryResolveChunkPrefabId(
+        Vector2Int coordinate,
+        out string prefabId)
+    {
+        prefabId = null;
+
+        if (!configurationValid ||
+            !saveSystem ||
+            !saveSystem.IsReady)
+        {
+            return false;
+        }
+
+        if (discoveredChunks.TryGetValue(
+            coordinate,
+            out string savedId))
+        {
+            prefabId = savedId;
+        }
+        else
+        {
+            prefabId = SelectPrefabId(coordinate);
+        }
+
+        if (string.IsNullOrWhiteSpace(prefabId))
+        {
+            prefabId = null;
+            return false;
+        }
+
+        prefabId = prefabId.Trim();
+
+        // Không cho dùng dữ liệu điều hướng
+        // của một loại Chunk không tồn tại.
+        return prefabLookup.ContainsKey(prefabId);
+    }
+
+    // ========================================
+    // END CORE-01 WORLD NAVIGATION API
+    // ========================================
+
+
     public bool CanNeighbor(
         string firstId,
         string secondId)
