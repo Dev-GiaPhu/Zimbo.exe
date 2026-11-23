@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261124-authoritative-online-architecture",
+  "title": "Luồng code Online Server Authoritative chống gian lận",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có thời gian phát hành và ID của nền tảng."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có metadata xác thực vai trò; đánh dấu unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Phiên cục bộ chỉ ghi lượt này, không nhận là transcript đầy đủ."
+    }
+  ],
+  "created_at": "2026-11-24T00:56:22.165+07:00",
+  "event_count": 1,
+  "last_event_hash": "aba953eb1160c3b0fe3f0f4a23f9db9d58ad7dab0f45fa891407abf07f40b117",
+  "attachments": [],
+  "segment_count": 0
+}
