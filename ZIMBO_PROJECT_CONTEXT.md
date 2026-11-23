@@ -4079,3 +4079,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **Việc đang làm:** Bắt đầu đường chạy online tối thiểu bằng scene/prefab riêng để thử kết nối Dedicated Server và Client, Server tạo NetworkObject Player, Client gửi move input, Server xác minh và broadcast vị trí. Sau khi Unity thử được mới mở rộng vào gameplay hiện hữu. Nền CORE-02 Entity Registry trước đây chỉ là định danh, không thay thế thẩm quyền Server hoặc transport.
 
 **An toàn nhánh:** `main` chỉ cho code Unity người dùng kiểm thử/cho phép commit; `ai-context` dùng cho GDD/Context/Roadmap; mỗi tin nhắn được lưu trên `feature/ai-project-memory` theo quy tắc.
+
+
+## 24/11/2026 — ONLINE-00 ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN CHẠY ỔN, CHUYỂN ONLINE-01
+
+**[XÁC NHẬN NGƯỜI DÙNG]** Sau khi nhận hướng dẫn sửa lỗi Inspector Unity và cảnh báo hàng đợi Unity Transport, người dùng báo: “oke nó hoạt động ổn không lỗi gì xuất hiện ở console”. Đánh dấu **ONLINE-00 hoạt động ổn theo thử nghiệm của người dùng**, không tự khẳng định đã chạy test tự động, nhiều máy/mạng thật, kiểm thử tải hoặc bảo mật công khai.
+
+**[GIT/WORKFLOW]** Mã nguồn `ZimboNetcodeBootstrap.cs`, `ZimboOnlinePlayerMotor.cs` và Scene test được gửi trong chat và chạy ở máy người dùng; **chưa có bằng chứng đã commit code lên `main`**. Đề xuất commit `feat(network): establish NGO dedicated server and authoritative player movement test`, người dùng tự commit sau khi xác nhận. AI không tự commit Unity.
+
+**[BƯỚC TIẾP]** ONLINE-01: tích hợp chính prefab Player Zimbo.exe (sử dụng bản sao để kiểm thử, không làm hỏng Player/World Scene hiện tại) vào NGO bằng `NetworkObject` + bridge RPC. Client gửi vector hướng di chuyển/hướng ngắm; Server giới hạn input và áp dụng vào `ZimboPlayerMovement` hiện có để CharacterController, tốc độ/WD, animation chạy trên Server; Client hiển thị position/aim và camera local. Combat/HP/Inventory chưa được coi là server-authoritative trong bước đầu; không dùng test scene hoặc prefab có `ZimboPlayerHealth` trùng SaveKey để giả định multiplayer đã xong.
+
+**[BẢO TOÀN GDD ONLINE]** Dedicated authoritative server, NGO 2.x + Unity Transport; client không tự gửi damage, HP, vật phẩm, XP. Mọi cơ chế multiplayer còn lại theo các milestone ONLINE-02 đến ONLINE-05.
