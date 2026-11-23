@@ -4042,3 +4042,29 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[ĐÃ KIỂM TRA MAIN]** Trong Assets/_Project/Prefabs/Chunks có duy nhất Chunk.prefab. Root Chunk có Ground/Base, Ground/Grass, Objects, kích thước 16x16 theo M07/1, đi cùng world layout. Có prefab object rời Barrel_blue_1, Bush_2_Green, nhiều cây. Asset PostApocalypse_AssetPack_v1.1.2 trong repo có Tiles/Buildings/Buildings_beige/dark/gray/white_TileSet.png, Roof_TileSet.png, Objects/Buildings/door, vents, entrance etc, Objects/Windows/window sprites. Chưa có prefab building hoàn chỉnh trong Prefabs/Buildings. Không phát sinh art mới là điều kiện kỹ thuật để test, có thể dựng bằng asset đang có.
 
 **[HƯỚNG DẪN TIẾP THEO]** Giữ Chunk.prefab gốc/ID chunk_grass_01 không đổi để không phá Save cũ; duplicate thành Chunk_Grass_Forest.prefab và Chunk_Grass_Ruins.prefab. Dựng Forest bằng prefab cây/bụi dưới Objects, không chắn mép. Dựng PF_RuinSmall_01 trong Prefabs/Buildings bằng sprites/TileSet building/tường/mái/cửa từ asset và collider 3D trên NavObstacle, SpriteRenderer Lit Default/Order0, tôn trọng XZ/3D depth. Đặt trong Objects của Ruins, tránh vật thể chắn đường mép Chunk. Ba loại mặc định bốn mã cạnh open để test seam; đặt ID/weight riêng trong Chunk Manager sau khi nội dung xong. Không làm tương tác/phá hủy giả/placeholder, M08 bổ sung lifecycle thực. Bảo toàn Save ID cũ, chỉ commit sau khi user nghiệm thu.
+
+
+## 24/11/2026 — KHẮC PHỤC COMMIT NHẬT KÝ AI SAI NHÁNH `main` VÀ XÁC NHẬN CODE CORE-01
+
+**[NGƯỜI DÙNG YÊU CẦU]** Xóa các commit nhật ký AI bị đưa nhầm vào `main`, **giữ nguyên các commit code của người dùng**, rồi cập nhật lại tài liệu trên `ai-context`.
+
+**[ĐÃ ĐỐI CHIẾU LỊCH SỬ GIT]**
+- Commit code CORE-01 của người dùng: `c49b14552dc9ed467a006cf1aea23d1f69bd2a0e`, thông điệp `feat(world): add seed-based chunk navigation and preserve Zimbo AI states across unload`; parent là `92fc1b2a55a749cf5e0fc72c359d844a40470e86`.
+- Các commit do AI ghi nhầm vào `main`: `5750312520cc8f59719cec5e1135fc3270b68e04`, `accdd0659566a22473bb6e577a0803e8904c66c3`, `26bbefd77071a151190c5d07fa4b61a8e578bd48`, `8fcdfcc4d3dea2d3c88de3e3d13b1956289822ca`.
+- Merge `a42a9769f936b10aca4479ad98976b3fb0c7921a` nhập nhánh nhật ký vào nhánh chứa commit code `c49b145`. Phép so sánh `c49b145...8fcdfcc` chỉ thay đổi duy nhất `Docs/ChatLogs/2026-11-23-core01-chunk-dormancy.md`; không có thay đổi source, prefab hay asset Unity mới được đưa vào bởi các commit AI.
+
+**[ĐÃ THỰC HIỆN VÀ XÁC MINH]**
+- Sau khi kiểm tra đúng HEAD trước khi sửa, đã cập nhật ref `main` bằng **force-with-lease có `expected_sha`** từ `8fcdfcc4d3dea2d3c88de3e3d13b1956289822ca` về chính `c49b14552dc9ed467a006cf1aea23d1f69bd2a0e`.
+- Đọc lại GitHub xác minh HEAD `main` **đúng `c49b145`**; SHA commit code của người dùng được bảo toàn **nguyên vẹn**, không phải commit tái tạo.
+- Các commit nhật ký AI và merge chỉ mang file AI không còn thuộc lịch sử nhánh `main`. File nhật ký riêng AI không còn trên HEAD `main`. Điều này **không đồng nghĩa xóa vĩnh viễn đối tượng Git ở mọi ref/reflog**.
+- Không ghi đè, xóa hoặc thay đổi mã nguồn Unity; không chỉnh GDD hay luật gameplay.
+
+**[NGUỒN VÀ NHÁNH ĐÚNG — QUY TẮC ĐÃ CÓ TỪ TRƯỚC]** Tuân thủ `AI_PROJECT_WORKING_RULES.md` §§10A–10E:
+- `main` chỉ chứa dự án Unity thật; **cấm tài liệu/nội dung AI nội bộ**.
+- `ai-context` là nguồn chính thức của GDD, quy tắc, hồ sơ dự án, tiến độ và bàn giao.
+- `feature/ai-project-memory/AI-Memory/` là nơi ghi sự kiện từng tin nhắn, mỗi tin nhắn commit riêng theo nguồn có thật; không trộn nhật ký thô vào `ai-context`.
+- Không tự ghi mã Unity lên `main` nếu không có quyền cụ thể; mọi commit code gameplay do người dùng quản lý. Đoạn này là **sự kiện khắc phục đã thực hiện**, không sửa hay thay thế các điều khoản của file quy tắc.
+
+**[TÌNH TRẠNG CORE-01]** Commit `c49b145` chứa Navigation Baker, dữ liệu điều hướng Chunk theo Seed, `ZimboWorldNavigation`, `ZimboEnemyChunkDormancy`, cập nhật `ZimboAxeCombat`, các prefab và Scene liên quan. Đã xác minh có trong Git; **không tuyên bố đã chạy lại Unity Play Mode hoặc kiểm thử hồi quy trong lượt khắc phục Git này**.
+
+**[LƯU Ý MÁY LOCAL]** Vì remote `main` đã được chỉnh lịch sử theo yêu cầu, máy local từng pull merge `a42a976` hoặc các commit nhật ký cần `git fetch origin` và kiểm tra `git status`/lịch sử trước khi đồng bộ. Không dùng `git pull` thông thường một cách mù quáng và không dùng `git reset --hard` khi còn thay đổi local chưa sao lưu.
