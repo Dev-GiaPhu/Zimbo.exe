@@ -194,3 +194,19 @@ Mốc kế tiếp (chỉ khi mọi cổng đạt):
 - File roadmap này có thể được cập nhật khi triển khai, nhưng trạng thái **ĐẠT** chỉ theo bằng chứng test và xác nhận thực tế.
 - Nếu người dùng nói "tiếp", AI phải tiếp tục **mốc hiện tại đang mở**, đọc nguồn cần thiết và gửi đầu ra triển khai thực; không tự phát chuỗi câu hỏi GDD hoặc yêu cầu test lại phần đã xác nhận.
 - Hai file code World Time/Save đã được gửi qua chat **không tự xuất hiện trên main**. Không khẳng định đã commit code Unity, không đưa bản nháp gameplay vào `ai-context`, và không lấy việc commit roadmap để tuyên bố M01 xong.
+
+
+## Điều chỉnh lộ trình do lựa chọn Online (24/11/2026)
+
+**[ƯU TIÊN MỚI]** Người dùng đổi scope sang Online Dedicated Server (NGO 2.x). Mọi mốc Single-player-only trước đó cần được hiểu là lịch sử/bước tham khảo; không tiếp tục thêm gameplay dựa trên quyền kiểm soát từ Client.
+
+| Giai đoạn | Mục tiêu và điều kiện nghiệm thu |
+|---|---|
+| ONLINE-00 — Nền kết nối | Cài Netcode for GameObjects 2.x và Unity Transport; chạy **Dedicated Server** riêng; ít nhất một Client kết nối thật; Server tạo NetworkObject Player và quyết định vị trí từ Input client; Client chỉ render. Đây là scene kiểm thử, không phải game hoàn chỉnh. |
+| ONLINE-01 — Player hiện hữu | Tách `ZimboPlayerMovement`, input/visual và gameplay state; Player hiện hữu do Server spawn và mô phỏng; NetworkObject có ID, ownership, respawn được quản lý; không cho script local cũ thay đổi state. |
+| ONLINE-02 — World + AI | WorldId/Seed và WorldTime do Server quản lý; Chunk server tính theo tập người chơi; Zimbo AI, Dormancy, Spawn chỉ server; Client nhận snapshot và biểu diễn. |
+| ONLINE-03 — Combat + Progression | Damage, HP, weapon/ammo, Loot, Inventory, XP, Level, cards, item transactions chỉ do Server quyết định; validate request, chống trùng giao dịch và đồng bộ. |
+| ONLINE-04 — Persistence/Auth | Backend xác thực phiên, phân quyền tham gia World, lưu bền vững giao dịch/World, reconnect và kiểm thử độ tin cậy; không để Client có khóa DB. |
+| ONLINE-05 — Độ ổn định | Multi-client tests, lag/loss/reconnect, concurrency, cheat-resilience, tải/chunk streaming, build/deploy dedicated server. |
+
+**Giữ nguyên** các mốc gameplay về Zimbo Spawner, Inventory, HouseCell, XP và Blood Moon; chuyển chúng về sau những nền tảng online tương ứng, không bỏ GDD và không tự thêm framework mạng khác. Chưa nghiệm thu phần Online nào cho đến khi người dùng kiểm thử.

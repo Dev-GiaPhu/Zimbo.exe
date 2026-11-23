@@ -4068,3 +4068,14 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[TÌNH TRẠNG CORE-01]** Commit `c49b145` chứa Navigation Baker, dữ liệu điều hướng Chunk theo Seed, `ZimboWorldNavigation`, `ZimboEnemyChunkDormancy`, cập nhật `ZimboAxeCombat`, các prefab và Scene liên quan. Đã xác minh có trong Git; **không tuyên bố đã chạy lại Unity Play Mode hoặc kiểm thử hồi quy trong lượt khắc phục Git này**.
 
 **[LƯU Ý MÁY LOCAL]** Vì remote `main` đã được chỉnh lịch sử theo yêu cầu, máy local từng pull merge `a42a976` hoặc các commit nhật ký cần `git fetch origin` và kiểm tra `git status`/lịch sử trước khi đồng bộ. Không dùng `git pull` thông thường một cách mù quáng và không dùng `git reset --hard` khi còn thay đổi local chưa sao lưu.
+
+
+## 24/11/2026 — CHUYỂN HƯỚNG SANG ONLINE, DÙNG UNITY NETCODE FOR GAMEOBJECTS
+
+**Nguồn:** Người dùng xác nhận “làm online. bây giờ bắt đầu làm tiếp đi. nhớ code để làm online”, bổ sung “dùng notcode” (= Netcode for GameObjects trong ngữ cảnh). **Quyết định mới này thay thế giả định Q110 V1 chỉ Single-player**; các quyết định gameplay còn lại trong GDD vẫn giữ trừ phần xung đột khi nhiều người chơi cùng một World.
+
+**Kiến trúc phải tuân thủ:** Dedicated Authoritative Game Server; Unity Client chỉ gửi Input/Intent và hiển thị. Server duyệt chuyển động, vật lý/tương tác, AI/Combat Zimbo, HP, Inventory/Loot, XP/Level, Spawn, World time/Chunk và persistent state. NGO 2.x + Unity Transport trên Unity 6000.0.x. Tránh Host/Player-authoritative làm mô hình sản phẩm. Authentication, database backend, persistence và server deployment sẽ là các giai đoạn cần làm; không khẳng định đã có.
+
+**Việc đang làm:** Bắt đầu đường chạy online tối thiểu bằng scene/prefab riêng để thử kết nối Dedicated Server và Client, Server tạo NetworkObject Player, Client gửi move input, Server xác minh và broadcast vị trí. Sau khi Unity thử được mới mở rộng vào gameplay hiện hữu. Nền CORE-02 Entity Registry trước đây chỉ là định danh, không thay thế thẩm quyền Server hoặc transport.
+
+**An toàn nhánh:** `main` chỉ cho code Unity người dùng kiểm thử/cho phép commit; `ai-context` dùng cho GDD/Context/Roadmap; mỗi tin nhắn được lưu trên `feature/ai-project-memory` theo quy tắc.
