@@ -674,6 +674,7 @@ GameObject:
   - component: {fileID: 5175525351206690214}
   - component: {fileID: 5349194208826425335}
   - component: {fileID: -4719851678135721471}
+  - component: {fileID: -7768415175232948825}
   m_Layer: 0
   m_Name: ZimboOnlinePlayer
   m_TagString: Untagged
@@ -986,3 +987,44 @@ MonoBehaviour:
   equipment: {fileID: 1585707759944869619}
   requestCooldownSeconds: 0.08
   logEquipmentChanges: 0
+--- !u!114 &-7768415175232948825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57629d966ae58d8627c8a3b12eeb7a70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  weaponVisual: {fileID: 4108286900492116102}
+  playerMovement: {fileID: 1357920730838551796}
+  equipment: {fileID: 1585707759944869619}
+  akProjectilePrefab: {fileID: 8308998945344038886, guid: ae75386e432bc470cba2a98ab7b1fb2b, type: 3}
+  pistolProjectilePrefab: {fileID: 4908960813871139836, guid: c1321ca09d5e14af9ad52872e18c7349, type: 3}
+  shotgunProjectilePrefab: {fileID: 3569040891950392757, guid: f59d502fc82b5467cab55366b45891a8, type: 3}
+  flashDownPrefab: {fileID: 494776690386985018, guid: b9a12585c110144eebd1f2888aca9bc6, type: 3}
+  flashUpPrefab: {fileID: 1038740840445875294, guid: 2a04d578c7b2146bb88d3f2c08c20fff, type: 3}
+  flashLeftPrefab: {fileID: 1413156015771811717, guid: a06f14686c72d43cc8ca89154c500160, type: 3}
+  flashRightPrefab: {fileID: 4106207212315281476, guid: 9fde18a27e14746fdaa3321ce1885089, type: 3}
+  enableAKProjectiles: 1
+  enablePistolProjectiles: 1
+  enableShotgunProjectiles: 1
+  enableMeleeHits: 1
+  meleeHitArc: 110
+  projectileSpeed: 15
+  projectileCollisionRadius: 0.045
+  projectileHitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  enableReload: 1
+  clientInputRate: 20
+  maxAcceptedInputsPerSecond: 40
+  inputTimeoutSeconds: 0.3
+  enableMuzzleFlash: 1
+  showCosmeticProjectiles: 1
+  showAmmoDebugHUD: 1
+  logServerCombat: 0
