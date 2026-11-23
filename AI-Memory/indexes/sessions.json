@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 8,
+  "session_count": 9,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -164,6 +164,30 @@
         {
           "kind": "historical_capture_gap",
           "reason": "Phiên ghi bắt đầu ở tin nhắn này; không tuyên bố đã ghi toàn bộ lịch sử chat."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261124-next-core02-001",
+      "session_path": "conversations/2026/11/24/local-20261124-next-core02-001",
+      "platform": "chatgpt",
+      "title": "Tiếp tục CORE-02 sau commit CORE-01",
+      "created_at": "2026-11-24T00:33:39.299+07:00",
+      "event_count": 1,
+      "last_event_hash": "c8fb5e87410ba10a4b6e1bc6b0dfedc21a4fec8d70397336da801c839a590cb9",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Thiếu ID và thời gian gửi gốc, sử dụng ID cục bộ và recorded_at."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Không có thông tin xác thực owner/member, giữ unattributed."
+        },
+        {
+          "kind": "historical_capture_gap",
+          "reason": "Phiên chỉ ghi tin nhắn của lượt hiện tại, không gắn nhãn đã ghi toàn bộ lịch sử."
         }
       ]
     }
