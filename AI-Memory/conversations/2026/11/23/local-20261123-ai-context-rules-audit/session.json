@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261123-ai-context-rules-audit",
+  "title": "Kiểm tra quy tắc và phân nhánh AI context",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID tin nhắn/cuộc trò chuyện và thời điểm phát hành gốc; occurred_at=null, sử dụng ID cục bộ."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Không có metadata xác thực owner/member; người gửi được ghi unattributed."
+    },
+    {
+      "kind": "historical_capture_gap",
+      "reason": "Chỉ ghi sự kiện tin nhắn quan sát được trong lượt hiện tại; các tin nhắn trước đó trong cùng cuộc trò chuyện chưa được ghi vào phiên này."
+    }
+  ],
+  "created_at": "2026-11-23T23:42:45.355+07:00",
+  "event_count": 1,
+  "last_event_hash": "4ff74242dd4dcc434a7815933a0b94f90ba7f2d341172297af24b3d971eb6796",
+  "attachments": [],
+  "segment_count": 0
+}
