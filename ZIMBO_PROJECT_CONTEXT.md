@@ -4112,3 +4112,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[VIỆC TIẾP THEO]** ONLINE-03/1 — chuyển Weapon Combat sang Server-authoritative, dùng NGO trên prefab Player Online, giữ Offline Combat cũ nguyên trạng. Client gửi chỉ input bắn/nạp; Server xác minh ownership, equipped weapon, đạn, fire rate, reload, hit/damage, recoil. Broadcast animation/VFX cho Client. Hiện `ZimboProjectile` phiên bản cũ chạy SphereCast/damage; chỉ instantiate nó bên **Server**, Client tuyệt đối không chạy collision/damage của script đó. Các projectile cosmetic nếu thêm phải hoàn toàn không gây damage. Không đánh dấu Online combat hoàn chỉnh trước khi tích hợp Bat shockwave, impacts/grass VFX và Enemy/World authoritative qua mạng; player health per-player/Save chưa giải quyết.
 
 **[AN TOÀN NHÁNH]** `main`: user commit Unity code sau test; `ai-context`: lưu bối cảnh; `feature/ai-project-memory`: nhật ký hội thoại, không gửi vào main.
+
+
+## 24/11/2026 — ONLINE-03/1 SERVER-AUTHORITATIVE WEAPON COMBAT ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN
+
+**[NGƯỜI DÙNG XÁC NHẬN]** Người dùng thông báo nguyên văn: “**ONLINE-03/1 — Chuyển chiến đấu sang Server**. đã hoạt động đúng”. Đánh dấu **ONLINE-03/1 [ĐÃ TEST UNITY LOCAL THEO NGƯỜI DÙNG]**: chuyển logic chiến đấu vũ khí sang Server bằng Netcode for GameObjects đã hoạt động đúng trong phạm vi người dùng kiểm tra. Không suy diễn đã hoàn tất tất cả HP, chống gian lận, AI/World multiplayer, Bat shockwave, impact/grass VFX trên mạng hoặc kiểm thử tải/lag/reconnect.
+
+**[MỐC CHECKPOINT]** Đề xuất người dùng tự commit gameplay trên `main` với thông điệp `feat(network): implement server-authoritative weapon combat` sau khi xác minh các file của phiên này. AI không commit code/asset lên `main`. Tại thời điểm ghi hồ sơ **chưa có xác nhận người dùng đã commit riêng ONLINE-03/1**.
+
+**[TIẾP THEO]** Tiếp tục ONLINE-03/2 — HP và damage nhiều Player dưới thẩm quyền Server: mỗi Player có HP riêng và lifecycle spawn/despawn an toàn; chỉ Server được phép ghi HP/áp sát thương và xử lý death; Owner và observers nhận trạng thái HP/VFX phù hợp, không tạo hai health component hoặc SaveKey dùng chung. Phải đọc bản mới nhất tại Unity local của `ZimboOnlineWeaponCombat.cs`, `ZimboOnlinePlayerBridge.cs`, `ZimboPlayerHealth.cs` và dependencies trước khi thay mã, bởi các file online mới có thể chưa có trên `main`. Chỉ đánh dấu ONLINE-03/2 hoàn thành sau khi user kiểm thử. Nhánh `ai-context` chỉ dùng để cập nhật hồ sơ; không cập nhật GDD vì không có quyết định thiết kế mới.
