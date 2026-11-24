@@ -4203,3 +4203,12 @@ Người dùng chọn phương án D: Khác / Chưa quyết định. Chưa có c
 **[TEST CẦN THỰC HIỆN]** Sau khi Unity compile sạch: (1) 2 Player cùng Spawn, Zimbo chọn Player nhìn thấy gần nhất; (2) đang nhìn Player A, Player B chạy lại gần nhưng A vẫn còn thấy thì giữ A; (3) A khuất tầm nhìn, B đang thấy thì chuyển sang B; (4) A chết khi B còn sống thì bỏ A và chọn B nếu nhìn thấy; (5) A disconnect thì không giữ Transform cũ, chọn Player còn sống; (6) tất cả Player chết/disconnect thì Zimbo ngừng truy đuổi; (7) nhiều Zimbo nhận cảnh báo cùng một Player thì pack following vẫn nhận đúng cùng target, không relay cảnh báo và không đuổi chính xác theo vị trí Player của đồng loại; (8) Scene Offline giữ nguyên cách hoạt động. Kiểm tra Console không có lỗi và test lại reconnect/late join.
 
 **[CÒN MỞ]** Đây mới là ONLINE-02/2A — registry và chọn mục tiêu. Chưa đồng bộ AwarenessIndicator (!/?), projectile rìu, Big shockwave, Chunk/World streaming authoritative, Save/Load nhiều Player, persistence hoặc production anti-cheat. Chưa đánh dấu ONLINE-02 hoàn thành.
+
+
+## 24/11/2026 — SỬA 3 UNITY WARNING NGO 2.14 (CHƯA TEST)
+
+Người dùng báo warnings sau khi dán code local reconnect/resume: (1) `Assets/_Project/Scripts/Network/ZimboOnlinePlayerBridge.cs` các dòng 745 và 765: `CS0618 NetworkObject.IsSceneObject` obsolete, NGO 2.14 hướng dẫn dùng `NetworkObject.InScenePlaced`; (2) `ZimboNetcodeBootstrap.cs` dòng 63: `CS0414 autoStartDedicatedServer` assigned but never used do chỉ đọc dưới `#if UNITY_SERVER`.
+
+**[ĐÃ GỬI CODE NGUYÊN FILE TRONG CHAT — CHƯA TEST UNITY]** Thay toàn bộ hai script local `ZimboOnlinePlayerBridge.cs` và `ZimboNetcodeBootstrap.cs`. Trong PlayerBridge chỉ thay hai chỗ `IsSceneObject` bằng bool `InScenePlaced`, giữ đăng ký token phiên PlayerPrefs, lưu vị trí server-side, input/animation/camera/cleanup; không làm thay đổi Prefab. Trong Bootstrap đưa việc đọc trường `autoStartDedicatedServer` ra ngoài `#if UNITY_SERVER`: `if (!autoStartDedicatedServer) return;` rồi trong `#if UNITY_SERVER` mới gọi `StartDedicatedServer()`; giữ AutoReconnect, UI OnGUI, các callbacks, Inspector và lập trình trạng thái.
+
+Đã đối chiếu GitHub main gần nhất vẫn `1dd0a5f`, các bản code reconnect mà user đang compile là local/chưa commit; không được ghi rằng main đã cập nhật. **Chưa biên dịch Unity**, chỉ dự kiến giải quyết ba warning do user nêu; cần người dùng báo Console và thực nghiệm reconnect. Không yêu cầu commit trước test.
