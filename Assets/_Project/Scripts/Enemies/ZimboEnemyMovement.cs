@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -21,6 +22,7 @@ using UnityEngine.AI;
 /// - Không cấp vị trí chính xác của Player cho Zimbo chỉ bám đàn.
 /// - Có thời gian duy trì bám đàn khi tầm nhìn gián đoạn.
 /// - Phát hiện Player 360 độ trong một bán kính gần tùy chỉnh.
+/// - Hỗ trợ nhiều Player Online do Server quản lý.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(NavMeshAgent))]
@@ -48,6 +50,13 @@ public class ZimboEnemyMovement : MonoBehaviour
         "ZimboPlayerMovement trong Scene."
     )]
     [SerializeField] private Transform target;
+
+    // Chỉ dùng để nhận biết Enemy đang chạy trong Network Session.
+    private NetworkObject networkObject;
+
+    // Bộ đệm tái sử dụng để đọc Player Online, tránh cấp phát mỗi lần quét.
+    private readonly List<ZimboOnlinePlayerRegistry.PlayerEntry> onlinePlayerBuffer =
+        new List<ZimboOnlinePlayerRegistry.PlayerEntry>(8);
 
     [Header("2. Di chuyển và NavMesh")]
 
@@ -526,6 +535,7 @@ public class ZimboEnemyMovement : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         agent = GetComponent<NavMeshAgent>();
+        networkObject = GetComponent<NetworkObject>();
         pathProbe = new NavMeshPath();
 
         agent.updatePosition = false;
@@ -694,11 +704,22 @@ public class ZimboEnemyMovement : MonoBehaviour
         if (!target)
             return false;
 
-        if (!targetHealth)
+        if (IsOnlineServerAI())
         {
-            targetHealth =
-                target.GetComponent<ZimboPlayerHealth>();
+            if (!ZimboOnlinePlayerRegistry.TryGetServerPlayer(
+                target,
+                out ZimboOnlinePlayerRegistry.PlayerEntry onlinePlayer) ||
+                !onlinePlayer.IsValid)
+            {
+                return false;
+            }
+
+            targetHealth = onlinePlayer.LegacyHealth;
+            return true;
         }
+
+        if (!targetHealth)
+            targetHealth = target.GetComponent<ZimboPlayerHealth>();
 
         return !targetHealth || !targetHealth.IsDead;
     }
@@ -746,8 +767,16 @@ public class ZimboEnemyMovement : MonoBehaviour
     /// </summary>
     private bool CheckPlayerVisible()
     {
+        return CheckPlayerVisible(target);
+    }
+
+    private bool CheckPlayerVisible(Transform playerTarget)
+    {
+        if (!playerTarget)
+            return false;
+
         Vector3 flat =
-            Flat(target.position - transform.position);
+            Flat(playerTarget.position - transform.position);
 
         float distance = flat.magnitude;
 
@@ -756,15 +785,12 @@ public class ZimboEnemyMovement : MonoBehaviour
             near360DetectionRadius > 0f &&
             distance <= near360DetectionRadius;
 
-        // Phạm vi gần độc lập với Detection Range.
-        // Nếu không ở vùng gần, tiếp tục giới hạn nhìn xa.
         if (distance < 0.0001f ||
             (!insideNearRadius && distance > detectionRange))
         {
             return false;
         }
 
-        // Chỉ áp dụng góc nhìn khi Player ngoài vùng gần.
         if (!insideNearRadius)
         {
             Vector3 forward = Flat(LookDirection);
@@ -785,12 +811,11 @@ public class ZimboEnemyMovement : MonoBehaviour
                 return false;
         }
 
-        // Cả hai vùng đều phải có đường nhìn hợp lệ.
         Vector3 origin =
             transform.position + Vector3.up * eyeHeight;
 
         Vector3 aimPoint =
-            target.position + Vector3.up * playerViewHeight;
+            playerTarget.position + Vector3.up * playerViewHeight;
 
         Vector3 ray = aimPoint - origin;
         float length = ray.magnitude;
@@ -807,8 +832,6 @@ public class ZimboEnemyMovement : MonoBehaviour
             QueryTriggerInteraction.Ignore
         );
 
-        // Nếu bộ đệm đầy, không coi là nhìn thấy
-        // vì có thể còn vật cản chưa được ghi nhận.
         if (hitCount >= visionHits.Length)
             return false;
 
@@ -819,16 +842,15 @@ public class ZimboEnemyMovement : MonoBehaviour
             if (!hit)
                 continue;
 
-            // Collider chính Zimbo không che tầm nhìn bản thân.
             if (hit == transform || hit.IsChildOf(transform))
                 continue;
 
-            // Collider Player không phải vật cản.
-            if (hit == target || hit.IsChildOf(target))
+            if (hit == playerTarget ||
+                hit.IsChildOf(playerTarget))
+            {
                 continue;
+            }
 
-            // Bỏ qua Collider của Zimbo đồng loại nếu được bật.
-            // Không hề tắt va chạm vật lý của Collider đó.
             if (ignoreAlliedBodiesForVision)
             {
                 ZimboEnemyMovement ally =
@@ -838,7 +860,6 @@ public class ZimboEnemyMovement : MonoBehaviour
                     continue;
             }
 
-            // Vật cản môi trường vẫn chặn tia nhìn.
             return false;
         }
 
@@ -1214,18 +1235,21 @@ public class ZimboEnemyMovement : MonoBehaviour
             return;
         }
 
-        // Transform nguồn chỉ dùng để nhận diện Player.
-        bool playerNoise = TryAssignPlayerFromNoise(noise.source);
-
-        if (playerNoise)
-            lastPlayerCueTime = Time.time;
-
+        // Khi đang trực tiếp nhìn thấy một Player, tiếp tục ưu tiên
+        // mục tiêu đó. Tiếng động của Player khác không làm AI đổi
+        // mục tiêu ngay trong lúc đang truy đuổi và còn tầm nhìn.
         if (CurrentMode == AwarenessMode.Chasing &&
             CanSeePlayer &&
             IsPlayerStillVisibleNow())
         {
             return;
         }
+
+        // Transform nguồn chỉ dùng để nhận diện Player phát ra tiếng.
+        bool playerNoise = TryAssignPlayerFromNoise(noise.source);
+
+        if (playerNoise)
+            lastPlayerCueTime = Time.time;
 
         // Đang bám đàn thì không rời đàn vì một tiếng động
         // mới, kể cả tín hiệu phát ra từ Player.
@@ -1283,12 +1307,28 @@ public class ZimboEnemyMovement : MonoBehaviour
         ZimboPlayerMovement player =
             noiseSource.GetComponentInParent<ZimboPlayerMovement>();
 
-        if (!player || !player.isActiveAndEnabled)
+        if (!player || !player.gameObject.activeInHierarchy)
+            return false;
+
+        if (IsOnlineServerAI())
+        {
+            if (!ZimboOnlinePlayerRegistry.TryGetServerPlayer(
+                player.transform,
+                out ZimboOnlinePlayerRegistry.PlayerEntry onlinePlayer) ||
+                !onlinePlayer.IsValid)
+            {
+                return false;
+            }
+
+            AssignOnlineTarget(onlinePlayer);
+            return true;
+        }
+
+        if (!player.isActiveAndEnabled)
             return false;
 
         target = player.transform;
         targetHealth = target.GetComponent<ZimboPlayerHealth>();
-
         return !targetHealth || !targetHealth.IsDead;
     }
 
@@ -1313,6 +1353,23 @@ public class ZimboEnemyMovement : MonoBehaviour
             IsPlayerStillVisibleNow())
         {
             return;
+        }
+
+        // Trong Online, chia sẻ danh tính Player mà cá thể gửi
+        // cảnh báo đang trực tiếp nhìn thấy. Receiver vẫn chỉ dùng
+        // reportedPosition + bán kính nghi ngờ để điều tra, không
+        // dùng tọa độ chính xác này làm đích truy đuổi.
+        if (IsOnlineServerAI() &&
+            signal.sender &&
+            signal.sender.CanSeePlayer &&
+            signal.sender.Target &&
+            ZimboOnlinePlayerRegistry.TryGetServerPlayer(
+                signal.sender.Target,
+                out ZimboOnlinePlayerRegistry.PlayerEntry alertedPlayer) &&
+            alertedPlayer.IsValid)
+        {
+            AssignOnlineTarget(alertedPlayer);
+            lastPlayerCueTime = Time.time;
         }
 
         // Đã có người dẫn đàn còn hiệu lực thì tiếp tục bám đàn.
@@ -1732,8 +1789,35 @@ public class ZimboEnemyMovement : MonoBehaviour
     // TÌM PLAYER
     // ========================================
 
+    private bool IsOnlineServerAI()
+    {
+        if (!networkObject)
+            networkObject = GetComponent<NetworkObject>();
+
+        NetworkManager manager = NetworkManager.Singleton;
+
+        return networkObject &&
+               networkObject.IsSpawned &&
+               manager != null &&
+               manager.IsListening &&
+               manager.IsServer;
+    }
+
     private void FindPlayerIfNeeded()
     {
+        if (IsOnlineServerAI())
+        {
+            if (Time.time < nextPlayerSearchTime)
+                return;
+
+            nextPlayerSearchTime =
+                Time.time + Mathf.Max(0.05f, visionCheckInterval);
+
+            RefreshOnlinePlayerTarget();
+            return;
+        }
+
+        // Offline giữ nguyên hành vi cũ: chỉ tìm khi target trống.
         if (target)
             return;
 
@@ -1748,10 +1832,153 @@ public class ZimboEnemyMovement : MonoBehaviour
         if (player)
         {
             target = player.transform;
-
-            targetHealth =
-                target.GetComponent<ZimboPlayerHealth>();
+            targetHealth = target.GetComponent<ZimboPlayerHealth>();
         }
+    }
+
+    private void RefreshOnlinePlayerTarget()
+    {
+        ZimboOnlinePlayerRegistry.CopyServerPlayersTo(onlinePlayerBuffer);
+
+        ZimboOnlinePlayerRegistry.PlayerEntry currentPlayer = default;
+        bool hasCurrentPlayer = false;
+
+        for (int i = 0; i < onlinePlayerBuffer.Count; i++)
+        {
+            ZimboOnlinePlayerRegistry.PlayerEntry candidate = onlinePlayerBuffer[i];
+            if (!candidate.IsRegistered || candidate.Transform != target)
+                continue;
+
+            currentPlayer = candidate;
+            hasCurrentPlayer = true;
+            break;
+        }
+
+        bool currentTargetValid = hasCurrentPlayer && currentPlayer.IsValid;
+
+        if (currentTargetValid)
+        {
+            targetHealth = currentPlayer.LegacyHealth;
+            if (CheckPlayerVisible())
+                return;
+
+            CanSeePlayer = false;
+        }
+
+        ZimboOnlinePlayerRegistry.PlayerEntry nearestAlive = default;
+        ZimboOnlinePlayerRegistry.PlayerEntry nearestVisible = default;
+        float nearestAliveDistanceSqr = float.MaxValue;
+        float nearestVisibleDistanceSqr = float.MaxValue;
+
+        for (int i = 0; i < onlinePlayerBuffer.Count; i++)
+        {
+            ZimboOnlinePlayerRegistry.PlayerEntry candidate = onlinePlayerBuffer[i];
+            if (!candidate.IsValid)
+                continue;
+
+            Transform candidateTransform = candidate.Transform;
+            if (!candidateTransform)
+                continue;
+
+            float distanceSqr =
+                Flat(candidateTransform.position - transform.position).sqrMagnitude;
+
+            if (distanceSqr < nearestAliveDistanceSqr)
+            {
+                nearestAliveDistanceSqr = distanceSqr;
+                nearestAlive = candidate;
+            }
+
+            if (currentTargetValid && candidateTransform == target)
+                continue;
+
+            if (!CheckPlayerVisible(candidateTransform))
+                continue;
+
+            if (distanceSqr >= nearestVisibleDistanceSqr)
+                continue;
+
+            nearestVisibleDistanceSqr = distanceSqr;
+            nearestVisible = candidate;
+        }
+
+        if (nearestVisible.IsValid)
+        {
+            AssignOnlineTarget(nearestVisible);
+            return;
+        }
+
+        if (currentTargetValid)
+        {
+            AssignOnlineTarget(currentPlayer);
+            return;
+        }
+
+        if (nearestAlive.IsValid)
+        {
+            AssignOnlineTarget(nearestAlive);
+            return;
+        }
+
+        ClearOnlineTarget();
+    }
+
+    private void AssignOnlineTarget(
+        ZimboOnlinePlayerRegistry.PlayerEntry player)
+    {
+        if (!player.IsValid || !player.Transform)
+            return;
+
+        Transform nextTarget = player.Transform;
+        bool changed = target != nextTarget;
+
+        target = nextTarget;
+        targetHealth = player.LegacyHealth;
+
+        if (changed)
+            ResetTargetMemoryForNewPlayer();
+    }
+
+    private void ClearOnlineTarget()
+    {
+        bool hasStateToClear =
+            target ||
+            targetHealth ||
+            CanSeePlayer ||
+            IsFollowingPack ||
+            hasPersonallySeenPlayer ||
+            investigationIsPlayerRelated ||
+            CurrentMode != AwarenessMode.Wandering;
+
+        if (!hasStateToClear)
+            return;
+
+        target = null;
+        targetHealth = null;
+        ResetTargetMemoryForNewPlayer();
+    }
+
+    private void ResetTargetMemoryForNewPlayer()
+    {
+        CanSeePlayer = false;
+        IsFollowingPack = false;
+        packLeader = null;
+        hasPersonallySeenPlayer = false;
+        LastSeenPosition = Vector3.zero;
+        lastPlayerCueTime = float.NegativeInfinity;
+        lastConfirmedPackTime = float.NegativeInfinity;
+
+        if (CurrentMode == AwarenessMode.Chasing ||
+            CurrentMode == AwarenessMode.Searching ||
+            (CurrentMode == AwarenessMode.Investigating &&
+             investigationIsPlayerRelated))
+        {
+            ChangeMode(AwarenessMode.Wandering);
+            StopMoving();
+        }
+
+        investigationIsPlayerRelated = false;
+        nextVisionCheck = 0f;
     }
 
     private static Vector3 Flat(Vector3 value)

@@ -202,6 +202,14 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
 
             PublishServerHealth();
             UpdateServerCombatState();
+
+            // Chỉ Server đăng ký Player sau khi HP gốc đã được
+            // khởi tạo. AI Zimbo sẽ lấy danh sách từ registry này
+            // thay vì tự quét một Player đầu tiên trong Scene.
+            ZimboOnlinePlayerRegistry.Register(
+                this,
+                playerHealth
+            );
         }
         else
         {
@@ -523,6 +531,10 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        // Gỡ Player khỏi danh sách mục tiêu trước khi kết thúc
+        // vòng đời NetworkObject (disconnect/despawn).
+        ZimboOnlinePlayerRegistry.Unregister(this);
+
         syncedHealth.OnValueChanged -=
             OnHealthReplicated;
 
