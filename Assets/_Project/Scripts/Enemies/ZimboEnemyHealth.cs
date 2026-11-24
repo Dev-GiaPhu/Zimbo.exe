@@ -1,53 +1,39 @@
 
 using System;
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Quản lý HP, phản ứng bật lùi, trạng thái chết và hiệu ứng biến mất của Zimbo.
+/// Quản lý HP, Knockback, Death và biến mất của Zimbo.
+/// Giữ nguyên hoạt động Offline.
 ///
-/// Trách nhiệm của các thành phần liên quan:
-/// - ZimboEnemyMovement: điều khiển di chuyển và tìm đường khi Zimbo còn sống.
-/// - ZimboEnemyVisual: hiển thị sprite và phát animation chết.
-/// - NavMeshAgent: tính đường; CharacterController: xử lý dịch chuyển/va chạm.
-///
-/// Script này không tự gây sát thương cho Player, không xử lý AI nhận biết
-/// và không tự quyết định biến thể animation chết của từng đòn đánh.
-/// Các nguồn gây sát thương phải gọi TakeDamage(...) với thông số phù hợp.
+/// Online:
+/// - Chỉ Server được gây damage.
+/// - Báo thời điểm bắt đầu biến mất cho Network Bridge.
+/// - Server Despawn NetworkObject sau toàn bộ hiệu ứng.
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(250)]
 public class ZimboEnemyHealth : MonoBehaviour
 {
-    /// <summary>
-    /// Các cách hiển thị Zimbo biến mất sau khi animation chết hoàn tất.
-    /// Đây là hiệu ứng hình ảnh; kết thúc quá trình vẫn hủy GameObject.
-    /// </summary>
     public enum DisappearMode
     {
-        /// <summary>Không phát hiệu ứng biến mất; hủy sau thời gian giữ xác.</summary>
         None,
-
-        /// <summary>Thu nhỏ phần Visual theo thời gian.</summary>
         Scale,
-
-        /// <summary>Nhấp nháy SpriteRenderer theo thời gian.</summary>
         Blink,
-
-        /// <summary>Thu nhỏ và nhấp nháy đồng thời.</summary>
         ScaleAndBlink
     }
 
     [Header("1. Máu Zimbo (Health)")]
 
     [Tooltip(
-        "HP tối đa của Zimbo khi đối tượng được khởi tạo.\n" +
-        "Đơn vị: điểm máu (HP). Mặc định: 100 HP.\n" +
-        "Giá trị càng cao, Zimbo cần nhận nhiều sát thương hơn mới chết.\n" +
-        "Phải >= 1. CurrentHealth được đặt bằng giá trị này trong Awake.\n" +
-        "Thay đổi trong Inspector khi đang Play không tự đồng bộ lại " +
-        "CurrentHealth; đây là HP cơ sở, không phải thanh HP trực tiếp."
+        "HP tối đa khi Zimbo được khởi tạo.\n" +
+        "Đơn vị: điểm HP. Mặc định: 100.\n" +
+        "Phải lớn hơn hoặc bằng 1.\n" +
+        "HP hiện tại bắt đầu bằng MaxHP.\n" +
+        "Không tự thay đổi HP runtime khi sửa Inspector."
     )]
     [Min(1f)]
     [SerializeField] private float maxHealth = 100f;
@@ -55,36 +41,28 @@ public class ZimboEnemyHealth : MonoBehaviour
     [Header("2. Bật lùi khi trúng đòn (Knockback)")]
 
     [Tooltip(
-        "Bật/tắt hiệu ứng đẩy lùi Zimbo khi nhận sát thương mà vẫn sống.\n" +
-        "Bật: dùng hướng và lực do TakeDamage(...) truyền vào.\n" +
-        "Tắt: Zimbo vẫn mất HP và có thể chết, nhưng không bật lùi.\n" +
-        "Không ảnh hưởng knockback của Player hoặc giá trị sát thương.\n" +
-        "Đòn đánh không truyền hướng/lực hợp lệ sẽ không gây bật lùi."
+        "Bật/tắt Knockback khi Zimbo nhận damage.\n" +
+        "Chỉ có tác dụng khi Zimbo còn sống.\n" +
+        "Đòn đánh cần truyền hướng và lực hợp lệ.\n" +
+        "Không ảnh hưởng Knockback của Player."
     )]
     [SerializeField] private bool enableKnockback = true;
 
     [Tooltip(
-        "Thời gian tồn tại của một lần bật lùi.\n" +
-        "Đơn vị: giây. Mặc định: 0.15 giây.\n" +
-        "Tăng: Zimbo bị đẩy trong thời gian dài hơn; giảm: bật lùi ngắn hơn.\n" +
-        "Đặt 0 để bỏ qua bật lùi, dù Enable Knockback đang bật.\n" +
-        "Quãng đường thực tế còn phụ thuộc lực truyền vào và " +
-        "Knockback Falloff. Một đòn mới hợp lệ sẽ thay hướng/lực " +
-        "và bắt đầu lại thời gian bật lùi."
+        "Thời gian bật lùi của Zimbo.\n" +
+        "Đơn vị: giây. Mặc định: 0.15.\n" +
+        "0: không thực hiện Knockback.\n" +
+        "Đòn mới hợp lệ thay thế đòn Knockback đang chạy."
     )]
     [Min(0f)]
     [SerializeField] private float knockbackDuration = 0.15f;
 
     [Tooltip(
-        "Đường cong nhân vận tốc bật lùi theo tiến độ của một lần đẩy.\n" +
-        "Trục ngang X: thời gian chuẩn hóa 0 = bắt đầu, 1 = kết thúc.\n" +
-        "Trục dọc Y: hệ số nhân lực đẩy; 1 = 100%, 0 = dừng.\n" +
-        "Mặc định: giảm dần mượt từ 1 về 0 bằng EaseInOut.\n" +
-        "Kéo điểm đường cong lên làm đẩy mạnh hơn tại thời điểm đó; " +
-        "kéo xuống làm đẩy yếu hơn. Giá trị Y âm được ép về 0, " +
-        "còn Y > 1 có thể làm lực lớn hơn lực truyền vào.\n" +
-        "Chỉ có tác dụng khi Enable Knockback bật, Duration > 0 " +
-        "và đòn đánh truyền lực/hướng hợp lệ."
+        "Đường cong giảm vận tốc Knockback.\n" +
+        "X: tiến độ thời gian, từ 0 đến 1.\n" +
+        "Y: hệ số nhân lực Knockback.\n" +
+        "Mặc định giảm mượt từ 1 về 0.\n" +
+        "Giá trị âm được ép về 0 khi tính toán."
     )]
     [SerializeField]
     private AnimationCurve knockbackFalloff =
@@ -93,13 +71,11 @@ public class ZimboEnemyHealth : MonoBehaviour
     [Header("3. Thời gian sau animation chết (Death)")]
 
     [Tooltip(
-        "Thời gian giữ Zimbo nguyên trạng sau khi animation chết hoàn tất, " +
-        "trước khi bắt đầu biến mất hoặc bị hủy.\n" +
-        "Đơn vị: giây. Mặc định: 0.2 giây.\n" +
-        "Tăng: xác Zimbo còn nhìn thấy lâu hơn; giảm: biến mất sớm hơn.\n" +
-        "Đặt 0 để bỏ qua thời gian chờ thêm.\n" +
-        "Không rút ngắn thời lượng animation chết. Được tính sau khi " +
-        "ZimboEnemyVisual báo IsDeathFinished, không phải lúc HP về 0."
+        "Thời gian giữ hình ảnh Zimbo sau khi\n" +
+        "Death Animation đã phát xong.\n" +
+        "Đơn vị: giây. Mặc định: 0.2.\n" +
+        "Hết thời gian mới bắt đầu hiệu ứng biến mất.\n" +
+        "0: không giữ thêm sau Death Animation."
     )]
     [Min(0f)]
     [SerializeField] private float deathHoldTime = 0.2f;
@@ -107,49 +83,44 @@ public class ZimboEnemyHealth : MonoBehaviour
     [Header("4. Hiệu ứng biến mất (Disappear)")]
 
     [Tooltip(
-        "Chọn kiểu hiệu ứng sau animation chết và Death Hold Time.\n" +
-        "None: hủy ngay, không chạy hiệu ứng.\n" +
-        "Scale: phần Visual thu nhỏ dần đến Final Scale.\n" +
-        "Blink: SpriteRenderer nhấp nháy theo Blink Frequency.\n" +
-        "ScaleAndBlink: thu nhỏ và nhấp nháy đồng thời.\n" +
-        "Mặc định: ScaleAndBlink.\n" +
-        "Nếu Disappear Duration = 0 hoặc không tìm thấy Visual, " +
-        "đối tượng được hủy mà không chạy hiệu ứng."
+        "Chọn kiểu biến mất sau Death Animation.\n" +
+        "None: kết thúc ngay sau thời gian giữ xác.\n" +
+        "Scale: thu nhỏ Visual.\n" +
+        "Blink: nhấp nháy SpriteRenderer.\n" +
+        "ScaleAndBlink: kết hợp cả hai.\n" +
+        "Online và Offline sử dụng cùng thiết lập."
     )]
-    [SerializeField] private DisappearMode disappearMode =
+    [SerializeField]
+    private DisappearMode disappearMode =
         DisappearMode.ScaleAndBlink;
 
     [Tooltip(
-        "Tổng thời gian phát hiệu ứng biến mất sau Death Hold Time.\n" +
-        "Đơn vị: giây. Mặc định: 0.35 giây.\n" +
-        "Tăng: thu nhỏ/nhấp nháy chậm hơn; giảm: biến mất nhanh hơn.\n" +
-        "Đặt 0 để hủy ngay sau thời gian giữ xác.\n" +
-        "Chỉ có tác dụng khi Disappear Mode khác None và có Visual.\n" +
-        "Kết thúc thời gian này, toàn bộ GameObject Zimbo bị Destroy."
+        "Thời lượng hiệu ứng biến mất.\n" +
+        "Đơn vị: giây. Mặc định: 0.35.\n" +
+        "0: kết thúc ngay sau thời gian giữ xác.\n" +
+        "Sau thời gian này Server Despawn Zimbo Online,\n" +
+        "hoặc Destroy GameObject trong chế độ Offline."
     )]
     [Min(0f)]
     [SerializeField] private float disappearDuration = 0.35f;
 
     [Tooltip(
-        "Tỷ lệ kích thước cuối của phần Visual so với kích thước gốc.\n" +
-        "Đơn vị: hệ số từ 0 đến 1. Mặc định: 0 = thu nhỏ về 0%.\n" +
-        "0.5 = còn 50% kích thước; 1 = không thay đổi kích thước.\n" +
-        "Chỉ có tác dụng với Disappear Mode = Scale hoặc ScaleAndBlink.\n" +
-        "Chỉ scale Visual Root (hoặc Transform chứa sprite dự phòng), " +
-        "không scale Transform gốc của Zimbo."
+        "Tỷ lệ kích thước Visual ở cuối hiệu ứng.\n" +
+        "0 = thu nhỏ hoàn toàn.\n" +
+        "0.5 = còn 50% kích thước gốc.\n" +
+        "1 = không thu nhỏ.\n" +
+        "Chỉ dùng với Scale hoặc ScaleAndBlink.\n" +
+        "Không thay đổi kích thước Collider."
     )]
     [Range(0f, 1f)]
     [SerializeField] private float finalScale = 0f;
 
     [Tooltip(
-        "Tần số chu kỳ nhấp nháy của SpriteRenderer khi biến mất.\n" +
-        "Đơn vị: chu kỳ sáng/tắt mỗi giây. Mặc định: 12.\n" +
-        "Tăng: nhấp nháy nhanh hơn; giảm: nhấp nháy chậm hơn.\n" +
-        "Một chu kỳ gồm hai lần chuyển trạng thái bật/tắt; " +
-        "mã dùng Blink Frequency * 2 để tính những lần chuyển này.\n" +
-        "Giá trị tối thiểu: 1. Chỉ có tác dụng với Blink hoặc " +
-        "ScaleAndBlink, và khi tìm thấy SpriteRenderer.\n" +
-        "Đây là hiệu ứng bật/tắt renderer, không đổi màu sprite."
+        "Tần số nhấp nháy khi Zimbo biến mất.\n" +
+        "Đơn vị: chu kỳ sáng/tắt mỗi giây.\n" +
+        "Mặc định: 12.\n" +
+        "Mỗi chu kỳ gồm một pha hiện và một pha ẩn.\n" +
+        "Chỉ dùng với Blink hoặc ScaleAndBlink."
     )]
     [Min(1f)]
     [SerializeField] private float blinkFrequency = 12f;
@@ -157,29 +128,17 @@ public class ZimboEnemyHealth : MonoBehaviour
     [Header("5. Nhật ký kiểm tra (Debug)")]
 
     [Tooltip(
-        "Bật ghi thông tin mỗi lần Zimbo nhận sát thương hợp lệ.\n" +
-        "Console hiển thị tên Zimbo, HP hiện tại/HP tối đa " +
-        "và biến thể animation chết được yêu cầu.\n" +
-        "Mặc định: tắt. Không thay đổi sát thương hoặc AI.\n" +
-        "Chỉ bật lúc kiểm thử; nhiều Zimbo nhận damage liên tục " +
-        "có thể tạo nhiều log và làm khó theo dõi Console."
+        "Ghi Console khi Zimbo nhận sát thương,\n" +
+        "thay đổi HP hoặc chết.\n" +
+        "Không thay đổi gameplay.\n" +
+        "Nên tắt khi có nhiều Zimbo."
     )]
     [SerializeField] private bool logDamage = false;
 
-    /// <summary>HP tối đa cấu hình của Zimbo.</summary>
     public float MaxHealth => maxHealth;
-
-    /// <summary>HP hiện tại; bắt đầu bằng MaxHealth khi Awake.</summary>
     public float CurrentHealth { get; private set; }
-
-    /// <summary>True ngay sau khi HP xuống 0 và Die(...) được gọi.</summary>
     public bool IsDead { get; private set; }
 
-    /// <summary>
-    /// True khi Zimbo đang chịu Knockback hợp lệ.
-    /// Damage không kèm lực hoặc hướng Knockback sẽ không bật trạng thái này.
-    /// Dùng để hủy đòn tấn công đang phát mà không hủy vì damage thường.
-    /// </summary>
     public bool IsKnockedBack =>
         !IsDead &&
         enableKnockback &&
@@ -187,44 +146,56 @@ public class ZimboEnemyHealth : MonoBehaviour
         controller != null &&
         controller.enabled;
 
-    /// <summary>
-    /// Phát khi nhận sát thương hợp lệ; tham số là (HP hiện tại, HP tối đa).
-    /// </summary>
-    public event Action<float, float> HealthChanged;
+    // API chỉ đọc phục vụ đồng bộ hiệu ứng Online.
+    public DisappearMode CurrentDisappearMode =>
+        disappearMode;
 
-    /// <summary>
-    /// Phát đúng một lần khi Die(...) xảy ra, trước quá trình biến mất.
-    /// </summary>
+    public float DisappearDuration =>
+        disappearDuration;
+
+    public float DisappearFinalScale =>
+        finalScale;
+
+    public float DisappearBlinkFrequency =>
+        blinkFrequency;
+
+    public event Action<float, float> HealthChanged;
     public event Action Died;
 
-    // Tham chiếu tới các component đang có trên cùng GameObject Zimbo.
+    /// <summary>
+    /// Phát sau Death Animation và Death Hold Time,
+    /// ngay khi bắt đầu Blink hoặc Scale.
+    ///
+    /// Network Bridge nhận sự kiện để đồng bộ
+    /// thời điểm hiệu ứng tới mọi Client.
+    /// </summary>
+    public event Action DisappearanceStarted;
+
     private ZimboEnemyMovement movement;
     private ZimboEnemyVisual enemyVisual;
     private NavMeshAgent agent;
     private CharacterController controller;
 
-    // Chỉ thao tác phần hình ảnh khi chết, không thay đổi kích thước collider.
     private Transform visualTransform;
     private SpriteRenderer spriteRenderer;
     private Vector3 originalScale;
 
-    // Dữ liệu của lần knockback gần nhất. Mỗi lần trúng đòn hợp lệ sẽ ghi đè.
     private Vector3 knockbackDirection;
     private float knockbackSpeed;
     private float knockbackTimer;
 
+    private NetworkObject networkObject;
+
     private void Awake()
     {
-        // Khởi tạo HP trước khi những script khác bắt đầu sử dụng đối tượng.
         CurrentHealth = Mathf.Max(1f, maxHealth);
 
         movement = GetComponent<ZimboEnemyMovement>();
         enemyVisual = GetComponent<ZimboEnemyVisual>();
         agent = GetComponent<NavMeshAgent>();
         controller = GetComponent<CharacterController>();
+        networkObject = GetComponent<NetworkObject>();
 
-        // Ưu tiên tham chiếu do ZimboEnemyVisual quản lý để hiệu ứng
-        // biến mất dùng cùng một sprite/visual với animation chết.
         if (enemyVisual)
         {
             visualTransform = enemyVisual.VisualRoot;
@@ -240,14 +211,16 @@ public class ZimboEnemyHealth : MonoBehaviour
         if (!visualTransform && spriteRenderer)
             visualTransform = spriteRenderer.transform;
 
-        // Lưu scale ban đầu; không nhân dồn qua các frame biến mất.
         if (visualTransform)
             originalScale = visualTransform.localScale;
     }
 
     private void Update()
     {
-        // Không tiếp tục đẩy lùi Zimbo đã chết hoặc khi tính năng đã tắt.
+        // Client không mô phỏng HP hoặc Knockback.
+        if (!HasGameplayAuthority())
+            return;
+
         if (IsDead || !enableKnockback)
             return;
 
@@ -258,23 +231,17 @@ public class ZimboEnemyHealth : MonoBehaviour
             return;
         }
 
-        // Chuẩn hóa tiến độ về khoảng 0..1 để đọc AnimationCurve.
-        // knockbackTimer giảm dần, nên thời gian chuẩn hóa tăng dần.
         float duration =
             Mathf.Max(0.001f, knockbackDuration);
 
         float normalizedTime =
             1f - knockbackTimer / duration;
 
-        // Chặn hệ số âm để không vô tình đảo ngược chiều đẩy.
         float multiplier = Mathf.Max(
             0f,
             knockbackFalloff.Evaluate(normalizedTime)
         );
 
-        // KnockbackSpeed là lực/tốc độ do đòn đánh truyền vào;
-        // nhân deltaTime để dịch chuyển không phụ thuộc FPS.
-        // Chiều Y đã bị bỏ khi nhận đòn: Zimbo chỉ lùi trên mặt phẳng XZ.
         Vector3 displacement =
             knockbackDirection *
             knockbackSpeed *
@@ -283,12 +250,8 @@ public class ZimboEnemyHealth : MonoBehaviour
 
         controller.Move(displacement);
 
-        // NavMeshAgent chỉ tính đường. Đồng bộ vị trí mô phỏng với
-        // CharacterController sau khi bị đẩy để tránh lệch đường đi.
         if (agent && agent.enabled && agent.isOnNavMesh)
-        {
             agent.nextPosition = transform.position;
-        }
 
         knockbackTimer = Mathf.Max(
             0f,
@@ -297,9 +260,19 @@ public class ZimboEnemyHealth : MonoBehaviour
     }
 
     /// <summary>
-    /// Gây sát thương HP thuần, không truyền hướng hoặc lực bật lùi.
+    /// Offline không có NetworkObject được Spawn.
+    /// Online chỉ Server được thay đổi HP và vật lý.
     /// </summary>
-    /// <param name="amount">Lượng HP bị trừ, đơn vị điểm HP.</param>
+    private bool HasGameplayAuthority()
+    {
+        if (!networkObject || !networkObject.IsSpawned)
+            return true;
+
+        NetworkManager manager = NetworkManager.Singleton;
+
+        return manager != null && manager.IsServer;
+    }
+
     public void TakeDamage(float amount)
     {
         TakeDamage(
@@ -310,12 +283,6 @@ public class ZimboEnemyHealth : MonoBehaviour
         );
     }
 
-    /// <summary>
-    /// Gây sát thương và tùy chọn đẩy lùi. Biến thể chết để Auto.
-    /// </summary>
-    /// <param name="amount">Lượng HP bị trừ.</param>
-    /// <param name="hitDirection">Hướng đẩy lùi trong World, dùng trục XZ.</param>
-    /// <param name="knockbackForce">Lực/tốc độ đẩy, phải lớn hơn 0 để có hiệu lực.</param>
     public void TakeDamage(
         float amount,
         Vector3 hitDirection,
@@ -330,30 +297,30 @@ public class ZimboEnemyHealth : MonoBehaviour
     }
 
     /// <summary>
-    /// API nhận sát thương đầy đủ được Projectile hoặc vũ khí gọi.
-    /// Nếu HP về 0, chuyển sang chết ngay, không thực hiện knockback.
-    /// Không cộng dồn lực: đòn mới thay thế lượt bật lùi đang chạy.
+    /// Xử lý damage và Knockback hiện có.
+    /// Khi HP về 0, phát animation chết trước.
+    /// Chỉ Server xử lý damage của Zimbo Online.
     /// </summary>
-    /// <param name="amount">Lượng HP trừ, phải lớn hơn 0.</param>
-    /// <param name="hitDirection">Hướng bật lùi dạng vector World.</param>
-    /// <param name="knockbackForce">Lực bật lùi; 0 nghĩa là không bật lùi.</param>
-    /// <param name="deathVariant">Kiểu animation chết do nguồn sát thương chọn.</param>
     public void TakeDamage(
         float amount,
         Vector3 hitDirection,
         float knockbackForce,
         ZimboDeathVariant deathVariant)
     {
-        // Tránh nhận damage sau khi chết và bỏ các đòn có damage <= 0.
-        if (IsDead || amount <= 0f)
+        if (!HasGameplayAuthority() ||
+            IsDead ||
+            amount <= 0f ||
+            float.IsNaN(amount) ||
+            float.IsInfinity(amount))
+        {
             return;
+        }
 
         CurrentHealth = Mathf.Max(
             0f,
             CurrentHealth - amount
         );
 
-        // Thông báo ngay cho các hệ thống đang theo dõi HP.
         HealthChanged?.Invoke(
             CurrentHealth,
             maxHealth
@@ -376,17 +343,12 @@ public class ZimboEnemyHealth : MonoBehaviour
             return;
         }
 
-        // Chỉ gây bật lùi khi Zimbo còn sống sau đòn đánh.
         ApplyKnockback(
             hitDirection,
             knockbackForce
         );
     }
 
-    /// <summary>
-    /// Chuẩn hóa hướng đẩy trên mặt phẳng XZ và lưu trạng thái knockback.
-    /// Đây là phần khởi tạo; dịch chuyển thực tế chạy trong Update().
-    /// </summary>
     private void ApplyKnockback(
         Vector3 direction,
         float force)
@@ -400,7 +362,6 @@ public class ZimboEnemyHealth : MonoBehaviour
 
         direction.y = 0f;
 
-        // Vector gần bằng 0 không có hướng đẩy đáng tin cậy.
         if (direction.sqrMagnitude < 0.0001f)
             return;
 
@@ -409,11 +370,6 @@ public class ZimboEnemyHealth : MonoBehaviour
         knockbackTimer = knockbackDuration;
     }
 
-    /// <summary>
-    /// Khóa trạng thái chết một lần, ngừng Movement/NavMesh,
-    /// phát animation Death, vô hiệu hóa va chạm, phát event Died
-    /// rồi mới bắt đầu Coroutine chờ biến mất.
-    /// </summary>
     private void Die(ZimboDeathVariant deathVariant)
     {
         if (IsDead)
@@ -422,7 +378,6 @@ public class ZimboEnemyHealth : MonoBehaviour
         IsDead = true;
         knockbackTimer = 0f;
 
-        // Dừng AI/di chuyển để Zimbo không còn đuổi Player.
         if (movement)
             movement.enabled = false;
 
@@ -434,33 +389,28 @@ public class ZimboEnemyHealth : MonoBehaviour
             agent.enabled = false;
         }
 
-        // Không tắt Visual vì ZimboEnemyVisual phải tiếp tục phát Death.
+        // Death Animation phải hoàn tất trước khi Despawn.
         if (enemyVisual)
             enemyVisual.PlayDeath(deathVariant);
 
-        // Zimbo chết không tiếp tục chặn Projectile hoặc va chạm vật lý.
-        // Chỉ vô hiệu hóa Collider; không hủy visual ngay lúc chết.
-        foreach (Collider hitbox in
-            GetComponentsInChildren<Collider>())
+        // Giữ đúng cơ chế bỏ va chạm khi Zimbo chết.
+        foreach (
+            Collider hitbox in
+            GetComponentsInChildren<Collider>()
+        )
         {
             hitbox.enabled = false;
         }
 
-        // Các hệ thống theo dõi cái chết có thể nhận thông báo tại đây.
         Died?.Invoke();
 
         StartCoroutine(DeathSequence());
     }
 
-    /// <summary>
-    /// Chờ animation Death, giữ xác theo Inspector, phát hiệu ứng biến mất
-    /// (nếu bật) và hủy GameObject khi kết thúc.
-    /// </summary>
     private IEnumerator DeathSequence()
     {
-        // Chờ Visual hoàn tất animation để không cắt ngang các frame chết.
-        if (enemyVisual &&
-            enemyVisual.isActiveAndEnabled)
+        // Đợi toàn bộ animation chết kết thúc.
+        if (enemyVisual && enemyVisual.isActiveAndEnabled)
         {
             while (
                 enemyVisual &&
@@ -471,22 +421,20 @@ public class ZimboEnemyHealth : MonoBehaviour
             }
         }
 
-        // Khoảng dừng này bắt đầu SAU animation chết.
         if (deathHoldTime > 0f)
-        {
-            yield return new WaitForSeconds(
-                deathHoldTime
-            );
-        }
+            yield return new WaitForSeconds(deathHoldTime);
 
-        // None/Duration=0/thiếu Visual: kết thúc mà không chạy fade.
         if (disappearMode == DisappearMode.None ||
             disappearDuration <= 0f ||
             !visualTransform)
         {
-            Destroy(gameObject);
+            DespawnOrDestroy();
             yield break;
         }
+
+        // Bắt đầu đồng bộ thời điểm biến mất.
+        // Client sẽ tự phát Blink/Scale với thời gian Server.
+        DisappearanceStarted?.Invoke();
 
         bool useScale =
             disappearMode == DisappearMode.Scale ||
@@ -508,8 +456,6 @@ public class ZimboEnemyHealth : MonoBehaviour
 
             if (useScale)
             {
-                // Lerp từ 100% scale gốc tới tỷ lệ Final Scale.
-                // Chỉ thay đổi Transform Visual, không đổi collider gốc.
                 float scaleMultiplier =
                     Mathf.Lerp(1f, finalScale, t);
 
@@ -519,8 +465,6 @@ public class ZimboEnemyHealth : MonoBehaviour
 
             if (useBlink && spriteRenderer)
             {
-                // Nhân 2: mỗi chu kỳ có một pha hiện và một pha ẩn.
-                // Chỉ bật/tắt renderer, không can thiệp màu/material.
                 bool visible =
                     Mathf.FloorToInt(
                         elapsed * blinkFrequency * 2f
@@ -532,30 +476,43 @@ public class ZimboEnemyHealth : MonoBehaviour
             yield return null;
         }
 
-        // Kết thúc dứt điểm để tránh giữ đối tượng chết trong Scene.
-        Destroy(gameObject);
+        DespawnOrDestroy();
     }
 
     /// <summary>
-    /// Giữ các giá trị Inspector trong phạm vi hợp lệ khi chỉnh ở Editor.
-    /// Giữ nguyên giới hạn và default của script gốc để tương thích prefab.
+    /// Kết thúc vòng đời Zimbo.
+    ///
+    /// Online: Server gửi Despawn tới mọi Client
+    /// và hủy GameObject đúng quy trình NGO.
+    ///
+    /// Offline: giữ hành vi Destroy như cũ.
     /// </summary>
+    private void DespawnOrDestroy()
+    {
+        if (networkObject && networkObject.IsSpawned)
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+
+            if (manager != null && manager.IsServer)
+            {
+                networkObject.Despawn(true);
+            }
+
+            // Tuyệt đối không Destroy NetworkObject đang
+            // được Spawn từ phía Client.
+            return;
+        }
+
+        Destroy(gameObject);
+    }
+
     private void OnValidate()
     {
         maxHealth = Mathf.Max(1f, maxHealth);
-
-        knockbackDuration =
-            Mathf.Max(0f, knockbackDuration);
-
-        deathHoldTime =
-            Mathf.Max(0f, deathHoldTime);
-
-        disappearDuration =
-            Mathf.Max(0f, disappearDuration);
-
+        knockbackDuration = Mathf.Max(0f, knockbackDuration);
+        deathHoldTime = Mathf.Max(0f, deathHoldTime);
+        disappearDuration = Mathf.Max(0f, disappearDuration);
         finalScale = Mathf.Clamp01(finalScale);
-
-        blinkFrequency =
-            Mathf.Max(1f, blinkFrequency);
+        blinkFrequency = Mathf.Max(1f, blinkFrequency);
     }
 }

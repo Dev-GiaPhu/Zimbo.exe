@@ -1,8 +1,19 @@
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Netcode;
 
+/// <summary>
+/// Đồng bộ di chuyển và hướng ngắm Player Online.
+///
+/// Client chỉ gửi input.
+/// Server quyết định vị trí thực.
+/// Client nội suy vị trí và hiển thị animation.
+///
+/// Khi disconnect, không cho Player cũ
+/// tiếp tục giữ Collider hoặc di chuyển.
+/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkObject))]
 [RequireComponent(typeof(CharacterController))]
@@ -13,22 +24,28 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     [Header("1. Gửi Input")]
 
     [Tooltip(
-        "Số lần Client gửi hướng di chuyển và " +
-        "hướng ngắm mỗi giây."
+        "Số lần Client gửi hướng di chuyển và\n" +
+        "hướng ngắm mỗi giây.\n" +
+        "Mặc định 20. Giá trị nhỏ giảm lưu lượng mạng\n" +
+        "nhưng có thể làm điều khiển chậm hơn."
     )]
     [SerializeField]
     private float inputSendRate = 20f;
 
     [Tooltip(
-        "Số input tối đa Server chấp nhận mỗi giây " +
-        "cho mỗi Player."
+        "Số input tối đa Server chấp nhận mỗi giây\n" +
+        "cho từng Player.\n" +
+        "Mặc định 40. Dùng để giới hạn spam input.\n" +
+        "Không ảnh hưởng tốc độ di chuyển gameplay."
     )]
     [SerializeField]
     private float maxAcceptedInputsPerSecond = 40f;
 
     [Tooltip(
-        "Server dừng Player khi không nhận được " +
-        "input mới sau số giây này."
+        "Số giây Server chờ input mới trước khi\n" +
+        "dừng chuyển động Player.\n" +
+        "Mặc định 0.3 giây.\n" +
+        "Không tự ngắt kết nối Client."
     )]
     [SerializeField]
     private float inputTimeoutSeconds = 0.3f;
@@ -36,8 +53,10 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     [Header("2. Hiển thị Client")]
 
     [Tooltip(
-        "Tốc độ nội suy tới vị trí Server. " +
-        "Chỉ tác động phần hiển thị của Client."
+        "Tốc độ nội suy vị trí trên Client\n" +
+        "về vị trí thực của Server.\n" +
+        "Mặc định 16. Giá trị cao bám sát Server hơn.\n" +
+        "Không thay đổi vị trí do Server quản lý."
     )]
     [SerializeField]
     private float clientPositionInterpolation = 16f;
@@ -45,8 +64,10 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     [Header("3. Kiểm thử Spawn")]
 
     [Tooltip(
-        "Khoảng cách giữa các Player trong Scene test. " +
-        "Sau này thay bằng vị trí Spawn của World thật."
+        "Khoảng cách giữa vị trí Spawn thử nghiệm\n" +
+        "của các Player trên Dedicated Server.\n" +
+        "Mặc định 2.5 Unity Unit.\n" +
+        "Sau này được thay bằng hệ Spawn World thật."
     )]
     [SerializeField]
     private float testSpawnSpacing = 2.5f;
@@ -99,6 +120,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     {
         serverMove = Vector3.zero;
         serverAim = Vector3.back;
+
         localMove = Vector3.zero;
         localAim = Vector3.back;
 
@@ -108,6 +130,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
         if (IsServer)
         {
+            // Server quyết định vị trí Spawn.
             int slot = (int)(OwnerClientId % 12UL);
 
             transform.position = new Vector3(
@@ -127,6 +150,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         }
         else
         {
+            // Client không được tự chạy CharacterController.
             if (controller)
                 controller.enabled = false;
 
@@ -240,6 +264,10 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             serverAim;
     }
 
+    /// <summary>
+    /// Chỉ Owner gửi input tới Server.
+    /// Không gửi tọa độ Player hoặc tốc độ tùy ý.
+    /// </summary>
     [Rpc(SendTo.Server)]
     private void SubmitPlayerInputRpc(
         Vector3 requestedMove,
@@ -310,19 +338,27 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
         if (keyboard.aKey.isPressed ||
             keyboard.leftArrowKey.isPressed)
+        {
             horizontal -= 1f;
+        }
 
         if (keyboard.dKey.isPressed ||
             keyboard.rightArrowKey.isPressed)
+        {
             horizontal += 1f;
+        }
 
         if (keyboard.wKey.isPressed ||
             keyboard.upArrowKey.isPressed)
+        {
             vertical += 1f;
+        }
 
         if (keyboard.sKey.isPressed ||
             keyboard.downArrowKey.isPressed)
+        {
             vertical -= 1f;
+        }
 
         Camera camera = Camera.main;
 
@@ -381,7 +417,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
         if (!plane.Raycast(ray, out float distance) ||
             distance < 0f)
+        {
             return;
+        }
 
         Vector3 hitPoint = ray.GetPoint(distance);
 
@@ -394,6 +432,16 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             worldAim = direction.normalized;
     }
 
+    /// <summary>
+    /// NGO gọi khi Player không còn Spawn.
+    ///
+    /// Không bật lại CharacterController trên Client,
+    /// vì Player cũ không còn quyền tương tác.
+    ///
+    /// Ngoài việc NGO tự Destroy Network Prefab,
+    /// có một lượt dọn dự phòng nếu GameObject
+    /// vẫn tồn tại sau Despawn.
+    /// </summary>
     public override void OnNetworkDespawn()
     {
         serverMove = Vector3.zero;
@@ -407,8 +455,49 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             );
         }
 
-        if (controller && !controller.enabled)
-            controller.enabled = true;
+        localCameraFollow = null;
+
+        if (!IsServer)
+        {
+            if (controller)
+                controller.enabled = false;
+
+            if (movement)
+                movement.enabled = false;
+        }
+
+        // Chỉ dùng cho Player Prefab tạo động.
+        // Không tự hủy NetworkObject đặt sẵn trong Scene.
+        if (NetworkObject &&
+            NetworkObject.IsSceneObject == false)
+        {
+            StartCoroutine(
+                CleanupRuntimePlayerAfterDespawn()
+            );
+        }
+    }
+
+    /// <summary>
+    /// Nếu NGO đã tự Destroy, coroutine sẽ tự dừng.
+    /// Nếu đối tượng cũ vẫn còn sau Despawn,
+    /// dọn GameObject đã mất quyền mạng.
+    ///
+    /// Không hủy Player mới đã được Spawn lại.
+    /// </summary>
+    private IEnumerator CleanupRuntimePlayerAfterDespawn()
+    {
+        yield return null;
+
+        if (!this || IsSpawned)
+            yield break;
+
+        if (NetworkObject &&
+            NetworkObject.IsSceneObject == true)
+        {
+            yield break;
+        }
+
+        Destroy(gameObject);
     }
 
     private void OnValidate()
@@ -423,10 +512,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             Mathf.Max(0.05f, inputTimeoutSeconds);
 
         clientPositionInterpolation =
-            Mathf.Max(
-                0.1f,
-                clientPositionInterpolation
-            );
+            Mathf.Max(0.1f, clientPositionInterpolation);
 
         testSpawnSpacing =
             Mathf.Max(0f, testSpawnSpacing);
