@@ -4212,3 +4212,12 @@ Người dùng báo warnings sau khi dán code local reconnect/resume: (1) `Asse
 **[ĐÃ GỬI CODE NGUYÊN FILE TRONG CHAT — CHƯA TEST UNITY]** Thay toàn bộ hai script local `ZimboOnlinePlayerBridge.cs` và `ZimboNetcodeBootstrap.cs`. Trong PlayerBridge chỉ thay hai chỗ `IsSceneObject` bằng bool `InScenePlaced`, giữ đăng ký token phiên PlayerPrefs, lưu vị trí server-side, input/animation/camera/cleanup; không làm thay đổi Prefab. Trong Bootstrap đưa việc đọc trường `autoStartDedicatedServer` ra ngoài `#if UNITY_SERVER`: `if (!autoStartDedicatedServer) return;` rồi trong `#if UNITY_SERVER` mới gọi `StartDedicatedServer()`; giữ AutoReconnect, UI OnGUI, các callbacks, Inspector và lập trình trạng thái.
 
 Đã đối chiếu GitHub main gần nhất vẫn `1dd0a5f`, các bản code reconnect mà user đang compile là local/chưa commit; không được ghi rằng main đã cập nhật. **Chưa biên dịch Unity**, chỉ dự kiến giải quyết ba warning do user nêu; cần người dùng báo Console và thực nghiệm reconnect. Không yêu cầu commit trước test.
+
+
+## 24/11/2026 — USER XÁC NHẬN RECONNECT/PAUSE VÀ WARNINGS HOẠT ĐỘNG
+
+**[USER TEST UNITY]** Sau khi nhận full code sửa `ZimboOnlinePlayerBridge.cs` (sửa IsSceneObject obsolete → InScenePlaced), `ZimboNetcodeBootstrap.cs` (sửa CS0414 AutoStartDedicatedServer), thêm hồ sơ test Client, lưu vị trí trên Server trong session và AutoReconnect sau Unity Pause/timeout, người dùng xác nhận “rồi mọi thứ oke”. Tính là đã xác nhận hoạt động trên máy user, nhưng không đồng nghĩa đã test tải cao, late join hoặc production persistence. 
+
+**[GIT MAIN CHECK]** Đã truy vấn lịch sử và xác nhận main gần nhất vẫn `1dd0a5f98764a74eee605b12dd9c4636368d92a7`, message `fix(network): synchronize enemy death and player reconnect`; code mới cho reconnect chưa được thấy trên main. User chưa nói đã commit những thay đổi local này. Có thể nhắc checkpoint commit sau khi user xác nhận, nhưng tránh coi đã commit. Có khả năng mã AI multi-Player ở turn trước cũng vẫn local/chưa commit; nếu gộp, commit message bao quát cả AI và reconnect như `feat(network): support multiplayer targeting and session reconnect`. 
+
+**[TIẾP THEO]** Nếu người dùng muốn tiếp tục, kiểm tra và tích hợp server-authoritative Zimbo→Player hit damage/knockback/feedback, vì `ZimboEnemyAttack.cs` và `ZimboAxeProjectile.cs` trước đó vẫn gọi legacy TakeDamage trực tiếp. Cần xem code trên main sau commit và không đè local chưa push. Không nên tự nhận đã hoàn thành mọi nội dung ONLINE-02/03.
