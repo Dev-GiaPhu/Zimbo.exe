@@ -373,6 +373,28 @@ public class PlayerEquipmentVisual : MonoBehaviour
         );
     }
 
+    /// <summary>
+    /// Áp dụng WeaponData được resolve từ Item Database/Hotbar.
+    /// Không thay đổi combat; WeaponVisualDirection vẫn nhận WeaponData cũ.
+    /// </summary>
+    internal void ApplyInventoryEquipmentState(
+        int hotbarSlot,
+        WeaponData data,
+        bool equipped)
+    {
+        if (!onlineBridge || !onlineBridge.IsSpawned)
+            return;
+
+        if (hotbarSlot < 1 || hotbarSlot > 4)
+            return;
+
+        receivedNetworkState = true;
+        selectedSlot = hotbarSlot;
+        selectedWeapon = data;
+
+        SetEquipped(equipped && data != null, true);
+    }
+
     private void SetEquipped(bool equipped, bool force)
     {
         if (!force && IsEquipped == equipped)
