@@ -15,6 +15,7 @@ MonoBehaviour:
   sceneDatas_byGuid:
     keys:
     - 99c9720ab356a0642a771bea13969a05
+    - 8f338c258239c45a88997a8bac678859
     values:
     - goDatas_byGlobalId:
         keys:
@@ -34,3 +35,6 @@ MonoBehaviour:
           iconNameOrGuid: 
         - colorIndex: 2
           iconNameOrGuid: 
+    - goDatas_byGlobalId:
+        keys: []
+        values: []
