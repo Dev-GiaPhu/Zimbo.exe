@@ -885,6 +885,7 @@ GameObject:
   - component: {fileID: 517399547}
   - component: {fileID: 517399549}
   - component: {fileID: 517399548}
+  - component: {fileID: 517399550}
   m_Layer: 0
   m_Name: ZimboWorldSystems
   m_TagString: Untagged
@@ -1056,6 +1057,58 @@ MonoBehaviour:
   registrationFallbackSeconds: 2
   retrySeconds: 0.5
   logSpawning: 1
+--- !u!114 &517399550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 517399542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8297337556a944f369788e498f584ea6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chunkManager: {fileID: 728682854}
+  worldNavigation: {fileID: 517399547}
+  worldTime: {fileID: 517399544}
+  enemyTypes:
+  - id: Zimbo_Small
+    prefab: {fileID: 8984394070448028675, guid: c14469cf61055466bb4c353bfe1b01c7, type: 3}
+    unlockDay: 0
+    spawnWeight: 70
+    maximumAlive: 10
+  - id: Zimbo_Big
+    prefab: {fileID: 1889253428254526159, guid: b2f3d0fc453d74828a6b0f8f9ab7b307, type: 3}
+    unlockDay: 10
+    spawnWeight: 20
+    maximumAlive: 10
+  - id: Zimbo_Axe
+    prefab: {fileID: 3240776589160676854, guid: 284e5e2cf16cd48549c913cf2caa120a, type: 3}
+    unlockDay: 25
+    spawnWeight: 10
+    maximumAlive: 5
+  maximumWorldEnemies: 100
+  targetEnemiesPerPlayer: 12
+  spawnInterval: 2
+  maximumSpawnsPerCycle: 3
+  positionAttempts: 20
+  minimumSpawnDistance: 6
+  maximumSpawnDistance: 15
+  populationRadius: 15
+  enemySeparation: 1.5
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  groundProbeHeight: 5
+  groundProbeDistance: 12
+  navMeshSearchRadius: 1
+  clearanceRadius: 0.4
+  clearanceHeight: 1.8
+  logSpawnEvents: 0
 --- !u!1 &532967633
 GameObject:
   m_ObjectHideFlags: 0

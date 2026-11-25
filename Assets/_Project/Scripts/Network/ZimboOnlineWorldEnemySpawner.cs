@@ -1,0 +1,843 @@
+using System;
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.AI;
+
+/// <summary>
+/// Cấu hình từng loại Zimbo được phép xuất hiện trong World.
+/// </summary>
+[Serializable]
+public sealed class ZimboOnlineEnemySpawnEntry
+{
+    [Tooltip(
+        "ID duy nhất và ổn định của loại Zimbo.\n" +
+        "Không thay đổi ID khi đã có dữ liệu World Save."
+    )]
+    public string id = "zimbo_small";
+
+    [Tooltip(
+        "Prefab Zimbo Online có NetworkObject, " +
+        "NetworkTransform và ZimboOnlineEnemyBridge.\n" +
+        "Prefab phải được đăng ký trong Network Prefabs List."
+    )]
+    public NetworkObject prefab;
+
+    [Tooltip(
+        "Ngày World bắt đầu cho phép loại Zimbo này xuất hiện.\n" +
+        "Day 1 là ngày đầu tiên của World.\n" +
+        "Sau khi mở khóa, loại Zimbo này tiếp tục xuất hiện " +
+        "trong những ngày tiếp theo."
+    )]
+    public int unlockDay = 1;
+
+    [Tooltip(
+        "Trọng số xuất hiện sau khi được mở khóa.\n" +
+        "Ví dụ: hai loại có Weight 80 và 20 sẽ có tỷ lệ " +
+        "80% và 20% khi cả hai đủ điều kiện.\n" +
+        "Giá trị bằng 0 sẽ không cho phép loại này xuất hiện."
+    )]
+    public float spawnWeight = 1f;
+
+    [Tooltip(
+        "Số lượng tối đa của loại Zimbo này tồn tại cùng lúc.\n" +
+        "Tính trên toàn bộ World đang hoạt động.\n" +
+        "Giá trị 0 nghĩa là không giới hạn riêng theo loại, " +
+        "nhưng vẫn chịu giới hạn tổng của Spawner."
+    )]
+    public int maximumAlive = 0;
+}
+
+/// <summary>
+/// Server-authoritative Zimbo Spawner.
+///
+/// Sử dụng Player Registry, World Time, Chunk Manager
+/// và World Navigation hiện có.
+///
+/// Client không tự sinh Zimbo.
+/// </summary>
+[DisallowMultipleComponent]
+[DefaultExecutionOrder(1000)]
+public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
+{
+    [Header("1. Tham chiếu hệ thống")]
+
+    [Tooltip(
+        "Chunk Manager quản lý các Chunk đang được Server tải.\n" +
+        "Spawner chỉ chọn vị trí thuộc Chunk đang tồn tại.\n" +
+        "Để trống sẽ tự tìm Instance."
+    )]
+    [SerializeField]
+    private ZimboWorldChunkManager chunkManager;
+
+    [Tooltip(
+        "World Navigation chứa dữ liệu ô đi được của Chunk.\n" +
+        "Dùng để loại bỏ vị trí nằm trong công trình hoặc vật cản.\n" +
+        "Để trống sẽ tự tìm Instance."
+    )]
+    [SerializeField]
+    private ZimboWorldNavigation worldNavigation;
+
+    [Tooltip(
+        "Đồng hồ World gốc trên Server.\n" +
+        "Dùng ngày World để xác định loại Zimbo đã mở khóa.\n" +
+        "Để trống sẽ tự tìm Instance."
+    )]
+    [SerializeField]
+    private ZimboWorldTime worldTime;
+
+    [Header("2. Thư viện Zimbo")]
+
+    [Tooltip(
+        "Danh sách các loại Zimbo được phép sinh trong World.\n" +
+        "Mỗi loại có Prefab, ngày mở khóa, trọng số " +
+        "và giới hạn số lượng riêng."
+    )]
+    [SerializeField]
+    private ZimboOnlineEnemySpawnEntry[] enemyTypes =
+        new ZimboOnlineEnemySpawnEntry[0];
+
+    [Header("3. Số lượng và tần suất")]
+
+    [Tooltip(
+        "Giới hạn tổng số Zimbo do Spawner quản lý.\n" +
+        "Tính chung cho toàn bộ Player và tất cả loại Zimbo.\n" +
+        "Tăng giá trị sẽ tăng tải AI, Physics và Network."
+    )]
+    [SerializeField]
+    private int maximumWorldEnemies = 100;
+
+    [Tooltip(
+        "Số Zimbo mục tiêu quanh mỗi Player còn sống.\n" +
+        "Nếu vùng của nhiều Player chồng nhau, " +
+        "Zimbo hiện có sẽ được tính chung trong các vùng đó.\n" +
+        "Không vượt quá giới hạn tổng của World."
+    )]
+    [SerializeField]
+    private int targetEnemiesPerPlayer = 12;
+
+    [Tooltip(
+        "Thời gian giữa hai đợt kiểm tra sinh Zimbo.\n" +
+        "Đơn vị: giây thực.\n" +
+        "Giá trị nhỏ giúp bổ sung Zimbo nhanh hơn " +
+        "nhưng tăng chi phí xử lý trên Server."
+    )]
+    [SerializeField]
+    private float spawnInterval = 2f;
+
+    [Tooltip(
+        "Số Zimbo tối đa được tạo trong một đợt kiểm tra.\n" +
+        "Giới hạn để tránh Instantiate và Network Spawn " +
+        "quá nhiều đối tượng cùng lúc."
+    )]
+    [SerializeField]
+    private int maximumSpawnsPerCycle = 3;
+
+    [Tooltip(
+        "Số lần thử tìm vị trí cho mỗi Zimbo.\n" +
+        "Nếu không tìm được vị trí hợp lệ, " +
+        "Spawner bỏ qua và thử lại ở đợt sau."
+    )]
+    [SerializeField]
+    private int positionAttempts = 20;
+
+    [Header("4. Phạm vi xuất hiện")]
+
+    [Tooltip(
+        "Khoảng cách tối thiểu từ vị trí Spawn " +
+        "đến bất kỳ Player còn sống nào.\n" +
+        "Đơn vị Unity trên mặt phẳng XZ.\n" +
+        "Ngăn Zimbo xuất hiện ngay cạnh Player."
+    )]
+    [SerializeField]
+    private float minimumSpawnDistance = 10f;
+
+    [Tooltip(
+        "Khoảng cách tối đa tìm vị trí Spawn quanh Player.\n" +
+        "Đơn vị Unity trên mặt phẳng XZ.\n" +
+        "Vị trí vẫn phải nằm trong Chunk đang được tải."
+    )]
+    [SerializeField]
+    private float maximumSpawnDistance = 22f;
+
+    [Tooltip(
+        "Bán kính tính số Zimbo đang tồn tại quanh Player.\n" +
+        "Khi đủ số lượng mục tiêu trong bán kính này, " +
+        "Spawner không bổ sung thêm cho Player đó."
+    )]
+    [SerializeField]
+    private float populationRadius = 26f;
+
+    [Tooltip(
+        "Khoảng cách tối thiểu giữa hai Zimbo khi Spawn.\n" +
+        "Giúp tránh nhiều Zimbo xuất hiện chồng lên nhau."
+    )]
+    [SerializeField]
+    private float enemySeparation = 1.5f;
+
+    [Header("5. Kiểm tra địa hình")]
+
+    [Tooltip(
+        "Các Layer đại diện cho mặt đất hợp lệ của World.\n" +
+        "Sử dụng NavGround của dự án.\n" +
+        "Spawner Raycast xuống để xác nhận có mặt đất thật."
+    )]
+    [SerializeField]
+    private LayerMask groundLayers;
+
+    [Tooltip(
+        "Các Layer không được phép chồng lên Zimbo khi Spawn.\n" +
+        "Bao gồm công trình, vật cản, Player và Zimbo.\n" +
+        "Không đưa Layer mặt đất vào đây."
+    )]
+    [SerializeField]
+    private LayerMask blockingLayers;
+
+    [Tooltip(
+        "Độ cao bắt đầu Raycast tính từ vị trí dự kiến.\n" +
+        "Đơn vị Unity. Tăng nếu địa hình có chênh lệch độ cao."
+    )]
+    [SerializeField]
+    private float groundProbeHeight = 5f;
+
+    [Tooltip(
+        "Khoảng cách Raycast tối đa để tìm mặt đất.\n" +
+        "Đơn vị Unity."
+    )]
+    [SerializeField]
+    private float groundProbeDistance = 12f;
+
+    [Tooltip(
+        "Bán kính tìm điểm NavMesh gần vị trí dự kiến.\n" +
+        "Không nên quá lớn vì có thể làm điểm Spawn " +
+        "dịch sang vị trí ngoài phạm vi mong muốn."
+    )]
+    [SerializeField]
+    private float navMeshSearchRadius = 1f;
+
+    [Tooltip(
+        "Bán kính Capsule dùng kiểm tra vật cản.\n" +
+        "Điều chỉnh theo kích thước Collider lớn nhất " +
+        "của các Zimbo đang dùng."
+    )]
+    [SerializeField]
+    private float clearanceRadius = 0.4f;
+
+    [Tooltip(
+        "Chiều cao Capsule dùng kiểm tra khoảng trống Spawn.\n" +
+        "Điều chỉnh theo chiều cao Collider của Zimbo."
+    )]
+    [SerializeField]
+    private float clearanceHeight = 1.8f;
+
+    [Header("6. Debug")]
+
+    [Tooltip(
+        "In Console khi Server sinh Zimbo thành công.\n" +
+        "Bao gồm loại, ngày World, vị trí và tổng số lượng."
+    )]
+    [SerializeField]
+    private bool logSpawnEvents = false;
+
+    private sealed class EnemyRecord
+    {
+        public NetworkObject instance;
+        public ZimboEnemyHealth health;
+        public string typeId;
+    }
+
+    private readonly List<EnemyRecord> activeEnemies =
+        new List<EnemyRecord>();
+
+    private readonly List<
+        ZimboOnlinePlayerRegistry.PlayerEntry> players =
+        new List<ZimboOnlinePlayerRegistry.PlayerEntry>();
+
+    private readonly List<ZimboOnlineEnemySpawnEntry>
+        eligibleTypes =
+            new List<ZimboOnlineEnemySpawnEntry>();
+
+    private readonly HashSet<string> validatedIds =
+        new HashSet<string>(StringComparer.Ordinal);
+
+    private static readonly DateTime WorldStartDate =
+        new DateTime(2050, 1, 1);
+
+    private NetworkManager networkManager;
+
+    private float nextSpawnAt;
+    private int nextPlayerIndex;
+    private bool configurationValid;
+
+    public int ActiveEnemyCount => activeEnemies.Count;
+
+    private void Awake()
+    {
+        ResolveReferences();
+        configurationValid = ValidateConfiguration();
+    }
+
+    private void ResolveReferences()
+    {
+        if (!networkManager)
+            networkManager = NetworkManager.Singleton;
+
+        if (!chunkManager)
+            chunkManager = ZimboWorldChunkManager.Instance;
+
+        if (!worldNavigation)
+            worldNavigation = ZimboWorldNavigation.Instance;
+
+        if (!worldTime)
+            worldTime = ZimboWorldTime.Instance;
+    }
+
+    private bool ValidateConfiguration()
+    {
+        validatedIds.Clear();
+
+        if (enemyTypes == null || enemyTypes.Length == 0)
+        {
+            Debug.LogError(
+                "[Zimbo World Spawner] Chưa cấu hình thư viện Zimbo.",
+                this
+            );
+
+            return false;
+        }
+
+        foreach (ZimboOnlineEnemySpawnEntry entry in enemyTypes)
+        {
+            if (entry == null ||
+                string.IsNullOrWhiteSpace(entry.id) ||
+                !entry.prefab)
+            {
+                Debug.LogError(
+                    "[Zimbo World Spawner] Loại Zimbo thiếu ID hoặc Prefab.",
+                    this
+                );
+
+                return false;
+            }
+
+            if (!validatedIds.Add(entry.id))
+            {
+                Debug.LogError(
+                    "[Zimbo World Spawner] Trùng ID: " + entry.id,
+                    this
+                );
+
+                return false;
+            }
+
+            if (!entry.prefab.GetComponent<ZimboOnlineEnemyBridge>() ||
+                !entry.prefab.GetComponent<ZimboEnemyHealth>() ||
+                !entry.prefab.GetComponent<NavMeshAgent>())
+            {
+                Debug.LogError(
+                    "[Zimbo World Spawner] Prefab thiếu component: " +
+                    entry.id,
+                    this
+                );
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void Update()
+    {
+        ResolveReferences();
+
+        // Chỉ Server được quyết định sinh Zimbo.
+        if (!networkManager ||
+            !networkManager.IsListening ||
+            !networkManager.IsServer ||
+            !configurationValid)
+        {
+            return;
+        }
+
+        if (!chunkManager ||
+            !worldNavigation ||
+            !worldTime ||
+            !worldTime.IsInitialized)
+        {
+            return;
+        }
+
+        if (Time.unscaledTime < nextSpawnAt)
+            return;
+
+        nextSpawnAt =
+            Time.unscaledTime +
+            Mathf.Max(0.01f, spawnInterval);
+
+        RunSpawnCycle();
+    }
+
+    private void RunSpawnCycle()
+    {
+        RemoveDestroyedEnemies();
+
+        if (maximumWorldEnemies <= 0 ||
+            activeEnemies.Count >= maximumWorldEnemies)
+        {
+            return;
+        }
+
+        // Tái sử dụng Registry thay vì tìm toàn bộ Player
+        // trong Scene mỗi lần Spawn.
+        ZimboOnlinePlayerRegistry.CopyServerPlayersTo(players);
+
+        for (int i = players.Count - 1; i >= 0; i--)
+        {
+            if (!players[i].IsValid ||
+                !players[i].Transform)
+            {
+                players.RemoveAt(i);
+            }
+        }
+
+        if (players.Count == 0)
+            return;
+
+        int worldDay = Mathf.Max(
+            1,
+            (worldTime.CurrentDateTime.Date -
+             WorldStartDate).Days + 1
+        );
+
+        int spawnedThisCycle = 0;
+
+        // Round-robin giúp nhiều Player đều có cơ hội
+        // được bổ sung Zimbo thay vì ưu tiên Player đầu tiên.
+        for (int i = 0; i < players.Count; i++)
+        {
+            if (spawnedThisCycle >= maximumSpawnsPerCycle ||
+                activeEnemies.Count >= maximumWorldEnemies)
+            {
+                break;
+            }
+
+            int index =
+                (nextPlayerIndex + i) % players.Count;
+
+            Transform player = players[index].Transform;
+
+            int existingEnemies =
+                CountEnemiesAround(player.position);
+
+            int missing =
+                targetEnemiesPerPlayer - existingEnemies;
+
+            while (missing > 0 &&
+                   spawnedThisCycle < maximumSpawnsPerCycle &&
+                   activeEnemies.Count < maximumWorldEnemies)
+            {
+                ZimboOnlineEnemySpawnEntry type =
+                    SelectEnemyType(worldDay);
+
+                if (type == null)
+                    break;
+
+                if (!TryFindSpawnPosition(
+                    player.position,
+                    out Vector3 position))
+                {
+                    break;
+                }
+
+                if (!SpawnEnemy(type, position, worldDay))
+                    break;
+
+                missing--;
+                spawnedThisCycle++;
+            }
+        }
+
+        nextPlayerIndex =
+            (nextPlayerIndex + 1) % players.Count;
+    }
+
+    private ZimboOnlineEnemySpawnEntry SelectEnemyType(
+        int worldDay)
+    {
+        eligibleTypes.Clear();
+
+        double totalWeight = 0d;
+
+        foreach (ZimboOnlineEnemySpawnEntry type in enemyTypes)
+        {
+            if (type == null ||
+                !type.prefab ||
+                worldDay < type.unlockDay ||
+                type.spawnWeight <= 0f ||
+                float.IsNaN(type.spawnWeight) ||
+                float.IsInfinity(type.spawnWeight))
+            {
+                continue;
+            }
+
+            if (type.maximumAlive > 0 &&
+                CountAliveOfType(type.id) >= type.maximumAlive)
+            {
+                continue;
+            }
+
+            eligibleTypes.Add(type);
+            totalWeight += type.spawnWeight;
+        }
+
+        if (eligibleTypes.Count == 0 ||
+            totalWeight <= 0d)
+        {
+            return null;
+        }
+
+        double roll =
+            UnityEngine.Random.value * totalWeight;
+
+        foreach (ZimboOnlineEnemySpawnEntry type
+                 in eligibleTypes)
+        {
+            roll -= type.spawnWeight;
+
+            if (roll <= 0d)
+                return type;
+        }
+
+        return eligibleTypes[eligibleTypes.Count - 1];
+    }
+
+    private bool TryFindSpawnPosition(
+        Vector3 playerPosition,
+        out Vector3 result)
+    {
+        result = default;
+
+        float minDistance =
+            Mathf.Max(0f, minimumSpawnDistance);
+
+        float maxDistance =
+            Mathf.Max(minDistance, maximumSpawnDistance);
+
+        if (maxDistance <= 0f)
+            return false;
+
+        for (int i = 0; i < positionAttempts; i++)
+        {
+            float angle =
+                UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+
+            // Căn bậc hai giúp phân bố đều theo diện tích
+            // của vùng hình vành khăn quanh Player.
+            float distance = Mathf.Sqrt(
+                UnityEngine.Random.Range(
+                    minDistance * minDistance,
+                    maxDistance * maxDistance
+                )
+            );
+
+            Vector3 candidate = playerPosition +
+                new Vector3(
+                    Mathf.Cos(angle) * distance,
+                    0f,
+                    Mathf.Sin(angle) * distance
+                );
+
+            if (!IsLoadedAndWalkable(candidate))
+                continue;
+
+            // Xác nhận mặt đất vật lý thật sự tồn tại.
+            Vector3 rayOrigin =
+                candidate +
+                Vector3.up * groundProbeHeight;
+
+            if (!Physics.Raycast(
+                rayOrigin,
+                Vector3.down,
+                out RaycastHit groundHit,
+                groundProbeDistance,
+                groundLayers,
+                QueryTriggerInteraction.Ignore))
+            {
+                continue;
+            }
+
+            if (!NavMesh.SamplePosition(
+                groundHit.point,
+                out NavMeshHit navHit,
+                Mathf.Max(0.01f, navMeshSearchRadius),
+                NavMesh.AllAreas))
+            {
+                continue;
+            }
+
+            Vector3 finalPosition = navHit.position;
+
+            // Kiểm tra lại sau khi NavMesh điều chỉnh vị trí.
+            if (!IsLoadedAndWalkable(finalPosition))
+                continue;
+
+            if (PlanarDistanceSquared(
+                    finalPosition,
+                    playerPosition) >
+                maxDistance * maxDistance)
+            {
+                continue;
+            }
+
+            if (IsTooCloseToAnyPlayer(
+                finalPosition,
+                minDistance))
+            {
+                continue;
+            }
+
+            if (IsTooCloseToEnemy(finalPosition))
+                continue;
+
+            if (!HasClearance(finalPosition))
+                continue;
+
+            result = finalPosition;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsLoadedAndWalkable(Vector3 position)
+    {
+        Vector2Int coordinate =
+            chunkManager.WorldToChunkCoordinate(position);
+
+        if (!chunkManager.TryGetLoadedChunk(
+            coordinate,
+            out GameObject chunk))
+        {
+            return false;
+        }
+
+        return chunk &&
+               worldNavigation.IsWalkable(position);
+    }
+
+    private bool HasClearance(Vector3 position)
+    {
+        float radius =
+            Mathf.Max(0.01f, clearanceRadius);
+
+        float height =
+            Mathf.Max(radius * 2f, clearanceHeight);
+
+        Vector3 bottom =
+            position + Vector3.up * radius;
+
+        Vector3 top =
+            position + Vector3.up * (height - radius);
+
+        return !Physics.CheckCapsule(
+            bottom,
+            top,
+            radius,
+            blockingLayers,
+            QueryTriggerInteraction.Ignore
+        );
+    }
+
+    private bool IsTooCloseToAnyPlayer(
+        Vector3 position,
+        float distance)
+    {
+        float squaredDistance = distance * distance;
+
+        foreach (var player in players)
+        {
+            if (!player.IsValid || !player.Transform)
+                continue;
+
+            if (PlanarDistanceSquared(
+                    position,
+                    player.Transform.position) <
+                squaredDistance)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsTooCloseToEnemy(Vector3 position)
+    {
+        float distance =
+            Mathf.Max(0f, enemySeparation);
+
+        float squaredDistance = distance * distance;
+
+        foreach (EnemyRecord enemy in activeEnemies)
+        {
+            if (!enemy.instance ||
+                !enemy.instance.IsSpawned)
+            {
+                continue;
+            }
+
+            if (PlanarDistanceSquared(
+                    position,
+                    enemy.instance.transform.position) <
+                squaredDistance)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool SpawnEnemy(
+        ZimboOnlineEnemySpawnEntry type,
+        Vector3 position,
+        int worldDay)
+    {
+        if (!networkManager.IsServer)
+            return false;
+
+        NetworkObject enemy = null;
+
+        try
+        {
+            enemy = Instantiate(
+                type.prefab,
+                position,
+                Quaternion.identity
+            );
+
+            // NGO tự tạo bản sao tương ứng trên Client.
+            // Không cho Client Instantiate thêm Zimbo.
+            enemy.Spawn(true);
+
+            activeEnemies.Add(
+                new EnemyRecord
+                {
+                    instance = enemy,
+                    health = enemy.GetComponent<ZimboEnemyHealth>(),
+                    typeId = type.id
+                }
+            );
+        }
+        catch (Exception exception)
+        {
+            if (enemy)
+            {
+                if (enemy.IsSpawned)
+                    enemy.Despawn(true);
+                else
+                    Destroy(enemy.gameObject);
+            }
+
+            Debug.LogError(
+                "[Zimbo World Spawner] Spawn thất bại: " +
+                type.id + "\n" + exception,
+                this
+            );
+
+            return false;
+        }
+
+        if (logSpawnEvents)
+        {
+            Debug.Log(
+                "[Zimbo World Spawner] " +
+                type.id +
+                " | Day=" + worldDay +
+                " | Position=" + position +
+                " | Total=" + activeEnemies.Count,
+                this
+            );
+        }
+
+        return true;
+    }
+
+    private int CountEnemiesAround(Vector3 position)
+    {
+        float radius =
+            Mathf.Max(0f, populationRadius);
+
+        float squaredRadius = radius * radius;
+
+        int count = 0;
+
+        foreach (EnemyRecord enemy in activeEnemies)
+        {
+            if (!IsAlive(enemy))
+                continue;
+
+            if (PlanarDistanceSquared(
+                    position,
+                    enemy.instance.transform.position) <=
+                squaredRadius)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private int CountAliveOfType(string typeId)
+    {
+        int count = 0;
+
+        foreach (EnemyRecord enemy in activeEnemies)
+        {
+            if (enemy.typeId == typeId &&
+                IsAlive(enemy))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private static bool IsAlive(EnemyRecord enemy)
+    {
+        return enemy.instance &&
+               enemy.instance.IsSpawned &&
+               enemy.health &&
+               !enemy.health.IsDead;
+    }
+
+    private void RemoveDestroyedEnemies()
+    {
+        // Không tự xóa Zimbo vừa chết.
+        // EnemyHealth chịu trách nhiệm hoàn tất Death Animation
+        // và hiệu ứng biến mất trước khi NGO Despawn.
+        for (int i = activeEnemies.Count - 1; i >= 0; i--)
+        {
+            EnemyRecord enemy = activeEnemies[i];
+
+            if (!enemy.instance ||
+                !enemy.instance.IsSpawned)
+            {
+                activeEnemies.RemoveAt(i);
+            }
+        }
+    }
+
+    private static float PlanarDistanceSquared(
+        Vector3 first,
+        Vector3 second)
+    {
+        float x = first.x - second.x;
+        float z = first.z - second.z;
+
+        return x * x + z * z;
+    }
+}
