@@ -385,7 +385,7 @@ public class PlayerEquipmentVisual : MonoBehaviour
         if (!onlineBridge || !onlineBridge.IsSpawned)
             return;
 
-        if (hotbarSlot < 1 || hotbarSlot > 4)
+        if (hotbarSlot < 0 || hotbarSlot > 4)
             return;
 
         receivedNetworkState = true;
