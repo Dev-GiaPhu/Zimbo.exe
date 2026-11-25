@@ -1,0 +1,309 @@
+
+using System;
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Streaming Online cho ZimboWorldChunkManager.
+///
+/// Chỉ Server chọn và tải Chunk.
+/// Server giữ Chunk quanh tất cả Player.
+/// Client không tự chọn loại Chunk bằng Seed hoặc Save.
+///
+/// Đây là phần mở rộng của World Chunk Manager hiện tại,
+/// giữ nguyên thuật toán World Generation và dữ liệu Save.
+/// </summary>
+public sealed partial class ZimboWorldChunkManager
+{
+    private readonly List<Vector2Int> onlineCenters =
+        new List<Vector2Int>(8);
+
+    private readonly List<Vector2Int> previousOnlineCenters =
+        new List<Vector2Int>(8);
+
+    private readonly HashSet<Vector2Int> onlineWanted =
+        new HashSet<Vector2Int>();
+
+    private bool onlineStreamingInitialized;
+
+    /// <summary>
+    /// Được gọi đầu tiên trong Update của Chunk Manager.
+    /// true: Online xử lý streaming, không chạy luồng Offline.
+    /// false: Không có Network Session, giữ nguyên Offline.
+    /// </summary>
+    private bool HandleOnlineStreamingUpdate()
+    {
+        NetworkManager network = NetworkManager.Singleton;
+
+        if (!network || !network.IsListening)
+        {
+            onlineStreamingInitialized = false;
+            return false;
+        }
+
+        // Client không được tự sinh World theo Seed cục bộ.
+        if (!network.IsServer)
+            return true;
+
+        if (!configurationValid || !ConnectSaveSystem())
+            return true;
+
+        onlineCenters.Clear();
+
+        foreach (NetworkClient client in
+                 network.ConnectedClientsList)
+        {
+            if (client == null ||
+                !client.PlayerObject ||
+                !client.PlayerObject.IsSpawned)
+            {
+                continue;
+            }
+
+            Vector2Int center =
+                WorldToChunkCoordinate(
+                    client.PlayerObject.transform.position
+                );
+
+            if (!onlineCenters.Contains(center))
+                onlineCenters.Add(center);
+        }
+
+        // Luôn duy trì Chunk đầu tiên khi Server
+        // chưa có Player hoặc đang chờ kết nối.
+        if (onlineCenters.Count == 0)
+            onlineCenters.Add(Vector2Int.zero);
+
+        onlineCenters.Sort((a, b) =>
+        {
+            int x = a.x.CompareTo(b.x);
+            return x != 0 ? x : a.y.CompareTo(b.y);
+        });
+
+        currentChunk = onlineCenters[0];
+        hasCurrentChunk = true;
+
+        bool changed =
+            !onlineStreamingInitialized ||
+            onlineCenters.Count != previousOnlineCenters.Count;
+
+        if (!changed)
+        {
+            for (int i = 0; i < onlineCenters.Count; i++)
+            {
+                if (onlineCenters[i] != previousOnlineCenters[i])
+                {
+                    changed = true;
+                    break;
+                }
+            }
+        }
+
+        if (changed || Time.unscaledTime >= nextRefreshAt)
+        {
+            previousOnlineCenters.Clear();
+            previousOnlineCenters.AddRange(onlineCenters);
+
+            onlineStreamingInitialized = true;
+
+            nextRefreshAt =
+                Time.unscaledTime +
+                Mathf.Max(0.02f, refreshInterval);
+
+            RefreshOnlineChunkRequests();
+        }
+
+        LoadPendingChunks();
+        UpdateNavigationIfNeeded();
+
+        return true;
+    }
+
+    private void RefreshOnlineChunkRequests()
+    {
+        pendingLoads.Clear();
+        onlineWanted.Clear();
+
+        for (int i = 0; i < onlineCenters.Count; i++)
+        {
+            Vector2Int center = onlineCenters[i];
+
+            for (int dx = -loadRadius;
+                 dx <= loadRadius;
+                 dx++)
+            {
+                for (int dz = -loadRadius;
+                     dz <= loadRadius;
+                     dz++)
+                {
+                    Vector2Int coordinate =
+                        center + new Vector2Int(dx, dz);
+
+                    if (!onlineWanted.Add(coordinate) ||
+                        loadedChunks.ContainsKey(coordinate) ||
+                        failedCoordinates.Contains(coordinate))
+                    {
+                        continue;
+                    }
+
+                    pendingLoads.Add(coordinate);
+                }
+            }
+        }
+
+        pendingLoads.Sort(
+            CompareDistanceToOnlinePlayers
+        );
+
+        // Một Chunk được giữ lại nếu nằm trong
+        // UnloadRadius của bất kỳ Player nào.
+        unloadBuffer.Clear();
+
+        foreach (
+            KeyValuePair<Vector2Int, GameObject> pair
+            in loadedChunks)
+        {
+            bool keep = pair.Value;
+
+            if (keep)
+            {
+                keep = false;
+
+                for (int i = 0; i < onlineCenters.Count; i++)
+                {
+                    long dx = Math.Abs(
+                        (long)pair.Key.x -
+                        onlineCenters[i].x
+                    );
+
+                    long dz = Math.Abs(
+                        (long)pair.Key.y -
+                        onlineCenters[i].y
+                    );
+
+                    if (dx <= unloadRadius &&
+                        dz <= unloadRadius)
+                    {
+                        keep = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!keep)
+                unloadBuffer.Add(pair.Key);
+        }
+
+        for (int i = 0; i < unloadBuffer.Count; i++)
+        {
+            Vector2Int coordinate = unloadBuffer[i];
+
+            GameObject chunk =
+                loadedChunks[coordinate];
+
+            loadedChunks.Remove(coordinate);
+
+            if (chunk)
+            {
+                chunk.SetActive(false);
+                Destroy(chunk);
+            }
+
+            MarkNavigationDirty();
+        }
+
+        unloadBuffer.Clear();
+    }
+
+    /// <summary>
+    /// Ưu tiên tải Chunk có khoảng cách nhỏ nhất
+    /// đến một trong các Player trên Server.
+    /// </summary>
+    private int CompareDistanceToOnlinePlayers(
+        Vector2Int a,
+        Vector2Int b)
+    {
+        long da = MinimumDistanceSquared(a);
+        long db = MinimumDistanceSquared(b);
+
+        int result = da.CompareTo(db);
+
+        if (result != 0)
+            return result;
+
+        result = a.x.CompareTo(b.x);
+
+        return result != 0
+            ? result
+            : a.y.CompareTo(b.y);
+    }
+
+    private long MinimumDistanceSquared(
+        Vector2Int coordinate)
+    {
+        long best = long.MaxValue;
+
+        for (int i = 0; i < onlineCenters.Count; i++)
+        {
+            long dx =
+                (long)coordinate.x - onlineCenters[i].x;
+
+            long dz =
+                (long)coordinate.y - onlineCenters[i].y;
+
+            long distance = dx * dx + dz * dz;
+
+            if (distance < best)
+                best = distance;
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    /// Client nhận prefab ID chính xác từ Server.
+    /// Prefab phải tồn tại trong catalog của Client.
+    /// </summary>
+    public bool TryGetChunkPrefabById(
+        string id,
+        out GameObject chunkPrefab)
+    {
+        chunkPrefab = null;
+
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+
+        if (!prefabLookup.TryGetValue(
+            id.Trim(),
+            out ZimboChunkPrefabOption option))
+        {
+            return false;
+        }
+
+        chunkPrefab = option.prefab;
+        return chunkPrefab;
+    }
+
+    /// <summary>
+    /// Chỉ Client gọi khi Replica Online đã Spawn.
+    /// Xóa Chunk Offline cũ và ngừng tự tạo Chunk.
+    /// Catalog prefab vẫn giữ để nhận Chunk từ Server.
+    /// </summary>
+    public void DisableOfflineStreamingOnClient()
+    {
+        NetworkManager network = NetworkManager.Singleton;
+
+        if (!network ||
+            !network.IsListening ||
+            network.IsServer)
+        {
+            return;
+        }
+
+        if (enabled)
+            enabled = false;
+        else
+            ClearRuntimeChunks();
+    }
+}

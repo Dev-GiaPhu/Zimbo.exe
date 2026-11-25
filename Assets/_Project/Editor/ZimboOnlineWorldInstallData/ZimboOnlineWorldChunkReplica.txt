@@ -1,0 +1,617 @@
+
+using System;
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Đồng bộ Chunk địa hình từ Dedicated Server tới Client.
+///
+/// Server chọn đúng prefab ID theo World Save và Seed.
+/// Client chỉ dựng Chunk từ ID mà Server gửi.
+///
+/// Hỗ trợ:
+/// - Nhiều Player ở các vùng Chunk khác nhau.
+/// - Client kết nối muộn.
+/// - Load/Unload Chunk.
+/// - Thay đổi World.
+/// - Kết nối lại sau disconnect.
+///
+/// Chỉ dành cho địa hình và decoration tĩnh.
+/// Network gameplay object cần hệ thống đồng bộ riêng.
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(NetworkObject))]
+[DefaultExecutionOrder(800)]
+public sealed class ZimboOnlineWorldChunkReplica : NetworkBehaviour
+{
+    [Header("1. World thật")]
+
+    [Tooltip(
+        "Chunk Manager chứa catalog prefab Chunk.\n" +
+        "Server và Client phải có cùng danh sách ID.\n" +
+        "Để trống sẽ tự tìm."
+    )]
+    [SerializeField]
+    private ZimboWorldChunkManager chunkManager;
+
+    [Tooltip(
+        "World Save trên Dedicated Server.\n" +
+        "Dùng để xác định World đang hoạt động " +
+        "và phát hiện khi World thay đổi.\n" +
+        "Để trống sẽ tự tìm."
+    )]
+    [SerializeField]
+    private ZimboWorldSaveSystem worldSave;
+
+    [Header("2. Streaming từng Client")]
+
+    [Tooltip(
+        "Số Chunk được gửi về mỗi phía quanh Player.\n" +
+        "Ví dụ 1 tạo vùng 3x3 Chunk.\n" +
+        "Nên bằng Load Radius trên Server."
+    )]
+    [Min(0)]
+    [SerializeField]
+    private int visibleChunkRadius = 1;
+
+    [Tooltip(
+        "Chu kỳ Server kiểm tra vùng Chunk cần gửi.\n" +
+        "Đơn vị giây thực.\n" +
+        "Mặc định: 0.2 giây.\n" +
+        "Giảm để tải nhanh hơn nhưng tăng xử lý."
+    )]
+    [Min(0.05f)]
+    [SerializeField]
+    private float syncInterval = 0.2f;
+
+    [Tooltip(
+        "Số thông báo thêm Chunk tối đa mỗi Client " +
+        "trong một chu kỳ đồng bộ.\n" +
+        "Mặc định: 12.\n" +
+        "Giảm để hạn chế gửi nhiều dữ liệu cùng lúc."
+    )]
+    [Min(1)]
+    [SerializeField]
+    private int maxChunkMessagesPerClientPerUpdate = 12;
+
+    [Header("3. Client")]
+
+    [Tooltip(
+        "Transform chứa các Chunk được đồng bộ trên Client.\n" +
+        "Để trống sẽ tự tạo GameObject chứa địa hình.\n" +
+        "Không cần NetworkObject trên từng Chunk tĩnh."
+    )]
+    [SerializeField]
+    private Transform clientChunkRoot;
+
+    [Header("4. Debug")]
+
+    [Tooltip(
+        "Ghi Console mỗi khi Client thêm, xóa Chunk " +
+        "hoặc thiếu Prefab ID.\n" +
+        "Nên tắt sau khi kiểm thử."
+    )]
+    [SerializeField]
+    private bool logChunks = false;
+
+    private readonly Dictionary<
+        ulong,
+        Dictionary<Vector2Int, string>> sentByClient =
+        new Dictionary<
+            ulong,
+            Dictionary<Vector2Int, string>>();
+
+    private readonly Dictionary<Vector2Int, GameObject>
+        clientChunks =
+            new Dictionary<Vector2Int, GameObject>();
+
+    private readonly HashSet<Vector2Int> wanted =
+        new HashSet<Vector2Int>();
+
+    private readonly List<Vector2Int> removeBuffer =
+        new List<Vector2Int>();
+
+    private readonly List<ulong> clientRemoveBuffer =
+        new List<ulong>();
+
+    private readonly HashSet<ulong> activeClientIds =
+        new HashSet<ulong>();
+
+    // Chỉ gửi Chunk khi Client đã hoàn tất
+    // Spawn của World Chunk Replica.
+    private readonly HashSet<ulong> readyClientIds =
+        new HashSet<ulong>();
+
+    private readonly NetworkVariable<FixedString64Bytes>
+        serverWorldId =
+        new NetworkVariable<FixedString64Bytes>(
+            default,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
+    private float nextSyncAt;
+    private string currentServerWorldId;
+
+    private void Awake()
+    {
+        if (!chunkManager)
+        {
+            chunkManager =
+                FindFirstObjectByType<ZimboWorldChunkManager>();
+        }
+
+        if (!worldSave)
+            worldSave = ZimboWorldSaveSystem.Instance;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (!chunkManager)
+        {
+            chunkManager =
+                FindFirstObjectByType<ZimboWorldChunkManager>();
+        }
+
+        if (!worldSave)
+            worldSave = ZimboWorldSaveSystem.Instance;
+
+        if (IsServer)
+        {
+            if (worldSave)
+            {
+                worldSave.WorldLoaded += OnServerWorldLoaded;
+
+                currentServerWorldId = worldSave.WorldId;
+
+                serverWorldId.Value =
+                    new FixedString64Bytes(
+                        currentServerWorldId ??
+                        string.Empty
+                    );
+            }
+
+            nextSyncAt = 0f;
+        }
+        else
+        {
+            // Client không tự tạo địa hình
+            // từ Seed hoặc World Save cục bộ.
+            if (chunkManager)
+                chunkManager.DisableOfflineStreamingOnClient();
+
+            if (worldSave)
+                worldSave.EnterReadOnlyNetworkClientMode();
+
+            ZimboOnlineWorldPlayerPositionStore store =
+                ZimboOnlineWorldPlayerPositionStore.Instance;
+
+            if (store)
+                store.enabled = false;
+
+            CreateClientRootIfNeeded();
+            ClearClientChunks();
+
+            AnnounceClientReadyRpc();
+        }
+
+        serverWorldId.OnValueChanged +=
+            OnWorldIdChanged;
+    }
+
+    /// <summary>
+    /// Client thông báo đã sẵn sàng nhận Chunk.
+    /// Khi reconnect hoặc late join, Server gửi lại
+    /// danh sách Chunk đầy đủ cho Client đó.
+    /// </summary>
+    [Rpc(SendTo.Server)]
+    private void AnnounceClientReadyRpc(
+        RpcParams rpcParams = default)
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        ulong sender =
+            rpcParams.Receive.SenderClientId;
+
+        if (sender == NetworkManager.ServerClientId)
+            return;
+
+        readyClientIds.Add(sender);
+
+        sentByClient.Remove(sender);
+
+        nextSyncAt = 0f;
+    }
+
+    private void OnWorldIdChanged(
+        FixedString64Bytes previous,
+        FixedString64Bytes current)
+    {
+        if (!IsServer)
+            ClearClientChunks();
+    }
+
+    private void OnServerWorldLoaded()
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        sentByClient.Clear();
+
+        currentServerWorldId =
+            worldSave ? worldSave.WorldId : string.Empty;
+
+        serverWorldId.Value =
+            new FixedString64Bytes(
+                currentServerWorldId ??
+                string.Empty
+            );
+
+        ClearWorldChunksRpc();
+
+        nextSyncAt = 0f;
+    }
+
+    private void Update()
+    {
+        if (!IsSpawned ||
+            !IsServer ||
+            !chunkManager ||
+            !worldSave ||
+            !worldSave.IsReady ||
+            Time.unscaledTime < nextSyncAt)
+        {
+            return;
+        }
+
+        nextSyncAt =
+            Time.unscaledTime + syncInterval;
+
+        if (currentServerWorldId != worldSave.WorldId)
+            OnServerWorldLoaded();
+
+        NetworkManager network = NetworkManager.Singleton;
+
+        if (!network)
+            return;
+
+        activeClientIds.Clear();
+
+        foreach (
+            NetworkClient client
+            in network.ConnectedClientsList)
+        {
+            if (client == null ||
+                !client.PlayerObject ||
+                !client.PlayerObject.IsSpawned ||
+                client.ClientId ==
+                    NetworkManager.ServerClientId)
+            {
+                continue;
+            }
+
+            ulong clientId = client.ClientId;
+
+            activeClientIds.Add(clientId);
+
+            if (!readyClientIds.Contains(clientId))
+                continue;
+
+            if (!sentByClient.TryGetValue(
+                clientId,
+                out Dictionary<Vector2Int, string> sent))
+            {
+                sent = new Dictionary<Vector2Int, string>();
+
+                sentByClient.Add(clientId, sent);
+            }
+
+            Vector2Int center =
+                chunkManager.WorldToChunkCoordinate(
+                    client.PlayerObject.transform.position
+                );
+
+            wanted.Clear();
+
+            int budget =
+                maxChunkMessagesPerClientPerUpdate;
+
+            for (int dx = -visibleChunkRadius;
+                 dx <= visibleChunkRadius;
+                 dx++)
+            {
+                for (int dz = -visibleChunkRadius;
+                     dz <= visibleChunkRadius;
+                     dz++)
+                {
+                    Vector2Int coordinate =
+                        center + new Vector2Int(dx, dz);
+
+                    wanted.Add(coordinate);
+
+                    // Chỉ gửi khi Server đã có Chunk.
+                    if (!chunkManager.TryGetLoadedChunk(
+                        coordinate,
+                        out GameObject _))
+                    {
+                        continue;
+                    }
+
+                    if (!chunkManager.TryResolveChunkPrefabId(
+                        coordinate,
+                        out string prefabId))
+                    {
+                        continue;
+                    }
+
+                    if (sent.TryGetValue(
+                        coordinate,
+                        out string existing) &&
+                        existing == prefabId)
+                    {
+                        continue;
+                    }
+
+                    if (budget <= 0)
+                        continue;
+
+                    // FixedString64Bytes có giới hạn dung lượng.
+                    if (System.Text.Encoding.UTF8.GetByteCount(
+                        prefabId) > 60)
+                    {
+                        Debug.LogError(
+                            "[Zimbo Online Chunk] Chunk ID quá dài: " +
+                            prefabId,
+                            this
+                        );
+
+                        continue;
+                    }
+
+                    SetChunkRpc(
+                        coordinate.x,
+                        coordinate.y,
+                        new FixedString64Bytes(prefabId),
+                        RpcTarget.Single(
+                            clientId,
+                            RpcTargetUse.Temp
+                        )
+                    );
+
+                    sent[coordinate] = prefabId;
+                    budget--;
+                }
+            }
+
+            // Xóa các Chunk không còn trong vùng cần gửi.
+            removeBuffer.Clear();
+
+            foreach (Vector2Int coordinate in sent.Keys)
+            {
+                if (!wanted.Contains(coordinate))
+                    removeBuffer.Add(coordinate);
+            }
+
+            for (int i = 0; i < removeBuffer.Count; i++)
+            {
+                Vector2Int coordinate = removeBuffer[i];
+
+                RemoveChunkRpc(
+                    coordinate.x,
+                    coordinate.y,
+                    RpcTarget.Single(
+                        clientId,
+                        RpcTargetUse.Temp
+                    )
+                );
+
+                sent.Remove(coordinate);
+            }
+        }
+
+        // Dọn dữ liệu của Client đã disconnect.
+        clientRemoveBuffer.Clear();
+
+        foreach (ulong id in sentByClient.Keys)
+        {
+            if (!activeClientIds.Contains(id))
+                clientRemoveBuffer.Add(id);
+        }
+
+        for (int i = 0; i < clientRemoveBuffer.Count; i++)
+            sentByClient.Remove(clientRemoveBuffer[i]);
+
+        clientRemoveBuffer.Clear();
+
+        foreach (ulong id in readyClientIds)
+        {
+            if (!activeClientIds.Contains(id))
+                clientRemoveBuffer.Add(id);
+        }
+
+        for (int i = 0; i < clientRemoveBuffer.Count; i++)
+            readyClientIds.Remove(clientRemoveBuffer[i]);
+    }
+
+    /// <summary>
+    /// Client nhận đúng Chunk prefab ID được Server chọn.
+    /// </summary>
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void SetChunkRpc(
+        int x,
+        int z,
+        FixedString64Bytes prefabId,
+        RpcParams rpcParams = default)
+    {
+        if (IsServer || !IsSpawned)
+            return;
+
+        if (!chunkManager)
+        {
+            Debug.LogError(
+                "[Zimbo Online Chunk] " +
+                "Client thiếu Chunk Manager catalog.",
+                this
+            );
+            return;
+        }
+
+        string id = prefabId.ToString();
+
+        if (!chunkManager.TryGetChunkPrefabById(
+            id,
+            out GameObject prefab))
+        {
+            Debug.LogError(
+                "[Zimbo Online Chunk] Thiếu Prefab ID: " +
+                id +
+                ". Kiểm tra catalog Server/Client.",
+                this
+            );
+            return;
+        }
+
+        Vector2Int coordinate =
+            new Vector2Int(x, z);
+
+        if (clientChunks.TryGetValue(
+            coordinate,
+            out GameObject old))
+        {
+            if (old)
+                Destroy(old);
+
+            clientChunks.Remove(coordinate);
+        }
+
+        CreateClientRootIfNeeded();
+
+        GameObject instance = Instantiate(
+            prefab,
+            chunkManager.ChunkCoordinateToWorld(
+                coordinate
+            ),
+            prefab.transform.rotation,
+            clientChunkRoot
+        );
+
+        instance.name =
+            "Online Chunk [" +
+            x + "," + z + "] " + id;
+
+        clientChunks.Add(coordinate, instance);
+
+        if (logChunks)
+        {
+            Debug.Log(
+                "[Zimbo Online Chunk] Load " +
+                coordinate + " " + id,
+                this
+            );
+        }
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void RemoveChunkRpc(
+        int x,
+        int z,
+        RpcParams rpcParams = default)
+    {
+        if (!IsServer)
+        {
+            RemoveClientChunk(
+                new Vector2Int(x, z)
+            );
+        }
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void ClearWorldChunksRpc()
+    {
+        if (!IsServer)
+            ClearClientChunks();
+    }
+
+    private void CreateClientRootIfNeeded()
+    {
+        if (clientChunkRoot)
+            return;
+
+        GameObject root =
+            new GameObject("Online Client World Chunks");
+
+        clientChunkRoot = root.transform;
+    }
+
+    private void RemoveClientChunk(
+        Vector2Int coordinate)
+    {
+        if (!clientChunks.TryGetValue(
+            coordinate,
+            out GameObject chunk))
+        {
+            return;
+        }
+
+        clientChunks.Remove(coordinate);
+
+        if (chunk)
+            Destroy(chunk);
+    }
+
+    private void ClearClientChunks()
+    {
+        foreach (GameObject chunk in clientChunks.Values)
+        {
+            if (chunk)
+                Destroy(chunk);
+        }
+
+        clientChunks.Clear();
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        serverWorldId.OnValueChanged -=
+            OnWorldIdChanged;
+
+        if (IsServer && worldSave)
+        {
+            worldSave.WorldLoaded -=
+                OnServerWorldLoaded;
+        }
+
+        sentByClient.Clear();
+        readyClientIds.Clear();
+
+        ClearClientChunks();
+    }
+
+    private void OnDestroy()
+    {
+        if (clientChunkRoot &&
+            clientChunkRoot.name ==
+                "Online Client World Chunks")
+        {
+            Destroy(clientChunkRoot.gameObject);
+        }
+    }
+
+    private void OnValidate()
+    {
+        visibleChunkRadius =
+            Mathf.Max(0, visibleChunkRadius);
+
+        syncInterval =
+            Mathf.Max(0.05f, syncInterval);
+
+        maxChunkMessagesPerClientPerUpdate =
+            Mathf.Max(
+                1,
+                maxChunkMessagesPerClientPerUpdate
+            );
+    }
+}

@@ -22,9 +22,17 @@ public class ZimboPlayerHealthSaveData
 /// <summary>
 /// Hệ thống HP chính thức của Player.
 ///
-/// Quản lý damage, healing, MaxHP và trạng thái chết.
-/// Lưu dữ liệu qua ZimboWorldSaveSystem.
-/// Không tự xử lý hồi sinh hay mất Inventory.
+/// Offline:
+/// - Quản lý damage, healing, MaxHP và trạng thái chết.
+/// - Lưu dữ liệu qua ZimboWorldSaveSystem.
+/// - Không tự xử lý hồi sinh hoặc mất Inventory.
+///
+/// Online:
+/// - Server được quyền thay đổi HP thật.
+/// - Client không được tự gây damage hoặc hồi HP.
+/// - Client chỉ áp dụng snapshot từ ZimboOnlinePlayerHealth.
+/// - Client có thể phát DamageTaken chỉ để hiển thị hiệu ứng,
+///   không thay đổi HP hoặc trạng thái gameplay.
 /// </summary>
 [DefaultExecutionOrder(-7000)]
 [DisallowMultipleComponent]
@@ -85,6 +93,10 @@ public class ZimboPlayerHealth :
     private PlayerEquipmentVisual equipment;
     private ZimboBatWaveAttack batWave;
 
+    // Có component này thì Player thuộc hệ thống Online.
+    // Chỉ NetworkObject đã Spawn mới chịu giới hạn quyền.
+    private ZimboOnlinePlayerHealth onlineHealth;
+
     private bool initialized;
     private bool registered;
     private bool isDead;
@@ -120,12 +132,20 @@ public class ZimboPlayerHealth :
 
     private void Awake()
     {
-        movement = GetComponent<ZimboPlayerMovement>();
-        weaponCombat = GetComponent<ZimboWeaponCombat>();
-        equipment = GetComponent<PlayerEquipmentVisual>();
+        movement =
+            GetComponent<ZimboPlayerMovement>();
+
+        weaponCombat =
+            GetComponent<ZimboWeaponCombat>();
+
+        equipment =
+            GetComponent<PlayerEquipmentVisual>();
 
         batWave =
             GetComponentInChildren<ZimboBatWaveAttack>(true);
+
+        onlineHealth =
+            GetComponent<ZimboOnlinePlayerHealth>();
     }
 
     private void OnEnable()
@@ -137,6 +157,11 @@ public class ZimboPlayerHealth :
     {
         if (!registered)
             TryRegisterWithWorld();
+
+        // Player Online được khởi tạo bởi Server,
+        // không phụ thuộc WorldSave Offline.
+        if (onlineHealth)
+            return;
 
         if (!registered || !initialized)
         {
@@ -150,6 +175,11 @@ public class ZimboPlayerHealth :
 
     private void TryRegisterWithWorld()
     {
+        // Online không dùng chung SaveKey player.health
+        // cho nhiều Player trong cùng World.
+        if (onlineHealth)
+            return;
+
         ZimboWorldSaveSystem save =
             ZimboWorldSaveSystem.Instance;
 
@@ -160,21 +190,36 @@ public class ZimboPlayerHealth :
     }
 
     /// <summary>
+    /// Đối tượng đã Spawn trên Client không có quyền
+    /// thay đổi HP thật.
+    ///
+    /// Offline và Server vẫn có thể thực hiện gameplay.
+    /// </summary>
+    private bool IsOnlineClientReplica()
+    {
+        return onlineHealth &&
+               onlineHealth.IsSpawned &&
+               !onlineHealth.IsServer;
+    }
+
+    /// <summary>
     /// Nhận một lần sát thương hợp lệ.
+    ///
+    /// Online:
+    /// - Chỉ Server được thực hiện thành công.
+    /// - Client không thể tự trừ HP khi gọi hàm này.
     ///
     /// uniqueHitKey:
     /// - null/rỗng: mỗi lần gọi được tính là một hit.
     /// - Có giá trị: cùng khóa không gây damage lần hai
     ///   trong cửa sổ lịch sử hit gần nhất.
-    ///
-    /// Bên gây sát thương phải cấp khóa riêng cho
-    /// từng đòn đánh, không dùng mã cố định của Zimbo.
     /// </summary>
     public bool TakeDamage(
         float amount,
         string uniqueHitKey = null)
     {
-        if (!initialized ||
+        if (IsOnlineClientReplica() ||
+            !initialized ||
             isDead ||
             !IsValidPositiveNumber(amount))
         {
@@ -194,7 +239,8 @@ public class ZimboPlayerHealth :
             CurrentHealth - amount
         );
 
-        float actualDamage = before - CurrentHealth;
+        float actualDamage =
+            before - CurrentHealth;
 
         if (actualDamage <= 0f)
             return false;
@@ -206,7 +252,8 @@ public class ZimboPlayerHealth :
         if (logHealthEvents)
         {
             Debug.Log(
-                "[Zimbo Player HP] -" + actualDamage +
+                "[Zimbo Player HP] -" +
+                actualDamage +
                 " HP | " +
                 CurrentHealth + "/" + MaxHealth,
                 this
@@ -241,20 +288,46 @@ public class ZimboPlayerHealth :
     }
 
     /// <summary>
+    /// Chỉ phát hiệu ứng khi Client nhận damage từ Server.
+    ///
+    /// Không trừ HP.
+    /// Không ghi nhận HitKey.
+    /// Không thay đổi IsDead.
+    /// Không thay đổi CharacterController trực tiếp.
+    ///
+    /// ZimboOnlinePlayerHealth gọi hàm này trước khi áp
+    /// dụng snapshot HP mới, để dùng lại hiệu ứng
+    /// nháy trắng hiện có của ZimboPlayerDamageFeedback.
+    /// </summary>
+    public void PlayReplicatedDamageFeedback(float amount)
+    {
+        if (!IsOnlineClientReplica() ||
+            !initialized ||
+            isDead ||
+            !IsValidPositiveNumber(amount))
+        {
+            return;
+        }
+
+        DamageTaken?.Invoke(amount);
+    }
+
+    /// <summary>
     /// Hồi HP theo nguồn hồi phục.
     ///
     /// FoodOrDrink chỉ hồi đến trần đã thiết lập.
     /// Bandage có thể hồi đến MaxHP.
-    /// Other dành cho các hiệu ứng có quy tắc riêng
-    /// ở những hệ thống gameplay hoàn chỉnh về sau.
+    /// Other dành cho các hiệu ứng gameplay khác.
     ///
+    /// Online chỉ Server được hồi HP.
     /// Không hồi HP khi Player đã chết.
     /// </summary>
     public bool Heal(
         float amount,
         ZimboHealingSource source)
     {
-        if (!initialized ||
+        if (IsOnlineClientReplica() ||
+            !initialized ||
             isDead ||
             !IsValidPositiveNumber(amount))
         {
@@ -265,7 +338,8 @@ public class ZimboPlayerHealth :
 
         if (source == ZimboHealingSource.FoodOrDrink)
         {
-            limit = MaxHealth * foodDrinkHealingCap;
+            limit =
+                MaxHealth * foodDrinkHealingCap;
         }
 
         if (CurrentHealth >= limit)
@@ -278,7 +352,8 @@ public class ZimboPlayerHealth :
             CurrentHealth + amount
         );
 
-        float restored = CurrentHealth - before;
+        float restored =
+            CurrentHealth - before;
 
         if (restored <= 0f)
             return false;
@@ -293,7 +368,8 @@ public class ZimboPlayerHealth :
         if (logHealthEvents)
         {
             Debug.Log(
-                "[Zimbo Player HP] +" + restored +
+                "[Zimbo Player HP] +" +
+                restored +
                 " HP | Nguồn: " + source,
                 this
             );
@@ -305,31 +381,37 @@ public class ZimboPlayerHealth :
     /// <summary>
     /// Thay đổi MaxHP thật khi nhận nâng cấp hoặc hiệu ứng.
     ///
-    /// preserveRatio = true:
-    /// giữ tỷ lệ HP hiện tại/MaxHP cũ.
-    ///
-    /// preserveRatio = false:
-    /// giữ nguyên lượng HP hiện tại nếu còn trong giới hạn.
-    ///
+    /// Online chỉ Server được thay đổi MaxHP.
+    /// preserveRatio = true: giữ tỷ lệ HP hiện tại.
+    /// preserveRatio = false: giữ lượng HP hiện tại.
     /// Không dùng hàm này để hồi sinh.
     /// </summary>
     public bool SetMaxHealth(
         float newMaxHealth,
         bool preserveRatio)
     {
-        if (!initialized ||
+        if (IsOnlineClientReplica() ||
+            !initialized ||
             !IsValidPositiveNumber(newMaxHealth))
         {
             return false;
         }
 
-        if (Mathf.Approximately(MaxHealth, newMaxHealth))
+        if (Mathf.Approximately(
+            MaxHealth,
+            newMaxHealth
+        ))
+        {
             return false;
+        }
 
         float oldMax = MaxHealth;
         float oldCurrent = CurrentHealth;
 
-        MaxHealth = Mathf.Max(1f, newMaxHealth);
+        MaxHealth = Mathf.Max(
+            1f,
+            newMaxHealth
+        );
 
         if (preserveRatio && oldMax > 0f)
         {
@@ -345,7 +427,7 @@ public class ZimboPlayerHealth :
             );
         }
 
-        // Không hồi sinh Player do thay đổi MaxHP.
+        // Thay đổi MaxHP không hồi sinh Player.
         if (isDead)
             CurrentHealth = 0f;
 
@@ -361,7 +443,8 @@ public class ZimboPlayerHealth :
         float amount,
         bool preserveRatio)
     {
-        if (!initialized ||
+        if (IsOnlineClientReplica() ||
+            !initialized ||
             float.IsNaN(amount) ||
             float.IsInfinity(amount))
         {
@@ -369,7 +452,10 @@ public class ZimboPlayerHealth :
         }
 
         return SetMaxHealth(
-            Mathf.Max(1f, MaxHealth + amount),
+            Mathf.Max(
+                1f,
+                MaxHealth + amount
+            ),
             preserveRatio
         );
     }
@@ -407,9 +493,8 @@ public class ZimboPlayerHealth :
     /// <summary>
     /// Khi chết, dừng các điều khiển đang có.
     /// Không tự tạo cơ chế hồi sinh tạm thời.
-    ///
-    /// Khi chuyển sang World mà Player còn sống,
-    /// khôi phục trạng thái component đã ghi lại.
+    /// Khi chuyển World và Player còn sống,
+    /// khôi phục trạng thái component trước đó.
     /// </summary>
     private void ApplyLifeState()
     {
@@ -418,17 +503,20 @@ public class ZimboPlayerHealth :
             if (!controlsCaptured)
             {
                 movementWasEnabled =
-                    movement != null && movement.enabled;
+                    movement != null &&
+                    movement.enabled;
 
                 combatWasEnabled =
                     weaponCombat != null &&
                     weaponCombat.enabled;
 
                 equipmentWasEnabled =
-                    equipment != null && equipment.enabled;
+                    equipment != null &&
+                    equipment.enabled;
 
                 batWaveWasEnabled =
-                    batWave != null && batWave.enabled;
+                    batWave != null &&
+                    batWave.enabled;
 
                 controlsCaptured = true;
             }
@@ -484,6 +572,14 @@ public class ZimboPlayerHealth :
         return JsonUtility.ToJson(data);
     }
 
+    /// <summary>
+    /// Áp dụng dữ liệu HP từ World Save hoặc
+    /// snapshot đã được Online Health xác nhận.
+    ///
+    /// Không phát DamageTaken tại đây.
+    /// Client Online chỉ phát hiệu ứng bằng
+    /// PlayReplicatedDamageFeedback.
+    /// </summary>
     public void ApplyWorldState(string json)
     {
         ZimboPlayerHealthSaveData data =
@@ -525,9 +621,18 @@ public class ZimboPlayerHealth :
             Died?.Invoke();
     }
 
+    /// <summary>
+    /// Khởi tạo HP khi tạo World mới.
+    /// Online chỉ Server khởi tạo HP gameplay.
+    /// </summary>
     public void InitializeForNewWorld()
     {
-        MaxHealth = Mathf.Max(1f, baseMaxHealth);
+        if (IsOnlineClientReplica())
+            return;
+
+        MaxHealth =
+            Mathf.Max(1f, baseMaxHealth);
+
         CurrentHealth = MaxHealth;
 
         isDead = false;
@@ -551,7 +656,8 @@ public class ZimboPlayerHealth :
 
         TakeDamage(
             25f,
-            "EditorTest-" + Guid.NewGuid().ToString("N")
+            "EditorTest-" +
+            Guid.NewGuid().ToString("N")
         );
     }
 
@@ -561,7 +667,10 @@ public class ZimboPlayerHealth :
         if (!Application.isPlaying)
             return;
 
-        Heal(25f, ZimboHealingSource.FoodOrDrink);
+        Heal(
+            25f,
+            ZimboHealingSource.FoodOrDrink
+        );
     }
 
     [ContextMenu("Zimbo/Test HP/Heal 25 Bandage")]
@@ -570,7 +679,10 @@ public class ZimboPlayerHealth :
         if (!Application.isPlaying)
             return;
 
-        Heal(25f, ZimboHealingSource.Bandage);
+        Heal(
+            25f,
+            ZimboHealingSource.Bandage
+        );
     }
 
     [ContextMenu("Zimbo/Test HP/Reset Health For Editor")]
@@ -599,7 +711,8 @@ public class ZimboPlayerHealth :
 
     private void OnValidate()
     {
-        baseMaxHealth = Mathf.Max(1f, baseMaxHealth);
+        baseMaxHealth =
+            Mathf.Max(1f, baseMaxHealth);
 
         foodDrinkHealingCap =
             Mathf.Clamp01(foodDrinkHealingCap);

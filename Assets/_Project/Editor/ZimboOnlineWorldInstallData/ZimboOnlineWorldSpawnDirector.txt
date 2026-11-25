@@ -1,0 +1,857 @@
+
+using System;
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Spawn và reconnect Player trên World Chunk thật.
+///
+/// Chỉ Server chọn vị trí.
+/// Dữ liệu ô đi được lấy từ ZimboWorldNavigation.
+/// Đợi Chunk và Collider xuất hiện trước khi kích hoạt Player.
+///
+/// Không sử dụng Plane hoặc công thức ClientId * Spacing.
+/// Không nhận tọa độ Spawn do Client tự gửi.
+/// </summary>
+[DisallowMultipleComponent]
+[DefaultExecutionOrder(680)]
+public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour
+{
+    private sealed class PendingPlacement
+    {
+        public Vector3 Requested;
+        public Vector3 Candidate;
+
+        public bool HasRequest;
+        public bool HasCandidate;
+
+        public bool MovementEnabledBeforeHold;
+        public bool ControllerEnabledBeforeHold;
+
+        public float NextSearchAt;
+        public float BeganAt;
+    }
+
+    public static ZimboOnlineWorldSpawnDirector Instance
+    {
+        get;
+        private set;
+    }
+
+    [Header("1. World thật")]
+
+    [Tooltip(
+        "Chunk Manager của World hiện tại.\n" +
+        "Quản lý Seed, Chunk ID, dữ liệu Save và Streaming.\n" +
+        "Để trống sẽ tự tìm."
+    )]
+    [SerializeField]
+    private ZimboWorldChunkManager chunkManager;
+
+    [Tooltip(
+        "World Navigation đã Bake dữ liệu ô đi được " +
+        "cho từng loại Chunk.\n" +
+        "Để trống sẽ tự tìm trong Scene."
+    )]
+    [SerializeField]
+    private ZimboWorldNavigation worldNavigation;
+
+    [Tooltip(
+        "World Save do Dedicated Server quản lý.\n" +
+        "Dùng để xác định World đã sẵn sàng.\n" +
+        "Để trống sẽ tự tìm."
+    )]
+    [SerializeField]
+    private ZimboWorldSaveSystem worldSave;
+
+    [Header("2. Spawn trong World")]
+
+    [Tooltip(
+        "Tọa độ Chunk xuất phát cho Player mới.\n" +
+        "X/Z ở đây là tọa độ Chunk, không phải Unity World.\n" +
+        "(0,0) là Chunk đầu tiên."
+    )]
+    [SerializeField]
+    private Vector2Int firstSpawnChunk = Vector2Int.zero;
+
+    [Tooltip(
+        "Số vòng Chunk tối đa để tìm điểm Spawn.\n" +
+        "Nếu Chunk hiện tại không có ô phù hợp, " +
+        "mở rộng sang các Chunk kế tiếp.\n" +
+        "Giá trị thử nghiệm: 4."
+    )]
+    [Min(0)]
+    [SerializeField]
+    private int maximumSearchChunkRadius = 4;
+
+    [Tooltip(
+        "Số ô Navigation tối đa được kiểm tra mỗi Chunk.\n" +
+        "0: kiểm tra tất cả ô.\n" +
+        "Có thể giới hạn khi Chunk có lưới quá lớn."
+    )]
+    [Min(0)]
+    [SerializeField]
+    private int maximumCellsPerChunk = 0;
+
+    [Tooltip(
+        "Khoảng cách tối thiểu giữa vị trí Spawn " +
+        "và các Player khác.\n" +
+        "Đơn vị Unity World.\n" +
+        "Mặc định: 1.35."
+    )]
+    [Min(0.1f)]
+    [SerializeField]
+    private float playerSpacing = 1.35f;
+
+    [Header("3. Kiểm tra vật cản")]
+
+    [Tooltip(
+        "Layer mặt đất của các Chunk.\n" +
+        "Scene mẫu dùng NavGround, Layer 6.\n" +
+        "Không chọn Everything vì có thể Raycast " +
+        "trúng vật cản thay vì mặt đất."
+    )]
+    [SerializeField]
+    private LayerMask groundLayers = 1 << 6;
+
+    [Tooltip(
+        "Layer vật cản không được phép Spawn đè lên.\n" +
+        "Mặc định gồm Default và NavObstacle.\n" +
+        "Có thể bổ sung Layer của công trình."
+    )]
+    [SerializeField]
+    private LayerMask blockingLayers =
+        (1 << 0) | (1 << 7);
+
+    [Tooltip(
+        "Bán kính vùng trống yêu cầu quanh Player.\n" +
+        "Đơn vị Unity World.\n" +
+        "Mặc định: 0.34, khớp CharacterController."
+    )]
+    [Min(0.1f)]
+    [SerializeField]
+    private float bodyRadius = 0.34f;
+
+    [Tooltip(
+        "Chiều cao vùng trống yêu cầu khi Spawn.\n" +
+        "Đơn vị Unity World.\n" +
+        "Mặc định: 1, khớp CharacterController."
+    )]
+    [Min(0.2f)]
+    [SerializeField]
+    private float bodyHeight = 1f;
+
+    [Tooltip(
+        "Độ cao bắt đầu Raycast xuống mặt đất.\n" +
+        "Đơn vị Unity World.\n" +
+        "Tăng khi địa hình có chênh lệch độ cao lớn."
+    )]
+    [Min(0.5f)]
+    [SerializeField]
+    private float groundProbeHeight = 4f;
+
+    [Tooltip(
+        "Khoảng bù Y của gốc Player so với mặt đất.\n" +
+        "Giá trị nhỏ dương giúp tránh vị trí khởi đầu " +
+        "trùng sát mặt Collider.\n" +
+        "Mặc định: 0.02."
+    )]
+    [SerializeField]
+    private float spawnHeightOffset = 0.02f;
+
+    [Header("4. Chờ Chunk")]
+
+    [Tooltip(
+        "Số giây giữa các lần thử tìm lại điểm Spawn.\n" +
+        "Dùng khi Chunk hoặc Collider chưa sẵn sàng.\n" +
+        "Mặc định: 0.5 giây."
+    )]
+    [Min(0.05f)]
+    [SerializeField]
+    private float retrySeconds = 0.5f;
+
+    [Tooltip(
+        "Ghi Console khi Spawn, reconnect hoặc " +
+        "không tìm được điểm phù hợp.\n" +
+        "Nên tắt sau khi kiểm thử."
+    )]
+    [SerializeField]
+    private bool logSpawning = true;
+
+    private readonly Dictionary<
+        ZimboOnlinePlayerBridge,
+        PendingPlacement> pending =
+        new Dictionary<
+            ZimboOnlinePlayerBridge,
+            PendingPlacement>();
+
+    private readonly List<ZimboOnlinePlayerBridge> completed =
+        new List<ZimboOnlinePlayerBridge>();
+
+    private readonly Collider[] overlapHits =
+        new Collider[64];
+
+    private void Awake()
+    {
+        if (Instance && Instance != this)
+        {
+            Debug.LogError(
+                "[Zimbo World Spawn] " +
+                "Có hai World Spawn Director.",
+                this
+            );
+
+            enabled = false;
+            return;
+        }
+
+        Instance = this;
+
+        ResolveReferences();
+    }
+
+    private void OnEnable()
+    {
+        ResolveReferences();
+
+        if (worldSave)
+            worldSave.WorldLoaded += OnWorldChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (worldSave)
+            worldSave.WorldLoaded -= OnWorldChanged;
+
+        pending.Clear();
+        completed.Clear();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private void ResolveReferences()
+    {
+        if (!chunkManager)
+            chunkManager = ZimboWorldChunkManager.Instance;
+
+        if (!worldNavigation)
+            worldNavigation = ZimboWorldNavigation.Instance;
+
+        if (!worldSave)
+            worldSave = ZimboWorldSaveSystem.Instance;
+    }
+
+    private bool IsAuthoritativeWorld()
+    {
+        NetworkManager network = NetworkManager.Singleton;
+
+        return enabled &&
+               network &&
+               network.IsListening &&
+               network.IsServer &&
+               chunkManager &&
+               worldNavigation &&
+               worldSave &&
+               worldSave.IsReady;
+    }
+
+    /// <summary>
+    /// Giữ Player bất động ngay khi NetworkObject Spawn.
+    /// Chờ Server nhận session và xác định điểm an toàn.
+    /// </summary>
+    public static void HoldPlayer(
+        ZimboOnlinePlayerBridge player)
+    {
+        if (!Instance ||
+            !player ||
+            !player.IsServer)
+        {
+            return;
+        }
+
+        Instance.HoldInternal(player);
+    }
+
+    /// <summary>
+    /// Yêu cầu Server chọn điểm xuất hiện.
+    /// savedPosition chỉ có thể lấy từ dữ liệu Server
+    /// hoặc bản Save của World đang hoạt động.
+    /// </summary>
+    public static bool RequestPlacement(
+        ZimboOnlinePlayerBridge player,
+        Vector3 savedPosition,
+        bool preferSavedPosition)
+    {
+        if (!Instance ||
+            !player ||
+            !player.IsServer)
+        {
+            return false;
+        }
+
+        Instance.RequestInternal(
+            player,
+            savedPosition,
+            preferSavedPosition
+        );
+
+        return true;
+    }
+
+    public static bool IsWaiting(
+        ZimboOnlinePlayerBridge player)
+    {
+        return Instance &&
+               player &&
+               Instance.pending.ContainsKey(player);
+    }
+
+    public static void ForgetPlayer(
+        ZimboOnlinePlayerBridge player)
+    {
+        if (Instance && player)
+            Instance.pending.Remove(player);
+    }
+
+    private void HoldInternal(
+        ZimboOnlinePlayerBridge player)
+    {
+        if (!player || pending.ContainsKey(player))
+            return;
+
+        ZimboPlayerMovement movement =
+            player.GetComponent<ZimboPlayerMovement>();
+
+        CharacterController controller =
+            player.GetComponent<CharacterController>();
+
+        PendingPlacement state =
+            new PendingPlacement
+            {
+                MovementEnabledBeforeHold =
+                    movement && movement.enabled,
+
+                ControllerEnabledBeforeHold =
+                    controller && controller.enabled,
+
+                BeganAt = Time.unscaledTime,
+                NextSearchAt = 0f
+            };
+
+        pending.Add(player, state);
+
+        if (movement)
+            movement.enabled = false;
+
+        if (controller)
+            controller.enabled = false;
+
+        // Đặt Player tại Chunk xuất phát để ChunkManager
+        // biết vùng cần tải trong khi chờ session.
+        if (chunkManager)
+        {
+            player.transform.position =
+                chunkManager.ChunkCoordinateToWorld(
+                    firstSpawnChunk
+                );
+        }
+    }
+
+    private void RequestInternal(
+        ZimboOnlinePlayerBridge player,
+        Vector3 requested,
+        bool preferSaved)
+    {
+        if (!pending.TryGetValue(
+            player,
+            out PendingPlacement state))
+        {
+            HoldInternal(player);
+            state = pending[player];
+        }
+
+        Vector3 origin = chunkManager
+            ? chunkManager.ChunkCoordinateToWorld(
+                firstSpawnChunk
+            )
+            : Vector3.zero;
+
+        state.Requested =
+            preferSaved && IsFinite(requested)
+                ? requested
+                : origin;
+
+        state.HasRequest = true;
+        state.HasCandidate = false;
+        state.NextSearchAt = 0f;
+
+        // Cho Chunk Manager biết tâm vùng tải
+        // trước khi Collider xuất hiện.
+        player.transform.position = state.Requested;
+    }
+
+    private void LateUpdate()
+    {
+        if (!IsAuthoritativeWorld() ||
+            pending.Count == 0)
+        {
+            return;
+        }
+
+        completed.Clear();
+
+        foreach (
+            KeyValuePair<
+                ZimboOnlinePlayerBridge,
+                PendingPlacement> pair
+            in pending)
+        {
+            ZimboOnlinePlayerBridge player = pair.Key;
+            PendingPlacement state = pair.Value;
+
+            if (!player ||
+                !player.IsSpawned ||
+                !player.IsServer)
+            {
+                completed.Add(player);
+                continue;
+            }
+
+            if (!state.HasRequest)
+                continue;
+
+            if (!state.HasCandidate)
+            {
+                if (Time.unscaledTime < state.NextSearchAt)
+                    continue;
+
+                state.NextSearchAt =
+                    Time.unscaledTime + retrySeconds;
+
+                if (!TryFindWalkableLocation(
+                    player,
+                    state.Requested,
+                    out Vector3 candidate))
+                {
+                    continue;
+                }
+
+                state.Candidate = candidate;
+                state.HasCandidate = true;
+
+                player.transform.position = candidate;
+            }
+
+            Vector2Int coordinate =
+                chunkManager.WorldToChunkCoordinate(
+                    state.Candidate
+                );
+
+            // Chưa có Chunk thì chưa bật Player.
+            if (!chunkManager.TryGetLoadedChunk(
+                coordinate,
+                out GameObject chunk))
+            {
+                continue;
+            }
+
+            if (!TryGroundAndValidate(
+                player,
+                chunk,
+                state.Candidate,
+                out Vector3 grounded))
+            {
+                state.HasCandidate = false;
+                continue;
+            }
+
+            player.transform.position = grounded;
+
+            ZimboOnlinePlayerHealth hp =
+                player.GetComponent<ZimboOnlinePlayerHealth>();
+
+            bool alive = !hp || !hp.IsDead;
+
+            CharacterController controller =
+                player.GetComponent<CharacterController>();
+
+            ZimboPlayerMovement movement =
+                player.GetComponent<ZimboPlayerMovement>();
+
+            if (controller)
+            {
+                controller.enabled =
+                    state.ControllerEnabledBeforeHold && alive;
+            }
+
+            if (movement)
+            {
+                movement.enabled =
+                    state.MovementEnabledBeforeHold && alive;
+            }
+
+            completed.Add(player);
+
+            if (logSpawning)
+            {
+                Debug.Log(
+                    "[Zimbo World Spawn] Player " +
+                    player.OwnerClientId +
+                    " vào Chunk " + coordinate +
+                    " tại " + grounded,
+                    player
+                );
+            }
+        }
+
+        for (int i = 0; i < completed.Count; i++)
+            pending.Remove(completed[i]);
+    }
+
+    /// <summary>
+    /// Ưu tiên vị trí cũ còn hợp lệ, sau đó tìm
+    /// điểm Walkable quanh Chunk hiện tại.
+    /// </summary>
+    private bool TryFindWalkableLocation(
+        ZimboOnlinePlayerBridge player,
+        Vector3 wanted,
+        out Vector3 result)
+    {
+        result = default;
+
+        Vector2Int center =
+            chunkManager.WorldToChunkCoordinate(wanted);
+
+        // Reconnect ưu tiên giữ X/Z cũ.
+        // Không giữ vị trí nếu trùng Player khác.
+        if (worldNavigation.IsWalkable(wanted) &&
+            !IsNearAnotherPlayer(player, wanted))
+        {
+            if (!chunkManager.TryGetLoadedChunk(
+                center,
+                out GameObject existing) ||
+                TryGroundAndValidate(
+                    player,
+                    existing,
+                    wanted,
+                    out Vector3 _))
+            {
+                result = wanted;
+                return true;
+            }
+        }
+
+        float bestScore = float.MaxValue;
+        bool found = false;
+
+        for (int ring = 0;
+             ring <= maximumSearchChunkRadius;
+             ring++)
+        {
+            bool foundOnRing = false;
+
+            for (int dx = -ring; dx <= ring; dx++)
+            {
+                for (int dz = -ring; dz <= ring; dz++)
+                {
+                    if (ring > 0 &&
+                        Mathf.Abs(dx) != ring &&
+                        Mathf.Abs(dz) != ring)
+                    {
+                        continue;
+                    }
+
+                    Vector2Int coordinate =
+                        center + new Vector2Int(dx, dz);
+
+                    if (!worldNavigation.TryGetGrid(
+                        coordinate,
+                        out ZimboChunkNavigationData data))
+                    {
+                        continue;
+                    }
+
+                    int total = data.Columns * data.Rows;
+
+                    if (total <= 0)
+                        continue;
+
+                    int limit = maximumCellsPerChunk > 0
+                        ? Mathf.Min(
+                            maximumCellsPerChunk,
+                            total)
+                        : total;
+
+                    // Chọn điểm bắt đầu theo thứ tự xác định.
+                    // Không làm thay đổi UnityEngine.Random.
+                    int offset = (int)(
+                        (
+                            player.OwnerClientId * 1103515245UL +
+                            (ulong)(uint)coordinate.x * 16777619UL +
+                            (ulong)(uint)coordinate.y * 2166136261UL
+                        ) %
+                        (ulong)total
+                    );
+
+                    for (int i = 0; i < limit; i++)
+                    {
+                        int index = (offset + i) % total;
+
+                        int x = index % data.Columns;
+                        int z = index / data.Columns;
+
+                        if (!data.IsWalkable(x, z))
+                            continue;
+
+                        int globalX =
+                            coordinate.x * data.Columns + x;
+
+                        int globalZ =
+                            coordinate.y * data.Rows + z;
+
+                        if (!worldNavigation.TryGetNodePosition(
+                            globalX,
+                            globalZ,
+                            out Vector3 point))
+                        {
+                            continue;
+                        }
+
+                        if (IsNearAnotherPlayer(player, point))
+                            continue;
+
+                        // Nếu Chunk đã có Collider, kiểm tra ngay
+                        // để tránh chọn lặp lại vị trí bị chặn.
+                        if (chunkManager.TryGetLoadedChunk(
+                            coordinate,
+                            out GameObject loaded) &&
+                            !TryGroundAndValidate(
+                                player,
+                                loaded,
+                                point,
+                                out Vector3 _))
+                        {
+                            continue;
+                        }
+
+                        float score = new Vector2(
+                            point.x - wanted.x,
+                            point.z - wanted.z
+                        ).sqrMagnitude;
+
+                        if (score >= bestScore)
+                            continue;
+
+                        bestScore = score;
+                        result = point;
+                        found = true;
+                        foundOnRing = true;
+                    }
+                }
+            }
+
+            if (foundOnRing)
+                return true;
+        }
+
+        return found;
+    }
+
+    private bool IsNearAnotherPlayer(
+        ZimboOnlinePlayerBridge player,
+        Vector3 point)
+    {
+        NetworkManager manager = NetworkManager.Singleton;
+
+        if (!manager)
+            return false;
+
+        float limit =
+            playerSpacing * playerSpacing;
+
+        foreach (
+            NetworkClient client
+            in manager.ConnectedClientsList)
+        {
+            if (client == null ||
+                !client.PlayerObject ||
+                !client.PlayerObject.IsSpawned ||
+                client.PlayerObject.gameObject ==
+                    player.gameObject)
+            {
+                continue;
+            }
+
+            Vector3 delta =
+                client.PlayerObject.transform.position - point;
+
+            delta.y = 0f;
+
+            if (delta.sqrMagnitude < limit)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Xác minh điểm Spawn cuối cùng:
+    /// - Raycast phải trúng mặt đất của đúng Chunk.
+    /// - Không chồng lên công trình hoặc vật cản.
+    /// - Không quá gần Player khác.
+    /// </summary>
+    private bool TryGroundAndValidate(
+        ZimboOnlinePlayerBridge player,
+        GameObject chunk,
+        Vector3 location,
+        out Vector3 result)
+    {
+        result = default;
+
+        Vector3 start =
+            location + Vector3.up * groundProbeHeight;
+
+        float length =
+            groundProbeHeight * 2f + 2f;
+
+        if (!Physics.Raycast(
+            start,
+            Vector3.down,
+            out RaycastHit hit,
+            length,
+            groundLayers,
+            QueryTriggerInteraction.Ignore))
+        {
+            return false;
+        }
+
+        if (!hit.collider ||
+            !hit.collider.transform.IsChildOf(
+                chunk.transform))
+        {
+            return false;
+        }
+
+        result = new Vector3(
+            location.x,
+            hit.point.y + spawnHeightOffset,
+            location.z
+        );
+
+        float radius = Mathf.Min(
+            bodyRadius,
+            bodyHeight * 0.49f
+        );
+
+        Vector3 bottom =
+            result + Vector3.up * radius;
+
+        Vector3 top =
+            result + Vector3.up * (bodyHeight - radius);
+
+        int count = Physics.OverlapCapsuleNonAlloc(
+            bottom,
+            top,
+            radius,
+            overlapHits,
+            blockingLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        if (count >= overlapHits.Length)
+            return false;
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider obstacle = overlapHits[i];
+
+            if (!obstacle || obstacle.isTrigger)
+                continue;
+
+            // Collider của chính Player không cản Spawn.
+            if (obstacle.transform == player.transform ||
+                obstacle.transform.IsChildOf(
+                    player.transform))
+            {
+                continue;
+            }
+
+            return false;
+        }
+
+        return !IsNearAnotherPlayer(player, result);
+    }
+
+    private void OnWorldChanged()
+    {
+        if (!IsAuthoritativeWorld())
+            return;
+
+        // World mới: đưa các Player về điểm Spawn
+        // được chọn từ World Navigation của World mới.
+        NetworkManager network = NetworkManager.Singleton;
+
+        foreach (
+            NetworkClient client
+            in network.ConnectedClientsList)
+        {
+            if (client == null || !client.PlayerObject)
+                continue;
+
+            ZimboOnlinePlayerBridge bridge =
+                client.PlayerObject.GetComponent<
+                    ZimboOnlinePlayerBridge>();
+
+            if (!bridge)
+                continue;
+
+            HoldInternal(bridge);
+
+            RequestInternal(
+                bridge,
+                Vector3.zero,
+                false
+            );
+        }
+    }
+
+    private static bool IsFinite(Vector3 value)
+    {
+        return
+            !float.IsNaN(value.x) &&
+            !float.IsNaN(value.y) &&
+            !float.IsNaN(value.z) &&
+            !float.IsInfinity(value.x) &&
+            !float.IsInfinity(value.y) &&
+            !float.IsInfinity(value.z);
+    }
+
+    private void OnValidate()
+    {
+        maximumSearchChunkRadius =
+            Mathf.Max(0, maximumSearchChunkRadius);
+
+        maximumCellsPerChunk =
+            Mathf.Max(0, maximumCellsPerChunk);
+
+        playerSpacing =
+            Mathf.Max(0.1f, playerSpacing);
+
+        bodyRadius =
+            Mathf.Max(0.1f, bodyRadius);
+
+        bodyHeight =
+            Mathf.Max(0.2f, bodyHeight);
+
+        groundProbeHeight =
+            Mathf.Max(0.5f, groundProbeHeight);
+
+        retrySeconds =
+            Mathf.Max(0.05f, retrySeconds);
+    }
+}

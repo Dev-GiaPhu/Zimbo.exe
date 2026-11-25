@@ -6,11 +6,16 @@ using UnityEngine;
 /// <summary>
 /// HP Online của từng Player.
 ///
-/// Server sử dụng ZimboPlayerHealth hiện có để
-/// xử lý damage, healing, MaxHP và trạng thái chết.
+/// Server:
+/// - Quản lý HP gameplay thông qua ZimboPlayerHealth.
+/// - Xác nhận damage và healing.
+/// - Đồng bộ CurrentHP, MaxHP và trạng thái chết.
 ///
-/// Mỗi NetworkObject Player có một NetworkVariable
-/// riêng. Client chỉ nhận bản sao để hiển thị.
+/// Client:
+/// - Chỉ đọc trạng thái HP do Server gửi.
+/// - Không gọi TakeDamage để thay đổi gameplay.
+/// - Phát hiệu ứng DamageTaken riêng khi HP giảm.
+/// - Giữ trạng thái HP chính xác theo snapshot Server.
 ///
 /// Không quản lý Canvas, Slider hoặc TextMeshPro.
 /// Các thành phần HUD thuộc ZimboOnlineHealthHUD.
@@ -23,8 +28,7 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
 {
     /// <summary>
     /// Gói trạng thái HP đồng bộ.
-    /// Current, Maximum và Dead được cập nhật
-    /// cùng nhau để tránh trạng thái không nhất quán.
+    /// Current, Maximum và Dead được cập nhật cùng nhau.
     /// </summary>
     public struct HealthState :
         INetworkSerializable,
@@ -71,22 +75,24 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     [Header("1. Thành phần gameplay")]
 
     [Tooltip(
-        "Hệ thống HP gốc của Player, nằm trên cùng " +
-        "GameObject. Server sử dụng hệ này để xử lý " +
-        "damage, healing, MaxHP và chống damage trùng. " +
-        "Trên prefab Online phải Disable component này " +
-        "để không đăng ký SaveKey player.health chung. " +
-        "Không xóa component. Để trống sẽ tự tìm."
+        "Hệ thống HP gốc của Player trên cùng GameObject.\n" +
+        "Server sử dụng để xử lý damage, healing, " +
+        "MaxHP và chống damage trùng.\n" +
+        "Trên Prefab Online phải Disable component này " +
+        "để không đăng ký SaveKey player.health chung.\n" +
+        "Không xóa component.\n" +
+        "Để trống sẽ tự tìm."
     )]
     [SerializeField]
     private ZimboPlayerHealth playerHealth;
 
     [Tooltip(
-        "Hệ thống chiến đấu Online nằm trên Player. " +
-        "Khi Player chết, Server vô hiệu hóa combat. " +
-        "Khi HP được khởi tạo lại bằng lệnh hợp lệ " +
-        "trên Server, combat được khôi phục nếu chính " +
-        "hệ thống này đã tắt nó. Để trống sẽ tự tìm."
+        "Hệ thống chiến đấu Online của Player.\n" +
+        "Khi Player chết, Server vô hiệu hóa Combat.\n" +
+        "Khi HP được khởi tạo lại bằng lệnh hợp lệ, " +
+        "Combat được khôi phục nếu chính hệ thống " +
+        "này đã tắt nó.\n" +
+        "Để trống sẽ tự tìm."
     )]
     [SerializeField]
     private ZimboOnlineWeaponCombat onlineCombat;
@@ -94,17 +100,15 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     [Header("2. Debug")]
 
     [Tooltip(
-        "Bật log Console khi Server cập nhật HP " +
-        "hoặc trạng thái chết của Player. " +
-        "Log bao gồm Client ID, CurrentHP, MaxHP " +
-        "và trạng thái Dead. Không thay đổi gameplay. " +
+        "Ghi Console khi Server cập nhật HP " +
+        "hoặc trạng thái chết của Player.\n" +
+        "Hiển thị Client ID, CurrentHP, MaxHP và Dead.\n" +
+        "Không ảnh hưởng gameplay.\n" +
         "Nên tắt sau khi kiểm thử."
     )]
     [SerializeField]
     private bool logHealth = false;
 
-    // Chỉ Server được ghi dữ liệu HP.
-    // Mỗi NetworkObject có trạng thái riêng.
     private readonly NetworkVariable<HealthState>
         syncedHealth = new NetworkVariable<HealthState>(
             new HealthState
@@ -134,11 +138,10 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
             : 0f;
 
     /// <summary>
-    /// Thông báo HP đã được Server đồng bộ.
-    /// HUD đăng ký sự kiện này để cập nhật Slider.
+    /// HUD và hệ thống gameplay khác có thể theo dõi
+    /// trạng thái HP được Server đồng bộ.
     /// </summary>
     public event Action<float, float> HealthChanged;
-
     public event Action Died;
 
     private void Awake()
@@ -196,16 +199,13 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
             playerHealth.Died +=
                 OnServerDied;
 
-            // Mỗi Player mới được Server khởi tạo
-            // một trạng thái HP độc lập.
+            // Mỗi Player được Server khởi tạo
+            // trạng thái HP gameplay độc lập.
             playerHealth.InitializeForNewWorld();
 
             PublishServerHealth();
             UpdateServerCombatState();
 
-            // Chỉ Server đăng ký Player sau khi HP gốc đã được
-            // khởi tạo. AI Zimbo sẽ lấy danh sách từ registry này
-            // thay vì tự quét một Player đầu tiên trong Scene.
             ZimboOnlinePlayerRegistry.Register(
                 this,
                 playerHealth
@@ -213,8 +213,9 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
         }
         else
         {
-            // Client mới kết nối nhận snapshot
-            // HP hiện tại của Player.
+            // Client mới tham gia hoặc reconnect:
+            // áp dụng snapshot hiện tại, không phát
+            // hiệu ứng damage giả khi vừa Spawn.
             ApplyClientHealth(
                 syncedHealth.Value,
                 false
@@ -228,8 +229,7 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     }
 
     /// <summary>
-    /// Nhận thay đổi HP từ hệ thống gốc.
-    /// Chỉ Server xuất bản dữ liệu lên mạng.
+    /// Nhận thay đổi từ HP gameplay trên Server.
     /// </summary>
     private void OnServerHealthChanged(
         float current,
@@ -251,8 +251,8 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     }
 
     /// <summary>
-    /// Gửi snapshot HP chính xác của Server.
-    /// Chỉ ghi khi trạng thái thực sự thay đổi.
+    /// Gửi snapshot HP thật.
+    /// NetworkVariable chỉ ghi khi trạng thái thay đổi.
     /// </summary>
     private void PublishServerHealth()
     {
@@ -290,9 +290,11 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     }
 
     /// <summary>
-    /// NetworkVariable thông báo trạng thái mới.
-    /// Client áp dụng snapshot vào bản sao HP
-    /// nhằm tái sử dụng các sự kiện visual cũ.
+    /// Client áp dụng snapshot HP từ Server.
+    /// Không gọi gameplay TakeDamage trên Client.
+    ///
+    /// Nếu HP thực sự giảm, chỉ phát hiệu ứng trực quan.
+    /// Server vẫn giữ toàn bộ quyền gây sát thương.
     /// </summary>
     private void OnHealthReplicated(
         HealthState previous,
@@ -321,16 +323,15 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     }
 
     /// <summary>
-    /// Client đồng bộ bản sao của HP gốc.
+    /// Cập nhật HP bản sao trên Client.
     ///
-    /// Khi HP giảm, phát DamageTaken thông qua
-    /// TakeDamage để dùng lại hiệu ứng nháy trắng.
+    /// 1. Kiểm tra snapshot hợp lệ.
+    /// 2. Phát DamageTaken dùng cho hiệu ứng hình ảnh.
+    /// 3. Áp dụng đúng HP Server.
     ///
-    /// Snapshot cuối cùng của Server luôn có
-    /// quyền ưu tiên cao nhất.
-    ///
-    /// Knockback vật lý thực cần xử lý trên Server,
-    /// không để Client tự thay đổi vị trí Player.
+    /// Không thực hiện damage gameplay trên Client.
+    /// Knockback vật lý sẽ được Server xử lý và
+    /// vị trí mới được đồng bộ bằng Player Bridge.
     /// </summary>
     private void ApplyClientHealth(
         HealthState state,
@@ -349,14 +350,17 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
                 "không hợp lệ, bỏ qua.",
                 this
             );
+
             return;
         }
 
         float maximum = state.maximum;
         float current = state.current;
 
-        // Kích hoạt phản hồi damage trên Client
-        // khi HP thực sự giảm.
+        // Chỉ phát DamageTaken nếu đang có snapshot cũ,
+        // Player chưa chết và lượng HP thực tế đã giảm.
+        //
+        // Không phát hiệu ứng khi chỉ đổi MaxHP.
         if (playDamageFeedback &&
             playerHealth.IsInitialized &&
             !playerHealth.IsDead &&
@@ -366,15 +370,16 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
                 maximum
             ))
         {
-            float damage =
+            float actualDamage =
                 playerHealth.CurrentHealth - current;
 
-            playerHealth.TakeDamage(damage);
+            playerHealth.PlayReplicatedDamageFeedback(
+                actualDamage
+            );
         }
 
-        // Áp dụng chính xác dữ liệu Server.
-        // Không phụ thuộc các sự kiện trung gian
-        // có thể bị gộp trong quá trình đồng bộ.
+        // HP gameplay bản sao chỉ được cập nhật
+        // từ snapshot đã nhận của Server.
         ZimboPlayerHealthSaveData data =
             new ZimboPlayerHealthSaveData
             {
@@ -390,9 +395,9 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     }
 
     /// <summary>
-    /// Server ngừng chiến đấu khi Player chết.
-    /// Chỉ khôi phục component nếu chính hệ thống
-    /// này đã vô hiệu hóa nó trước đó.
+    /// Khi Player chết, Server dừng chiến đấu Online.
+    /// Chỉ khôi phục component nếu hệ thống này đã
+    /// vô hiệu hóa nó trước đó.
     /// </summary>
     private void UpdateServerCombatState()
     {
@@ -422,8 +427,7 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     /// API gây sát thương chính thức cho Player Online.
     ///
     /// Chỉ Server được gọi thành công.
-    /// uniqueHitKey dùng để ngăn cùng một đòn
-    /// bị tính sát thương nhiều lần.
+    /// uniqueHitKey chống tính trùng cùng một đòn.
     /// </summary>
     public bool TakeServerDamage(
         float amount,
@@ -446,7 +450,6 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
 
     /// <summary>
     /// Server hồi phục HP cho Player.
-    /// Giữ quy tắc hồi phục theo nguồn từ hệ HP gốc.
     /// Không hồi sinh Player đã chết.
     /// </summary>
     public bool HealOnServer(
@@ -470,11 +473,8 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     /// <summary>
     /// Thay đổi MaxHP từ hệ nâng cấp trên Server.
     ///
-    /// preserveRatio = true:
-    /// giữ phần trăm HP hiện tại.
-    ///
-    /// preserveRatio = false:
-    /// giữ lượng HP hiện tại trong giới hạn mới.
+    /// preserveRatio = true: giữ phần trăm HP hiện tại.
+    /// preserveRatio = false: giữ HP hiện tại.
     /// </summary>
     public bool SetMaxHealthOnServer(
         float maximum,
@@ -496,7 +496,7 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
 
     /// <summary>
     /// Khởi tạo lại HP khi Server đã xác nhận
-    /// việc hồi sinh theo gameplay.
+    /// Player được hồi sinh theo gameplay.
     ///
     /// Không tự động hồi sinh khi HP về 0.
     /// </summary>
@@ -531,8 +531,6 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
-        // Gỡ Player khỏi danh sách mục tiêu trước khi kết thúc
-        // vòng đời NetworkObject (disconnect/despawn).
         ZimboOnlinePlayerRegistry.Unregister(this);
 
         syncedHealth.OnValueChanged -=
@@ -560,9 +558,6 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     }
 
 #if UNITY_EDITOR
-    // Chỉ có hiệu lực khi thực thi trên Server.
-    // Không tạo RPC debug để Client thay đổi HP.
-
     [ContextMenu("Zimbo Online/Server: Damage 25 HP")]
     private void EditorTestDamage()
     {

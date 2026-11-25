@@ -33,6 +33,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     {
         public Vector3 LastPosition;
         public bool HasPosition;
+        public string WorldId;
         public ZimboOnlinePlayerBridge ActivePlayer;
     }
 
@@ -200,6 +201,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
             authoritativeAim.Value =
                 Vector3.back;
+
+            ZimboOnlineWorldSpawnDirector.HoldPlayer(this);
         }
         else
         {
@@ -298,6 +301,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     /// Mã phiên chỉ dùng cho kiểm thử.
     /// Không phải tài khoản được xác thực.
     /// </summary>
+
     [Rpc(SendTo.Server)]
     private void RegisterTestSessionRpc(
         string token,
@@ -311,75 +315,105 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             return;
         }
 
-        // Không cho một Player đổi mã phiên liên tục
-        // trong khi đang kết nối.
         if (!string.IsNullOrEmpty(serverSessionToken))
             return;
 
-        if (reconnectStates.TryGetValue(
+        string worldId = ZimboWorldSaveSystem.Instance
+            ? ZimboWorldSaveSystem.Instance.WorldId
+            : string.Empty;
+
+        ZimboOnlineWorldPlayerPositionStore store =
+            ZimboOnlineWorldPlayerPositionStore.Instance;
+
+        if (!reconnectStates.TryGetValue(
             token,
             out ReconnectState state))
         {
-            // Một mã phiên không được có hai Player
-            // đang Spawn cùng lúc.
-            if (state.ActivePlayer &&
-                state.ActivePlayer != this &&
-                state.ActivePlayer.IsSpawned)
-            {
-                Debug.LogWarning(
-                    "[Zimbo Online Reconnect] " +
-                    "Mã phiên đang được Client khác sử dụng. " +
-                    "Chọn hồ sơ Client khác.",
-                    this
-                );
-
-                return;
-            }
-
-            serverSessionToken = token;
-            state.ActivePlayer = this;
-
-            if (state.HasPosition &&
-                IsFinite(state.LastPosition))
-            {
-                RestoreServerPosition(
-                    state.LastPosition
-                );
-
-                if (logReconnectState)
-                {
-                    Debug.Log(
-                        "[Zimbo Online Reconnect] " +
-                        "Khôi phục vị trí Player " +
-                        OwnerClientId + ": " +
-                        state.LastPosition,
-                        this
-                    );
-                }
-            }
-        }
-        else
-        {
-            // Player mới: lưu vị trí do Server xác định.
             state = new ReconnectState
             {
-                LastPosition = transform.position,
-                HasPosition = true,
-                ActivePlayer = this
+                WorldId = worldId,
+                HasPosition = false,
+                LastPosition = Vector3.zero,
+                ActivePlayer = null
             };
 
             reconnectStates.Add(token, state);
-            serverSessionToken = token;
+        }
 
-            if (logReconnectState)
-            {
-                Debug.Log(
-                    "[Zimbo Online Reconnect] " +
-                    "Đăng ký Player mới " +
-                    OwnerClientId,
-                    this
-                );
-            }
+        // Không cho hai NetworkObject đang Spawn
+        // cùng sử dụng một mã phiên.
+        if (state.ActivePlayer &&
+            state.ActivePlayer != this &&
+            state.ActivePlayer.IsSpawned)
+        {
+            Debug.LogWarning(
+                "[Zimbo Online Reconnect] " +
+                "Session đang được Player khác sử dụng.",
+                this
+            );
+
+            return;
+        }
+
+        bool sameWorld = string.Equals(
+            state.WorldId,
+            worldId,
+            StringComparison.Ordinal
+        );
+
+        bool restore =
+            sameWorld &&
+            state.HasPosition &&
+            IsFinite(state.LastPosition);
+
+        Vector3 restorePosition = state.LastPosition;
+
+        // Ưu tiên vị trí runtime trong World đang chạy,
+        // tiếp theo là dữ liệu WorldSave trên Server.
+        if (!restore &&
+            store &&
+            store.TryGetServerPosition(
+                token,
+                out Vector3 diskPosition))
+        {
+            restore = true;
+            restorePosition = diskPosition;
+        }
+
+        serverSessionToken = token;
+
+        state.WorldId = worldId;
+        state.ActivePlayer = this;
+        state.HasPosition = restore;
+        state.LastPosition = restorePosition;
+
+        bool handled =
+            ZimboOnlineWorldSpawnDirector.RequestPlacement(
+                this,
+                restore
+                    ? restorePosition
+                    : Vector3.zero,
+                restore
+            );
+
+        if (!handled && restore)
+        {
+            // Giữ tương thích với Scene kiểm thử
+            // chưa chuyển sang hệ World Chunk.
+            RestoreServerPosition(restorePosition);
+        }
+
+        if (logReconnectState)
+        {
+            Debug.Log(
+                "[Zimbo Online Reconnect] Client " +
+                OwnerClientId +
+                (restore
+                    ? " khôi phục trong World "
+                    : " Spawn mới trong World ") +
+                worldId,
+                this
+            );
         }
     }
 
@@ -509,8 +543,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         authoritativeAim.Value =
             serverAim;
 
-        // Chỉ lưu vị trí do Server xử lý.
-        if (!string.IsNullOrEmpty(serverSessionToken) &&
+        // Không ghi vị trí khi Chunk chưa sẵn sàng.
+        if (!ZimboOnlineWorldSpawnDirector.IsWaiting(this) &&
+            !string.IsNullOrEmpty(serverSessionToken) &&
             reconnectStates.TryGetValue(
                 serverSessionToken,
                 out ReconnectState state) &&
@@ -518,6 +553,11 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         {
             state.LastPosition = transform.position;
             state.HasPosition = true;
+            state.WorldId = ZimboWorldSaveSystem.Instance
+                ? ZimboWorldSaveSystem.Instance.WorldId : string.Empty;
+            if (ZimboOnlineWorldPlayerPositionStore.Instance)
+                ZimboOnlineWorldPlayerPositionStore.Instance.RecordServerPosition(
+                    serverSessionToken, transform.position);
         }
     }
 
@@ -705,9 +745,17 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 out ReconnectState state) &&
             state.ActivePlayer == this)
         {
-            state.LastPosition = transform.position;
-            state.HasPosition = true;
+            if (!ZimboOnlineWorldSpawnDirector.IsWaiting(this))
+            {
+                state.LastPosition = transform.position;
+                state.HasPosition = true;
+                if (ZimboOnlineWorldPlayerPositionStore.Instance)
+                    ZimboOnlineWorldPlayerPositionStore.Instance.RecordServerPosition(
+                        serverSessionToken, transform.position);
+            }
             state.ActivePlayer = null;
+            if (ZimboOnlineWorldPlayerPositionStore.Instance)
+                ZimboOnlineWorldPlayerPositionStore.Instance.SaveDisconnect();
 
             if (logReconnectState)
             {
@@ -721,6 +769,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             }
         }
 
+        ZimboOnlineWorldSpawnDirector.ForgetPlayer(this);
         serverSessionToken = null;
 
         serverMove = Vector3.zero;

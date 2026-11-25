@@ -123,6 +123,17 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     private bool saveBlocked;
     private bool isSwitchingWorld;
 
+    private bool readOnlyNetworkClientMode;
+
+    public void EnterReadOnlyNetworkClientMode()
+    {
+        Unity.Netcode.NetworkManager network = Unity.Netcode.NetworkManager.Singleton;
+        if (!network || !network.IsListening || network.IsServer)
+            return;
+        readOnlyNetworkClientMode = true;
+        enabled = false;
+    }
+
     public bool IsReady => isReady && !saveBlocked;
 
     public string WorldId =>
@@ -589,6 +600,9 @@ public class ZimboWorldSaveSystem : MonoBehaviour
 
     public bool SaveNow()
     {
+        if (readOnlyNetworkClientMode)
+            return false;
+
         if (!IsReady || isSwitchingWorld)
             return false;
 

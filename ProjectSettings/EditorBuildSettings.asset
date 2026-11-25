@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/ZimboNetcodeTest.unity
     guid: fe190f7379fe543ffb91a424fa065233
+  - enabled: 1
+    path: Assets/_Project/Scenes/ZimboOnlineWorld.unity
+    guid: 8f338c258239c45a88997a8bac678859
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

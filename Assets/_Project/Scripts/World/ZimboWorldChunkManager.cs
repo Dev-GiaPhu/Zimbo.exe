@@ -73,7 +73,7 @@ public class ZimboChunkLayoutState
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(600)]
-public sealed class ZimboWorldChunkManager :
+public sealed partial class ZimboWorldChunkManager :
     MonoBehaviour, IZimboWorldSaveParticipant
 {
     public static ZimboWorldChunkManager Instance
@@ -376,6 +376,9 @@ public sealed class ZimboWorldChunkManager :
 
     private void Update()
     {
+        if (HandleOnlineStreamingUpdate())
+            return;
+
         if (!configurationValid || !ConnectSaveSystem())
             return;
 
