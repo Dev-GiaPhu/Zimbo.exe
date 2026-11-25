@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adafe3231fb5a4f79b14cd6294d39556, type: 3}
+  m_Name: ZimboItemDatabase
+  m_EditorClassIdentifier: 
+  items:
+  - {fileID: 11400000, guid: 4db5569bc84c1440c951a31cd38d16a0, type: 2}
+  - {fileID: 11400000, guid: de5c17c7e928e47ccbe3e51501ec8940, type: 2}
+  - {fileID: 11400000, guid: cb79cd4ed2ece4c18a4ec6629e144350, type: 2}
+  - {fileID: 11400000, guid: e717dc1b661c44f10a7d6f5af0fa690d, type: 2}

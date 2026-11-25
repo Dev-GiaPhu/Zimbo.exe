@@ -97,6 +97,10 @@
         {
             "folderPath": "Zimbo.exe/Assets/_Project/Scripts/Player/",
             "color": "foldercolorizer.color_005fff"
+        },
+        {
+            "folderPath": "Zimbo.exe/Assets/_Project/Scripts/Inventory/",
+            "color": "foldercolorizer.color_5f5fd7"
         }
     ]
 }
