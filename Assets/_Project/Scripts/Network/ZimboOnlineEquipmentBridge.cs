@@ -45,6 +45,10 @@ public sealed class ZimboOnlineEquipmentBridge :
     [SerializeField]
     private PlayerEquipmentVisual equipment;
 
+    [Tooltip("Inventory server-authoritative trên cùng Player.")]
+    [SerializeField]
+    private ZimboPlayerInventory inventory;
+
     [Header("2. Kiểm tra yêu cầu")]
 
     [Tooltip(
@@ -100,6 +104,9 @@ public sealed class ZimboOnlineEquipmentBridge :
                 GetComponent<PlayerEquipmentVisual>();
         }
 
+        if (!inventory)
+            inventory = GetComponent<ZimboPlayerInventory>();
+
         if (!equipment)
         {
             Debug.LogError(
@@ -120,15 +127,17 @@ public sealed class ZimboOnlineEquipmentBridge :
         if (IsServer)
         {
             // Chỉ Server chọn trang bị ban đầu.
-            int initialSlot =
-                equipment.GetConfiguredInitialSlot();
+            int initialSlot = inventory
+                ? FindFirstValidHotbarSlot()
+                : equipment.GetConfiguredInitialSlot();
 
             if (initialSlot >= 1 &&
                 initialSlot <= 4 &&
-                equipment.HasAssignedSlot(initialSlot))
+                HasSelectableSlot(initialSlot))
             {
+                bool canEquipWeapon = IsHotbarWeapon(initialSlot);
                 equipmentCode.Value =
-                    equipment.StartEquipped
+                    equipment.StartEquipped && canEquipWeapon
                         ? initialSlot
                         : -initialSlot;
             }
@@ -264,10 +273,10 @@ public sealed class ZimboOnlineEquipmentBridge :
             {
                 // Server kiểm tra slot có thật
                 // trên Player prefab của Server.
-                if (!equipment.HasAssignedSlot(slot))
+                if (!HasSelectableSlot(slot))
                     return;
 
-                nextCode = slot;
+                nextCode = IsHotbarWeapon(slot) ? slot : -slot;
                 break;
             }
 
@@ -275,11 +284,12 @@ public sealed class ZimboOnlineEquipmentBridge :
             {
                 if (currentSlot == 0)
                 {
-                    currentSlot =
-                        equipment.GetConfiguredInitialSlot();
+                    currentSlot = inventory
+                        ? FindFirstValidHotbarSlot()
+                        : equipment.GetConfiguredInitialSlot();
                 }
 
-                if (!equipment.HasAssignedSlot(currentSlot))
+                if (!HasSelectableSlot(currentSlot) || !IsHotbarWeapon(currentSlot))
                     return;
 
                 nextCode = currentSlot;
@@ -299,14 +309,15 @@ public sealed class ZimboOnlineEquipmentBridge :
             {
                 if (currentSlot == 0)
                 {
-                    currentSlot =
-                        equipment.GetConfiguredInitialSlot();
+                    currentSlot = inventory
+                        ? FindFirstValidHotbarSlot()
+                        : equipment.GetConfiguredInitialSlot();
                 }
 
-                if (!equipment.HasAssignedSlot(currentSlot))
+                if (!HasSelectableSlot(currentSlot))
                     return;
 
-                nextCode = currentCode > 0
+                nextCode = currentCode > 0 || !IsHotbarWeapon(currentSlot)
                     ? -currentSlot
                     : currentSlot;
 
@@ -359,16 +370,76 @@ public sealed class ZimboOnlineEquipmentBridge :
 
         // Client chỉ cập nhật Visual/WeaponData.
         // Không thực hiện bắn hay thay đổi HP.
+        if (inventory)
+        {
+            if (inventory.TryGetHotbarItem(
+                slot,
+                out ZimboItemDefinition definition,
+                out _))
+            {
+                WeaponData data = definition.WeaponData;
+                equipment.ApplyInventoryEquipmentState(
+                    slot,
+                    data,
+                    equipped && data != null
+                );
+            }
+            else
+            {
+                equipment.ApplyInventoryEquipmentState(slot, null, false);
+            }
+
+            return;
+        }
+
+        // Backward-compatible fallback for prefabs not yet migrated.
         equipment.ApplyNetworkEquipmentState(
             slot,
             equipped
         );
     }
 
+
+    private bool HasSelectableSlot(int slot)
+    {
+        return inventory
+            ? inventory.HasValidHotbarItem(slot)
+            : equipment && equipment.HasAssignedSlot(slot);
+    }
+
+    private bool IsHotbarWeapon(int slot)
+    {
+        if (!inventory)
+            return equipment && equipment.HasAssignedSlot(slot);
+
+        return inventory.TryGetHotbarItem(
+                   slot,
+                   out ZimboItemDefinition definition,
+                   out _) &&
+               definition &&
+               definition.WeaponData;
+    }
+
+    private int FindFirstValidHotbarSlot()
+    {
+        if (!inventory)
+            return equipment ? equipment.GetConfiguredInitialSlot() : 0;
+
+        for (int slot = 1; slot <= 4; slot++)
+        {
+            if (inventory.HasValidHotbarItem(slot))
+                return slot;
+        }
+
+        return 0;
+    }
+
     private void Reset()
     {
         equipment =
             GetComponent<PlayerEquipmentVisual>();
+        inventory =
+            GetComponent<ZimboPlayerInventory>();
     }
 
     private void OnValidate()
