@@ -1,3 +1,4 @@
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -54,9 +55,12 @@ public sealed class ZimboPlayerInventory : NetworkBehaviour
         while (stacks.Count > inventoryCapacity)
             stacks.RemoveAt(stacks.Count - 1);
 
-        hotbarIndices.Clear();
-        for (int i = 0; i < HotbarSlotCount; i++)
-            hotbarIndices.Add(-1);
+        if (hotbarIndices.Count != HotbarSlotCount)
+        {
+            hotbarIndices.Clear();
+            for (int i = 0; i < HotbarSlotCount; i++)
+                hotbarIndices.Add(-1);
+        }
     }
 
     /// <summary>
@@ -99,7 +103,7 @@ public sealed class ZimboPlayerInventory : NetworkBehaviour
                 continue;
 
             int added = Mathf.Min(maxStack, remaining);
-            stacks[i] = new ZimboInventoryStack(itemId, added);
+            stacks[i] = new ZimboInventoryStack(new FixedString64Bytes(itemId), added);
             remaining -= added;
         }
 
