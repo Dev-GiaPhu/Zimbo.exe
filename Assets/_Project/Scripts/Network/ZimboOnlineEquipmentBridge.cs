@@ -124,6 +124,12 @@ public sealed class ZimboOnlineEquipmentBridge :
         equipmentCode.OnValueChanged +=
             OnEquipmentCodeChanged;
 
+        if (inventory)
+        {
+            inventory.Stacks.OnListChanged += OnInventoryChanged;
+            inventory.HotbarIndices.OnListChanged += OnInventoryChanged;
+        }
+
         if (IsServer)
         {
             // Chỉ Server chọn trang bị ban đầu.
@@ -154,6 +160,12 @@ public sealed class ZimboOnlineEquipmentBridge :
     {
         equipmentCode.OnValueChanged -=
             OnEquipmentCodeChanged;
+
+        if (inventory)
+        {
+            inventory.Stacks.OnListChanged -= OnInventoryChanged;
+            inventory.HotbarIndices.OnListChanged -= OnInventoryChanged;
+        }
 
         lastAppliedCode = int.MinValue;
         nextAcceptedRequestTime = 0f;
@@ -346,6 +358,29 @@ public sealed class ZimboOnlineEquipmentBridge :
                 this
             );
         }
+    }
+
+    private void OnInventoryChanged(
+        Unity.Netcode.NetworkListEvent<ZimboInventoryStack> change)
+    {
+        RefreshInventoryEquipment();
+    }
+
+    private void OnInventoryChanged(
+        Unity.Netcode.NetworkListEvent<int> change)
+    {
+        RefreshInventoryEquipment();
+    }
+
+    private void RefreshInventoryEquipment()
+    {
+        if (!inventory || !IsSpawned)
+            return;
+
+        // Cùng một Hotbar slot có thể được gán Item khác
+        // mà equipmentCode không đổi; buộc resolve lại item.
+        lastAppliedCode = int.MinValue;
+        ApplyEquipmentCode(equipmentCode.Value);
     }
 
     private void OnEquipmentCodeChanged(
