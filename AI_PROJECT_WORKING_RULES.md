@@ -354,3 +354,22 @@ Không thêm một hệ thống hoặc công đoạn cài đặt không cần th
 ---
 
 **Nguyên tắc tổng kết:** Làm đúng yêu cầu, sửa tối thiểu, hiểu hệ thống trước khi chạm vào code, bảo toàn mọi thứ đã hoạt động, cung cấp nguyên file với chú thích/Tooltip tiếng Việt đầy đủ, minh bạch về kiểm thử, và tuyệt đối không vượt quá quyền chỉnh sửa được giao.
+
+
+## 11B. BẮT BUỘC KIỂM TRA TIẾN ĐỘ DỰ ÁN THEO COMMIT MỚI NHẤT TRÊN GITHUB
+
+**YÊU CẦU TRỰC TIẾP CỦA NGƯỜI DÙNG (26/11/2026) — ÁP DỤNG CHO ZIMBO.EXE VÀ CÁC DỰ ÁN CÓ REPOSITORY:**
+
+Trước khi tiếp tục một đầu việc, đánh giá tiến độ, đề xuất thay đổi hoặc kết luận trạng thái dự án, AI **PHẢI kiểm tra repository trên GitHub tại thời điểm làm việc**, không được chỉ dựa vào trí nhớ, bản tóm tắt phiên trước hoặc commit đã xem ở lần làm việc trước.
+
+1. **Xác minh đúng repository và nhánh:** kiểm tra repository, nhánh đang là nguồn code chính (với Zimbo.exe là `main` trừ khi người dùng chỉ định khác), HEAD hiện tại, SHA commit mới nhất, thời gian và thông điệp commit. Không tự suy đoán nhánh mặc định hoặc coi nhánh tài liệu là nhánh code.
+2. **Đọc thay đổi mới nhất:** lấy danh sách file và nội dung diff của commit mới nhất so với commit cha; mở các file liên quan cùng prefab, scene, cấu hình, tài nguyên và dependency cần thiết. Nếu commit mới hơn xuất hiện trong lúc làm việc, cập nhật nguồn kiểm tra trước khi kết luận.
+3. **Đối chiếu tiến độ theo bằng chứng:** so sánh code hiện tại với GDD, Context, Roadmap, quy tắc và các xác nhận mới nhất của người dùng. Xác định rõ tính năng đã có trong code, tính năng mới triển khai, phần còn thiếu, lỗi đã xác nhận, việc đang chờ và phần chưa có bằng chứng kiểm thử. Không đánh đồng “có code” với “đã hoạt động”.
+4. **Phân loại trạng thái bắt buộc:** dùng các nhãn rõ ràng như `[ĐÃ CODE]`, `[ĐÃ KIỂM TRA CODE]`, `[ĐÃ TEST TRONG UNITY — NGƯỜI DÙNG XÁC NHẬN]`, `[CHƯA TEST]`, `[CHƯA XÁC MINH]`, `[ĐANG LÀM]`, `[CÒN THIẾU]`. Chỉ ghi đã test khi có kết quả test thực tế hoặc xác nhận của người dùng; không tự suy ra từ việc code không có lỗi hiển nhiên.
+5. **Cập nhật tiến độ, không lặp lỗi cũ:** ghi nhận các tính năng người dùng đã xác nhận hoạt động; không tiếp tục báo chúng là lỗi tồn đọng. Khi trạng thái mới mâu thuẫn hồ sơ cũ, ưu tiên xác nhận mới nhất và code/commit mới nhất, đồng thời cập nhật hồ sơ tiến độ phù hợp trong phạm vi được phép.
+6. **Không đoán file hoặc phạm vi commit:** mọi nhận định về thay đổi commit phải dựa trên danh sách file/diff thực tế của đúng SHA. Không quy một file hoặc thay đổi cũ cho commit mới nhất. Khi chưa đọc được file/diff, phải nói rõ giới hạn và không kết luận thay.
+7. **Báo cáo ngắn gọn, truy vết được:** mỗi lần kiểm tra tiến độ cần nêu repository, nhánh, SHA và thời điểm commit; sau đó tóm tắt phần đã hoàn thành, phần đang triển khai, phần còn thiếu/chưa xác minh và các rủi ro cụ thể. Với vấn đề kỹ thuật, ghi đúng đường dẫn file và vị trí code/dòng nếu có thể.
+8. **Kiểm tra lại sau thay đổi:** sau khi sửa code hoặc tài liệu, đối chiếu thay đổi với HEAD mới nhất và kiểm tra các file phụ thuộc liên quan. Nếu ghi lên GitHub, xác minh commit mới được tạo, nhánh đã cập nhật đúng và nội dung commit chứa đúng file dự kiến; không tuyên bố đã push/commit nếu thao tác chưa thành công.
+9. **Không tự ý thay đổi nhánh hoặc ghi đè:** quy tắc kiểm tra không đồng nghĩa với quyền sửa repository. Chỉ ghi file/commit lên nhánh trong phạm vi người dùng đã cho phép; không force-push, đổi nhánh, xóa hoặc ghi đè nội dung ngoài phạm vi yêu cầu.
+
+**Nguyên tắc cốt lõi:** Mọi đánh giá tiến độ phải phản ánh trạng thái mới nhất đã xác minh trên GitHub và bằng chứng kiểm thử thực tế; không dùng trí nhớ thay cho việc kiểm tra repository.
