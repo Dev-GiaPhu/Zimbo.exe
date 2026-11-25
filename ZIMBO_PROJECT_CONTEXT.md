@@ -4275,3 +4275,21 @@ Người dùng báo: Client không thấy Chunk và Player thứ 2 không điề
 Từ nay, trước khi tiếp tục bất kỳ đầu việc nào hoặc báo cáo tiến độ Zimbo.exe, AI phải kiểm tra trực tiếp repository và commit mới nhất của đúng nhánh nguồn (mặc định code là `main`), đọc danh sách file/diff của commit và các file phụ thuộc liên quan, rồi đối chiếu với GDD, hồ sơ này và xác nhận kiểm thử mới nhất của người dùng. Không dùng SHA, tiến độ hoặc kết luận từ phiên trước thay cho lần kiểm tra hiện tại.
 
 Báo cáo phải nêu đúng nhánh, SHA, thời điểm/thông điệp commit; phân biệt rõ đã có code, đã kiểm tra code, người dùng đã test Unity xác nhận, chưa test và còn thiếu. Không suy ra tính năng đã hoạt động chỉ vì thấy code. Sau mọi thay đổi GitHub, kiểm tra lại commit/nhánh/file thực tế để xác nhận kết quả. Quy tắc chi tiết và áp dụng chung nằm trong `AI_PROJECT_WORKING_RULES.md`, mục **“BẮT BUỘC KIỂM TRA TIẾN ĐỘ DỰ ÁN THEO COMMIT MỚI NHẤT TRÊN GITHUB”**. Chỉ cập nhật tài liệu trên `ai-context`; không thay đổi `main` nếu không có yêu cầu và quyền riêng.
+
+
+## 26/11/2026 — KIỂM TRA MAIN MỚI NHẤT VÀ BẮT ĐẦU M10/1 ITEM DATABASE
+
+**[XÁC MINH NHÁNH CODE]** GitHub `main` HEAD tại lần kiểm tra: `de7797161f5eec8f26dd8ea92bbe4ea3d28100f9`, commit `feat(network): implement authoritative Zimbo world spawning`, thời gian `2026-11-25T06:12:06Z`. Đã xác minh trực tiếp metadata nhánh và đọc diff commit. Các file chính của commit gồm `ZimboOnlineWorldEnemySpawner.cs`, Scene `ZimboOnlineWorld.unity`, prefab Online Small/Big và Network Prefabs. Scene Online hiện có `ZimboEnemyChunkDormancy` cùng `ZimboOnlineWorldEnemySpawner`; không được tiếp tục ghi thiếu mô phỏng Chunk unload như trạng thái chắc chắn.
+
+**[TRẠNG THÁI ONLINE-02/M09 THEO CODE]** Trên `main` đã có Chunk streaming nhiều Player, Chunk Replica, World Time Online, Player spawn thật trong Chunk, Zimbo Online Prefab/Bridge, Server-authoritative Spawn và thành phần mô phỏng Zimbo khi Chunk unload. Spawner hiện cấu hình Small/Big/Axe với unlockDay lần lượt 0/10/25 và spawnWeight 70/20/10 trong Scene; đây là giá trị Inspector đang lưu, không tự nâng thành quyết định cân bằng GDD đã chốt. Việc có code/Scene không tự chứng minh đã compile hoặc Unity Play Test. Trong hồ sơ hiện tại chưa có bằng chứng nghiệm thu riêng đầy đủ cho toàn bộ M09.
+
+**[KIỂM TRA M10]** Đọc `PlayerEquipmentVisual.cs`, `WeaponData.cs`, `WeaponVisualDirection.cs`, `ZimboOnlineEquipmentBridge.cs`, `ZimboOnlinePlayerBridge.cs`, `ZimboOnlinePlayerHealth.cs`, `ZimboPlayerMovement.cs` và `ZimboWorldSaveSystem.cs`. Cây thư mục `Assets/_Project/Scripts` trên `main` chưa có Item Database, Inventory hoặc Hotbar runtime. `PlayerEquipmentVisual` và `ZimboOnlineEquipmentBridge` hiện là hệ trang bị kiểm thử, chưa phải quyền sở hữu Item theo GDD. Bảo toàn `WeaponData`/visual/combat hiện có khi chuyển sang Item thật.
+
+**[M10/1 — ĐÃ GỬI NGUYÊN 3 FILE TRONG CHAT, CHƯA ÁP DỤNG]** Đã bàn giao:
+- `Assets/_Project/Scripts/Inventory/ZimboItemDefinition.cs`
+- `Assets/_Project/Scripts/Inventory/ZimboItemDatabase.cs`
+- `Assets/_Project/Editor/ZimboItemDatabaseEditor.cs`
+
+Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo Database/Definition từ bốn `WeaponData` hiện có, giữ nguyên Definition đã tồn tại và không ghi đè dữ liệu thủ công. Luật MaxStack: vũ khí/công cụ 1, item thường 25; quy tắc phân loại Hotbar theo Q364–Q365. **[CHƯA ÁP DỤNG] [CHƯA COMPILE] [CHƯA TEST UNITY] [CHƯA COMMIT MAIN]**. Chưa có Inventory NetworkList/RPC, UI kéo thả/chia Stack, Save/Load inventory hoặc tích hợp Hotbar thật; không được gọi M10 hoàn thành.
+
+**[VIỆC TIẾP THEO]** Sau khi M10/1 được áp dụng và compile trong Unity, tiếp tục M10/2: Inventory/Hotbar server-authoritative, thao tác Stack/kéo thả theo GDD, đồng bộ qua NGO và tích hợp `PlayerEquipmentVisual` mà không làm hỏng WeaponData/Combat. Cần giải quyết định danh Player dùng cho Save; session token hiện tại chỉ là token kiểm thử, chưa phải tài khoản xác thực. Không sửa `main` hoặc commit gameplay hộ người dùng.
