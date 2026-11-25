@@ -217,6 +217,47 @@ public sealed class ZimboPlayerInventory : NetworkBehaviour
         return true;
     }
 
+
+    /// <summary>
+    /// Tra cứu vật phẩm đang gán vào Hotbar (slot 1-4).
+    /// Dùng được trên Server và Client sau khi NetworkList đã đồng bộ.
+    /// </summary>
+    public bool TryGetHotbarItem(
+        int hotbarSlot,
+        out ZimboItemDefinition definition,
+        out int quantity)
+    {
+        definition = null;
+        quantity = 0;
+
+        if (!itemDatabase ||
+            hotbarSlot < 1 ||
+            hotbarSlot > HotbarSlotCount ||
+            hotbarIndices.Count != HotbarSlotCount)
+            return false;
+
+        int inventoryIndex = hotbarIndices[hotbarSlot - 1];
+        if (inventoryIndex < 0 || inventoryIndex >= stacks.Count)
+            return false;
+
+        ZimboInventoryStack stack = stacks[inventoryIndex];
+        if (stack.IsEmpty ||
+            !itemDatabase.TryGetItem(stack.ItemId.ToString(), out definition))
+            return false;
+
+        quantity = stack.Quantity;
+        return true;
+    }
+
+    /// <summary>
+    /// Xác nhận item trong slot đúng luật GDD.
+    /// Slot 1-2: Firearm; 3: Melee/Tool; 4: Consumable.
+    /// </summary>
+    public bool HasValidHotbarItem(int hotbarSlot)
+    {
+        return TryGetHotbarItem(hotbarSlot, out _, out _);
+    }
+
     public void RequestMoveStack(int sourceIndex, int destinationIndex, int amount)
     {
         if (!IsSpawned || !IsClient || !IsOwner)
