@@ -15,5 +15,6 @@ MonoBehaviour:
   itemId: weapon.ak
   displayName: AK
   category: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2cf421d4c26d44a20b243f6bb8d37072, type: 3}
+  description: 
   weaponData: {fileID: 11400000, guid: 3c79ca6e767db96499d4a665f4ae78df, type: 2}

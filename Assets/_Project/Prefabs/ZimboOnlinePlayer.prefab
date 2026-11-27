@@ -676,6 +676,7 @@ GameObject:
   - component: {fileID: -4719851678135721471}
   - component: {fileID: -7768415175232948825}
   - component: {fileID: 1414310281874262821}
+  - component: {fileID: -2868794657399592822}
   m_Layer: 0
   m_Name: ZimboOnlinePlayer
   m_TagString: Untagged
@@ -972,6 +973,7 @@ MonoBehaviour:
   inputTimeoutSeconds: 0.3
   clientPositionInterpolation: 16
   testSpawnSpacing: 2.5
+  logReconnectState: 1
 --- !u!114 &-4719851678135721471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -986,6 +988,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   equipment: {fileID: 1585707759944869619}
+  inventory: {fileID: -2868794657399592822}
   requestCooldownSeconds: 0.08
   logEquipmentChanges: 0
 --- !u!114 &-7768415175232948825
@@ -1044,7 +1047,23 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   playerHealth: {fileID: 629420446235826848}
   onlineCombat: {fileID: -7768415175232948825}
-  ownerHudRoot: {fileID: 0}
-  healthText: {fileID: 0}
-  healthFill: {fileID: 0}
   logHealth: 0
+--- !u!114 &-2868794657399592822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 129ef98e3794e46eaa8eda0aca2b460d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  database: {fileID: 11400000, guid: 1f1f380c14c924cb3a74524dc864874f, type: 2}
+  bagCapacity: 36
+  maxBagCapacity: 240
+  requestCooldown: 0.03
+  allowRuntimeCapacityEditing: 1
+  logInventory: 0

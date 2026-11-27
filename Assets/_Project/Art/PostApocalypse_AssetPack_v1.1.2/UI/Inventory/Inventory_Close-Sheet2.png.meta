@@ -97,45 +97,45 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Inventory_Close-Sheet2_00
+      name: Inventory_Close-Sheet2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 7
         height: 7
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6d09865adc6af41c18c18852ddfa4994
-      internalID: -42815325
+      spriteID: a282e009e1e3d4e54bc81cd4efd52721
+      internalID: -734368602
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Inventory_Close-Sheet2_01
+      name: Inventory_Close-Sheet2_1
       rect:
         serializedVersion: 2
         x: 7
         y: 0
         width: 7
         height: 7
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5d4103738ca5047deb5a429220d047f5
-      internalID: -697908163
+      spriteID: 7d2e003ef3fcb47cb8a94bfab043e0ca
+      internalID: 67945736
       vertices: []
       indices: 
       edges: []
@@ -154,8 +154,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Inventory_Close-Sheet2_00: -42815325
-      Inventory_Close-Sheet2_01: -697908163
+      Inventory_Close-Sheet2_0: -734368602
+      Inventory_Close-Sheet2_1: 67945736
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

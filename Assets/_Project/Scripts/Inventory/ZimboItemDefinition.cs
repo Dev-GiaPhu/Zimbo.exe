@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 /// <summary>
@@ -14,9 +15,8 @@ public enum ZimboItemCategory
 }
 
 /// <summary>
-/// Dữ liệu định nghĩa một loại vật phẩm.
-/// Đây là dữ liệu dùng chung, không phải một vật phẩm
-/// riêng lẻ đang nằm trong Inventory của Player.
+/// Dữ liệu định nghĩa dùng chung của một loại vật phẩm.
+/// Không chứa số lượng Item riêng của Player.
 /// </summary>
 [CreateAssetMenu(
     fileName = "ITM_NewItem",
@@ -27,24 +27,23 @@ public sealed class ZimboItemDefinition : ScriptableObject
     [Header("1. Định danh vật phẩm")]
 
     [Tooltip(
-        "ID duy nhất và ổn định của vật phẩm.\\n" +
-        "Ví dụ: weapon.ak, weapon.bat, consumable.bandage.\\n" +
+        "ID duy nhất và ổn định của vật phẩm.\n" +
+        "Ví dụ: weapon.ak, weapon.bat, consumable.bandage.\n" +
         "Không đổi ID sau khi dữ liệu World đã được lưu."
     )]
     [SerializeField]
     private string itemId;
 
     [Tooltip(
-        "Tên vật phẩm hiển thị trong Inventory và Hotbar.\\n" +
-        "Không dùng ID kỹ thuật thay cho tên hiển thị."
+        "Tên vật phẩm hiển thị trong bảng mô tả.\n" +
+        "Không dùng ID kỹ thuật thay tên hiển thị."
     )]
     [SerializeField]
     private string displayName;
 
     [Tooltip(
-        "Nhóm chức năng của vật phẩm.\\n" +
-        "Firearm: súng; MeleeWeapon: vũ khí cận chiến;\\n" +
-        "Tool: công cụ; Consumable: vật phẩm sử dụng;\\n" +
+        "Firearm: súng; MeleeWeapon: vũ khí cận chiến;\n" +
+        "Tool: công cụ; Consumable: vật phẩm sử dụng;\n" +
         "Material: nguyên liệu thông thường."
     )]
     [SerializeField]
@@ -53,20 +52,27 @@ public sealed class ZimboItemDefinition : ScriptableObject
     [Header("2. Hiển thị")]
 
     [Tooltip(
-        "Sprite biểu tượng của vật phẩm trong Inventory và Hotbar.\\n" +
-        "Dùng Sprite từ Asset Pack hiện có.\\n" +
-        "Không dùng Texture hoặc tạo Sprite giả."
+        "Sprite biểu tượng của vật phẩm trong " +
+        "Inventory, Hotbar và Tooltip."
     )]
     [SerializeField]
     private Sprite icon;
 
+    [Tooltip(
+        "Nội dung mô tả xuất hiện khi rê chuột vào Item.\n" +
+        "Để trống nếu vật phẩm không cần mô tả."
+    )]
+    [TextArea(3, 8)]
+    [SerializeField]
+    private string description;
+
     [Header("3. Dữ liệu vũ khí")]
 
     [Tooltip(
-        "WeaponData hiện có của dự án.\\n" +
-        "Bắt buộc đối với Firearm và MeleeWeapon.\\n" +
-        "Giữ nguyên toàn bộ thông số bắn, sát thương, animation, " +
-        "tốc độ di chuyển và recoil trong WeaponData."
+        "WeaponData hiện có của dự án.\n" +
+        "Bắt buộc đối với Firearm và MeleeWeapon.\n" +
+        "Giữ nguyên thông số bắn, sát thương, animation, " +
+        "tốc độ di chuyển và recoil."
     )]
     [SerializeField]
     private WeaponData weaponData;
@@ -75,12 +81,12 @@ public sealed class ZimboItemDefinition : ScriptableObject
     public string DisplayName => displayName;
     public ZimboItemCategory Category => category;
     public Sprite Icon => icon;
+    public string Description => description;
     public WeaponData WeaponData => weaponData;
 
     /// <summary>
-    /// Max Stack tuân thủ luật GDD:
-    /// vũ khí/công cụ chỉ chứa một vật phẩm;
-    /// vật phẩm thông thường chứa tối đa 25.
+    /// Vũ khí và công cụ: 1 Item mỗi Stack.
+    /// Vật phẩm thông thường: tối đa 25.
     /// </summary>
     public int MaxStack
     {
@@ -106,8 +112,7 @@ public sealed class ZimboItemDefinition : ScriptableObject
         category == ZimboItemCategory.MeleeWeapon;
 
     /// <summary>
-    /// Kiểm tra loại vật phẩm có được đặt vào Hotbar
-    /// theo đúng vị trí ô đã được GDD xác nhận hay không.
+    /// Phân loại Item được phép đặt vào từng ô Hotbar.
     /// </summary>
     public bool CanPlaceInHotbarSlot(int slot)
     {
@@ -130,8 +135,7 @@ public sealed class ZimboItemDefinition : ScriptableObject
     }
 
     /// <summary>
-    /// Kiểm tra cấu hình dữ liệu trước khi đưa vào Database.
-    /// Không tự sửa ID hoặc ghi đè WeaponData của người dùng.
+    /// Kiểm tra dữ liệu mà không tự sửa Item Definition.
     /// </summary>
     public bool ValidateDefinition(out string error)
     {

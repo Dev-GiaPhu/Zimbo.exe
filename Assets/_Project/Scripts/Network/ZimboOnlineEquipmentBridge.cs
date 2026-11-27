@@ -1,28 +1,73 @@
-
-using UnityEngine;
+using System;
+using Unity.Collections;
 using Unity.Netcode;
+using UnityEngine;
 
 /// <summary>
-/// Đồng bộ trang bị Player qua NGO.
+/// Trạng thái trang bị được Server đồng bộ
+/// cho tất cả Client.
+/// </summary>
+public struct ZimboNetworkEquipmentState :
+    INetworkSerializable,
+    IEquatable<ZimboNetworkEquipmentState>
+{
+    public int Slot;
+    public FixedString64Bytes ItemId;
+    public bool Equipped;
+
+    public ZimboNetworkEquipmentState(
+        int slot,
+        FixedString64Bytes itemId,
+        bool equipped)
+    {
+        Slot = slot;
+        ItemId = itemId;
+        Equipped = equipped;
+    }
+
+    public void NetworkSerialize<T>(
+        BufferSerializer<T> serializer)
+        where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref Slot);
+        serializer.SerializeValue(ref ItemId);
+        serializer.SerializeValue(ref Equipped);
+    }
+
+    public bool Equals(ZimboNetworkEquipmentState other)
+    {
+        return Slot == other.Slot &&
+               ItemId.Equals(other.ItemId) &&
+               Equipped == other.Equipped;
+    }
+
+    public override bool Equals(object obj)
+    {
+        return obj is ZimboNetworkEquipmentState other &&
+               Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = Slot;
+            hash = hash * 397 ^ ItemId.GetHashCode();
+            hash = hash * 397 ^ Equipped.GetHashCode();
+            return hash;
+        }
+    }
+}
+
+/// <summary>
+/// Trang bị Online dựa trên Hotbar thật.
 ///
-/// Client:
-/// - Chỉ gửi yêu cầu đổi/cất/lấy vũ khí.
-/// - Không được ghi trạng thái trang bị.
+/// Server quản lý trạng thái trang bị.
+/// Trong lúc kéo vũ khí đang chọn, tạm cất vũ khí.
+/// Khi kết thúc kéo, kiểm tra lại vật phẩm thật
+/// trước khi khôi phục trang bị.
 ///
-/// Server:
-/// - Xác minh Client sở hữu Player.
-/// - Kiểm tra slot được cấu hình.
-/// - Quyết định trạng thái cuối cùng.
-/// - Đồng bộ kết quả tới mọi Client.
-///
-/// Mã trạng thái:
-///  1..4  = đang cầm vũ khí ở slot tương ứng.
-/// -1..-4 = đã cất vũ khí, giữ slot đang chọn.
-///  0     = không có vũ khí hợp lệ.
-///
-/// Đây là hệ trang bị thử nghiệm hiện hành.
-/// Inventory/Hotbar thật sẽ quản lý quyền sở hữu
-/// từng vật phẩm khi được triển khai.
+/// Không xóa hoặc thay đổi Inventory trong lúc kéo.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkObject))]
@@ -31,7 +76,6 @@ using Unity.Netcode;
 public sealed class ZimboOnlineEquipmentBridge :
     NetworkBehaviour
 {
-    private const byte ActionSelectSlot = 1;
     private const byte ActionEquip = 2;
     private const byte ActionUnequip = 3;
     private const byte ActionToggle = 4;
@@ -39,66 +83,107 @@ public sealed class ZimboOnlineEquipmentBridge :
     [Header("1. Tham chiếu")]
 
     [Tooltip(
-        "PlayerEquipmentVisual trên Player root. " +
-        "Để trống sẽ tự tìm trên cùng GameObject."
+        "PlayerEquipmentVisual trên Player root.\n" +
+        "Để trống sẽ tự tìm."
     )]
     [SerializeField]
     private PlayerEquipmentVisual equipment;
+
+    [Tooltip(
+        "Inventory thật của Player.\n" +
+        "Để trống sẽ tự tìm trên cùng GameObject."
+    )]
+    [SerializeField]
+    private ZimboOnlineInventory inventory;
 
     [Header("2. Kiểm tra yêu cầu")]
 
     [Tooltip(
         "Khoảng thời gian tối thiểu giữa hai yêu cầu " +
-        "trang bị mà Server chấp nhận từ một Player. " +
-        "Đơn vị giây thực. Mặc định 0.08 giây."
+        "cầm hoặc cất vũ khí trên Server."
     )]
     [SerializeField]
+    [Min(0.01f)]
     private float requestCooldownSeconds = 0.08f;
 
     [Header("3. Debug")]
 
     [Tooltip(
-        "Bật log khi Server thay đổi vũ khí " +
-        "đang trang bị của Player."
+        "Ghi Console khi trang bị thay đổi " +
+        "hoặc bắt đầu và kết thúc kéo vũ khí."
     )]
     [SerializeField]
     private bool logEquipmentChanges = false;
 
-    // Chỉ Server được ghi.
-    // Dùng một NetworkVariable để trạng thái
-    // chọn slot và cầm/cất luôn đồng bộ cùng nhau.
-    private readonly NetworkVariable<int> equipmentCode =
-        new NetworkVariable<int>(
-            0,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server
-        );
-
-    public int CurrentSlot =>
-        Mathf.Abs(equipmentCode.Value);
-
-    public bool IsWeaponEquipped =>
-        equipmentCode.Value > 0;
+    private readonly NetworkVariable<ZimboNetworkEquipmentState>
+        equipmentState =
+            new NetworkVariable<ZimboNetworkEquipmentState>(
+                default,
+                NetworkVariableReadPermission.Everyone,
+                NetworkVariableWritePermission.Server
+            );
 
     private float nextAcceptedRequestTime;
-    private int lastAppliedCode = int.MinValue;
+
+    // Trạng thái kéo được Server xác nhận.
+    private bool serverDragActive;
+    private int serverDragSequence;
+    private int serverDragSlot;
+    private FixedString64Bytes serverDragItemId;
+    private bool serverDragWasEquipped;
+
+    // Owner tạm ẩn vũ khí ngay lập tức để không
+    // phải đợi một vòng gửi và nhận dữ liệu mạng.
+    // Không sử dụng trạng thái này để quyết định damage.
+    private bool localDragSuppressed;
+    private bool localDragEndSent;
+    private int localDragSequence;
+
+    public int CurrentSlot =>
+        equipmentState.Value.Slot;
+
+    public bool IsWeaponEquipped =>
+        equipmentState.Value.Equipped &&
+        !serverDragActive &&
+        !(IsOwner && localDragSuppressed);
+
+    public string CurrentItemId =>
+        equipmentState.Value.ItemId.ToString();
+
+    public bool IsHotbarDragActive =>
+        IsServer ? serverDragActive : localDragSuppressed;
 
     private void Awake()
+    {
+        ResolveReferences();
+    }
+
+    private void ResolveReferences()
     {
         if (!equipment)
         {
             equipment =
                 GetComponent<PlayerEquipmentVisual>();
+        }
+
+        if (!inventory)
+        {
+            inventory =
+                GetComponent<ZimboOnlineInventory>();
         }
     }
 
     public override void OnNetworkSpawn()
     {
-        if (!equipment)
-        {
-            equipment =
-                GetComponent<PlayerEquipmentVisual>();
-        }
+        ResolveReferences();
+
+        nextAcceptedRequestTime = 0f;
+
+        ResetServerDrag();
+
+        localDragSuppressed = false;
+        localDragEndSent = false;
+        localDragSequence = 0;
 
         if (!equipment)
         {
@@ -111,109 +196,533 @@ public sealed class ZimboOnlineEquipmentBridge :
             return;
         }
 
-        lastAppliedCode = int.MinValue;
-        nextAcceptedRequestTime = 0f;
-
-        equipmentCode.OnValueChanged +=
-            OnEquipmentCodeChanged;
+        equipmentState.OnValueChanged +=
+            OnEquipmentStateChanged;
 
         if (IsServer)
         {
-            // Chỉ Server chọn trang bị ban đầu.
-            int initialSlot =
-                equipment.GetConfiguredInitialSlot();
+            equipmentState.Value = default;
 
-            if (initialSlot >= 1 &&
-                initialSlot <= 4 &&
-                equipment.HasAssignedSlot(initialSlot))
+            if (inventory)
             {
-                equipmentCode.Value =
-                    equipment.StartEquipped
-                        ? initialSlot
-                        : -initialSlot;
+                inventory.Changed +=
+                    OnInventoryChanged;
+
+                SynchronizeEquipmentServer();
             }
             else
             {
-                equipmentCode.Value = 0;
+                Debug.LogError(
+                    "[Zimbo Online Equipment] " +
+                    "Thiếu ZimboOnlineInventory.",
+                    this
+                );
             }
         }
 
-        ApplyEquipmentCode(equipmentCode.Value);
+        ApplyEquipmentState(
+            equipmentState.Value
+        );
     }
 
     public override void OnNetworkDespawn()
     {
-        equipmentCode.OnValueChanged -=
-            OnEquipmentCodeChanged;
+        equipmentState.OnValueChanged -=
+            OnEquipmentStateChanged;
 
-        lastAppliedCode = int.MinValue;
+        if (inventory)
+        {
+            inventory.Changed -=
+                OnInventoryChanged;
+        }
+
+        ResetServerDrag();
+
+        localDragSuppressed = false;
+        localDragEndSent = false;
         nextAcceptedRequestTime = 0f;
+
+        if (equipment)
+            equipment.ClearNetworkEquipmentState();
+    }
+
+    private void OnInventoryChanged()
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        SynchronizeEquipmentServer();
     }
 
     /// <summary>
-    /// Yêu cầu chọn vũ khí từ phím 1-4.
-    /// Gọi qua PlayerEquipmentVisual.
+    /// Đồng bộ vũ khí dựa trên Hotbar thực tế.
+    /// Trong lúc kéo, không tự lấy lại vũ khí.
     /// </summary>
+    private void SynchronizeEquipmentServer()
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        if (!inventory ||
+            !inventory.IsSpawned ||
+            !inventory.IsPersistenceReady)
+        {
+            ResetServerDrag();
+
+            SetEquipmentStateServer(default);
+            return;
+        }
+
+        int index = inventory.SelectedHotbar;
+
+        if (index < 0 ||
+            index >= inventory.HotbarCount ||
+            index >= 4)
+        {
+            SetEquipmentStateServer(default);
+            return;
+        }
+
+        int slot = index + 1;
+
+        if (!TryGetHotbarWeapon(
+            index,
+            out ZimboItemStack stack,
+            out _))
+        {
+            SetEquipmentStateServer(
+                new ZimboNetworkEquipmentState(
+                    slot,
+                    default,
+                    false
+                )
+            );
+
+            return;
+        }
+
+        ZimboNetworkEquipmentState current =
+            equipmentState.Value;
+
+        bool sameWeapon =
+            current.Slot == slot &&
+            current.ItemId.Equals(stack.ItemId);
+
+        bool equipped = sameWeapon
+            ? current.Equipped
+            : true;
+
+        // Dữ liệu Inventory vẫn còn Item khi kéo.
+        // Không cho Changed tự trang bị lại Item đó.
+        if (serverDragActive)
+            equipped = false;
+
+        SetEquipmentStateServer(
+            new ZimboNetworkEquipmentState(
+                slot,
+                stack.ItemId,
+                equipped
+            )
+        );
+    }
+
+    private bool TryGetHotbarWeapon(
+        int index,
+        out ZimboItemStack stack,
+        out ZimboItemDefinition definition)
+    {
+        stack = default;
+        definition = null;
+
+        if (!IsServer ||
+            !IsSpawned ||
+            !inventory ||
+            !inventory.IsPersistenceReady ||
+            !inventory.Database ||
+            !inventory.Database.IsValid)
+        {
+            return false;
+        }
+
+        if (index < 0 ||
+            index >= inventory.HotbarCount ||
+            index >= 4)
+        {
+            return false;
+        }
+
+        stack = inventory.GetSlot(
+            true,
+            index
+        );
+
+        if (stack.IsEmpty ||
+            stack.Amount != 1)
+        {
+            return false;
+        }
+
+        if (!inventory.Database.TryGetItem(
+            stack.ItemId.ToString(),
+            out definition))
+        {
+            return false;
+        }
+
+        return definition &&
+               definition.IsWeapon &&
+               definition.WeaponData &&
+               definition.CanPlaceInHotbarSlot(
+                   index + 1
+               );
+    }
+
+    // ==================================================
+    // KÉO VŨ KHÍ KHỎI HOTBAR
+    // ==================================================
+
+    /// <summary>
+    /// UI gọi khi bắt đầu kéo vật phẩm từ Hotbar.
+    ///
+    /// Chỉ tạm cất khi nguồn là Hotbar đang chọn
+    /// và thực sự chứa vũ khí.
+    ///
+    /// index sử dụng thứ tự 0 đến 3.
+    /// </summary>
+    public bool RequestBeginHotbarDrag(int index)
+    {
+        if (!CanSendRequest() ||
+            !inventory ||
+            localDragSuppressed ||
+            index != inventory.SelectedHotbar)
+        {
+            return false;
+        }
+
+        if (index < 0 ||
+            index >= inventory.HotbarCount)
+        {
+            return false;
+        }
+
+        ZimboItemStack stack =
+            inventory.GetSlot(true, index);
+
+        if (stack.IsEmpty ||
+            !inventory.Database)
+        {
+            return false;
+        }
+
+        if (!inventory.Database.TryGetItem(
+            stack.ItemId.ToString(),
+            out ZimboItemDefinition definition))
+        {
+            return false;
+        }
+
+        if (!definition ||
+            !definition.IsWeapon ||
+            !definition.WeaponData)
+        {
+            return false;
+        }
+
+        // Chỉ dự đoán việc ẩn Visual trên Owner.
+        // Server vẫn phải xác nhận quyền trang bị.
+        unchecked
+        {
+            localDragSequence++;
+        }
+
+        localDragSuppressed = true;
+        localDragEndSent = false;
+
+        ApplyEquipmentState(
+            equipmentState.Value
+        );
+
+        BeginHotbarDragRpc(
+            index,
+            localDragSequence
+        );
+
+        return true;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void BeginHotbarDragRpc(
+        int index,
+        int sequence,
+        RpcParams rpcParams = default)
+    {
+        if (!IsServer ||
+            !IsSpawned ||
+            !inventory ||
+            rpcParams.Receive.SenderClientId !=
+                OwnerClientId)
+        {
+            return;
+        }
+
+        if (serverDragActive ||
+            index != inventory.SelectedHotbar)
+        {
+            return;
+        }
+
+        if (!TryGetHotbarWeapon(
+            index,
+            out ZimboItemStack stack,
+            out _))
+        {
+            return;
+        }
+
+        ZimboNetworkEquipmentState current =
+            equipmentState.Value;
+
+        serverDragActive = true;
+        serverDragSequence = sequence;
+        serverDragSlot = index + 1;
+        serverDragItemId = stack.ItemId;
+
+        // Nhớ trạng thái trước khi kéo.
+        // Nếu trước đó đã cất bằng F6 thì khi hủy
+        // kéo cũng không được tự lấy vũ khí ra.
+        serverDragWasEquipped =
+            current.Equipped &&
+            current.Slot == serverDragSlot &&
+            current.ItemId.Equals(stack.ItemId);
+
+        SetEquipmentStateServer(
+            new ZimboNetworkEquipmentState(
+                serverDragSlot,
+                serverDragItemId,
+                false
+            )
+        );
+
+        if (logEquipmentChanges)
+        {
+            Debug.Log(
+                "[Zimbo Equipment] Bắt đầu kéo Hotbar " +
+                serverDragSlot +
+                " | Tạm cất vũ khí.",
+                this
+            );
+        }
+    }
+
+    /// <summary>
+    /// UI gọi khi thả Item hoặc hủy kéo.
+    ///
+    /// Nếu có yêu cầu chuyển Item, UI phải gửi
+    /// yêu cầu chuyển trước khi gọi hàm này.
+    /// </summary>
+    public void RequestEndHotbarDrag()
+    {
+        if (!CanSendRequest() ||
+            !localDragSuppressed ||
+            localDragEndSent)
+        {
+            return;
+        }
+
+        localDragEndSent = true;
+
+        EndHotbarDragRpc(
+            localDragSequence
+        );
+    }
+
+    [Rpc(SendTo.Server)]
+    private void EndHotbarDragRpc(
+        int sequence,
+        RpcParams rpcParams = default)
+    {
+        if (!IsServer ||
+            !IsSpawned ||
+            rpcParams.Receive.SenderClientId !=
+                OwnerClientId)
+        {
+            return;
+        }
+
+        if (serverDragActive &&
+            sequence == serverDragSequence)
+        {
+            int previousSlot = serverDragSlot;
+
+            FixedString64Bytes previousItem =
+                serverDragItemId;
+
+            bool wasEquipped =
+                serverDragWasEquipped;
+
+            ResetServerDrag();
+
+            if (!inventory ||
+                !inventory.IsPersistenceReady)
+            {
+                SetEquipmentStateServer(default);
+            }
+            else
+            {
+                int index =
+                    inventory.SelectedHotbar;
+
+                if (TryGetHotbarWeapon(
+                    index,
+                    out ZimboItemStack stack,
+                    out _))
+                {
+                    int slot = index + 1;
+
+                    bool sameOriginalWeapon =
+                        slot == previousSlot &&
+                        stack.ItemId.Equals(previousItem);
+
+                    // Hủy kéo: khôi phục trạng thái cũ.
+                    // Nếu ô đã đổi sang vũ khí khác:
+                    // trang bị theo vật phẩm mới.
+                    bool equipped =
+                        sameOriginalWeapon
+                            ? wasEquipped
+                            : true;
+
+                    SetEquipmentStateServer(
+                        new ZimboNetworkEquipmentState(
+                            slot,
+                            stack.ItemId,
+                            equipped
+                        )
+                    );
+                }
+                else
+                {
+                    // Item đã được chuyển ra khỏi Hotbar,
+                    // hoặc Hotbar đang chọn không còn vũ khí.
+                    SynchronizeEquipmentServer();
+                }
+            }
+
+            if (logEquipmentChanges)
+            {
+                Debug.Log(
+                    "[Zimbo Equipment] Kết thúc kéo Hotbar." +
+                    " | Equipped=" +
+                    equipmentState.Value.Equipped,
+                    this
+                );
+            }
+        }
+
+        // Phản hồi cho Owner ngay cả khi yêu cầu bắt đầu
+        // kéo trước đó không được Server chấp nhận.
+        FinishHotbarDragVisualRpc(
+            sequence,
+            equipmentState.Value
+        );
+    }
+
+    /// <summary>
+    /// Chỉ Owner nhận xác nhận kết thúc kéo.
+    /// Tránh hiện lại vũ khí cũ trước khi Server
+    /// xác nhận kết quả chuyển Item.
+    /// </summary>
+    [Rpc(SendTo.Owner)]
+    private void FinishHotbarDragVisualRpc(
+        int sequence,
+        ZimboNetworkEquipmentState state)
+    {
+        if (!IsClient ||
+            !IsOwner ||
+            !IsSpawned ||
+            sequence != localDragSequence)
+        {
+            return;
+        }
+
+        localDragSuppressed = false;
+        localDragEndSent = false;
+
+        ApplyEquipmentState(state);
+    }
+
+    private void ResetServerDrag()
+    {
+        serverDragActive = false;
+        serverDragSequence = 0;
+        serverDragSlot = 0;
+        serverDragItemId = default;
+        serverDragWasEquipped = false;
+    }
+
+    // ==================================================
+    // YÊU CẦU TRANG BỊ
+    // ==================================================
+
     public void RequestEquipSlot(int slot)
     {
-        if (!CanSendRequest())
+        if (!CanSendRequest() ||
+            localDragSuppressed ||
+            !inventory ||
+            !inventory.IsSpawned ||
+            !inventory.IsOwner)
+        {
             return;
+        }
 
         if (slot < 1 || slot > 4)
             return;
 
-        SubmitEquipmentRequestRpc(
-            ActionSelectSlot,
-            slot
+        inventory.RequestSelectHotbar(
+            slot - 1
         );
     }
 
-    /// <summary>
-    /// Yêu cầu lấy lại vũ khí đã chọn.
-    /// </summary>
     public void RequestEquip()
     {
-        if (!CanSendRequest())
+        if (!CanSendRequest() ||
+            localDragSuppressed)
+        {
             return;
+        }
 
         SubmitEquipmentRequestRpc(
-            ActionEquip,
-            0
+            ActionEquip
         );
     }
 
-    /// <summary>
-    /// Yêu cầu cất vũ khí.
-    /// </summary>
     public void RequestUnequip()
     {
-        if (!CanSendRequest())
+        if (!CanSendRequest() ||
+            localDragSuppressed)
+        {
             return;
+        }
 
         SubmitEquipmentRequestRpc(
-            ActionUnequip,
-            0
+            ActionUnequip
         );
     }
 
-    /// <summary>
-    /// Yêu cầu chuyển giữa cầm/cất vũ khí.
-    /// </summary>
     public void RequestToggleEquipment()
     {
-        if (!CanSendRequest())
+        if (!CanSendRequest() ||
+            localDragSuppressed)
+        {
             return;
+        }
 
         SubmitEquipmentRequestRpc(
-            ActionToggle,
-            0
+            ActionToggle
         );
     }
 
     private bool CanSendRequest()
     {
-        // Dedicated Server không tự đọc phím
-        // thay cho một Player đang kết nối.
         return IsSpawned &&
                IsClient &&
                IsOwner;
@@ -222,20 +731,27 @@ public sealed class ZimboOnlineEquipmentBridge :
     [Rpc(SendTo.Server)]
     private void SubmitEquipmentRequestRpc(
         byte action,
-        int slot,
         RpcParams rpcParams = default)
     {
         if (!IsSpawned ||
             !IsServer ||
-            !equipment)
+            !equipment ||
+            !inventory ||
+            !inventory.IsPersistenceReady ||
+            serverDragActive)
         {
             return;
         }
 
-        // Phải dùng Client ID do NGO xác định,
-        // không nhận ID do người gửi tự truyền.
         if (rpcParams.Receive.SenderClientId !=
             OwnerClientId)
+        {
+            return;
+        }
+
+        if (action != ActionEquip &&
+            action != ActionUnequip &&
+            action != ActionToggle)
         {
             return;
         }
@@ -245,7 +761,6 @@ public sealed class ZimboOnlineEquipmentBridge :
         if (now < nextAcceptedRequestTime)
             return;
 
-        // Giới hạn yêu cầu liên tục.
         nextAcceptedRequestTime =
             now +
             Mathf.Max(
@@ -253,122 +768,136 @@ public sealed class ZimboOnlineEquipmentBridge :
                 requestCooldownSeconds
             );
 
-        int currentCode = equipmentCode.Value;
-        int currentSlot = Mathf.Abs(currentCode);
+        int index = inventory.SelectedHotbar;
 
-        int nextCode = currentCode;
+        if (!TryGetHotbarWeapon(
+            index,
+            out ZimboItemStack stack,
+            out _))
+        {
+            SynchronizeEquipmentServer();
+            return;
+        }
+
+        SynchronizeEquipmentServer();
+
+        bool nextEquipped =
+            equipmentState.Value.Equipped;
 
         switch (action)
         {
-            case ActionSelectSlot:
-            {
-                // Server kiểm tra slot có thật
-                // trên Player prefab của Server.
-                if (!equipment.HasAssignedSlot(slot))
-                    return;
-
-                nextCode = slot;
-                break;
-            }
-
             case ActionEquip:
-            {
-                if (currentSlot == 0)
-                {
-                    currentSlot =
-                        equipment.GetConfiguredInitialSlot();
-                }
-
-                if (!equipment.HasAssignedSlot(currentSlot))
-                    return;
-
-                nextCode = currentSlot;
+                nextEquipped = true;
                 break;
-            }
 
             case ActionUnequip:
-            {
-                if (currentSlot == 0)
-                    return;
-
-                nextCode = -currentSlot;
+                nextEquipped = false;
                 break;
-            }
 
             case ActionToggle:
-            {
-                if (currentSlot == 0)
-                {
-                    currentSlot =
-                        equipment.GetConfiguredInitialSlot();
-                }
-
-                if (!equipment.HasAssignedSlot(currentSlot))
-                    return;
-
-                nextCode = currentCode > 0
-                    ? -currentSlot
-                    : currentSlot;
-
+                nextEquipped = !nextEquipped;
                 break;
-            }
-
-            default:
-                return;
         }
 
-        if (nextCode == currentCode)
+        SetEquipmentStateServer(
+            new ZimboNetworkEquipmentState(
+                index + 1,
+                stack.ItemId,
+                nextEquipped
+            )
+        );
+    }
+
+    // ==================================================
+    // ĐỒNG BỘ HIỂN THỊ
+    // ==================================================
+
+    private void SetEquipmentStateServer(
+        ZimboNetworkEquipmentState next)
+    {
+        if (!IsServer || !IsSpawned)
             return;
 
-        // Chỉ Server có quyền ghi.
-        equipmentCode.Value = nextCode;
+        if (equipmentState.Value.Equals(next))
+            return;
+
+        equipmentState.Value = next;
 
         if (logEquipmentChanges)
         {
             Debug.Log(
-                "[Zimbo Online Equipment] Player " +
-                OwnerClientId +
-                " | Slot=" +
-                Mathf.Abs(nextCode) +
-                " | Equipped=" +
-                (nextCode > 0),
+                "[Zimbo Online Equipment]" +
+                " | Player=" + OwnerClientId +
+                " | Slot=" + next.Slot +
+                " | Item=" + next.ItemId +
+                " | Equipped=" + next.Equipped,
                 this
             );
         }
     }
 
-    private void OnEquipmentCodeChanged(
-        int previous,
-        int current)
+    private void OnEquipmentStateChanged(
+        ZimboNetworkEquipmentState previous,
+        ZimboNetworkEquipmentState current)
     {
-        ApplyEquipmentCode(current);
+        ApplyEquipmentState(current);
     }
 
-    private void ApplyEquipmentCode(int code)
+    private void ApplyEquipmentState(
+        ZimboNetworkEquipmentState state)
     {
         if (!equipment || !IsSpawned)
             return;
 
-        if (lastAppliedCode == code)
-            return;
+        WeaponData weaponData = null;
 
-        lastAppliedCode = code;
+        if (state.ItemId.Length > 0 &&
+            inventory &&
+            inventory.Database)
+        {
+            if (inventory.Database.TryGetItem(
+                state.ItemId.ToString(),
+                out ZimboItemDefinition definition))
+            {
+                if (definition &&
+                    definition.IsWeapon &&
+                    definition.CanPlaceInHotbarSlot(
+                        state.Slot))
+                {
+                    weaponData = definition.WeaponData;
+                }
+            }
+        }
 
-        int slot = Mathf.Abs(code);
-        bool equipped = code > 0;
+        if (state.ItemId.Length > 0 &&
+            !weaponData)
+        {
+            Debug.LogWarning(
+                "[Zimbo Equipment] Thiếu WeaponData: " +
+                state.ItemId,
+                this
+            );
+        }
 
-        // Client chỉ cập nhật Visual/WeaponData.
-        // Không thực hiện bắn hay thay đổi HP.
+        bool equipped =
+            state.Equipped &&
+            weaponData != null;
+
+        // Chỉ Owner tạm ẩn Visual trong khoảng thời gian
+        // đợi Server xác nhận thao tác kéo.
+        if (IsOwner && localDragSuppressed)
+            equipped = false;
+
         equipment.ApplyNetworkEquipmentState(
-            slot,
+            state.Slot,
+            weaponData,
             equipped
         );
     }
 
     private void Reset()
     {
-        equipment =
-            GetComponent<PlayerEquipmentVisual>();
+        ResolveReferences();
     }
 
     private void OnValidate()

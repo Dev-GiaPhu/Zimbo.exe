@@ -1,17 +1,13 @@
-
 using UnityEngine;
 
 /// <summary>
 /// Collider chống xuyên tường cho nòng súng.
 ///
-/// Gắn lên một GameObject con trực tiếp của Player.
-/// Người dùng tự đặt vị trí Collider trong Prefab.
+/// Offline: CharacterController xử lý va chạm trực tiếp.
+/// Online: chỉ Server được phép đẩy Player.
+/// Client nhận vị trí thông qua đồng bộ mạng.
 ///
-/// Collider xoay quanh Player theo hướng ngắm XZ.
-/// Khi gặp vật cản, CharacterController đẩy Player
-/// ra ngoài thay vì kéo súng vào người.
-///
-/// Thứ tự:
+/// Thứ tự thực thi:
 /// 900  - ZimboPlayerMovement
 /// 1000 - WeaponVisualDirection
 /// 1050 - Script này
@@ -41,7 +37,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
 
     [Tooltip(
         "SphereCollider do bạn tự đặt tại chân Player.\n" +
-        "Vị trí Transform quyết định khoảng cách\n" +
+        "Vị trí Transform quyết định khoảng cách " +
         "của Collider so với Player.\n" +
         "Để trống sẽ lấy trên GameObject hiện tại."
     )]
@@ -73,8 +69,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         "Số lần giải quyết va chạm trong một frame.\n" +
         "Dùng khi Collider chạm nhiều bức tường.\n" +
         "Tăng nếu còn mắc ở các góc hẹp.\n" +
-        "Giá trị thử nghiệm: 4.\n" +
-        "Tăng quá cao có thể tốn CPU."
+        "Giá trị thử nghiệm: 4."
     )]
     [SerializeField]
     private int solveIterations = 4;
@@ -92,8 +87,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
     [Header("4. Debug")]
 
     [Tooltip(
-        "Vẽ vị trí Collider và đường nối với Player\n" +
-        "trong Scene View khi đang Play.\n" +
+        "Vẽ vị trí Collider trong Scene View khi đang Play.\n" +
         "Xanh lá: bình thường.\n" +
         "Đỏ: phát hiện vật cản và đang đẩy Player."
     )]
@@ -102,11 +96,13 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
 
     private CharacterController playerController;
 
-    // Vị trí người dùng đã đặt trong Prefab.
-    // Ví dụ (0, 0.18, -0.8) khi nhìn xuống.
+    // Có Component này nghĩa là Player dùng hệ Online.
+    // Chỉ Server được phép thực hiện Controller.Move.
+    private ZimboOnlinePlayerBridge onlineBridge;
+
+    // Giữ nguyên vị trí do người dùng thiết kế trong Prefab.
     private Vector3 originalLocalOffset;
 
-    // Bộ nhớ truy vấn để tránh cấp phát mỗi frame.
     private readonly RaycastHit[] castHits =
         new RaycastHit[64];
 
@@ -128,6 +124,9 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         {
             playerController =
                 playerMovement.GetComponent<CharacterController>();
+
+            onlineBridge =
+                playerMovement.GetComponent<ZimboOnlinePlayerBridge>();
         }
 
         if (!weaponVisual && playerMovement)
@@ -154,8 +153,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
             return;
         }
 
-        // Collider phải nằm trực tiếp dưới Player,
-        // không nằm dưới Visual hoặc Weapon.
+        // Collider phải nằm trực tiếp dưới Player.
         if (transform.parent != playerMovement.transform)
         {
             Debug.LogError(
@@ -169,15 +167,44 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
             return;
         }
 
-        // Lưu khoảng cách và độ cao do người dùng
-        // thiết lập bằng Transform trong Prefab.
         originalLocalOffset = transform.localPosition;
 
-        // Trigger tránh việc PhysX đẩy độc lập.
-        // Script chủ động xử lý bằng Controller.Move.
+        // Script chủ động giải quyết va chạm,
+        // không để PhysX đẩy Player độc lập.
         probeCollider.isTrigger = true;
 
+        // Player Online phải chờ Server Spawn hoàn chỉnh.
+        if (onlineBridge)
+            probeCollider.enabled = false;
+
         initialized = true;
+    }
+
+    /// <summary>
+    /// Kiểm tra quyền thực hiện va chạm gameplay.
+    ///
+    /// Không bật lại CharacterController trên Client,
+    /// vì việc đó sẽ xung đột với đồng bộ vị trí Online.
+    /// </summary>
+    private bool CanSimulateCollision()
+    {
+        if (!initialized ||
+            !playerMovement ||
+            !playerController ||
+            !playerController.enabled ||
+            !playerController.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        if (onlineBridge)
+        {
+            return onlineBridge.IsSpawned &&
+                   onlineBridge.IsServer;
+        }
+
+        // Player Offline giữ hành vi cũ.
+        return true;
     }
 
     private void LateUpdate()
@@ -187,7 +214,9 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
 
         pushedThisFrame = false;
 
-        bool active = playerMovement.isActiveAndEnabled &&
+        bool active =
+            CanSimulateCollision() &&
+            playerMovement.isActiveAndEnabled &&
             (!onlyWhenHoldingGun ||
              (weaponVisual &&
               weaponVisual.isActiveAndEnabled &&
@@ -195,13 +224,16 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
               weaponVisual.SupportsMuzzlePoint &&
               !weaponVisual.IsPoseEditing));
 
+        // Tắt Probe Collider ở Client và khi tay không.
         if (probeCollider.enabled != active)
             probeCollider.enabled = active;
 
         if (!active)
             return;
 
-        Vector3 aim = playerMovement.AimDirectionWorldXZ;
+        Vector3 aim =
+            playerMovement.AimDirectionWorldXZ;
+
         aim.y = 0f;
 
         if (aim.sqrMagnitude < 0.000001f)
@@ -209,9 +241,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
 
         aim.Normalize();
 
-        // Hướng mặc định của Player Prefab là Down,
-        // tương ứng Vector3.back trên mặt phẳng XZ.
-        // Xoay offset đã đặt thủ công theo hướng súng.
+        // Xoay Collider theo hướng ngắm thực tế.
         float yaw = Vector3.SignedAngle(
             Vector3.back,
             aim,
@@ -219,7 +249,10 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         );
 
         Quaternion rotation =
-            Quaternion.AngleAxis(yaw, Vector3.up);
+            Quaternion.AngleAxis(
+                yaw,
+                Vector3.up
+            );
 
         Vector3 horizontalOffset =
             new Vector3(
@@ -236,7 +269,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         transform.position = desiredWorldPosition;
         transform.rotation = rotation;
 
-        // Bán kính thật có tính đến Scale.
+        // Tính bán kính thật theo Scale hiện tại.
         Vector3 scale = transform.lossyScale;
 
         float largestScale = Mathf.Max(
@@ -250,30 +283,32 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
             probeCollider.radius * largestScale
         );
 
-        // Bước 1: Quét đoạn từ Player đến Collider.
-        // Ngăn Collider đi xuyên hẳn qua tường
-        // khi Player đổi hướng ngắm quá nhanh.
         PreventPassingThroughWall(radius);
 
-        // Bước 2: Giải quyết Collider đang chồng
-        // lên tường, đặc biệt ở góc hoặc cạnh hẹp.
         ResolveOverlaps(radius);
     }
 
     /// <summary>
     /// Kiểm tra toàn bộ đoạn từ Player tới Collider.
-    /// Nếu đường đi bị chặn, đẩy Player lùi lại
-    /// theo hướng ngược với Collider.
+    /// Nếu gặp vật cản, đẩy Player theo hướng ngược lại.
     /// </summary>
     private void PreventPassingThroughWall(float radius)
     {
-        Vector3 end =
-            transform.TransformPoint(probeCollider.center);
+        if (!CanSimulateCollision())
+            return;
 
-        Vector3 start = playerMovement.transform.position;
+        Vector3 end =
+            transform.TransformPoint(
+                probeCollider.center
+            );
+
+        Vector3 start =
+            playerMovement.transform.position;
+
         start.y = end.y;
 
         Vector3 displacement = end - start;
+
         displacement.y = 0f;
 
         float distance = displacement.magnitude;
@@ -281,7 +316,8 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         if (distance <= 0.0001f)
             return;
 
-        Vector3 direction = displacement / distance;
+        Vector3 direction =
+            displacement / distance;
 
         int count = Physics.SphereCastNonAlloc(
             start,
@@ -293,12 +329,12 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
             QueryTriggerInteraction.Ignore
         );
 
-        float nearest = float.PositiveInfinity;
+        float nearest =
+            float.PositiveInfinity;
 
         if (count >= castHits.Length)
         {
-            // Trường hợp nhiều Collider hơn buffer,
-            // dùng truy vấn đầy đủ để không bỏ sót.
+            // Dùng truy vấn đầy đủ nếu buffer bị đầy.
             RaycastHit[] all = Physics.SphereCastAll(
                 start,
                 radius,
@@ -309,12 +345,22 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
             );
 
             foreach (RaycastHit hit in all)
-                CheckCastHit(hit, ref nearest);
+            {
+                CheckCastHit(
+                    hit,
+                    ref nearest
+                );
+            }
         }
         else
         {
             for (int i = 0; i < count; i++)
-                CheckCastHit(castHits[i], ref nearest);
+            {
+                CheckCastHit(
+                    castHits[i],
+                    ref nearest
+                );
+            }
         }
 
         if (float.IsPositiveInfinity(nearest))
@@ -329,9 +375,11 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         if (pushDistance <= 0.00001f)
             return;
 
-        // Đẩy toàn bộ Player bằng CharacterController.
-        // Weapon và Collider là object con nên
-        // sẽ dịch chuyển cùng Player.
+        // Kiểm tra lại trước khi gọi Controller.Move.
+        // Tránh lỗi khi Controller vừa bị tắt hoặc Despawn.
+        if (!CanSimulateCollision())
+            return;
+
         playerController.Move(
             -direction * pushDistance
         );
@@ -348,9 +396,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         if (!IsValidObstacle(obstacle))
             return;
 
-        // Bỏ qua mặt đất hoặc trần nằm ngang.
-        // Hệ thống này chỉ xử lý chướng ngại
-        // theo mặt phẳng XZ.
+        // Bỏ qua mặt đất và trần nằm ngang.
         if (Mathf.Abs(hit.normal.y) > 0.7f)
             return;
 
@@ -359,11 +405,14 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
     }
 
     /// <summary>
-    /// Dùng hình dạng SphereCollider thật để
-    /// tính hướng và khoảng cách đẩy Player.
+    /// Xử lý các vật cản đang chồng lên SphereCollider.
+    /// Chỉ giải quyết va chạm theo mặt phẳng XZ.
     /// </summary>
     private void ResolveOverlaps(float radius)
     {
+        if (!CanSimulateCollision())
+            return;
+
         int iterations = Mathf.Clamp(
             solveIterations,
             1,
@@ -377,6 +426,9 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
              iteration < iterations;
              iteration++)
         {
+            if (!CanSimulateCollision())
+                break;
+
             Vector3 center =
                 transform.TransformPoint(
                     probeCollider.center
@@ -404,7 +456,8 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
                 count = obstacles.Length;
             }
 
-            Vector3 strongestPush = Vector3.zero;
+            Vector3 strongestPush =
+                Vector3.zero;
 
             for (int i = 0; i < count; i++)
             {
@@ -428,8 +481,7 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
                 if (!penetrating || depth <= 0f)
                     continue;
 
-                // Loại bỏ hướng dọc, chỉ đẩy
-                // Player trên mặt phẳng XZ.
+                // Không đẩy Player theo phương thẳng đứng.
                 Vector3 horizontal =
                     Vector3.ProjectOnPlane(
                         direction,
@@ -440,7 +492,8 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
                     continue;
 
                 Vector3 push =
-                    horizontal.normalized * (depth + padding);
+                    horizontal.normalized *
+                    (depth + padding);
 
                 if (push.sqrMagnitude >
                     strongestPush.sqrMagnitude)
@@ -452,17 +505,19 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
             if (strongestPush.sqrMagnitude < 0.00000001f)
                 break;
 
-            // CharacterController thực hiện dịch chuyển.
-            // Không dùng transform.position += vì
-            // dễ bỏ qua va chạm của Player.
-            playerController.Move(strongestPush);
+            if (!CanSimulateCollision())
+                break;
+
+            playerController.Move(
+                strongestPush
+            );
 
             pushedThisFrame = true;
         }
     }
 
     /// <summary>
-    /// Không tính Collider thuộc Player,
+    /// Không xử lý Collider của chính Player,
     /// Collider bị tắt hoặc Collider Trigger.
     /// </summary>
     private bool IsValidObstacle(Collider obstacle)
@@ -481,6 +536,14 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
         }
 
         return true;
+    }
+
+    private void OnDisable()
+    {
+        // Không để Probe Collider tiếp tục hoạt động
+        // khi Script bị tắt.
+        if (initialized && probeCollider)
+            probeCollider.enabled = false;
     }
 
     private void OnDrawGizmosSelected()
@@ -519,12 +582,10 @@ public sealed class ZimboWeaponGroundCollider : MonoBehaviour
 
         if (playerMovement)
         {
-            Vector3 start =
-                playerMovement.transform.position;
-
-            start.y = center.y;
-
-            Gizmos.DrawLine(start, center);
+            Gizmos.DrawLine(
+                playerMovement.transform.position,
+                center
+            );
         }
     }
 }

@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -7,20 +6,18 @@ using UnityEngine.InputSystem;
 using Unity.Netcode;
 
 /// <summary>
-/// Đồng bộ di chuyển và hướng ngắm Player Online.
+/// Đồng bộ Player Online theo cơ chế Server Authoritative.
 ///
-/// Client chỉ gửi input.
-/// Server quyết định vị trí thực.
-/// Client nội suy vị trí và hiển thị animation.
+/// Client chỉ gửi Input và mã phiên kiểm thử.
+/// Server quản lý vị trí, hướng di chuyển và Inventory.
 ///
-/// Khôi phục vị trí khi Client kết nối lại:
-/// - Client giữ mã phiên kiểm thử trong PlayerPrefs.
-/// - Server ghi nhớ vị trí thực của Player.
-/// - Khi reconnect, Server khôi phục vị trí tương ứng.
-/// - Client không được gửi tọa độ để tự dịch chuyển.
+/// Khi reconnect:
+/// - Khôi phục vị trí từ World Save.
+/// - Khôi phục Inventory từ cùng Session Token.
+/// - Không nhận dữ liệu vật phẩm hoặc tọa độ từ Client.
 ///
-/// Bộ nhớ vị trí chỉ tồn tại khi Server còn chạy.
-/// Chưa thay thế hệ thống tài khoản và WorldSave.
+/// Session Token hiện chỉ dùng cho kiểm thử,
+/// chưa phải hệ thống tài khoản được xác thực.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkObject))]
@@ -69,7 +66,6 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         "Số input tối đa Server chấp nhận mỗi giây " +
         "cho từng Player.\n" +
         "Mặc định: 40 lần/giây.\n" +
-        "Dùng để hạn chế gửi input quá thường xuyên.\n" +
         "Không thay đổi tốc độ di chuyển gameplay."
     )]
     [SerializeField]
@@ -102,8 +98,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         "Khoảng cách giữa vị trí Spawn thử nghiệm " +
         "của các Player trên Dedicated Server.\n" +
         "Mặc định: 2.5 Unity Unit.\n" +
-        "Chỉ dùng khi Player chưa có vị trí được lưu.\n" +
-        "Sau này thay bằng hệ Spawn World thật."
+        "Chỉ dùng khi Player chưa có vị trí được lưu."
     )]
     [SerializeField]
     private float testSpawnSpacing = 2.5f;
@@ -112,41 +107,43 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
     [Tooltip(
         "Bật log Console khi Server nhận mã phiên, " +
-        "lưu vị trí trước khi disconnect hoặc " +
-        "khôi phục vị trí Player.\n" +
-        "Chỉ phục vụ kiểm thử Online.\n" +
-        "Tắt khi không cần theo dõi."
+        "lưu hoặc khôi phục vị trí và Inventory.\n" +
+        "Chỉ phục vụ kiểm thử Online."
     )]
     [SerializeField]
     private bool logReconnectState = true;
 
     private readonly NetworkVariable<Vector3>
         authoritativePosition =
-        new NetworkVariable<Vector3>(
-            Vector3.zero,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server
-        );
+            new NetworkVariable<Vector3>(
+                Vector3.zero,
+                NetworkVariableReadPermission.Everyone,
+                NetworkVariableWritePermission.Server
+            );
 
     private readonly NetworkVariable<Vector3>
         authoritativeMovement =
-        new NetworkVariable<Vector3>(
-            Vector3.zero,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server
-        );
+            new NetworkVariable<Vector3>(
+                Vector3.zero,
+                NetworkVariableReadPermission.Everyone,
+                NetworkVariableWritePermission.Server
+            );
 
     private readonly NetworkVariable<Vector3>
         authoritativeAim =
-        new NetworkVariable<Vector3>(
-            Vector3.back,
-            NetworkVariableReadPermission.Everyone,
-            NetworkVariableWritePermission.Server
-        );
+            new NetworkVariable<Vector3>(
+                Vector3.back,
+                NetworkVariableReadPermission.Everyone,
+                NetworkVariableWritePermission.Server
+            );
 
     private ZimboPlayerMovement movement;
     private CharacterController controller;
     private ZimboCameraFollow localCameraFollow;
+
+    // Inventory nằm trên cùng Player Prefab.
+    // Tự tìm Component, không cần gán Inspector.
+    private ZimboOnlineInventory inventory;
 
     private Vector3 serverMove;
     private Vector3 serverAim = Vector3.back;
@@ -158,13 +155,21 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     private float nextAllowedServerInputTime;
     private float nextClientSendTime;
 
-    // Chỉ Server lưu mã phiên đã xác nhận.
+    // Chỉ Server giữ mã phiên đã được chấp nhận.
     private string serverSessionToken;
+
+    private bool inventorySessionBound;
 
     private void Awake()
     {
-        movement = GetComponent<ZimboPlayerMovement>();
-        controller = GetComponent<CharacterController>();
+        movement =
+            GetComponent<ZimboPlayerMovement>();
+
+        controller =
+            GetComponent<CharacterController>();
+
+        inventory =
+            GetComponent<ZimboOnlineInventory>();
     }
 
     public override void OnNetworkSpawn()
@@ -176,6 +181,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         localAim = Vector3.back;
 
         serverSessionToken = null;
+        inventorySessionBound = false;
 
         lastServerInputTime = Time.unscaledTime;
         nextAllowedServerInputTime = 0f;
@@ -183,9 +189,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
         if (IsServer)
         {
-            // Vị trí Spawn mặc định dành cho Player
-            // chưa có bản ghi phiên kiểm thử trên Server.
-            int slot = (int)(OwnerClientId % 12UL);
+            // Vị trí mặc định cho Player mới.
+            int slot =
+                (int)(OwnerClientId % 12UL);
 
             transform.position = new Vector3(
                 slot * testSpawnSpacing,
@@ -206,8 +212,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         }
         else
         {
-            // Client không chạy CharacterController.
-            // Vị trí được cung cấp bởi Server.
+            // Client chỉ nhận vị trí từ Server.
             if (controller)
                 controller.enabled = false;
 
@@ -228,13 +233,15 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 );
             }
 
-            StartCoroutine(RegisterSessionAfterSpawn());
+            StartCoroutine(
+                RegisterSessionAfterSpawn()
+            );
         }
     }
 
     /// <summary>
-    /// Gửi mã phiên sau khi NetworkObject Spawn hoàn chỉnh.
-    /// Không gửi vị trí Player từ Client.
+    /// Gửi mã phiên sau khi toàn bộ NetworkBehaviour
+    /// trên Player đã hoàn thành OnNetworkSpawn.
     /// </summary>
     private IEnumerator RegisterSessionAfterSpawn()
     {
@@ -248,7 +255,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             yield break;
         }
 
-        string token = GetOrCreateLocalSessionToken();
+        string token =
+            GetOrCreateLocalSessionToken();
 
         if (string.IsNullOrEmpty(token))
             yield break;
@@ -256,6 +264,11 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         RegisterTestSessionRpc(token);
     }
 
+    /// <summary>
+    /// Chỉ lưu mã nhận diện phiên kiểm thử ở Client.
+    /// Không lưu Inventory hoặc vị trí gameplay
+    /// trong PlayerPrefs.
+    /// </summary>
     private static string GetOrCreateLocalSessionToken()
     {
         string profile =
@@ -264,7 +277,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         if (string.IsNullOrWhiteSpace(profile))
             profile = "client-1";
 
-        string key = SessionPrefsPrefix + profile;
+        string key =
+            SessionPrefsPrefix + profile;
 
         string token = PlayerPrefs.GetString(
             key,
@@ -293,15 +307,15 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     }
 
     /// <summary>
-    /// Server đăng ký phiên Player và tìm vị trí cũ.
+    /// Server đăng ký phiên và khôi phục dữ liệu Player.
     ///
-    /// Chỉ Owner được gửi yêu cầu.
-    /// Client không cung cấp tọa độ hoặc trạng thái gameplay.
+    /// Chỉ Owner được gửi mã phiên.
+    /// Không cho hai Player đang Spawn cùng sử dụng
+    /// một Session Token.
     ///
-    /// Mã phiên chỉ dùng cho kiểm thử.
-    /// Không phải tài khoản được xác thực.
+    /// Inventory phải khôi phục thành công trước
+    /// khi Player được đưa vào World.
     /// </summary>
-
     [Rpc(SendTo.Server)]
     private void RegisterTestSessionRpc(
         string token,
@@ -309,7 +323,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     {
         if (!IsServer ||
             !IsSpawned ||
-            rpcParams.Receive.SenderClientId != OwnerClientId ||
+            rpcParams.Receive.SenderClientId !=
+                OwnerClientId ||
             !IsValidSessionToken(token))
         {
             return;
@@ -318,11 +333,14 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         if (!string.IsNullOrEmpty(serverSessionToken))
             return;
 
-        string worldId = ZimboWorldSaveSystem.Instance
-            ? ZimboWorldSaveSystem.Instance.WorldId
+        ZimboWorldSaveSystem saveSystem =
+            ZimboWorldSaveSystem.Instance;
+
+        string worldId = saveSystem
+            ? saveSystem.WorldId
             : string.Empty;
 
-        ZimboOnlineWorldPlayerPositionStore store =
+        ZimboOnlineWorldPlayerPositionStore positionStore =
             ZimboOnlineWorldPlayerPositionStore.Instance;
 
         if (!reconnectStates.TryGetValue(
@@ -340,8 +358,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             reconnectStates.Add(token, state);
         }
 
-        // Không cho hai NetworkObject đang Spawn
-        // cùng sử dụng một mã phiên.
+        // Bảo vệ Session không bị sử dụng đồng thời.
         if (state.ActivePlayer &&
             state.ActivePlayer != this &&
             state.ActivePlayer.IsSpawned)
@@ -355,6 +372,12 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             return;
         }
 
+        // Khôi phục Inventory trước khi hoàn tất Session.
+        // Nếu Save bị lỗi, giữ Player ở trạng thái chờ.
+        // Không tạo Inventory mới để ghi đè dữ liệu cũ.
+        if (!TryBindInventorySession(token))
+            return;
+
         bool sameWorld = string.Equals(
             state.WorldId,
             worldId,
@@ -366,13 +389,13 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             state.HasPosition &&
             IsFinite(state.LastPosition);
 
-        Vector3 restorePosition = state.LastPosition;
+        Vector3 restorePosition =
+            state.LastPosition;
 
-        // Ưu tiên vị trí runtime trong World đang chạy,
-        // tiếp theo là dữ liệu WorldSave trên Server.
+        // Ưu tiên vị trí runtime, sau đó là World Save.
         if (!restore &&
-            store &&
-            store.TryGetServerPosition(
+            positionStore &&
+            positionStore.TryGetServerPosition(
                 token,
                 out Vector3 diskPosition))
         {
@@ -399,7 +422,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         if (!handled && restore)
         {
             // Giữ tương thích với Scene kiểm thử
-            // chưa chuyển sang hệ World Chunk.
+            // chưa sử dụng hệ thống World Chunk.
             RestoreServerPosition(restorePosition);
         }
 
@@ -411,16 +434,108 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 (restore
                     ? " khôi phục trong World "
                     : " Spawn mới trong World ") +
-                worldId,
+                worldId +
+                " | InventoryReady=" +
+                inventorySessionBound,
                 this
             );
         }
     }
 
     /// <summary>
-    /// Chỉ Server khôi phục vị trí đã được lưu.
-    /// Tắt CharacterController tạm thời khi dịch chuyển
-    /// để không mang trạng thái va chạm từ tọa độ cũ.
+    /// Liên kết Inventory với Session Token
+    /// do PlayerBridge quản lý trên Server.
+    /// Không tạo một RPC nhận diện riêng cho Inventory.
+    /// </summary>
+    private bool TryBindInventorySession(string token)
+    {
+        if (!IsServer || !IsSpawned)
+            return false;
+
+        // Giữ tương thích với các Scene kiểm thử
+        // cũ chưa được gắn Inventory.
+        if (!inventory)
+            return true;
+
+        if (!inventory.Database ||
+            !inventory.Database.IsValid)
+        {
+            Debug.LogError(
+                "[Zimbo Online Reconnect] " +
+                "Inventory Database không hợp lệ.",
+                this
+            );
+
+            return false;
+        }
+
+        ZimboOnlineWorldPlayerInventoryStore store =
+            ZimboOnlineWorldPlayerInventoryStore.Instance;
+
+        if (!store)
+        {
+            Debug.LogError(
+                "[Zimbo Online Reconnect] " +
+                "Thiếu ZimboOnlineWorldPlayerInventoryStore.",
+                this
+            );
+
+            return false;
+        }
+
+        if (!store.BindPlayer(token, inventory))
+        {
+            Debug.LogError(
+                "[Zimbo Online Reconnect] " +
+                "Không thể khôi phục Inventory. " +
+                "Dừng đăng ký Session để bảo vệ Save.",
+                this
+            );
+
+            return false;
+        }
+
+        inventorySessionBound = true;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Kết thúc liên kết Inventory khi Player Despawn.
+    /// Store giữ dữ liệu gần nhất để lần reconnect
+    /// sau có thể khôi phục đúng trạng thái.
+    /// </summary>
+    private void UnbindInventorySession()
+    {
+        if (!inventorySessionBound ||
+            string.IsNullOrEmpty(serverSessionToken))
+        {
+            return;
+        }
+
+        ZimboOnlineWorldPlayerInventoryStore store =
+            ZimboOnlineWorldPlayerInventoryStore.Instance;
+
+        if (store && inventory)
+        {
+            store.UnbindPlayer(
+                serverSessionToken,
+                inventory
+            );
+        }
+
+        inventorySessionBound = false;
+
+        if (inventory)
+        {
+            inventory.ClearPersistenceReadyServer();
+        }
+    }
+
+    /// <summary>
+    /// Server khôi phục vị trí đã lưu.
+    /// Tạm tắt CharacterController khi dịch chuyển
+    /// để tránh giữ trạng thái va chạm cũ.
     /// </summary>
     private void RestoreServerPosition(Vector3 position)
     {
@@ -551,19 +666,30 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 out ReconnectState state) &&
             state.ActivePlayer == this)
         {
-            state.LastPosition = transform.position;
+            state.LastPosition =
+                transform.position;
+
             state.HasPosition = true;
-            state.WorldId = ZimboWorldSaveSystem.Instance
-                ? ZimboWorldSaveSystem.Instance.WorldId : string.Empty;
+
+            state.WorldId =
+                ZimboWorldSaveSystem.Instance
+                    ? ZimboWorldSaveSystem.Instance.WorldId
+                    : string.Empty;
+
             if (ZimboOnlineWorldPlayerPositionStore.Instance)
-                ZimboOnlineWorldPlayerPositionStore.Instance.RecordServerPosition(
-                    serverSessionToken, transform.position);
+            {
+                ZimboOnlineWorldPlayerPositionStore.Instance
+                    .RecordServerPosition(
+                        serverSessionToken,
+                        transform.position
+                    );
+            }
         }
     }
 
     /// <summary>
-    /// Chỉ Owner được gửi input tới Server.
-    /// Không nhận tọa độ hoặc tốc độ di chuyển tùy ý.
+    /// Chỉ Owner được gửi Input tới Server.
+    /// Không nhận tọa độ hoặc tốc độ tùy ý.
     /// </summary>
     [Rpc(SendTo.Server)]
     private void SubmitPlayerInputRpc(
@@ -693,7 +819,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         out Vector3 worldMovement,
         out Vector3 worldAim)
     {
-        worldMovement = ReadKeyboardMovement();
+        worldMovement =
+            ReadKeyboardMovement();
+
         worldAim = localAim;
 
         Camera camera = Camera.main;
@@ -705,7 +833,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             Mouse.current.position.ReadValue();
 
         Ray ray =
-            camera.ScreenPointToRay(mousePosition);
+            camera.ScreenPointToRay(
+                mousePosition
+            );
 
         Plane plane = new Plane(
             Vector3.up,
@@ -718,7 +848,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             return;
         }
 
-        Vector3 hitPoint = ray.GetPoint(distance);
+        Vector3 hitPoint =
+            ray.GetPoint(distance);
 
         Vector3 direction =
             hitPoint - transform.position;
@@ -730,11 +861,12 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     }
 
     /// <summary>
-    /// NGO gọi khi Player không còn Spawn.
-    /// Server chụp lại vị trí cuối trước khi Player bị hủy.
+    /// Lưu trạng thái Player khi ngắt kết nối.
     ///
-    /// Client cũ không được tiếp tục chạy Collider
-    /// hoặc Movement sau khi Despawn.
+    /// Ghi vị trí cuối trước khi Inventory Store
+    /// yêu cầu WorldSave ghi dữ liệu.
+    ///
+    /// Không Destroy Inventory UI của Canvas cha.
     /// </summary>
     public override void OnNetworkDespawn()
     {
@@ -747,35 +879,60 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         {
             if (!ZimboOnlineWorldSpawnDirector.IsWaiting(this))
             {
-                state.LastPosition = transform.position;
+                state.LastPosition =
+                    transform.position;
+
                 state.HasPosition = true;
+
                 if (ZimboOnlineWorldPlayerPositionStore.Instance)
-                    ZimboOnlineWorldPlayerPositionStore.Instance.RecordServerPosition(
-                        serverSessionToken, transform.position);
+                {
+                    ZimboOnlineWorldPlayerPositionStore.Instance
+                        .RecordServerPosition(
+                            serverSessionToken,
+                            transform.position
+                        );
+                }
             }
+
+            // Inventory Store đã giữ Snapshot mới nhất
+            // từ những thao tác Inventory hoàn chỉnh.
+            UnbindInventorySession();
+
             state.ActivePlayer = null;
+
             if (ZimboOnlineWorldPlayerPositionStore.Instance)
-                ZimboOnlineWorldPlayerPositionStore.Instance.SaveDisconnect();
+            {
+                ZimboOnlineWorldPlayerPositionStore.Instance
+                    .SaveDisconnect();
+            }
 
             if (logReconnectState)
             {
                 Debug.Log(
                     "[Zimbo Online Reconnect] " +
-                    "Đã lưu vị trí Player " +
-                    OwnerClientId + ": " +
+                    "Đã kết thúc phiên Player " +
+                    OwnerClientId +
+                    " | Position=" +
                     state.LastPosition,
                     this
                 );
             }
         }
 
+        // Dọn Session cả khi trạng thái vị trí
+        // không còn tồn tại trong bộ nhớ.
+        UnbindInventorySession();
+
         ZimboOnlineWorldSpawnDirector.ForgetPlayer(this);
+
         serverSessionToken = null;
 
         serverMove = Vector3.zero;
         localMove = Vector3.zero;
 
-        if (IsClient && IsOwner && localCameraFollow)
+        if (IsClient &&
+            IsOwner &&
+            localCameraFollow)
         {
             localCameraFollow.SetTarget(
                 null,
@@ -794,11 +951,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 movement.enabled = false;
         }
 
-        // NGO 2.14 sử dụng InScenePlaced
-        // thay cho IsSceneObject đã obsolete.
-        //
-        // Chỉ dọn Player Prefab được Spawn động,
-        // không tự hủy NetworkObject đặt sẵn trong Scene.
+        // NGO 2.14 sử dụng InScenePlaced.
+        // Chỉ dọn Player Prefab được Spawn động.
         if (NetworkObject &&
             !NetworkObject.InScenePlaced)
         {
@@ -809,8 +963,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     }
 
     /// <summary>
-    /// Dọn Player runtime cũ nếu còn tồn tại sau Despawn.
-    /// Không hủy Player mới đã Spawn lại.
+    /// Dọn Player runtime cũ sau Despawn.
+    /// Không hủy Player mới nếu đã được Spawn lại.
     /// </summary>
     private IEnumerator CleanupRuntimePlayerAfterDespawn()
     {
@@ -819,7 +973,6 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         if (!this || IsSpawned)
             yield break;
 
-        // InScenePlaced là API thay thế trong NGO 2.14.
         if (NetworkObject &&
             NetworkObject.InScenePlaced)
         {
@@ -841,7 +994,10 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             );
 
         inputTimeoutSeconds =
-            Mathf.Max(0.05f, inputTimeoutSeconds);
+            Mathf.Max(
+                0.05f,
+                inputTimeoutSeconds
+            );
 
         clientPositionInterpolation =
             Mathf.Max(
@@ -850,6 +1006,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             );
 
         testSpawnSpacing =
-            Mathf.Max(0f, testSpawnSpacing);
+            Mathf.Max(
+                0f,
+                testSpawnSpacing
+            );
     }
 }

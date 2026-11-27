@@ -108,6 +108,15 @@ MonoBehaviour:
       isAsset: 0
       _id: 1043107721
     - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-1701228f3e24f4f0680b4ce370b79c65-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: 1701228f3e24f4f0680b4ce370b79c65, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1056463782
+    - globalId:
         globalObjectIdString: GlobalObjectId_V1-3-1f1f380c14c924cb3a74524dc864874f-11400000-0
       _typeString: ZimboItemDatabase, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
         PublicKeyToken=null

@@ -15,5 +15,6 @@ MonoBehaviour:
   itemId: weapon.shotgun
   displayName: Shotgun
   category: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ae6755b74b78f4cb68d701667ead779f, type: 3}
+  description: 
   weaponData: {fileID: 11400000, guid: 0e3396dc9bbf0b4469c2173fbdac15ce, type: 2}
