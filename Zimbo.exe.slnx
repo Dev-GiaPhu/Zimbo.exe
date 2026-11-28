@@ -4,4 +4,6 @@
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="VFavorites.csproj" />
   <Project Path="Tests.csproj" />
+  <Project Path="RoamMoon.SimpleOutline.csproj" />
+  <Project Path="RoamMoon.SimpleOutline.Editor.csproj" />
 </Solution>

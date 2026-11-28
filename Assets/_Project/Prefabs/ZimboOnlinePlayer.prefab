@@ -677,6 +677,7 @@ GameObject:
   - component: {fileID: -7768415175232948825}
   - component: {fileID: 1414310281874262821}
   - component: {fileID: -2868794657399592822}
+  - component: {fileID: 5285880124204327790}
   m_Layer: 0
   m_Name: ZimboOnlinePlayer
   m_TagString: Untagged
@@ -1032,6 +1033,7 @@ MonoBehaviour:
   showCosmeticProjectiles: 1
   showAmmoDebugHUD: 1
   logServerCombat: 0
+  logUIInputBlocking: 0
 --- !u!114 &1414310281874262821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1067,3 +1069,23 @@ MonoBehaviour:
   requestCooldown: 0.03
   allowRuntimeCapacityEditing: 1
   logInventory: 0
+--- !u!114 &5285880124204327790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 625d1bf00d2f543398f5610302009548, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  inventory: {fileID: -2868794657399592822}
+  playerHealth: {fileID: 1414310281874262821}
+  pickupKey: 20
+  pickupRadius: 2
+  pickupCooldown: 0.15
+  showPickupRadius: 1
+  logPickup: 1

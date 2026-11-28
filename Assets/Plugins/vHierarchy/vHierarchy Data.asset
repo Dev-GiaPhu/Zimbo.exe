@@ -36,5 +36,35 @@ MonoBehaviour:
         - colorIndex: 2
           iconNameOrGuid: 
     - goDatas_byGlobalId:
-        keys: []
-        values: []
+        keys:
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-517399542-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-1889470491-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-499563051-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-330585543-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-832575517-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-1802278555-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-728682852-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-1603023109-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-1741085795-0
+        - globalObjectIdString: GlobalObjectId_V1-2-8f338c258239c45a88997a8bac678859-307615786-0
+        values:
+        - colorIndex: 2
+          iconNameOrGuid: 
+        - colorIndex: 3
+          iconNameOrGuid: 
+        - colorIndex: 2
+          iconNameOrGuid: 
+        - colorIndex: 7
+          iconNameOrGuid: 
+        - colorIndex: 6
+          iconNameOrGuid: 
+        - colorIndex: 6
+          iconNameOrGuid: 
+        - colorIndex: 2
+          iconNameOrGuid: 
+        - colorIndex: 2
+          iconNameOrGuid: 
+        - colorIndex: 2
+          iconNameOrGuid: 
+        - colorIndex: 2
+          iconNameOrGuid: 

@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1420259077127799928}
   - component: {fileID: 579065538174247859}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Bush_2_Green (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -97,7 +97,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4536411093511128854}
   - component: {fileID: 7329972731792042332}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Bush_2_Green
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -183,7 +183,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7851902994224159617}
-  m_Layer: 0
+  - component: {fileID: 8232652720565501806}
+  - component: {fileID: 4813580631151136221}
+  - component: {fileID: 5897168553636640789}
+  m_Layer: 7
   m_Name: Bush_2_Green
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -207,3 +210,68 @@ Transform:
   - {fileID: 1420259077127799928}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8232652720565501806
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7524286147549362878}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.6507189, y: 0.71476346, z: 0.5812773}
+  m_Center: {x: 0, y: 0.25738183, z: 0}
+--- !u!114 &4813580631151136221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7524286147549362878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f83994214201e456abaa3cd1ac9b597b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  leafBurstPrefab: {fileID: 7865353841201404373, guid: 3699588ba4a334de5973f4504612c3c9, type: 3}
+  effectHeightOffset: 0.08
+  leafTint: {r: 0.32092285, g: 0.4339623, b: 0.28862587, a: 1}
+  applyLeafTint: 1
+  logBulletPassThrough: 0
+--- !u!54 &5897168553636640789
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7524286147549362878}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 122
+  m_CollisionDetection: 0
