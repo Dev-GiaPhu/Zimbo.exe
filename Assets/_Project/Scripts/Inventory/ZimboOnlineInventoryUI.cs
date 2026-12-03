@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -11,6 +12,12 @@ using UnityEngine.UI;
 /// Tạm ẩn Item tại ô nguồn khi kéo.
 /// Tạm cất vũ khí nếu kéo từ Hotbar đang chọn.
 /// Khôi phục trang bị sau khi Server xác nhận kết quả.
+///
+/// Hỗ trợ kéo vật phẩm Nearby vào Slot và thả
+/// vật phẩm từ Inventory hoặc Hotbar xuống World.
+///
+/// Cho phép tấn công bên ngoài vùng giao diện
+/// kể cả khi Inventory đang mở.
 ///
 /// Không cho thao tác UI đồng thời kích hoạt
 /// input bắn, đánh hoặc nạp đạn.
@@ -100,7 +107,11 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
     [Header("4. Kéo thả")]
 
-    [Tooltip("RectTransform của Item đang kéo.")]
+    [Tooltip(
+        "RectTransform của Item đang kéo.\n" +
+        "Dùng chung cho Inventory, Hotbar và Nearby.\n" +
+        "DragGhost không được chặn Raycast của các Slot."
+    )]
     [SerializeField]
     private RectTransform dragGhost;
 
@@ -114,7 +125,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
     [Tooltip(
         "Thời gian tối đa chờ Server cập nhật " +
-        "Inventory sau khi thả Item."
+        "Inventory sau khi thả Item, tính bằng giây.\n" +
+        "Nếu quá thời gian này, UI khôi phục hiển thị " +
+        "theo dữ liệu đã đồng bộ gần nhất.\n" +
+        "Tăng nếu kết nối mạng có độ trễ lớn.\n" +
+        "Thông số này chỉ ảnh hưởng hiển thị UI, " +
+        "không tự cấp hoặc xóa vật phẩm."
     )]
     [SerializeField]
     [Min(0.1f)]
@@ -130,6 +146,38 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     [SerializeField]
     private Key cancelDragKey = Key.Escape;
 
+    [Header("6. Thả đồ xuống World")]
+
+    [Tooltip(
+        "Cho phép kéo Item ra ngoài Inventory hoặc " +
+        "Hotbar để thả xuống World.\n" +
+        "Có thể thả vào vùng gameplay hoặc Nearby.\n" +
+        "Thả bên trong ô Inventory không hợp lệ chỉ " +
+        "hủy kéo, không làm rơi vật phẩm ngoài ý muốn.\n" +
+        "Tắt nếu chỉ muốn thả đồ bằng phím."
+    )]
+    [SerializeField]
+    private bool enableDragDropToWorld = true;
+
+    [Tooltip(
+        "Phím thả một đơn vị vật phẩm xuống World.\n" +
+        "Khi Inventory mở, rê chuột vào Slot cần thả.\n" +
+        "Khi Inventory đóng, sử dụng Slot Hotbar đang chọn.\n" +
+        "Mặc định Q, chọn None để vô hiệu hóa phím này."
+    )]
+    [SerializeField]
+    private Key dropKey = Key.Q;
+
+    [Tooltip(
+        "Phím bổ trợ để thả toàn bộ Stack.\n" +
+        "Giữ phím này rồi nhấn Drop Key.\n" +
+        "Mặc định Ctrl + Q. Nếu dùng LeftCtrl hoặc " +
+        "RightCtrl thì cả hai phím Ctrl đều được chấp nhận.\n" +
+        "Chọn None để không dùng tổ hợp thả cả Stack."
+    )]
+    [SerializeField]
+    private Key dropStackModifier = Key.LeftCtrl;
+
     // UI thuộc Player đang điều khiển trên máy hiện tại.
     // Không sử dụng Instance này cho Player từ xa.
     public static ZimboOnlineInventoryUI LocalInstance
@@ -142,8 +190,21 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
     private ZimboOnlineEquipmentBridge equipmentBridge;
 
+    private ZimboOnlineItemPickup localPickup;
+
+    private ZimboOnlinePlayerHealth localHealth;
+
     // Bridge đã tạm cất vũ khí cho thao tác kéo hiện tại.
     private ZimboOnlineEquipmentBridge dragEquipmentBridge;
+
+    // Cache Canvas và các vùng giao diện thực tế.
+    // Không kiểm tra RectTransform của toàn bộ UI Root
+    // vì Root có thể bao phủ toàn bộ màn hình.
+    private Canvas rootCanvas;
+
+    private RectTransform inventoryCombatRect;
+
+    private RectTransform nearbyCombatRect;
 
     private readonly List<ZimboInventorySlotView> bagViews =
         new List<ZimboInventorySlotView>();
@@ -166,6 +227,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     private bool sourceHotbar;
     private int sourceIndex = -1;
 
+    // Nearby sử dụng tham chiếu World Item thay vì
+    // index Slot, vì danh sách Nearby được sắp xếp
+    // lại liên tục theo khoảng cách Player.
+    private bool sourceNearby;
+    private ZimboWorldItem nearbySourceItem;
+
     private ZimboItemStack draggingSourceStack;
     private int draggingAmount;
 
@@ -182,6 +249,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
     private int pendingTransferAmount;
     private float pendingTransferDeadline;
+
+    // Giao dịch World chỉ có một Slot thuộc Inventory:
+    // Pickup có Slot đích, Drop có Slot nguồn.
+    private bool pendingWorldTransfer;
+    private uint worldRequestCounter;
+    private uint pendingWorldRequestId;
 
     private bool hovering;
     private bool hoverHotbar;
@@ -306,6 +379,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         equipmentBridge =
             target.GetComponent<ZimboOnlineEquipmentBridge>();
 
+        localPickup =
+            target.GetComponent<ZimboOnlineItemPickup>();
+
+        localHealth =
+            target.GetComponent<ZimboOnlinePlayerHealth>();
+
         dragEquipmentBridge = null;
 
         CancelInteraction();
@@ -320,6 +399,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         BindSlots(hotbarSlots, true);
 
         ConfigureDragGhost();
+
+        CacheCombatUIReferences();
 
         HideDragGhost();
         HideTooltip();
@@ -353,7 +434,37 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         inventory.Changed += Refresh;
 
+        inventory.WorldTransferCompleted +=
+            OnWorldTransferCompleted;
+
         Refresh();
+    }
+
+    /// <summary>
+    /// Lấy các vùng giao diện cần khóa Combat.
+    ///
+    /// NearbyPanel hiện tại là con trực tiếp của
+    /// Inventory UI Root, không phải NearbyPanel cũ
+    /// còn nằm trong InventorySlideRoot.
+    ///
+    /// Chỉ tìm một lần khi khởi tạo, tránh tìm kiếm
+    /// Hierarchy liên tục trong mỗi frame.
+    /// </summary>
+    private void CacheCombatUIReferences()
+    {
+        Canvas canvas =
+            GetComponentInParent<Canvas>(true);
+
+        rootCanvas =
+            canvas ? canvas.rootCanvas : null;
+
+        inventoryCombatRect =
+            inventoryPanel
+                ? inventoryPanel.transform as RectTransform
+                : null;
+
+        nearbyCombatRect =
+            transform.Find("NearbyPanel") as RectTransform;
     }
 
     private void ConfigureDragGhost()
@@ -387,10 +498,17 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         inventory.Changed -= Refresh;
 
+        inventory.WorldTransferCompleted -=
+            OnWorldTransferCompleted;
+
         // Khi disconnect, Server tự dọn phiên kéo.
         // Không gửi thêm RPC từ UI đang bị giải phóng.
         dragEquipmentBridge = null;
         equipmentBridge = null;
+
+        localPickup = null;
+        localHealth = null;
+
         inventory = null;
 
         if (LocalInstance == this)
@@ -437,6 +555,10 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         bagViews.Clear();
 
+        rootCanvas = null;
+        inventoryCombatRect = null;
+        nearbyCombatRect = null;
+
         if (inventoryPanel)
             inventoryPanel.SetActive(false);
 
@@ -466,13 +588,19 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     /// hoặc phím nạp đạn.
     ///
     /// Khóa khi:
-    /// - Inventory đang mở hoặc đang trượt đóng.
-    /// - Đang kéo Item.
+    /// - Đang kéo Item từ Inventory, Hotbar hoặc Nearby.
     /// - Đang chờ Server xác nhận chuyển Item.
-    /// - Con trỏ đang tương tác với Hotbar.
+    /// - Server đang tạm cất vũ khí do kéo Hotbar.
+    /// - Con trỏ đang nằm trên vùng Inventory,
+    ///   Hotbar hoặc Nearby đang hiển thị.
     ///
-    /// Không khóa vì các Graphic trang trí
-    /// nằm ngoài Inventory và Hotbar.
+    /// Không khóa chỉ vì Inventory đang mở.
+    /// Player vẫn có thể tấn công khi con trỏ nằm
+    /// bên ngoài các vùng UI tương tác.
+    ///
+    /// ZimboOnlineWeaponCombat chịu trách nhiệm
+    /// ngăn việc giữ chuột từ UI rồi kéo ra World
+    /// biến thành một thao tác bắn tự động.
     /// </summary>
     public bool BlocksCombatInput()
     {
@@ -483,36 +611,154 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             return false;
         }
 
-        if (inventoryOpen ||
-            dragging ||
-            transferPending)
+        // Khóa toàn bộ Combat trong lúc kéo vật phẩm
+        // hoặc chờ giao dịch với Server hoàn tất.
+        //
+        // Không dùng inventoryOpen làm điều kiện khóa.
+        if (dragging || transferPending)
         {
             return true;
         }
 
-        if (inventoryPanel &&
-            inventoryPanel.activeInHierarchy)
-        {
-            return true;
-        }
-
+        // Vũ khí có thể vẫn đang trong trạng thái
+        // tạm cất trên Server, kể cả khi UI đã
+        // kết thúc thao tác kéo ở phía Client.
         if (equipmentBridge &&
             equipmentBridge.IsHotbarDragActive)
         {
             return true;
         }
 
+        // Chỉ khóa khi con trỏ thực sự nằm trên UI.
         return IsPointerOverInventoryUI();
     }
 
+    /// <summary>
+    /// Camera dùng để chuyển tọa độ màn hình
+    /// sang tọa độ của Canvas.
+    ///
+    /// Screen Space Overlay phải sử dụng camera null.
+    /// Screen Space Camera hoặc World Space sử dụng
+    /// Camera được gán cho Canvas.
+    /// </summary>
+    private Camera GetUIEventCamera()
+    {
+        if (!rootCanvas ||
+            rootCanvas.renderMode ==
+                RenderMode.ScreenSpaceOverlay)
+        {
+            return null;
+        }
+
+        return rootCanvas.worldCamera;
+    }
+
+    /// <summary>
+    /// Kiểm tra con trỏ có nằm bên trong một Panel
+    /// đang thực sự hiển thị hay không.
+    ///
+    /// Panel đã tắt không được khóa Combat.
+    /// Panel đang trượt vẫn sử dụng vị trí hiện tại,
+    /// không sử dụng vị trí mở được lưu trong Editor.
+    ///
+    /// Kiểm tra RectTransform giúp khóa cả phần nền
+    /// và khoảng trống giữa các Slot, kể cả khi
+    /// Image nền không bật Raycast Target.
+    /// </summary>
+    private static bool ContainsPointer(
+        RectTransform panel,
+        Vector2 screenPosition,
+        Camera eventCamera)
+    {
+        if (!panel ||
+            !panel.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        return RectTransformUtility
+            .RectangleContainsScreenPoint(
+                panel,
+                screenPosition,
+                eventCamera
+            );
+    }
+
+    /// <summary>
+    /// Kiểm tra GameObject nhận Raycast có thuộc
+    /// một vùng Inventory UI cụ thể hay không.
+    /// </summary>
+    private static bool IsInsidePanel(
+        Transform hit,
+        RectTransform panel)
+    {
+        return hit &&
+               panel &&
+               panel.gameObject.activeInHierarchy &&
+               (hit == panel || hit.IsChildOf(panel));
+    }
+
+    /// <summary>
+    /// Xác định con trỏ nằm trên giao diện quản lý
+    /// vật phẩm hay nằm trên World.
+    ///
+    /// Sử dụng kết hợp:
+    /// 1. RectTransform của từng Panel.
+    /// 2. Kết quả Raycast thực tế của EventSystem.
+    ///
+    /// Không dùng EventSystem.IsPointerOverGameObject
+    /// để khóa mọi UI, vì Canvas Root hoặc Graphic
+    /// trang trí toàn màn hình có thể khiến Player
+    /// không thể tấn công ở bất kỳ vị trí nào.
+    /// </summary>
     private bool IsPointerOverInventoryUI()
     {
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+            return false;
+
+        Vector2 screenPosition =
+            mouse.position.ReadValue();
+
+        Camera eventCamera =
+            GetUIEventCamera();
+
+        // Kiểm tra trực tiếp từng vùng giao diện.
+        // Không phụ thuộc vào trạng thái InventoryOpen.
+        //
+        // Khi Inventory đóng, Hotbar vẫn được hiển thị
+        // và vẫn phải chặn click tấn công trên Hotbar.
+        if (ContainsPointer(
+            inventoryCombatRect,
+            screenPosition,
+            eventCamera))
+        {
+            return true;
+        }
+
+        if (ContainsPointer(
+            hotbarPanel,
+            screenPosition,
+            eventCamera))
+        {
+            return true;
+        }
+
+        // Nearby chỉ khóa Combat trong phần Panel
+        // thực sự đang hiển thị trên màn hình.
+        if (ContainsPointer(
+            nearbyCombatRect,
+            screenPosition,
+            eventCamera))
+        {
+            return true;
+        }
+
         EventSystem current =
             EventSystem.current;
 
-        Mouse mouse = Mouse.current;
-
-        if (!current || mouse == null)
+        if (!current)
             return false;
 
         // Tái sử dụng PointerEventData và List
@@ -529,7 +775,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         combatPointerData.Reset();
 
         combatPointerData.position =
-            mouse.position.ReadValue();
+            screenPosition;
 
         uiRaycastResults.Clear();
 
@@ -549,21 +795,57 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             Transform hit =
                 result.gameObject.transform;
 
-            if (hotbarPanel &&
-                (hit == hotbarPanel ||
-                 hit.IsChildOf(hotbarPanel)))
+            // Kiểm tra thêm các Graphic con có thể
+            // nằm ngoài RectTransform của Panel cha.
+            if (IsInsidePanel(
+                hit,
+                inventoryCombatRect))
             {
                 return true;
             }
 
-            if (inventoryPanel &&
-                (hit == inventoryPanel.transform ||
-                 hit.IsChildOf(inventoryPanel.transform)))
+            if (IsInsidePanel(
+                hit,
+                hotbarPanel))
+            {
+                return true;
+            }
+
+            if (IsInsidePanel(
+                hit,
+                nearbyCombatRect))
+            {
+                return true;
+            }
+
+            // Kiểm tra dự phòng các Slot thực tế.
+            // Không khóa vì Canvas Root, HUD trang trí
+            // hoặc những Graphic không thuộc Inventory.
+            ZimboInventorySlotView inventorySlot =
+                hit.GetComponentInParent<
+                    ZimboInventorySlotView
+                >();
+
+            if (inventorySlot &&
+                inventorySlot.transform.IsChildOf(transform))
+            {
+                return true;
+            }
+
+            ZimboNearbySlotView nearbySlot =
+                hit.GetComponentInParent<
+                    ZimboNearbySlotView
+                >();
+
+            if (nearbySlot &&
+                nearbySlot.transform.IsChildOf(transform))
             {
                 return true;
             }
         }
 
+        // Con trỏ nằm ngoài tất cả vùng quản lý Item.
+        // Cho phép Combat kể cả khi Inventory đang mở.
         return false;
     }
 
@@ -576,28 +858,55 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         if (!inventory || !inventory.IsSpawned)
             return;
 
-        Keyboard keyboard = Keyboard.current;
+        // Nếu Player chết khi đang quản lý vật phẩm,
+        // đóng Inventory và hủy thao tác kéo hiện tại.
+        bool playerDead =
+            localHealth && localHealth.IsDead;
 
-        if (keyboard != null)
+        if (playerDead)
         {
-            if (cancelDragKey != Key.None &&
-                keyboard[cancelDragKey].wasPressedThisFrame &&
-                (dragging || hasSource))
-            {
-                CancelInteraction();
+            if (inventoryOpen)
+                SetInventoryOpen(false);
+        }
+        else
+        {
+            Keyboard keyboard = Keyboard.current;
 
-                hovering = false;
-
-                HideTooltip();
-                Refresh();
-            }
-            else if (
-                toggleKey != Key.None &&
-                keyboard[toggleKey].wasPressedThisFrame)
+            if (keyboard != null)
             {
-                ToggleInventory();
+                if (cancelDragKey != Key.None &&
+                    keyboard[cancelDragKey].wasPressedThisFrame &&
+                    (dragging || hasSource))
+                {
+                    CancelInteraction();
+
+                    hovering = false;
+
+                    HideTooltip();
+                    Refresh();
+                }
+                else if (
+                    toggleKey != Key.None &&
+                    keyboard[toggleKey].wasPressedThisFrame)
+                {
+                    ToggleInventory();
+                }
+                else
+                {
+                    HandleDropKey(keyboard);
+                }
             }
         }
+
+        // Nearby có thể mất vật phẩm do Player khác
+        // nhặt trước hoặc Player local đi ra khỏi
+        // bán kính pickup trong lúc kéo.
+        bool wasDragging = dragging;
+
+        ValidateCurrentDrag();
+
+        if (wasDragging && !dragging)
+            Refresh();
 
         UpdatePendingTransfer();
         UpdateSlide();
@@ -629,10 +938,19 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         if (!inventory)
             return;
 
+        if (open &&
+            localHealth &&
+            localHealth.IsDead)
+        {
+            return;
+        }
+
         inventoryOpen = open;
 
         // Đóng Inventory trong lúc kéo:
         // hủy kéo và khôi phục vũ khí nếu hợp lệ.
+        // World Item chưa được nhặt nên vẫn nằm
+        // nguyên vị trí nếu đang kéo từ Nearby.
         CancelInteraction();
 
         hovering = false;
@@ -874,6 +1192,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
             bool selected =
                 hasSource &&
+                !sourceNearby &&
                 !dragging &&
                 sourceHotbar == isHotbar &&
                 sourceIndex == i;
@@ -909,6 +1228,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         if (dragging &&
             hasSource &&
+            !sourceNearby &&
             sourceHotbar == isHotbar &&
             sourceIndex == index &&
             stack.Equals(draggingSourceStack))
@@ -1080,6 +1400,14 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             );
         }
 
+        // Zimbo Item Tooltip Stats Integration
+        // Cập nhật thông số từ Item đang hover.
+        if (tooltipPanel.TryGetComponent(
+            out ZimboItemTooltipStats tooltipStats))
+        {
+            tooltipStats.Render(definition);
+        }
+
         if (tooltipQuantity)
             tooltipQuantity.text = "x" + stack.Amount;
 
@@ -1249,6 +1577,9 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         int index,
         bool split)
     {
+        sourceNearby = false;
+        nearbySourceItem = null;
+
         sourceHotbar = isHotbar;
         sourceIndex = index;
         splitMode = split;
@@ -1256,7 +1587,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     }
 
     // ==================================================
-    // BẮT ĐẦU KÉO
+    // BẮT ĐẦU KÉO INVENTORY / HOTBAR
     // ==================================================
 
     public void BeginDrag(
@@ -1283,6 +1614,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         bool keepSplit =
             hasSource &&
+            !sourceNearby &&
             splitMode &&
             sourceHotbar == isHotbar &&
             sourceIndex == index;
@@ -1314,9 +1646,150 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             }
         }
 
-        ZimboItemDefinition definition =
-            GetDefinition(stack);
+        ShowDragGhost(
+            GetDefinition(stack),
+            draggingAmount,
+            eventData
+        );
 
+        // Ẩn Item tại ô nguồn ngay lập tức.
+        Refresh();
+    }
+
+    // ==================================================
+    // BẮT ĐẦU KÉO NEARBY
+    // ==================================================
+
+    /// <summary>
+    /// Bắt đầu kéo một World Item từ Nearby.
+    ///
+    /// Chưa gửi RPC nhặt vật phẩm ở thời điểm này.
+    /// World Item vẫn tồn tại và Player khác vẫn
+    /// có thể nhặt nó theo luật của Server.
+    /// </summary>
+    public bool BeginNearbyDrag(
+        ZimboWorldItem worldItem,
+        PointerEventData eventData)
+    {
+        if (!inventoryOpen ||
+            !inventory ||
+            dragging ||
+            transferPending ||
+            !worldItem ||
+            !worldItem.IsAvailable ||
+            !IsNearbyItemInRange(worldItem) ||
+            eventData.button !=
+                PointerEventData.InputButton.Left)
+        {
+            return false;
+        }
+
+        ZimboItemStack stack =
+            worldItem.Stack;
+
+        if (stack.IsEmpty ||
+            !worldItem.TryGetDefinition(
+                out ZimboItemDefinition definition))
+        {
+            return false;
+        }
+
+        CancelInteraction();
+
+        sourceNearby = true;
+        nearbySourceItem = worldItem;
+
+        hasSource = true;
+        sourceHotbar = false;
+        sourceIndex = -1;
+
+        draggingSourceStack = stack;
+        draggingAmount = stack.Amount;
+
+        dragging = true;
+
+        hovering = false;
+
+        HideTooltip();
+
+        // Dùng DragGhost có sẵn của Inventory,
+        // không tạo thêm Image hoặc Canvas riêng.
+        ShowDragGhost(
+            definition,
+            draggingAmount,
+            eventData
+        );
+
+        Refresh();
+
+        return dragging && sourceNearby;
+    }
+
+    /// <summary>
+    /// Nearby Slot sử dụng để tạm ẩn nội dung
+    /// của chính World Item đang được kéo.
+    /// Không thay đổi World Item thật.
+    /// </summary>
+    public bool IsDraggingNearbyItem(
+        ZimboWorldItem worldItem)
+    {
+        return dragging &&
+               sourceNearby &&
+               ReferenceEquals(
+                   nearbySourceItem,
+                   worldItem
+               );
+    }
+
+    /// <summary>
+    /// Hủy kéo nếu Nearby Slot bị thu hồi về Pool
+    /// do vật phẩm biến mất hoặc nằm ngoài bán kính.
+    /// </summary>
+    public void CancelNearbyDrag(
+        ZimboWorldItem worldItem)
+    {
+        if (!IsDraggingNearbyItem(worldItem))
+            return;
+
+        CancelInteraction();
+
+        Refresh();
+    }
+
+    private bool IsNearbyItemInRange(
+        ZimboWorldItem worldItem)
+    {
+        if (!localPickup ||
+            !worldItem ||
+            !worldItem.IsAvailable)
+        {
+            return false;
+        }
+
+        float radius =
+            localPickup.PickupRadius;
+
+        if (radius <= 0f ||
+            float.IsNaN(radius) ||
+            float.IsInfinity(radius))
+        {
+            return false;
+        }
+
+        return worldItem.GetSqrDistanceXZ(
+            inventory.transform.position
+        ) <= radius * radius;
+    }
+
+    // ==================================================
+    // HIỂN THỊ ITEM ĐANG KÉO
+    // ==================================================
+
+    private void ShowDragGhost(
+        ZimboItemDefinition definition,
+        int amount,
+        PointerEventData eventData)
+    {
         if (dragIcon)
         {
             dragIcon.sprite = definition
@@ -1329,8 +1802,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         if (dragAmount)
         {
-            dragAmount.text = draggingAmount > 1
-                ? "x" + draggingAmount
+            dragAmount.text = amount > 1
+                ? "x" + amount
                 : "";
         }
 
@@ -1341,9 +1814,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
             MoveDrag(eventData);
         }
-
-        // Ẩn Item tại ô nguồn ngay lập tức.
-        Refresh();
     }
 
     public void MoveDrag(
@@ -1374,6 +1844,32 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         if (!dragging || !hasSource)
             return;
 
+        if (!inventory ||
+            (localHealth && localHealth.IsDead))
+        {
+            CancelInteraction();
+            return;
+        }
+
+        // World Item có thể thay đổi giữa hai frame.
+        // Không tiếp tục kéo Snapshot đã lỗi thời.
+        if (sourceNearby)
+        {
+            if (!nearbySourceItem ||
+                !IsNearbyItemInRange(nearbySourceItem) ||
+                !nearbySourceItem.Stack.Equals(
+                    draggingSourceStack))
+            {
+                CancelInteraction();
+
+                hovering = false;
+
+                HideTooltip();
+            }
+
+            return;
+        }
+
         if (!IsValidSlot(
             sourceHotbar,
             sourceIndex))
@@ -1400,7 +1896,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     }
 
     // ==================================================
-    // THẢ ITEM
+    // THẢ ITEM VÀO SLOT
     // ==================================================
 
     public void DropOn(
@@ -1414,6 +1910,16 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             return;
         }
 
+        if (sourceNearby)
+        {
+            SubmitNearbyPickup(
+                isHotbar,
+                index
+            );
+
+            return;
+        }
+
         SubmitTransfer(isHotbar, index);
     }
 
@@ -1422,6 +1928,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         int targetIndex)
     {
         if (!hasSource ||
+            sourceNearby ||
             !inventory ||
             transferPending)
         {
@@ -1607,6 +2114,358 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     }
 
     // ==================================================
+    // GỬI YÊU CẦU NHẶT NEARBY VÀO SLOT
+    // ==================================================
+
+    private void SubmitNearbyPickup(
+        bool targetHotbar,
+        int targetIndex)
+    {
+        if (!inventory ||
+            !sourceNearby ||
+            !dragging ||
+            transferPending ||
+            !nearbySourceItem ||
+            !IsValidSlot(targetHotbar, targetIndex) ||
+            !IsNearbyItemInRange(nearbySourceItem))
+        {
+            CancelInteraction();
+            Refresh();
+            return;
+        }
+
+        ZimboWorldItem worldItem =
+            nearbySourceItem;
+
+        ZimboItemStack source =
+            draggingSourceStack;
+
+        ZimboItemStack target =
+            inventory.GetSlot(
+                targetHotbar,
+                targetIndex
+            );
+
+        int amount = draggingAmount;
+
+        if (!worldItem.Stack.Equals(source) ||
+            !CanPreviewNearbyPickup(
+                source,
+                target,
+                targetHotbar,
+                targetIndex))
+        {
+            CancelInteraction();
+            Refresh();
+            return;
+        }
+
+        // Đăng ký yêu cầu đang chờ trước khi gửi RPC,
+        // vì Host có thể nhận kết quả ngay lập tức.
+        uint requestId =
+            BeginPendingWorldTransfer(
+                false,
+                -1,
+                targetHotbar,
+                targetIndex,
+                default,
+                target,
+                amount
+            );
+
+        CancelInteraction();
+
+        hovering = false;
+
+        HideTooltip();
+
+        bool sent = inventory.RequestPickupToSlot(
+            requestId,
+            worldItem,
+            source,
+            targetHotbar,
+            targetIndex,
+            target,
+            amount
+        );
+
+        if (!sent &&
+            pendingWorldRequestId == requestId)
+        {
+            ClearPendingTransfer();
+        }
+
+        Refresh();
+    }
+
+    /// <summary>
+    /// Kiểm tra sơ bộ tại Client để không gửi yêu cầu
+    /// rõ ràng không hợp lệ. Server vẫn kiểm tra lại.
+    /// </summary>
+    private bool CanPreviewNearbyPickup(
+        ZimboItemStack source,
+        ZimboItemStack target,
+        bool targetHotbar,
+        int targetIndex)
+    {
+        if (source.IsEmpty)
+            return false;
+
+        ZimboItemDefinition definition =
+            GetDefinition(source);
+
+        if (!definition)
+            return false;
+
+        if (targetHotbar &&
+            !definition.CanPlaceInHotbarSlot(
+                targetIndex + 1))
+        {
+            return false;
+        }
+
+        if (target.IsEmpty)
+            return true;
+
+        // Nearby không đổi chỗ với Stack khác loại.
+        // Tránh tự làm rơi vật phẩm đang có trong túi.
+        return source.ItemId.Equals(target.ItemId) &&
+               target.Amount < definition.MaxStack;
+    }
+
+    // ==================================================
+    // THẢ ĐỒ BẰNG PHÍM
+    // ==================================================
+
+    private void HandleDropKey(
+        Keyboard keyboard)
+    {
+        if (!inventory ||
+            dragging ||
+            transferPending ||
+            dropKey == Key.None ||
+            !keyboard[dropKey].wasPressedThisFrame)
+        {
+            return;
+        }
+
+        bool fromHotbar;
+        int fromIndex;
+
+        if (inventoryOpen)
+        {
+            // Khi túi mở, thả vật phẩm ở Slot
+            // đang được con trỏ chuột trỏ tới.
+            if (!hovering)
+                return;
+
+            fromHotbar = hoverHotbar;
+            fromIndex = hoverIndex;
+        }
+        else
+        {
+            // Khi túi đóng, sử dụng ô Hotbar
+            // đang được Player chọn.
+            fromHotbar = true;
+            fromIndex = inventory.SelectedHotbar;
+        }
+
+        if (!IsValidSlot(fromHotbar, fromIndex))
+            return;
+
+        ZimboItemStack stack =
+            inventory.GetSlot(
+                fromHotbar,
+                fromIndex
+            );
+
+        if (stack.IsEmpty)
+            return;
+
+        bool dropFullStack =
+            IsDropStackModifierPressed(keyboard);
+
+        int amount = dropFullStack
+            ? stack.Amount
+            : 1;
+
+        SubmitWorldDrop(
+            fromHotbar,
+            fromIndex,
+            stack,
+            amount
+        );
+    }
+
+    private bool IsDropStackModifierPressed(
+        Keyboard keyboard)
+    {
+        if (dropStackModifier == Key.None)
+            return false;
+
+        if (dropStackModifier == Key.LeftCtrl ||
+            dropStackModifier == Key.RightCtrl)
+        {
+            return keyboard.leftCtrlKey.isPressed ||
+                   keyboard.rightCtrlKey.isPressed;
+        }
+
+        return keyboard[dropStackModifier].isPressed;
+    }
+
+    // ==================================================
+    // THẢ ĐỒ BẰNG KÉO CHUỘT
+    // ==================================================
+
+    /// <summary>
+    /// Kiểm tra vị trí thả chuột có thuộc vùng
+    /// gameplay hoặc Nearby hay không.
+    ///
+    /// Không coi ô trống giữa các Slot, Scrollbar
+    /// hoặc nền Inventory là vùng thả đồ ra World.
+    ///
+    /// Lưu ý: vùng thả đồ và vùng khóa Combat là
+    /// hai khái niệm khác nhau. Nearby cho phép
+    /// thả đồ nhưng không cho click tấn công.
+    /// </summary>
+    private bool IsWorldDropArea(
+        PointerEventData eventData)
+    {
+        if (eventData == null)
+            return false;
+
+        Vector2 position =
+            eventData.position;
+
+        // Không làm rơi Item khi kéo chuột ra khỏi
+        // cửa sổ Game hoặc ra ngoài màn hình.
+        if (position.x < 0f ||
+            position.y < 0f ||
+            position.x >= Screen.width ||
+            position.y >= Screen.height)
+        {
+            return false;
+        }
+
+        Camera eventCamera =
+            eventData.pressEventCamera;
+
+        RectTransform inventoryRect =
+            inventoryPanel
+                ? inventoryPanel.transform as RectTransform
+                : null;
+
+        if (ContainsPointer(
+            inventoryRect,
+            position,
+            eventCamera))
+        {
+            return false;
+        }
+
+        if (ContainsPointer(
+            hotbarPanel,
+            position,
+            eventCamera))
+        {
+            return false;
+        }
+
+        // Kiểm tra thêm đối tượng UI thực tế đang
+        // nhận Raycast, đề phòng Slot nằm ngoài Rect.
+        GameObject hitObject =
+            eventData.pointerCurrentRaycast.gameObject;
+
+        if (hitObject)
+        {
+            Transform hit =
+                hitObject.transform;
+
+            if (inventoryPanel &&
+                (hit == inventoryPanel.transform ||
+                 hit.IsChildOf(inventoryPanel.transform)))
+            {
+                return false;
+            }
+
+            if (hotbarPanel &&
+                (hit == hotbarPanel ||
+                 hit.IsChildOf(hotbarPanel)))
+            {
+                return false;
+            }
+        }
+
+        // Nearby nằm ngoài Inventory và Hotbar.
+        // Kéo từ túi sang Nearby cũng được hiểu là
+        // chủ động thả vật phẩm trở lại World.
+        return true;
+    }
+
+    private void SubmitWorldDrop(
+        bool fromHotbar,
+        int fromIndex,
+        ZimboItemStack source,
+        int amount)
+    {
+        if (!inventory ||
+            transferPending ||
+            source.IsEmpty ||
+            !IsValidSlot(fromHotbar, fromIndex) ||
+            amount <= 0 ||
+            amount > source.Amount ||
+            !inventory.GetSlot(fromHotbar, fromIndex)
+                .Equals(source))
+        {
+            CancelInteraction();
+            Refresh();
+            return;
+        }
+
+        uint requestId =
+            BeginPendingWorldTransfer(
+                fromHotbar,
+                fromIndex,
+                false,
+                -1,
+                source,
+                default,
+                amount
+            );
+
+        // Khi kéo từ Hotbar đang dùng, giữ trạng thái
+        // tạm cất vũ khí đến khi gửi yêu cầu Drop.
+        CancelInteraction(false);
+
+        hovering = false;
+
+        HideTooltip();
+
+        try
+        {
+            bool sent = inventory.RequestDropToWorld(
+                requestId,
+                fromHotbar,
+                fromIndex,
+                source,
+                amount
+            );
+
+            if (!sent &&
+                pendingWorldRequestId == requestId)
+            {
+                ClearPendingTransfer();
+            }
+        }
+        finally
+        {
+            EndEquipmentDrag();
+        }
+
+        Refresh();
+    }
+
+    // ==================================================
     // CHỜ SERVER XÁC NHẬN
     // ==================================================
 
@@ -1620,6 +2479,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         int amount)
     {
         transferPending = true;
+        pendingWorldTransfer = false;
+        pendingWorldRequestId = 0;
 
         pendingSourceHotbar = fromHotbar;
         pendingSourceIndex = fromIndex;
@@ -1637,10 +2498,123 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             Mathf.Max(0.1f, transferVisualTimeout);
     }
 
+    /// <summary>
+    /// Đăng ký giao dịch giữa World và Inventory.
+    ///
+    /// Slot index = -1 biểu thị đầu còn lại thuộc
+    /// World, không phải một Slot của Player.
+    /// </summary>
+    private uint BeginPendingWorldTransfer(
+        bool fromHotbar,
+        int fromIndex,
+        bool toHotbar,
+        int toIndex,
+        ZimboItemStack source,
+        ZimboItemStack target,
+        int amount)
+    {
+        BeginPendingTransfer(
+            fromHotbar,
+            fromIndex,
+            toHotbar,
+            toIndex,
+            source,
+            target,
+            amount
+        );
+
+        pendingWorldTransfer = true;
+
+        unchecked
+        {
+            worldRequestCounter++;
+
+            if (worldRequestCounter == 0)
+                worldRequestCounter++;
+        }
+
+        pendingWorldRequestId =
+            worldRequestCounter;
+
+        return pendingWorldRequestId;
+    }
+
+    private void OnWorldTransferCompleted(
+        uint requestId,
+        int amount)
+    {
+        if (!transferPending ||
+            !pendingWorldTransfer ||
+            requestId != pendingWorldRequestId)
+        {
+            return;
+        }
+
+        // Server từ chối: bỏ trạng thái dự đoán UI,
+        // hiển thị lại dữ liệu Inventory thực tế.
+        if (amount <= 0)
+        {
+            ClearPendingTransfer();
+            Refresh();
+
+            if (statusText)
+            {
+                statusText.text =
+                    "Không thể chuyển vật phẩm";
+            }
+
+            return;
+        }
+
+        // Nếu Server đã chấp nhận nhưng NetworkList
+        // chưa đến Client, tiếp tục chờ đồng bộ.
+        // Không tự cộng hoặc trừ vật phẩm tại UI.
+        ResolvePendingTransfer();
+
+        Refresh();
+    }
+
     private void ResolvePendingTransfer()
     {
         if (!transferPending || !inventory)
             return;
+
+        if (pendingWorldTransfer)
+        {
+            // Drop có Slot nguồn thuộc Inventory.
+            if (pendingSourceIndex >= 0)
+            {
+                if (!IsValidSlot(
+                    pendingSourceHotbar,
+                    pendingSourceIndex) ||
+                    !inventory.GetSlot(
+                        pendingSourceHotbar,
+                        pendingSourceIndex
+                    ).Equals(pendingSourceStack))
+                {
+                    ClearPendingTransfer();
+                    return;
+                }
+            }
+
+            // Pickup có Slot đích thuộc Inventory.
+            if (pendingTargetIndex >= 0)
+            {
+                if (!IsValidSlot(
+                    pendingTargetHotbar,
+                    pendingTargetIndex) ||
+                    !inventory.GetSlot(
+                        pendingTargetHotbar,
+                        pendingTargetIndex
+                    ).Equals(pendingTargetStack))
+                {
+                    ClearPendingTransfer();
+                    return;
+                }
+            }
+
+            return;
+        }
 
         if (!IsValidSlot(
             pendingSourceHotbar,
@@ -1689,6 +2663,9 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     {
         transferPending = false;
 
+        pendingWorldTransfer = false;
+        pendingWorldRequestId = 0;
+
         pendingSourceHotbar = false;
         pendingSourceIndex = -1;
 
@@ -1703,11 +2680,76 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     }
 
     // ==================================================
-    // HỦY KÉO VÀ KHÔI PHỤC TRANG BỊ
+    // KẾT THÚC KÉO
     // ==================================================
 
+    /// <summary>
+    /// Được Inventory Slot gọi khi thả chuột.
+    ///
+    /// Nếu DropOn đã xử lý thành công, trạng thái
+    /// dragging sẽ được xóa trước khi hàm này chạy.
+    ///
+    /// Nếu chuột nằm ngoài Inventory/Hotbar thì
+    /// thực hiện thả vật phẩm xuống World.
+    /// </summary>
+    public void EndDrag(
+        PointerEventData eventData)
+    {
+        if (dragging &&
+            hasSource &&
+            !sourceNearby &&
+            inventoryOpen &&
+            !transferPending &&
+            enableDragDropToWorld &&
+            eventData != null &&
+            eventData.button ==
+                PointerEventData.InputButton.Left &&
+            IsWorldDropArea(eventData))
+        {
+            bool fromHotbar = sourceHotbar;
+            int fromIndex = sourceIndex;
+
+            ZimboItemStack source =
+                draggingSourceStack;
+
+            int amount = draggingAmount;
+
+            SubmitWorldDrop(
+                fromHotbar,
+                fromIndex,
+                source,
+                amount
+            );
+
+            return;
+        }
+
+        // Thả trong vùng Inventory không hợp lệ
+        // hoặc hủy kéo: khôi phục hiển thị ô nguồn.
+        EndDrag();
+    }
+
+    /// <summary>
+    /// Giữ API cũ cho các thành phần cần hủy kéo
+    /// mà không có PointerEventData.
+    /// </summary>
     public void EndDrag()
     {
+        CancelInteraction();
+
+        Refresh();
+    }
+
+    /// <summary>
+    /// Nearby chỉ nhặt khi thả vào Slot hợp lệ.
+    /// Thả ở nơi khác không làm thay đổi World Item.
+    /// </summary>
+    public void EndNearbyDrag(
+        ZimboWorldItem worldItem)
+    {
+        if (!IsDraggingNearbyItem(worldItem))
+            return;
+
         CancelInteraction();
 
         Refresh();
@@ -1743,6 +2785,9 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         sourceHotbar = false;
         sourceIndex = -1;
 
+        sourceNearby = false;
+        nearbySourceItem = null;
+
         draggingSourceStack = default;
         draggingAmount = 0;
 
@@ -1774,7 +2819,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     private void OnDestroy()
     {
         if (inventory)
+        {
             inventory.Changed -= Refresh;
+
+            inventory.WorldTransferCompleted -=
+                OnWorldTransferCompleted;
+        }
 
         if (LocalInstance == this)
             LocalInstance = null;

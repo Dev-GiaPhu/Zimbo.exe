@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -11,6 +10,12 @@ using Unity.Netcode.Transports.UTP;
 /// tiếp tục Play sau khi Unity Editor bị Pause.
 ///
 /// Ngắt kết nối thủ công không kích hoạt Auto Reconnect.
+///
+/// Server phải chuẩn bị World Save trước StartServer.
+/// Client khóa quyền truy cập Save trước StartClient.
+///
+/// Cùng một quy trình được sử dụng trong Unity Editor
+/// và Dedicated Server Build.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class ZimboNetcodeBootstrap : MonoBehaviour
@@ -61,7 +66,9 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         "Tự khởi động Dedicated Server khi chạy " +
         "bản build được biên dịch với UNITY_SERVER.\n" +
         "Không tự khởi động Server trong bản Client.\n" +
-        "Có thể tắt để Server được khởi động thủ công."
+        "Có thể tắt để Server được khởi động thủ công.\n" +
+        "World Save phải được chuẩn bị hợp lệ trước " +
+        "khi bắt đầu phiên mạng."
     )]
     [SerializeField]
     private bool autoStartDedicatedServer = true;
@@ -92,7 +99,6 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         "Sử dụng thời gian không phụ thuộc " +
         "Time.timeScale."
     )]
-    [Min(0.1f)]
     [SerializeField]
     private float reconnectDelaySeconds = 2f;
 
@@ -103,7 +109,6 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         "và cho phép người chơi kết nối thủ công.\n" +
         "Không thay đổi kết nối ban đầu."
     )]
-    [Min(1)]
     [SerializeField]
     private int maxReconnectAttempts = 5;
 
@@ -120,6 +125,22 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
     [SerializeField]
     private string clientTestProfile = "client-1";
 
+    [Header("6. World của Dedicated Server")]
+
+    [Tooltip(
+        "World ID mà Dedicated Server sẽ tải khi khởi động.\n" +
+        "Sử dụng GUID dạng N gồm 32 ký tự, không có dấu gạch.\n" +
+        "Để trống để sử dụng World đã lưu của Server.\n" +
+        "Nếu World đã chọn không còn tồn tại, chỉ tự " +
+        "khôi phục khi có đúng một World hợp lệ.\n" +
+        "Nếu có nhiều World, cần chỉ định ID cụ thể.\n" +
+        "Trong Dedicated Server Build có thể ghi đè " +
+        "giá trị này bằng tham số -worldId khi khởi chạy.\n" +
+        "Không áp dụng cho Client."
+    )]
+    [SerializeField]
+    private string serverWorldId = "";
+
     public static string ActiveClientProfile
     {
         get;
@@ -129,6 +150,8 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
     private string addressInput;
     private string portInput;
     private string profileInput;
+
+    private string worldIdInput;
 
     private string activeAddress;
     private ushort activePort;
@@ -141,6 +164,10 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
 
     private int reconnectAttempts;
     private float nextReconnectTime;
+
+    // ==================================================
+    // KHỞI TẠO
+    // ==================================================
 
     private void Awake()
     {
@@ -159,6 +186,8 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         addressInput = serverAddress;
         portInput = port.ToString();
         profileInput = clientTestProfile;
+
+        worldIdInput = serverWorldId ?? string.Empty;
     }
 
     private void OnEnable()
@@ -202,9 +231,17 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
 #if UNITY_SERVER
         // Chỉ Dedicated Server Build mới tự khởi động.
         // Client Build không chạy phần code này.
+
+        if (!TryReadServerWorldArgument())
+            return;
+
         StartDedicatedServer();
 #endif
     }
+
+    // ==================================================
+    // TỰ KHÔI PHỤC KẾT NỐI CLIENT
+    // ==================================================
 
     private void Update()
     {
@@ -234,6 +271,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
                 !shutdownRequestedForReconnect)
             {
                 shutdownRequestedForReconnect = true;
+
                 networkManager.Shutdown();
             }
 
@@ -248,6 +286,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (reconnectAttempts >= maxReconnectAttempts)
         {
             reconnectPending = false;
+
             wantsClientConnection = false;
 
             status =
@@ -295,9 +334,11 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
             return;
 
         reconnectPending = false;
+
         shutdownRequestedForReconnect = false;
 
         reconnectAttempts = 0;
+
         wantsClientConnection = true;
 
         status =
@@ -321,6 +362,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (!wantsClientConnection)
         {
             status = "Đã ngắt kết nối.";
+
             return;
         }
 
@@ -335,18 +377,24 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (!autoReconnect)
         {
             wantsClientConnection = false;
+
             return;
         }
 
         // Không StartClient trực tiếp trong callback.
         // Đợi NGO hoàn tất Shutdown của phiên cũ.
         reconnectPending = true;
+
         shutdownRequestedForReconnect = false;
 
         nextReconnectTime =
             Time.unscaledTime +
             reconnectDelaySeconds;
     }
+
+    // ==================================================
+    // KIỂM TRA CẤU HÌNH NETWORK
+    // ==================================================
 
     private bool ValidateComponents()
     {
@@ -399,11 +447,16 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         ) || result == 0)
         {
             status = "Port không hợp lệ.";
+
             return false;
         }
 
         return true;
     }
+
+    // ==================================================
+    // KHỞI ĐỘNG CLIENT
+    // ==================================================
 
     private bool StartClientInternal()
     {
@@ -414,12 +467,35 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
             return false;
         }
 
+        ZimboWorldSaveSystem saveSystem =
+            ZimboWorldSaveSystem.Instance;
+
+        // Kiểm tra cả khi Auto Reconnect.
+        //
+        // Một Client có thể không cần SaveSystem
+        // trong Scene. Nếu có, SaveSystem phải
+        // ở trạng thái không được truy cập lưu trữ.
+        if (saveSystem &&
+            !saveSystem.IsReadOnlyNetworkClient)
+        {
+            status =
+                "Client chưa khóa quyền truy cập World Save.";
+
+            Debug.LogError(
+                "[Zimbo Netcode] " + status,
+                this
+            );
+
+            return false;
+        }
+
         transport.SetConnectionData(
             activeAddress,
             activePort
         );
 
-        bool success = networkManager.StartClient();
+        bool success =
+            networkManager.StartClient();
 
         if (!success)
         {
@@ -449,12 +525,16 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (!TryGetPort(out ushort selectedPort))
             return false;
 
-        string address = addressInput.Trim();
-        string profile = profileInput.Trim();
+        string address =
+            (addressInput ?? string.Empty).Trim();
+
+        string profile =
+            (profileInput ?? string.Empty).Trim();
 
         if (string.IsNullOrWhiteSpace(address))
         {
             status = "Chưa nhập IP Server.";
+
             return false;
         }
 
@@ -467,13 +547,40 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
             return false;
         }
 
+        // Khóa quyền Save ngay trước StartClient.
+        // Không đợi kết nối thành công hoặc
+        // ZimboOnlineWorldTime.OnNetworkSpawn.
+        //
+        // Client nhận World State từ Server,
+        // không sử dụng World Save trên máy Client.
+        ZimboWorldSaveSystem saveSystem =
+            ZimboWorldSaveSystem.Instance;
+
+        if (saveSystem &&
+            !saveSystem.PrepareNetworkClient())
+        {
+            status =
+                "Không thể chuyển sang chế độ Client. " +
+                "Hãy khởi động lại phiên.";
+
+            Debug.LogError(
+                "[Zimbo Netcode] " + status,
+                this
+            );
+
+            return false;
+        }
+
         activeAddress = address;
+
         activePort = selectedPort;
 
         ActiveClientProfile = profile;
 
         reconnectAttempts = 0;
+
         reconnectPending = false;
+
         shutdownRequestedForReconnect = false;
 
         wantsClientConnection = true;
@@ -483,7 +590,9 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (!success)
         {
             wantsClientConnection = false;
+
             status = "Không thể bắt đầu Client.";
+
             return false;
         }
 
@@ -500,7 +609,8 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         return true;
     }
 
-    private static bool IsValidProfile(string profile)
+    private static bool IsValidProfile(
+        string profile)
     {
         if (string.IsNullOrEmpty(profile) ||
             profile.Length > 32)
@@ -508,7 +618,9 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
             return false;
         }
 
-        for (int i = 0; i < profile.Length; i++)
+        for (int i = 0;
+             i < profile.Length;
+             i++)
         {
             char c = profile[i];
 
@@ -523,7 +635,171 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         return true;
     }
 
+    // ==================================================
+    // THAM SỐ DEDICATED SERVER BUILD
+    // ==================================================
+
+#if UNITY_SERVER
+
+    /// <summary>
+    /// Cho phép chọn World khi khởi chạy Server Build,
+    /// không cần Unity Editor hoặc giao diện OnGUI.
+    ///
+    /// Cú pháp:
+    /// -worldId 32_ky_tu_world_id
+    ///
+    /// Nếu tham số không hợp lệ, dừng khởi động.
+    /// Không âm thầm chuyển sang World khác.
+    /// </summary>
+    private bool TryReadServerWorldArgument()
+    {
+        string[] arguments =
+            System.Environment.GetCommandLineArgs();
+
+        bool argumentFound = false;
+
+        for (int i = 1;
+             i < arguments.Length;
+             i++)
+        {
+            if (!string.Equals(
+                arguments[i],
+                "-worldId",
+                System.StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (argumentFound ||
+                i + 1 >= arguments.Length ||
+                !System.Guid.TryParseExact(
+                    arguments[i + 1],
+                    "N",
+                    out _))
+            {
+                status =
+                    "Tham số -worldId không hợp lệ hoặc bị trùng.";
+
+                Debug.LogError(
+                    "[Zimbo Netcode] " + status,
+                    this
+                );
+
+                return false;
+            }
+
+            worldIdInput = arguments[i + 1];
+
+            argumentFound = true;
+
+            i++;
+        }
+
+        return true;
+    }
+
+#endif
+
+    // ==================================================
+    // KHỞI ĐỘNG DEDICATED SERVER
+    // ==================================================
+
 #if UNITY_EDITOR || UNITY_SERVER
+
+    /// <summary>
+    /// Chuẩn bị World Save trước khi NGO khởi động.
+    ///
+    /// NGO Spawn Scene NetworkObject trong StartServer.
+    /// Vì vậy, tất cả dữ liệu Time, Chunk, Inventory
+    /// và World Item Store phải sẵn sàng trước lời gọi này.
+    /// </summary>
+    private bool ValidateWorldSaveForServer()
+    {
+        ZimboWorldSaveSystem saveSystem =
+            ZimboWorldSaveSystem.Instance;
+
+        if (!saveSystem ||
+            !saveSystem.isActiveAndEnabled)
+        {
+            status =
+                "Không thể chạy Server: " +
+                "World Save System không hoạt động.";
+
+            Debug.LogError(
+                "[Zimbo Netcode] " + status,
+                this
+            );
+
+            return false;
+        }
+
+        string requestedWorldId =
+            string.IsNullOrWhiteSpace(worldIdInput)
+                ? string.Empty
+                : worldIdInput.Trim();
+
+        if (!string.IsNullOrEmpty(requestedWorldId) &&
+            !System.Guid.TryParseExact(
+                requestedWorldId,
+                "N",
+                out _))
+        {
+            status =
+                "Server World ID không hợp lệ.";
+
+            Debug.LogError(
+                "[Zimbo Netcode] " + status,
+                this
+            );
+
+            return false;
+        }
+
+        // Đây là lúc Server mới được cấp quyền
+        // đọc, tạo và ghi dữ liệu World.
+        if (!saveSystem.PrepareDedicatedServer(
+            requestedWorldId))
+        {
+            status =
+                "Không thể chuẩn bị World cho Server.";
+
+            Debug.LogError(
+                "[Zimbo Netcode] " + status +
+                "\nRequested World ID: " +
+                requestedWorldId +
+                "\nCurrent World ID: " +
+                saveSystem.WorldId +
+                "\nSave Directory: " +
+                saveSystem.WorldsDirectory +
+                "\nKhông gọi NetworkManager.StartServer.",
+                this
+            );
+
+            return false;
+        }
+
+        if (!saveSystem.IsReady ||
+            !System.Guid.TryParseExact(
+                saveSystem.WorldId,
+                "N",
+                out _) ||
+            saveSystem.WorldSeed == 0)
+        {
+            status =
+                "Không thể chạy Server: " +
+                "World Save chưa sẵn sàng.";
+
+            Debug.LogError(
+                "[Zimbo Netcode] " + status,
+                this
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
     public bool StartDedicatedServer()
     {
         if (!ValidateComponents() ||
@@ -536,13 +812,24 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (!TryGetPort(out ushort selectedPort))
             return false;
 
+        // Không bắt đầu phiên mạng nếu World
+        // chưa đọc và áp dụng dữ liệu thành công.
+        if (!ValidateWorldSaveForServer())
+            return false;
+
+        wantsClientConnection = false;
+        reconnectPending = false;
+        shutdownRequestedForReconnect = false;
+        reconnectAttempts = 0;
+
         transport.SetConnectionData(
             "127.0.0.1",
             selectedPort,
             serverListenAddress
         );
 
-        bool success = networkManager.StartServer();
+        bool success =
+            networkManager.StartServer();
 
         status = success
             ? "Dedicated Server chạy tại UDP " +
@@ -556,14 +843,46 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
 
         return success;
     }
+
 #endif
+
+    // ==================================================
+    // DỪNG KẾT NỐI
+    // ==================================================
 
     private void StopConnection()
     {
         wantsClientConnection = false;
+
         reconnectPending = false;
+
         shutdownRequestedForReconnect = false;
+
         reconnectAttempts = 0;
+
+        if (networkManager &&
+            networkManager.IsListening &&
+            networkManager.IsServer &&
+            !networkManager.ShutdownInProgress)
+        {
+            ZimboWorldSaveSystem saveSystem =
+                ZimboWorldSaveSystem.Instance;
+
+            // Lưu trạng thái khi các NetworkObject
+            // còn tồn tại, trước khi Server Shutdown.
+            //
+            // Client không đi vào nhánh này.
+            if (saveSystem &&
+                saveSystem.IsReady &&
+                !saveSystem.SaveNow())
+            {
+                Debug.LogError(
+                    "[Zimbo Netcode] Không thể lưu World " +
+                    "trước khi dừng Server.",
+                    this
+                );
+            }
+        }
 
         if (networkManager &&
             (networkManager.IsListening ||
@@ -575,6 +894,10 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         status = "Đã yêu cầu ngắt kết nối.";
     }
 
+    // ==================================================
+    // GIAO DIỆN KIỂM THỬ NETWORK HIỆN CÓ
+    // ==================================================
+
     private void OnGUI()
     {
         if (!showDevelopmentGUI ||
@@ -584,7 +907,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         }
 
         GUILayout.BeginArea(
-            new Rect(12, 12, 365, 290),
+            new Rect(12, 12, 365, 380),
             GUI.skin.box
         );
 
@@ -595,7 +918,9 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (!networkManager)
         {
             GUILayout.Label("Thiếu NetworkManager.");
+
             GUILayout.EndArea();
+
             return;
         }
 
@@ -606,6 +931,20 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
                 GUILayout.Label(
                     "Vai trò: Dedicated Server"
                 );
+
+                ZimboWorldSaveSystem saveSystem =
+                    ZimboWorldSaveSystem.Instance;
+
+                if (saveSystem)
+                {
+                    GUILayout.Label(
+                        "World: " + saveSystem.WorldName
+                    );
+
+                    GUILayout.Label(
+                        "ID: " + saveSystem.WorldId
+                    );
+                }
             }
             else if (networkManager.IsClient)
             {
@@ -630,6 +969,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
             }
 
             GUILayout.EndArea();
+
             return;
         }
 
@@ -646,14 +986,17 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
                 StopConnection();
 
             GUILayout.EndArea();
+
             return;
         }
 
         GUILayout.Label("Server IP:");
+
         addressInput =
             GUILayout.TextField(addressInput);
 
         GUILayout.Label("UDP Port:");
+
         portInput =
             GUILayout.TextField(portInput);
 
@@ -668,13 +1011,48 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         if (GUILayout.Button("Kết nối Client"))
             StartClient();
 
+#if UNITY_EDITOR || UNITY_SERVER
+
+        // Chỉ bản có khả năng chạy Server mới
+        // được cấu hình World ID để mở Save.
+        //
+        // Đây là phần bổ sung vào giao diện kiểm thử
+        // hiện có, không phải hệ thống chọn World
+        // chính thức cho người chơi Client.
+        GUILayout.Space(8);
+
+        GUILayout.Label("Server World ID:");
+
+        worldIdInput =
+            GUILayout.TextField(
+                worldIdInput,
+                32
+            );
+
+        GUILayout.Label(
+            "Để trống: sử dụng World đã lưu."
+        );
+
 #if UNITY_EDITOR
+
         if (GUILayout.Button(
             "Chạy Server trong Editor"
         ))
         {
             StartDedicatedServer();
         }
+
+#elif UNITY_SERVER
+
+        if (GUILayout.Button(
+            "Chạy Dedicated Server"
+        ))
+        {
+            StartDedicatedServer();
+        }
+
+#endif
+
 #endif
 
         GUILayout.Label(status);
@@ -688,26 +1066,25 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
             port = 7777;
 
         if (string.IsNullOrWhiteSpace(
-            serverAddress
-        ))
+            serverAddress))
         {
             serverAddress = "127.0.0.1";
         }
 
         if (string.IsNullOrWhiteSpace(
-            serverListenAddress
-        ))
+            serverListenAddress))
         {
             serverListenAddress = "0.0.0.0";
         }
 
         if (string.IsNullOrWhiteSpace(
-            clientTestProfile
-        ))
+            clientTestProfile))
         {
             clientTestProfile = "client-1";
         }
 
+        // Chỉ bảo vệ giá trị có thể gây lỗi thời gian
+        // hoặc vòng lặp thử kết nối tại Runtime.
         reconnectDelaySeconds =
             Mathf.Max(
                 0.1f,
@@ -719,5 +1096,8 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
                 1,
                 maxReconnectAttempts
             );
+
+        if (serverWorldId == null)
+            serverWorldId = string.Empty;
     }
 }

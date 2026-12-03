@@ -2,8 +2,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Nhóm phân loại vật phẩm của Zimbo.exe.
-/// Giá trị enum được giữ ổn định để phục vụ serialization.
+/// Phân loại vật phẩm.
+/// Giữ nguyên giá trị enum để bảo toàn dữ liệu cũ.
 /// </summary>
 public enum ZimboItemCategory
 {
@@ -15,78 +15,147 @@ public enum ZimboItemCategory
 }
 
 /// <summary>
-/// Dữ liệu định nghĩa dùng chung của một loại vật phẩm.
-/// Không chứa số lượng Item riêng của Player.
+/// Nhóm đạn tương thích với từng loại súng.
+/// Box và Crate cùng nhóm sử dụng cùng loại đạn.
 /// </summary>
+public enum ZimboAmmoType
+{
+    None = 0,
+    Rifle = 1,
+    Pistol = 2,
+    Shotgun = 3
+}
+
 [CreateAssetMenu(
     fileName = "ITM_NewItem",
     menuName = "Zimbo/Inventory/Item Definition"
 )]
 public sealed class ZimboItemDefinition : ScriptableObject
 {
-    [Header("1. Định danh vật phẩm")]
+    public const int DefaultMaxStack = 25;
+
+    [Header("1. Item Identity")]
 
     [Tooltip(
         "ID duy nhất và ổn định của vật phẩm.\n" +
-        "Ví dụ: weapon.ak, weapon.bat, consumable.bandage.\n" +
         "Không đổi ID sau khi dữ liệu World đã được lưu."
     )]
     [SerializeField]
     private string itemId;
 
-    [Tooltip(
-        "Tên vật phẩm hiển thị trong bảng mô tả.\n" +
-        "Không dùng ID kỹ thuật thay tên hiển thị."
-    )]
+    [Tooltip("Tên vật phẩm hiển thị trong UI.")]
     [SerializeField]
     private string displayName;
 
     [Tooltip(
-        "Firearm: súng; MeleeWeapon: vũ khí cận chiến;\n" +
-        "Tool: công cụ; Consumable: vật phẩm sử dụng;\n" +
-        "Material: nguyên liệu thông thường."
+        "Firearm: súng.\n" +
+        "MeleeWeapon: vũ khí cận chiến.\n" +
+        "Tool: công cụ.\n" +
+        "Consumable: vật phẩm sử dụng.\n" +
+        "Material: nguyên liệu và vật phẩm thông thường."
     )]
     [SerializeField]
     private ZimboItemCategory category;
 
-    [Header("2. Hiển thị")]
+    [Header("2. Display")]
 
     [Tooltip(
-        "Sprite biểu tượng của vật phẩm trong " +
-        "Inventory, Hotbar và Tooltip."
+        "Sprite hiển thị trong Inventory, " +
+        "Hotbar, Tooltip và World."
     )]
     [SerializeField]
     private Sprite icon;
 
     [Tooltip(
-        "Nội dung mô tả xuất hiện khi rê chuột vào Item.\n" +
-        "Để trống nếu vật phẩm không cần mô tả."
+        "Mô tả dành cho vật phẩm thông thường.\n" +
+        "Vũ khí và đạn sử dụng mô tả tự động."
     )]
     [TextArea(3, 8)]
     [SerializeField]
     private string description;
 
-    [Header("3. Dữ liệu vũ khí")]
+    [Header("3. Weapon Data")]
 
     [Tooltip(
-        "WeaponData hiện có của dự án.\n" +
-        "Bắt buộc đối với Firearm và MeleeWeapon.\n" +
-        "Giữ nguyên thông số bắn, sát thương, animation, " +
-        "tốc độ di chuyển và recoil."
+        "Dữ liệu vũ khí hiện có của dự án.\n" +
+        "Bắt buộc đối với Firearm và MeleeWeapon."
     )]
     [SerializeField]
     private WeaponData weaponData;
 
+    [Header("4. Ammunition")]
+
+    [Tooltip(
+        "Nhóm đạn của Item.\n" +
+        "None: không phải Item đạn.\n" +
+        "Rifle: đạn súng trường.\n" +
+        "Pistol: đạn súng lục.\n" +
+        "Shotgun: đạn Shotgun."
+    )]
+    [SerializeField]
+    private ZimboAmmoType ammoType =
+        ZimboAmmoType.None;
+
+    [Tooltip(
+        "Số VIÊN ĐẠN tối đa trong một Stack.\n" +
+        "Box có sức chứa nhỏ hơn Crate.\n" +
+        "Giá trị tối đa là 25 viên.\n" +
+        "Amount là số viên đạn thực tế, " +
+        "không phải số lượng hộp đạn.\n" +
+        "Không áp dụng nếu Ammo Type là None."
+    )]
+    [Range(1, DefaultMaxStack)]
+    [SerializeField]
+    private int ammoStackLimit = DefaultMaxStack;
+
     public string ItemId => itemId;
+
     public string DisplayName => displayName;
+
     public ZimboItemCategory Category => category;
+
     public Sprite Icon => icon;
-    public string Description => description;
+
     public WeaponData WeaponData => weaponData;
 
+    public ZimboAmmoType AmmoType => ammoType;
+
+    public bool IsAmmo =>
+        ammoType != ZimboAmmoType.None &&
+        category == ZimboItemCategory.Material;
+
+    public bool IsWeapon =>
+        category == ZimboItemCategory.Firearm ||
+        category == ZimboItemCategory.MeleeWeapon;
+
     /// <summary>
-    /// Vũ khí và công cụ: 1 Item mỗi Stack.
+    /// Tạo mô tả đạn trực tiếp từ giới hạn Stack.
+    /// Không nhập lại sức chứa trong Description.
+    /// </summary>
+    public string Description
+    {
+        get
+        {
+            if (IsAmmo)
+            {
+                return
+                    "Capacity: <b>" +
+                    MaxStack +
+                    "</b> rounds.";
+            }
+
+            return description;
+        }
+    }
+
+    /// <summary>
+    /// Giới hạn số lượng trong một ô Inventory.
+    ///
+    /// Vũ khí và công cụ: tối đa 1.
     /// Vật phẩm thông thường: tối đa 25.
+    /// Đạn: giới hạn riêng trong Inspector, tối đa 25.
+    ///
+    /// Đối với Ammo, Amount luôn là số viên đạn.
     /// </summary>
     public int MaxStack
     {
@@ -98,21 +167,40 @@ public sealed class ZimboItemDefinition : ScriptableObject
                 case ZimboItemCategory.MeleeWeapon:
                 case ZimboItemCategory.Tool:
                     return 1;
-
-                default:
-                    return 25;
             }
+
+            if (IsAmmo)
+            {
+                return Mathf.Clamp(
+                    ammoStackLimit,
+                    1,
+                    DefaultMaxStack
+                );
+            }
+
+            return DefaultMaxStack;
         }
     }
 
     public bool IsStackable => MaxStack > 1;
 
-    public bool IsWeapon =>
-        category == ZimboItemCategory.Firearm ||
-        category == ZimboItemCategory.MeleeWeapon;
+    /// <summary>
+    /// Kiểm tra Item đạn có cùng nhóm đạn hay không.
+    /// Không đồng nghĩa hai Item có thể gộp Stack.
+    ///
+    /// Box và Crate vẫn có Item ID riêng.
+    /// </summary>
+    public bool IsSameAmmoType(
+        ZimboItemDefinition other)
+    {
+        return other &&
+               IsAmmo &&
+               other.IsAmmo &&
+               AmmoType == other.AmmoType;
+    }
 
     /// <summary>
-    /// Phân loại Item được phép đặt vào từng ô Hotbar.
+    /// Giữ nguyên quy tắc Hotbar hiện tại.
     /// </summary>
     public bool CanPlaceInHotbarSlot(int slot)
     {
@@ -120,14 +208,17 @@ public sealed class ZimboItemDefinition : ScriptableObject
         {
             case 1:
             case 2:
-                return category == ZimboItemCategory.Firearm;
+                return category ==
+                    ZimboItemCategory.Firearm;
 
             case 3:
-                return category == ZimboItemCategory.MeleeWeapon ||
-                       category == ZimboItemCategory.Tool;
+                return category ==
+                    ZimboItemCategory.MeleeWeapon ||
+                    category == ZimboItemCategory.Tool;
 
             case 4:
-                return category == ZimboItemCategory.Consumable;
+                return category ==
+                    ZimboItemCategory.Consumable;
 
             default:
                 return false;
@@ -135,7 +226,7 @@ public sealed class ZimboItemDefinition : ScriptableObject
     }
 
     /// <summary>
-    /// Kiểm tra dữ liệu mà không tự sửa Item Definition.
+    /// Kiểm tra dữ liệu mà không tự sửa Item.
     /// </summary>
     public bool ValidateDefinition(out string error)
     {
@@ -149,7 +240,9 @@ public sealed class ZimboItemDefinition : ScriptableObject
 
         if (itemId != itemId.Trim())
         {
-            error = "Item ID có khoảng trắng ở đầu hoặc cuối.";
+            error =
+                "Item ID có khoảng trắng ở đầu hoặc cuối.";
+
             return false;
         }
 
@@ -163,7 +256,9 @@ public sealed class ZimboItemDefinition : ScriptableObject
         {
             if (!weaponData || weaponData.IsMelee)
             {
-                error = "Firearm phải có WeaponData hợp lệ.";
+                error =
+                    "Firearm phải có WeaponData hợp lệ.";
+
                 return false;
             }
         }
@@ -172,11 +267,51 @@ public sealed class ZimboItemDefinition : ScriptableObject
         {
             if (!weaponData || !weaponData.IsMelee)
             {
-                error = "MeleeWeapon phải có WeaponData loại Melee.";
+                error =
+                    "MeleeWeapon phải có WeaponData Melee.";
+
+                return false;
+            }
+        }
+
+        // Kiểm tra dữ liệu của Item đạn.
+        if (ammoType != ZimboAmmoType.None)
+        {
+            if (category != ZimboItemCategory.Material)
+            {
+                error =
+                    "Item đạn phải thuộc Category Material.";
+
+                return false;
+            }
+
+            if (weaponData)
+            {
+                error =
+                    "Item đạn không được chứa WeaponData.";
+
+                return false;
+            }
+
+            if (ammoStackLimit < 1 ||
+                ammoStackLimit > DefaultMaxStack)
+            {
+                error =
+                    "Ammo Stack Limit phải nằm trong 1–25.";
+
                 return false;
             }
         }
 
         return true;
+    }
+
+    private void OnValidate()
+    {
+        ammoStackLimit = Mathf.Clamp(
+            ammoStackLimit,
+            1,
+            DefaultMaxStack
+        );
     }
 }

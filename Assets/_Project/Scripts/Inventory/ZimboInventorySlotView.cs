@@ -8,6 +8,9 @@ using UnityEngine.UI;
 /// Hiển thị một ô Inventory hoặc Hotbar.
 /// Không thay đổi RectTransform, Font hoặc màu sắc
 /// đã được thiết kế trong Prefab.
+///
+/// Chuyển tiếp sự kiện chuột cho Inventory UI,
+/// bao gồm vị trí kết thúc kéo để thả đồ ra World.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class ZimboInventorySlotView :
@@ -141,7 +144,8 @@ public sealed class ZimboInventorySlotView :
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnPointerEnter(
+        PointerEventData eventData)
     {
         if (ui)
         {
@@ -153,13 +157,15 @@ public sealed class ZimboInventorySlotView :
         }
     }
 
-    public void OnPointerExit(PointerEventData eventData)
+    public void OnPointerExit(
+        PointerEventData eventData)
     {
         if (ui)
             ui.ExitSlot(isHotbar, index);
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public void OnPointerClick(
+        PointerEventData eventData)
     {
         if (ui)
         {
@@ -171,27 +177,41 @@ public sealed class ZimboInventorySlotView :
         }
     }
 
-    public void OnBeginDrag(PointerEventData eventData)
+    public void OnBeginDrag(
+        PointerEventData eventData)
     {
         if (ui)
             ui.BeginDrag(isHotbar, index, eventData);
     }
 
-    public void OnDrag(PointerEventData eventData)
+    public void OnDrag(
+        PointerEventData eventData)
     {
         if (ui)
             ui.MoveDrag(eventData);
     }
 
-    public void OnEndDrag(PointerEventData eventData)
+    public void OnEndDrag(
+        PointerEventData eventData)
     {
         if (ui)
-            ui.EndDrag();
+        {
+            // Cần truyền vị trí kết thúc kéo.
+            // Nếu không có Slot đích hợp lệ,
+            // Inventory UI sẽ kiểm tra xem đây là
+            // thao tác hủy kéo hay thả đồ ra World.
+            ui.EndDrag(eventData);
+        }
     }
 
-    public void OnDrop(PointerEventData eventData)
+    public void OnDrop(
+        PointerEventData eventData)
     {
         if (ui)
+        {
+            // Inventory UI tự phân biệt nguồn kéo
+            // là Inventory, Hotbar hay Nearby.
             ui.DropOn(isHotbar, index);
+        }
     }
 }

@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -54,9 +55,13 @@ public struct ZimboItemStack :
 
 /// <summary>
 /// Quản lý Inventory và Hotbar của Player Online.
+///
 /// Server xác thực mọi thao tác thay đổi vật phẩm.
 /// Chỉ cho phép thao tác sau khi dữ liệu Save
 /// đã được khôi phục hoặc khởi tạo thành công.
+///
+/// Hỗ trợ chuyển Stack, nhặt vào đúng Slot và
+/// thả vật phẩm từ đúng Slot trở lại World.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkObject))]
@@ -95,7 +100,11 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
 
     [Tooltip(
         "Thời gian tối thiểu giữa hai yêu cầu " +
-        "chuyển vật phẩm, tính bằng giây."
+        "chuyển vật phẩm, tính bằng giây.\n" +
+        "Áp dụng cả chuyển Slot, kéo Nearby vào Slot " +
+        "và thả đồ xuống World.\n" +
+        "Tăng giá trị để hạn chế gửi yêu cầu liên tục; " +
+        "giá trị quá lớn có thể làm thao tác UI chậm."
     )]
     [SerializeField]
     [Min(0f)]
@@ -117,6 +126,22 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
     )]
     [SerializeField]
     private bool logInventory = false;
+
+    [Header("5. Thả vật phẩm xuống World")]
+
+    [Tooltip(
+        "Prefab World Item dùng chung cho vật phẩm rơi.\n" +
+        "Gán ZimboWorldItem.prefab đã có trong thư mục " +
+        "Assets/_Project/Prefabs/Items.\n" +
+        "Prefab phải chứa NetworkObject, ZimboWorldItem " +
+        "và được đăng ký trong Network Prefabs của NGO.\n" +
+        "Server sử dụng Prefab này để sinh vật phẩm " +
+        "tại chân Player khi thả đồ.\n" +
+        "Nếu chưa gán hoặc không thể Spawn, thao tác " +
+        "bị từ chối và vật phẩm vẫn nằm trong túi."
+    )]
+    [SerializeField]
+    private ZimboWorldItem worldItemPrefab;
 
     private const int HotbarCapacity = 4;
 
@@ -144,6 +169,14 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
     private bool persistenceReady;
 
     public event Action Changed;
+
+    /// <summary>
+    /// Thông báo kết quả giao dịch World cho UI của Owner.
+    /// Tham số đầu là ID yêu cầu.
+    /// Tham số thứ hai là số lượng thực tế được chuyển.
+    /// Giá trị 0 nghĩa là yêu cầu không thành công.
+    /// </summary>
+    public event Action<uint, int> WorldTransferCompleted;
 
     public ZimboItemDatabase Database => database;
 
@@ -272,7 +305,6 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
             localUI.Release(this);
 
         localUI = null;
-
         persistenceReady = false;
 
         base.OnDestroy();
@@ -773,6 +805,18 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         return list[index];
     }
 
+    private bool IsValidSlot(
+        bool isHotbar,
+        int index)
+    {
+        NetworkList<ZimboItemStack> list =
+            isHotbar ? hotbar : bag;
+
+        return list != null &&
+               index >= 0 &&
+               index < list.Count;
+    }
+
     // ==================================================
     // CHUYỂN VẬT PHẨM
     // ==================================================
@@ -1113,6 +1157,447 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
             LogTransfer("Add", itemId, inserted);
 
         return inserted;
+    }
+
+    /// <summary>
+    /// Thêm Item vào đúng một Slot chỉ định.
+    ///
+    /// Khác với TryAddItemServer, hàm này không tự tìm
+    /// ô trống hoặc tự chuyển sang những Stack khác.
+    ///
+    /// Dùng khi kéo một vật phẩm Nearby vào Slot.
+    /// Phần vượt sức chứa vẫn được giữ trên World.
+    /// </summary>
+    public int TryAddItemToSlotServer(
+        string itemId,
+        int amount,
+        bool targetHotbar,
+        int targetIndex)
+    {
+        if (!CanModifyInventoryServer() ||
+            !IsValidSlot(targetHotbar, targetIndex) ||
+            string.IsNullOrWhiteSpace(itemId) ||
+            amount <= 0 ||
+            Encoding.UTF8.GetByteCount(itemId) > 60)
+        {
+            return 0;
+        }
+
+        if (!database.TryGetItem(
+            itemId,
+            out ZimboItemDefinition definition))
+        {
+            return 0;
+        }
+
+        // Hotbar phải tiếp tục tuân theo phân loại
+        // vũ khí, công cụ và vật phẩm sử dụng của GDD.
+        if (targetHotbar &&
+            !definition.CanPlaceInHotbarSlot(
+                targetIndex + 1))
+        {
+            return 0;
+        }
+
+        NetworkList<ZimboItemStack> target =
+            targetHotbar ? hotbar : bag;
+
+        ZimboItemStack current =
+            target[targetIndex];
+
+        // Không tự đổi một vật phẩm khác trong túi
+        // thành vật phẩm đang nằm trên World.
+        if (!current.IsEmpty &&
+            current.ItemId.ToString() != itemId)
+        {
+            return 0;
+        }
+
+        int currentAmount =
+            current.IsEmpty ? 0 : current.Amount;
+
+        int free =
+            definition.MaxStack - currentAmount;
+
+        int inserted =
+            Mathf.Min(free, amount);
+
+        if (inserted <= 0)
+            return 0;
+
+        BeginMutation();
+
+        try
+        {
+            target[targetIndex] =
+                new ZimboItemStack(
+                    itemId,
+                    currentAmount + inserted
+                );
+        }
+        finally
+        {
+            EndMutation();
+        }
+
+        LogTransfer(
+            "Pickup To Slot",
+            itemId,
+            inserted
+        );
+
+        return inserted;
+    }
+
+    // ==================================================
+    // KÉO NEARBY VÀO INVENTORY / HOTBAR
+    // ==================================================
+
+    /// <summary>
+    /// Owner yêu cầu nhặt World Item vào đúng Slot.
+    ///
+    /// Client chỉ gửi đối tượng được chọn, Slot đích
+    /// và dữ liệu mà UI đang nhìn thấy.
+    /// Server tự xác thực trạng thái thật trước khi nhặt.
+    /// </summary>
+    public bool RequestPickupToSlot(
+        uint requestId,
+        ZimboWorldItem worldItem,
+        ZimboItemStack expectedWorldStack,
+        bool targetHotbar,
+        int targetIndex,
+        ZimboItemStack expectedTarget,
+        int amount)
+    {
+        if (!IsSpawned ||
+            !IsClient ||
+            !IsOwner ||
+            !worldItem ||
+            !worldItem.IsAvailable ||
+            !IsValidSlot(targetHotbar, targetIndex) ||
+            amount <= 0)
+        {
+            return false;
+        }
+
+        PickupToSlotRpc(
+            requestId,
+            new NetworkObjectReference(
+                worldItem.NetworkObject
+            ),
+            expectedWorldStack,
+            targetHotbar,
+            targetIndex,
+            expectedTarget,
+            amount
+        );
+
+        return true;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void PickupToSlotRpc(
+        uint requestId,
+        NetworkObjectReference itemReference,
+        ZimboItemStack expectedWorldStack,
+        bool targetHotbar,
+        int targetIndex,
+        ZimboItemStack expectedTarget,
+        int amount,
+        RpcParams rpcParams = default)
+    {
+        // Không phản hồi cho Owner nếu một Client
+        // không sở hữu Player cố gọi RPC này.
+        if (rpcParams.Receive.SenderClientId !=
+            OwnerClientId)
+        {
+            return;
+        }
+
+        if (!CanAcceptRequest(rpcParams) ||
+            !IsAliveForWorldTransfer() ||
+            !IsValidSlot(targetHotbar, targetIndex) ||
+            amount <= 0)
+        {
+            WorldTransferResultRpc(requestId, 0);
+            return;
+        }
+
+        // Nếu Slot đích đã thay đổi trong thời gian
+        // truyền mạng thì hủy giao dịch, tránh ghi đè
+        // dữ liệu mới bằng Snapshot cũ của Client.
+        if (!GetSlot(targetHotbar, targetIndex)
+            .Equals(expectedTarget))
+        {
+            WorldTransferResultRpc(requestId, 0);
+            return;
+        }
+
+        if (!itemReference.TryGet(
+            out NetworkObject targetObject,
+            NetworkManager) ||
+            !targetObject ||
+            !targetObject.TryGetComponent(
+                out ZimboWorldItem worldItem))
+        {
+            WorldTransferResultRpc(requestId, 0);
+            return;
+        }
+
+        // Hai Player có thể cùng kéo một World Item.
+        // Nếu Player khác đã nhặt trước, Snapshot không
+        // còn khớp và yêu cầu đến sau sẽ bị từ chối.
+        if (!worldItem.IsAvailable ||
+            !worldItem.Stack.Equals(expectedWorldStack) ||
+            amount > worldItem.Amount)
+        {
+            WorldTransferResultRpc(requestId, 0);
+            return;
+        }
+
+        ZimboOnlineItemPickup pickup =
+            GetComponent<ZimboOnlineItemPickup>();
+
+        if (!pickup || !pickup.isActiveAndEnabled)
+        {
+            WorldTransferResultRpc(requestId, 0);
+            return;
+        }
+
+        int inserted;
+
+        // Trì hoãn Changed để Inventory Store và
+        // Equipment Bridge nhận trạng thái cuối cùng,
+        // sau khi World Item đã giảm số lượng.
+        BeginMutation();
+
+        try
+        {
+            inserted = worldItem.TryPickupToSlotServer(
+                this,
+                pickup.PickupRadius,
+                targetHotbar,
+                targetIndex,
+                amount
+            );
+        }
+        finally
+        {
+            EndMutation();
+        }
+
+        WorldTransferResultRpc(
+            requestId,
+            inserted
+        );
+    }
+
+    // ==================================================
+    // THẢ VẬT PHẨM XUỐNG WORLD
+    // ==================================================
+
+    /// <summary>
+    /// Yêu cầu thả vật phẩm từ một Slot cụ thể.
+    /// Không sử dụng TryRemoveItemServer theo Item ID,
+    /// vì nhiều Slot có thể chứa cùng một loại vật phẩm.
+    /// </summary>
+    public bool RequestDropToWorld(
+        uint requestId,
+        bool sourceHotbar,
+        int sourceIndex,
+        ZimboItemStack expectedSource,
+        int amount)
+    {
+        if (!IsSpawned ||
+            !IsClient ||
+            !IsOwner ||
+            !IsValidSlot(sourceHotbar, sourceIndex) ||
+            expectedSource.IsEmpty ||
+            amount <= 0 ||
+            amount > expectedSource.Amount)
+        {
+            return false;
+        }
+
+        DropToWorldRpc(
+            requestId,
+            sourceHotbar,
+            sourceIndex,
+            expectedSource,
+            amount
+        );
+
+        return true;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void DropToWorldRpc(
+        uint requestId,
+        bool sourceHotbar,
+        int sourceIndex,
+        ZimboItemStack expectedSource,
+        int amount,
+        RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId !=
+            OwnerClientId)
+        {
+            return;
+        }
+
+        if (!CanAcceptRequest(rpcParams) ||
+            !IsAliveForWorldTransfer())
+        {
+            WorldTransferResultRpc(requestId, 0);
+            return;
+        }
+
+        int dropped = TryDropFromSlotServer(
+            sourceHotbar,
+            sourceIndex,
+            expectedSource,
+            amount
+        );
+
+        WorldTransferResultRpc(
+            requestId,
+            dropped
+        );
+    }
+
+    /// <summary>
+    /// Server thực hiện giao dịch thả đồ.
+    ///
+    /// Kiểm tra toàn bộ dữ liệu trước khi thay đổi.
+    /// Giảm số lượng ở đúng Slot nguồn rồi Spawn
+    /// World Item bằng Prefab có sẵn.
+    ///
+    /// Nếu Spawn thất bại, khôi phục nguyên Slot nguồn.
+    /// Inventory Store chỉ nhận thông báo khi giao dịch
+    /// hoàn thành hoặc đã được khôi phục.
+    /// </summary>
+    private int TryDropFromSlotServer(
+        bool sourceHotbar,
+        int sourceIndex,
+        ZimboItemStack expectedSource,
+        int amount)
+    {
+        if (!CanModifyInventoryServer() ||
+            !worldItemPrefab ||
+            !IsValidSlot(sourceHotbar, sourceIndex) ||
+            amount <= 0)
+        {
+            return 0;
+        }
+
+        NetworkList<ZimboItemStack> source =
+            sourceHotbar ? hotbar : bag;
+
+        ZimboItemStack original =
+            source[sourceIndex];
+
+        if (original.IsEmpty ||
+            !original.Equals(expectedSource) ||
+            amount > original.Amount)
+        {
+            return 0;
+        }
+
+        string itemId =
+            original.ItemId.ToString();
+
+        if (!database.TryGetItem(
+            itemId,
+            out ZimboItemDefinition definition) ||
+            original.Amount > definition.MaxStack ||
+            amount > definition.MaxStack)
+        {
+            return 0;
+        }
+
+        // Player prefab hiện tại có gốc Transform
+        // ở chân CharacterController. Dùng vị trí thật
+        // trên Server, không nhận vị trí từ Client.
+        Vector3 dropPosition =
+            transform.position;
+
+        ZimboItemStack remaining = original;
+        remaining.Amount -= amount;
+
+        ZimboWorldItem spawnedItem = null;
+
+        BeginMutation();
+
+        try
+        {
+            source[sourceIndex] =
+                remaining.Amount > 0
+                    ? remaining
+                    : default;
+
+            spawnedItem = ZimboWorldItem.SpawnServer(
+                worldItemPrefab,
+                itemId,
+                amount,
+                dropPosition
+            );
+
+            // Spawn không thành công thì không được
+            // làm mất vật phẩm của Player.
+            if (!spawnedItem)
+            {
+                source[sourceIndex] = original;
+                return 0;
+            }
+        }
+        catch (Exception exception)
+        {
+            // Chỉ hoàn trả nếu chưa có World Item
+            // được tạo thành công.
+            if (!spawnedItem)
+                source[sourceIndex] = original;
+
+            Debug.LogException(exception, this);
+
+            return spawnedItem ? amount : 0;
+        }
+        finally
+        {
+            EndMutation();
+        }
+
+        LogTransfer(
+            "Drop To World",
+            itemId,
+            amount
+        );
+
+        return amount;
+    }
+
+    private bool IsAliveForWorldTransfer()
+    {
+        // Kiểm tra Health thật trên Server.
+        // Không cho Player đã chết thực hiện nhặt/thả đồ
+        // bằng cách gửi RPC thủ công.
+        ZimboOnlinePlayerHealth health =
+            GetComponent<ZimboOnlinePlayerHealth>();
+
+        return health && !health.IsDead;
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void WorldTransferResultRpc(
+        uint requestId,
+        int amount)
+    {
+        if (IsOwner)
+        {
+            WorldTransferCompleted?.Invoke(
+                requestId,
+                amount
+            );
+        }
     }
 
     // ==================================================

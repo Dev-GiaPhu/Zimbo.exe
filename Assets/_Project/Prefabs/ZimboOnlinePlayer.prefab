@@ -1069,6 +1069,7 @@ MonoBehaviour:
   requestCooldown: 0.03
   allowRuntimeCapacityEditing: 1
   logInventory: 0
+  worldItemPrefab: {fileID: 9146058708676834756, guid: 26936bb3562e344adb9706523ce1b98d, type: 3}
 --- !u!114 &5285880124204327790
 MonoBehaviour:
   m_ObjectHideFlags: 0

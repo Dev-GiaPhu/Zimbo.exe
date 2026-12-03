@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,8 +7,11 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Công cụ khởi tạo Item Database từ WeaponData hiện có.
-/// Không thay đổi WeaponData, Prefab hoặc hệ thống Combat.
+/// Khởi tạo và mở rộng Item Database.
+///
+/// Sử dụng WeaponData và Sprite có sẵn trong dự án.
+/// Không ghi đè các Definition đã tồn tại.
+/// Giữ nguyên Item ID để tương thích World Save.
 /// </summary>
 public static class ZimboItemDatabaseEditor
 {
@@ -26,16 +30,170 @@ public static class ZimboItemDatabaseEditor
     private const string DatabasePath =
         RootFolder + "/ZimboItemDatabase.asset";
 
+    /// <summary>
+    /// Dữ liệu dùng để tạo Definition cho vật phẩm
+    /// không phụ thuộc WeaponData.
+    /// </summary>
+    private sealed class ItemTemplate
+    {
+        public readonly string Id;
+        public readonly string Name;
+        public readonly string AssetName;
+        public readonly string IconName;
+        public readonly string Description;
+        public readonly ZimboItemCategory Category;
+
+        public ItemTemplate(
+            string id,
+            string name,
+            string assetName,
+            string iconName,
+            string description,
+            ZimboItemCategory category)
+        {
+            Id = id;
+            Name = name;
+            AssetName = assetName;
+            IconName = iconName;
+            Description = description;
+            Category = category;
+        }
+    }
+
+    // Sử dụng đúng tên Sprite có trong Asset Pack.
+    // Không thay đổi luật MaxStack của Item Definition.
+    private static readonly ItemTemplate[] AdditionalItems =
+    {
+        new ItemTemplate(
+            "consumable.bandage",
+            "Bandage",
+            "bandage",
+            "Icon_Bandage",
+            "Băng gạc dùng để hỗ trợ hồi phục.",
+            ZimboItemCategory.Consumable
+        ),
+
+        new ItemTemplate(
+            "consumable.canned_food",
+            "Canned Food",
+            "canned_food",
+            "Icon_Canned-food",
+            "Thực phẩm đóng hộp.",
+            ZimboItemCategory.Consumable
+        ),
+
+        new ItemTemplate(
+            "consumable.canned_soup",
+            "Canned Soup",
+            "canned_soup",
+            "Icon_Canned-soup",
+            "Súp đóng hộp.",
+            ZimboItemCategory.Consumable
+        ),
+
+        new ItemTemplate(
+            "consumable.first_aid_kit_red",
+            "First Aid Kit Red",
+            "first_aid_kit_red",
+            "Icon_First-Aid-Kit_Red",
+            "Bộ dụng cụ sơ cứu màu đỏ.",
+            ZimboItemCategory.Consumable
+        ),
+
+        new ItemTemplate(
+            "consumable.first_aid_kit_white",
+            "First Aid Kit White",
+            "first_aid_kit_white",
+            "Icon_First-Aid-Kit_White",
+            "Bộ dụng cụ sơ cứu màu trắng.",
+            ZimboItemCategory.Consumable
+        ),
+
+        new ItemTemplate(
+            "material.rock",
+            "Rock",
+            "rock",
+            "Icon_Rock",
+            "Đá, nguyên liệu có thể thu thập.",
+            ZimboItemCategory.Material
+        ),
+
+        new ItemTemplate(
+            "ammo.bullet_box_blue",
+            "Bullet Box Blue",
+            "bullet_box_blue",
+            "Icon_Bullet-box_Blue",
+            "Hộp đạn màu xanh dương.",
+            ZimboItemCategory.Material
+        ),
+
+        new ItemTemplate(
+            "ammo.bullet_box_green",
+            "Bullet Box Green",
+            "bullet_box_green",
+            "Icon_Bullet-box_Green",
+            "Hộp đạn màu xanh lá.",
+            ZimboItemCategory.Material
+        ),
+
+        new ItemTemplate(
+            "ammo.bullet_box_red",
+            "Bullet Box Red",
+            "bullet_box_red",
+            "Icon_Bullet-box_Red",
+            "Hộp đạn màu đỏ.",
+            ZimboItemCategory.Material
+        ),
+
+        new ItemTemplate(
+            "ammo.bullet_crate_blue",
+            "Bullet Crate Blue",
+            "bullet_crate_blue",
+            "Icon_Bullet-crate_Blue",
+            "Thùng đạn màu xanh dương.",
+            ZimboItemCategory.Material
+        ),
+
+        new ItemTemplate(
+            "ammo.bullet_crate_green",
+            "Bullet Crate Green",
+            "bullet_crate_green",
+            "Icon_Bullet-crate_Green",
+            "Thùng đạn màu xanh lá.",
+            ZimboItemCategory.Material
+        ),
+
+        new ItemTemplate(
+            "ammo.bullet_crate_red",
+            "Bullet Crate Red",
+            "bullet_crate_red",
+            "Icon_Bullet-crate_Red",
+            "Thùng đạn màu đỏ.",
+            ZimboItemCategory.Material
+        )
+    };
+
     [MenuItem(
         "Tools/Zimbo/Inventory/Create Item Database From WeaponData"
     )]
     private static void CreateDatabase()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning(
+                "[Zimbo Item Database] " +
+                "Hãy thoát Play Mode trước khi tạo Database."
+            );
+
+            return;
+        }
+
         if (!AssetDatabase.IsValidFolder(WeaponDataFolder))
         {
             Debug.LogError(
-                "[Zimbo Item Database] Không tìm thấy thư mục Weapon Data."
+                "[Zimbo Item Database] Không tìm thấy Weapon Data."
             );
+
             return;
         }
 
@@ -43,22 +201,76 @@ public static class ZimboItemDatabaseEditor
         EnsureFolder(RootFolder);
         EnsureFolder(DefinitionFolder);
 
+        ZimboItemDatabase database =
+            AssetDatabase.LoadAssetAtPath<ZimboItemDatabase>(
+                DatabasePath
+            );
+
+        if (!database)
+        {
+            database =
+                ScriptableObject.CreateInstance<
+                    ZimboItemDatabase>();
+
+            AssetDatabase.CreateAsset(
+                database,
+                DatabasePath
+            );
+        }
+
+        // Giữ cả các Definition đã được gán trong
+        // Database, kể cả khi nằm ngoài thư mục chuẩn.
+        List<ZimboItemDefinition> allDefinitions =
+            CollectDefinitions(database);
+
+        Dictionary<string, ZimboItemDefinition> lookup =
+            new Dictionary<string, ZimboItemDefinition>(
+                StringComparer.Ordinal
+            );
+
+        // Phát hiện ID trùng trước khi tạo thêm asset.
+        foreach (ZimboItemDefinition definition
+                 in allDefinitions)
+        {
+            if (string.IsNullOrWhiteSpace(
+                definition.ItemId))
+            {
+                Debug.LogError(
+                    "[Zimbo Item Database] Definition " +
+                    "có Item ID trống.",
+                    definition
+                );
+
+                return;
+            }
+
+            if (lookup.TryGetValue(
+                definition.ItemId,
+                out ZimboItemDefinition existing) &&
+                existing != definition)
+            {
+                Debug.LogError(
+                    "[Zimbo Item Database] Trùng ID: " +
+                    definition.ItemId,
+                    definition
+                );
+
+                return;
+            }
+
+            lookup[definition.ItemId] =
+                definition;
+        }
+
+        int createdWeapons = 0;
+        int createdItems = 0;
+        int missingIcons = 0;
+
         string[] weaponGuids =
             AssetDatabase.FindAssets(
                 "t:WeaponData",
                 new[] { WeaponDataFolder }
             );
-
-        if (weaponGuids.Length == 0)
-        {
-            Debug.LogError(
-                "[Zimbo Item Database] Không tìm thấy WeaponData."
-            );
-            return;
-        }
-
-        int created = 0;
-        int missingIcons = 0;
 
         foreach (string guid in weaponGuids)
         {
@@ -74,115 +286,107 @@ public static class ZimboItemDatabaseEditor
                 continue;
 
             string sourceName =
-                Path.GetFileNameWithoutExtension(weaponPath);
+                Path.GetFileNameWithoutExtension(
+                    weaponPath
+                );
 
             string slug =
-                BuildSlug(sourceName.Replace("WD_", ""));
-
-            string itemId = "weapon." + slug;
-
-            string definitionPath =
-                DefinitionFolder +
-                "/ITM_" + slug + ".asset";
-
-            ZimboItemDefinition definition =
-                AssetDatabase.LoadAssetAtPath<ZimboItemDefinition>(
-                    definitionPath
+                BuildSlug(
+                    sourceName.Replace("WD_", "")
                 );
 
-            // Không ghi đè Definition đã tồn tại.
-            if (!definition)
+            string itemId =
+                "weapon." + slug;
+
+            // Không tạo lại Definition vũ khí cũ.
+            if (lookup.ContainsKey(itemId))
+                continue;
+
+            ZimboItemCategory category =
+                weapon.weaponType == WeaponType.Melee
+                    ? ZimboItemCategory.MeleeWeapon
+                    : ZimboItemCategory.Firearm;
+
+            Sprite icon =
+                FindIcon(GetIconName(weapon));
+
+            if (!icon)
             {
-                definition =
-                    ScriptableObject.CreateInstance<ZimboItemDefinition>();
+                missingIcons++;
 
-                ZimboItemCategory category =
-                    weapon.weaponType == WeaponType.Melee
-                        ? ZimboItemCategory.MeleeWeapon
-                        : ZimboItemCategory.Firearm;
-
-                string iconName = GetIconName(weapon);
-
-                Sprite icon = FindIcon(iconName);
-
-                if (!icon)
-                {
-                    missingIcons++;
-
-                    Debug.LogWarning(
-                        "[Zimbo Item Database] Không tìm thấy Icon: " +
-                        iconName + " cho " + weapon.weaponName
-                    );
-                }
-
-                SerializedObject serialized =
-                    new SerializedObject(definition);
-
-                serialized.FindProperty("itemId").stringValue =
-                    itemId;
-
-                serialized.FindProperty("displayName").stringValue =
-                    weapon.weaponName;
-
-                serialized.FindProperty("category").enumValueIndex =
-                    (int)category;
-
-                serialized.FindProperty("icon").objectReferenceValue =
-                    icon;
-
-                serialized.FindProperty("weaponData").objectReferenceValue =
-                    weapon;
-
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-
-                AssetDatabase.CreateAsset(
-                    definition,
-                    definitionPath
+                Debug.LogWarning(
+                    "[Zimbo Item Database] Thiếu Icon: " +
+                    weapon.weaponName,
+                    weapon
                 );
 
-                created++;
+                continue;
             }
-        }
-
-        ZimboItemDatabase database =
-            AssetDatabase.LoadAssetAtPath<ZimboItemDatabase>(
-                DatabasePath
-            );
-
-        if (!database)
-        {
-            database =
-                ScriptableObject.CreateInstance<ZimboItemDatabase>();
-
-            AssetDatabase.CreateAsset(
-                database,
-                DatabasePath
-            );
-        }
-
-        // Thu thập cả Definition vũ khí lẫn các Item
-        // khác được bổ sung thủ công trong tương lai.
-        string[] definitionGuids =
-            AssetDatabase.FindAssets(
-                "t:ZimboItemDefinition",
-                new[] { DefinitionFolder }
-            );
-
-        List<ZimboItemDefinition> allDefinitions =
-            new List<ZimboItemDefinition>();
-
-        foreach (string definitionGuid in definitionGuids)
-        {
-            string path =
-                AssetDatabase.GUIDToAssetPath(definitionGuid);
 
             ZimboItemDefinition definition =
-                AssetDatabase.LoadAssetAtPath<ZimboItemDefinition>(
-                    path
+                CreateDefinition(
+                    itemId,
+                    weapon.weaponName,
+                    slug,
+                    icon,
+                    "",
+                    category,
+                    weapon
                 );
 
-            if (definition)
-                allDefinitions.Add(definition);
+            if (!definition)
+                continue;
+
+            allDefinitions.Add(definition);
+            lookup.Add(itemId, definition);
+
+            createdWeapons++;
+        }
+
+        // Bổ sung các vật phẩm không phải vũ khí.
+        foreach (ItemTemplate template
+                 in AdditionalItems)
+        {
+            if (lookup.ContainsKey(template.Id))
+                continue;
+
+            Sprite icon =
+                FindIcon(template.IconName);
+
+            if (!icon)
+            {
+                missingIcons++;
+
+                Debug.LogWarning(
+                    "[Zimbo Item Database] Thiếu Icon: " +
+                    template.IconName
+                );
+
+                continue;
+            }
+
+            ZimboItemDefinition definition =
+                CreateDefinition(
+                    template.Id,
+                    template.Name,
+                    template.AssetName,
+                    icon,
+                    template.Description,
+                    template.Category,
+                    null
+                );
+
+            if (!definition)
+                continue;
+
+            allDefinitions.Add(definition);
+
+            lookup.Add(
+                template.Id,
+                definition
+            );
+
+            createdItems++;
         }
 
         allDefinitions = allDefinitions
@@ -200,37 +404,170 @@ public static class ZimboItemDatabaseEditor
 
         list.ClearArray();
 
-        for (int i = 0; i < allDefinitions.Count; i++)
+        for (int i = 0;
+             i < allDefinitions.Count;
+             i++)
         {
             list.InsertArrayElementAtIndex(i);
 
             list.GetArrayElementAtIndex(i)
-                .objectReferenceValue = allDefinitions[i];
+                .objectReferenceValue =
+                    allDefinitions[i];
         }
 
-        databaseSerialized.ApplyModifiedPropertiesWithoutUndo();
+        databaseSerialized
+            .ApplyModifiedPropertiesWithoutUndo();
 
         EditorUtility.SetDirty(database);
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        bool valid = database.ValidateDatabase(true);
+        bool valid =
+            database.ValidateDatabase(true);
 
         Selection.activeObject = database;
+
         EditorGUIUtility.PingObject(database);
 
         Debug.Log(
-            "[Zimbo Item Database] Hoàn tất.\\n" +
-            "Definition mới: " + created + "\\n" +
-            "Tổng Definition: " + allDefinitions.Count + "\\n" +
-            "Icon thiếu: " + missingIcons + "\\n" +
-            "Database hợp lệ: " + valid + "\\n" +
-            "Đường dẫn: " + DatabasePath
+            "[Zimbo Item Database] Hoàn tất.\n" +
+            "Vũ khí mới: " + createdWeapons + "\n" +
+            "Vật phẩm khác mới: " + createdItems + "\n" +
+            "Tổng Definition: " +
+            allDefinitions.Count + "\n" +
+            "Icon thiếu: " + missingIcons + "\n" +
+            "Database hợp lệ: " + valid + "\n" +
+            "Đường dẫn: " + DatabasePath,
+            database
         );
     }
 
-    private static string GetIconName(WeaponData weapon)
+    /// <summary>
+    /// Thu thập các Definition hiện có mà không
+    /// tạo bản ghi trùng khi cùng một asset đã
+    /// được gán trong Database.
+    /// </summary>
+    private static List<ZimboItemDefinition>
+        CollectDefinitions(
+            ZimboItemDatabase database)
+    {
+        HashSet<ZimboItemDefinition> result =
+            new HashSet<ZimboItemDefinition>();
+
+        if (database && database.Items != null)
+        {
+            foreach (ZimboItemDefinition item
+                     in database.Items)
+            {
+                if (item)
+                    result.Add(item);
+            }
+        }
+
+        string[] guids =
+            AssetDatabase.FindAssets(
+                "t:ZimboItemDefinition",
+                new[] { DefinitionFolder }
+            );
+
+        foreach (string guid in guids)
+        {
+            ZimboItemDefinition item =
+                AssetDatabase.LoadAssetAtPath<
+                    ZimboItemDefinition>(
+                        AssetDatabase.GUIDToAssetPath(
+                            guid
+                        )
+                    );
+
+            if (item)
+                result.Add(item);
+        }
+
+        return result.ToList();
+    }
+
+    /// <summary>
+    /// Tạo Definition mới, không thay thế asset
+    /// đang tồn tại cùng đường dẫn.
+    /// </summary>
+    private static ZimboItemDefinition CreateDefinition(
+        string itemId,
+        string displayName,
+        string assetName,
+        Sprite icon,
+        string description,
+        ZimboItemCategory category,
+        WeaponData weapon)
+    {
+        string path =
+            DefinitionFolder +
+            "/ITM_" + assetName + ".asset";
+
+        if (AssetDatabase.LoadMainAssetAtPath(path))
+        {
+            Debug.LogError(
+                "[Zimbo Item Database] Asset đã tồn tại: " +
+                path +
+                ". Không ghi đè dữ liệu cũ."
+            );
+
+            return null;
+        }
+
+        ZimboItemDefinition definition =
+            ScriptableObject.CreateInstance<
+                ZimboItemDefinition>();
+
+        SerializedObject serialized =
+            new SerializedObject(definition);
+
+        serialized.FindProperty("itemId")
+            .stringValue = itemId;
+
+        serialized.FindProperty("displayName")
+            .stringValue = displayName;
+
+        serialized.FindProperty("category")
+            .enumValueIndex = (int)category;
+
+        serialized.FindProperty("icon")
+            .objectReferenceValue = icon;
+
+        serialized.FindProperty("description")
+            .stringValue = description;
+
+        serialized.FindProperty("weaponData")
+            .objectReferenceValue = weapon;
+
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        if (!definition.ValidateDefinition(
+            out string error))
+        {
+            Debug.LogError(
+                "[Zimbo Item Database] " +
+                itemId + ": " + error
+            );
+
+            UnityEngine.Object.DestroyImmediate(
+                definition
+            );
+
+            return null;
+        }
+
+        AssetDatabase.CreateAsset(
+            definition,
+            path
+        );
+
+        return definition;
+    }
+
+    private static string GetIconName(
+        WeaponData weapon)
     {
         switch (weapon.weaponType)
         {
@@ -248,8 +585,19 @@ public static class ZimboItemDatabaseEditor
         }
     }
 
-    private static Sprite FindIcon(string iconName)
+    private static Sprite FindIcon(
+        string iconName)
     {
+        // Ưu tiên đường dẫn chính xác của Sprite.
+        Sprite direct =
+            AssetDatabase.LoadAssetAtPath<Sprite>(
+                IconFolder +
+                "/" + iconName + ".png"
+            );
+
+        if (direct)
+            return direct;
+
         string[] guids =
             AssetDatabase.FindAssets(
                 iconName + " t:Sprite",
@@ -262,7 +610,8 @@ public static class ZimboItemDatabaseEditor
                 AssetDatabase.GUIDToAssetPath(guid);
 
             foreach (UnityEngine.Object asset
-                     in AssetDatabase.LoadAllAssetsAtPath(path))
+                     in AssetDatabase.LoadAllAssetsAtPath(
+                         path))
             {
                 if (asset is Sprite sprite &&
                     sprite.name == iconName)
@@ -275,7 +624,8 @@ public static class ZimboItemDatabaseEditor
         return null;
     }
 
-    private static string BuildSlug(string value)
+    private static string BuildSlug(
+        string value)
     {
         char[] characters =
             value.ToLowerInvariant()
@@ -285,13 +635,15 @@ public static class ZimboItemDatabaseEditor
         return new string(characters);
     }
 
-    private static void EnsureFolder(string path)
+    private static void EnsureFolder(
+        string path)
     {
         if (AssetDatabase.IsValidFolder(path))
             return;
 
         string parent =
-            Path.GetDirectoryName(path)?.Replace("\\", "/");
+            Path.GetDirectoryName(path)
+                ?.Replace("\\", "/");
 
         string folderName =
             Path.GetFileName(path);

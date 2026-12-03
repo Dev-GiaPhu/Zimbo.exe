@@ -13,7 +13,23 @@ MonoBehaviour:
   m_Name: ZimboItemDatabase
   m_EditorClassIdentifier: 
   items:
+  - {fileID: 11400000, guid: af220b273c6654a258b019762e3dbc49, type: 2}
+  - {fileID: 11400000, guid: 50f75e8878d3a422d83e54b306d72ad8, type: 2}
+  - {fileID: 11400000, guid: a91083337cd2d44e7b3da07aa079e989, type: 2}
+  - {fileID: 11400000, guid: 602e2528cac4d40b9a696cf7b7bbfb79, type: 2}
+  - {fileID: 11400000, guid: ca0df645f5b7343528124b3634434f95, type: 2}
+  - {fileID: 11400000, guid: 50de6828ad8d34585aad4dd1958febc2, type: 2}
   - {fileID: 11400000, guid: 4db5569bc84c1440c951a31cd38d16a0, type: 2}
   - {fileID: 11400000, guid: de5c17c7e928e47ccbe3e51501ec8940, type: 2}
   - {fileID: 11400000, guid: cb79cd4ed2ece4c18a4ec6629e144350, type: 2}
   - {fileID: 11400000, guid: e717dc1b661c44f10a7d6f5af0fa690d, type: 2}
+  - {fileID: 11400000, guid: b68e33192d73446baa333d5288c14e28, type: 2}
+  - {fileID: 11400000, guid: 610b7683c63504a5297e58b3ca02eca3, type: 2}
+  - {fileID: 11400000, guid: 63705fbfb3b3f455cb53333a585bc093, type: 2}
+  - {fileID: 11400000, guid: 6fc217d4b99d54b4a8ff0366686435d0, type: 2}
+  - {fileID: 11400000, guid: e8cd8b73c709d4bbbb9f7b09bc6805c7, type: 2}
+  - {fileID: 11400000, guid: ec4285685a4fb46afacf7d8e363a1198, type: 2}
+  - {fileID: 11400000, guid: 9a0322c16adfc48b8afe9485c657e97a, type: 2}
+  - {fileID: 11400000, guid: 0df2902c9d9214b14bbc500f78bedb1e, type: 2}
+  - {fileID: 11400000, guid: 864f73c18a90b40259b5acd71cd2b5a1, type: 2}
+  - {fileID: 11400000, guid: 2834fc2584d4140bd9402816bb38eec2, type: 2}
