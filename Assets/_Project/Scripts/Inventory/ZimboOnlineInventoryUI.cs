@@ -21,6 +21,9 @@ using UnityEngine.UI;
 ///
 /// Không cho thao tác UI đồng thời kích hoạt
 /// input bắn, đánh hoặc nạp đạn.
+///
+/// Giữ Tooltip khi thả đồ bằng phím và cập nhật
+/// số lượng theo cùng dữ liệu hiển thị của Slot.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class ZimboOnlineInventoryUI : MonoBehaviour
@@ -67,7 +70,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     [SerializeField]
     private RectTransform hotbarPanel;
 
-    [Tooltip("Thời gian mở hoặc đóng Inventory.")]
+    [Tooltip("Thời gian mở hoặc đóng Inventory, tính bằng giây.")]
     [SerializeField]
     private float slideDuration = 0.22f;
 
@@ -96,7 +99,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     [SerializeField]
     private TMP_Text tooltipDescription;
 
-    [Tooltip("Số lượng phía dưới Tooltip.")]
+    [Tooltip(
+        "Số lượng phía dưới Tooltip.\n" +
+        "Đồng bộ với số lượng hiển thị trong Slot.\n" +
+        "Tự cập nhật khi nhặt, gộp, chia hoặc thả đồ.\n" +
+        "Khi nhấn Q, Tooltip vẫn hiện nếu Slot còn Item."
+    )]
     [SerializeField]
     private TMP_Text tooltipQuantity;
 
@@ -133,7 +141,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         "không tự cấp hoặc xóa vật phẩm."
     )]
     [SerializeField]
-    [Min(0.1f)]
     private float transferVisualTimeout = 1.5f;
 
     [Header("5. Input")]
@@ -163,7 +170,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         "Phím thả một đơn vị vật phẩm xuống World.\n" +
         "Khi Inventory mở, rê chuột vào Slot cần thả.\n" +
         "Khi Inventory đóng, sử dụng Slot Hotbar đang chọn.\n" +
-        "Mặc định Q, chọn None để vô hiệu hóa phím này."
+        "Mặc định Q, chọn None để vô hiệu hóa phím này.\n" +
+        "Không hủy trạng thái Hover khi thả bằng phím."
     )]
     [SerializeField]
     private Key dropKey = Key.Q;
@@ -187,11 +195,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     }
 
     private ZimboOnlineInventory inventory;
-
     private ZimboOnlineEquipmentBridge equipmentBridge;
-
     private ZimboOnlineItemPickup localPickup;
-
     private ZimboOnlinePlayerHealth localHealth;
 
     // Bridge đã tạm cất vũ khí cho thao tác kéo hiện tại.
@@ -203,7 +208,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     private Canvas rootCanvas;
 
     private RectTransform inventoryCombatRect;
-
     private RectTransform nearbyCombatRect;
 
     private readonly List<ZimboInventorySlotView> bagViews =
@@ -213,7 +217,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         new List<RaycastResult>();
 
     private PointerEventData combatPointerData;
-
     private EventSystem combatEventSystem;
 
     private readonly Vector3[] corners =
@@ -253,8 +256,17 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     // Giao dịch World chỉ có một Slot thuộc Inventory:
     // Pickup có Slot đích, Drop có Slot nguồn.
     private bool pendingWorldTransfer;
+
     private uint worldRequestCounter;
     private uint pendingWorldRequestId;
+
+    // Phân biệt thao tác thả bằng phím với kéo thả.
+    // Giao dịch bằng phím được phép giữ Tooltip
+    // trong khi chờ Server xác nhận số lượng.
+    //
+    // Không thay đổi điều kiện khóa Combat,
+    // điều kiện gửi RPC hoặc quyền của Server.
+    private bool pendingKeyboardDrop;
 
     private bool hovering;
     private bool hoverHotbar;
@@ -273,6 +285,19 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     public bool IsDragging => dragging;
 
     public bool IsTransferPending => transferPending;
+
+    /// <summary>
+    /// Tooltip được hiển thị khi không có giao dịch
+    /// hoặc khi giao dịch hiện tại là thả bằng phím.
+    ///
+    /// Kéo thả Inventory và Nearby vẫn ẩn Tooltip.
+    /// </summary>
+    private bool TooltipTransferAllowed =>
+        !transferPending ||
+        (
+            pendingWorldTransfer &&
+            pendingKeyboardDrop
+        );
 
     // ==================================================
     // KHỞI TẠO
@@ -399,6 +424,7 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         BindSlots(hotbarSlots, true);
 
         ConfigureDragGhost();
+        ConfigureTooltipRaycasts();
 
         CacheCombatUIReferences();
 
@@ -488,6 +514,42 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         foreach (Graphic graphic in graphics)
             graphic.raycastTarget = false;
+    }
+
+    /// <summary>
+    /// Tooltip chỉ dùng để hiển thị, không nhận input.
+    ///
+    /// Khi Tooltip đổi kích thước do số lượng hoặc
+    /// nội dung thay đổi, không được che Raycast của
+    /// Slot đang nằm bên dưới con trỏ.
+    ///
+    /// Tránh tạo PointerExit giả khi nhấn Q hoặc
+    /// khi Tooltip xuất hiện sát con trỏ chuột.
+    /// Không thay đổi layout, Font hoặc hình nền.
+    /// </summary>
+    private void ConfigureTooltipRaycasts()
+    {
+        if (!tooltipPanel)
+            return;
+
+        CanvasGroup canvasGroup =
+            tooltipPanel.GetComponent<CanvasGroup>();
+
+        if (canvasGroup)
+        {
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+        }
+
+        Graphic[] graphics =
+            tooltipPanel.GetComponentsInChildren<Graphic>(
+                true
+            );
+
+        foreach (Graphic graphic in graphics)
+        {
+            graphic.raycastTarget = false;
+        }
     }
 
     public void Release(
@@ -911,9 +973,13 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         UpdatePendingTransfer();
         UpdateSlide();
 
+        // Tooltip vẫn đi theo chuột khi đang chờ
+        // Server xác nhận thao tác Q.
+        //
+        // Không áp dụng điều kiện này cho DragDrop.
         if (hovering &&
             !dragging &&
-            !transferPending &&
+            TooltipTransferAllowed &&
             tooltipPanel &&
             tooltipPanel.gameObject.activeSelf &&
             Mouse.current != null)
@@ -1150,9 +1216,16 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             }
         }
 
-        if (hovering &&
-            !dragging &&
-            !transferPending)
+        // Cập nhật Tooltip bằng cùng nguồn hiển thị
+        // với Inventory Slot.
+        //
+        // Không chặn toàn bộ RefreshTooltip khi
+        // transferPending, vì Q cần hiển thị số lượng
+        // dự đoán ngay cả trước khi NetworkList cập nhật.
+        //
+        // RefreshTooltip tự kiểm tra loại giao dịch,
+        // trạng thái kéo và Stack còn lại.
+        if (hovering)
         {
             RefreshTooltip();
         }
@@ -1212,13 +1285,19 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     /// <summary>
     /// Chỉ thay đổi bản sao dùng để hiển thị.
     /// Không xóa Item thật trên Server khi kéo.
+    ///
+    /// Tooltip và Slot đều đọc từ phương thức này
+    /// để số lượng hiển thị không bị lệch nhau.
     /// </summary>
     private ZimboItemStack GetDisplayStack(
         bool isHotbar,
         int index)
     {
-        if (!inventory)
+        if (!inventory ||
+            !IsValidSlot(isHotbar, index))
+        {
             return default;
+        }
 
         ZimboItemStack stack =
             inventory.GetSlot(isHotbar, index);
@@ -1308,12 +1387,22 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         int index,
         PointerEventData eventData)
     {
+        if (eventData == null)
+            return;
+
+        // Hover biểu thị vị trí con trỏ chuột,
+        // không phải trạng thái của giao dịch Item.
+        //
+        // Vẫn ghi nhận Hover khi Slot đang trống
+        // để có thể tự hiển thị Tooltip nếu Server
+        // cập nhật Item vào Slot đó.
         hovering = true;
         hoverHotbar = isHotbar;
         hoverIndex = index;
         hoverCamera = eventData.enterEventCamera;
 
-        if (dragging || transferPending)
+        if (dragging ||
+            !TooltipTransferAllowed)
         {
             HideTooltip();
             return;
@@ -1337,6 +1426,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             return;
         }
 
+        // Chỉ mất Hover khi con trỏ thực sự
+        // rời Slot, không phụ thuộc Amount.
         hovering = false;
 
         HideTooltip();
@@ -1348,8 +1439,11 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             !inventory ||
             !hovering ||
             dragging ||
-            transferPending ||
-            (!hoverHotbar && !inventoryOpen))
+            !TooltipTransferAllowed ||
+            (!hoverHotbar && !inventoryOpen) ||
+            !IsValidSlot(
+                hoverHotbar,
+                hoverIndex))
         {
             HideTooltip();
             return;
@@ -1363,6 +1457,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         if (stack.IsEmpty)
         {
+            // Ẩn Tooltip khi Slot hết Item.
+            //
+            // Không xóa hovering tại đây.
+            // Nếu Server từ chối Drop, hoặc Slot
+            // được cấp Item mới trong khi chuột
+            // vẫn nằm trên đó, Tooltip tự xuất hiện.
             HideTooltip();
             return;
         }
@@ -1400,8 +1500,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             );
         }
 
-        // Zimbo Item Tooltip Stats Integration
-        // Cập nhật thông số từ Item đang hover.
+        // Giữ hệ thống thông số vũ khí hiện tại.
+        // Các giá trị được đọc từ WeaponData.
         if (tooltipPanel.TryGetComponent(
             out ZimboItemTooltipStats tooltipStats))
         {
@@ -1409,10 +1509,31 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         }
 
         if (tooltipQuantity)
-            tooltipQuantity.text = "x" + stack.Amount;
+        {
+            // Giữ nguyên thiết kế Tooltip hiện tại:
+            // Tooltip vẫn hiển thị x1.
+            //
+            // Quy tắc ẩn x1 chỉ áp dụng cho
+            // số lượng trên Icon World Item.
+            tooltipQuantity.text =
+                "x" + stack.Amount;
+        }
 
-        tooltipPanel.gameObject.SetActive(true);
+        if (!tooltipPanel.gameObject.activeSelf)
+        {
+            tooltipPanel.gameObject.SetActive(true);
+        }
+
         tooltipPanel.SetAsLastSibling();
+
+        // Cập nhật vị trí ngay khi Tooltip được
+        // khôi phục sau một giao dịch bị từ chối.
+        if (Mouse.current != null)
+        {
+            PositionTooltip(
+                Mouse.current.position.ReadValue()
+            );
+        }
     }
 
     private void PositionTooltip(
@@ -1506,8 +1627,13 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
     private void HideTooltip()
     {
-        if (tooltipPanel)
+        // Chỉ ẩn giao diện.
+        // Không thay đổi trạng thái Hover.
+        if (tooltipPanel &&
+            tooltipPanel.gameObject.activeSelf)
+        {
             tooltipPanel.gameObject.SetActive(false);
+        }
     }
 
     // ==================================================
@@ -2289,11 +2415,14 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             ? stack.Amount
             : 1;
 
+        // Đánh dấu giao dịch bằng phím.
+        // Không xử lý giống thao tác kết thúc kéo.
         SubmitWorldDrop(
             fromHotbar,
             fromIndex,
             stack,
-            amount
+            amount,
+            fromKeyboard: true
         );
     }
 
@@ -2323,7 +2452,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     ///
     /// Không coi ô trống giữa các Slot, Scrollbar
     /// hoặc nền Inventory là vùng thả đồ ra World.
-    ///
     /// Lưu ý: vùng thả đồ và vùng khóa Combat là
     /// hai khái niệm khác nhau. Nearby cho phép
     /// thả đồ nhưng không cho click tấn công.
@@ -2402,11 +2530,25 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// Gửi yêu cầu thả vật phẩm xuống World.
+    ///
+    /// fromKeyboard = true:
+    /// Giữ trạng thái Hover, cập nhật Tooltip bằng
+    /// Amount dự đoán giống như nội dung Slot.
+    ///
+    /// fromKeyboard = false:
+    /// Kết thúc thao tác kéo, ẩn Tooltip như trước.
+    ///
+    /// Cả hai trường hợp dùng chung RPC và các
+    /// điều kiện xác thực của Server.
+    /// </summary>
     private void SubmitWorldDrop(
         bool fromHotbar,
         int fromIndex,
         ZimboItemStack source,
-        int amount)
+        int amount,
+        bool fromKeyboard = false)
     {
         if (!inventory ||
             transferPending ||
@@ -2433,13 +2575,32 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
                 amount
             );
 
+        // Phải thiết lập trước khi gửi RPC.
+        // NGO Host có thể nhận kết quả đồng bộ
+        // ngay trong RequestDropToWorld.
+        pendingKeyboardDrop = fromKeyboard;
+
         // Khi kéo từ Hotbar đang dùng, giữ trạng thái
         // tạm cất vũ khí đến khi gửi yêu cầu Drop.
         CancelInteraction(false);
 
-        hovering = false;
+        if (!fromKeyboard)
+        {
+            // Kéo thả vẫn sử dụng hành vi cũ.
+            hovering = false;
 
-        HideTooltip();
+            HideTooltip();
+        }
+
+        // Khi nhấn Q, không xóa hovering,
+        // hoverHotbar, hoverIndex hoặc hoverCamera.
+        //
+        // GetDisplayStack sẽ hiển thị số lượng còn
+        // lại trong thời gian chờ Server.
+        //
+        // Nếu Stack còn Item, Tooltip cập nhật xN
+        // mà không bị tắt rồi bật lại.
+        // Nếu Stack về 0, RefreshTooltip tự ẩn.
 
         try
         {
@@ -2481,6 +2642,13 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         transferPending = true;
         pendingWorldTransfer = false;
         pendingWorldRequestId = 0;
+
+        // Mọi giao dịch bắt đầu với hành vi
+        // ẩn Tooltip mặc định.
+        //
+        // Chỉ SubmitWorldDrop bằng phím
+        // mới được phép bật lại cờ này.
+        pendingKeyboardDrop = false;
 
         pendingSourceHotbar = fromHotbar;
         pendingSourceIndex = fromIndex;
@@ -2552,6 +2720,10 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         // Server từ chối: bỏ trạng thái dự đoán UI,
         // hiển thị lại dữ liệu Inventory thực tế.
+        //
+        // Nếu Q đã làm Tooltip tạm ẩn vì số lượng
+        // dự đoán bằng 0, trạng thái Hover vẫn còn.
+        // Refresh sẽ tự khôi phục Tooltip đúng Amount.
         if (amount <= 0)
         {
             ClearPendingTransfer();
@@ -2666,6 +2838,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         pendingWorldTransfer = false;
         pendingWorldRequestId = 0;
 
+        pendingKeyboardDrop = false;
+
         pendingSourceHotbar = false;
         pendingSourceIndex = -1;
 
@@ -2677,6 +2851,9 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         pendingTransferAmount = 0;
         pendingTransferDeadline = 0f;
+
+        // Không thay đổi Hover khi giao dịch kết thúc.
+        // Hover chỉ phản ánh vị trí con trỏ chuột.
     }
 
     // ==================================================
@@ -2714,11 +2891,14 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
             int amount = draggingAmount;
 
+            // Kéo thả không sử dụng cơ chế giữ Tooltip
+            // dành riêng cho thao tác bằng phím.
             SubmitWorldDrop(
                 fromHotbar,
                 fromIndex,
                 source,
-                amount
+                amount,
+                fromKeyboard: false
             );
 
             return;
@@ -2795,6 +2975,10 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         if (endEquipmentDrag)
             EndEquipmentDrag();
+
+        // Không xóa hovering tại đây.
+        // Hủy lựa chọn/kéo không đồng nghĩa với
+        // việc con trỏ đã rời Inventory Slot.
     }
 
     private void HideDragGhost()
