@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "project_id": "zimbo-exe",
+  "session_id": "local-20261204-0441-resume",
+  "title": "Tiếp nhận dự án và kiểm tra tiến độ ngày 04/12",
+  "platform": "chatgpt",
+  "author": "unattributed",
+  "source_conversation_id": null,
+  "capture_method": "manual direct GitHub connector",
+  "capture_status": "partial",
+  "capture_gaps": [
+    {
+      "kind": "source_platform_metadata",
+      "reason": "Không có ID/timestamp gốc của nền tảng; giờ ghi chỉ chính xác đến phút theo thời gian phiên."
+    },
+    {
+      "kind": "sender_identity",
+      "reason": "Chưa xác thực vai trò người gửi; giữ unattributed."
+    },
+    {
+      "kind": "assistant_final",
+      "reason": "Chưa có callback xác nhận nội dung phản hồi cuối."
+    }
+  ],
+  "created_at": "2026-12-04T04:41:00+07:00",
+  "event_count": 1,
+  "last_event_hash": "9e44795b4903eaff68dc032130a54d6d897f9809c43a92575757a039836836ea",
+  "attachments": [],
+  "segment_count": 0
+}

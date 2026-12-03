@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "project_id": "zimbo-exe",
-  "session_count": 18,
+  "session_count": 19,
   "sessions": [
     {
       "session_id": "20261102T065851-d45dc08f",
@@ -404,6 +404,30 @@
         {
           "kind": "assistant_content_compression",
           "reason": "Chỉ lưu mô tả phản hồi; không phải nguyên văn các code block đã gửi."
+        }
+      ]
+    },
+    {
+      "session_id": "local-20261204-0441-resume",
+      "session_path": "conversations/2026/12/04/local-20261204-0441-resume",
+      "platform": "chatgpt",
+      "title": "Tiếp nhận dự án và kiểm tra tiến độ ngày 04/12",
+      "created_at": "2026-12-04T04:41:00+07:00",
+      "event_count": 1,
+      "last_event_hash": "9e44795b4903eaff68dc032130a54d6d897f9809c43a92575757a039836836ea",
+      "capture_status": "partial",
+      "capture_gaps": [
+        {
+          "kind": "source_platform_metadata",
+          "reason": "Không có ID/timestamp gốc của nền tảng; giờ ghi chỉ chính xác đến phút theo thời gian phiên."
+        },
+        {
+          "kind": "sender_identity",
+          "reason": "Chưa xác thực vai trò người gửi; giữ unattributed."
+        },
+        {
+          "kind": "assistant_final",
+          "reason": "Chưa có callback xác nhận nội dung phản hồi cuối."
         }
       ]
     }
