@@ -20,11 +20,15 @@
     {
       "kind": "assistant_final",
       "reason": "Chưa có callback xác nhận nội dung phản hồi cuối."
+    },
+    {
+      "kind": "assistant_partial_content",
+      "reason": "Chỉ lưu nguyên văn phần kết chuẩn bị gửi; code và phần trước chưa có nguồn thu lại, không có callback final."
     }
   ],
   "created_at": "2026-12-04T04:41:00+07:00",
-  "event_count": 1,
-  "last_event_hash": "9e44795b4903eaff68dc032130a54d6d897f9809c43a92575757a039836836ea",
+  "event_count": 2,
+  "last_event_hash": "eee9e199f2ee96ef904a34579d12984fa93d22d3843b2a3fed2cb90823b17fed",
   "attachments": [],
   "segment_count": 0
 }
