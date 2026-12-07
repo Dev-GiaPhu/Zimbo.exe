@@ -1230,6 +1230,53 @@ public sealed class ZimboWorldItem : NetworkBehaviour
         );
     }
 
+    /// <summary>
+    /// Thu toàn bộ vật phẩm tiền (không vào túi đồ).
+    /// Trả về số tiền đã thu, 0 nếu không hợp lệ.
+    /// </summary>
+    public int TryCollectWholeServer(
+        Vector3 collectorPosition,
+        float pickupRadius)
+    {
+        if (!IsServer ||
+            !IsAvailable ||
+            pickupRadius <= 0f ||
+            GetSqrDistanceXZ(collectorPosition) > pickupRadius * pickupRadius)
+        {
+            return 0;
+        }
+
+        ZimboItemStack current = itemState.Value;
+
+        if (current.Amount <= 0)
+            return 0;
+
+        pickupInProgress = true;
+
+        try
+        {
+            ReleaseAutoMergePair();
+
+            flyingState.Value = false;
+            flightVelocity = Vector3.zero;
+            itemState.Value = default;
+
+            RecordPersistentState();
+
+            if (!persistentSceneItem)
+            {
+                activeItems.Remove(this);
+                NetworkObject.Despawn(true);
+            }
+
+            return current.Amount;
+        }
+        finally
+        {
+            pickupInProgress = false;
+        }
+    }
+
     private int TryPickupInternalServer(
         ZimboOnlineInventory inventory,
         float pickupRadius,

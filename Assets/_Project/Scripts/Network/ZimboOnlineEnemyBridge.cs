@@ -28,6 +28,34 @@ using UnityEngine.AI;
 [DefaultExecutionOrder(1100)]
 public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
 {
+    /// <summary>
+    /// Server: một Zimbo vừa chết (dùng cho tiền rơi, XP...).
+    /// </summary>
+    public static event Action<ZimboOnlineEnemyBridge> ServerEnemyDied;
+
+    [Header("0. Phần thưởng")]
+
+    [Tooltip(
+        "Tỉ lệ % loại Zimbo này làm rơi tiền khi chết.\n" +
+        "Số tiền lấy ngẫu nhiên trong khoảng Min/Max chung " +
+        "của ZimboOnlineRewardDirector."
+    )]
+    [Range(0f, 100f)]
+    [SerializeField]
+    private float moneyDropChance = 35f;
+
+    [Tooltip(
+        "XP rơi ra khi loại Zimbo này chết (trước khi nhân " +
+        "hệ số theo ngày World)."
+    )]
+    [Min(0)]
+    [SerializeField]
+    private int xpReward = 10;
+
+    public float MoneyDropChance => moneyDropChance;
+
+    public int XpReward => xpReward;
+
     public struct DisappearState :
         INetworkSerializable,
         IEquatable<DisappearState>
@@ -375,6 +403,15 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
             return;
 
         syncedDead.Value = true;
+
+        try
+        {
+            ServerEnemyDied?.Invoke(this);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception, this);
+        }
 
         if (logNetworkState)
         {

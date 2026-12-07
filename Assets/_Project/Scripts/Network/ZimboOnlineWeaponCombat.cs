@@ -144,6 +144,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     [SerializeField]
     private bool enableReload = true;
 
+    [Tooltip(
+        "Nạp đạn trừ Item đạn trong túi đồ theo Ammo Type " +
+        "của WeaponData (GDD: đạn lấy từ Loot).\n" +
+        "Tắt: nạp đạn vô hạn (chỉ để kiểm thử)."
+    )]
+    [SerializeField]
+    private bool consumeInventoryAmmo = true;
+
     [Header("5. Client Input")]
 
     [Tooltip(
@@ -227,6 +235,17 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server
         );
+
+    // Số viên đạn dự trữ trong túi cho súng đang cầm
+    // (-1: súng không dùng đạn trong túi).
+    private readonly NetworkVariable<int> syncedReserve =
+        new NetworkVariable<int>(
+            -1,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
+    public int ReserveAmmo => syncedReserve.Value;
 
     public int CurrentAmmo => syncedAmmo.Value;
 
@@ -766,6 +785,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         if (syncedMagazine.Value != capacity)
             syncedMagazine.Value = capacity;
+
+        int reserve =
+            activeWeapon && !activeWeapon.IsMelee && UsesInventoryAmmo(activeWeapon)
+                ? CountReserveAmmoServer(activeWeapon.ammoType)
+                : -1;
+
+        if (syncedReserve.Value != reserve)
+            syncedReserve.Value = reserve;
 
         if (syncedStage.Value != (byte)stage)
             syncedStage.Value = (byte)stage;
@@ -1372,6 +1399,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             activeWeapon.IsMelee ||
             activeWeapon.magazineSize <= 0 ||
             GetAmmo(activeWeapon) >= activeWeapon.magazineSize ||
+            (UsesInventoryAmmo(activeWeapon) &&
+             CountReserveAmmoServer(activeWeapon.ammoType) <= 0) ||
             stage != ReloadStage.Ready ||
             !weaponVisual)
         {
@@ -1441,7 +1470,12 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
                 SetAmmo(
                     activeWeapon,
-                    activeWeapon.magazineSize
+                    GetAmmo(activeWeapon) +
+                    TakeReserveAmmoServer(
+                        activeWeapon,
+                        activeWeapon.magazineSize -
+                        GetAmmo(activeWeapon)
+                    )
                 );
 
                 FinishReloadServer();
@@ -1456,7 +1490,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
                 SetAmmo(
                     activeWeapon,
-                    GetAmmo(activeWeapon) + 1
+                    GetAmmo(activeWeapon) +
+                    TakeReserveAmmoServer(activeWeapon, 1)
                 );
 
                 if (GetAmmo(activeWeapon) <
@@ -1497,13 +1532,106 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         }
     }
 
+    // ==================================================
+    // ĐẠN TRONG TÚI ĐỒ
+    // ==================================================
+
+    private bool UsesInventoryAmmo(WeaponData weapon)
+    {
+        return consumeInventoryAmmo &&
+               weapon &&
+               weapon.ammoType != ZimboAmmoType.None &&
+               inventory &&
+               inventory.Database;
+    }
+
+    /// <summary>Tổng số viên đạn cùng loại trong túi + Hotbar.</summary>
+    private int CountReserveAmmoServer(ZimboAmmoType type)
+    {
+        if (!inventory || !inventory.Database)
+            return 0;
+
+        int total = 0;
+
+        for (int pass = 0; pass < 2; pass++)
+        {
+            bool hotbarList = pass == 1;
+            int count = hotbarList ? inventory.HotbarCount : inventory.BagCount;
+
+            for (int i = 0; i < count; i++)
+            {
+                ZimboItemStack stack = inventory.GetSlot(hotbarList, i);
+
+                if (stack.IsEmpty ||
+                    !inventory.Database.TryGetItem(
+                        stack.ItemId.ToString(),
+                        out ZimboItemDefinition definition) ||
+                    !definition.IsAmmo ||
+                    definition.AmmoType != type)
+                {
+                    continue;
+                }
+
+                total += stack.Amount;
+            }
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    /// Trừ tối đa amount viên đạn đúng loại trong túi.
+    /// Trả về số viên thực sự lấy được.
+    /// Súng không dùng đạn túi: trả đủ amount (nạp vô hạn).
+    /// </summary>
+    private int TakeReserveAmmoServer(WeaponData weapon, int amount)
+    {
+        if (amount <= 0)
+            return 0;
+
+        if (!UsesInventoryAmmo(weapon))
+            return amount;
+
+        int taken = 0;
+
+        for (int pass = 0; pass < 2 && taken < amount; pass++)
+        {
+            bool hotbarList = pass == 1;
+            int count = hotbarList ? inventory.HotbarCount : inventory.BagCount;
+
+            for (int i = 0; i < count && taken < amount; i++)
+            {
+                ZimboItemStack stack = inventory.GetSlot(hotbarList, i);
+
+                if (stack.IsEmpty ||
+                    !inventory.Database.TryGetItem(
+                        stack.ItemId.ToString(),
+                        out ZimboItemDefinition definition) ||
+                    !definition.IsAmmo ||
+                    definition.AmmoType != weapon.ammoType)
+                {
+                    continue;
+                }
+
+                int take = Mathf.Min(stack.Amount, amount - taken);
+
+                if (inventory.TryRemoveItemServer(stack.ItemId.ToString(), take))
+                    taken += take;
+            }
+        }
+
+        return taken;
+    }
+
     private void StartShotgunInsert()
     {
         if (!activeWeapon)
             return;
 
         if (GetAmmo(activeWeapon) >=
-            activeWeapon.magazineSize)
+            activeWeapon.magazineSize ||
+            (UsesInventoryAmmo(activeWeapon) &&
+             CountReserveAmmoServer(activeWeapon.ammoType) <= 0))
         {
             StartShotgunStage(
                 ReloadStage.ShotgunThird,

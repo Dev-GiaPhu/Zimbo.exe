@@ -108,6 +108,65 @@ public sealed class ZimboItemDefinition : ScriptableObject
     [SerializeField]
     private int ammoStackLimit = DefaultMaxStack;
 
+    [Header("5. Sử dụng (Consumable, ô Hotbar 4)")]
+
+    [Tooltip(
+        "Lượng HP hồi NGAY khi dùng (băng gạc, bộ sơ cứu).\n" +
+        "Item có Heal Amount > 0 và không hồi đói/khát được coi " +
+        "là đồ hồi máu: dùng tức thì, chỉ dùng được khi HP chưa đầy."
+    )]
+    [Min(0f)]
+    [SerializeField]
+    private float healAmount;
+
+    [Tooltip("Điểm no (thanh đói) hồi lại khi ăn xong.")]
+    [Min(0f)]
+    [SerializeField]
+    private float hungerRestore;
+
+    [Tooltip("Điểm nước (thanh khát) hồi lại khi uống xong.")]
+    [Min(0f)]
+    [SerializeField]
+    private float thirstRestore;
+
+    [Tooltip(
+        "HP hồi thêm khi ăn/uống xong. Bị giới hạn bởi trần hồi " +
+        "máu do ăn uống của Player (khoảng 50% MaxHP)."
+    )]
+    [Min(0f)]
+    [SerializeField]
+    private float foodHealAmount;
+
+    [Tooltip(
+        "Thời gian ăn/uống (giây). Chỉ khi hoàn tất mới hồi chỉ số " +
+        "và trừ 1 vật phẩm. Đồ hồi máu luôn dùng tức thì."
+    )]
+    [Min(0f)]
+    [SerializeField]
+    private float useTime = 1.5f;
+
+    [Header("6. Tiền")]
+
+    [Tooltip(
+        "Item là tiền rơi trên đất: khi nhặt, số lượng được cộng " +
+        "vào ví của Player thay vì vào túi đồ."
+    )]
+    [SerializeField]
+    private bool isCurrency;
+
+    public float HealAmount => healAmount;
+    public float HungerRestore => hungerRestore;
+    public float ThirstRestore => thirstRestore;
+    public float FoodHealAmount => foodHealAmount;
+    public float UseTime => useTime;
+    public bool IsCurrency => isCurrency;
+
+    /// <summary>Đồ ăn/uống: có hồi đói hoặc khát, dùng có thời gian.</summary>
+    public bool IsFoodOrDrink => hungerRestore > 0f || thirstRestore > 0f;
+
+    /// <summary>Đồ hồi máu tức thì (băng gạc...).</summary>
+    public bool IsHealing => !IsFoodOrDrink && healAmount > 0f;
+
     public string ItemId => itemId;
 
     public string DisplayName => displayName;
@@ -168,6 +227,10 @@ public sealed class ZimboItemDefinition : ScriptableObject
                 case ZimboItemCategory.Tool:
                     return 1;
             }
+
+            // Tiền: một cục tiền chứa cả số tiền rơi ra.
+            if (isCurrency)
+                return 9999;
 
             if (IsAmmo)
             {

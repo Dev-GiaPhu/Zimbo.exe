@@ -63,6 +63,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [SerializeField] private ZimboKeyBindingPanel settingsPanel;
     [SerializeField] private ZimboMenuDialog dialog;
     [SerializeField] private ZimboInteractionPrompt interactionPrompt;
+    [SerializeField] private ZimboSurvivalHUD survivalHud;
 
     [Header("3. Connecting")]
 
@@ -823,6 +824,10 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         // Đặt đầu danh sách để luôn nằm dưới các màn hình Menu.
         interactionPrompt = ZimboInteractionPrompt.Build(ui, canvas);
         interactionPrompt.transform.SetAsFirstSibling();
+
+        // ---- HUD sinh tồn (Đói/Khát/Tiền/Đạn/Màn hình chết) ----
+        survivalHud = ZimboSurvivalHUD.Build(ui, canvas);
+        survivalHud.transform.SetSiblingIndex(1);
 
         inviteCodeColor = style.textHoverColor;
 

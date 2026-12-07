@@ -515,6 +515,24 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
         UpdateServerCombatState();
     }
 
+    /// <summary>
+    /// Server hồi sinh Player với tỉ lệ HP, giữ MaxHP.
+    /// </summary>
+    public void ReviveOnServer(float healthRatio)
+    {
+        if (!IsServer ||
+            !IsSpawned ||
+            !playerHealth)
+        {
+            return;
+        }
+
+        playerHealth.Revive(healthRatio);
+
+        PublishServerHealth();
+        UpdateServerCombatState();
+    }
+
     private static bool IsFinitePositive(float value)
     {
         return value > 0f &&

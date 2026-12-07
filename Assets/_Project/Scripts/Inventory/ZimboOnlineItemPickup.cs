@@ -540,6 +540,30 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         int originalAmount =
             item.Amount;
 
+        // Tiền: cộng vào ví, không chiếm ô túi đồ.
+        if (inventory.Database.TryGetItem(
+                item.ItemId,
+                out ZimboItemDefinition pickedDefinition) &&
+            pickedDefinition.IsCurrency)
+        {
+            ZimboOnlinePlayerSurvival survival =
+                GetComponent<ZimboOnlinePlayerSurvival>();
+
+            int coins = survival
+                ? item.TryCollectWholeServer(transform.position, radius)
+                : 0;
+
+            if (coins > 0)
+                survival.AddMoneyServer(coins);
+
+            PickupResultRpc(
+                (byte)(coins > 0 ? PickupResult.Success : PickupResult.Unavailable),
+                coins
+            );
+
+            return;
+        }
+
         int pickedAmount =
             item.TryPickupServer(
                 inventory,

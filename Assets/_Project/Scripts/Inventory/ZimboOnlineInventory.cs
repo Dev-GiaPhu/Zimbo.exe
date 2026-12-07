@@ -1069,6 +1069,18 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
     /// Thêm Item vào túi trên Server.
     /// Trả về số lượng thực tế đã thêm thành công.
     /// </summary>
+    private int AddCurrencyServer(int amount)
+    {
+        ZimboOnlinePlayerSurvival survival =
+            GetComponent<ZimboOnlinePlayerSurvival>();
+
+        if (!survival)
+            return 0;
+
+        survival.AddMoneyServer(amount);
+        return amount;
+    }
+
     public int TryAddItemServer(
         string itemId,
         int amount)
@@ -1086,6 +1098,10 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         {
             return 0;
         }
+
+        // Tiền không vào túi: cộng thẳng vào ví.
+        if (definition && definition.IsCurrency)
+            return AddCurrencyServer(amount);
 
         if (Encoding.UTF8.GetByteCount(itemId) > 60)
             return 0;
@@ -1189,6 +1205,10 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         {
             return 0;
         }
+
+        // Tiền không vào túi: cộng thẳng vào ví.
+        if (definition && definition.IsCurrency)
+            return AddCurrencyServer(amount);
 
         // Hotbar phải tiếp tục tuân theo phân loại
         // vũ khí, công cụ và vật phẩm sử dụng của GDD.

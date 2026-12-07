@@ -41,6 +41,12 @@ public class ZimboPlayerMovement : MonoBehaviour
     [SerializeField]
     private float moveSpeed = 4f;
 
+    /// <summary>
+    /// Hệ số tốc độ do hệ thống khác đặt trên Server
+    /// (đói/khát cạn, đang ăn uống...). 1 = bình thường.
+    /// </summary>
+    public float ExternalSpeedMultiplier { get; set; } = 1f;
+
     [Header("3. Cầm súng và bật lùi")]
 
     [Tooltip(
@@ -606,7 +612,8 @@ public class ZimboPlayerMovement : MonoBehaviour
         Vector3 velocity =
             movement *
             moveSpeed *
-            equippedSpeedMultiplier;
+            equippedSpeedMultiplier *
+            Mathf.Clamp(ExternalSpeedMultiplier, 0f, 2f);
 
         velocity +=
             CalculateRecoilVelocity(Time.deltaTime);

@@ -647,6 +647,38 @@ public class ZimboPlayerHealth :
         );
     }
 
+    /// <summary>
+    /// Hồi sinh Player với tỉ lệ HP (0-1).
+    /// Giữ nguyên MaxHP hiện tại (nâng cấp từ thẻ).
+    /// </summary>
+    public void Revive(float healthRatio)
+    {
+        if (IsOnlineClientReplica())
+            return;
+
+        if (!initialized)
+        {
+            InitializeForNewWorld();
+            return;
+        }
+
+        CurrentHealth = Mathf.Clamp(
+            MaxHealth * Mathf.Clamp01(healthRatio),
+            1f,
+            MaxHealth
+        );
+
+        isDead = false;
+
+        ClearRecentHits();
+        ApplyLifeState();
+
+        HealthChanged?.Invoke(
+            CurrentHealth,
+            MaxHealth
+        );
+    }
+
 #if UNITY_EDITOR
     [ContextMenu("Zimbo/Test HP/Take 25 Damage")]
     private void EditorTakeDamage()

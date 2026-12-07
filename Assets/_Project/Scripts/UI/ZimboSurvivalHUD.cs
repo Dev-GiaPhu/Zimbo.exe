@@ -1,0 +1,661 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// HUD sinh tồn của Player cục bộ:
+/// - Thanh Đói / Khát (nháy khi thấp), Tiền (nảy khi nhận + "+$").
+/// - Đạn: băng đạn / dự trữ, "RELOADING", "NO AMMO".
+/// - Thanh tiến trình ăn/uống, thông báo ngắn.
+/// - Viền tối dần khi Đói/Khát = 0.
+/// - Màn hình chết: Respawn / Revive Here ($).
+///
+/// Chỉ đọc dữ liệu đồng bộ từ Server, không đổi gameplay.
+/// Dựng sẵn trong prefab Menu trong World (ZimboPauseMenu.Build).
+/// </summary>
+[DisallowMultipleComponent]
+public sealed class ZimboSurvivalHUD : MonoBehaviour
+{
+    [Header("1. Liên kết (tự tạo khi dựng prefab)")]
+
+    [SerializeField] private CanvasGroup rootGroup;
+    [SerializeField] private Image hungerFill;
+    [SerializeField] private Image thirstFill;
+    [SerializeField] private RectTransform hungerRow;
+    [SerializeField] private RectTransform thirstRow;
+    [SerializeField] private TMP_Text moneyText;
+    [SerializeField] private RectTransform moneyRoot;
+    [SerializeField] private TMP_Text moneyGainText;
+    [SerializeField] private TMP_Text ammoText;
+    [SerializeField] private TMP_Text ammoStateText;
+    [SerializeField] private RectTransform ammoRoot;
+    [SerializeField] private CanvasGroup useGroup;
+    [SerializeField] private Image useFill;
+    [SerializeField] private TMP_Text useLabel;
+    [SerializeField] private TMP_Text toastText;
+    [SerializeField] private Image vignette;
+    [SerializeField] private CanvasGroup deathGroup;
+    [SerializeField] private TMP_Text deathTimerText;
+    [SerializeField] private Button respawnButton;
+    [SerializeField] private Button reviveButton;
+    [SerializeField] private TMP_Text reviveLabel;
+
+    [Header("2. Màu")]
+
+    [Tooltip("Màu thanh Đói.")]
+    [SerializeField]
+    private Color hungerColor = new Color(0.95f, 0.62f, 0.22f, 1f);
+
+    [Tooltip("Màu thanh Khát.")]
+    [SerializeField]
+    private Color thirstColor = new Color(0.3f, 0.7f, 1f, 1f);
+
+    [Tooltip("Màu cảnh báo khi chỉ số thấp.")]
+    [SerializeField]
+    private Color lowColor = new Color(1f, 0.25f, 0.2f, 1f);
+
+    [Tooltip("Dưới mức này (0-1) thanh bắt đầu nháy cảnh báo.")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float lowThreshold = 0.2f;
+
+    [Tooltip("Độ tối tối đa của viền khi Đói/Khát = 0.")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float starvingVignetteAlpha = 0.75f;
+
+    private ZimboOnlinePlayerSurvival bound;
+    private ZimboOnlineWeaponCombat combat;
+    private ZimboOnlineInventory inventory;
+    private int shownMoney = -1;
+    private float moneyPop;
+    private float gainTimer;
+    private float toastTimer;
+    private float vignetteAlpha;
+    private float deathAlpha;
+    private float ammoPop;
+    private int lastAmmo = -1;
+
+    private void Awake()
+    {
+        if (respawnButton)
+            respawnButton.onClick.AddListener(() => { if (bound) bound.RequestRespawn(); });
+
+        if (reviveButton)
+            reviveButton.onClick.AddListener(() => { if (bound) bound.RequestRevive(); });
+
+        if (vignette && !vignette.sprite)
+            vignette.sprite = CreateVignetteSprite();
+
+        SetGroup(deathGroup, 0f);
+        SetGroup(useGroup, 0f);
+
+        if (toastText)
+            toastText.alpha = 0f;
+
+        if (moneyGainText)
+            moneyGainText.alpha = 0f;
+    }
+
+    private void OnDisable()
+    {
+        Bind(null);
+    }
+
+    private void Bind(ZimboOnlinePlayerSurvival survival)
+    {
+        if (bound == survival)
+            return;
+
+        if (bound)
+        {
+            bound.UseFeedback -= OnUseFeedback;
+            bound.MoneyGained -= OnMoneyGained;
+        }
+
+        bound = survival;
+        combat = survival ? survival.GetComponent<ZimboOnlineWeaponCombat>() : null;
+        inventory = survival ? survival.GetComponent<ZimboOnlineInventory>() : null;
+        shownMoney = -1;
+
+        if (bound)
+        {
+            bound.UseFeedback += OnUseFeedback;
+            bound.MoneyGained += OnMoneyGained;
+        }
+    }
+
+    private void Update()
+    {
+        Bind(ZimboOnlinePlayerSurvival.Local);
+
+        float dt = Time.unscaledDeltaTime;
+
+        if (rootGroup)
+            rootGroup.alpha = Mathf.MoveTowards(rootGroup.alpha, bound ? 1f : 0f, dt * 4f);
+
+        if (!bound)
+            return;
+
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
+
+        UpdateBar(hungerFill, hungerRow, bound.Hunger01, hungerColor, pulse);
+        UpdateBar(thirstFill, thirstRow, bound.Thirst01, thirstColor, pulse);
+        UpdateMoney(dt);
+        UpdateAmmo(dt, pulse);
+        UpdateUse(dt);
+        UpdateToast(dt);
+        UpdateVignette(dt, pulse);
+        UpdateDeath(dt);
+    }
+
+    private void UpdateBar(Image fill, RectTransform row, float value, Color color, float pulse)
+    {
+        if (!fill)
+            return;
+
+        fill.fillAmount = Mathf.MoveTowards(fill.fillAmount, value, Time.unscaledDeltaTime * 0.8f);
+
+        bool low = value <= lowThreshold;
+        fill.color = low ? Color.Lerp(color, lowColor, pulse) : color;
+
+        if (row)
+        {
+            float shake = value <= 0f ? Mathf.Sin(Time.unscaledTime * 40f) * 2f : 0f;
+            row.localScale = Vector3.one * (low ? 1f + pulse * 0.04f : 1f);
+            row.localRotation = Quaternion.Euler(0f, 0f, shake * 0.4f);
+        }
+    }
+
+    private void UpdateMoney(float dt)
+    {
+        int money = bound.Money;
+
+        if (money != shownMoney)
+        {
+            if (shownMoney >= 0 && money > shownMoney)
+                moneyPop = 1f;
+
+            shownMoney = money;
+
+            if (moneyText)
+                moneyText.text = "$ " + money.ToString("N0");
+        }
+
+        moneyPop = Mathf.MoveTowards(moneyPop, 0f, dt * 3f);
+
+        if (moneyRoot)
+            moneyRoot.localScale = Vector3.one * (1f + EaseOutBack(moneyPop) * 0.25f);
+
+        if (moneyGainText)
+        {
+            gainTimer = Mathf.Max(0f, gainTimer - dt);
+            float t = gainTimer / 1.2f;
+            moneyGainText.alpha = Mathf.Clamp01(t * 2f);
+            moneyGainText.rectTransform.anchoredPosition = new Vector2(0f, -46f + (1f - t) * 26f);
+        }
+    }
+
+    private void OnMoneyGained(int amount)
+    {
+        gainTimer = 1.2f;
+
+        if (moneyGainText)
+            moneyGainText.text = "+$" + amount;
+    }
+
+    private void UpdateAmmo(float dt, float pulse)
+    {
+        if (!ammoRoot || !ammoText)
+            return;
+
+        bool hasGun = combat && combat.MagazineSize > 0;
+        ammoRoot.gameObject.SetActive(hasGun);
+
+        if (!hasGun)
+        {
+            lastAmmo = -1;
+            return;
+        }
+
+        int ammo = combat.CurrentAmmo;
+        int reserve = combat.ReserveAmmo;
+
+        if (lastAmmo >= 0 && ammo != lastAmmo)
+            ammoPop = 1f;
+
+        lastAmmo = ammo;
+        ammoPop = Mathf.MoveTowards(ammoPop, 0f, dt * 6f);
+        ammoRoot.localScale = Vector3.one * (1f + ammoPop * 0.08f);
+
+        ammoText.text = reserve >= 0
+            ? ammo + "<size=60%><color=#B9B29A> / " + reserve + "</color></size>"
+            : ammo + "<size=60%><color=#B9B29A> / " + combat.MagazineSize + "</color></size>";
+
+        ammoText.color = ammo <= 0 ? Color.Lerp(Color.white, lowColor, pulse) : Color.white;
+
+        if (ammoStateText)
+        {
+            if (combat.IsReloading)
+            {
+                ammoStateText.text = "RELOADING";
+                ammoStateText.color = new Color(1f, 0.85f, 0.35f, 0.5f + 0.5f * pulse);
+            }
+            else if (ammo <= 0 && reserve == 0)
+            {
+                ammoStateText.text = "NO AMMO";
+                ammoStateText.color = Color.Lerp(lowColor, Color.white, pulse * 0.4f);
+            }
+            else if (ammo <= 0)
+            {
+                ammoStateText.text = "PRESS R";
+                ammoStateText.color = new Color(1f, 1f, 1f, 0.5f + 0.5f * pulse);
+            }
+            else
+            {
+                ammoStateText.text = string.Empty;
+            }
+        }
+    }
+
+    private void UpdateUse(float dt)
+    {
+        bool using_ = bound.IsUsing && !bound.IsDead;
+
+        if (useGroup)
+            useGroup.alpha = Mathf.MoveTowards(useGroup.alpha, using_ ? 1f : 0f, dt * 8f);
+
+        if (!using_)
+            return;
+
+        if (useFill)
+            useFill.fillAmount = bound.UseProgress01;
+
+        if (useLabel)
+            useLabel.text = ItemName(bound.UsingItemId).ToUpperInvariant();
+    }
+
+    private void OnUseFeedback(ZimboOnlinePlayerSurvival.UseResult result, string itemId)
+    {
+        string name = ItemName(itemId);
+
+        switch (result)
+        {
+            case ZimboOnlinePlayerSurvival.UseResult.Healed:
+                ShowToast("+HP  " + name, new Color(0.5f, 1f, 0.55f));
+                ZimboVfx.Sparkle(bound.transform.position + Vector3.up, new Color(0.45f, 1f, 0.5f));
+                break;
+
+            case ZimboOnlinePlayerSurvival.UseResult.Finished:
+                ShowToast(name + "  consumed", new Color(1f, 0.85f, 0.45f));
+                ZimboVfx.Sparkle(bound.transform.position + Vector3.up, new Color(1f, 0.8f, 0.35f));
+                break;
+
+            case ZimboOnlinePlayerSurvival.UseResult.Cancelled:
+                ShowToast("Cancelled", new Color(0.8f, 0.78f, 0.7f));
+                break;
+
+            case ZimboOnlinePlayerSurvival.UseResult.StatFull:
+                ShowToast("Already full", new Color(1f, 0.6f, 0.45f));
+                break;
+        }
+    }
+
+    private void ShowToast(string text, Color color)
+    {
+        if (!toastText)
+            return;
+
+        toastText.text = text;
+        toastText.color = color;
+        toastTimer = 1.6f;
+    }
+
+    private void UpdateToast(float dt)
+    {
+        if (!toastText)
+            return;
+
+        toastTimer = Mathf.Max(0f, toastTimer - dt);
+        toastText.alpha = Mathf.Clamp01(toastTimer * 3f);
+        toastText.rectTransform.localScale = Vector3.one * (1f + Mathf.Clamp01((toastTimer - 1.45f) * 6f) * 0.2f);
+    }
+
+    private void UpdateVignette(float dt, float pulse)
+    {
+        if (!vignette)
+            return;
+
+        float target = 0f;
+
+        if (!bound.IsDead)
+        {
+            if (bound.Hunger01 <= 0f)
+                target += starvingVignetteAlpha * 0.5f;
+
+            if (bound.Thirst01 <= 0f)
+                target += starvingVignetteAlpha * 0.5f;
+
+            float lowest = Mathf.Min(bound.Hunger01, bound.Thirst01);
+
+            if (lowest > 0f && lowest < lowThreshold)
+                target = Mathf.Max(target, (1f - lowest / lowThreshold) * starvingVignetteAlpha * 0.3f);
+
+            if (target > 0f)
+                target *= 0.85f + 0.15f * pulse;
+        }
+
+        vignetteAlpha = Mathf.MoveTowards(vignetteAlpha, target, dt * 1.5f);
+        vignette.color = new Color(0.08f, 0f, 0f, vignetteAlpha);
+        vignette.enabled = vignetteAlpha > 0.001f;
+    }
+
+    private void UpdateDeath(float dt)
+    {
+        bool dead = bound.IsDead;
+        deathAlpha = Mathf.MoveTowards(deathAlpha, dead ? 1f : 0f, dt * (dead ? 1.5f : 4f));
+        SetGroup(deathGroup, deathAlpha);
+
+        if (!dead)
+            return;
+
+        float reviveLeft = bound.ReviveSecondsLeft;
+        bool canRevive = bound.CanRevive;
+
+        if (reviveButton)
+        {
+            reviveButton.gameObject.SetActive(reviveLeft > 0f);
+            reviveButton.interactable = canRevive;
+        }
+
+        if (reviveLabel)
+        {
+            reviveLabel.text = bound.Money >= bound.ReviveCost
+                ? "Revive Here  $" + bound.ReviveCost + "  (" + Mathf.CeilToInt(reviveLeft) + ")"
+                : "Need $" + bound.ReviveCost + " to revive";
+        }
+
+        if (deathTimerText)
+        {
+            float auto = bound.AutoRespawnSecondsLeft;
+            deathTimerText.text = auto > 0f
+                ? "Your items will drop here.  Auto respawn in " + Mathf.CeilToInt(auto)
+                : "Your items will drop here.";
+        }
+    }
+
+    private string ItemName(string itemId)
+    {
+        if (inventory &&
+            inventory.Database &&
+            !string.IsNullOrEmpty(itemId) &&
+            inventory.Database.TryGetItem(itemId, out ZimboItemDefinition item) &&
+            item)
+        {
+            return item.DisplayName;
+        }
+
+        return itemId ?? string.Empty;
+    }
+
+    private static void SetGroup(CanvasGroup group, float alpha)
+    {
+        if (!group)
+            return;
+
+        group.alpha = alpha;
+        bool visible = alpha > 0.5f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
+    }
+
+    private static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        float x = t - 1f;
+        return 1f + c3 * x * x * x + c1 * x * x;
+    }
+
+    private static Sprite CreateVignetteSprite()
+    {
+        const int size = 128;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f;
+                float dy = (y + 0.5f) / size * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy) / 1.41421f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, d));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+
+    // ==================================================
+    // DỰNG GIAO DIỆN (Editor)
+    // ==================================================
+
+    /// <summary>
+    /// Dựng HUD trong Canvas của Menu (gọi từ công cụ Editor).
+    /// </summary>
+    public static ZimboSurvivalHUD Build(ZimboMenuUIBuilder ui, RectTransform canvas)
+    {
+        ZimboGameMenuStyle style = ui.Style;
+
+        GameObject layer = new GameObject("SurvivalHUD", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup));
+        layer.transform.SetParent(canvas, false);
+        RectTransform layerRect = (RectTransform)layer.transform;
+        ZimboMenuUIBuilder.Stretch(layerRect);
+
+        Canvas layerCanvas = layer.GetComponent<Canvas>();
+        layerCanvas.overrideSorting = true;
+        layerCanvas.sortingOrder = 30;
+
+        ZimboSurvivalHUD hud = layer.AddComponent<ZimboSurvivalHUD>();
+        hud.rootGroup = layer.GetComponent<CanvasGroup>();
+        hud.rootGroup.alpha = 0f;
+        hud.rootGroup.blocksRaycasts = true;
+        hud.rootGroup.interactable = true;
+
+        // Viền tối (vẽ dưới cùng).
+        hud.vignette = NewImage("Vignette", layerRect, null, new Color(0f, 0f, 0f, 0f));
+        ZimboMenuUIBuilder.Stretch(hud.vignette.rectTransform);
+        hud.vignette.enabled = false;
+
+        // Đói / Khát: góc dưới trái, trên thanh HP.
+        hud.hungerRow = BuildBar(ui, layerRect, "FOOD", new Vector2(40f, 150f), hud.hungerColor, out hud.hungerFill);
+        hud.thirstRow = BuildBar(ui, layerRect, "WATER", new Vector2(40f, 104f), hud.thirstColor, out hud.thirstFill);
+
+        // Tiền: góc trên phải.
+        hud.moneyRoot = NewPanel(ui, layerRect, "Money", new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(260f, 64f), new Vector2(1f, 1f));
+        hud.moneyText = Label(ui, hud.moneyRoot, "$ 0", style.bodyFontSize, new Color(1f, 0.86f, 0.3f), TextAlignmentOptions.Center);
+        ZimboMenuUIBuilder.Stretch(hud.moneyText.rectTransform);
+        hud.moneyGainText = Label(ui, hud.moneyRoot, "+$0", style.smallFontSize, new Color(0.6f, 1f, 0.5f), TextAlignmentOptions.Center);
+        RectTransform gainRect = hud.moneyGainText.rectTransform;
+        gainRect.anchorMin = gainRect.anchorMax = new Vector2(0.5f, 0f);
+        gainRect.sizeDelta = new Vector2(240f, 40f);
+
+        // Đạn: góc dưới phải.
+        hud.ammoRoot = NewPanel(ui, layerRect, "Ammo", new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(300f, 96f), new Vector2(1f, 0f));
+        hud.ammoText = Label(ui, hud.ammoRoot, "0 / 0", style.headerFontSize, Color.white, TextAlignmentOptions.Center);
+        RectTransform ammoRect = hud.ammoText.rectTransform;
+        ZimboMenuUIBuilder.Stretch(ammoRect);
+        ammoRect.offsetMax = new Vector2(0f, -4f);
+        hud.ammoStateText = Label(ui, hud.ammoRoot, string.Empty, style.smallFontSize, Color.white, TextAlignmentOptions.Center);
+        RectTransform stateRect = hud.ammoStateText.rectTransform;
+        stateRect.anchorMin = stateRect.anchorMax = new Vector2(0.5f, 1f);
+        stateRect.sizeDelta = new Vector2(300f, 40f);
+        stateRect.anchoredPosition = new Vector2(0f, 24f);
+
+        // Tiến trình ăn/uống: dưới tâm màn hình.
+        GameObject useGo = new GameObject("UseProgress", typeof(RectTransform), typeof(CanvasGroup));
+        useGo.transform.SetParent(layerRect, false);
+        RectTransform useRect = (RectTransform)useGo.transform;
+        useRect.anchorMin = useRect.anchorMax = new Vector2(0.5f, 0.5f);
+        useRect.sizeDelta = new Vector2(320f, 70f);
+        useRect.anchoredPosition = new Vector2(0f, -120f);
+        hud.useGroup = useGo.GetComponent<CanvasGroup>();
+        hud.useGroup.blocksRaycasts = false;
+        hud.useLabel = Label(ui, useRect, "EATING", style.smallFontSize, style.textColor, TextAlignmentOptions.Center);
+        RectTransform useLabelRect = hud.useLabel.rectTransform;
+        useLabelRect.anchorMin = new Vector2(0f, 0.5f);
+        useLabelRect.anchorMax = new Vector2(1f, 1f);
+        useLabelRect.offsetMin = useLabelRect.offsetMax = Vector2.zero;
+        Image useBack = NewImage("Back", useRect, style.pixelSprite, new Color(0f, 0f, 0f, 0.7f));
+        RectTransform useBackRect = useBack.rectTransform;
+        useBackRect.anchorMin = new Vector2(0f, 0f);
+        useBackRect.anchorMax = new Vector2(1f, 0.4f);
+        useBackRect.offsetMin = useBackRect.offsetMax = Vector2.zero;
+        hud.useFill = NewImage("Fill", useBackRect, style.pixelSprite, new Color(0.95f, 0.8f, 0.35f));
+        MakeFill(hud.useFill, 3f);
+
+        // Thông báo ngắn.
+        hud.toastText = Label(ui, layerRect, string.Empty, style.bodyFontSize * 0.8f, Color.white, TextAlignmentOptions.Center);
+        RectTransform toastRect = hud.toastText.rectTransform;
+        toastRect.anchorMin = toastRect.anchorMax = new Vector2(0.5f, 0.5f);
+        toastRect.sizeDelta = new Vector2(800f, 60f);
+        toastRect.anchoredPosition = new Vector2(0f, -190f);
+
+        // Màn hình chết.
+        GameObject deathGo = new GameObject("DeathScreen", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+        deathGo.transform.SetParent(layerRect, false);
+        RectTransform deathRect = (RectTransform)deathGo.transform;
+        ZimboMenuUIBuilder.Stretch(deathRect);
+        Image deathBack = deathGo.GetComponent<Image>();
+        deathBack.color = new Color(0.18f, 0.01f, 0.02f, 0.72f);
+        hud.deathGroup = deathGo.GetComponent<CanvasGroup>();
+
+        TMP_Text died = Label(ui, deathRect, "YOU DIED", style.titleFontSize * 1.3f, new Color(0.95f, 0.2f, 0.18f), TextAlignmentOptions.Center);
+        died.font = ui.TitleFont;
+        RectTransform diedRect = died.rectTransform;
+        diedRect.anchorMin = diedRect.anchorMax = new Vector2(0.5f, 0.5f);
+        diedRect.sizeDelta = new Vector2(1200f, 160f);
+        diedRect.anchoredPosition = new Vector2(0f, 170f);
+
+        hud.deathTimerText = Label(ui, deathRect, string.Empty, style.smallFontSize, style.mutedTextColor, TextAlignmentOptions.Center);
+        RectTransform timerRect = hud.deathTimerText.rectTransform;
+        timerRect.anchorMin = timerRect.anchorMax = new Vector2(0.5f, 0.5f);
+        timerRect.sizeDelta = new Vector2(1200f, 50f);
+        timerRect.anchoredPosition = new Vector2(0f, 70f);
+
+        hud.reviveButton = ui.CreateButton(deathRect, "Revive Here", 620f);
+        RectTransform reviveRect = (RectTransform)hud.reviveButton.transform;
+        reviveRect.anchorMin = reviveRect.anchorMax = new Vector2(0.5f, 0.5f);
+        reviveRect.anchoredPosition = new Vector2(0f, -30f);
+        hud.reviveLabel = hud.reviveButton.GetComponentInChildren<TMP_Text>(true);
+
+        hud.respawnButton = ui.CreateButton(deathRect, "Respawn", 620f);
+        RectTransform respawnRect = (RectTransform)hud.respawnButton.transform;
+        respawnRect.anchorMin = respawnRect.anchorMax = new Vector2(0.5f, 0.5f);
+        respawnRect.anchoredPosition = new Vector2(0f, -130f);
+
+        hud.deathGroup.alpha = 0f;
+        hud.deathGroup.blocksRaycasts = false;
+        hud.deathGroup.interactable = false;
+
+        return hud;
+    }
+
+    private static RectTransform BuildBar(
+        ZimboMenuUIBuilder ui,
+        RectTransform parent,
+        string label,
+        Vector2 position,
+        Color color,
+        out Image fill)
+    {
+        ZimboGameMenuStyle style = ui.Style;
+        RectTransform row = NewPanel(ui, parent, "Bar_" + label, Vector2.zero, position, new Vector2(360f, 40f), new Vector2(0f, 0f));
+
+        TMP_Text text = Label(ui, row, label, style.smallFontSize * 0.75f, color, TextAlignmentOptions.Left);
+        RectTransform textRect = text.rectTransform;
+        textRect.anchorMin = new Vector2(0f, 0f);
+        textRect.anchorMax = new Vector2(0f, 1f);
+        textRect.sizeDelta = new Vector2(100f, 0f);
+        textRect.anchoredPosition = new Vector2(62f, 0f);
+
+        Image back = NewImage("Back", row, style.pixelSprite, new Color(0f, 0f, 0f, 0.6f));
+        RectTransform backRect = back.rectTransform;
+        backRect.anchorMin = new Vector2(0f, 0f);
+        backRect.anchorMax = new Vector2(1f, 1f);
+        backRect.offsetMin = new Vector2(118f, 10f);
+        backRect.offsetMax = new Vector2(-12f, -10f);
+
+        fill = NewImage("Fill", backRect, style.pixelSprite, color);
+        MakeFill(fill, 2f);
+        return row;
+    }
+
+    private static void MakeFill(Image fill, float inset)
+    {
+        RectTransform rect = fill.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(inset, inset);
+        rect.offsetMax = new Vector2(-inset, -inset);
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = 0;
+        fill.fillAmount = 1f;
+    }
+
+    private static RectTransform NewPanel(
+        ZimboMenuUIBuilder ui,
+        RectTransform parent,
+        string name,
+        Vector2 anchor,
+        Vector2 position,
+        Vector2 size,
+        Vector2 pivot)
+    {
+        Image image = NewImage(name, parent, null, new Color(0.05f, 0.04f, 0.05f, 0.78f));
+        ui.ApplySliced(image, ui.Style.panelSprite);
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = pivot;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+        return rect;
+    }
+
+    private static Image NewImage(string name, RectTransform parent, Sprite sprite, Color color)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static TMP_Text Label(
+        ZimboMenuUIBuilder ui,
+        RectTransform parent,
+        string text,
+        float size,
+        Color color,
+        TextAlignmentOptions alignment)
+    {
+        GameObject go = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+        tmp.font = ui.BodyFont;
+        tmp.text = text;
+        tmp.fontSize = size;
+        tmp.color = color;
+        tmp.alignment = alignment;
+        tmp.raycastTarget = false;
+        tmp.richText = true;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        return tmp;
+    }
+}

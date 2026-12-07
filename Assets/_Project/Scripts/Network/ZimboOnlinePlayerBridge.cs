@@ -158,6 +158,27 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     // Chỉ Server giữ mã phiên đã được chấp nhận.
     private string serverSessionToken;
 
+    /// <summary>
+    /// Mã phiên của Player trên Server (dùng làm khóa lưu
+    /// chỉ số theo Player). Null trên Client hoặc khi chưa đăng ký.
+    /// </summary>
+    public string ServerSessionToken => serverSessionToken;
+
+    /// <summary>
+    /// Server đưa Player tới vị trí mới qua Spawn Director
+    /// (chờ Chunk tải, tìm ô đi được). Dùng khi hồi sinh.
+    /// </summary>
+    public void RespawnAtServer(Vector3 requested)
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        ZimboOnlineWorldSpawnDirector.HoldPlayer(this);
+
+        if (!ZimboOnlineWorldSpawnDirector.RequestPlacement(this, requested, true))
+            RestoreServerPosition(requested);
+    }
+
     private bool inventorySessionBound;
 
     private void Awake()
@@ -636,11 +657,19 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                     ) * Time.deltaTime
                 );
 
-            transform.position = Vector3.Lerp(
-                transform.position,
-                authoritativePosition.Value,
-                interpolation
-            );
+            // Dịch chuyển xa (hồi sinh): đặt thẳng, không trượt.
+            if ((authoritativePosition.Value - transform.position).sqrMagnitude > 100f)
+            {
+                transform.position = authoritativePosition.Value;
+            }
+            else
+            {
+                transform.position = Vector3.Lerp(
+                    transform.position,
+                    authoritativePosition.Value,
+                    interpolation
+                );
+            }
         }
     }
 

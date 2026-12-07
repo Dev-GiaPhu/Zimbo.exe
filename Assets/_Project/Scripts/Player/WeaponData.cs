@@ -67,6 +67,14 @@ public class WeaponData : ScriptableObject
     [Min(0f)]
     public float reloadTime = 1.5f;
 
+    [Tooltip(
+        "Loại đạn súng dùng khi nạp đạn.\n" +
+        "Nạp đạn sẽ trừ Item đạn cùng loại trong túi đồ " +
+        "(hộp và thùng đạn đều được).\n" +
+        "None: không cần đạn trong túi (nạp vô hạn)."
+    )]
+    public ZimboAmmoType ammoType = ZimboAmmoType.None;
+
     [Tooltip("Số Projectile tạo ra mỗi phát.")]
     [Min(1)]
     public int projectilesPerShot = 1;
