@@ -67,7 +67,7 @@ public static class ZimboGameMenuSetupTools
 
     // Đổi khóa khi nâng cấp giao diện để công cụ tự chạy lại
     // trong phiên Editor đang mở.
-    private const string AutoSetupSessionKey = "Zimbo.Menu.AutoSetupDone.v5";
+    private const string AutoSetupSessionKey = "Zimbo.Menu.AutoSetupDone.v6";
 
     // ==================================================
     // TỰ TẠO MỘT LẦN
@@ -116,7 +116,8 @@ public static class ZimboGameMenuSetupTools
                 pausePrefab &&
                 (!pausePrefab.GetComponentInChildren<ZimboInteractionPrompt>(true) ||
                  !pausePrefab.GetComponentInChildren<ZimboSurvivalHUD>(true) ||
-                 !pausePrefab.GetComponentInChildren<ZimboProgressionHUD>(true));
+                 !pausePrefab.GetComponentInChildren<ZimboProgressionHUD>(true) ||
+                 !pausePrefab.GetComponentInChildren<ZimboCraftingHUD>(true));
         }
 
         if (!missing && !outdated)

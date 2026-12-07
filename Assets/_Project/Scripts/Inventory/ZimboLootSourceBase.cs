@@ -63,6 +63,19 @@ public abstract class ZimboLootSourceBase : MonoBehaviour
     [SerializeField]
     protected bool logLootSource = false;
 
+    [Tooltip(
+        "Số phút (thời gian chơi của World trên Server) trước khi " +
+        "nguồn này tự tái tạo sau khi bị phá/mở/sinh Loot.\n" +
+        "0 = không tái tạo (thùng Loot thường).\n" +
+        "Dùng cho cây, đá, kim loại khai thác được."
+    )]
+    [Min(0f)]
+    [SerializeField]
+    private float respawnMinutes = 0f;
+
+    public float RespawnSeconds => Mathf.Max(0f, respawnMinutes) * 60f;
+
+
     private static readonly HashSet<ZimboLootSourceBase> activeSources =
         new HashSet<ZimboLootSourceBase>();
 

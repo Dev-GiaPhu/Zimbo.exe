@@ -433,7 +433,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         }
 
         // Menu/Pause/Settings đang mở: không bắn, không nạp đạn.
-        if (ZimboInputBindings.GameplayInputBlocked)
+        if (ZimboInputBindings.GameplayInputBlocked ||
+            ZimboOnlinePlayerBuilder.LocalBuildModeActive)
             return true;
 
         ZimboOnlineInventoryUI ui =

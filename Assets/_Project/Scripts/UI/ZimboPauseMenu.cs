@@ -65,6 +65,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [SerializeField] private ZimboInteractionPrompt interactionPrompt;
     [SerializeField] private ZimboSurvivalHUD survivalHud;
     [SerializeField] private ZimboProgressionHUD progressionHud;
+    [SerializeField] private ZimboCraftingHUD craftingHud;
 
     [Header("3. Connecting")]
 
@@ -831,6 +832,8 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         survivalHud.transform.SetSiblingIndex(1);
         progressionHud = ZimboProgressionHUD.Build(ui, canvas);
         progressionHud.transform.SetSiblingIndex(2);
+        craftingHud = ZimboCraftingHUD.Build(ui, canvas);
+        craftingHud.transform.SetSiblingIndex(3);
 
         inviteCodeColor = style.textHoverColor;
 

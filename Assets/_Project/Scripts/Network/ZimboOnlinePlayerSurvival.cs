@@ -753,7 +753,8 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
 
         if (mouse == null ||
             !mouse.leftButton.wasPressedThisFrame ||
-            ZimboInputBindings.GameplayInputBlocked)
+            ZimboInputBindings.GameplayInputBlocked ||
+            ZimboOnlinePlayerBuilder.LocalBuildModeActive)
         {
             return;
         }

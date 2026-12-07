@@ -5,6 +5,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
@@ -57,9 +58,12 @@ public static class ZimboPropForge
     private const string BarrelPrefabPath = "Assets/_Project/Prefabs/Barrel_blue_1.prefab";
 
     private const string LootPropsGroup = "LootProps";
+    private const string ResourcePropsGroup = "ResourceProps";
+    private const string BuildPrefabFolder = "Assets/_Project/Prefabs/Build";
+    private const string BuildCatalogPath = "Assets/_Project/Resources/ZimboBuildCatalog.asset";
 
     // Đổi khi thay đổi model/atlas để tự dựng lại trong Editor đang mở.
-    private const int ForgeVersion = 1;
+    private const int ForgeVersion = 2;
     private const string SessionKey = "Zimbo.PropForge.Done.v1";
     private const string VersionPrefKey = "Zimbo.PropForge.Version";
 
@@ -88,6 +92,14 @@ public static class ZimboPropForge
     private const int TCardboardSide = 11;
     private const int TInterior = 12;
     private const int THandle = 13;
+    private const int TBark = 14;
+    private const int TLeaves = 15;
+    private const int TStone = 16;
+    private const int TStoneTop = 17;
+    private const int TScrap = 18;
+    private const int TRust = 19;
+    private const int TPlankWall = 20;
+    private const int TIron = 21;
 
     // ==================================================
     // TỰ CHẠY
@@ -183,6 +195,9 @@ public static class ZimboPropForge
             EnsureFolder(VfxTextureFolder);
             EnsureFolder(VfxMaterialFolder);
 
+            // Item nguyên liệu (gỗ, phế liệu, vải...) phải có trước Loot Table.
+            ZimboSurvivalSetupTools.RunSetup();
+
             Texture2D atlas = CreateAtlas();
             Material material = CreatePropMaterial(atlas);
 
@@ -190,11 +205,13 @@ public static class ZimboPropForge
             Dictionary<string, GameObject> prefabs = CreatePropPrefabs(material, tables);
 
             CreateVfxMaterials();
+            CreateBuildPieces(material);
 
             if (includeWorld)
             {
                 SetupExistingPrefabs(tables);
                 ScatterIntoChunks(prefabs, false);
+                ScatterResources(prefabs);
             }
 
             AssetDatabase.SaveAssets();
@@ -462,6 +479,108 @@ public static class ZimboPropForge
             return c;
         });
 
+        // 14. Vỏ cây: sọc dọc nâu sẫm.
+        PaintTile(pixels, TBark, random, (x, y, r) =>
+        {
+            Color c = Noise(Hex(0x5E3B22), r, 0.07f);
+
+            if (x % 4 == 1 || (x % 4 == 2 && r.NextDouble() < 0.4))
+                c = Color.Lerp(c, Hex(0x3A2414), 0.6f);
+
+            return c;
+        });
+
+        // 15. Lá cây: xanh nhiều sắc, đốm sáng.
+        PaintTile(pixels, TLeaves, random, (x, y, r) =>
+        {
+            double roll = r.NextDouble();
+            Color c = Noise(Hex(0x3F7A2E), r, 0.08f);
+
+            if (roll < 0.18)
+                c = Hex(0x5FA03E);
+            else if (roll < 0.32)
+                c = Hex(0x2C5A20);
+
+            return c;
+        });
+
+        // 16. Đá mặt bên: xám có vết nứt.
+        PaintTile(pixels, TStone, random, (x, y, r) =>
+        {
+            Color c = Noise(Hex(0x7A7A74), r, 0.08f);
+
+            if ((x + y * 3) % 13 == 0 || (x * 5 - y) % 17 == 0)
+                c = Hex(0x55554F);
+
+            return c;
+        });
+
+        // 17. Đá mặt trên: sáng hơn, rêu lấm tấm.
+        PaintTile(pixels, TStoneTop, random, (x, y, r) =>
+        {
+            Color c = Noise(Hex(0x8E8E86), r, 0.07f);
+
+            if (r.NextDouble() < 0.07)
+                c = Hex(0x5E7A3A);
+
+            return c;
+        });
+
+        // 18. Kim loại phế liệu: thép xám có đinh tán.
+        PaintTile(pixels, TScrap, random, (x, y, r) =>
+        {
+            Color c = Noise(Hex(0x8C969A), r, 0.06f);
+
+            if (y == 0 || y == 15 || x == 0 || x == 15)
+                c = Hex(0x5A6266);
+
+            if ((x == 2 || x == 13) && (y == 2 || y == 13))
+                c = Hex(0xD9D9C8);
+
+            return c;
+        });
+
+        // 19. Gỉ sét.
+        PaintTile(pixels, TRust, random, (x, y, r) =>
+        {
+            Color c = Noise(Hex(0x9A5A2E), r, 0.1f);
+
+            if (r.NextDouble() < 0.2)
+                c = Hex(0x6E3A1A);
+
+            return c;
+        });
+
+        // 20. Vách ván đứng (tường xây).
+        PaintTile(pixels, TPlankWall, random, (x, y, r) =>
+        {
+            Color baseColor = (x / 4) % 2 == 0 ? wood : Color.Lerp(wood, woodLight, 0.3f);
+
+            if (x % 4 == 0)
+                return woodDark;
+
+            Color c = Noise(baseColor, r, 0.06f);
+
+            if ((y == 2 || y == 13) && x % 4 == 2)
+                return Hex(0x3B3B3B);
+
+            return c;
+        });
+
+        // 21. Thép gia cố tối.
+        PaintTile(pixels, TIron, random, (x, y, r) =>
+        {
+            Color c = Noise(Hex(0x3E4448), r, 0.05f);
+
+            if (y % 8 == 0)
+                c = Hex(0x2A2E30);
+
+            if (x % 8 == 3 && y % 8 == 4)
+                c = Hex(0xB8B8A8);
+
+            return c;
+        });
+
         texture.SetPixels(pixels);
         texture.Apply();
 
@@ -716,6 +835,9 @@ public static class ZimboPropForge
         // Tỉ lệ xuất hiện khi rải vào Chunk.
         public int ScatterWeight;
 
+        // Tài nguyên khai thác: tự mọc lại sau số phút này (0 = không).
+        public float RespawnMinutes;
+
         public List<Cube> Body = new List<Cube>();
 
         // Chỉ vật chứa mở được: nắp/cửa đóng và mở.
@@ -736,7 +858,10 @@ public static class ZimboPropForge
             BuildAmmoBox(),
             BuildFoodBox(),
             BuildSupplyChest(),
-            BuildMedicalCabinet()
+            BuildMedicalCabinet(),
+            BuildTree(),
+            BuildRock(),
+            BuildScrapPile()
         };
 
         return cachedSpecs;
@@ -1283,6 +1408,9 @@ public static class ZimboPropForge
             SetInt(so, "debrisCount", spec.DebrisCount);
             SetFloat(so, "breakShake", spec.Shake);
 
+            if (spec.RespawnMinutes > 0f)
+                SetFloat(so, "respawnMinutes", spec.RespawnMinutes);
+
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, GetPrefabPath(spec));
@@ -1417,7 +1545,380 @@ public static class ZimboPropForge
             new LootRow("ITM_canned_soup", 4, 1, 2)
         });
 
+        // Tài nguyên khai thác (M5): luôn rơi đồ, không có lượt rỗng.
+        tables["Tree"] = CreateTable("LT_Tree", 0f, 1, 1, true, new[]
+        {
+            new LootRow("ITM_wood", 1, 3, 5)
+        });
+
+        tables["Rock"] = CreateTable("LT_Rock", 0f, 1, 2, true, new[]
+        {
+            new LootRow("ITM_rock", 4, 2, 4),
+            new LootRow("ITM_scrap_metal", 1, 1, 1)
+        });
+
+        tables["Scrap"] = CreateTable("LT_Scrap", 0f, 1, 2, true, new[]
+        {
+            new LootRow("ITM_scrap_metal", 4, 2, 3),
+            new LootRow("ITM_cloth", 2, 1, 2)
+        });
+
         return tables;
+    }
+
+    // ==================================================
+    // TÀI NGUYÊN KHAI THÁC (CÂY, ĐÁ, PHẾ LIỆU)
+    // ==================================================
+
+    private static PropSpec BuildTree()
+    {
+        PropSpec spec = new PropSpec
+        {
+            Id = "ResourceTree",
+            DisplayName = "Tree",
+            Access = ZimboLootContainer.AccessMode.Break,
+            Table = "Tree",
+            Health = 45f,
+            Surface = ZimboImpactSurfaceType.Wood,
+            Debris = new[] { Hex(0x5E3B22), Hex(0x3F7A2E), Hex(0x5FA03E) },
+            DebrisCount = 26,
+            Shake = 0.35f,
+            ScatterWeight = 0,
+            RespawnMinutes = 10f
+        };
+
+        List<Cube> c = spec.Body;
+
+        // Thân và rễ.
+        c.Add(new Cube(V(-2.5f, 0f, -2.5f), V(2.5f, 30f, 2.5f), TBark, TBark, TBark));
+        c.Add(new Cube(V(-4f, 0f, -1.5f), V(4f, 3f, 1.5f), TBark));
+        c.Add(new Cube(V(-1.5f, 0f, -4f), V(1.5f, 3f, 4f), TBark));
+
+        // Cành.
+        c.Add(new Cube(V(2f, 18f, -1f), V(8f, 20f, 1f), TBark).Rotate(Vector3.forward, 25f, V(2f, 19f, 0f)));
+
+        // Tán lá nhiều tầng kiểu khối.
+        c.Add(new Cube(V(-10f, 22f, -10f), V(10f, 32f, 10f), TLeaves));
+        c.Add(new Cube(V(-7f, 32f, -7f), V(7f, 39f, 7f), TLeaves));
+        c.Add(new Cube(V(-3.5f, 39f, -3.5f), V(3.5f, 43f, 3.5f), TLeaves));
+        c.Add(new Cube(V(6f, 18f, -5f), V(12f, 25f, 3f), TLeaves));
+        c.Add(new Cube(V(-12f, 25f, 2f), V(-6f, 30f, 8f), TLeaves));
+
+        return spec;
+    }
+
+    private static PropSpec BuildRock()
+    {
+        PropSpec spec = new PropSpec
+        {
+            Id = "ResourceRock",
+            DisplayName = "Rock",
+            Access = ZimboLootContainer.AccessMode.Break,
+            Table = "Rock",
+            Health = 60f,
+            Surface = ZimboImpactSurfaceType.Stone,
+            Debris = new[] { Hex(0x7A7A74), Hex(0x55554F), Hex(0x8E8E86) },
+            DebrisCount = 22,
+            Shake = 0.4f,
+            ScatterWeight = 0,
+            RespawnMinutes = 12f
+        };
+
+        List<Cube> c = spec.Body;
+
+        c.Add(new Cube(V(-8f, 0f, -6f), V(6f, 9f, 6f), TStone, TStoneTop, TStone));
+        c.Add(new Cube(V(-5f, 9f, -4f), V(3f, 13f, 3f), TStone, TStoneTop, TStone));
+        c.Add(new Cube(V(4f, 0f, -3f), V(10f, 6f, 4f), TStone, TStoneTop, TStone).Rotate(Vector3.up, 20f, V(7f, 0f, 0f)));
+        c.Add(new Cube(V(-11f, 0f, 1f), V(-6f, 4f, 6f), TStone, TStoneTop, TStone));
+
+        return spec;
+    }
+
+    private static PropSpec BuildScrapPile()
+    {
+        PropSpec spec = new PropSpec
+        {
+            Id = "ResourceScrap",
+            DisplayName = "Scrap Pile",
+            Access = ZimboLootContainer.AccessMode.Break,
+            Table = "Scrap",
+            Health = 40f,
+            Surface = ZimboImpactSurfaceType.Metal,
+            Debris = new[] { Hex(0x8C969A), Hex(0x9A5A2E), Hex(0x5A6266) },
+            DebrisCount = 20,
+            Shake = 0.35f,
+            ScatterWeight = 0,
+            RespawnMinutes = 15f
+        };
+
+        List<Cube> c = spec.Body;
+
+        c.Add(new Cube(V(-8f, 0f, -6f), V(8f, 4f, 6f), TRust, TScrap, TRust));
+        c.Add(new Cube(V(-7f, 4f, -5f), V(5f, 5f, 5f), TScrap).Rotate(Vector3.forward, 18f, V(-1f, 4.5f, 0f)));
+        c.Add(new Cube(V(-2f, 4f, -4f), V(7f, 5f, 3f), TRust).Rotate(Vector3.right, -22f, V(2.5f, 4.5f, 0f)));
+        c.Add(new Cube(V(-4f, 5f, -1f), V(-1f, 13f, 2f), TScrap).Rotate(Vector3.forward, -15f, V(-2.5f, 5f, 0.5f)));
+        c.Add(new Cube(V(3f, 4f, 1f), V(9f, 8f, 5f), TRust, TScrap, TRust));
+
+        return spec;
+    }
+
+    private static void ScatterResources(Dictionary<string, GameObject> prefabs)
+    {
+        if (!Directory.Exists(ChunkFolder))
+            return;
+
+        string[] ids = { "ResourceTree", "ResourceTree", "ResourceTree", "ResourceRock", "ResourceRock", "ResourceScrap" };
+
+        foreach (string path in Directory.GetFiles(ChunkFolder, "*.prefab"))
+        {
+            string assetPath = path.Replace('\\', '/');
+            GameObject contents = PrefabUtility.LoadPrefabContents(assetPath);
+
+            try
+            {
+                if (contents.transform.Find(ResourcePropsGroup))
+                    continue;
+
+                Transform group = new GameObject(ResourcePropsGroup).transform;
+                group.SetParent(contents.transform, false);
+                group.SetAsLastSibling();
+
+                List<Rect> blocked = CollectObstacles(contents.transform);
+                string chunkName = Path.GetFileNameWithoutExtension(assetPath);
+                Random random = new Random(StableHash(chunkName) ^ 0x5EED);
+
+                bool connector = chunkName.IndexOf("Connect", StringComparison.OrdinalIgnoreCase) >= 0;
+                int count = connector ? random.Next(1, 3) : random.Next(3, 6);
+                int placed = 0;
+
+                for (int attempt = 0; attempt < 400 && placed < count; attempt++)
+                {
+                    string id = ids[random.Next(0, ids.Length)];
+
+                    if (!prefabs.TryGetValue(id, out GameObject prefab) || !prefab)
+                        continue;
+
+                    Bounds bounds = GetPrefabBounds(prefab);
+                    float radius = Mathf.Min(Mathf.Max(bounds.extents.x, bounds.extents.z), 0.9f) + 0.3f;
+
+                    float x = Lerp(-6.3f, 6.3f, random);
+                    float z = Lerp(-6.3f, 6.3f, random);
+
+                    if (Mathf.Abs(x) < 1.8f && Mathf.Abs(z) < 1.8f)
+                        continue;
+
+                    Rect footprint = new Rect(x - radius, z - radius, radius * 2f, radius * 2f);
+
+                    if (Overlaps(footprint, blocked))
+                        continue;
+
+                    GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                    instance.transform.localPosition = new Vector3(x, 0f, z);
+                    instance.transform.localRotation = Quaternion.Euler(0f, random.Next(0, 4) * 90f + Lerp(-20f, 20f, random), 0f);
+                    instance.transform.localScale = Vector3.one * Lerp(0.85f, 1.15f, random);
+                    instance.name = id + "_" + placed;
+
+                    float gap = radius + 1f;
+                    blocked.Add(new Rect(x - gap, z - gap, gap * 2f, gap * 2f));
+                    placed++;
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(contents, assetPath);
+                Debug.Log("[Zimbo Props] " + chunkName + ": đặt " + placed + " tài nguyên khai thác.");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+        }
+    }
+
+    // ==================================================
+    // CÔNG TRÌNH XÂY ĐƯỢC (TƯỜNG, CỔNG)
+    // ==================================================
+
+    private sealed class BuildSpec
+    {
+        public string Id;
+        public string DisplayName;
+        public string ItemAsset;
+        public float Health;
+        public bool Gate;
+        public List<Cube> Body = new List<Cube>();
+        public List<Cube> Closed = new List<Cube>();
+        public List<Cube> Opened = new List<Cube>();
+    }
+
+    private static List<BuildSpec> GetBuildSpecs()
+    {
+        List<BuildSpec> specs = new List<BuildSpec>
+        {
+            BuildWall("WoodenWall", "Wooden Wall", "ITM_building_wooden_wall", 150f, false, false),
+            BuildWall("WoodenGate", "Wooden Gate", "ITM_building_wooden_gate", 120f, true, false),
+            BuildWall("ReinforcedWall", "Reinforced Wall", "ITM_building_reinforced_wooden_wall", 400f, false, true),
+            BuildWall("ReinforcedGate", "Reinforced Gate", "ITM_building_reinforced_wooden_gate", 320f, true, true)
+        };
+
+        return specs;
+    }
+
+    private static BuildSpec BuildWall(string id, string name, string item, float health, bool gate, bool reinforced)
+    {
+        BuildSpec spec = new BuildSpec { Id = id, DisplayName = name, ItemAsset = item, Health = health, Gate = gate };
+
+        // Hai cột hai đầu (luôn đứng yên).
+        foreach (float x in new[] { -16f, 12f })
+            spec.Body.Add(new Cube(V(x, 0f, -3.5f), V(x + 4f, 30f, 3.5f), TFrame));
+
+        List<Cube> panel = gate ? spec.Closed : spec.Body;
+
+        // Vách ván.
+        panel.Add(new Cube(V(-12f, 1f, -2f), V(12f, 27f, 2f), TPlankWall, TPlankTop, TFrame));
+
+        // Thanh ngang.
+        panel.Add(new Cube(V(-12f, 5f, -2.6f), V(12f, 7f, 2.6f), TFrame));
+        panel.Add(new Cube(V(-12f, 20f, -2.6f), V(12f, 22f, 2.6f), TFrame));
+
+        if (gate)
+        {
+            // Thanh chéo + tay nắm.
+            panel.Add(new Cube(V(-11f, 12f, -2.8f), V(11f, 14f, -2.2f), TFrame).Rotate(Vector3.forward, 40f, V(0f, 13f, -2.5f)));
+            panel.Add(new Cube(V(8f, 12f, -3.6f), V(10f, 15f, -2.4f), THandle));
+        }
+        else
+        {
+            // Mép trên răng cưa.
+            for (float x = -12f; x < 12f; x += 6f)
+                panel.Add(new Cube(V(x, 27f, -1.5f), V(x + 3f, 29f, 1.5f), TPlankTop));
+        }
+
+        if (reinforced)
+        {
+            panel.Add(new Cube(V(-12f, 9f, -3f), V(12f, 11f, 3f), TIron));
+            panel.Add(new Cube(V(-12f, 16f, -3f), V(12f, 18f, 3f), TIron));
+            panel.Add(new Cube(V(-6f, 2f, -2.9f), V(6f, 8f, -2.1f), TScrap));
+            panel.Add(new Cube(V(-4f, 22f, 2.1f), V(7f, 26f, 2.9f), TRust));
+        }
+
+        if (gate)
+        {
+            // Cánh cổng mở: xoay 90° quanh bản lề cột trái.
+            foreach (Cube cube in spec.Closed)
+            {
+                Cube open = cube.Clone();
+                open.RotationAxis = Vector3.up;
+                open.RotationAngle = cube.RotationAngle == 0f ? -90f : cube.RotationAngle;
+                open.RotationOrigin = V(-12f, 0f, 0f);
+
+                // Khối đã xoay sẵn (thanh chéo) giữ nguyên, chỉ xoay khối thẳng.
+                if (cube.RotationAngle == 0f)
+                    spec.Opened.Add(open);
+            }
+        }
+
+        return spec;
+    }
+
+    private static void CreateBuildPieces(Material material)
+    {
+        EnsureFolder(BuildPrefabFolder);
+
+        Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
+
+        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(MeshAssetPath))
+        {
+            if (asset is Mesh mesh)
+                meshes[mesh.name] = mesh;
+        }
+
+        List<(BuildSpec spec, GameObject prefab)> built = new List<(BuildSpec, GameObject)>();
+
+        foreach (BuildSpec spec in GetBuildSpecs())
+        {
+            Mesh body = GetOrBuildMesh("Build_" + spec.Id + "_Body", spec.Body, meshes);
+            Mesh closed = spec.Closed.Count > 0 ? GetOrBuildMesh("Build_" + spec.Id + "_Closed", spec.Closed, meshes) : null;
+            Mesh opened = spec.Opened.Count > 0 ? GetOrBuildMesh("Build_" + spec.Id + "_Opened", spec.Opened, meshes) : null;
+
+            string path = BuildPrefabFolder + "/PF_Build_" + spec.Id + ".prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+
+            if (!prefab)
+            {
+                GameObject root = new GameObject("PF_Build_" + spec.Id);
+
+                try
+                {
+                    root.layer = NavObstacleLayer;
+                    CreateMeshChild(root.transform, "Model", body, material);
+
+                    if (closed)
+                        CreateMeshChild(root.transform, "Closed", closed, material);
+
+                    if (opened)
+                        CreateMeshChild(root.transform, "Opened", opened, material).SetActive(false);
+
+                    Bounds bounds = body.bounds;
+
+                    if (closed)
+                        bounds.Encapsulate(closed.bounds);
+
+                    BoxCollider collider = root.AddComponent<BoxCollider>();
+                    collider.center = bounds.center;
+                    collider.size = bounds.size;
+
+                    NavMeshObstacle obstacle = root.AddComponent<NavMeshObstacle>();
+                    obstacle.shape = NavMeshObstacleShape.Box;
+                    obstacle.center = bounds.center;
+                    obstacle.size = bounds.size + new Vector3(0.1f, 0f, 0.1f);
+                    obstacle.carving = true;
+                    obstacle.carveOnlyStationary = true;
+
+                    ZimboImpactSurface surface = root.AddComponent<ZimboImpactSurface>();
+                    SerializedObject surfaceSo = new SerializedObject(surface);
+                    SetEnum(surfaceSo, "surfaceType", (int)ZimboImpactSurfaceType.Wood);
+                    surfaceSo.ApplyModifiedPropertiesWithoutUndo();
+
+                    prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+
+            built.Add((spec, prefab));
+        }
+
+        if (File.Exists(BuildCatalogPath))
+            return;
+
+        EnsureFolder("Assets/_Project/Resources");
+
+        ZimboBuildCatalog catalog = ScriptableObject.CreateInstance<ZimboBuildCatalog>();
+        AssetDatabase.CreateAsset(catalog, BuildCatalogPath);
+
+        SerializedObject so = new SerializedObject(catalog);
+        SerializedProperty pieces = so.FindProperty("pieces");
+
+        foreach ((BuildSpec spec, GameObject prefab) in built)
+        {
+            ZimboItemDefinition item = AssetDatabase.LoadAssetAtPath<ZimboItemDefinition>(ItemFolder + "/" + spec.ItemAsset + ".asset");
+
+            if (!item || !prefab)
+                continue;
+
+            pieces.arraySize++;
+            SerializedProperty piece = pieces.GetArrayElementAtIndex(pieces.arraySize - 1);
+            piece.FindPropertyRelative("displayName").stringValue = spec.DisplayName;
+            piece.FindPropertyRelative("item").objectReferenceValue = item;
+            piece.FindPropertyRelative("prefab").objectReferenceValue = prefab;
+            piece.FindPropertyRelative("maxHealth").floatValue = spec.Health;
+            piece.FindPropertyRelative("isGate").boolValue = spec.Gate;
+            piece.FindPropertyRelative("footprint").vector2Value = new Vector2(2f, 0.45f);
+        }
+
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(catalog);
     }
 
     /// <summary>

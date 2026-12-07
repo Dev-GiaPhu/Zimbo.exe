@@ -17,7 +17,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class ZimboSurvivalSetupTools
 {
-    private const string SessionKey = "Zimbo.Survival.AutoSetupDone.v2";
+    private const string SessionKey = "Zimbo.Survival.AutoSetupDone.v3";
     private const string PlayerPrefabPath = "Assets/_Project/Prefabs/ZimboOnlinePlayer.prefab";
     private const string WeaponFolder = "Assets/_Project/Weapon Data";
     private const string ItemFolder = "Assets/_Project/Data/Items/Definitions";
@@ -83,7 +83,27 @@ public static class ZimboSurvivalSetupTools
         if (card)
             changes += SetBool(card, "isUpgradeCard", true);
 
-        changes += RegisterInDatabase(water, coins, card);
+        // Nguyên liệu khai thác (M5).
+        ZimboItemDefinition wood = EnsureItem(
+            "ITM_wood", "material.wood", "Wood",
+            ZimboItemCategory.Material, "Chopped from trees. Used for building.",
+            DrawWood, ref changes);
+
+        ZimboItemDefinition scrap = EnsureItem(
+            "ITM_scrap_metal", "material.scrap_metal", "Scrap Metal",
+            ZimboItemCategory.Material, "Salvaged metal. Used for ammo and reinforcing.",
+            DrawScrap, ref changes);
+
+        ZimboItemDefinition cloth = EnsureItem(
+            "ITM_cloth", "material.cloth", "Cloth",
+            ZimboItemCategory.Material, "Old fabric. Used for bandages.",
+            DrawCloth, ref changes);
+
+        changes += RegisterInDatabase(water, coins, card, wood, scrap, cloth);
+        changes += AddLoot("LT_Default", cloth, 3, 1, 2);
+        changes += AddLoot("LT_Medical", cloth, 4, 1, 3);
+        changes += AddLoot("LT_Military", scrap, 3, 1, 3);
+        changes += EnsureRecipeBook(wood, scrap, cloth);
         changes += AddLoot("LT_Military", card, 1, 1, 1);
         changes += AddLoot("LT_Default", card, 1, 1, 1);
         changes += AddLoot("LT_Food", water, 5, 1, 2);
@@ -115,6 +135,12 @@ public static class ZimboSurvivalSetupTools
             if (!root.GetComponent<ZimboOnlinePlayerSurvival>())
             {
                 root.AddComponent<ZimboOnlinePlayerSurvival>();
+                dirty = true;
+            }
+
+            if (!root.GetComponent<ZimboOnlinePlayerBuilder>())
+            {
+                root.AddComponent<ZimboOnlinePlayerBuilder>();
                 dirty = true;
             }
 
@@ -359,6 +385,162 @@ public static class ZimboSurvivalSetupTools
 
         for (int y = 7; y <= 10; y++)
             Put(p, size, 6, y, shine);
+    }
+
+    // Khúc gỗ pixel: hai khúc nằm chồng, vân tròn ở đầu.
+    private static void DrawWood(Color32[] p, int size)
+    {
+        Color32 outline = new Color32(45, 25, 10, 255);
+        Color32 bark = new Color32(120, 75, 40, 255);
+        Color32 barkDark = new Color32(90, 55, 28, 255);
+        Color32 ring = new Color32(220, 180, 120, 255);
+        Color32 ringDark = new Color32(170, 120, 70, 255);
+
+        foreach (int baseY in new[] { 2, 8 })
+        {
+            int offset = baseY == 2 ? 0 : 2;
+
+            for (int y = baseY; y <= baseY + 5; y++)
+            {
+                for (int x = 1 + offset; x <= 13 + offset - 2; x++)
+                {
+                    bool edge = y == baseY || y == baseY + 5 || x == 1 + offset;
+                    Put(p, size, x, y, edge ? outline : ((x + y) % 3 == 0 ? barkDark : bark));
+                }
+
+                int endX = 13 + offset - 1;
+                Put(p, size, endX, y, y == baseY || y == baseY + 5 ? outline : ring);
+                Put(p, size, endX + 1, y, outline);
+            }
+
+            Put(p, size, 13 + offset - 1, baseY + 2, ringDark);
+            Put(p, size, 13 + offset - 1, baseY + 3, ringDark);
+        }
+    }
+
+    // Phế liệu kim loại: tấm thép gỉ cong, đinh ốc.
+    private static void DrawScrap(Color32[] p, int size)
+    {
+        Color32 outline = new Color32(25, 28, 30, 255);
+        Color32 steel = new Color32(140, 150, 155, 255);
+        Color32 steelDark = new Color32(95, 105, 110, 255);
+        Color32 rust = new Color32(170, 90, 45, 255);
+        Color32 bolt = new Color32(220, 220, 200, 255);
+
+        for (int y = 3; y <= 12; y++)
+        {
+            int shift = y / 3;
+
+            for (int x = 2 + shift; x <= 12 + shift / 2; x++)
+            {
+                bool edge = y == 3 || y == 12 || x == 2 + shift || x == 12 + shift / 2;
+                Color32 c = edge ? outline : (y > 8 ? steelDark : steel);
+
+                if (!edge && (x * 7 + y * 3) % 11 == 0)
+                    c = rust;
+
+                Put(p, size, x, y, c);
+            }
+        }
+
+        Put(p, size, 5, 10, bolt);
+        Put(p, size, 10, 10, bolt);
+        Put(p, size, 6, 5, bolt);
+        Put(p, size, 11, 5, bolt);
+    }
+
+    // Cuộn vải pixel.
+    private static void DrawCloth(Color32[] p, int size)
+    {
+        Color32 outline = new Color32(40, 35, 45, 255);
+        Color32 cloth = new Color32(200, 190, 170, 255);
+        Color32 fold = new Color32(160, 150, 135, 255);
+        Color32 stripe = new Color32(80, 120, 170, 255);
+
+        for (int y = 3; y <= 12; y++)
+        {
+            for (int x = 2; x <= 13; x++)
+            {
+                bool edge = y == 3 || y == 12 || x == 2 || x == 13;
+                Color32 c = edge ? outline : (x % 4 == 0 ? fold : cloth);
+
+                if (!edge && (y == 6 || y == 9))
+                    c = stripe;
+
+                Put(p, size, x, y, c);
+            }
+        }
+    }
+
+    // ==================================================
+    // CÔNG THỨC CHẾ TẠO
+    // ==================================================
+
+    private const string RecipeBookPath = "Assets/_Project/Resources/ZimboRecipeBook.asset";
+
+    private static ZimboItemDefinition Item(string assetName)
+    {
+        return AssetDatabase.LoadAssetAtPath<ZimboItemDefinition>(ItemFolder + "/" + assetName + ".asset");
+    }
+
+    /// <summary>
+    /// Tạo sổ công thức nếu chưa có. Đã có thì giữ nguyên (đã cân bằng tay).
+    /// </summary>
+    private static int EnsureRecipeBook(ZimboItemDefinition wood, ZimboItemDefinition scrap, ZimboItemDefinition cloth)
+    {
+        if (File.Exists(RecipeBookPath) || !wood || !scrap || !cloth)
+            return 0;
+
+        if (!AssetDatabase.IsValidFolder("Assets/_Project/Resources"))
+            AssetDatabase.CreateFolder("Assets/_Project", "Resources");
+
+        ZimboItemDefinition rock = Item("ITM_rock");
+
+        ZimboRecipeBook book = ScriptableObject.CreateInstance<ZimboRecipeBook>();
+        AssetDatabase.CreateAsset(book, RecipeBookPath);
+
+        SerializedObject so = new SerializedObject(book);
+        SerializedProperty list = so.FindProperty("recipes");
+
+        void Add(ZimboItemDefinition result, int amount, params (ZimboItemDefinition item, int amount)[] ingredients)
+        {
+            if (!result)
+                return;
+
+            list.arraySize++;
+            SerializedProperty recipe = list.GetArrayElementAtIndex(list.arraySize - 1);
+            recipe.FindPropertyRelative("result").objectReferenceValue = result;
+            recipe.FindPropertyRelative("resultAmount").intValue = amount;
+
+            SerializedProperty parts = recipe.FindPropertyRelative("ingredients");
+            parts.arraySize = 0;
+
+            foreach ((ZimboItemDefinition item, int count) in ingredients)
+            {
+                if (!item)
+                    continue;
+
+                parts.arraySize++;
+                SerializedProperty part = parts.GetArrayElementAtIndex(parts.arraySize - 1);
+                part.FindPropertyRelative("item").objectReferenceValue = item;
+                part.FindPropertyRelative("amount").intValue = count;
+            }
+        }
+
+        Add(Item("ITM_bandage"), 1, (cloth, 2));
+        Add(Item("ITM_first_aid_kit_white"), 1, (Item("ITM_bandage"), 2), (cloth, 1));
+        Add(Item("ITM_building_wooden_wall"), 1, (wood, 4));
+        Add(Item("ITM_building_wooden_gate"), 1, (wood, 3), (scrap, 1));
+        Add(Item("ITM_building_reinforced_wooden_wall"), 1, (Item("ITM_building_wooden_wall"), 1), (scrap, 3), (rock, 2));
+        Add(Item("ITM_building_reinforced_wooden_gate"), 1, (Item("ITM_building_wooden_gate"), 1), (scrap, 3));
+        Add(Item("ITM_bat"), 1, (wood, 3));
+        Add(Item("ITM_ammo_box_blue"), 10, (scrap, 2), (rock, 1));
+        Add(Item("ITM_ammo_box_green"), 10, (scrap, 3), (rock, 1));
+        Add(Item("ITM_ammo_box_red"), 6, (scrap, 3), (cloth, 1));
+
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(book);
+        return 1;
     }
 
     // Thẻ nâng cấp pixel: khung tím, ngôi sao vàng ở giữa.

@@ -52,6 +52,12 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
     [SerializeField]
     private int xpReward = 10;
 
+    /// <summary>Server: các Zimbo đang tồn tại (công trình, Blood Moon...).</summary>
+    public static readonly List<ZimboOnlineEnemyBridge> ServerActive =
+        new List<ZimboOnlineEnemyBridge>();
+
+    public bool IsDeadSynced => syncedDead.Value;
+
     public float MoneyDropChance => moneyDropChance;
 
     public int XpReward => xpReward;
@@ -306,6 +312,9 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        if (IsServer && !ServerActive.Contains(this))
+            ServerActive.Add(this);
+
         ResolveReferences();
         BuildSpriteTable();
 
@@ -686,6 +695,8 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        ServerActive.Remove(this);
+
         if (IsServer && health)
         {
             health.Died -= OnServerDied;

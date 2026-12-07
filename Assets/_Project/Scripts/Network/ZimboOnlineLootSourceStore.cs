@@ -33,12 +33,14 @@ public sealed class ZimboOnlineLootSourceStore :
     {
         public string key;
         public int state;
+        public double releasedAt;
     }
 
     [Serializable]
     private sealed class SourceDocument
     {
         public int version = 1;
+        public double playClock;
 
         public List<SourceEntry> entries =
             new List<SourceEntry>();
@@ -134,6 +136,12 @@ public sealed class ZimboOnlineLootSourceStore :
     private bool clientHasFullState;
     private float nextClientRequestTime;
     private float nextProcessTime;
+
+    // Đồng hồ thời gian chơi của World (Server) để tái tạo tài nguyên.
+    private double playClock;
+
+    private readonly Dictionary<string, double> releasedAt =
+        new Dictionary<string, double>(StringComparer.Ordinal);
 
     private static bool applicationQuitting;
 
@@ -296,10 +304,41 @@ public sealed class ZimboOnlineLootSourceStore :
         ZimboLootSourceState state)
     {
         serverStates[key] = state;
+        releasedAt[key] = playClock;
 
         ApplyStateToSources(key, state);
 
         BroadcastDelta(key, state);
+    }
+
+    /// <summary>
+    /// Server: đủ thời gian thì đưa nguồn về trạng thái ban đầu
+    /// (cây mọc lại, đá/kim loại xuất hiện lại) và báo mọi Client.
+    /// </summary>
+    private void TryRespawnServer(ZimboLootSourceBase source)
+    {
+        string key = source.SourceKey;
+
+        if (!releasedAt.TryGetValue(key, out double at))
+        {
+            // Save cũ chưa có mốc thời gian: bắt đầu đếm từ bây giờ.
+            releasedAt[key] = playClock;
+            return;
+        }
+
+        if (playClock - at < source.RespawnSeconds)
+            return;
+
+        serverStates.Remove(key);
+        releasedAt.Remove(key);
+
+        ApplyStateToSources(key, ZimboLootSourceState.Untouched);
+        BroadcastDelta(key, ZimboLootSourceState.Untouched);
+
+        if (source is ZimboLootContainer container)
+            container.ResetHealthServer();
+
+        ZimboVfx.Dust(source.transform.position, new Color(0.6f, 0.75f, 0.45f));
     }
 
     private void ApplyStateToSources(
@@ -366,6 +405,9 @@ public sealed class ZimboOnlineLootSourceStore :
 
         UpdateMessaging();
 
+        if (IsRunningServer())
+            playClock += Time.unscaledDeltaTime;
+
         bool server = IsRunningServer();
 
         if (server)
@@ -417,6 +459,14 @@ public sealed class ZimboOnlineLootSourceStore :
 
                 if (source.AppliedState != state)
                     source.ApplyState(state);
+
+                // Tài nguyên tái tạo (cây, đá, kim loại...).
+                if (serverReady &&
+                    state != ZimboLootSourceState.Untouched &&
+                    source.RespawnSeconds > 0f)
+                {
+                    TryRespawnServer(source);
+                }
             }
 
             if (!serverReady ||
@@ -1277,7 +1327,7 @@ public sealed class ZimboOnlineLootSourceStore :
 
     public string CaptureWorldState()
     {
-        SourceDocument document = new SourceDocument();
+        SourceDocument document = new SourceDocument { playClock = playClock };
 
         foreach (var pair in serverStates)
         {
@@ -1285,7 +1335,8 @@ public sealed class ZimboOnlineLootSourceStore :
                 new SourceEntry
                 {
                     key = pair.Key,
-                    state = (int)pair.Value
+                    state = (int)pair.Value,
+                    releasedAt = releasedAt.TryGetValue(pair.Key, out double at) ? at : 0d
                 }
             );
         }
@@ -1347,6 +1398,12 @@ public sealed class ZimboOnlineLootSourceStore :
         foreach (var pair in validated)
             serverStates.Add(pair.Key, pair.Value);
 
+        releasedAt.Clear();
+        playClock = Math.Max(0d, document.playClock);
+
+        foreach (SourceEntry entry in document.entries)
+            releasedAt[entry.key] = entry.releasedAt;
+
         OnWorldStateReplaced();
 
         if (logLootStore)
@@ -1362,6 +1419,8 @@ public sealed class ZimboOnlineLootSourceStore :
     public void InitializeForNewWorld()
     {
         serverStates.Clear();
+        releasedAt.Clear();
+        playClock = 0d;
 
         OnWorldStateReplaced();
 
