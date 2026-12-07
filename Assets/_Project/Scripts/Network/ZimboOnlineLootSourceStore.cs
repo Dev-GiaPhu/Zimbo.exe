@@ -90,6 +90,7 @@ public sealed class ZimboOnlineLootSourceStore :
     private const string RequestMessage = "Zimbo.Loot.Request";
     private const string FullStateMessage = "Zimbo.Loot.Full";
     private const string DeltaMessage = "Zimbo.Loot.Delta";
+    private const string HitMessage = "Zimbo.Loot.Hit";
 
     // Giới hạn kỹ thuật bảo vệ dữ liệu mạng/Save lỗi.
     private const int MaxKeyBytes = 120;
@@ -316,7 +317,8 @@ public sealed class ZimboOnlineLootSourceStore :
                     key,
                     StringComparison.Ordinal))
             {
-                source.ApplyState(state);
+                // Đổi trạng thái trong lúc chơi: phát hiệu ứng.
+                source.ApplyState(state, true);
             }
         }
     }
@@ -570,7 +572,11 @@ public sealed class ZimboOnlineLootSourceStore :
         }
 
         if (!container.ConsumeHealthServer(damage))
+        {
+            // Chưa vỡ: báo cho mọi máy để rung, chớp sáng.
+            BroadcastHit(container, sourcePosition);
             return;
+        }
 
         ReleaseContainerServer(
             container,
@@ -917,6 +923,11 @@ public sealed class ZimboOnlineLootSourceStore :
                     DeltaMessage,
                     OnDeltaMessage
                 );
+
+                messaging.RegisterNamedMessageHandler(
+                    HitMessage,
+                    OnHitMessage
+                );
             }
         }
 
@@ -1066,6 +1077,105 @@ public sealed class ZimboOnlineLootSourceStore :
                     writer,
                     NetworkDelivery.ReliableFragmentedSequenced
                 );
+            }
+        }
+    }
+
+    // ==================================================
+    // HIỆU ỨNG TRÚNG ĐÒN (CHỈ HÌNH ẢNH, KHÔNG LƯU)
+    // ==================================================
+
+    /// <summary>
+    /// Vật chứa trúng đòn nhưng chưa vỡ
+    /// (vật chứa, % HP còn lại 0..1, vị trí nguồn đòn).
+    /// Phát trên Server/Host và mọi Client.
+    /// </summary>
+    public static event Action<ZimboLootContainer, float, Vector3> ContainerHit;
+
+    private void BroadcastHit(
+        ZimboLootContainer container,
+        Vector3 sourcePosition)
+    {
+        float fraction = container.HealthFraction;
+
+        // Host / Server có màn hình: phát ngay tại chỗ.
+        ContainerHit?.Invoke(container, fraction, sourcePosition);
+
+        NetworkManager network =
+            NetworkManager.Singleton;
+
+        if (!IsRunningServer() ||
+            network.CustomMessagingManager == null)
+        {
+            return;
+        }
+
+        string key = container.SourceKey;
+
+        int size =
+            32 + Encoding.UTF8.GetByteCount(key) * 2;
+
+        foreach (ulong clientId in network.ConnectedClientsIds)
+        {
+            if (clientId == network.LocalClientId)
+                continue;
+
+            using (FastBufferWriter writer =
+                new FastBufferWriter(size, Allocator.Temp))
+            {
+                writer.WriteValueSafe(key);
+                writer.WriteValueSafe((byte)Mathf.RoundToInt(fraction * 255f));
+                writer.WriteValueSafe(sourcePosition);
+
+                // Hiệu ứng: mất gói cũng không sao.
+                network.CustomMessagingManager.SendNamedMessage(
+                    HitMessage,
+                    clientId,
+                    writer,
+                    NetworkDelivery.Unreliable
+                );
+            }
+        }
+    }
+
+    private void OnHitMessage(
+        ulong senderClientId,
+        FastBufferReader reader)
+    {
+        if (senderClientId != NetworkManager.ServerClientId ||
+            IsRunningServer())
+        {
+            return;
+        }
+
+        string key;
+        byte fraction;
+        Vector3 sourcePosition;
+
+        try
+        {
+            reader.ReadValueSafe(out key);
+            reader.ReadValueSafe(out fraction);
+            reader.ReadValueSafe(out sourcePosition);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        if (!IsValidKey(key))
+            return;
+
+        foreach (ZimboLootSourceBase source in
+            ZimboLootSourceBase.ActiveSources)
+        {
+            if (source is ZimboLootContainer container &&
+                container &&
+                container.HasSourceKey &&
+                string.Equals(container.SourceKey, key, StringComparison.Ordinal))
+            {
+                ContainerHit?.Invoke(container, fraction / 255f, sourcePosition);
+                return;
             }
         }
     }
@@ -1319,6 +1429,10 @@ public sealed class ZimboOnlineLootSourceStore :
 
             registeredMessaging.UnregisterNamedMessageHandler(
                 DeltaMessage
+            );
+
+            registeredMessaging.UnregisterNamedMessageHandler(
+                HitMessage
             );
         }
 

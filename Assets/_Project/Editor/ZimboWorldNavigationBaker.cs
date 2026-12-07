@@ -16,6 +16,45 @@ public sealed class ZimboWorldNavigationBaker : EditorWindow
     private ZimboWorldChunkManager manager;
     private ZimboWorldNavigation navigation;
 
+    // Bake từ công cụ khác (không hiện hộp thoại).
+    private bool silent;
+
+    /// <summary>
+    /// Bake lại Navigation bằng Chunk Manager và World Navigation
+    /// trong Scene đang mở, dùng thông số mặc định của cửa sổ.
+    /// Trả về false nếu Scene đang mở không có hai đối tượng này.
+    /// </summary>
+    public static bool BakeWithOpenScene()
+    {
+        ZimboWorldChunkManager sceneManager =
+            FindFirstObjectByType<ZimboWorldChunkManager>();
+
+        ZimboWorldNavigation sceneNavigation =
+            FindFirstObjectByType<ZimboWorldNavigation>();
+
+        if (!sceneManager || !sceneNavigation)
+            return false;
+
+        ZimboWorldNavigationBaker baker =
+            CreateInstance<ZimboWorldNavigationBaker>();
+
+        baker.hideFlags = HideFlags.HideAndDontSave;
+        baker.manager = sceneManager;
+        baker.navigation = sceneNavigation;
+        baker.silent = true;
+
+        try
+        {
+            baker.BakeAll();
+        }
+        finally
+        {
+            DestroyImmediate(baker);
+        }
+
+        return true;
+    }
+
     private float cellSize = 0.5f;
     private float agentRadius = 0.25f;
     private float agentHeight = 1.2f;
@@ -441,6 +480,9 @@ public sealed class ZimboWorldNavigationBaker : EditorWindow
             " loại Chunk Navigation.",
             navigation
         );
+
+        if (silent)
+            return;
 
         EditorUtility.DisplayDialog(
             "Zimbo Navigation",

@@ -112,9 +112,22 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         }
     }
 
+    /// <summary>
+    /// Bộ nhặt đồ của Player do máy này điều khiển
+    /// (gợi ý phím tương tác dùng để hiển thị).
+    /// </summary>
+    public static ZimboOnlineItemPickup Local { get; private set; }
+
+    /// <summary>Player của bộ nhặt đồ này đã chết.</summary>
+    public bool IsOwnerDead =>
+        playerHealth && playerHealth.IsDead;
+
     public override void OnNetworkSpawn()
     {
         ResolveReferences();
+
+        if (IsClient && IsOwner)
+            Local = this;
 
         nextLocalPickupTime = 0f;
         nextServerPickupTime = 0f;
@@ -131,6 +144,9 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        if (Local == this)
+            Local = null;
+
         nearbyItems.Clear();
         serverNearbyItems.Clear();
     }

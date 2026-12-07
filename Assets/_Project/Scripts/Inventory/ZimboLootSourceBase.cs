@@ -296,9 +296,37 @@ public abstract class ZimboLootSourceBase : MonoBehaviour
     /// </summary>
     public void ApplyState(ZimboLootSourceState state)
     {
+        ApplyState(state, false);
+    }
+
+    /// <summary>
+    /// live = true: trạng thái vừa đổi trong lúc chơi (bị
+    /// phá, được mở ngay lúc này), không phải đọc từ Save hay
+    /// đồng bộ ban đầu. Dùng để phát hiệu ứng.
+    /// </summary>
+    public void ApplyState(ZimboLootSourceState state, bool live)
+    {
+        ZimboLootSourceState previous = AppliedState;
+
         AppliedState = state;
+
+        // Phát hiệu ứng TRƯỚC khi ẩn vật thể (khi vỡ), để
+        // hiệu ứng còn đọc được vị trí, kích thước hiển thị.
+        if (live && previous != state)
+            LiveStateChanged?.Invoke(this, previous, state);
+
         OnStateApplied(state);
     }
+
+    /// <summary>
+    /// Nguồn Loot đổi trạng thái trong lúc chơi
+    /// (nguồn, trạng thái cũ, trạng thái mới).
+    /// Hiệu ứng hình ảnh đăng ký sự kiện này.
+    /// </summary>
+    public static event System.Action<
+        ZimboLootSourceBase,
+        ZimboLootSourceState,
+        ZimboLootSourceState> LiveStateChanged;
 
     protected abstract void OnStateApplied(
         ZimboLootSourceState state);

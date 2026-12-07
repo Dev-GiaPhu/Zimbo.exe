@@ -136,6 +136,45 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
     [SerializeField]
     private GameObject[] showWhenOpened;
 
+    [Header("5. Hiển thị và hiệu ứng")]
+
+    [Tooltip(
+        "Tên hiện trong gợi ý phím, ví dụ \"[F] Open Supply Crate\".\n" +
+        "Chữ tiếng Anh. Để trống: \"Container\"."
+    )]
+    [SerializeField]
+    private string displayName = "Container";
+
+    [Tooltip(
+        "Màu các mảnh vỡ văng ra khi vật chứa bị phá.\n" +
+        "Để trống: dùng màu gỗ mặc định."
+    )]
+    [SerializeField]
+    private Color[] debrisColors = new Color[0];
+
+    [Tooltip("Số mảnh vỡ văng ra khi bị phá.")]
+    [SerializeField]
+    [Range(0, 64)]
+    private int debrisCount = 16;
+
+    [Tooltip("Độ mạnh rung màn hình khi vật chứa vỡ (0 = tắt).")]
+    [SerializeField]
+    [Range(0f, 1f)]
+    private float breakShake = 0.35f;
+
+    public string DisplayName =>
+        string.IsNullOrWhiteSpace(displayName) ? "Container" : displayName;
+
+    public Color[] DebrisColors => debrisColors;
+
+    public int DebrisCount => debrisCount;
+
+    public float BreakShake => breakShake;
+
+    /// <summary>% HP còn lại (0..1). Chỉ chính xác trên Server.</summary>
+    public float HealthFraction =>
+        Mathf.Clamp01(CurrentHealth / Mathf.Max(0.01f, maxHealth));
+
     private static readonly List<ZimboLootContainer> activeContainers =
         new List<ZimboLootContainer>();
 

@@ -62,6 +62,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [SerializeField] private GameObject pauseScreen;
     [SerializeField] private ZimboKeyBindingPanel settingsPanel;
     [SerializeField] private ZimboMenuDialog dialog;
+    [SerializeField] private ZimboInteractionPrompt interactionPrompt;
 
     [Header("3. Connecting")]
 
@@ -817,6 +818,11 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         settingsPanel = ZimboKeyBindingPanel.Build(ui, canvas);
         dialog = ZimboMenuDialog.Build(ui, canvas);
         settingsPanel.SetDialog(dialog);
+
+        // ---- Gợi ý phím tương tác ([F] Open ...) ----
+        // Đặt đầu danh sách để luôn nằm dưới các màn hình Menu.
+        interactionPrompt = ZimboInteractionPrompt.Build(ui, canvas);
+        interactionPrompt.transform.SetAsFirstSibling();
 
         inviteCodeColor = style.textHoverColor;
 
