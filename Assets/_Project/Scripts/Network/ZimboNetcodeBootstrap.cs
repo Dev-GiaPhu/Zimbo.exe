@@ -178,6 +178,13 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
     public NetworkManager Manager => networkManager;
 
     /// <summary>
+    /// Client đang chờ tự kết nối lại (Menu không báo
+    /// mất kết nối trong lúc này).
+    /// </summary>
+    public bool IsReconnectPending =>
+        reconnectPending && wantsClientConnection;
+
+    /// <summary>
     /// Bật/tắt giao diện OnGUI kiểm thử.
     /// Menu Game tắt giao diện này khi đang hoạt động.
     /// </summary>
@@ -234,7 +241,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
                 !saveSystem.PrepareDedicatedServerNewWorld(
                     newWorldName))
             {
-                status = "Không thể tạo World mới.";
+                status = "Could not create the new world.";
                 return false;
             }
 
@@ -247,7 +254,7 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
 
         return StartDedicatedServer();
 #else
-        status = "Bản build này không chạy được Server.";
+        status = "This build cannot run a server.";
         return false;
 #endif
     }

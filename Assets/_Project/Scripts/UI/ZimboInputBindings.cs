@@ -111,6 +111,14 @@ public static class ZimboInputBindings
             Mathf.Max(0, gameplayBlockCount - 1);
     }
 
+    /// <summary>
+    /// Xóa mọi cờ chặn khi đổi Scene (Menu cũ đã bị hủy).
+    /// </summary>
+    public static void ClearGameplayBlocks()
+    {
+        gameplayBlockCount = 0;
+    }
+
     // ==================================================
     // MẶC ĐỊNH
     // ==================================================
@@ -163,19 +171,20 @@ public static class ZimboInputBindings
     {
         switch (action)
         {
-            case ZimboInputAction.MoveUp: return "Đi lên";
-            case ZimboInputAction.MoveDown: return "Đi xuống";
-            case ZimboInputAction.MoveLeft: return "Sang trái";
-            case ZimboInputAction.MoveRight: return "Sang phải";
-            case ZimboInputAction.Interact: return "Nhặt / Tương tác";
-            case ZimboInputAction.Reload: return "Nạp đạn";
-            case ZimboInputAction.Inventory: return "Mở Inventory";
-            case ZimboInputAction.DropItem: return "Thả vật phẩm";
-            case ZimboInputAction.DropStackModifier: return "Giữ để thả cả Stack";
-            case ZimboInputAction.Hotbar1: return "Hotbar ô 1";
-            case ZimboInputAction.Hotbar2: return "Hotbar ô 2";
-            case ZimboInputAction.Hotbar3: return "Hotbar ô 3";
-            case ZimboInputAction.Hotbar4: return "Hotbar ô 4";
+            // Chữ hiển thị trong game dùng tiếng Anh.
+            case ZimboInputAction.MoveUp: return "Move Up";
+            case ZimboInputAction.MoveDown: return "Move Down";
+            case ZimboInputAction.MoveLeft: return "Move Left";
+            case ZimboInputAction.MoveRight: return "Move Right";
+            case ZimboInputAction.Interact: return "Pick Up / Interact";
+            case ZimboInputAction.Reload: return "Reload";
+            case ZimboInputAction.Inventory: return "Inventory";
+            case ZimboInputAction.DropItem: return "Drop Item";
+            case ZimboInputAction.DropStackModifier: return "Drop Whole Stack (Hold)";
+            case ZimboInputAction.Hotbar1: return "Hotbar Slot 1";
+            case ZimboInputAction.Hotbar2: return "Hotbar Slot 2";
+            case ZimboInputAction.Hotbar3: return "Hotbar Slot 3";
+            case ZimboInputAction.Hotbar4: return "Hotbar Slot 4";
         }
 
         return action.ToString();
@@ -184,7 +193,7 @@ public static class ZimboInputBindings
     public static string GetKeyLabel(Key key)
     {
         if (key == Key.None)
-            return "—";
+            return "-";
 
         Keyboard keyboard = Keyboard.current;
 

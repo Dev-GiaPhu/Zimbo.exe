@@ -4,12 +4,10 @@ using UnityEngine;
 /// <summary>
 /// Giao diện của Menu Game (font, sprite nút, màu).
 ///
-/// Đặt asset tại Resources/UI/ZimboGameMenuStyle để Menu
-/// tự tìm thấy. Có thể tạo bằng
-/// Tools/Zimbo/Menu/Tạo hoặc cập nhật Menu Style.
-///
-/// Thiếu asset này Menu vẫn chạy với font TMP mặc định
-/// và nút màu trơn.
+/// Asset: Assets/_Project/Data/UI/ZimboGameMenuStyle.asset.
+/// Công cụ Tools/Zimbo/Menu/Tạo Menu (Scene + Prefab) đọc
+/// asset này để dựng prefab Menu. Sửa asset rồi chạy lại
+/// công cụ để áp dụng cho prefab.
 /// </summary>
 [CreateAssetMenu(
     fileName = "ZimboGameMenuStyle",
@@ -17,13 +15,11 @@ using UnityEngine;
 )]
 public sealed class ZimboGameMenuStyle : ScriptableObject
 {
-    public const string ResourcesPath = "UI/ZimboGameMenuStyle";
-
     [Header("1. Font (TextMeshPro)")]
 
     [Tooltip(
         "Font chữ chính của Menu. " +
-        "Nên dùng font có đủ dấu tiếng Việt."
+        "Chữ trong game là tiếng Anh nên dùng được font pixel."
     )]
     public TMP_FontAsset bodyFont;
 
@@ -46,6 +42,10 @@ public sealed class ZimboGameMenuStyle : ScriptableObject
     [Tooltip("Màu nền tối phủ lên World khi mở Menu.")]
     public Color screenDimColor =
         new Color(0f, 0f, 0f, 0.72f);
+
+    [Tooltip("Màu nền toàn màn hình của Scene Menu chính.")]
+    public Color menuBackgroundColor =
+        new Color(0.05f, 0.06f, 0.05f, 1f);
 
     [Tooltip("Màu nền khung Menu.")]
     public Color panelColor =
