@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 395c3782095bda7498b449c69ff7526e, type: 3}
   m_Name: ZimboGameMenuStyle
   m_EditorClassIdentifier: 
-  bodyFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  bodyFont: {fileID: 11400000, guid: 1c7a9c372b22a465398c65a832706dd5, type: 2}
   titleFont: {fileID: 11400000, guid: 52e652f12186e4ee88940c1c6108d831, type: 2}
   buttonSprite: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
   buttonPressedSprite: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
   screenDimColor: {r: 0, g: 0, b: 0, a: 0.72}
+  menuBackgroundColor: {r: 0.05, g: 0.06, b: 0.05, a: 1}
   panelColor: {r: 0.08, g: 0.09, b: 0.08, a: 0.94}
   panelBorderColor: {r: 0.55, g: 0.6, b: 0.38, a: 1}
   buttonColor: {r: 1, g: 1, b: 1, a: 1}
