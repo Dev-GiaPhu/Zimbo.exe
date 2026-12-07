@@ -24,7 +24,10 @@ public enum ZimboInputAction
     Hotbar1 = 9,
     Hotbar2 = 10,
     Hotbar3 = 11,
-    Hotbar4 = 12
+    Hotbar4 = 12,
+    Upgrades = 13,
+    Crafting = 14,
+    BuildMode = 15
 }
 
 /// <summary>
@@ -162,6 +165,12 @@ public static class ZimboInputBindings
                 return primary ? Key.Digit3 : Key.Numpad3;
             case ZimboInputAction.Hotbar4:
                 return primary ? Key.Digit4 : Key.Numpad4;
+            case ZimboInputAction.Upgrades:
+                return primary ? Key.U : Key.None;
+            case ZimboInputAction.Crafting:
+                return primary ? Key.C : Key.None;
+            case ZimboInputAction.BuildMode:
+                return primary ? Key.B : Key.None;
         }
 
         return Key.None;
@@ -185,6 +194,9 @@ public static class ZimboInputBindings
             case ZimboInputAction.Hotbar2: return "Hotbar Slot 2";
             case ZimboInputAction.Hotbar3: return "Hotbar Slot 3";
             case ZimboInputAction.Hotbar4: return "Hotbar Slot 4";
+            case ZimboInputAction.Upgrades: return "Upgrade Cards";
+            case ZimboInputAction.Crafting: return "Crafting";
+            case ZimboInputAction.BuildMode: return "Build Mode";
         }
 
         return action.ToString();

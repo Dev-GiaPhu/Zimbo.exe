@@ -245,6 +245,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             NetworkVariableWritePermission.Server
         );
 
+    // Hệ số từ thẻ nâng cấp (Server đặt, chỉ Server dùng).
+    public float DamageMultiplier { get; set; } = 1f;
+    public float FireRateMultiplier { get; set; } = 1f;
+    public float ReloadSpeedMultiplier { get; set; } = 1f;
+
     public int ReserveAmmo => syncedReserve.Value;
 
     public int CurrentAmmo => syncedAmmo.Value;
@@ -871,7 +876,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         nextAttackTime =
             Time.time +
-            1f / Mathf.Max(0.1f, weapon.fireRate);
+            1f / Mathf.Max(0.1f, weapon.fireRate * FireRateMultiplier);
 
         if (!weapon.IsMelee)
         {
@@ -1066,7 +1071,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 continue;
 
             enemy.TakeDamage(
-                weapon.meleeDamage,
+                weapon.meleeDamage * DamageMultiplier,
                 direction,
                 weapon.knockbackForce,
                 weapon.ResolveDeathVariant()
@@ -1132,7 +1137,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             }
 
             container.ApplyDamageServer(
-                weapon.meleeDamage,
+                weapon.meleeDamage * DamageMultiplier,
                 origin
             );
         }
@@ -1197,6 +1202,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 );
 
             projectile.ConfigureWeaponImpact(weapon);
+            projectile.ScaleDamage(DamageMultiplier);
 
             projectile.Initialize(
                 direction,
@@ -1424,7 +1430,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         float duration = Mathf.Max(
             0.01f,
-            activeWeapon.reloadTime
+            activeWeapon.reloadTime / Mathf.Max(0.1f, ReloadSpeedMultiplier)
         );
 
         stageEndTime = Time.time + duration;
@@ -1649,7 +1655,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             WeaponAnimationType.ReloadSecondPart,
             Mathf.Max(
                 0.01f,
-                activeWeapon.reloadTime
+                activeWeapon.reloadTime / Mathf.Max(0.1f, ReloadSpeedMultiplier)
             )
         );
     }

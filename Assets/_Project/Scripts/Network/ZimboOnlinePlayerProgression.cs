@@ -1,0 +1,591 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Chỉ số được thẻ nâng cấp tác động.
+/// Không đổi số của giá trị đã có (lưu theo ID thẻ).
+/// </summary>
+public enum ZimboUpgradeStat
+{
+    Damage = 0,
+    FireRate = 1,
+    ReloadSpeed = 2,
+    MoveSpeed = 3,
+    MaxHealth = 4,
+    HealthRegen = 5,
+    MagnetRange = 6,
+    SurvivalDrain = 7
+}
+
+/// <summary>
+/// Một loại thẻ nâng cấp. Chỉnh trong Inspector của prefab Player.
+/// </summary>
+[Serializable]
+public sealed class ZimboUpgradeCard
+{
+    [Tooltip("ID ổn định để lưu World. Không đổi sau khi phát hành.")]
+    public string id;
+
+    [Tooltip("Tên hiển thị trên thẻ (tiếng Anh).")]
+    public string title;
+
+    [Tooltip("Mô tả hiển thị. {0} = giá trị mỗi cấp thẻ.")]
+    public string description;
+
+    [Tooltip("Chỉ số được tăng.")]
+    public ZimboUpgradeStat stat;
+
+    [Tooltip(
+        "Giá trị mỗi lần chọn.\n" +
+        "Damage/FireRate/Reload/Move/MaxHP/Magnet: tỉ lệ (0.1 = +10%).\n" +
+        "HealthRegen: HP mỗi giây.\n" +
+        "SurvivalDrain: tỉ lệ giảm tốc độ Đói/Khát (0.1 = -10%)."
+    )]
+    public float valuePerStack = 0.1f;
+
+    [Tooltip("Số lần chọn tối đa.")]
+    [Min(1)]
+    public int maxStacks = 5;
+
+    [Tooltip("Trọng số xuất hiện (cao = hay gặp).")]
+    [Min(1)]
+    public int weight = 10;
+
+    [Tooltip("Màu viền thẻ.")]
+    public Color color = Color.white;
+
+    public ZimboUpgradeCard(string id, string title, string description, ZimboUpgradeStat stat, float value, int maxStacks, int weight, Color color)
+    {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.stat = stat;
+        valuePerStack = value;
+        this.maxStacks = maxStacks;
+        this.weight = weight;
+        this.color = color;
+    }
+
+    public string FormatDescription()
+    {
+        float shown = stat == ZimboUpgradeStat.HealthRegen
+            ? valuePerStack
+            : valuePerStack * 100f;
+
+        try
+        {
+            return string.Format(description ?? string.Empty, shown.ToString("0.#"));
+        }
+        catch (FormatException)
+        {
+            return description;
+        }
+    }
+}
+
+/// <summary>
+/// XP / Level / Thẻ nâng cấp của Player Online (Server quyết định).
+/// - Zimbo chết rơi viên XP; viên bay về Player trong phạm vi hút
+///   và chỉ cộng khi chạm (ZimboOnlineXpDirector).
+/// - Lên cấp: nhận 1 lượt chọn thẻ, chọn 1 trong vài thẻ ngẫu nhiên.
+/// - Có thể nhặt thẻ hiếm ngoài World (+1 lượt chọn).
+/// - Chết vẫn giữ Level, XP và thẻ đã nhận.
+/// World Online không dừng khi chọn thẻ.
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(ZimboOnlinePlayerSurvival))]
+public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
+{
+    public static readonly List<ZimboOnlinePlayerProgression> Active =
+        new List<ZimboOnlinePlayerProgression>();
+
+    public static ZimboOnlinePlayerProgression Local { get; private set; }
+
+    [Header("1. XP / Level")]
+
+    [Tooltip("XP cần để từ Level 1 lên Level 2.")]
+    [Min(1f)]
+    [SerializeField]
+    private float xpBase = 20f;
+
+    [Tooltip("Hệ số tăng XP cần mỗi Level (1.25 = +25% mỗi cấp).")]
+    [Min(1f)]
+    [SerializeField]
+    private float xpGrowth = 1.25f;
+
+    [Tooltip("Level tối đa.")]
+    [Min(2)]
+    [SerializeField]
+    private int maxLevel = 99;
+
+    [Header("2. Hút XP")]
+
+    [Tooltip("Bán kính hút viên XP mặc định (đơn vị World).")]
+    [Min(0.5f)]
+    [SerializeField]
+    private float baseMagnetRadius = 3.5f;
+
+    [Header("3. Thẻ nâng cấp")]
+
+    [Tooltip("Số thẻ ngẫu nhiên đưa ra mỗi lần chọn.")]
+    [Range(1, 5)]
+    [SerializeField]
+    private int cardsOffered = 3;
+
+    [Tooltip("Danh sách thẻ nâng cấp. ID phải duy nhất.")]
+    [SerializeField]
+    private List<ZimboUpgradeCard> cards = new List<ZimboUpgradeCard>
+    {
+        new ZimboUpgradeCard("dmg", "Hollow Points", "+{0}% damage", ZimboUpgradeStat.Damage, 0.12f, 8, 10, new Color(1f, 0.4f, 0.3f)),
+        new ZimboUpgradeCard("rate", "Trigger Discipline", "+{0}% fire rate", ZimboUpgradeStat.FireRate, 0.1f, 6, 9, new Color(1f, 0.75f, 0.3f)),
+        new ZimboUpgradeCard("reload", "Speed Loader", "+{0}% reload speed", ZimboUpgradeStat.ReloadSpeed, 0.15f, 5, 8, new Color(0.95f, 0.9f, 0.4f)),
+        new ZimboUpgradeCard("move", "Light Feet", "+{0}% move speed", ZimboUpgradeStat.MoveSpeed, 0.07f, 5, 9, new Color(0.45f, 0.9f, 1f)),
+        new ZimboUpgradeCard("hp", "Thick Skin", "+{0}% max HP", ZimboUpgradeStat.MaxHealth, 0.15f, 6, 10, new Color(0.4f, 1f, 0.45f)),
+        new ZimboUpgradeCard("regen", "Second Wind", "Regenerate {0} HP/s", ZimboUpgradeStat.HealthRegen, 0.3f, 5, 6, new Color(0.55f, 1f, 0.7f)),
+        new ZimboUpgradeCard("magnet", "Scavenger", "+{0}% XP pickup range", ZimboUpgradeStat.MagnetRange, 0.3f, 4, 7, new Color(0.7f, 0.55f, 1f)),
+        new ZimboUpgradeCard("drain", "Iron Stomach", "-{0}% hunger & thirst drain", ZimboUpgradeStat.SurvivalDrain, 0.12f, 4, 6, new Color(1f, 0.6f, 0.85f))
+    };
+
+    private readonly NetworkVariable<int> syncedLevel = new NetworkVariable<int>(1);
+    private readonly NetworkVariable<int> syncedXp = new NetworkVariable<int>(0);
+    private readonly NetworkVariable<int> syncedPending = new NetworkVariable<int>(0);
+    private readonly NetworkVariable<float> syncedMagnet = new NetworkVariable<float>(3.5f);
+    private readonly NetworkVariable<FixedString32Bytes> syncedOffer = new NetworkVariable<FixedString32Bytes>();
+    private readonly NetworkVariable<FixedString128Bytes> syncedCounts = new NetworkVariable<FixedString128Bytes>();
+
+    private ZimboOnlinePlayerSurvival survival;
+    private ZimboOnlinePlayerHealth health;
+    private ZimboPlayerHealth localHealth;
+    private ZimboOnlineWeaponCombat combat;
+
+    private int[] counts;
+    private bool loaded;
+    private float regenPerSecond;
+    private float regenBuffer;
+    private int lastShownLevel = -1;
+
+    /// <summary>Client: vừa lên cấp (HUD + hiệu ứng).</summary>
+    public event Action<int> LeveledUp;
+
+    /// <summary>Client chủ: vừa nhận XP.</summary>
+    public event Action<int> XpGained;
+
+    public IReadOnlyList<ZimboUpgradeCard> Cards => cards;
+    public int Level => syncedLevel.Value;
+    public int Xp => syncedXp.Value;
+    public int XpToNext => XpForLevel(syncedLevel.Value);
+    public float Xp01 => Level >= maxLevel ? 1f : Mathf.Clamp01((float)Xp / Mathf.Max(1, XpToNext));
+    public int PendingCards => syncedPending.Value;
+    public float MagnetRadius => syncedMagnet.Value;
+
+    /// <summary>Hệ số tốc độ chạy từ thẻ (Server).</summary>
+    public float SpeedMultiplier { get; private set; } = 1f;
+
+    /// <summary>Hệ số tốc độ giảm Đói/Khát từ thẻ (Server).</summary>
+    public float DrainMultiplier { get; private set; } = 1f;
+
+    private void Awake()
+    {
+        survival = GetComponent<ZimboOnlinePlayerSurvival>();
+        health = GetComponent<ZimboOnlinePlayerHealth>();
+        localHealth = GetComponent<ZimboPlayerHealth>();
+        combat = GetComponent<ZimboOnlineWeaponCombat>();
+        counts = new int[cards.Count];
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (!Active.Contains(this))
+            Active.Add(this);
+
+        if (IsOwner)
+            Local = this;
+
+        ZimboOnlineXpDirector.EnsureInstance();
+        syncedLevel.OnValueChanged += OnLevelChanged;
+        lastShownLevel = syncedLevel.Value;
+
+        if (IsServer)
+            syncedMagnet.Value = baseMagnetRadius;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        Active.Remove(this);
+        syncedLevel.OnValueChanged -= OnLevelChanged;
+
+        if (Local == this)
+            Local = null;
+    }
+
+    private void OnLevelChanged(int previous, int current)
+    {
+        if (current > previous && lastShownLevel >= 0)
+        {
+            LeveledUp?.Invoke(current);
+            ZimboVfx.Sparkle(transform.position + Vector3.up * 0.8f, new Color(0.5f, 1f, 0.9f), 40, 1.2f, 0.14f);
+            ZimboCameraShake.Add(0.25f, transform.position);
+        }
+
+        lastShownLevel = current;
+    }
+
+    public int XpForLevel(int level)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(xpBase * Mathf.Pow(xpGrowth, Mathf.Max(0, level - 1))));
+    }
+
+    public int GetCount(int cardIndex)
+    {
+        string raw = syncedCounts.Value.ToString();
+
+        if (string.IsNullOrEmpty(raw))
+            return 0;
+
+        string[] parts = raw.Split(',');
+        return cardIndex >= 0 && cardIndex < parts.Length && int.TryParse(parts[cardIndex], out int value) ? value : 0;
+    }
+
+    /// <summary>Client: chỉ số thẻ đang được đưa ra (rỗng nếu không có).</summary>
+    public List<int> GetOffer()
+    {
+        List<int> result = new List<int>();
+        string raw = syncedOffer.Value.ToString();
+
+        if (string.IsNullOrEmpty(raw))
+            return result;
+
+        foreach (string part in raw.Split(','))
+        {
+            if (int.TryParse(part, out int index) && index >= 0 && index < cards.Count)
+                result.Add(index);
+        }
+
+        return result;
+    }
+
+    // ==================================================
+    // SERVER
+    // ==================================================
+
+    private void Update()
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        if (!loaded)
+        {
+            if (survival && survival.StatsLoaded && survival.ServerStats != null)
+                LoadServer(survival.ServerStats);
+
+            return;
+        }
+
+        if (regenPerSecond > 0f && health && !health.IsDead && health.CurrentHealth < health.MaxHealth)
+        {
+            regenBuffer += regenPerSecond * Time.deltaTime;
+
+            if (regenBuffer >= 1f)
+            {
+                float amount = Mathf.Floor(regenBuffer);
+                regenBuffer -= amount;
+                health.HealOnServer(amount, ZimboHealingSource.Other);
+            }
+        }
+    }
+
+    private void LoadServer(ZimboPlayerStatsData data)
+    {
+        loaded = true;
+        counts = new int[cards.Count];
+
+        if (!string.IsNullOrEmpty(data.cards))
+        {
+            foreach (string pair in data.cards.Split(';'))
+            {
+                string[] kv = pair.Split(':');
+
+                if (kv.Length != 2 || !int.TryParse(kv[1], out int count))
+                    continue;
+
+                int index = cards.FindIndex(c => c != null && c.id == kv[0]);
+
+                if (index >= 0)
+                    counts[index] = Mathf.Clamp(count, 0, cards[index].maxStacks);
+            }
+        }
+
+        syncedLevel.Value = Mathf.Clamp(data.level, 1, maxLevel);
+        syncedXp.Value = Mathf.Max(0, data.xp);
+        syncedPending.Value = Mathf.Max(0, data.pendingCards);
+        ApplyEffectsServer();
+
+        if (syncedPending.Value > 0)
+            RollOfferServer();
+    }
+
+    private void WriteStatsServer()
+    {
+        ZimboPlayerStatsData data = survival ? survival.ServerStats : null;
+
+        if (data == null)
+            return;
+
+        data.level = syncedLevel.Value;
+        data.xp = syncedXp.Value;
+        data.pendingCards = syncedPending.Value;
+
+        StringBuilder builder = new StringBuilder();
+
+        for (int i = 0; i < counts.Length; i++)
+        {
+            if (counts[i] <= 0)
+                continue;
+
+            if (builder.Length > 0)
+                builder.Append(';');
+
+            builder.Append(cards[i].id).Append(':').Append(counts[i]);
+        }
+
+        data.cards = builder.ToString();
+    }
+
+    public void AddXpServer(int amount)
+    {
+        if (!IsServer || !loaded || amount <= 0)
+            return;
+
+        int xp = syncedXp.Value + amount;
+        int level = syncedLevel.Value;
+        int gained = 0;
+
+        while (level < maxLevel && xp >= XpForLevel(level))
+        {
+            xp -= XpForLevel(level);
+            level++;
+            gained++;
+        }
+
+        if (level >= maxLevel)
+            xp = 0;
+
+        syncedXp.Value = xp;
+
+        if (gained > 0)
+        {
+            syncedLevel.Value = level;
+            syncedPending.Value += gained;
+
+            if (syncedOffer.Value.IsEmpty)
+                RollOfferServer();
+        }
+
+        WriteStatsServer();
+        XpGainedRpc(amount);
+    }
+
+    /// <summary>Server: nhặt thẻ hiếm ngoài World.</summary>
+    public void AddPendingCardServer()
+    {
+        if (!IsServer || !loaded)
+            return;
+
+        syncedPending.Value++;
+
+        if (syncedOffer.Value.IsEmpty)
+            RollOfferServer();
+
+        WriteStatsServer();
+        CardFoundRpc();
+    }
+
+    // ---------- Viên XP (ZimboOnlineXpDirector mượn RPC của Player) ----------
+
+    public void BroadcastOrbSpawn(int id, Vector3 position, int amount)
+    {
+        if (IsServer && IsSpawned)
+            OrbSpawnRpc(id, position, amount);
+    }
+
+    public void BroadcastOrbCollect(int id)
+    {
+        if (IsServer && IsSpawned)
+            OrbCollectRpc(id, NetworkObjectId);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void OrbSpawnRpc(int id, Vector3 position, int amount)
+    {
+        ZimboOnlineXpDirector director = ZimboOnlineXpDirector.EnsureInstance();
+
+        if (director)
+            director.ClientSpawn(id, position, amount);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void OrbCollectRpc(int id, ulong collector)
+    {
+        ZimboOnlineXpDirector director = ZimboOnlineXpDirector.EnsureInstance();
+
+        if (director)
+            director.ClientCollect(id, collector);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void XpGainedRpc(int amount)
+    {
+        XpGained?.Invoke(amount);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void CardFoundRpc()
+    {
+        CardFound?.Invoke();
+    }
+
+    /// <summary>Client chủ: vừa nhặt thẻ hiếm.</summary>
+    public event Action CardFound;
+
+    private void RollOfferServer()
+    {
+        List<int> pool = new List<int>();
+        List<int> weights = new List<int>();
+
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (cards[i] != null && counts[i] < cards[i].maxStacks)
+            {
+                pool.Add(i);
+                weights.Add(Mathf.Max(1, cards[i].weight));
+            }
+        }
+
+        StringBuilder builder = new StringBuilder();
+
+        for (int pick = 0; pick < cardsOffered && pool.Count > 0; pick++)
+        {
+            int total = 0;
+
+            foreach (int w in weights)
+                total += w;
+
+            int roll = UnityEngine.Random.Range(0, total);
+            int chosen = 0;
+
+            for (int i = 0; i < weights.Count; i++)
+            {
+                roll -= weights[i];
+
+                if (roll < 0)
+                {
+                    chosen = i;
+                    break;
+                }
+            }
+
+            if (builder.Length > 0)
+                builder.Append(',');
+
+            builder.Append(pool[chosen]);
+            pool.RemoveAt(chosen);
+            weights.RemoveAt(chosen);
+        }
+
+        syncedOffer.Value = new FixedString32Bytes(builder.ToString());
+    }
+
+    /// <summary>Client chủ: chọn thẻ thứ slot trong lượt đưa ra.</summary>
+    public void RequestChoose(int slot)
+    {
+        if (IsOwner && PendingCards > 0)
+            ChooseCardRpc(slot);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ChooseCardRpc(int slot, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId ||
+            !loaded ||
+            syncedPending.Value <= 0)
+        {
+            return;
+        }
+
+        List<int> offer = GetOffer();
+
+        if (slot < 0 || slot >= offer.Count)
+            return;
+
+        int index = offer[slot];
+        counts[index] = Mathf.Min(counts[index] + 1, cards[index].maxStacks);
+        syncedPending.Value--;
+        ApplyEffectsServer();
+
+        if (syncedPending.Value > 0)
+            RollOfferServer();
+        else
+            syncedOffer.Value = default;
+
+        WriteStatsServer();
+    }
+
+    private void ApplyEffectsServer()
+    {
+        float damage = 0f, rate = 0f, reload = 0f, move = 0f, hp = 0f, regen = 0f, magnet = 0f, drain = 0f;
+        StringBuilder builder = new StringBuilder();
+
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (i > 0)
+                builder.Append(',');
+
+            builder.Append(counts[i]);
+
+            float value = cards[i].valuePerStack * counts[i];
+
+            switch (cards[i].stat)
+            {
+                case ZimboUpgradeStat.Damage: damage += value; break;
+                case ZimboUpgradeStat.FireRate: rate += value; break;
+                case ZimboUpgradeStat.ReloadSpeed: reload += value; break;
+                case ZimboUpgradeStat.MoveSpeed: move += value; break;
+                case ZimboUpgradeStat.MaxHealth: hp += value; break;
+                case ZimboUpgradeStat.HealthRegen: regen += value; break;
+                case ZimboUpgradeStat.MagnetRange: magnet += value; break;
+                case ZimboUpgradeStat.SurvivalDrain: drain += value; break;
+            }
+        }
+
+        FixedString128Bytes encoded = default;
+
+        if (builder.Length <= 120)
+            encoded = new FixedString128Bytes(builder.ToString());
+
+        syncedCounts.Value = encoded;
+
+        if (combat)
+        {
+            combat.DamageMultiplier = 1f + damage;
+            combat.FireRateMultiplier = 1f + rate;
+            combat.ReloadSpeedMultiplier = 1f + reload;
+        }
+
+        SpeedMultiplier = 1f + move;
+        DrainMultiplier = Mathf.Clamp(1f - drain, 0.2f, 1f);
+        regenPerSecond = regen;
+        syncedMagnet.Value = baseMagnetRadius * (1f + magnet);
+
+        if (health && localHealth)
+        {
+            float targetMax = localHealth.BaseMaxHealth * (1f + hp);
+
+            if (!Mathf.Approximately(targetMax, health.MaxHealth))
+                health.SetMaxHealthOnServer(targetMax, true);
+        }
+    }
+}

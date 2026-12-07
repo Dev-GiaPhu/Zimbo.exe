@@ -238,6 +238,19 @@ public class ZimboProjectile : MonoBehaviour
     /// </summary>
     public void ConfigureWeaponImpact(WeaponData weapon)
     {
+        ConfigureWeaponImpactCore(weapon);
+    }
+
+    /// <summary>
+    /// Nhân sát thương (thẻ nâng cấp). Gọi sau ConfigureWeaponImpact.
+    /// </summary>
+    public void ScaleDamage(float multiplier)
+    {
+        impactDamage *= Mathf.Max(0f, multiplier);
+    }
+
+    private void ConfigureWeaponImpactCore(WeaponData weapon)
+    {
         if (!weapon)
             return;
 

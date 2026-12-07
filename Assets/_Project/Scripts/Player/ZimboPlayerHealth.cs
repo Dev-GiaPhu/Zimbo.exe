@@ -113,6 +113,8 @@ public class ZimboPlayerHealth :
 
     public float MaxHealth { get; private set; }
 
+    public float BaseMaxHealth => Mathf.Max(1f, baseMaxHealth);
+
     public bool IsDead => initialized && isDead;
 
     public bool IsInitialized => initialized;

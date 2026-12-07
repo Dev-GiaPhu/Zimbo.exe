@@ -158,6 +158,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
     private ZimboOnlinePlayerHealth health;
     private ZimboOnlineInventory inventory;
     private ZimboPlayerMovement movement;
+    private ZimboOnlinePlayerProgression progression;
 
     private bool statsLoaded;
     private ZimboPlayerStatsData statsData;
@@ -237,6 +238,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         health = GetComponent<ZimboOnlinePlayerHealth>();
         inventory = GetComponent<ZimboOnlineInventory>();
         movement = GetComponent<ZimboPlayerMovement>();
+        progression = GetComponent<ZimboOnlinePlayerProgression>();
     }
 
     public override void OnNetworkSpawn()
@@ -314,8 +316,9 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         }
 
         // Gom phần giảm nhỏ, chỉ đồng bộ khi đủ 0.1 để tiết kiệm băng thông.
-        pendingHungerDrain += hungerDrainPerMinute * dt / 60f;
-        pendingThirstDrain += thirstDrainPerMinute * dt / 60f;
+        float drainScale = progression ? progression.DrainMultiplier : 1f;
+        pendingHungerDrain += hungerDrainPerMinute * drainScale * dt / 60f;
+        pendingThirstDrain += thirstDrainPerMinute * drainScale * dt / 60f;
 
         if (pendingHungerDrain >= 0.1f)
         {
@@ -371,7 +374,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         if (!movement)
             return;
 
-        float multiplier = 1f;
+        float multiplier = progression ? progression.SpeedMultiplier : 1f;
 
         if (starving)
             multiplier *= starvationSpeedMultiplier;

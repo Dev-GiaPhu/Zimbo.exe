@@ -17,7 +17,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class ZimboSurvivalSetupTools
 {
-    private const string SessionKey = "Zimbo.Survival.AutoSetupDone.v1";
+    private const string SessionKey = "Zimbo.Survival.AutoSetupDone.v2";
     private const string PlayerPrefabPath = "Assets/_Project/Prefabs/ZimboOnlinePlayer.prefab";
     private const string WeaponFolder = "Assets/_Project/Weapon Data";
     private const string ItemFolder = "Assets/_Project/Data/Items/Definitions";
@@ -75,7 +75,17 @@ public static class ZimboSurvivalSetupTools
         if (coins)
             changes += SetBool(coins, "isCurrency", true);
 
-        changes += RegisterInDatabase(water, coins);
+        ZimboItemDefinition card = EnsureItem(
+            "ITM_upgrade_card", "special.upgrade_card", "Upgrade Card",
+            ZimboItemCategory.Material, "A rare card. Grants one extra upgrade choice.",
+            DrawCard, ref changes);
+
+        if (card)
+            changes += SetBool(card, "isUpgradeCard", true);
+
+        changes += RegisterInDatabase(water, coins, card);
+        changes += AddLoot("LT_Military", card, 1, 1, 1);
+        changes += AddLoot("LT_Default", card, 1, 1, 1);
         changes += AddLoot("LT_Food", water, 5, 1, 2);
         changes += AddLoot("LT_Default", water, 3, 1, 1);
         changes += AddLoot("LT_Default", coins, 3, 5, 25);
@@ -100,9 +110,22 @@ public static class ZimboSurvivalSetupTools
 
         try
         {
+            bool dirty = false;
+
             if (!root.GetComponent<ZimboOnlinePlayerSurvival>())
             {
                 root.AddComponent<ZimboOnlinePlayerSurvival>();
+                dirty = true;
+            }
+
+            if (!root.GetComponent<ZimboOnlinePlayerProgression>())
+            {
+                root.AddComponent<ZimboOnlinePlayerProgression>();
+                dirty = true;
+            }
+
+            if (dirty)
+            {
                 changes++;
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             }
@@ -336,6 +359,37 @@ public static class ZimboSurvivalSetupTools
 
         for (int y = 7; y <= 10; y++)
             Put(p, size, 6, y, shine);
+    }
+
+    // Thẻ nâng cấp pixel: khung tím, ngôi sao vàng ở giữa.
+    private static void DrawCard(Color32[] p, int size)
+    {
+        Color32 outline = new Color32(30, 15, 45, 255);
+        Color32 body = new Color32(130, 70, 210, 255);
+        Color32 light = new Color32(180, 120, 255, 255);
+        Color32 star = new Color32(255, 220, 70, 255);
+
+        for (int y = 1; y <= 14; y++)
+        {
+            for (int x = 3; x <= 12; x++)
+            {
+                bool edge = x == 3 || x == 12 || y == 1 || y == 14;
+                Put(p, size, x, y, edge ? outline : (x == 4 || y == 13 ? light : body));
+            }
+        }
+
+        int[,] starPixels =
+        {
+            { 7, 11 }, { 8, 11 },
+            { 7, 10 }, { 8, 10 },
+            { 5, 9 }, { 6, 9 }, { 7, 9 }, { 8, 9 }, { 9, 9 }, { 10, 9 },
+            { 6, 8 }, { 7, 8 }, { 8, 8 }, { 9, 8 },
+            { 6, 7 }, { 7, 7 }, { 8, 7 }, { 9, 7 },
+            { 5, 6 }, { 6, 6 }, { 9, 6 }, { 10, 6 }
+        };
+
+        for (int i = 0; i < starPixels.GetLength(0); i++)
+            Put(p, size, starPixels[i, 0], starPixels[i, 1], star);
     }
 
     // Chồng xu vàng pixel.

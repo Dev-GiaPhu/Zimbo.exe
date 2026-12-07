@@ -154,12 +154,20 @@ public sealed class ZimboItemDefinition : ScriptableObject
     [SerializeField]
     private bool isCurrency;
 
+    [Tooltip(
+        "Item là thẻ nâng cấp hiếm: khi nhặt, Player nhận thêm " +
+        "một lượt chọn thẻ (theo số lượng) thay vì vào túi đồ."
+    )]
+    [SerializeField]
+    private bool isUpgradeCard;
+
     public float HealAmount => healAmount;
     public float HungerRestore => hungerRestore;
     public float ThirstRestore => thirstRestore;
     public float FoodHealAmount => foodHealAmount;
     public float UseTime => useTime;
     public bool IsCurrency => isCurrency;
+    public bool IsUpgradeCard => isUpgradeCard;
 
     /// <summary>Đồ ăn/uống: có hồi đói hoặc khát, dùng có thời gian.</summary>
     public bool IsFoodOrDrink => hungerRestore > 0f || thirstRestore > 0f;
@@ -229,7 +237,7 @@ public sealed class ZimboItemDefinition : ScriptableObject
             }
 
             // Tiền: một cục tiền chứa cả số tiền rơi ra.
-            if (isCurrency)
+            if (isCurrency || isUpgradeCard)
                 return 9999;
 
             if (IsAmmo)

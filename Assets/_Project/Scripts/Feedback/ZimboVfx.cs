@@ -312,6 +312,22 @@ public static class ZimboVfx
         return sparkle;
     }
 
+    /// <summary>
+    /// Tạo một ParticleSystem mềm (billboard) để script tự điều khiển
+    /// từng hạt bằng SetParticles (ví dụ: viên XP bay về Player).
+    /// Trả về null trên Dedicated Server.
+    /// </summary>
+    public static ParticleSystem CreateSoftSystem(string name, int maxParticles)
+    {
+        if (!CanPlay)
+            return null;
+
+        ParticleSystem system = CreateSystem(name, LoadMaterial(SoftMaterialPath, true), maxParticles);
+        ParticleSystem.MainModule main = system.main;
+        main.startLifetime = 9999f;
+        return system;
+    }
+
     private static ParticleSystem CreateSystem(string name, Material material, int maxParticles)
     {
         GameObject go = new GameObject("VFX " + name);

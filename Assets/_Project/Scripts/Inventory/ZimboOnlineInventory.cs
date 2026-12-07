@@ -1066,11 +1066,26 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
     // ==================================================
 
     /// <summary>
-    /// Thêm Item vào túi trên Server.
-    /// Trả về số lượng thực tế đã thêm thành công.
+    /// Item đặc biệt không vào túi (tiền, thẻ hiếm).
     /// </summary>
-    private int AddCurrencyServer(int amount)
+    private int AddCurrencyServer(ZimboItemDefinition definition, int amount)
     {
+        // Thẻ hiếm: mỗi thẻ = một lượt chọn thẻ nâng cấp.
+        if (definition.IsUpgradeCard)
+        {
+            ZimboOnlinePlayerProgression progression =
+                GetComponent<ZimboOnlinePlayerProgression>();
+
+            if (!progression)
+                return 0;
+
+            for (int i = 0; i < amount; i++)
+                progression.AddPendingCardServer();
+
+            return amount;
+        }
+
+        // Tiền: cộng thẳng vào ví.
         ZimboOnlinePlayerSurvival survival =
             GetComponent<ZimboOnlinePlayerSurvival>();
 
@@ -1081,6 +1096,10 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         return amount;
     }
 
+    /// <summary>
+    /// Thêm Item vào túi trên Server.
+    /// Trả về số lượng thực tế đã thêm thành công.
+    /// </summary>
     public int TryAddItemServer(
         string itemId,
         int amount)
@@ -1100,8 +1119,8 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         }
 
         // Tiền không vào túi: cộng thẳng vào ví.
-        if (definition && definition.IsCurrency)
-            return AddCurrencyServer(amount);
+        if (definition && (definition.IsCurrency || definition.IsUpgradeCard))
+            return AddCurrencyServer(definition, amount);
 
         if (Encoding.UTF8.GetByteCount(itemId) > 60)
             return 0;
@@ -1207,8 +1226,8 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         }
 
         // Tiền không vào túi: cộng thẳng vào ví.
-        if (definition && definition.IsCurrency)
-            return AddCurrencyServer(amount);
+        if (definition && (definition.IsCurrency || definition.IsUpgradeCard))
+            return AddCurrencyServer(definition, amount);
 
         // Hotbar phải tiếp tục tuân theo phân loại
         // vũ khí, công cụ và vật phẩm sử dụng của GDD.
