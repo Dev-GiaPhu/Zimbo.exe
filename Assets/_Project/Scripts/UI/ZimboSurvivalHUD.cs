@@ -39,6 +39,15 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     [SerializeField] private Button respawnButton;
     [SerializeField] private Button reviveButton;
     [SerializeField] private TMP_Text reviveLabel;
+    [SerializeField] private TMP_Text bloodMoonText;
+    [SerializeField] private TMP_Text weatherText;
+
+    /// <summary>Tăng khi đổi bố cục HUD để công cụ Editor dựng lại prefab.</summary>
+    public const int HudVersion = 2;
+
+    [SerializeField, HideInInspector] private int builtVersion;
+
+    public int BuiltVersion => builtVersion;
 
     [Header("2. Màu")]
 
@@ -74,6 +83,9 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private float vignetteAlpha;
     private float deathAlpha;
     private float ammoPop;
+    private float bloodBanner;
+    private bool wasBloodMoon;
+    private float bloodTint;
     private int lastAmmo = -1;
 
     private void Awake()
@@ -147,6 +159,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         UpdateToast(dt);
         UpdateVignette(dt, pulse);
         UpdateDeath(dt);
+        UpdateWorldEvents(dt, pulse);
     }
 
     private void UpdateBar(Image fill, RectTransform row, float value, Color color, float pulse)
@@ -346,8 +359,9 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         }
 
         vignetteAlpha = Mathf.MoveTowards(vignetteAlpha, target, dt * 1.5f);
-        vignette.color = new Color(0.08f, 0f, 0f, vignetteAlpha);
-        vignette.enabled = vignetteAlpha > 0.001f;
+        float alphaOut = Mathf.Max(vignetteAlpha, bloodTint * (0.35f + 0.1f * pulse));
+        vignette.color = Color.Lerp(new Color(0.08f, 0f, 0f, alphaOut), new Color(0.45f, 0f, 0.02f, alphaOut), bloodTint);
+        vignette.enabled = alphaOut > 0.001f;
     }
 
     private void UpdateDeath(float dt)
@@ -381,6 +395,70 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
             deathTimerText.text = auto > 0f
                 ? "Your items will drop here.  Auto respawn in " + Mathf.CeilToInt(auto)
                 : "Your items will drop here.";
+        }
+    }
+
+    private void UpdateWorldEvents(float dt, float pulse)
+    {
+        ZimboOnlineWorldTime clock = ZimboOnlineWorldTime.Instance;
+        bool blood = clock && clock.IsReady && clock.IsBloodMoonNight;
+
+        if (blood && !wasBloodMoon)
+        {
+            bloodBanner = 4f;
+            ZimboCameraShake.Add(0.35f);
+        }
+
+        wasBloodMoon = blood;
+        bloodBanner = Mathf.Max(0f, bloodBanner - dt);
+        bloodTint = Mathf.MoveTowards(bloodTint, blood ? 1f : 0f, dt * 0.5f);
+
+        if (bloodMoonText)
+        {
+            if (bloodBanner > 0f)
+            {
+                float elapsed = 4f - bloodBanner;
+                bloodMoonText.text = "THE BLOOD MOON RISES";
+                bloodMoonText.fontSize = 72f;
+                bloodMoonText.alpha = Mathf.Clamp01(bloodBanner);
+                bloodMoonText.rectTransform.localScale = Vector3.one * (elapsed < 0.3f ? Mathf.Lerp(1.8f, 1f, elapsed / 0.3f) : 1f);
+                bloodMoonText.rectTransform.anchoredPosition = new Vector2(0f, 160f);
+            }
+            else if (blood)
+            {
+                bloodMoonText.text = "BLOOD MOON";
+                bloodMoonText.fontSize = 30f;
+                bloodMoonText.alpha = 0.6f + 0.4f * pulse;
+                bloodMoonText.rectTransform.localScale = Vector3.one;
+                bloodMoonText.rectTransform.anchoredPosition = new Vector2(0f, 470f);
+            }
+            else
+            {
+                bloodMoonText.alpha = 0f;
+            }
+        }
+
+        if (weatherText)
+        {
+            ZimboDayNightWeather weather = ZimboDayNightWeather.Instance;
+            string label = string.Empty;
+
+            if (weather)
+            {
+                switch (weather.CurrentWeather)
+                {
+                    case ZimboDayNightWeather.Weather.Cloudy: label = "Cloudy"; break;
+                    case ZimboDayNightWeather.Weather.Rain: label = "Rain"; break;
+                    case ZimboDayNightWeather.Weather.Storm: label = "Storm"; break;
+                    case ZimboDayNightWeather.Weather.Fog: label = "Fog"; break;
+                    default: label = "Clear"; break;
+                }
+            }
+
+            if (clock && clock.IsReady)
+                label = (clock.IsNighttime ? "Night" : "Day") + "  -  " + label;
+
+            weatherText.text = label;
         }
     }
 
@@ -469,6 +547,22 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         hud.vignette = NewImage("Vignette", layerRect, null, new Color(0f, 0f, 0f, 0f));
         ZimboMenuUIBuilder.Stretch(hud.vignette.rectTransform);
         hud.vignette.enabled = false;
+        hud.builtVersion = HudVersion;
+
+        // Blood Moon + thời tiết.
+        hud.bloodMoonText = Label(ui, layerRect, string.Empty, 72f, new Color(1f, 0.22f, 0.18f), TextAlignmentOptions.Center);
+        hud.bloodMoonText.font = ui.TitleFont;
+        RectTransform bloodRect = hud.bloodMoonText.rectTransform;
+        bloodRect.anchorMin = bloodRect.anchorMax = new Vector2(0.5f, 0.5f);
+        bloodRect.sizeDelta = new Vector2(1400f, 120f);
+        hud.bloodMoonText.alpha = 0f;
+
+        hud.weatherText = Label(ui, layerRect, string.Empty, style.smallFontSize * 0.75f, style.mutedTextColor, TextAlignmentOptions.Right);
+        RectTransform weatherRect = hud.weatherText.rectTransform;
+        weatherRect.anchorMin = weatherRect.anchorMax = new Vector2(1f, 1f);
+        weatherRect.pivot = new Vector2(1f, 1f);
+        weatherRect.sizeDelta = new Vector2(400f, 40f);
+        weatherRect.anchoredPosition = new Vector2(-44f, -112f);
 
         // Đói / Khát: góc dưới trái, trên thanh HP.
         hud.hungerRow = BuildBar(ui, layerRect, "FOOD", new Vector2(40f, 150f), hud.hungerColor, out hud.hungerFill);

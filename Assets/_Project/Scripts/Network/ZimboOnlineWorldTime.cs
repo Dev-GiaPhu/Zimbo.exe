@@ -189,6 +189,9 @@ public sealed class ZimboOnlineWorldTime : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        // Hiệu ứng ngày-đêm, thời tiết, Blood Moon phía Client.
+        ZimboDayNightWeather.EnsureInstance();
+
         if (Instance && Instance != this)
         {
             Debug.LogError(

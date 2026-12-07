@@ -263,6 +263,45 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
     private static readonly DateTime WorldStartDate =
         new DateTime(2050, 1, 1);
 
+    [Header("7. Đêm / Blood Moon / Độ khó theo ngày")]
+
+    [Tooltip("Nhân số Zimbo mỗi Player vào ban đêm.")]
+    [Min(1f)]
+    [SerializeField]
+    private float nightMultiplier = 1.4f;
+
+    [Tooltip("Nhân số Zimbo mỗi Player trong đêm Blood Moon.")]
+    [Min(1f)]
+    [SerializeField]
+    private float bloodMoonMultiplier = 2.5f;
+
+    [Tooltip("Blood Moon: chia thời gian giữa các lượt Spawn (2 = nhanh gấp đôi).")]
+    [Min(1f)]
+    [SerializeField]
+    private float bloodMoonSpawnSpeed = 2f;
+
+    [Tooltip("Mỗi ngày World tăng thêm tỉ lệ này số Zimbo (0.08 = +8%/ngày).")]
+    [Min(0f)]
+    [SerializeField]
+    private float perDayGrowth = 0.08f;
+
+    [Tooltip("Giới hạn hệ số tăng theo ngày.")]
+    [Min(1f)]
+    [SerializeField]
+    private float maxDayMultiplier = 2.5f;
+
+    private float IntensityMultiplier(int worldDay)
+    {
+        float multiplier = Mathf.Min(maxDayMultiplier, 1f + perDayGrowth * Mathf.Max(0, worldDay - 1));
+
+        if (worldTime && worldTime.IsBloodMoonNight)
+            multiplier *= bloodMoonMultiplier;
+        else if (worldTime && worldTime.IsNighttime)
+            multiplier *= nightMultiplier;
+
+        return multiplier;
+    }
+
     private NetworkManager networkManager;
 
     private float nextSpawnAt;
@@ -373,7 +412,8 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
 
         nextSpawnAt =
             Time.unscaledTime +
-            Mathf.Max(0.01f, spawnInterval);
+            Mathf.Max(0.01f, spawnInterval) /
+            (worldTime.IsBloodMoonNight ? bloodMoonSpawnSpeed : 1f);
 
         RunSpawnCycle();
     }
@@ -431,7 +471,7 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
                 CountEnemiesAround(player.position);
 
             int missing =
-                targetEnemiesPerPlayer - existingEnemies;
+                Mathf.RoundToInt(targetEnemiesPerPlayer * IntensityMultiplier(worldDay)) - existingEnemies;
 
             while (missing > 0 &&
                    spawnedThisCycle < maximumSpawnsPerCycle &&

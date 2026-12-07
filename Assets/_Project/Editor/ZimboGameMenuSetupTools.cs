@@ -118,6 +118,13 @@ public static class ZimboGameMenuSetupTools
                  !pausePrefab.GetComponentInChildren<ZimboSurvivalHUD>(true) ||
                  !pausePrefab.GetComponentInChildren<ZimboProgressionHUD>(true) ||
                  !pausePrefab.GetComponentInChildren<ZimboCraftingHUD>(true));
+
+            // HUD đã có nhưng bố cục cũ (thiếu phần mới).
+            ZimboSurvivalHUD survivalHud =
+                pausePrefab ? pausePrefab.GetComponentInChildren<ZimboSurvivalHUD>(true) : null;
+
+            if (survivalHud && survivalHud.BuiltVersion < ZimboSurvivalHUD.HudVersion)
+                outdated = true;
         }
 
         if (!missing && !outdated)
