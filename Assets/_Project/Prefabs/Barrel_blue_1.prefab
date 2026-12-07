@@ -97,6 +97,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4501137214549860901}
   - component: {fileID: 3486202500482750874}
+  - component: {fileID: 8789439703848791921}
   m_Layer: 0
   m_Name: Barrel_blue_1
   m_TagString: Untagged
@@ -144,6 +145,37 @@ CapsuleCollider:
   m_Height: 1.2440559
   m_Direction: 1
   m_Center: {x: 0, y: 0.37797207, z: 0.1}
+--- !u!114 &8789439703848791921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3740992160274024068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5dd38256f671ce49a5464649da8d291, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sourceId: 
+  logLootSource: 0
+  lootTable: {fileID: 11400000, guid: cbc1403dddc9bf94f88f6821fecfb476, type: 2}
+  accessMode: 0
+  maxHealth: 20
+  interactionPadding: 0.4
+  lootLaunchPoint: {fileID: 0}
+  fallbackRingRadius: 0.98
+  hideWhenBroken: []
+  showWhenBroken: []
+  hideWhenOpened: []
+  showWhenOpened: []
+  displayName: Barrel
+  debrisColors:
+  - {r: 0.18431373, g: 0.3529412, b: 0.65882355, a: 1}
+  - {r: 0.11764706, g: 0.23529412, b: 0.45882353, a: 1}
+  - {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 1}
+  debrisCount: 16
+  breakShake: 0.3
 --- !u!1 &8777918805748838971
 GameObject:
   m_ObjectHideFlags: 0
