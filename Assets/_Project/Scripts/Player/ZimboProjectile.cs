@@ -419,6 +419,24 @@ public class ZimboProjectile : MonoBehaviour
                     impactDeathVariant
                 );
             }
+            else
+            {
+                // Thùng/hộp phá được. Chỉ có tác dụng khi
+                // đang chạy Server Online; Offline bỏ qua.
+                ZimboLootContainer container =
+                    hit.collider.GetComponentInParent<
+                        ZimboLootContainer>();
+
+                if (container)
+                {
+                    container.ApplyDamageServer(
+                        impactDamage,
+                        shooterRoot
+                            ? shooterRoot.position
+                            : hit.point
+                    );
+                }
+            }
 
             // Vật cản thật sẽ tiêu hủy viên đạn.
             Destroy(gameObject);

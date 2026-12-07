@@ -182,9 +182,91 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
 
         // Cho phép nhặt bằng F cả khi Inventory mở.
         // Không kích hoạt combat hoặc consumable.
+        //
+        // Ưu tiên nhặt vật phẩm. Chỉ khi không có vật phẩm
+        // nào trong phạm vi, cùng phím này mới mở vật chứa
+        // gần nhất (không thêm phím mới).
         if (keyboard[pickupKey].wasPressedThisFrame)
         {
-            RequestPickupNearest();
+            if (nearbyItems.Count > 0)
+                RequestPickupNearest();
+            else
+                RequestOpenNearestContainer();
+        }
+    }
+
+    // ==================================================
+    // MỞ VẬT CHỨA LOOT
+    // ==================================================
+
+    /// <summary>
+    /// Gửi yêu cầu mở vật chứa gần nhất.
+    /// Client chỉ chọn mục tiêu; Server kiểm tra lại
+    /// khoảng cách, chế độ mở và trạng thái vật chứa.
+    /// </summary>
+    public void RequestOpenNearestContainer()
+    {
+        if (!CanSendPickupRequest())
+            return;
+
+        ZimboLootContainer container =
+            ZimboLootContainer.FindNearestOpenable(
+                transform.position,
+                PickupRadius
+            );
+
+        if (!container ||
+            !container.HasSourceKey ||
+            System.Text.Encoding.UTF8.GetByteCount(
+                container.SourceKey) > 120)
+        {
+            return;
+        }
+
+        nextLocalPickupTime =
+            Time.unscaledTime +
+            pickupCooldown;
+
+        OpenLootContainerRpc(
+            new Unity.Collections.FixedString128Bytes(
+                container.SourceKey
+            )
+        );
+    }
+
+    [Rpc(SendTo.Server)]
+    private void OpenLootContainerRpc(
+        Unity.Collections.FixedString128Bytes sourceKey,
+        RpcParams rpcParams = default)
+    {
+        if (!ValidateServerRequest(
+            rpcParams.Receive.SenderClientId))
+        {
+            return;
+        }
+
+        ZimboOnlineLootSourceStore store =
+            ZimboOnlineLootSourceStore.Instance;
+
+        if (!store)
+            return;
+
+        bool opened =
+            store.TryOpenContainerServer(
+                sourceKey.ToString(),
+                transform.position,
+                PickupRadius,
+                out string reason
+            );
+
+        if (logPickup)
+        {
+            Debug.Log(
+                "[Zimbo Online Pickup] Mở vật chứa" +
+                " | Key=" + sourceKey +
+                " | Result=" + (opened ? "OK" : reason),
+                this
+            );
         }
     }
 

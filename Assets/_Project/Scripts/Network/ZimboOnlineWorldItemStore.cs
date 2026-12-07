@@ -158,6 +158,12 @@ public sealed class ZimboOnlineWorldItemStore :
 
     public int LiveItemCount => liveItems.Count;
 
+    /// <summary>
+    /// Prefab World Item dùng chung cho các hệ sinh vật phẩm
+    /// khác trên Server (ví dụ Loot từ vật chứa và bề mặt).
+    /// </summary>
+    public ZimboWorldItem WorldItemPrefab => worldItemPrefab;
+
     private void Awake()
     {
         if (Instance && Instance != this)

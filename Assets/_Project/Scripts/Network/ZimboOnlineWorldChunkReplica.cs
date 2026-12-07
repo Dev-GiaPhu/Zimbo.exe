@@ -135,6 +135,56 @@ public sealed class ZimboOnlineWorldChunkReplica : NetworkBehaviour
             NetworkVariableWritePermission.Server
         );
 
+    // Các Replica đang chạy ở phía Client.
+    // Hệ Loot dùng danh sách này để xác định Chunk chứa
+    // một đối tượng mà không phụ thuộc tên GameObject.
+    private static readonly List<ZimboOnlineWorldChunkReplica>
+        activeClientReplicas =
+        new List<ZimboOnlineWorldChunkReplica>();
+
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetClientReplicaRegistry()
+    {
+        activeClientReplicas.Clear();
+    }
+
+    /// <summary>
+    /// Tìm Chunk phía Client đang chứa Transform.
+    /// Chỉ đọc dữ liệu, không tạo hoặc xóa Chunk.
+    /// </summary>
+    public static bool TryGetClientChunkContaining(
+        Transform target,
+        out Vector2Int coordinate,
+        out GameObject chunk)
+    {
+        coordinate = default;
+        chunk = null;
+
+        if (!target)
+            return false;
+
+        foreach (ZimboOnlineWorldChunkReplica replica in
+            activeClientReplicas)
+        {
+            if (!replica)
+                continue;
+
+            foreach (var pair in replica.clientChunks)
+            {
+                if (pair.Value &&
+                    target.IsChildOf(pair.Value.transform))
+                {
+                    coordinate = pair.Key;
+                    chunk = pair.Value;
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private float nextSyncAt;
     private float nextClientReadyAt;
     private float nextDiagnosticAt;
@@ -205,6 +255,9 @@ public sealed class ZimboOnlineWorldChunkReplica : NetworkBehaviour
 
             CreateClientRootIfNeeded();
             ClearClientChunks();
+
+            if (!activeClientReplicas.Contains(this))
+                activeClientReplicas.Add(this);
 
             hasReceivedAnyChunk = false;
 
@@ -802,6 +855,8 @@ public sealed class ZimboOnlineWorldChunkReplica : NetworkBehaviour
 
         sentByClient.Clear();
         readyClientIds.Clear();
+
+        activeClientReplicas.Remove(this);
 
         ClearClientChunks();
     }

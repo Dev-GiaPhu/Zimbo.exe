@@ -1038,6 +1038,70 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 weapon.ResolveDeathVariant()
             );
         }
+
+        ApplyServerMeleeToLootContainers(
+            hits,
+            weapon,
+            origin,
+            aim,
+            range,
+            minimumDot
+        );
+    }
+
+    /// <summary>
+    /// Đòn cận chiến trúng vật chứa phá được (thùng, hộp).
+    /// Dùng cùng phạm vi và góc đánh với Zimbo.
+    /// Collider vật chứa phải thuộc Projectile Hit Layers.
+    /// </summary>
+    private void ApplyServerMeleeToLootContainers(
+        Collider[] hits,
+        WeaponData weapon,
+        Vector3 origin,
+        Vector3 aim,
+        float range,
+        float minimumDot)
+    {
+        HashSet<ZimboLootContainer> damaged =
+            new HashSet<ZimboLootContainer>();
+
+        foreach (Collider hit in hits)
+        {
+            if (!hit)
+                continue;
+
+            ZimboLootContainer container =
+                hit.GetComponentInParent<ZimboLootContainer>();
+
+            if (!container ||
+                !container.CanBeBroken ||
+                !damaged.Add(container))
+            {
+                continue;
+            }
+
+            // Dùng điểm gần nhất của Collider để vật chứa lớn
+            // vẫn trúng khi gốc nằm xa tâm đòn đánh.
+            Vector3 closest =
+                hit.ClosestPoint(origin + Vector3.up * 0.5f);
+
+            Vector3 towards = closest - origin;
+            towards.y = 0f;
+
+            if (towards.sqrMagnitude > range * range)
+                continue;
+
+            if (towards.sqrMagnitude >= 0.0001f &&
+                Vector3.Dot(aim, towards.normalized) < minimumDot)
+            {
+                continue;
+            }
+
+            container.ApplyDamageServer(
+                weapon.meleeDamage,
+                origin
+            );
+        }
     }
 
     // ==================================================
