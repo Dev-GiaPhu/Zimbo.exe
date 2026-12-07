@@ -8,6 +8,10 @@ using UnityEngine.UI;
 /// Được gọi từ công cụ Editor (Tools/Zimbo/Menu) để tạo
 /// prefab thật, chỉnh sửa được trong Inspector. Runtime chỉ
 /// gọi khi thiếu prefab (dự phòng).
+///
+/// Chữ dùng chiều cao tự nhiên của TextMeshPro (tối thiểu
+/// bằng giá trị truyền vào) nên chữ nhiều dòng không bị
+/// chồng lên phần tử bên dưới.
 /// </summary>
 public sealed class ZimboMenuUIBuilder
 {
@@ -31,6 +35,12 @@ public sealed class ZimboMenuUIBuilder
             ? Style.titleFont
             : BodyFont;
     }
+
+    /// <summary>Chiều cao nút chuẩn.</summary>
+    public float ButtonHeight => Style.buttonHeight;
+
+    /// <summary>Chiều rộng nút Menu chính.</summary>
+    public float MainButtonWidth => Style.mainButtonWidth;
 
     // ==================================================
     // CANVAS VÀ MÀN HÌNH
@@ -56,6 +66,7 @@ public sealed class ZimboMenuUIBuilder
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = referenceResolution;
         scaler.matchWidthOrHeight = 0.5f;
+        scaler.referencePixelsPerUnit = 100f;
 
         GetOrAdd<GraphicRaycaster>(root);
 
@@ -84,10 +95,7 @@ public sealed class ZimboMenuUIBuilder
         );
 
         if (!framed)
-        {
-            panel.GetComponent<Image>().color = Color.clear;
-            panel.GetComponent<Outline>().enabled = false;
-        }
+            panel.GetComponent<Image>().enabled = false;
 
         return panel;
     }
@@ -102,8 +110,7 @@ public sealed class ZimboMenuUIBuilder
             typeof(RectTransform),
             typeof(Image),
             typeof(VerticalLayoutGroup),
-            typeof(ContentSizeFitter),
-            typeof(Outline)
+            typeof(ContentSizeFitter)
         );
 
         RectTransform rect = (RectTransform)go.transform;
@@ -112,15 +119,21 @@ public sealed class ZimboMenuUIBuilder
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(width, 0f);
 
-        go.GetComponent<Image>().color = Style.panelColor;
+        Image image = go.GetComponent<Image>();
 
-        Outline outline = go.GetComponent<Outline>();
-        outline.effectColor = Style.panelBorderColor;
-        outline.effectDistance = new Vector2(4f, -4f);
+        if (Style.panelSprite)
+        {
+            ApplySliced(image, Style.panelSprite);
+            image.color = Style.panelColor;
+        }
+        else
+        {
+            image.color = new Color(0.06f, 0.07f, 0.05f, 0.94f);
+        }
 
         VerticalLayoutGroup layout = go.GetComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(48, 48, 40, 40);
-        layout.spacing = 16f;
+        layout.padding = new RectOffset(56, 56, 44, 44);
+        layout.spacing = 18f;
         layout.childAlignment = TextAnchor.UpperCenter;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -155,6 +168,46 @@ public sealed class ZimboMenuUIBuilder
         return image;
     }
 
+    /// <summary>
+    /// Ảnh pixel art kích thước cố định (không co giãn theo
+    /// Layout). Kích thước = ảnh gốc x scale.
+    /// </summary>
+    public Image CreateImage(
+        RectTransform parent,
+        string name,
+        Sprite sprite,
+        float scale,
+        Color color)
+    {
+        GameObject go = new GameObject(
+            name,
+            typeof(RectTransform),
+            typeof(Image),
+            typeof(LayoutElement)
+        );
+
+        RectTransform rect = (RectTransform)go.transform;
+        rect.SetParent(parent, false);
+
+        Image image = go.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.raycastTarget = false;
+        image.preserveAspect = true;
+
+        Vector2 size = sprite
+            ? sprite.rect.size * scale
+            : new Vector2(100f, 100f);
+
+        rect.sizeDelta = size;
+
+        LayoutElement layout = go.GetComponent<LayoutElement>();
+        layout.minWidth = layout.preferredWidth = size.x;
+        layout.minHeight = layout.preferredHeight = size.y;
+
+        return image;
+    }
+
     // ==================================================
     // CHỮ, NÚT, Ô NHẬP
     // ==================================================
@@ -167,7 +220,7 @@ public sealed class ZimboMenuUIBuilder
             Style.titleFontSize,
             Style.titleColor,
             TextAlignmentOptions.Center,
-            150f
+            Style.titleFontSize * 1.4f
         );
 
         title.font = TitleFont;
@@ -184,7 +237,7 @@ public sealed class ZimboMenuUIBuilder
             Style.headerFontSize,
             Style.titleColor,
             TextAlignmentOptions.Center,
-            70f
+            Style.headerFontSize * 1.4f
         );
 
         header.name = "Header";
@@ -212,6 +265,10 @@ public sealed class ZimboMenuUIBuilder
         return note;
     }
 
+    /// <summary>
+    /// Chữ trong Layout. height là chiều cao TỐI THIỂU: chữ
+    /// dài hơn sẽ tự cao thêm thay vì tràn đè phần tử khác.
+    /// </summary>
     public TMP_Text CreateText(
         RectTransform parent,
         string text,
@@ -237,11 +294,12 @@ public sealed class ZimboMenuUIBuilder
         tmp.color = color;
         tmp.alignment = alignment;
         tmp.textWrappingMode = TextWrappingModes.Normal;
+        tmp.overflowMode = TextOverflowModes.Overflow;
+        tmp.lineSpacing = 8f;
         tmp.raycastTarget = false;
 
         LayoutElement layout = go.GetComponent<LayoutElement>();
         layout.minHeight = height;
-        layout.preferredHeight = height;
 
         if (width > 0f)
         {
@@ -271,12 +329,21 @@ public sealed class ZimboMenuUIBuilder
         layout.preferredHeight = height;
     }
 
+    /// <summary>
+    /// Nút pixel 9-slice: đổi sprite khi rê chuột / nhấn /
+    /// khóa, chữ đổi màu và lún xuống (ZimboMenuButtonFX).
+    /// width &lt;= 0: giãn theo chiều ngang của Layout.
+    /// height &lt;= 0: dùng chiều cao nút chuẩn của Style.
+    /// </summary>
     public Button CreateButton(
         RectTransform parent,
         string label,
-        float width = 440f,
-        float height = 96f)
+        float width = 0f,
+        float height = 0f)
     {
+        if (height <= 0f)
+            height = Style.buttonHeight;
+
         GameObject go = new GameObject(
             "Button_" + label.Replace(" ", string.Empty),
             typeof(RectTransform),
@@ -288,7 +355,7 @@ public sealed class ZimboMenuUIBuilder
         go.transform.SetParent(parent, false);
 
         Image image = go.GetComponent<Image>();
-        image.color = Style.buttonColor;
+        image.color = Style.buttonSprite ? Color.white : Style.buttonColor;
 
         Button button = go.GetComponent<Button>();
         button.targetGraphic = image;
@@ -321,13 +388,22 @@ public sealed class ZimboMenuUIBuilder
         TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
         tmp.font = BodyFont;
         tmp.text = label;
-        tmp.fontSize = Style.bodyFontSize;
+        tmp.fontSize = height < Style.buttonHeight
+            ? Style.smallFontSize
+            : Style.bodyFontSize;
         tmp.color = Style.textColor;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.overflowMode = TextOverflowModes.Ellipsis;
         tmp.raycastTarget = false;
-        tmp.margin = new Vector4(16f, 0f, 16f, 0f);
+        tmp.margin = new Vector4(20f, 0f, 20f, 0f);
+
+        go.AddComponent<ZimboMenuButtonFX>().Setup(
+            tmp,
+            Style.textColor,
+            Style.textHoverColor,
+            Style.textDisabledColor
+        );
 
         return button;
     }
@@ -339,35 +415,47 @@ public sealed class ZimboMenuUIBuilder
         if (!sprite)
             return;
 
-        image.sprite = sprite;
-        image.preserveAspect = false;
-
-        // Sprite có viền: 9-slice để nút rộng/hẹp vẫn giữ
-        // nét viền pixel. 1 pixel sprite = buttonPixelScale
-        // đơn vị UI (Canvas tham chiếu 100 pixel/đơn vị).
-        if (sprite.border != Vector4.zero)
-        {
-            image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier =
-                100f /
-                Mathf.Max(1f, sprite.pixelsPerUnit) /
-                Mathf.Max(0.25f, Style.buttonPixelScale);
-        }
-        else
-        {
-            image.type = Image.Type.Simple;
-        }
-
-        if (!Style.buttonPressedSprite)
-            return;
+        ApplySliced(image, sprite);
 
         button.transition = Selectable.Transition.SpriteSwap;
 
+        Sprite hover = Style.buttonHoverSprite
+            ? Style.buttonHoverSprite
+            : sprite;
+
         SpriteState state = button.spriteState;
-        state.pressedSprite = Style.buttonPressedSprite;
-        state.highlightedSprite = sprite;
-        state.selectedSprite = sprite;
+        state.highlightedSprite = hover;
+        state.selectedSprite = hover;
+        state.pressedSprite = Style.buttonPressedSprite
+            ? Style.buttonPressedSprite
+            : hover;
+        state.disabledSprite = Style.buttonDisabledSprite
+            ? Style.buttonDisabledSprite
+            : sprite;
         button.spriteState = state;
+    }
+
+    /// <summary>
+    /// Image 9-slice giữ viền pixel đúng buttonPixelScale lần
+    /// (Canvas tham chiếu 100 pixel/đơn vị).
+    /// </summary>
+    public void ApplySliced(Image image, Sprite sprite)
+    {
+        image.sprite = sprite;
+        image.preserveAspect = false;
+
+        if (!sprite || sprite.border == Vector4.zero)
+        {
+            image.type = Image.Type.Simple;
+            return;
+        }
+
+        image.type = Image.Type.Sliced;
+        image.fillCenter = true;
+        image.pixelsPerUnitMultiplier =
+            100f /
+            Mathf.Max(1f, sprite.pixelsPerUnit) /
+            Mathf.Max(0.25f, Style.buttonPixelScale);
     }
 
     public RectTransform CreateRow(RectTransform parent, float height)
@@ -384,7 +472,7 @@ public sealed class ZimboMenuUIBuilder
         HorizontalLayoutGroup layout =
             go.GetComponent<HorizontalLayoutGroup>();
 
-        layout.spacing = 16f;
+        layout.spacing = 18f;
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -403,9 +491,11 @@ public sealed class ZimboMenuUIBuilder
         RectTransform parent,
         string label,
         string value,
-        TMP_InputField.ContentType contentType)
+        TMP_InputField.ContentType contentType,
+        float labelWidth = 300f,
+        float fieldWidth = 520f)
     {
-        RectTransform row = CreateRow(parent, 64f);
+        RectTransform row = CreateRow(parent, Style.buttonHeight);
         row.name = "Row_" + label.Replace(" ", string.Empty);
 
         CreateText(
@@ -414,18 +504,19 @@ public sealed class ZimboMenuUIBuilder
             Style.bodyFontSize,
             Style.textColor,
             TextAlignmentOptions.MidlineLeft,
-            64f,
-            300f
+            Style.buttonHeight,
+            labelWidth
         );
 
-        return CreateInputField(row, value, contentType, 460f);
+        return CreateInputField(row, value, contentType, fieldWidth);
     }
 
     public TMP_InputField CreateInputField(
         RectTransform parent,
         string value,
         TMP_InputField.ContentType contentType,
-        float width)
+        float width,
+        string placeholderText = "")
     {
         GameObject go = new GameObject(
             "Input",
@@ -438,13 +529,31 @@ public sealed class ZimboMenuUIBuilder
         go.transform.SetParent(parent, false);
 
         Image background = go.GetComponent<Image>();
-        background.color = new Color(0f, 0f, 0f, 0.55f);
+
+        if (Style.fieldSprite)
+        {
+            ApplySliced(background, Style.fieldSprite);
+            background.color = Color.white;
+        }
+        else
+        {
+            background.color = new Color(0f, 0f, 0f, 0.55f);
+        }
 
         LayoutElement layout = go.GetComponent<LayoutElement>();
-        layout.minWidth = width;
-        layout.preferredWidth = width;
-        layout.minHeight = 60f;
-        layout.preferredHeight = 60f;
+
+        if (width > 0f)
+        {
+            layout.minWidth = width;
+            layout.preferredWidth = width;
+        }
+        else
+        {
+            layout.flexibleWidth = 1f;
+        }
+
+        layout.minHeight = Style.buttonHeight - 12f;
+        layout.preferredHeight = Style.buttonHeight - 12f;
 
         // Vùng hiển thị chữ (cắt chữ tràn).
         GameObject area = new GameObject(
@@ -456,12 +565,12 @@ public sealed class ZimboMenuUIBuilder
         RectTransform areaRect = (RectTransform)area.transform;
         areaRect.SetParent(go.transform, false);
         Stretch(areaRect);
-        areaRect.offsetMin = new Vector2(16f, 6f);
-        areaRect.offsetMax = new Vector2(-16f, -6f);
+        areaRect.offsetMin = new Vector2(24f, 8f);
+        areaRect.offsetMax = new Vector2(-24f, -8f);
 
         TextMeshProUGUI placeholder = CreateInputText(areaRect, "Placeholder");
-        placeholder.text = string.Empty;
-        placeholder.color = Style.mutedTextColor;
+        placeholder.text = placeholderText ?? string.Empty;
+        placeholder.color = Style.textDisabledColor;
 
         TextMeshProUGUI text = CreateInputText(areaRect, "Text");
         text.color = Style.textColor;
@@ -475,9 +584,17 @@ public sealed class ZimboMenuUIBuilder
         field.pointSize = Style.bodyFontSize;
         field.contentType = contentType;
         field.lineType = TMP_InputField.LineType.SingleLine;
-        field.caretColor = Style.textColor;
+        field.caretColor = Style.textHoverColor;
         field.customCaretColor = true;
+        field.caretWidth = 4;
+        field.selectionColor = new Color(0.65f, 0.82f, 0.35f, 0.35f);
         field.text = value ?? string.Empty;
+
+        ColorBlock colors = field.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1f, 1f, 0.9f, 1f);
+        colors.selectedColor = new Color(1f, 1f, 0.85f, 1f);
+        field.colors = colors;
 
         return field;
     }
@@ -523,7 +640,17 @@ public sealed class ZimboMenuUIBuilder
 
         go.transform.SetParent(parent, false);
 
-        go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.35f);
+        Image background = go.GetComponent<Image>();
+
+        if (Style.fieldSprite)
+        {
+            ApplySliced(background, Style.fieldSprite);
+            background.color = Color.white;
+        }
+        else
+        {
+            background.color = new Color(0f, 0f, 0f, 0.35f);
+        }
 
         LayoutElement layout = go.GetComponent<LayoutElement>();
         layout.minHeight = height;
@@ -539,8 +666,8 @@ public sealed class ZimboMenuUIBuilder
         RectTransform viewportRect = (RectTransform)viewport.transform;
         viewportRect.SetParent(go.transform, false);
         Stretch(viewportRect);
-        viewportRect.offsetMin = new Vector2(12f, 12f);
-        viewportRect.offsetMax = new Vector2(-12f, -12f);
+        viewportRect.offsetMin = new Vector2(18f, 18f);
+        viewportRect.offsetMax = new Vector2(-18f, -18f);
 
         GameObject content = new GameObject(
             "Content",
@@ -560,7 +687,7 @@ public sealed class ZimboMenuUIBuilder
         VerticalLayoutGroup contentLayout =
             content.GetComponent<VerticalLayoutGroup>();
 
-        contentLayout.spacing = 8f;
+        contentLayout.spacing = 10f;
         contentLayout.childAlignment = TextAnchor.UpperCenter;
         contentLayout.childControlWidth = true;
         contentLayout.childControlHeight = true;
@@ -603,6 +730,23 @@ public sealed class ZimboMenuUIBuilder
 
         if (text)
             text.text = label;
+    }
+
+    /// <summary>
+    /// Đặt RectTransform theo điểm neo (anchor) và độ lệch
+    /// tính bằng pixel UI tham chiếu.
+    /// </summary>
+    public static void Place(
+        RectTransform rect,
+        Vector2 anchor,
+        Vector2 pivot,
+        Vector2 position,
+        Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = pivot;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
     }
 
     private static T GetOrAdd<T>(GameObject go) where T : Component

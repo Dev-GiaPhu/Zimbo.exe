@@ -212,7 +212,7 @@ public sealed class ZimboMenuDialog : MonoBehaviour
         RectTransform panel = ui.CreatePanel(
             (RectTransform)host.transform,
             "Panel",
-            860f
+            1060f
         );
 
         dialog.root = host;
@@ -224,7 +224,7 @@ public sealed class ZimboMenuDialog : MonoBehaviour
             ui.Style.bodyFontSize,
             ui.Style.textColor,
             TextAlignmentOptions.Center,
-            130f
+            90f
         );
 
         dialog.messageText.name = "Message";
@@ -233,16 +233,16 @@ public sealed class ZimboMenuDialog : MonoBehaviour
             panel,
             string.Empty,
             TMP_InputField.ContentType.Standard,
-            640f
+            720f
         );
 
         dialog.input.characterLimit = 32;
 
-        RectTransform row = ui.CreateRow(panel, 96f);
+        RectTransform row = ui.CreateRow(panel, ui.ButtonHeight);
 
-        dialog.yesButton = ui.CreateButton(row, "Yes", 240f);
-        dialog.extraButton = ui.CreateButton(row, "Other", 240f);
-        dialog.noButton = ui.CreateButton(row, "Cancel", 240f);
+        dialog.yesButton = ui.CreateButton(row, "Yes", 300f);
+        dialog.extraButton = ui.CreateButton(row, "Other", 300f);
+        dialog.noButton = ui.CreateButton(row, "Cancel", 300f);
 
         dialog.messageColor = ui.Style.textColor;
         dialog.warningColor = ui.Style.warningTextColor;

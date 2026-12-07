@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Net;
+using System.Net.Sockets;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -9,13 +11,15 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Menu trong World Online (Scene ZimboOnlineWorld).
+/// Menu trong World (Scene ZimboOnlineWorld).
 ///
-/// - Thực hiện yêu cầu từ Menu chính: kết nối Server hoặc
-///   chạy Server với World đã chọn / World mới.
+/// - Thực hiện yêu cầu từ Menu chính: chơi World trên máy
+///   này (Host), vào bằng Join Code hoặc bằng IP.
 /// - Màn hình Connecting (Cancel về Menu chính).
-/// - Esc: Pause. Game online KHÔNG dừng World (GDD JR/JT).
-///   Resume, Save World (chỉ Server), Settings, Main Menu, Quit.
+/// - Esc: Game Menu. Game online KHÔNG dừng World (GDD JR/JT).
+///   Host: Back to Game, Invite Friends, Save World, Settings,
+///   Save &amp; Quit to Title, Quit Game.
+///   Client: Back to Game, Settings, Disconnect, Quit Game.
 /// - Mất kết nối: thông báo và nút về Menu chính.
 ///
 /// Prefab: Assets/_Project/Resources/UI/PF_ZimboPauseMenu.prefab,
@@ -47,6 +51,10 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [Min(0.1f)]
     private float disconnectNoticeDelay = 0.75f;
 
+    [Tooltip("Màu Join Code trong hộp thoại Invite Friends.")]
+    [SerializeField]
+    private Color inviteCodeColor = new Color(0.89f, 0.96f, 0.48f, 1f);
+
     [Header("2. Màn hình")]
 
     [SerializeField] private Image dimImage;
@@ -61,11 +69,12 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [SerializeField] private TMP_Text connectingStatusText;
     [SerializeField] private Button cancelConnectingButton;
 
-    [Header("4. Pause")]
+    [Header("4. Game Menu")]
 
     [SerializeField] private TMP_Text pauseNoteText;
     [SerializeField] private TMP_Text pauseStatusText;
     [SerializeField] private Button resumeButton;
+    [SerializeField] private Button inviteButton;
     [SerializeField] private Button saveButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button mainMenuButton;
@@ -142,10 +151,21 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     private bool blockingGameplay;
     private float offlineTime;
 
+    private ZimboMenuLaunchMode launchMode;
+
+    // Thông báo hiện một lần khi đã vào World (ví dụ Relay
+    // lỗi nên World chỉ mở trong LAN).
+    private string pendingInfoTitle;
+    private string pendingInfoMessage;
+
     private NetworkManager Network =>
         bootstrap && bootstrap.Manager
             ? bootstrap.Manager
             : NetworkManager.Singleton;
+
+    private bool IsJoining =>
+        launchMode == ZimboMenuLaunchMode.JoinCode ||
+        launchMode == ZimboMenuLaunchMode.JoinDirect;
 
     // ==================================================
     // VÒNG ĐỜI
@@ -168,6 +188,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
         cancelConnectingButton.onClick.AddListener(OnCancelConnectingClicked);
         resumeButton.onClick.AddListener(() => ShowPause(false));
+        inviteButton.onClick.AddListener(OnInviteClicked);
         saveButton.onClick.AddListener(OnSaveClicked);
         settingsButton.onClick.AddListener(OpenSettings);
         mainMenuButton.onClick.AddListener(OnMainMenuClicked);
@@ -192,17 +213,30 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         if (!launchedFromMenu)
             yield break;
 
+        launchMode = request.mode;
+
         if (bootstrap && hideDevelopmentGUI)
             bootstrap.ShowDevelopmentGUI = false;
 
-        ShowConnecting(
-            request.mode == ZimboMenuLaunchMode.JoinServer
-                ? "Connecting..."
-                : "Starting World...",
-            request.mode == ZimboMenuLaunchMode.JoinServer
-                ? "Joining " + request.address + ":" + request.port
-                : "Loading the world, please wait."
-        );
+        switch (request.mode)
+        {
+            case ZimboMenuLaunchMode.HostWorld:
+                ShowConnecting(
+                    request.newWorldName != null ? "Creating World..." : "Loading World...",
+                    request.allowOnline
+                        ? "Opening the world to your friends."
+                        : "Please wait."
+                );
+                break;
+
+            case ZimboMenuLaunchMode.JoinCode:
+                ShowConnecting("Joining World...", "Code " + request.joinCode);
+                break;
+
+            default:
+                ShowConnecting("Connecting...", request.address + ":" + request.port);
+                break;
+        }
 
         // Chờ một khung hình để mọi hệ thống trong Scene
         // (SaveSystem, NetworkManager, Bootstrap) sẵn sàng.
@@ -211,45 +245,62 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         ExecuteLaunch(request);
     }
 
-    private void ExecuteLaunch(ZimboMenuLaunchRequest request)
+    private async void ExecuteLaunch(ZimboMenuLaunchRequest request)
     {
-        launchStarted = true;
-
         if (!bootstrap)
         {
-            ShowNotice(
-                "Error",
-                "ZimboNetcodeBootstrap is missing from this scene."
-            );
+            launchStarted = true;
+            ShowNotice("Error", "ZimboNetcodeBootstrap is missing from this scene.");
             return;
         }
 
         bool started;
+        string error = string.Empty;
 
         switch (request.mode)
         {
-            case ZimboMenuLaunchMode.JoinServer:
+            case ZimboMenuLaunchMode.HostWorld:
+            {
+                ZimboNetcodeBootstrap.HostStartResult result =
+                    await bootstrap.StartHostFromMenuAsync(
+                        request.worldId,
+                        request.newWorldName,
+                        request.profile,
+                        request.allowOnline,
+                        request.maxPlayers,
+                        request.lanPort
+                    );
+
+                started = result.success;
+                error = result.error;
+
+                if (started && result.fellBackToLan)
+                {
+                    pendingInfoTitle = "Online Play Unavailable";
+                    pendingInfoMessage =
+                        result.relayError + "\n\n" +
+                        "Your world is open on your local network only. " +
+                        "Friends on the same network can use Direct Connect.";
+                }
+
+                break;
+            }
+
+            case ZimboMenuLaunchMode.JoinCode:
+                started = await bootstrap.JoinWithCodeFromMenuAsync(
+                    request.joinCode,
+                    request.profile
+                );
+                error = bootstrap ? bootstrap.LastMenuError : string.Empty;
+                break;
+
+            case ZimboMenuLaunchMode.JoinDirect:
                 started = bootstrap.StartClientFromMenu(
                     request.address,
                     request.port,
                     request.profile
                 );
-                break;
-
-            case ZimboMenuLaunchMode.HostNewWorld:
-                started = bootstrap.StartServerFromMenu(
-                    null,
-                    request.newWorldName,
-                    request.port
-                );
-                break;
-
-            case ZimboMenuLaunchMode.HostExistingWorld:
-                started = bootstrap.StartServerFromMenu(
-                    request.worldId,
-                    null,
-                    request.port
-                );
+                error = "Could not connect. Check the address and port.";
                 break;
 
             default:
@@ -257,17 +308,23 @@ public sealed class ZimboPauseMenu : MonoBehaviour
                 break;
         }
 
-        if (!started)
-        {
-            ShowNotice(
-                request.mode == ZimboMenuLaunchMode.JoinServer
-                    ? "Connection Failed"
-                    : "Could Not Start World",
-                request.mode == ZimboMenuLaunchMode.JoinServer
-                    ? "Could not connect to the server. Check the address and port."
-                    : "The world could not be started. The port may already be in use."
-            );
-        }
+        // Menu có thể đã bị hủy trong lúc chờ (đổi Scene).
+        if (!this)
+            return;
+
+        launchStarted = true;
+
+        if (started || noticeOpen || ZimboMenuSession.IsReturningToMenu)
+            return;
+
+        ShowNotice(
+            request.mode == ZimboMenuLaunchMode.HostWorld
+                ? "Could Not Open World"
+                : "Connection Failed",
+            string.IsNullOrEmpty(error)
+                ? "Something went wrong. Please try again."
+                : error
+        );
     }
 
     private void OnDestroy()
@@ -327,6 +384,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
             if (connectingScreen.activeSelf)
                 HideAll();
 
+            ShowPendingInfo();
             return;
         }
 
@@ -362,12 +420,42 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         if (offlineTime < disconnectNoticeDelay)
             return;
 
+        if (!IsJoining)
+        {
+            ShowNotice(
+                "World Closed",
+                "The world stopped unexpectedly. It was saved automatically."
+            );
+            return;
+        }
+
         ShowNotice(
             sawInGame ? "Disconnected" : "Connection Failed",
             sawInGame
-                ? "You were disconnected from the server."
-                : "Could not connect to the server. Check the address and port."
+                ? "You were disconnected from the world."
+                : "Could not reach the world. The host may have closed it, " +
+                  "or the code / address is wrong."
         );
+    }
+
+    private void ShowPendingInfo()
+    {
+        if (string.IsNullOrEmpty(pendingInfoMessage) ||
+            dialog.IsOpen ||
+            pauseScreen.activeSelf)
+        {
+            return;
+        }
+
+        string title = pendingInfoTitle;
+        string message = pendingInfoMessage;
+
+        pendingInfoTitle = null;
+        pendingInfoMessage = null;
+
+        dimImage.enabled = true;
+
+        dialog.Show(title, message, "OK", () => dimImage.enabled = false, null);
     }
 
     // ==================================================
@@ -452,12 +540,25 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
         NetworkManager network = Network;
         bool isServer = network && network.IsServer;
+        bool isHost = network && network.IsHost;
 
+        inviteButton.gameObject.SetActive(isHost);
         saveButton.gameObject.SetActive(isServer);
 
+        ZimboMenuUIBuilder.SetButtonLabel(
+            mainMenuButton,
+            isServer ? "Save & Quit to Title" : "Disconnect"
+        );
+
+        int others = network && isServer
+            ? Mathf.Max(0, network.ConnectedClientsIds.Count - (isHost ? 1 : 0))
+            : 0;
+
         pauseNoteText.text = isServer
-            ? "The world keeps running while this menu is open. " +
-              "It is also saved automatically."
+            ? (others > 0
+                ? others + (others == 1 ? " friend" : " friends") +
+                  " in your world. The world keeps running."
+                : "The world keeps running and is saved automatically.")
             : "The online world keeps running while this menu is open.";
 
         pauseStatusText.text = string.Empty;
@@ -486,7 +587,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         dialog.Show(
             title,
             message,
-            "Main Menu",
+            "Back to Title",
             () => GoToMainMenu(string.Empty),
             null
         );
@@ -498,7 +599,53 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
     private void OnCancelConnectingClicked()
     {
-        GoToMainMenu("Connection cancelled.");
+        GoToMainMenu(string.Empty);
+    }
+
+    private void OnInviteClicked()
+    {
+        if (!bootstrap)
+            return;
+
+        string code = bootstrap.JoinCode;
+        string hex = ColorUtility.ToHtmlStringRGB(inviteCodeColor);
+
+        if (bootstrap.UsesRelay && !string.IsNullOrEmpty(code))
+        {
+            dialog.Show(
+                "Invite Friends",
+                "Share this code with your friends:\n\n" +
+                "<size=72><color=#" + hex + ">" + code + "</color></size>\n\n" +
+                "They choose Multiplayer > Join with Code.",
+                "Copy Code",
+                () => CopyToClipboard(code, "Join code copied."),
+                "Close",
+                () => ShowPause(true)
+            );
+
+            return;
+        }
+
+        string address = GetLocalAddress() + ":" + bootstrap.LanPort;
+
+        dialog.Show(
+            "Invite Friends",
+            "Online invites are off for this world.\n" +
+            "Friends on the same network can use Direct Connect:\n\n" +
+            "<size=54><color=#" + hex + ">" + address + "</color></size>",
+            "Copy Address",
+            () => CopyToClipboard(address, "Address copied."),
+            "Close",
+            () => ShowPause(true)
+        );
+    }
+
+    private void CopyToClipboard(string value, string message)
+    {
+        GUIUtility.systemCopyBuffer = value;
+
+        ShowPause(true);
+        pauseStatusText.text = message;
     }
 
     private void OnSaveClicked()
@@ -515,23 +662,36 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     private void OnMainMenuClicked()
     {
         NetworkManager network = Network;
+        bool isServer = network && network.IsServer;
 
-        dialog.ShowConfirm(
-            "Main Menu",
-            network && network.IsServer
-                ? "The world will be saved and the server will stop. " +
-                  "Other players will be disconnected."
-                : "Leave this world and return to the main menu?",
-            "Leave",
-            () => GoToMainMenu("You left the world.")
-        );
+        int others = network && isServer
+            ? Mathf.Max(0, network.ConnectedClientsIds.Count - (network.IsHost ? 1 : 0))
+            : 0;
+
+        if (isServer && others > 0)
+        {
+            dialog.ShowConfirm(
+                "Save & Quit",
+                "The world will be saved and closed.\n" +
+                "Your friends will be disconnected.",
+                "Save & Quit",
+                () => GoToMainMenu(string.Empty)
+            );
+
+            return;
+        }
+
+        // Giống Minecraft: một mình thì lưu và thoát ngay.
+        GoToMainMenu(string.Empty);
     }
 
     private void OnQuitClicked()
     {
         dialog.ShowConfirm(
             "Quit Game",
-            "Are you sure you want to quit?",
+            Network && Network.IsServer
+                ? "The world will be saved before quitting."
+                : "Are you sure you want to quit?",
             "Quit",
             () =>
             {
@@ -560,6 +720,27 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         ZimboMenuSession.ReturnToMainMenu(message);
     }
 
+    private static string GetLocalAddress()
+    {
+        try
+        {
+            foreach (IPAddress address in Dns.GetHostEntry(Dns.GetHostName()).AddressList)
+            {
+                if (address.AddressFamily == AddressFamily.InterNetwork &&
+                    !IPAddress.IsLoopback(address))
+                {
+                    return address.ToString();
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[Zimbo Menu] Không đọc được IP LAN: " + exception.Message);
+        }
+
+        return "127.0.0.1";
+    }
+
     // ==================================================
     // CHẶN GAMEPLAY
     // ==================================================
@@ -582,55 +763,62 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     // ==================================================
 
     /// <summary>
-    /// Dựng toàn bộ Menu Tạm dừng trên GameObject này.
+    /// Dựng toàn bộ Menu trong World trên GameObject này.
     /// Gọi từ công cụ Editor để tạo prefab.
     /// </summary>
     public void Build(ZimboMenuUIBuilder ui)
     {
+        ZimboGameMenuStyle style = ui.Style;
+
         RectTransform canvas = ui.SetupCanvas(
             gameObject,
             500,
             new Vector2(1920f, 1080f)
         );
 
-        dimImage = ui.CreateFullScreenImage(canvas, "Dim", ui.Style.screenDimColor);
+        dimImage = ui.CreateFullScreenImage(canvas, "Dim", style.screenDimColor);
 
         // ---- Connecting ----
         RectTransform connecting = ui.CreateScreen(
-            canvas, "Screen_Connecting", 820f, true, out connectingScreen);
+            canvas, "Screen_Connecting", 900f, true, out connectingScreen);
 
         connectingTitleText = ui.CreateHeader(connecting, "Connecting...");
         connectingStatusText = ui.CreateText(
             connecting,
             string.Empty,
-            ui.Style.bodyFontSize,
-            ui.Style.mutedTextColor,
+            style.bodyFontSize,
+            style.mutedTextColor,
             TextAlignmentOptions.Center,
-            100f
+            style.bodyFontSize * 1.4f
         );
         connectingStatusText.name = "Status";
-        cancelConnectingButton = ui.CreateButton(connecting, "Cancel");
+        cancelConnectingButton = ui.CreateButton(connecting, "Cancel", 360f);
 
-        // ---- Pause ----
+        // ---- Game Menu ----
         RectTransform pause = ui.CreateScreen(
-            canvas, "Screen_Pause", 760f, true, out pauseScreen);
+            canvas, "Screen_GameMenu", 760f, true, out pauseScreen);
 
-        ui.CreateHeader(pause, "Paused");
-        pauseNoteText = ui.CreateNote(pause, string.Empty, 70f);
+        ui.CreateHeader(pause, "Game Menu");
 
-        resumeButton = ui.CreateButton(pause, "Resume");
-        saveButton = ui.CreateButton(pause, "Save World");
-        settingsButton = ui.CreateButton(pause, "Settings");
-        mainMenuButton = ui.CreateButton(pause, "Main Menu");
-        quitButton = ui.CreateButton(pause, "Quit Game");
+        float width = style.mainButtonWidth + 80f;
 
-        pauseStatusText = ui.CreateNote(pause, string.Empty, 40f);
+        resumeButton = ui.CreateButton(pause, "Back to Game", width);
+        inviteButton = ui.CreateButton(pause, "Invite Friends", width);
+        saveButton = ui.CreateButton(pause, "Save World", width);
+        settingsButton = ui.CreateButton(pause, "Controls", width);
+        mainMenuButton = ui.CreateButton(pause, "Save & Quit to Title", width);
+        quitButton = ui.CreateButton(pause, "Quit Game", width);
+
+        pauseNoteText = ui.CreateNote(pause, string.Empty, style.smallFontSize * 1.4f);
+        pauseStatusText = ui.CreateNote(pause, string.Empty, style.smallFontSize * 1.4f, true);
         pauseStatusText.name = "Status";
 
         // ---- Settings + Dialog ----
         settingsPanel = ZimboKeyBindingPanel.Build(ui, canvas);
         dialog = ZimboMenuDialog.Build(ui, canvas);
         settingsPanel.SetDialog(dialog);
+
+        inviteCodeColor = style.textHoverColor;
 
         connectingScreen.SetActive(false);
         pauseScreen.SetActive(false);

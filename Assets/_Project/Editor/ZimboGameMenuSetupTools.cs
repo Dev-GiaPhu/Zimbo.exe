@@ -46,20 +46,28 @@ public static class ZimboGameMenuSetupTools
     private const string BodyFontPath =
         "Assets/_Project/Fonts/pixelpro-2p SDF.asset";
 
-    private const string TitleFontPath =
-        "Assets/_Project/Fonts/Pixelmania SDF.asset";
+    // Ảnh Menu (logo, nút, khung, nền) vẽ riêng cho Zimbo.exe.
+    private const string MenuArtFolder = "Assets/_Project/Art/Menu";
 
-    private const string ButtonSpritePath =
-        "Assets/_Project/Art/PostApocalypse_AssetPack_v1.1.2/" +
-        "UI/Menu/Main Menu/Blank_Not-Pressed.png";
+    private const string CharacterArtFolder =
+        "Assets/_Project/Art/PostApocalypse_AssetPack_v1.1.2";
 
-    private const string ButtonPressedSpritePath =
-        "Assets/_Project/Art/PostApocalypse_AssetPack_v1.1.2/" +
-        "UI/Menu/Main Menu/Blank_Pressed.png";
+    // Ảnh 9-slice: viền 3 pixel.
+    private static readonly string[] SlicedArt =
+    {
+        "Menu_Panel",
+        "Menu_Button",
+        "Menu_Button_Hover",
+        "Menu_Button_Pressed",
+        "Menu_Button_Disabled",
+        "Menu_Field"
+    };
 
     private const string GameTitle = "ZIMBO.EXE";
 
-    private const string AutoSetupSessionKey = "Zimbo.Menu.AutoSetupDone";
+    // Đổi khóa khi nâng cấp giao diện để công cụ tự chạy lại
+    // trong phiên Editor đang mở.
+    private const string AutoSetupSessionKey = "Zimbo.Menu.AutoSetupDone.v2";
 
     // ==================================================
     // TỰ TẠO MỘT LẦN
@@ -91,12 +99,24 @@ public static class ZimboGameMenuSetupTools
             !File.Exists(PauseMenuPrefabPath) ||
             !File.Exists(MainMenuScenePath);
 
-        if (!missing)
+        ZimboGameMenuStyle style =
+            AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
+
+        bool outdated =
+            !style ||
+            style.styleVersion < ZimboGameMenuStyle.CurrentVersion;
+
+        if (!missing && !outdated)
             return;
 
-        Debug.Log("[Zimbo Menu] Chưa có Scene/Prefab Menu, tự tạo...");
+        Debug.Log(
+            outdated
+                ? "[Zimbo Menu] Giao diện Menu mới, tự dựng lại Prefab..."
+                : "[Zimbo Menu] Chưa có Scene/Prefab Menu, tự tạo..."
+        );
 
-        SetupAll(false);
+        // Giao diện cũ: dựng lại Prefab theo Style mới.
+        SetupAll(outdated);
     }
 
     // ==================================================
@@ -270,6 +290,8 @@ public static class ZimboGameMenuSetupTools
 
     public static ZimboGameMenuStyle CreateOrUpdateStyle()
     {
+        ConfigureMenuArt();
+
         ZimboGameMenuStyle style =
             AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
 
@@ -281,35 +303,67 @@ public static class ZimboGameMenuSetupTools
             AssetDatabase.CreateAsset(style, StyleAssetPath);
         }
 
-        TMP_FontAsset pixelBody =
-            AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyFontPath);
+        // Style cũ (phiên bản trước): đưa màu, cỡ chữ, kích
+        // thước về giá trị mặc định mới, giữ Body Font.
+        if (style.styleVersion < ZimboGameMenuStyle.CurrentVersion)
+        {
+            TMP_FontAsset keepFont = style.bodyFont;
 
-        // Bản trước dùng LiberationSans (cho tiếng Việt). Game
-        // dùng tiếng Anh nên chuyển sang font pixel của dự án.
+            ZimboGameMenuStyle defaults =
+                ScriptableObject.CreateInstance<ZimboGameMenuStyle>();
+
+            EditorUtility.CopySerialized(defaults, style);
+            Object.DestroyImmediate(defaults);
+
+            style.bodyFont = keepFont;
+            style.styleVersion = ZimboGameMenuStyle.CurrentVersion;
+        }
+
+        // Font pixel của dự án (LiberationSans chỉ dùng cho
+        // tiếng Việt, game dùng tiếng Anh).
         if (!style.bodyFont ||
             style.bodyFont.name.StartsWith("LiberationSans"))
         {
-            style.bodyFont = pixelBody;
+            style.bodyFont =
+                AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyFontPath);
         }
 
         if (!style.titleFont)
-        {
-            style.titleFont =
-                AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleFontPath);
-        }
+            style.titleFont = style.bodyFont;
 
-        if (!style.buttonSprite)
-            style.buttonSprite = LoadFirstSprite(ButtonSpritePath);
+        style.buttonSprite = KeepOr(style.buttonSprite, MenuSprite("Menu_Button"));
+        style.buttonHoverSprite = KeepOr(style.buttonHoverSprite, MenuSprite("Menu_Button_Hover"));
+        style.buttonPressedSprite = KeepOr(style.buttonPressedSprite, MenuSprite("Menu_Button_Pressed"));
+        style.buttonDisabledSprite = KeepOr(style.buttonDisabledSprite, MenuSprite("Menu_Button_Disabled"));
+        style.panelSprite = KeepOr(style.panelSprite, MenuSprite("Menu_Panel"));
+        style.fieldSprite = KeepOr(style.fieldSprite, MenuSprite("Menu_Field"));
+        style.logoSprite = KeepOr(style.logoSprite, MenuSprite("Menu_Logo"));
+        style.skySprite = KeepOr(style.skySprite, MenuSprite("Menu_Sky"));
+        style.moonSprite = KeepOr(style.moonSprite, MenuSprite("Menu_Moon"));
+        style.glowSprite = KeepOr(style.glowSprite, MenuSprite("Menu_Glow"));
+        style.pixelSprite = KeepOr(style.pixelSprite, MenuSprite("Menu_Pixel"));
 
-        if (!style.buttonPressedSprite)
-            style.buttonPressedSprite = LoadFirstSprite(ButtonPressedSpritePath);
+        if (!style.skylineFar)
+            style.skylineFar = MenuTexture("Menu_Skyline_Far");
+
+        if (!style.skylineNear)
+            style.skylineNear = MenuTexture("Menu_Skyline_Near");
+
+        style.playerIdleFrames = KeepFrames(style.playerIdleFrames,
+            "Character/Main/Idle/Character_side_idle-Sheet6.png");
+
+        style.zombieSmallIdleFrames = KeepFrames(style.zombieSmallIdleFrames,
+            "Enemies/Zombie_Small/Zombie_Small_Side-left_Idle-Sheet6.png");
+
+        style.zombieBigIdleFrames = KeepFrames(style.zombieBigIdleFrames,
+            "Enemies/Zombie_Big/Zombie_Big_Side-left_Idle-Sheet6.png");
+
+        style.zombieAxeIdleFrames = KeepFrames(style.zombieAxeIdleFrames,
+            "Enemies/Zombie_Axe/Zombie_Axe_Side_Idle-Sheet6.png");
 
         // Sprite nút đã có màu riêng: không nhuộm thêm.
-        if (style.buttonSprite &&
-            style.buttonColor == ZimboGameMenuStyle.DefaultButtonColor)
-        {
+        if (style.buttonSprite)
             style.buttonColor = Color.white;
-        }
 
         EditorUtility.SetDirty(style);
         AssetDatabase.SaveAssets();
@@ -317,39 +371,91 @@ public static class ZimboGameMenuSetupTools
         return style;
     }
 
-    private static Sprite LoadFirstSprite(string path)
+    /// <summary>
+    /// Thiết lập nhập ảnh Menu: Sprite, lọc Point (giữ nét
+    /// pixel), không nén, viền 9-slice cho nút/khung, ảnh
+    /// thành phố lặp ngang (Repeat).
+    /// </summary>
+    private static void ConfigureMenuArt()
     {
-        Sprite sprite = FindSprite(path);
+        if (!AssetDatabase.IsValidFolder(MenuArtFolder))
+        {
+            Debug.LogWarning("[Zimbo Menu] Thiếu thư mục ảnh " + MenuArtFolder);
+            return;
+        }
 
-        if (sprite)
-            return sprite;
+        string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { MenuArtFolder });
 
-        // Ảnh nút đang nhập dạng Multiple nhưng chưa cắt
-        // Sprite nào. Chuyển sang Single, lọc Point (giữ nét
-        // pixel) và đặt viền 9-slice để nút co giãn đẹp.
-        TextureImporter importer =
-            AssetImporter.GetAtPath(path) as TextureImporter;
+        foreach (string guid in guids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string name = Path.GetFileNameWithoutExtension(path);
 
-        if (!importer)
-            return null;
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
 
-        importer.textureType = TextureImporterType.Sprite;
-        importer.spriteImportMode = SpriteImportMode.Single;
-        importer.filterMode = FilterMode.Point;
-        importer.textureCompression = TextureImporterCompression.Uncompressed;
-        importer.spriteBorder = new Vector4(4f, 4f, 4f, 4f);
-        importer.SaveAndReimport();
+            if (!importer)
+                continue;
 
-        return FindSprite(path);
+            bool sliced = SlicedArt.Contains(name);
+            bool skyline = name.StartsWith("Menu_Skyline");
+            bool soft = name == "Menu_Glow";
+
+            Vector4 border = sliced ? new Vector4(3f, 3f, 3f, 3f) : Vector4.zero;
+            FilterMode filter = soft ? FilterMode.Bilinear : FilterMode.Point;
+            TextureWrapMode wrap = skyline ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+
+            bool upToDate =
+                importer.textureType == TextureImporterType.Sprite &&
+                importer.spriteImportMode == SpriteImportMode.Single &&
+                importer.filterMode == filter &&
+                importer.wrapMode == wrap &&
+                importer.spriteBorder == border &&
+                Mathf.Approximately(importer.spritePixelsPerUnit, 100f) &&
+                importer.textureCompression == TextureImporterCompression.Uncompressed &&
+                !importer.mipmapEnabled;
+
+            if (upToDate)
+                continue;
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 100f;
+            importer.filterMode = filter;
+            importer.wrapMode = wrap;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.spriteBorder = border;
+            importer.SaveAndReimport();
+        }
     }
 
-    private static Sprite FindSprite(string path)
+    private static Sprite MenuSprite(string name)
     {
+        return AssetDatabase.LoadAssetAtPath<Sprite>(MenuArtFolder + "/" + name + ".png");
+    }
+
+    private static Texture2D MenuTexture(string name)
+    {
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(MenuArtFolder + "/" + name + ".png");
+    }
+
+    private static Sprite KeepOr(Sprite current, Sprite fallback)
+    {
+        return current ? current : fallback;
+    }
+
+    private static Sprite[] KeepFrames(Sprite[] current, string relativePath)
+    {
+        if (current != null && current.Length > 0 && current[0])
+            return current;
+
+        // Sprite Sheet đã cắt sẵn (_00 ... _05), sắp theo tên.
         return AssetDatabase
-            .LoadAllAssetsAtPath(path)
+            .LoadAllAssetsAtPath(CharacterArtFolder + "/" + relativePath)
             .OfType<Sprite>()
             .OrderBy(sprite => sprite.name)
-            .FirstOrDefault();
+            .ToArray();
     }
 
     private static void EnsureFolder(string folder)

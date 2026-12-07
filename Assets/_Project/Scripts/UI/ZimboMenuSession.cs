@@ -9,9 +9,18 @@ using UnityEngine.SceneManagement;
 public enum ZimboMenuLaunchMode
 {
     None,
-    JoinServer,
-    HostExistingWorld,
-    HostNewWorld
+
+    /// <summary>
+    /// Chơi World trên máy này (Host: Server + Player), giống
+    /// Singleplayer của Minecraft, bạn bè vào được nếu mở.
+    /// </summary>
+    HostWorld,
+
+    /// <summary>Vào World của bạn bè bằng Join Code (Internet).</summary>
+    JoinCode,
+
+    /// <summary>Vào bằng IP và Port (LAN, Dedicated Server).</summary>
+    JoinDirect
 }
 
 /// <summary>
@@ -20,11 +29,23 @@ public enum ZimboMenuLaunchMode
 public sealed class ZimboMenuLaunchRequest
 {
     public ZimboMenuLaunchMode mode;
-    public string address;
-    public string port;
+
     public string profile;
+
+    // HostWorld: worldId của World có sẵn, hoặc newWorldName
+    // (khác null) để tạo World mới.
     public string worldId;
     public string newWorldName;
+    public bool allowOnline;
+    public int maxPlayers = 8;
+    public ushort lanPort = 7777;
+
+    // JoinCode.
+    public string joinCode;
+
+    // JoinDirect.
+    public string address;
+    public string port;
 }
 
 /// <summary>

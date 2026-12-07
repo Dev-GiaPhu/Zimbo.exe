@@ -347,8 +347,8 @@ public sealed class ZimboKeyBindingPanel : MonoBehaviour
     {
         RectTransform panel = ui.CreateScreen(
             canvas,
-            "Screen_Settings",
-            1100f,
+            "Screen_Controls",
+            1200f,
             true,
             out GameObject screenRoot
         );
@@ -365,20 +365,20 @@ public sealed class ZimboKeyBindingPanel : MonoBehaviour
             70f
         );
 
-        RectTransform header = ui.CreateRow(panel, 40f);
+        RectTransform header = ui.CreateRow(panel, 44f);
 
         ui.CreateText(header, "Action", ui.Style.smallFontSize,
-            ui.Style.mutedTextColor, TextAlignmentOptions.MidlineLeft, 40f, 440f);
+            ui.Style.mutedTextColor, TextAlignmentOptions.MidlineLeft, 44f, 440f);
         ui.CreateText(header, "Primary", ui.Style.smallFontSize,
-            ui.Style.mutedTextColor, TextAlignmentOptions.Center, 40f, 250f);
+            ui.Style.mutedTextColor, TextAlignmentOptions.Center, 44f, 280f);
         ui.CreateText(header, "Secondary", ui.Style.smallFontSize,
-            ui.Style.mutedTextColor, TextAlignmentOptions.Center, 40f, 250f);
+            ui.Style.mutedTextColor, TextAlignmentOptions.Center, 44f, 280f);
 
-        RectTransform list = ui.CreateScrollList(panel, 480f);
+        RectTransform list = ui.CreateScrollList(panel, 420f);
 
         foreach (ZimboInputAction action in ZimboInputBindings.AllActions)
         {
-            RectTransform row = ui.CreateRow(list, 60f);
+            RectTransform row = ui.CreateRow(list, 64f);
             row.name = "Row_" + action;
 
             ui.CreateText(
@@ -387,7 +387,7 @@ public sealed class ZimboKeyBindingPanel : MonoBehaviour
                 ui.Style.bodyFontSize,
                 ui.Style.textColor,
                 TextAlignmentOptions.MidlineLeft,
-                60f,
+                64f,
                 440f
             );
 
@@ -395,18 +395,18 @@ public sealed class ZimboKeyBindingPanel : MonoBehaviour
                 new BindingRow
                 {
                     action = action,
-                    primary = ui.CreateButton(row, "-", 250f, 56f),
-                    secondary = ui.CreateButton(row, "-", 250f, 56f)
+                    primary = ui.CreateButton(row, "-", 280f, 60f),
+                    secondary = ui.CreateButton(row, "-", 280f, 60f)
                 }
             );
         }
 
-        RectTransform buttons = ui.CreateRow(panel, 96f);
+        RectTransform buttons = ui.CreateRow(panel, ui.ButtonHeight);
 
         component.resetButton = ui.CreateButton(buttons, "Reset Defaults", 440f);
         component.backButton = ui.CreateButton(buttons, "Back", 320f);
 
-        component.statusText = ui.CreateNote(panel, string.Empty, 44f);
+        component.statusText = ui.CreateNote(panel, string.Empty, 38f);
         component.statusText.name = "Status";
 
         component.slotColor = ui.Style.buttonColor;

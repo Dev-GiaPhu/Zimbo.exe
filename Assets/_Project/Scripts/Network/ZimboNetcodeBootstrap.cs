@@ -18,7 +18,7 @@ using Unity.Netcode.Transports.UTP;
 /// và Dedicated Server Build.
 /// </summary>
 [DisallowMultipleComponent]
-public sealed class ZimboNetcodeBootstrap : MonoBehaviour
+public sealed partial class ZimboNetcodeBootstrap : MonoBehaviour
 {
     [Header("1. Thành phần Netcode")]
 
@@ -207,56 +207,6 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         profileInput = profile;
 
         return StartClient();
-    }
-
-    /// <summary>
-    /// Chạy Server với World có sẵn (worldId) hoặc
-    /// World mới (newWorldName khác null).
-    /// Chỉ hoạt động trong Editor và Dedicated Server Build.
-    /// </summary>
-    public bool StartServerFromMenu(
-        string worldId,
-        string newWorldName,
-        string portText)
-    {
-#if UNITY_EDITOR || UNITY_SERVER
-        if (!ValidateComponents() ||
-            networkManager.IsListening ||
-            networkManager.ShutdownInProgress)
-        {
-            return false;
-        }
-
-        portInput = portText;
-
-        if (!TryGetPort(out _))
-            return false;
-
-        ZimboWorldSaveSystem saveSystem =
-            ZimboWorldSaveSystem.Instance;
-
-        if (newWorldName != null)
-        {
-            if (!saveSystem ||
-                !saveSystem.PrepareDedicatedServerNewWorld(
-                    newWorldName))
-            {
-                status = "Could not create the new world.";
-                return false;
-            }
-
-            worldIdInput = saveSystem.WorldId;
-        }
-        else
-        {
-            worldIdInput = worldId ?? string.Empty;
-        }
-
-        return StartDedicatedServer();
-#else
-        status = "This build cannot run a server.";
-        return false;
-#endif
     }
 
     /// <summary>
@@ -825,7 +775,6 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
     // KHỞI ĐỘNG DEDICATED SERVER
     // ==================================================
 
-#if UNITY_EDITOR || UNITY_SERVER
 
     /// <summary>
     /// Chuẩn bị World Save trước khi NGO khởi động.
@@ -965,7 +914,6 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         return success;
     }
 
-#endif
 
     // ==================================================
     // DỪNG KẾT NỐI
