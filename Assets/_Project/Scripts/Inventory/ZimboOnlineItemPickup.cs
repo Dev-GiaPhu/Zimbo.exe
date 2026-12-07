@@ -31,9 +31,8 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
 
     [Header("2. Tương tác")]
 
-    [Tooltip("Phím nhặt vật phẩm gần nhất.")]
-    [SerializeField]
-    private Key pickupKey = Key.F;
+    // Phím nhặt/mở vật chứa (mặc định F) được gán
+    // trong Settings (ZimboInputBindings).
 
     [Tooltip(
         "Bán kính nhặt vật phẩm trên mặt phẳng XZ.\n" +
@@ -175,7 +174,7 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard == null ||
-            pickupKey == Key.None)
+            ZimboInputBindings.GameplayInputBlocked)
         {
             return;
         }
@@ -186,7 +185,8 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         // Ưu tiên nhặt vật phẩm. Chỉ khi không có vật phẩm
         // nào trong phạm vi, cùng phím này mới mở vật chứa
         // gần nhất (không thêm phím mới).
-        if (keyboard[pickupKey].wasPressedThisFrame)
+        if (ZimboInputBindings.WasPressedThisFrame(
+            ZimboInputAction.Interact))
         {
             if (nearbyItems.Count > 0)
                 RequestPickupNearest();

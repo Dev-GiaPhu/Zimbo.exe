@@ -294,26 +294,28 @@ public class PlayerEquipmentVisual : MonoBehaviour
         if (!enableWeaponHotkeys)
             return;
 
-        if (keyboard.digit1Key.wasPressedThisFrame ||
-            keyboard.numpad1Key.wasPressedThisFrame)
+        // Menu/Pause/Settings đang mở: không đổi Hotbar.
+        if (ZimboInputBindings.GameplayInputBlocked)
+            return;
+
+        // Phím Hotbar đọc từ Settings (gán lại được).
+        if (ZimboInputBindings.WasPressedThisFrame(
+            ZimboInputAction.Hotbar1))
         {
             EquipSlot(1);
         }
-        else if (
-            keyboard.digit2Key.wasPressedThisFrame ||
-            keyboard.numpad2Key.wasPressedThisFrame)
+        else if (ZimboInputBindings.WasPressedThisFrame(
+            ZimboInputAction.Hotbar2))
         {
             EquipSlot(2);
         }
-        else if (
-            keyboard.digit3Key.wasPressedThisFrame ||
-            keyboard.numpad3Key.wasPressedThisFrame)
+        else if (ZimboInputBindings.WasPressedThisFrame(
+            ZimboInputAction.Hotbar3))
         {
             EquipSlot(3);
         }
-        else if (
-            keyboard.digit4Key.wasPressedThisFrame ||
-            keyboard.numpad4Key.wasPressedThisFrame)
+        else if (ZimboInputBindings.WasPressedThisFrame(
+            ZimboInputAction.Hotbar4))
         {
             EquipSlot(4);
         }

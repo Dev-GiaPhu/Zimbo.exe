@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 395c3782095bda7498b449c69ff7526e, type: 3}
+  m_Name: ZimboGameMenuStyle
+  m_EditorClassIdentifier: 
+  bodyFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  titleFont: {fileID: 11400000, guid: 52e652f12186e4ee88940c1c6108d831, type: 2}
+  buttonSprite: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
+  buttonPressedSprite: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
+  screenDimColor: {r: 0, g: 0, b: 0, a: 0.72}
+  panelColor: {r: 0.08, g: 0.09, b: 0.08, a: 0.94}
+  panelBorderColor: {r: 0.55, g: 0.6, b: 0.38, a: 1}
+  buttonColor: {r: 1, g: 1, b: 1, a: 1}
+  buttonPixelScale: 4
+  selectedColor: {r: 0.85, g: 0.72, b: 0.3, a: 1}
+  textColor: {r: 0.93, g: 0.92, b: 0.84, a: 1}
+  mutedTextColor: {r: 0.68, g: 0.7, b: 0.62, a: 1}
+  warningTextColor: {r: 1, g: 0.55, b: 0.35, a: 1}
+  titleColor: {r: 0.86, g: 0.9, b: 0.45, a: 1}
+  titleFontSize: 96
+  headerFontSize: 44
+  bodyFontSize: 28
+  smallFontSize: 22

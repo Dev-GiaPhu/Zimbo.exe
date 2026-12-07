@@ -415,6 +415,144 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     /// Phương thức này chạy trong Unity Editor
     /// và Dedicated Server Build.
     /// </summary>
+    // ==================================================
+    // HỖ TRỢ MENU QUẢN LÝ WORLD CỦA SERVER
+    // ==================================================
+
+    /// <summary>
+    /// Menu chỉ được xem/xóa World khi máy này có thể
+    /// trở thành Server: Scene Online, chưa khóa thành
+    /// Client và chưa bắt đầu phiên mạng.
+    /// </summary>
+    public bool CanUseServerWorldMenu
+    {
+        get
+        {
+            NetworkManager network =
+                NetworkManager.Singleton;
+
+            return onlineScene &&
+                   !readOnlyNetworkClientMode &&
+                   !(network &&
+                     (network.IsListening ||
+                      network.ShutdownInProgress));
+        }
+    }
+
+    /// <summary>
+    /// Danh sách World cho Menu trước khi khởi động Server.
+    /// Chỉ đọc file, không tạo thư mục, không ghi Save
+    /// và không cấp quyền lưu trữ lâu dài.
+    /// </summary>
+    public List<ZimboWorldInfo> GetWorldsForServerMenu()
+    {
+        if (CanAccessStorage())
+            return GetWorlds();
+
+        if (!CanUseServerWorldMenu)
+            return new List<ZimboWorldInfo>();
+
+        bool previous = serverStorageAuthorized;
+
+        try
+        {
+            serverStorageAuthorized = true;
+            return GetWorlds();
+        }
+        finally
+        {
+            serverStorageAuthorized = previous;
+        }
+    }
+
+    /// <summary>
+    /// Xóa World từ Menu (đã có hộp thoại xác nhận).
+    /// Không xóa World đang được Server sử dụng.
+    /// </summary>
+    public bool DeleteWorldFromServerMenu(string worldId)
+    {
+        if (CanAccessStorage())
+            return DeleteWorld(worldId);
+
+        if (!CanUseServerWorldMenu ||
+            currentDocument != null ||
+            !Guid.TryParseExact(worldId, "N", out _))
+        {
+            return false;
+        }
+
+        try
+        {
+            string path = GetWorldPath(worldId);
+            string backup = GetBackupPath(path);
+
+            if (File.Exists(path))
+                File.Delete(path);
+
+            if (File.Exists(backup))
+                File.Delete(backup);
+
+            if (logSaveOperations)
+            {
+                Debug.Log(
+                    "[Zimbo Save] Đã xóa World từ Menu: " +
+                    worldId,
+                    this
+                );
+            }
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError(
+                "[Zimbo Save] Xóa World thất bại:\n" +
+                exception
+            );
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Chuẩn bị Server với một World MỚI do Menu tạo.
+    /// Seed được tạo ngẫu nhiên, người chơi không nhập Seed.
+    /// Không ảnh hưởng các World đã có.
+    /// </summary>
+    public bool PrepareDedicatedServerNewWorld(
+        string worldName)
+    {
+        // Tiến trình đã chuẩn bị World khác: không tạo thêm,
+        // cần khởi động lại game để chọn World mới.
+        if (serverStoragePrepared)
+            return false;
+
+        pendingNewWorldName =
+            string.IsNullOrWhiteSpace(worldName)
+                ? "New World"
+                : worldName.Trim();
+
+        try
+        {
+            return PrepareDedicatedServer(string.Empty);
+        }
+        finally
+        {
+            pendingNewWorldName = null;
+        }
+    }
+
+    /// <summary>
+    /// World mà tiến trình này đã chuẩn bị làm Server
+    /// (rỗng nếu chưa). Sau khi dừng Server, Menu chỉ cho
+    /// chạy lại đúng World này cho tới khi khởi động lại game.
+    /// </summary>
+    public string PreparedServerWorldId =>
+        serverStoragePrepared ? WorldId : string.Empty;
+
+    // Tên World mới do Menu yêu cầu. Null: tải World có sẵn.
+    private string pendingNewWorldName;
+
     public bool PrepareDedicatedServer(
         string requestedWorldId = null)
     {
@@ -489,10 +627,19 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         {
             Directory.CreateDirectory(worldsDirectory);
 
-            InitializeWorldStorage(
-                requestedWorldId,
-                true
-            );
+            if (pendingNewWorldName != null)
+            {
+                // World mới từ Menu: không đọc lựa chọn cũ.
+                if (!CreateNewWorld(pendingNewWorldName))
+                    return false;
+            }
+            else
+            {
+                InitializeWorldStorage(
+                    requestedWorldId,
+                    true
+                );
+            }
 
             if (!IsReady)
                 return false;

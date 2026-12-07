@@ -408,6 +408,10 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             return true;
         }
 
+        // Menu/Pause/Settings đang mở: không bắn, không nạp đạn.
+        if (ZimboInputBindings.GameplayInputBlocked)
+            return true;
+
         ZimboOnlineInventoryUI ui =
             ZimboOnlineInventoryUI.LocalInstance;
 
@@ -505,8 +509,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         if (keyboard != null)
         {
+            // Phím nạp đạn đọc từ Settings (gán lại được).
             clientReloadLatch |=
-                keyboard.rKey.wasPressedThisFrame;
+                ZimboInputBindings.WasPressedThisFrame(
+                    ZimboInputAction.Reload
+                );
         }
 
         if (!blockingChanged &&

@@ -756,32 +756,25 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         if (keyboard == null)
             return Vector3.zero;
 
+        // Menu/Pause/Settings đang mở: không di chuyển.
+        if (ZimboInputBindings.GameplayInputBlocked)
+            return Vector3.zero;
+
         float horizontal = 0f;
         float vertical = 0f;
 
-        if (keyboard.aKey.isPressed ||
-            keyboard.leftArrowKey.isPressed)
-        {
+        // Phím đọc từ Settings (gán lại được).
+        if (ZimboInputBindings.IsPressed(ZimboInputAction.MoveLeft))
             horizontal -= 1f;
-        }
 
-        if (keyboard.dKey.isPressed ||
-            keyboard.rightArrowKey.isPressed)
-        {
+        if (ZimboInputBindings.IsPressed(ZimboInputAction.MoveRight))
             horizontal += 1f;
-        }
 
-        if (keyboard.wKey.isPressed ||
-            keyboard.upArrowKey.isPressed)
-        {
+        if (ZimboInputBindings.IsPressed(ZimboInputAction.MoveUp))
             vertical += 1f;
-        }
 
-        if (keyboard.sKey.isPressed ||
-            keyboard.downArrowKey.isPressed)
-        {
+        if (ZimboInputBindings.IsPressed(ZimboInputAction.MoveDown))
             vertical -= 1f;
-        }
 
         Camera camera = Camera.main;
 

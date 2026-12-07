@@ -145,9 +145,9 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
     [Header("5. Input")]
 
-    [Tooltip("Phím mở hoặc đóng Inventory.")]
-    [SerializeField]
-    private Key toggleKey = Key.Tab;
+    // Phím mở/đóng Inventory, thả đồ và thả cả Stack
+    // được gán trong Settings (ZimboInputBindings),
+    // lưu theo máy và dùng chung cho mọi World.
 
     [Tooltip("Phím hủy thao tác kéo hoặc chọn Item.")]
     [SerializeField]
@@ -165,26 +165,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     )]
     [SerializeField]
     private bool enableDragDropToWorld = true;
-
-    [Tooltip(
-        "Phím thả một đơn vị vật phẩm xuống World.\n" +
-        "Khi Inventory mở, rê chuột vào Slot cần thả.\n" +
-        "Khi Inventory đóng, sử dụng Slot Hotbar đang chọn.\n" +
-        "Mặc định Q, chọn None để vô hiệu hóa phím này.\n" +
-        "Không hủy trạng thái Hover khi thả bằng phím."
-    )]
-    [SerializeField]
-    private Key dropKey = Key.Q;
-
-    [Tooltip(
-        "Phím bổ trợ để thả toàn bộ Stack.\n" +
-        "Giữ phím này rồi nhấn Drop Key.\n" +
-        "Mặc định Ctrl + Q. Nếu dùng LeftCtrl hoặc " +
-        "RightCtrl thì cả hai phím Ctrl đều được chấp nhận.\n" +
-        "Chọn None để không dùng tổ hợp thả cả Stack."
-    )]
-    [SerializeField]
-    private Key dropStackModifier = Key.LeftCtrl;
 
     // UI thuộc Player đang điều khiển trên máy hiện tại.
     // Không sử dụng Instance này cho Player từ xa.
@@ -934,7 +914,9 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         {
             Keyboard keyboard = Keyboard.current;
 
-            if (keyboard != null)
+            // Menu/Pause/Settings đang mở: bỏ qua phím Inventory.
+            if (keyboard != null &&
+                !ZimboInputBindings.GameplayInputBlocked)
             {
                 if (cancelDragKey != Key.None &&
                     keyboard[cancelDragKey].wasPressedThisFrame &&
@@ -948,8 +930,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
                     Refresh();
                 }
                 else if (
-                    toggleKey != Key.None &&
-                    keyboard[toggleKey].wasPressedThisFrame)
+                    ZimboInputBindings.WasPressedThisFrame(
+                        ZimboInputAction.Inventory))
                 {
                     ToggleInventory();
                 }
@@ -2369,8 +2351,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         if (!inventory ||
             dragging ||
             transferPending ||
-            dropKey == Key.None ||
-            !keyboard[dropKey].wasPressedThisFrame)
+            !ZimboInputBindings.WasPressedThisFrame(
+                ZimboInputAction.DropItem))
         {
             return;
         }
@@ -2429,17 +2411,11 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     private bool IsDropStackModifierPressed(
         Keyboard keyboard)
     {
-        if (dropStackModifier == Key.None)
-            return false;
-
-        if (dropStackModifier == Key.LeftCtrl ||
-            dropStackModifier == Key.RightCtrl)
-        {
-            return keyboard.leftCtrlKey.isPressed ||
-                   keyboard.rightCtrlKey.isPressed;
-        }
-
-        return keyboard[dropStackModifier].isPressed;
+        // Phím bổ trợ đọc từ Settings
+        // (mặc định LeftCtrl, phụ RightCtrl).
+        return ZimboInputBindings.IsPressed(
+            ZimboInputAction.DropStackModifier
+        );
     }
 
     // ==================================================

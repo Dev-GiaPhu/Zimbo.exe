@@ -147,6 +147,120 @@ public sealed class ZimboNetcodeBootstrap : MonoBehaviour
         private set;
     } = "client-1";
 
+    // ==================================================
+    // API CHO MENU GAME
+    // ==================================================
+
+    /// <summary>
+    /// Bản build hiện tại có thể chạy Server hay không
+    /// (Unity Editor hoặc Dedicated Server Build).
+    /// </summary>
+    public static bool CanRunServerInThisBuild
+    {
+        get
+        {
+#if UNITY_EDITOR || UNITY_SERVER
+            return true;
+#else
+            return false;
+#endif
+        }
+    }
+
+    public string Status => status;
+
+    public string DefaultAddress => serverAddress;
+
+    public ushort DefaultPort => port;
+
+    public string DefaultProfile => clientTestProfile;
+
+    public NetworkManager Manager => networkManager;
+
+    /// <summary>
+    /// Bật/tắt giao diện OnGUI kiểm thử.
+    /// Menu Game tắt giao diện này khi đang hoạt động.
+    /// </summary>
+    public bool ShowDevelopmentGUI
+    {
+        get => showDevelopmentGUI;
+        set => showDevelopmentGUI = value;
+    }
+
+    /// <summary>
+    /// Kết nối Client với thông tin nhập từ Menu.
+    /// </summary>
+    public bool StartClientFromMenu(
+        string address,
+        string portText,
+        string profile)
+    {
+        addressInput = address;
+        portInput = portText;
+        profileInput = profile;
+
+        return StartClient();
+    }
+
+    /// <summary>
+    /// Chạy Server với World có sẵn (worldId) hoặc
+    /// World mới (newWorldName khác null).
+    /// Chỉ hoạt động trong Editor và Dedicated Server Build.
+    /// </summary>
+    public bool StartServerFromMenu(
+        string worldId,
+        string newWorldName,
+        string portText)
+    {
+#if UNITY_EDITOR || UNITY_SERVER
+        if (!ValidateComponents() ||
+            networkManager.IsListening ||
+            networkManager.ShutdownInProgress)
+        {
+            return false;
+        }
+
+        portInput = portText;
+
+        if (!TryGetPort(out _))
+            return false;
+
+        ZimboWorldSaveSystem saveSystem =
+            ZimboWorldSaveSystem.Instance;
+
+        if (newWorldName != null)
+        {
+            if (!saveSystem ||
+                !saveSystem.PrepareDedicatedServerNewWorld(
+                    newWorldName))
+            {
+                status = "Không thể tạo World mới.";
+                return false;
+            }
+
+            worldIdInput = saveSystem.WorldId;
+        }
+        else
+        {
+            worldIdInput = worldId ?? string.Empty;
+        }
+
+        return StartDedicatedServer();
+#else
+        status = "Bản build này không chạy được Server.";
+        return false;
+#endif
+    }
+
+    /// <summary>
+    /// Ngắt kết nối Client hoặc dừng Server (Server lưu
+    /// World trước khi dừng). Không tự kết nối lại.
+    /// </summary>
+    public void StopFromMenu()
+    {
+        StopConnection();
+    }
+
     private string addressInput;
     private string portInput;
     private string profileInput;
