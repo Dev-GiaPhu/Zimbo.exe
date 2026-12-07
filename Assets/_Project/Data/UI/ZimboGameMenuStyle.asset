@@ -10,24 +10,70 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 395c3782095bda7498b449c69ff7526e, type: 3}
-  m_Name: ZimboGameMenuStyle
+  m_Name: 
   m_EditorClassIdentifier: 
+  styleVersion: 2
   bodyFont: {fileID: 11400000, guid: 1c7a9c372b22a465398c65a832706dd5, type: 2}
-  titleFont: {fileID: 11400000, guid: 52e652f12186e4ee88940c1c6108d831, type: 2}
-  buttonSprite: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
-  buttonPressedSprite: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
-  screenDimColor: {r: 0, g: 0, b: 0, a: 0.72}
-  menuBackgroundColor: {r: 0.05, g: 0.06, b: 0.05, a: 1}
-  panelColor: {r: 0.08, g: 0.09, b: 0.08, a: 0.94}
-  panelBorderColor: {r: 0.55, g: 0.6, b: 0.38, a: 1}
-  buttonColor: {r: 1, g: 1, b: 1, a: 1}
+  titleFont: {fileID: 11400000, guid: 1c7a9c372b22a465398c65a832706dd5, type: 2}
+  buttonSprite: {fileID: 21300000, guid: 28f415c78ba4f3544b1afe1882d89b1f, type: 3}
+  buttonHoverSprite: {fileID: 21300000, guid: 4e9c22069fe884d4eafbf5b1c53c209d, type: 3}
+  buttonPressedSprite: {fileID: 21300000, guid: 7174f1c15c8bc8c40a9d72f98b4e4208, type: 3}
+  buttonDisabledSprite: {fileID: 21300000, guid: c91d6faf349520e4d8b1db9e8a75fbfa, type: 3}
+  panelSprite: {fileID: 21300000, guid: 5203c31b8c57a1d4db3a3f29a56ddf8d, type: 3}
+  fieldSprite: {fileID: 21300000, guid: d01030fcb086b644db07846e935b3313, type: 3}
   buttonPixelScale: 4
-  selectedColor: {r: 0.85, g: 0.72, b: 0.3, a: 1}
-  textColor: {r: 0.93, g: 0.92, b: 0.84, a: 1}
-  mutedTextColor: {r: 0.68, g: 0.7, b: 0.62, a: 1}
-  warningTextColor: {r: 1, g: 0.55, b: 0.35, a: 1}
-  titleColor: {r: 0.86, g: 0.9, b: 0.45, a: 1}
-  titleFontSize: 96
-  headerFontSize: 44
-  bodyFontSize: 28
-  smallFontSize: 22
+  logoSprite: {fileID: 21300000, guid: 9cc91684e1fcce740abd508fd1e65da3, type: 3}
+  skySprite: {fileID: 21300000, guid: c3e2592985391ad41b01629f71209813, type: 3}
+  moonSprite: {fileID: 21300000, guid: 7226f5527ca498e4d8eda95bc86ad391, type: 3}
+  glowSprite: {fileID: 21300000, guid: 51b79ccf6d1db674bbbcdb0a02da88c7, type: 3}
+  pixelSprite: {fileID: 21300000, guid: 1a8a4d8d6e01dcd47a4178d5d416d033, type: 3}
+  skylineFar: {fileID: 2800000, guid: dfaab24db3a61704b944121f53261ac8, type: 3}
+  skylineNear: {fileID: 2800000, guid: a69372d0c188e654283a24e722ae6f17, type: 3}
+  playerIdleFrames:
+  - {fileID: 1695845411, guid: 72be9359d207649aa938137f21631cf9, type: 3}
+  - {fileID: -1936678985, guid: 72be9359d207649aa938137f21631cf9, type: 3}
+  - {fileID: -1961679941, guid: 72be9359d207649aa938137f21631cf9, type: 3}
+  - {fileID: 985728066, guid: 72be9359d207649aa938137f21631cf9, type: 3}
+  - {fileID: -1134926425, guid: 72be9359d207649aa938137f21631cf9, type: 3}
+  - {fileID: -1225327489, guid: 72be9359d207649aa938137f21631cf9, type: 3}
+  zombieSmallIdleFrames:
+  - {fileID: -441537257, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
+  - {fileID: -1277491113, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
+  - {fileID: 1899505082, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
+  - {fileID: 399132188, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
+  - {fileID: 722806201, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
+  - {fileID: -1217733683, guid: f8c0a5d62288e43ae83b9ba7b4671b9e, type: 3}
+  zombieBigIdleFrames:
+  - {fileID: -1125721568, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
+  - {fileID: -1009056313, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
+  - {fileID: -1926912155, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
+  - {fileID: 28561025, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
+  - {fileID: 1227145977, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
+  - {fileID: -242130403, guid: be97e7b703ec0418895b7e3be63cbf68, type: 3}
+  zombieAxeIdleFrames:
+  - {fileID: 1124224656, guid: e7a37eb7eae7a4b9c8dd4fea0477828f, type: 3}
+  - {fileID: -597135370, guid: e7a37eb7eae7a4b9c8dd4fea0477828f, type: 3}
+  - {fileID: -1552956630, guid: e7a37eb7eae7a4b9c8dd4fea0477828f, type: 3}
+  - {fileID: -104147238, guid: e7a37eb7eae7a4b9c8dd4fea0477828f, type: 3}
+  - {fileID: -928567391, guid: e7a37eb7eae7a4b9c8dd4fea0477828f, type: 3}
+  - {fileID: 1231990592, guid: e7a37eb7eae7a4b9c8dd4fea0477828f, type: 3}
+  screenDimColor: {r: 0.02, g: 0.01, b: 0.01, a: 0.75}
+  menuBackgroundColor: {r: 0.05, g: 0.04, b: 0.05, a: 1}
+  panelColor: {r: 1, g: 1, b: 1, a: 1}
+  panelBorderColor: {r: 0.33, g: 0.38, b: 0.23, a: 1}
+  buttonColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 0.82, b: 0.45, a: 1}
+  textColor: {r: 0.92, g: 0.9, b: 0.82, a: 1}
+  textHoverColor: {r: 0.89, g: 0.96, b: 0.48, a: 1}
+  textDisabledColor: {r: 0.45, g: 0.45, b: 0.41, a: 1}
+  mutedTextColor: {r: 0.6, g: 0.58, b: 0.51, a: 1}
+  warningTextColor: {r: 1, g: 0.5, b: 0.38, a: 1}
+  titleColor: {r: 0.65, g: 0.82, b: 0.35, a: 1}
+  taglineColor: {r: 0.85, g: 0.64, b: 0.56, a: 1}
+  textShadowColor: {r: 0.04, g: 0.03, b: 0.03, a: 1}
+  titleFontSize: 72
+  headerFontSize: 54
+  bodyFontSize: 36
+  smallFontSize: 27
+  mainButtonWidth: 480
+  buttonHeight: 84
