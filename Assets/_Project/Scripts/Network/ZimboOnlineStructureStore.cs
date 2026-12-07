@@ -531,7 +531,10 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         if (structures.TryGetValue(data.id, out Live live))
         {
             if (data.health < live.data.health - 0.01f)
+            {
                 live.hitFlash = 1f;
+                ZimboSfx.Play(ZimboSfx.Kind.Hit, data.position, 0.7f);
+            }
 
             live.data = data;
             ApplyVisual(live);
@@ -565,6 +568,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         if (fresh || !IsServer)
         {
             ZimboVfx.Dust(data.position, new Color(0.7f, 0.6f, 0.45f), 10, 0.8f, 1.4f);
+            ZimboSfx.Play(ZimboSfx.Kind.Build, data.position);
             ZimboCameraShake.Add(0.08f, data.position);
         }
     }
@@ -619,6 +623,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         if (effects && live.instance)
         {
             ZimboVfx.Debris(live.data.position + Vector3.up * 0.6f, new[] { new Color(0.6f, 0.42f, 0.25f), new Color(0.4f, 0.28f, 0.16f) }, 18);
+            ZimboSfx.Play(ZimboSfx.Kind.Demolish, live.data.position);
             ZimboCameraShake.Add(0.15f, live.data.position);
         }
 

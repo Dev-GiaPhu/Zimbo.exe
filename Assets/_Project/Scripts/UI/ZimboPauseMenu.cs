@@ -81,6 +81,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [SerializeField] private Button inviteButton;
     [SerializeField] private Button saveButton;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private Button soundButton;
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private Button quitButton;
 
@@ -195,6 +196,12 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         inviteButton.onClick.AddListener(OnInviteClicked);
         saveButton.onClick.AddListener(OnSaveClicked);
         settingsButton.onClick.AddListener(OpenSettings);
+
+        if (soundButton)
+        {
+            soundButton.onClick.AddListener(OnSoundClicked);
+            RefreshSoundLabel();
+        }
         mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         quitButton.onClick.AddListener(OnQuitClicked);
 
@@ -574,6 +581,30 @@ public sealed class ZimboPauseMenu : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
     }
 
+    // Bấm để đổi âm lượng hiệu ứng: 0 → 25 → 50 → 80 → 100%.
+    private void OnSoundClicked()
+    {
+        float[] steps = { 0f, 0.25f, 0.5f, 0.8f, 1f };
+        float current = ZimboSfx.Volume;
+        int index = 0;
+
+        for (int i = 0; i < steps.Length; i++)
+        {
+            if (Mathf.Abs(steps[i] - current) < 0.05f)
+                index = i;
+        }
+
+        ZimboSfx.Volume = steps[(index + 1) % steps.Length];
+        RefreshSoundLabel();
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Coin);
+    }
+
+    private void RefreshSoundLabel()
+    {
+        if (soundButton)
+            ZimboMenuUIBuilder.SetButtonLabel(soundButton, ZimboSfx.Volume <= 0.001f ? "Sound: Off" : "Sound: " + Mathf.RoundToInt(ZimboSfx.Volume * 100f) + "%");
+    }
+
     private void OpenSettings()
     {
         pauseScreen.SetActive(false);
@@ -810,6 +841,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         inviteButton = ui.CreateButton(pause, "Invite Friends", width);
         saveButton = ui.CreateButton(pause, "Save World", width);
         settingsButton = ui.CreateButton(pause, "Controls", width);
+        soundButton = ui.CreateButton(pause, "Sound: 80%", width);
         mainMenuButton = ui.CreateButton(pause, "Save & Quit to Title", width);
         quitButton = ui.CreateButton(pause, "Quit Game", width);
 

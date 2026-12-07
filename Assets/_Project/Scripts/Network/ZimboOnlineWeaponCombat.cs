@@ -977,6 +977,9 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             );
         }
 
+        if (IsClient)
+            ZimboSfx.PlayAttack(melee, pendingWeapon.projectilesPerShot, pendingWeapon.fireRate, origin);
+
         // RPC này chỉ đồng bộ hình ảnh.
         // Damage đã được Server xử lý riêng.
         PlayAttackVisualRpc(
@@ -1272,6 +1275,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             weaponVisual.TryPlayAttackAnimation();
         }
 
+        ZimboSfx.PlayAttack(melee, pelletCount, weaponType == (byte)WeaponType.Rifle ? 8f : 3f, origin);
+
         if (melee)
             return;
 
@@ -1435,6 +1440,9 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         );
 
         stageEndTime = Time.time + duration;
+
+        if (IsClient)
+            ZimboSfx.Play(ZimboSfx.Kind.Reload, transform.position);
 
         weaponVisual.BeginReloadAnimation(duration);
 
@@ -1728,6 +1736,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         if (visualStage == ReloadStage.Magazine)
         {
+            ZimboSfx.Play(ZimboSfx.Kind.Reload, transform.position);
             weaponVisual.BeginReloadAnimation(duration);
             return;
         }

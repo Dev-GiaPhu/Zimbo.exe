@@ -281,6 +281,7 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         {
             nextLightning = Time.time + Random.Range(5f, 16f);
             lightningFlash = 1f;
+            ZimboSfx.PlayUi(ZimboSfx.Kind.Thunder, 0.8f);
             ZimboCameraShake.Add(0.12f);
         }
     }

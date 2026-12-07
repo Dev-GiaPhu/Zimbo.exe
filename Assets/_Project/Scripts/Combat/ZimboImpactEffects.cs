@@ -365,6 +365,9 @@ public class ZimboImpactEffects : MonoBehaviour
         RaycastHit hit,
         bool isZimbo)
     {
+        if (isZimbo)
+            ZimboSfx.Play(ZimboSfx.Kind.Hit, hit.point);
+
         if (!Instance || !Instance.isActiveAndEnabled)
             return;
 

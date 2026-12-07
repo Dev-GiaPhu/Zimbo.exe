@@ -43,7 +43,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     [SerializeField] private TMP_Text weatherText;
 
     /// <summary>Tăng khi đổi bố cục HUD để công cụ Editor dựng lại prefab.</summary>
-    public const int HudVersion = 2;
+    public const int HudVersion = 3;
 
     [SerializeField, HideInInspector] private int builtVersion;
 
@@ -211,6 +211,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
     private void OnMoneyGained(int amount)
     {
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Coin);
         gainTimer = 1.2f;
 
         if (moneyGainText)
@@ -295,11 +296,13 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         switch (result)
         {
             case ZimboOnlinePlayerSurvival.UseResult.Healed:
+                ZimboSfx.PlayUi(ZimboSfx.Kind.Heal);
                 ShowToast("+HP  " + name, new Color(0.5f, 1f, 0.55f));
                 ZimboVfx.Sparkle(bound.transform.position + Vector3.up, new Color(0.45f, 1f, 0.5f));
                 break;
 
             case ZimboOnlinePlayerSurvival.UseResult.Finished:
+                ZimboSfx.PlayUi(ZimboSfx.Kind.Eat);
                 ShowToast(name + "  consumed", new Color(1f, 0.85f, 0.45f));
                 ZimboVfx.Sparkle(bound.transform.position + Vector3.up, new Color(1f, 0.8f, 0.35f));
                 break;
@@ -309,6 +312,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
                 break;
 
             case ZimboOnlinePlayerSurvival.UseResult.StatFull:
+                ZimboSfx.PlayUi(ZimboSfx.Kind.Error);
                 ShowToast("Already full", new Color(1f, 0.6f, 0.45f));
                 break;
         }
@@ -364,9 +368,16 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         vignette.enabled = alphaOut > 0.001f;
     }
 
+    private bool wasDead;
+
     private void UpdateDeath(float dt)
     {
         bool dead = bound.IsDead;
+
+        if (dead && !wasDead)
+            ZimboSfx.PlayUi(ZimboSfx.Kind.Death);
+
+        wasDead = dead;
         deathAlpha = Mathf.MoveTowards(deathAlpha, dead ? 1f : 0f, dt * (dead ? 1.5f : 4f));
         SetGroup(deathGroup, deathAlpha);
 
@@ -406,6 +417,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         if (blood && !wasBloodMoon)
         {
             bloodBanner = 4f;
+            ZimboSfx.PlayUi(ZimboSfx.Kind.BloodMoon);
             ZimboCameraShake.Add(0.35f);
         }
 

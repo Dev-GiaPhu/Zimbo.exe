@@ -109,6 +109,7 @@ public sealed class ZimboMenuButtonFX : MonoBehaviour,
 
         pressed = true;
         Apply();
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Click);
     }
 
     public void OnPointerUp(PointerEventData eventData)

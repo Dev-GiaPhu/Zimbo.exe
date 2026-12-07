@@ -625,6 +625,11 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
             pickedAmount
         );
 
+        if (result == PickupResult.Success || result == PickupResult.Partial)
+            ZimboSfx.PlayUi(ZimboSfx.Kind.Pickup);
+        else if (result == PickupResult.InventoryFull)
+            ZimboSfx.PlayUi(ZimboSfx.Kind.Error);
+
         if (!logPickup)
             return;
 

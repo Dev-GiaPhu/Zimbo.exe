@@ -40,6 +40,7 @@ public static class ZimboLootFeedback
         float strength = Mathf.Lerp(1.4f, 0.7f, healthFraction);
 
         ZimboHitFlash.Play(container.gameObject, strength);
+        ZimboSfx.Play(ZimboSfx.Kind.Hit, container.transform.position);
 
         Vector3 center = GetCenter(container);
         Vector3 push = center - sourcePosition;
@@ -79,6 +80,7 @@ public static class ZimboLootFeedback
             );
 
             ZimboVfx.Dust(container.transform.position + Vector3.up * 0.2f, DustColor, 10, 0.8f, 1.6f);
+            ZimboSfx.Play(ZimboSfx.Kind.Break, center);
             ZimboCameraShake.Add(container.BreakShake, center);
             return;
         }
@@ -88,6 +90,7 @@ public static class ZimboLootFeedback
             ZimboHitFlash.Play(container.gameObject, 0.8f);
             ZimboVfx.Sparkle(center + Vector3.up * 0.2f, OpenSparkleColor, 16, 0.45f);
             ZimboVfx.Dust(container.transform.position + Vector3.up * 0.1f, DustColor, 5, 0.5f, 0.8f);
+            ZimboSfx.Play(ZimboSfx.Kind.Open, center);
             ZimboCameraShake.Add(container.BreakShake * 0.3f, center);
         }
     }

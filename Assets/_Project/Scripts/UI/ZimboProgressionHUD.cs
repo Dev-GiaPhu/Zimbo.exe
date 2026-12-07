@@ -163,6 +163,7 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
     private void OnXpGained(int amount)
     {
         gainAccumulated += amount;
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Xp);
         gainTimer = 1.2f;
 
         if (xpGainText)
@@ -172,6 +173,7 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
     private void OnLeveledUp(int level)
     {
         levelUpTimer = levelUpDuration;
+        ZimboSfx.PlayUi(ZimboSfx.Kind.LevelUp);
 
         if (levelUpText)
             levelUpText.text = "LEVEL UP!  <size=60%>LV " + level + "</size>";

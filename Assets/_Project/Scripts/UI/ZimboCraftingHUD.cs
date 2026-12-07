@@ -215,6 +215,8 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
     private void OnFeedback(bool success, string message)
     {
+        ZimboSfx.PlayUi(success ? ZimboSfx.Kind.Craft : ZimboSfx.Kind.Error);
+
         if (!toastText)
             return;
 
