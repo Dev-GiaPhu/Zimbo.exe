@@ -1131,6 +1131,38 @@ public sealed class ZimboWorldItem : NetworkBehaviour
             Vector3.one * scale;
     }
 
+    // Thẻ nâng cấp rơi ra: lấp lánh vàng + nhịp sáng để dễ thấy.
+    private float nextGlowTime;
+    private int rareCheckedFor = -1;
+    private bool isRareDrop;
+
+    private void UpdateRareGlow(Transform visual)
+    {
+        int key = Stack.ItemId.GetHashCode();
+
+        if (rareCheckedFor != key)
+        {
+            rareCheckedFor = key;
+            isRareDrop = TryGetDefinition(out ZimboItemDefinition definition) &&
+                         definition && definition.IsUpgradeCard;
+
+            if (!isRareDrop)
+                itemRenderer.color = Color.white;
+        }
+
+        if (!isRareDrop || flyingState.Value)
+            return;
+
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 5f);
+        itemRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.92f, 0.55f), pulse);
+
+        if (Time.time >= nextGlowTime)
+        {
+            nextGlowTime = Time.time + 0.18f;
+            ZimboVfx.Sparkle(visual.position, new Color(1f, 0.82f, 0.3f), 2, 0.35f, 0.07f);
+        }
+    }
+
     private void LateUpdate()
     {
         if (!IsSpawned ||
@@ -1170,6 +1202,8 @@ public sealed class ZimboWorldItem : NetworkBehaviour
         }
 
         visual.localPosition = position;
+
+        UpdateRareGlow(visual);
 
         if (faceCamera)
         {

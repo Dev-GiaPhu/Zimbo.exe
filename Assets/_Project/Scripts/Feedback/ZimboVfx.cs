@@ -177,6 +177,65 @@ public static class ZimboVfx
         }
     }
 
+    /// <summary>Cột sáng bốc thẳng lên (hiệu ứng lên cấp).</summary>
+    public static void Pillar(Vector3 position, Color color, int count = 60, float height = 4f)
+    {
+        if (!CanPlay || count <= 0)
+            return;
+
+        ParticleSystem system = GetSparkle();
+
+        if (!system)
+            return;
+
+        count = Mathf.Max(1, Mathf.RoundToInt(count * Density));
+        ParticleSystem.EmitParams emit = new ParticleSystem.EmitParams();
+
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 ring = Random.insideUnitCircle * 0.35f;
+            float life = Random.Range(0.6f, 1.1f);
+
+            emit.position = position + new Vector3(ring.x, Random.Range(0f, 0.4f), ring.y);
+            emit.velocity = new Vector3(ring.x * 0.3f, height / life * Random.Range(0.7f, 1.1f), ring.y * 0.3f);
+            emit.startSize = Random.Range(0.08f, 0.2f);
+            emit.startLifetime = life;
+            emit.startColor = Color.Lerp(color, Color.white, Random.Range(0.2f, 0.7f));
+
+            system.Emit(emit, 1);
+        }
+    }
+
+    /// <summary>Vòng sóng lan ra trên mặt đất.</summary>
+    public static void Shockwave(Vector3 position, Color color, float radius = 3f, int count = 48)
+    {
+        if (!CanPlay || count <= 0)
+            return;
+
+        ParticleSystem system = GetSparkle();
+
+        if (!system)
+            return;
+
+        count = Mathf.Max(8, Mathf.RoundToInt(count * Density));
+        ParticleSystem.EmitParams emit = new ParticleSystem.EmitParams();
+        float life = 0.55f;
+
+        for (int i = 0; i < count; i++)
+        {
+            float angle = i * Mathf.PI * 2f / count;
+            Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+
+            emit.position = position + dir * 0.3f + Vector3.up * 0.15f;
+            emit.velocity = dir * (radius / life) + Vector3.up * 0.4f;
+            emit.startSize = Random.Range(0.12f, 0.22f);
+            emit.startLifetime = life;
+            emit.startColor = Color.Lerp(color, Color.white, 0.3f);
+
+            system.Emit(emit, 1);
+        }
+    }
+
     private static Color PickColor(Color[] palette, Color fallback)
     {
         Color c = palette != null && palette.Length > 0

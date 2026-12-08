@@ -237,6 +237,9 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         {
             LeveledUp?.Invoke(current);
             ZimboVfx.Sparkle(transform.position + Vector3.up * 0.8f, new Color(0.5f, 1f, 0.9f), 40, 1.2f, 0.14f);
+            // Cột sáng + vòng sóng khi lên cấp (mọi máy đều thấy).
+            ZimboVfx.Pillar(transform.position, new Color(1f, 0.85f, 0.35f), 70, 4.5f);
+            ZimboVfx.Shockwave(transform.position, new Color(0.5f, 1f, 0.9f), 3.2f, 56);
             ZimboCameraShake.Add(0.25f, transform.position);
         }
 

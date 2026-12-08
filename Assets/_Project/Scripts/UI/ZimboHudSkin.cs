@@ -28,6 +28,18 @@ public sealed class ZimboHudSkin : ScriptableObject
     [Tooltip("Dấu bằng giữa lưới chế tạo và ô kết quả: Crafting_Equal.")]
     public Sprite craftEqual;
 
+    [Header("Thẻ nâng cấp")]
+
+    [Tooltip("Icon từng loại thẻ, đúng thứ tự ZimboUpgradeStat: Damage, FireRate, ReloadSpeed, MoveSpeed, MaxHealth, HealthRegen, MagnetRange, SurvivalDrain.")]
+    public Sprite[] cardIcons = new Sprite[8];
+
+    /// <summary>Icon của loại thẻ, null nếu chưa gán.</summary>
+    public Sprite CardIcon(ZimboUpgradeStat stat)
+    {
+        int index = (int)stat;
+        return cardIcons != null && index >= 0 && index < cardIcons.Length ? cardIcons[index] : null;
+    }
+
     [Tooltip("Nút trống (9-slice): Blank_Not-Pressed.")]
     public Sprite button;
 

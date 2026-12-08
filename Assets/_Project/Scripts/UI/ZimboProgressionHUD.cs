@@ -33,6 +33,9 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
     [SerializeField] private TMP_Text[] cardTitles = new TMP_Text[MaxCardSlots];
     [SerializeField] private TMP_Text[] cardDescriptions = new TMP_Text[MaxCardSlots];
     [SerializeField] private TMP_Text[] cardStacks = new TMP_Text[MaxCardSlots];
+    [SerializeField] private Image[] cardIcons = new Image[MaxCardSlots];
+    [SerializeField] private TMP_Text[] cardRarities = new TMP_Text[MaxCardSlots];
+    [SerializeField] private Outline[] cardFrames = new Outline[MaxCardSlots];
 
     [Header("2. Hiệu ứng")]
 
@@ -55,6 +58,141 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
     private float panelAlpha;
     private string lastOfferKey;
     private readonly List<int> offer = new List<int>();
+    private readonly float[] flipStart = new float[MaxCardSlots];
+    private readonly int[] cardRarity = new int[MaxCardSlots];
+
+    // ==================================================
+    // ĐỘ HIẾM THẺ (theo trọng số xuất hiện)
+    // ==================================================
+
+    private static readonly string[] RarityNames = { "COMMON", "UNCOMMON", "RARE" };
+
+    private static readonly Color[] RarityColors =
+    {
+        new Color(0.78f, 0.78f, 0.82f, 0.9f),
+        new Color(0.35f, 0.7f, 1f, 1f),
+        new Color(1f, 0.78f, 0.25f, 1f)
+    };
+
+    /// <summary>0 = Common, 1 = Uncommon, 2 = Rare (trọng số thấp = hiếm).</summary>
+    private static int RarityOf(ZimboUpgradeCard card)
+    {
+        return card.weight <= 6 ? 2 : card.weight <= 8 ? 1 : 0;
+    }
+
+    /// <summary>
+    /// Thêm icon / nhãn độ hiếm / khung màu cho thẻ nếu còn thiếu.
+    /// Chỉ THÊM con mới, không đổi vị trí phần người dùng đã chỉnh.
+    /// Editor (Tools/Zimbo/HUD) gọi để phần thêm hiện trong Scene.
+    /// </summary>
+    public bool EnsureCardExtras()
+    {
+        bool changed = false;
+
+        if (cardIcons == null || cardIcons.Length != MaxCardSlots)
+        {
+            System.Array.Resize(ref cardIcons, MaxCardSlots);
+            changed = true;
+        }
+
+        if (cardRarities == null || cardRarities.Length != MaxCardSlots)
+        {
+            System.Array.Resize(ref cardRarities, MaxCardSlots);
+            changed = true;
+        }
+
+        if (cardFrames == null || cardFrames.Length != MaxCardSlots)
+        {
+            System.Array.Resize(ref cardFrames, MaxCardSlots);
+            changed = true;
+        }
+
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+
+        for (int i = 0; i < cardButtons.Length && i < MaxCardSlots; i++)
+        {
+            Button button = cardButtons[i];
+
+            if (!button)
+                continue;
+
+            RectTransform rect = (RectTransform)button.transform;
+
+            if (!cardFrames[i])
+            {
+                Image cardImage = button.GetComponent<Image>();
+                Outline outline = cardImage.GetComponent<Outline>();
+
+                if (!outline)
+                    outline = cardImage.gameObject.AddComponent<Outline>();
+
+                cardFrames[i] = outline;
+                cardFrames[i].effectDistance = new Vector2(5f, -5f);
+                cardFrames[i].useGraphicAlpha = false;
+                cardFrames[i].effectColor = RarityColors[0];
+                changed = true;
+            }
+
+            if (!cardIcons[i])
+            {
+                // Huy hiệu icon nhô lên mép trên thẻ.
+                GameObject badgeGo = new GameObject("IconBadge", typeof(RectTransform), typeof(Image));
+                badgeGo.transform.SetParent(rect, false);
+                RectTransform badge = (RectTransform)badgeGo.transform;
+                badge.anchorMin = badge.anchorMax = new Vector2(0.5f, 1f);
+                badge.pivot = new Vector2(0.5f, 0.5f);
+                badge.sizeDelta = new Vector2(104f, 104f);
+                badge.anchoredPosition = new Vector2(0f, 6f);
+                Image badgeImage = badgeGo.GetComponent<Image>();
+                badgeImage.raycastTarget = false;
+
+                if (skin && skin.craftCell)
+                    ZimboHudSkin.Apply(badgeImage, skin.craftCell, 4f);
+                else
+                    badgeImage.color = new Color(0.1f, 0.09f, 0.1f, 0.95f);
+
+                GameObject iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(badge, false);
+                RectTransform iconRect = (RectTransform)iconGo.transform;
+                iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+                iconRect.sizeDelta = new Vector2(72f, 72f);
+                Image icon = iconGo.GetComponent<Image>();
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                cardIcons[i] = icon;
+                changed = true;
+            }
+
+            if (!cardRarities[i])
+            {
+                GameObject go = new GameObject("Rarity", typeof(RectTransform), typeof(TextMeshProUGUI));
+                go.transform.SetParent(rect, false);
+                RectTransform r = (RectTransform)go.transform;
+                r.anchorMin = new Vector2(0f, 0f);
+                r.anchorMax = new Vector2(1f, 0f);
+                r.pivot = new Vector2(0.5f, 0f);
+                r.sizeDelta = new Vector2(0f, 34f);
+                r.anchoredPosition = new Vector2(0f, 70f);
+                TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+                TMP_Text reference = cardStacks[i] ? cardStacks[i] : cardTitles[i];
+
+                if (reference)
+                {
+                    tmp.font = reference.font;
+                    tmp.fontSize = reference.fontSize * 0.8f;
+                }
+
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.characterSpacing = 6f;
+                tmp.raycastTarget = false;
+                tmp.text = RarityNames[0];
+                cardRarities[i] = tmp;
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
 
     private void Awake()
     {
@@ -81,6 +219,9 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
             xpGainText.alpha = 0f;
             xpGainBase = xpGainText.rectTransform.anchoredPosition;
         }
+
+        // Scene cũ chưa có icon/khung độ hiếm: tạo khi chạy (dùng Tools/Zimbo/HUD để thấy trong Editor).
+        EnsureCardExtras();
 
         SetPanel(0f);
     }
@@ -274,20 +415,54 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
             }
         }
 
-        // Thẻ nhấp nhô nhẹ, lần lượt.
+        // Thẻ lật vào lần lượt, rồi nhấp nhô nhẹ; thẻ hiếm có khung sáng nhịp.
+        float now = Time.unscaledTime;
+
         for (int i = 0; i < cardButtons.Length; i++)
         {
             if (!cardButtons[i] || !cardButtons[i].gameObject.activeSelf)
                 continue;
 
-            float wave = Mathf.Sin(Time.unscaledTime * 2.5f + i * 0.9f) * 4f;
+            float wave = Mathf.Sin(now * 2.5f + i * 0.9f) * 4f;
             RectTransform rect = (RectTransform)cardButtons[i].transform;
             rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, wave);
+
+            float t = Mathf.Clamp01((now - flipStart[i]) / 0.32f);
+            float flip = EaseOutBack(t);
+            rect.localScale = new Vector3(Mathf.Max(0f, flip), 1f, 1f);
+
+            if (i < cardFrames.Length && cardFrames[i])
+            {
+                int rarity = cardRarity[i];
+                Color frame = RarityColors[rarity];
+
+                if (rarity == 2)
+                    frame.a = 0.55f + 0.45f * Mathf.Sin(now * 6f);
+
+                cardFrames[i].effectColor = frame;
+            }
+
+            if (i < cardIcons.Length && cardIcons[i] && cardRarity[i] == 2)
+            {
+                float pulse = 1f + 0.06f * Mathf.Sin(now * 5f + i);
+                cardIcons[i].rectTransform.localScale = Vector3.one * pulse;
+            }
         }
+    }
+
+    private static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
     }
 
     private void FillCards()
     {
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+        float flipNow = Time.unscaledTime;
+        bool anyRare = false;
+
         IReadOnlyList<ZimboUpgradeCard> cards = bound.Cards;
         int shown = offer.Count;
         float spacing = 340f;
@@ -322,7 +497,29 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
 
             if (cardStacks[i])
                 cardStacks[i].text = "[" + (i + 1) + "]   " + bound.GetCount(offer[i]) + " / " + card.maxStacks;
+
+            int rarity = RarityOf(card);
+            cardRarity[i] = rarity;
+            anyRare |= rarity == 2;
+            flipStart[i] = flipNow + i * 0.09f;
+            rect.localScale = new Vector3(0f, 1f, 1f);
+
+            if (i < cardIcons.Length && cardIcons[i])
+            {
+                Sprite sprite = skin ? skin.CardIcon(card.stat) : null;
+                cardIcons[i].sprite = sprite;
+                cardIcons[i].enabled = sprite;
+                cardIcons[i].rectTransform.localScale = Vector3.one;
+            }
+
+            if (i < cardRarities.Length && cardRarities[i])
+            {
+                cardRarities[i].text = RarityNames[rarity];
+                cardRarities[i].color = RarityColors[rarity];
+            }
         }
+
+        ZimboSfx.PlayUi(anyRare ? ZimboSfx.Kind.LevelUp : ZimboSfx.Kind.Open);
     }
 
     private void Choose(int slot)
@@ -331,7 +528,10 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
             return;
 
         bound.RequestChoose(slot);
-        ZimboVfx.Sparkle(bound.transform.position + Vector3.up, bound.Cards[offer[slot]].color, 30, 1f, 0.12f);
+        ZimboUpgradeCard chosen = bound.Cards[offer[slot]];
+        ZimboVfx.Sparkle(bound.transform.position + Vector3.up, chosen.color, 30, 1f, 0.12f);
+        ZimboVfx.Shockwave(bound.transform.position, chosen.color, 2.2f, 36);
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Craft);
         lastOfferKey = null;
 
         // Còn lượt thì giữ bảng mở để chọn tiếp.
@@ -491,6 +691,8 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
 
         for (int i = 0; i < MaxCardSlots; i++)
             BuildCard(ui, hud, rowRect, i);
+
+        hud.EnsureCardExtras();
 
         hud.cardPanel.alpha = 0f;
         hud.cardPanel.blocksRaycasts = false;

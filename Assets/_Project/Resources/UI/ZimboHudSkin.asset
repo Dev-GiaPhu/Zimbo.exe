@@ -17,6 +17,15 @@ MonoBehaviour:
   cellChosen: {fileID: 21300000, guid: 86bb00b94c4b84e088b1e45bef1b9b60, type: 3}
   craftCell: {fileID: 21300000, guid: 51a3631b7eda7470296276916f2f341b, type: 3}
   craftEqual: {fileID: 21300000, guid: d742e6887ea03484fb3f069fc0ce1754, type: 3}
+  cardIcons:
+  - {fileID: 21300000, guid: eb3557918a2b4b3f814d9c9fed92fdd5, type: 3}
+  - {fileID: 21300000, guid: 8cdc0fbdf2fd47819b2163721d864d83, type: 3}
+  - {fileID: 21300000, guid: 9d5bfad2240a4105affa16276b892cf7, type: 3}
+  - {fileID: 21300000, guid: 7008c4819db6477f85289a1508b4c5ca, type: 3}
+  - {fileID: 21300000, guid: 74fbb7a8252b4d38a467d83d7b71b49a, type: 3}
+  - {fileID: 21300000, guid: a1134ee4e6ff4d408a6ab8ea2ebf9b26, type: 3}
+  - {fileID: 21300000, guid: da944de5b25d4b87b96743f463789025, type: 3}
+  - {fileID: 21300000, guid: 096011ffade345a7ba8bd416a0faf156, type: 3}
   button: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
   buttonPressed: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
   hungerBar: {fileID: 21300000, guid: 5ff1272c7871e4822a9f8ceb7f632175, type: 3}
