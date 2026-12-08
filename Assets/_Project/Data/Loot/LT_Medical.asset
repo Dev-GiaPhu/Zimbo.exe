@@ -33,3 +33,11 @@ MonoBehaviour:
     weight: 40
     minAmount: 1
     maxAmount: 3
+  - item: {fileID: 11400000, guid: c86047c9ec08416bbd7c3fc391e8abf6, type: 2}
+    weight: 30
+    minAmount: 1
+    maxAmount: 2
+  - item: {fileID: 11400000, guid: 78dd4d27386a4ed6a5029f36542e61a8, type: 2}
+    weight: 4
+    minAmount: 1
+    maxAmount: 1

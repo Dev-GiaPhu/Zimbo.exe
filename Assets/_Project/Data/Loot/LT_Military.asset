@@ -69,3 +69,15 @@ MonoBehaviour:
     weight: 20
     minAmount: 10
     maxAmount: 40
+  - item: {fileID: 11400000, guid: db6e7fcf54d442e0b6c7e594e83c2ab7, type: 2}
+    weight: 15
+    minAmount: 1
+    maxAmount: 1
+  - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
+    weight: 20
+    minAmount: 2
+    maxAmount: 4
+  - item: {fileID: 11400000, guid: 78dd4d27386a4ed6a5029f36542e61a8, type: 2}
+    weight: 5
+    minAmount: 1
+    maxAmount: 1

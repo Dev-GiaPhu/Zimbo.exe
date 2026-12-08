@@ -161,6 +161,22 @@ public sealed class ZimboItemDefinition : ScriptableObject
     [SerializeField]
     private bool isUpgradeCard;
 
+    [Header("6b. Hiệu ứng đặc biệt")]
+
+    [Tooltip("Tăng tốc chạy sau khi dùng (0.2 = +20%). 0: không có.")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float speedBoost;
+
+    [Tooltip("Thời gian tăng tốc (giây).")]
+    [Min(0f)]
+    [SerializeField]
+    private float boostSeconds;
+
+    public float SpeedBoost => speedBoost;
+    public float BoostSeconds => boostSeconds;
+    public bool HasBoost => speedBoost > 0f && boostSeconds > 0f;
+
     [Header("7. Trọng lượng")]
 
     [Tooltip(

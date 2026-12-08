@@ -397,6 +397,10 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         if (IsUsing)
             multiplier *= usingSpeedMultiplier;
 
+        // Hiệu ứng tăng tốc từ vật phẩm đặc biệt (nước tăng lực, adrenaline).
+        if (boostEnd > 0d && NowTime() < boostEnd)
+            multiplier *= boostMultiplier;
+
         movement.ExternalSpeedMultiplier = multiplier;
     }
 
@@ -583,6 +587,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
                 return UseResult.NotUsable;
 
             health.HealOnServer(item.HealAmount, ZimboHealingSource.Bandage);
+            ApplyItemBoostServer(item);
             return UseResult.Healed;
         }
 
@@ -603,6 +608,18 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         }
 
         return UseResult.NotUsable;
+    }
+
+    private double boostEnd;
+    private float boostMultiplier = 1f;
+
+    private void ApplyItemBoostServer(ZimboItemDefinition item)
+    {
+        if (!item || !item.HasBoost)
+            return;
+
+        boostEnd = NowTime() + item.BoostSeconds;
+        boostMultiplier = 1f + item.SpeedBoost;
     }
 
     private void ServerHeldTick()
@@ -662,6 +679,8 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         if (item.FoodHealAmount > 0f)
             health.HealOnServer(item.FoodHealAmount, ZimboHealingSource.FoodOrDrink);
 
+        ApplyItemBoostServer(item);
+
         UseResultRpc(UseResult.Finished, itemId);
     }
 
@@ -712,6 +731,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         deathPosition = transform.position;
         syncedDeathTime.Value = NowTime();
         CancelUseServer(false);
+        boostEnd = 0d;
         starvationTimer = 0f;
         RecordStatsServer();
 
