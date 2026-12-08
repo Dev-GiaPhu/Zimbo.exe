@@ -606,7 +606,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         ZimboSurvivalHUD hud = layer.AddComponent<ZimboSurvivalHUD>();
         hud.rootGroup = layer.GetComponent<CanvasGroup>();
-        hud.rootGroup.alpha = 0f;
+        hud.rootGroup.alpha = 1f; // Hiện trong Editor để chỉnh; khi chơi tự ẩn tới khi có Player.
         hud.rootGroup.blocksRaycasts = true;
         hud.rootGroup.interactable = true;
 

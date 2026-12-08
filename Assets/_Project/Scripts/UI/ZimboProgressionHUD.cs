@@ -378,7 +378,7 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
 
         ZimboProgressionHUD hud = layer.AddComponent<ZimboProgressionHUD>();
         hud.rootGroup = layer.GetComponent<CanvasGroup>();
-        hud.rootGroup.alpha = 0f;
+        hud.rootGroup.alpha = 1f; // Hiện trong Editor để chỉnh; khi chơi tự ẩn tới khi có Player.
 
         // ---- Thanh XP ----
         GameObject xpGo = new GameObject("XP", typeof(RectTransform));

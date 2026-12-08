@@ -113,19 +113,14 @@ public static class ZimboGameMenuSetupTools
             GameObject pausePrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(PauseMenuPrefabPath);
 
+            // HUD giờ nằm trong Scene ZimboOnlineWorld (ZimboHudSceneTools):
+            // prefab Menu cũ còn chứa HUD thì dựng lại để bỏ đi.
             outdated =
                 pausePrefab &&
                 (!pausePrefab.GetComponentInChildren<ZimboInteractionPrompt>(true) ||
-                 !pausePrefab.GetComponentInChildren<ZimboSurvivalHUD>(true) ||
-                 !pausePrefab.GetComponentInChildren<ZimboProgressionHUD>(true) ||
-                 !pausePrefab.GetComponentInChildren<ZimboCraftingHUD>(true));
-
-            // HUD đã có nhưng bố cục cũ (thiếu phần mới).
-            ZimboSurvivalHUD survivalHud =
-                pausePrefab ? pausePrefab.GetComponentInChildren<ZimboSurvivalHUD>(true) : null;
-
-            if (survivalHud && survivalHud.BuiltVersion < ZimboSurvivalHUD.HudVersion)
-                outdated = true;
+                 pausePrefab.GetComponentInChildren<ZimboSurvivalHUD>(true) ||
+                 pausePrefab.GetComponentInChildren<ZimboProgressionHUD>(true) ||
+                 pausePrefab.GetComponentInChildren<ZimboCraftingHUD>(true));
         }
 
         if (!missing && !outdated)
