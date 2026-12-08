@@ -969,6 +969,9 @@ public sealed partial class ZimboNetcodeBootstrap : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!ZimboDebugOverlay.Visible)
+            return;
+
         if (!showDevelopmentGUI ||
             Application.isBatchMode)
         {

@@ -93,6 +93,15 @@ public sealed class ZimboOnlineWorldPlayerInventoryStore :
     [SerializeField]
     private bool saveOnPlayerDisconnect = true;
 
+    [Tooltip("Vũ khí mặc định cho Player mới (chưa có Save). Để trống = không tặng.")]
+    [SerializeField]
+    private string starterWeaponId = "weapon.bat";
+
+    [Tooltip("Ô Hotbar (1-4) đặt vũ khí mặc định. GDD: ô 3 = cận chiến.")]
+    [Range(1, 4)]
+    [SerializeField]
+    private int starterHotbarSlot = 3;
+
     [Header("2. Debug")]
 
     [Tooltip(
@@ -316,6 +325,15 @@ public sealed class ZimboOnlineWorldPlayerInventoryStore :
         // Chỉ cho phép gameplay thay đổi Inventory
         // sau khi Session đã đăng ký thành công.
         inventory.MarkPersistenceReadyServer();
+
+        // Player mới: tặng vũ khí cận chiến mặc định (Bat).
+        if (!hasSave && !string.IsNullOrWhiteSpace(starterWeaponId))
+        {
+            int added = inventory.TryAddItemToSlotServer(starterWeaponId, 1, true, starterHotbarSlot - 1);
+
+            if (added <= 0)
+                inventory.TryAddItemServer(starterWeaponId, 1);
+        }
 
         RecordInventory(
             token,

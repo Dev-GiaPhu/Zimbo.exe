@@ -387,7 +387,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
         barRect.pivot = new Vector2(0.5f, 0f);
         barRect.sizeDelta = new Vector2(820f, 100f);
-        barRect.anchoredPosition = new Vector2(0f, 28f);
+        barRect.anchoredPosition = new Vector2(0f, 190f);
         Image barImage = barGo.GetComponent<Image>();
         barImage.color = new Color(0.05f, 0.04f, 0.05f, 0.85f);
         barImage.raycastTarget = false;
@@ -410,7 +410,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         RectTransform toastRect = hud.toastText.rectTransform;
         toastRect.anchorMin = toastRect.anchorMax = new Vector2(0.5f, 0f);
         toastRect.sizeDelta = new Vector2(900f, 50f);
-        toastRect.anchoredPosition = new Vector2(0f, 280f);
+        toastRect.anchoredPosition = new Vector2(0f, 340f);
 
         return hud;
     }

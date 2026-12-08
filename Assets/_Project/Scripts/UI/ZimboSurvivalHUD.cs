@@ -50,7 +50,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private const int MaxAmmoIcons = 12;
 
     /// <summary>Tăng khi đổi bố cục HUD để công cụ Editor dựng lại prefab.</summary>
-    public const int HudVersion = 4;
+    public const int HudVersion = 5;
 
     [SerializeField, HideInInspector] private int builtVersion;
 
@@ -625,7 +625,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         hud.bloodMoonText.alpha = 0f;
 
         // ---- Bố cục (Canvas 1920x1080) ----
-        // Dưới trái: thanh HP có sẵn (x100-500, y~87-162) -> Đói/Khát nằm ngay trên.
+        // Dưới trái: thanh HP có sẵn (x100-500, y~87-162) -> Đói/Khát cùng hàng bên phải.
         // Trái giữa: Hotbar dọc. Trên phải: đồng hồ World. Trên giữa: XP.
         // => Tiền + thời tiết + Blood Moon ở trên trái; Đạn ở dưới phải.
         ZimboHudSkin skin = ZimboHudSkin.Load();
@@ -672,11 +672,11 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         tagRect.anchoredPosition = new Vector2(46f, -188f);
         hud.bloodMoonTag.alpha = 0f;
 
-        // Đói / Khát: cạnh nhau, ngay trên thanh HP.
+        // Đói / Khát: cùng hàng, bên phải thanh HP (trên là Hotbar dọc nên không xếp chồng).
         if (skin && skin.hungerBar && skin.thirstBar)
         {
-            hud.hungerRow = ZimboHudSkin.BuildBar(skin, layerRect, "Hunger", skin.hungerBar, skin.hungerFill, new Vector2(100f, 168f), 300f, out hud.hungerFill);
-            hud.thirstRow = ZimboHudSkin.BuildBar(skin, layerRect, "Thirst", skin.thirstBar, skin.thirstFill, new Vector2(412f, 168f), 300f, out hud.thirstFill);
+            hud.hungerRow = ZimboHudSkin.BuildBar(skin, layerRect, "Hunger", skin.hungerBar, skin.hungerFill, new Vector2(515f, 84f), 300f, out hud.hungerFill);
+            hud.thirstRow = ZimboHudSkin.BuildBar(skin, layerRect, "Thirst", skin.thirstBar, skin.thirstFill, new Vector2(827f, 84f), 300f, out hud.thirstFill);
         }
         else
         {

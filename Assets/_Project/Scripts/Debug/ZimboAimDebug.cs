@@ -636,6 +636,9 @@ public sealed class ZimboAimDebug : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!ZimboDebugOverlay.Visible)
+            return;
+
         if (!showOverlay ||
             !Application.isPlaying ||
             !playerMovement ||

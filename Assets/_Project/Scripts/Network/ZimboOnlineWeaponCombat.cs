@@ -1903,6 +1903,9 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
     private void OnGUI()
     {
+        if (!ZimboDebugOverlay.Visible)
+            return;
+
         if (!IsSpawned ||
             !IsClient ||
             !IsOwner ||

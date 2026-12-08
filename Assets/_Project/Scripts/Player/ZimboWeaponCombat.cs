@@ -861,6 +861,9 @@ public class ZimboWeaponCombat : MonoBehaviour
 #if UNITY_EDITOR
     private void OnGUI()
     {
+        if (!ZimboDebugOverlay.Visible)
+            return;
+
         if (!showAmmoDebugHUD ||
             !Application.isPlaying ||
             !weaponVisual ||

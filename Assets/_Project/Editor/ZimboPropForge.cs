@@ -63,8 +63,8 @@ public static class ZimboPropForge
     private const string BuildCatalogPath = "Assets/_Project/Resources/ZimboBuildCatalog.asset";
 
     // Đổi khi thay đổi model/atlas để tự dựng lại trong Editor đang mở.
-    private const int ForgeVersion = 2;
-    private const string SessionKey = "Zimbo.PropForge.Done.v1";
+    private const int ForgeVersion = 3;
+    private static readonly string SessionKey = "Zimbo.PropForge.Done.v1." + ForgeVersion;
     private const string VersionPrefKey = "Zimbo.PropForge.Version";
 
     private const int NavObstacleLayer = 7;
@@ -859,7 +859,6 @@ public static class ZimboPropForge
             BuildFoodBox(),
             BuildSupplyChest(),
             BuildMedicalCabinet(),
-            BuildTree(),
             BuildRock(),
             BuildScrapPile()
         };
@@ -1667,7 +1666,8 @@ public static class ZimboPropForge
         if (!Directory.Exists(ChunkFolder))
             return;
 
-        string[] ids = { "ResourceTree", "ResourceTree", "ResourceTree", "ResourceRock", "ResourceRock", "ResourceScrap" };
+        // Cây: dùng prefab cây sẵn có của dự án (đã gắn Loot), không tạo cây khối.
+        string[] ids = { "ResourceRock", "ResourceRock", "ResourceScrap" };
 
         foreach (string path in Directory.GetFiles(ChunkFolder, "*.prefab"))
         {
@@ -2010,6 +2010,31 @@ public static class ZimboPropForge
             20f,
             new[] { Hex(0x2F5AA8), Hex(0x1E3C75), Hex(0x8C8C8C) },
             false);
+
+        SetupTrees(tables["Tree"]);
+    }
+
+    // Gắn khai thác gỗ cho mọi prefab cây có sẵn (Prefabs/Tree_*.prefab, giữ nguyên hình).
+    private static void SetupTrees(ZimboLootTable table)
+    {
+        if (!table || !Directory.Exists("Assets/_Project/Prefabs"))
+            return;
+
+        foreach (string file in Directory.GetFiles("Assets/_Project/Prefabs", "Tree*.prefab"))
+        {
+            string path = file.Replace('\\', '/');
+            bool trunk = Path.GetFileName(path).IndexOf("trunk", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            SetupExisting(
+                path,
+                table,
+                ZimboLootContainer.AccessMode.Break,
+                trunk ? "Tree Stump" : "Tree",
+                trunk ? 25f : 45f,
+                new[] { Hex(0x5E3B22), Hex(0x3F7A2E), Hex(0x5FA03E) },
+                false,
+                10f);
+        }
     }
 
     private static void SetupExisting(
@@ -2019,7 +2044,8 @@ public static class ZimboPropForge
         string displayName,
         float health,
         Color[] debris,
-        bool large)
+        bool large,
+        float respawnMinutes = 0f)
     {
         if (!File.Exists(path))
             return;
@@ -2050,6 +2076,9 @@ public static class ZimboPropForge
             SetColors(so, "debrisColors", debris);
             SetInt(so, "debrisCount", large ? 28 : 16);
             SetFloat(so, "breakShake", large ? 0.45f : 0.3f);
+
+            if (respawnMinutes > 0f)
+                SetFloat(so, "respawnMinutes", respawnMinutes);
 
             so.ApplyModifiedPropertiesWithoutUndo();
 
