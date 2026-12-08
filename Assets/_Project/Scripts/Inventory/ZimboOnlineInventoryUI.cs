@@ -1778,8 +1778,35 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             {
                 inventory.RequestSelectHotbar(index);
             }
+            else if (isHotbar &&
+                     button == PointerEventData.InputButton.Right)
+            {
+                // Chuột phải vào ô Hotbar khi túi đóng: dùng nhanh.
+                TryQuickUse(stack);
+            }
 
             return;
+        }
+
+        // Nhấp đúp chuột trái vào đồ ăn / nước / thuốc: dùng ngay.
+        if (button == PointerEventData.InputButton.Left &&
+            !hasSource &&
+            lastClickHotbar == isHotbar &&
+            lastClickIndex == index &&
+            Time.unscaledTime - lastClickTime < 0.32f &&
+            TryQuickUse(stack))
+        {
+            lastClickIndex = -1;
+            CancelInteraction();
+            Refresh();
+            return;
+        }
+
+        if (button == PointerEventData.InputButton.Left)
+        {
+            lastClickHotbar = isHotbar;
+            lastClickIndex = index;
+            lastClickTime = Time.unscaledTime;
         }
 
         if (button ==
@@ -1816,6 +1843,34 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         }
 
         Refresh();
+    }
+
+    private bool lastClickHotbar;
+    private int lastClickIndex = -1;
+    private float lastClickTime;
+
+    /// <summary>Dùng nhanh vật phẩm tiêu hao (Server kiểm tra lại số lượng).</summary>
+    private bool TryQuickUse(ZimboItemStack stack)
+    {
+        if (stack.IsEmpty || !inventory || !inventory.Database)
+            return false;
+
+        string id = stack.ItemId.ToString();
+
+        if (!inventory.Database.TryGetItem(id, out ZimboItemDefinition item) ||
+            !item ||
+            !(item.IsHealing || item.IsFoodOrDrink))
+        {
+            return false;
+        }
+
+        ZimboOnlinePlayerSurvival survival = inventory.GetComponent<ZimboOnlinePlayerSurvival>();
+
+        if (!survival || survival.IsUsing)
+            return false;
+
+        survival.RequestQuickUse(id);
+        return true;
     }
 
     // Item đang cầm bằng click: icon bám theo con trỏ như kéo.

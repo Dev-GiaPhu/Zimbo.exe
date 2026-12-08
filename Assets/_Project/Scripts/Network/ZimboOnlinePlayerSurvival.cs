@@ -151,6 +151,13 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
     private readonly NetworkVariable<float> syncedUseDuration =
         new NetworkVariable<float>(0f);
 
+    // Đồ tiêu hao đang cầm trên tay (Hotbar đang chọn), để mọi người thấy mô hình cầm tay.
+    private readonly NetworkVariable<FixedString64Bytes> syncedHeldItem =
+        new NetworkVariable<FixedString64Bytes>();
+
+    /// <summary>Vật phẩm tiêu hao đang cầm (rỗng nếu không cầm).</summary>
+    public string HeldItemId => syncedHeldItem.Value.ToString();
+
     private readonly NetworkVariable<double> syncedDeathTime =
         new NetworkVariable<double>(-1d);
 
@@ -245,6 +252,9 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
     {
         if (IsOwner)
             Local = this;
+
+        if (!GetComponent<ZimboHeldItemVisual>())
+            gameObject.AddComponent<ZimboHeldItemVisual>();
 
         if (IsServer)
         {
@@ -362,6 +372,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         }
 
         ServerUseTick();
+        ServerHeldTick();
         ApplySpeed(starvingStats > 0);
 
         recordTimer += dt;
@@ -496,6 +507,35 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         UseResultRpc(result, itemId ?? string.Empty);
     }
 
+    /// <summary>
+    /// Dùng nhanh một vật phẩm ở bất kỳ ô nào (nhấp đúp trong túi đồ).
+    /// Server tự kiểm tra Player còn vật phẩm đó.
+    /// </summary>
+    public void RequestQuickUse(string itemId)
+    {
+        if (!IsOwner || IsDead || IsUsing || string.IsNullOrEmpty(itemId) ||
+            System.Text.Encoding.UTF8.GetByteCount(itemId) > 60)
+        {
+            return;
+        }
+
+        QuickUseRpc(new FixedString64Bytes(itemId));
+    }
+
+    [Rpc(SendTo.Server)]
+    private void QuickUseRpc(FixedString64Bytes itemId, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        string id = itemId.ToString();
+        UseResult result = TryStartUseItemServer(id, QuickUseSlot);
+        UseResultRpc(result, id);
+    }
+
+    // Ô "dùng nhanh từ túi": không hủy khi đổi ô Hotbar.
+    private const int QuickUseSlot = -2;
+
     private UseResult TryStartUseServer(out string itemId)
     {
         itemId = null;
@@ -517,6 +557,19 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
             return UseResult.NotUsable;
 
         itemId = stack.ItemId.ToString();
+        return TryStartUseItemServer(itemId, selected);
+    }
+
+    private UseResult TryStartUseItemServer(string itemId, int slot)
+    {
+        if (!health || health.IsDead || !inventory || !inventory.Database)
+            return UseResult.NotUsable;
+
+        if (IsUsing)
+            return UseResult.Busy;
+
+        if (string.IsNullOrEmpty(itemId) || inventory.CountItem(itemId) <= 0)
+            return UseResult.NotUsable;
 
         if (!inventory.Database.TryGetItem(itemId, out ZimboItemDefinition item) || !item)
             return UseResult.NotUsable;
@@ -545,11 +598,32 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
             syncedUseItem.Value = new FixedString64Bytes(itemId);
             syncedUseDuration.Value = duration;
             syncedUseEnd.Value = NowTime() + duration;
-            useSelectedSlot = selected;
+            useSelectedSlot = slot;
             return UseResult.Started;
         }
 
         return UseResult.NotUsable;
+    }
+
+    private void ServerHeldTick()
+    {
+        FixedString64Bytes held = default;
+
+        if (inventory && inventory.Database && inventory.SelectedHotbar >= 0)
+        {
+            ZimboItemStack stack = inventory.GetSlot(true, inventory.SelectedHotbar);
+
+            if (!stack.IsEmpty &&
+                inventory.Database.TryGetItem(stack.ItemId.ToString(), out ZimboItemDefinition item) &&
+                item &&
+                (item.IsHealing || item.IsFoodOrDrink))
+            {
+                held = stack.ItemId;
+            }
+        }
+
+        if (!syncedHeldItem.Value.Equals(held))
+            syncedHeldItem.Value = held;
     }
 
     private void ServerUseTick()
@@ -561,7 +635,7 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
 
         bool slotChanged =
             !inventory ||
-            inventory.SelectedHotbar != useSelectedSlot ||
+            (useSelectedSlot != QuickUseSlot && inventory.SelectedHotbar != useSelectedSlot) ||
             inventory.CountItem(itemId) <= 0;
 
         if (slotChanged)
