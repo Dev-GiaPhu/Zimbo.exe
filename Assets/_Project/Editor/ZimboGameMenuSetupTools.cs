@@ -126,14 +126,16 @@ public static class ZimboGameMenuSetupTools
         if (!missing && !outdated)
             return;
 
-        Debug.Log(
-            outdated
-                ? "[Zimbo Menu] Giao diện Menu mới, tự dựng lại Prefab..."
-                : "[Zimbo Menu] Chưa có Scene/Prefab Menu, tự tạo..."
-        );
+        // Người dùng tự chỉnh prefab Menu trong Editor: KHÔNG tự dựng lại (sẽ mất chỉnh sửa).
+        // Chỉ tự tạo khi còn thiếu; muốn dựng lại thì dùng menu Tools/Zimbo/Menu.
+        if (!missing)
+        {
+            Debug.Log("[Zimbo Menu] Prefab Menu khác bản mặc định; giữ nguyên chỉnh sửa của bạn (Tools/Zimbo/Menu để dựng lại).");
+            return;
+        }
 
-        // Giao diện cũ: dựng lại Prefab theo Style mới.
-        SetupAll(outdated);
+        Debug.Log("[Zimbo Menu] Chưa có Scene/Prefab Menu, tự tạo...");
+        SetupAll(false);
     }
 
     // ==================================================
