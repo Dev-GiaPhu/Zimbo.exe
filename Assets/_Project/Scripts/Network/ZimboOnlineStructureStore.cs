@@ -942,13 +942,18 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
     private void Update()
     {
+        // Store có thể được tạo sau khi SaveSystem quét các participant
+        // lúc khởi động Scene. Đăng ký kể cả khi World hiện chưa có công trình,
+        // nếu không Save cũ sẽ không được khôi phục cho đến lần đặt tiếp theo.
+        if (IsServer)
+            TryRegister();
+
         if (!IsServer || structures.Count == 0)
         {
             AnimateHits();
             return;
         }
 
-        TryRegister();
         TickDefensesServer(Time.deltaTime);
 
         tickTimer += Time.deltaTime;

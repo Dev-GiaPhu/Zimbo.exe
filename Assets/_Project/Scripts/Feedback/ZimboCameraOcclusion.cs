@@ -90,6 +90,8 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private Shader ditherShader;
     private bool supported;
     private float nextProbe;
+    private Transform offlinePlayer;
+    private ZimboPlayerHealth offlinePlayerHealth;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -138,9 +140,28 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
         Camera camera = Camera.main;
         ZimboOnlineItemPickup local = ZimboOnlineItemPickup.Local;
-        Transform player = local ? local.transform : null;
+        Transform player = local ? local.transform : offlinePlayer;
 
-        bool active = camera && player && !local.IsOwnerDead;
+        // Camera occlusion phải hoạt động cả trong Scene Offline,
+        // nơi không tồn tại ZimboOnlineItemPickup.Local.
+        if (!local && !player)
+        {
+            ZimboPlayerMovement movement =
+                FindFirstObjectByType<ZimboPlayerMovement>();
+
+            if (movement)
+            {
+                offlinePlayer = movement.transform;
+                offlinePlayerHealth =
+                    movement.GetComponent<ZimboPlayerHealth>();
+                player = offlinePlayer;
+            }
+        }
+
+        bool isDead = local
+            ? local.IsOwnerDead
+            : offlinePlayerHealth && offlinePlayerHealth.IsDead;
+        bool active = camera && player && !isDead;
 
         if (active)
         {

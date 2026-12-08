@@ -1747,9 +1747,10 @@ public class ZimboEnemyMovement : MonoBehaviour
             }
         }
 
-        if (agent.pathPending ||
-            !agent.hasPath ||
-            agent.pathStatus != NavMeshPathStatus.PathComplete)
+        // Partial path vẫn dẫn Zimbo tới điểm NavMesh gần nhất với mục tiêu.
+        // Trước đây nhánh này dừng nó ngay khi tường/cửa làm đường đi không
+        // hoàn chỉnh, nên nó đứng yên thay vì áp sát và tìm đường/đập công trình.
+        if (agent.pathPending || !agent.hasPath)
         {
             controller.SimpleMove(Vector3.zero);
             return;

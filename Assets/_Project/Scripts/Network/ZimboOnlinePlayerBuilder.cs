@@ -198,16 +198,52 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         int total = recipe.resultAmount * count;
         int added = inventory.TryAddItemServer(recipe.result.ItemId, total);
         int leftover = total - added;
+        bool droppedRemainder = false;
 
         if (leftover > 0)
         {
             ZimboOnlineWorldItemStore itemStore = ZimboOnlineWorldItemStore.Instance;
 
             if (itemStore && itemStore.WorldItemPrefab)
-                ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, recipe.result.ItemId, leftover, transform.position + Vector3.up * 0.5f, true);
+            {
+                droppedRemainder = ZimboWorldItem.SpawnServer(
+                    itemStore.WorldItemPrefab,
+                    recipe.result.ItemId,
+                    leftover,
+                    transform.position + Vector3.up * 0.5f,
+                    true
+                ) != null;
+            }
+
+            if (!droppedRemainder)
+            {
+                // Không làm mất thành phẩm khi túi đầy nhưng World Item
+                // chưa sẵn sàng: hoàn tác thành phẩm và trả nguyên liệu.
+                if (added > 0)
+                    inventory.TryRemoveItemServer(recipe.result.ItemId, added);
+
+                foreach (ZimboRecipeBook.Ingredient ingredient in recipe.ingredients)
+                {
+                    if (ingredient != null && ingredient.item)
+                        inventory.TryAddItemServer(
+                            ingredient.item.ItemId,
+                            ingredient.amount * count
+                        );
+                }
+
+                FeedbackRpc(false, "Inventory full; unable to keep or drop the crafted item");
+                return;
+            }
         }
 
-        FeedbackRpc(true, "Crafted " + recipe.result.DisplayName + (total > 1 ? " x" + total : string.Empty));
+        string message = "Crafted " + recipe.result.DisplayName +
+                         (total > 1 ? " x" + total : string.Empty);
+
+        if (droppedRemainder)
+            message += "; inventory full, remaining items dropped nearby";
+
+        FeedbackRpc(true, message);
+        ZimboWorldSaveSystem.RequestSaveSoon();
     }
 
     [Rpc(SendTo.Owner)]
