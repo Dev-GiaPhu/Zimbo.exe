@@ -32,6 +32,17 @@ public sealed class ZimboSavedInventory
 
     public List<ZimboSavedInventorySlot> hotbar =
         new List<ZimboSavedInventorySlot>();
+
+    // ADV-DF-18: số đạn còn trong băng của từng vũ khí.
+    public List<ZimboSavedMagazine> magazines =
+        new List<ZimboSavedMagazine>();
+}
+
+[Serializable]
+public sealed class ZimboSavedMagazine
+{
+    public string weapon;
+    public int ammo;
 }
 
 /// <summary>

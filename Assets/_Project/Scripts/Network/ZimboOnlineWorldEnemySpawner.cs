@@ -290,6 +290,41 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
     [SerializeField]
     private float maxDayMultiplier = 2.5f;
 
+    [Header("Blood Moon: tăng sức mạnh Zimbo (ADV-DF-36)")]
+
+    [Tooltip("Hệ số máu của Zimbo sinh ra trong đêm Blood Moon.")]
+    [Min(1f)]
+    [SerializeField]
+    private float bloodMoonHealthMultiplier = 1.5f;
+
+    [Tooltip("Hệ số sát thương của Zimbo sinh ra trong đêm Blood Moon.")]
+    [Min(1f)]
+    [SerializeField]
+    private float bloodMoonDamageMultiplier = 1.3f;
+
+    [Tooltip("Hệ số tốc độ của Zimbo sinh ra trong đêm Blood Moon.")]
+    [Min(1f)]
+    [SerializeField]
+    private float bloodMoonSpeedMultiplier = 1.2f;
+
+    private void ApplyBloodMoonBuff(NetworkObject enemy)
+    {
+        if (!enemy || !worldTime || !worldTime.IsBloodMoonNight)
+            return;
+
+        ZimboEnemyHealth health = enemy.GetComponent<ZimboEnemyHealth>();
+        if (health) health.ApplyHealthMultiplier(bloodMoonHealthMultiplier);
+
+        ZimboEnemyMovement movement = enemy.GetComponent<ZimboEnemyMovement>();
+        if (movement) movement.ApplySpeedMultiplier(bloodMoonSpeedMultiplier);
+
+        ZimboEnemyAttack attack = enemy.GetComponent<ZimboEnemyAttack>();
+        if (attack) attack.ApplyDamageMultiplier(bloodMoonDamageMultiplier);
+
+        ZimboAxeCombat axe = enemy.GetComponent<ZimboAxeCombat>();
+        if (axe) axe.ApplyDamageMultiplier(bloodMoonDamageMultiplier);
+    }
+
     private float IntensityMultiplier(int worldDay)
     {
         float multiplier = Mathf.Min(maxDayMultiplier, 1f + perDayGrowth * Mathf.Max(0, worldDay - 1));
@@ -756,6 +791,8 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
                 position,
                 Quaternion.identity
             );
+
+            ApplyBloodMoonBuff(enemy);
 
             // NGO tự tạo bản sao tương ứng trên Client.
             // Không cho Client Instantiate thêm Zimbo.

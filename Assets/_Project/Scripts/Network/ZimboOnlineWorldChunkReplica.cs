@@ -54,7 +54,7 @@ public sealed class ZimboOnlineWorldChunkReplica : NetworkBehaviour
     )]
     [Min(0)]
     [SerializeField]
-    private int visibleChunkRadius = 1;
+    private int visibleChunkRadius = 2;
 
     [Tooltip(
         "Chu kỳ Server kiểm tra Chunk cần gửi.\n" +

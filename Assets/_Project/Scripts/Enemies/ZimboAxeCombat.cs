@@ -326,6 +326,14 @@ public class ZimboAxeCombat : MonoBehaviour
     public string LockedDirectionName => lockedDirectionName;
 
     public float ThrowDamage => throwDamage;
+
+    /// <summary>Server, trước khi Spawn: nhân sát thương (ADV-DF-36).</summary>
+    public void ApplyDamageMultiplier(float multiplier)
+    {
+        multiplier = Mathf.Max(0f, multiplier);
+        meleeDamage *= multiplier;
+        throwDamage *= multiplier;
+    }
     public ZimboEnemyVisual Visual => visual;
 
     private ZimboEnemyMovement movement;

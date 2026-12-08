@@ -137,6 +137,13 @@ public class ZimboEnemyHealth : MonoBehaviour
 
     public float MaxHealth => maxHealth;
     public float CurrentHealth { get; private set; }
+
+    /// <summary>Server, trước khi Spawn: nhân máu tối đa (ADV-DF-36 Blood Moon).</summary>
+    public void ApplyHealthMultiplier(float multiplier)
+    {
+        maxHealth = Mathf.Max(1f, maxHealth * Mathf.Max(0.1f, multiplier));
+        CurrentHealth = maxHealth;
+    }
     public bool IsDead { get; private set; }
 
     public bool IsKnockedBack =>

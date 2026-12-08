@@ -57,7 +57,39 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
     public static readonly List<ZimboOnlineEnemyBridge> ServerActive =
         new List<ZimboOnlineEnemyBridge>();
 
+    /// <summary>Mọi máy: các Zimbo đang spawn (kiểm tra chỗ đặt công trình).</summary>
+    public static readonly List<ZimboOnlineEnemyBridge> AllSpawned =
+        new List<ZimboOnlineEnemyBridge>();
+
     public bool IsDeadSynced => syncedDead.Value;
+
+    /// <summary>
+    /// Server: Zimbo đang đánh công trình (INT-DF-16) =
+    /// đang truy đuổi/tìm Player và bị chặn đứng (gần như không di chuyển).
+    /// Zimbo đi lang thang ngang qua không tính.
+    /// </summary>
+    public bool IsAttackingStructureServer
+    {
+        get
+        {
+            if (!movement || syncedDead.Value)
+                return false;
+
+            ZimboEnemyMovement.AwarenessMode mode = movement.CurrentMode;
+
+            if (mode == ZimboEnemyMovement.AwarenessMode.Wandering)
+                return false;
+
+            if (agent && agent.enabled)
+            {
+                Vector3 v = agent.velocity;
+                v.y = 0f;
+                return v.sqrMagnitude < 0.5f * 0.5f;
+            }
+
+            return true;
+        }
+    }
 
     public float MoneyDropChance => moneyDropChance;
 
@@ -374,6 +406,9 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
     {
         if (IsServer && !ServerActive.Contains(this))
             ServerActive.Add(this);
+
+        if (!AllSpawned.Contains(this))
+            AllSpawned.Add(this);
 
         ResolveReferences();
         BuildSpriteTable();
@@ -763,6 +798,7 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         ServerActive.Remove(this);
+        AllSpawned.Remove(this);
 
         if (IsServer && health)
         {

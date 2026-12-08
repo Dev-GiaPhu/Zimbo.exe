@@ -250,6 +250,17 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             }
         }
 
+        // INT-DF-15: không đặt đè lên Zimbo còn sống.
+        foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.AllSpawned)
+        {
+            if (enemy && !enemy.IsDeadSynced &&
+                InsideFootprint(enemy.transform.position, position, rot, piece.footprint, 0.5f))
+            {
+                reason = "A Zimbo is in the way";
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -457,7 +468,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
             foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.ServerActive)
             {
-                if (enemy && !enemy.IsDeadSynced &&
+                if (enemy && !enemy.IsDeadSynced && enemy.IsAttackingStructureServer &&
                     InsideFootprint(enemy.transform.position, live.data.position, rot, piece.footprint, zombieReach))
                 {
                     attackers++;

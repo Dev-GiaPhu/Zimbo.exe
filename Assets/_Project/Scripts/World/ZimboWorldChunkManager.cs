@@ -174,14 +174,14 @@ public sealed partial class ZimboWorldChunkManager :
         "0: 1 Chunk; 1: 3x3; 2: 5x5."
     )]
     [SerializeField]
-    private int loadRadius = 1;
+    private int loadRadius = 2;
 
     [Tooltip(
         "Bán kính giữ Chunk trước khi unload.\n" +
         "Không nhỏ hơn Load Radius. Nên lớn hơn để tránh giật."
     )]
     [SerializeField]
-    private int unloadRadius = 2;
+    private int unloadRadius = 3;
 
     [Tooltip(
         "Số Chunk tối đa Instantiate trong một frame.\n" +

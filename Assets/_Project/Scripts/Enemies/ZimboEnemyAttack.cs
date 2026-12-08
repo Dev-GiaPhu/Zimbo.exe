@@ -877,6 +877,14 @@ public class ZimboEnemyAttack : MonoBehaviour
         );
     }
 
+    /// <summary>Server, trước khi Spawn: nhân sát thương (ADV-DF-36).</summary>
+    public void ApplyDamageMultiplier(float multiplier)
+    {
+        multiplier = Mathf.Max(0f, multiplier);
+        attackDamage *= multiplier;
+        secondAttackDamage *= multiplier;
+    }
+
     private void SpawnShockwaveAtImpact()
     {
         Vector3 impactPosition = transform.position;

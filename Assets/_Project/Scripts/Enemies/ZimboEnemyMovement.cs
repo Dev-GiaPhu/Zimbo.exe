@@ -444,6 +444,12 @@ public class ZimboEnemyMovement : MonoBehaviour
 
     public Transform Target => target;
 
+    /// <summary>Server, trước khi Spawn: nhân tốc độ di chuyển (ADV-DF-36).</summary>
+    public void ApplySpeedMultiplier(float multiplier)
+    {
+        moveSpeed = Mathf.Max(0f, moveSpeed * Mathf.Max(0.1f, multiplier));
+    }
+
     public AwarenessMode CurrentMode { get; private set; } =
         AwarenessMode.Wandering;
 

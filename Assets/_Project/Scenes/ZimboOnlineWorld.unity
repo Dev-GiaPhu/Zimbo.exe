@@ -7234,8 +7234,8 @@ MonoBehaviour:
   worldOrigin: {x: 0, y: 0, z: 0}
   chunkSize: {x: 16, y: 16}
   chunkLocalMinimum: {x: -8, y: -8}
-  loadRadius: 1
-  unloadRadius: 2
+  loadRadius: 2
+  unloadRadius: 3
   maxLoadsPerFrame: 1
   refreshInterval: 0.25
   findPlayerInterval: 1
@@ -16626,7 +16626,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   chunkManager: {fileID: 728682854}
   worldSave: {fileID: 517399545}
-  visibleChunkRadius: 1
+  visibleChunkRadius: 2
   syncInterval: 0.2
   maxChunkMessagesPerClientPerUpdate: 12
   clientChunkRoot: {fileID: 0}

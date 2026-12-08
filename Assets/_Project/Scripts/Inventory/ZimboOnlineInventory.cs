@@ -384,6 +384,12 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
             );
         }
 
+        // ADV-DF-18: lưu đạn trong băng.
+        ZimboOnlineWeaponCombat combat = GetComponent<ZimboOnlineWeaponCombat>();
+
+        if (combat)
+            combat.ExportAmmoServer(result.magazines);
+
         return result;
     }
 
@@ -427,6 +433,12 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         {
             return false;
         }
+
+        // ADV-DF-18: nạp lại đạn trong băng đã lưu.
+        ZimboOnlineWeaponCombat savedCombat = GetComponent<ZimboOnlineWeaponCombat>();
+
+        if (savedCombat)
+            savedCombat.ImportAmmoServer(saved.magazines);
 
         if (saved.bagCapacity < 1 ||
             saved.bagCapacity > maxBagCapacity ||

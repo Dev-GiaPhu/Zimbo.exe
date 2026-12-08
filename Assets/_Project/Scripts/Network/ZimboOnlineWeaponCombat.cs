@@ -262,6 +262,61 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     private readonly Dictionary<WeaponData, int> ammoByWeapon =
         new Dictionary<WeaponData, int>();
 
+    // ADV-DF-18: đạn đã lưu theo tên WeaponData, dùng khi vũ khí được chọn lần đầu.
+    private readonly Dictionary<string, int> savedAmmoByName =
+        new Dictionary<string, int>();
+
+    /// <summary>Server: xuất đạn trong băng để lưu World.</summary>
+    public void ExportAmmoServer(List<ZimboSavedMagazine> output)
+    {
+        if (output == null)
+            return;
+
+        Dictionary<string, int> merged = new Dictionary<string, int>(savedAmmoByName);
+
+        foreach (KeyValuePair<WeaponData, int> pair in ammoByWeapon)
+        {
+            if (pair.Key)
+                merged[pair.Key.name] = pair.Value;
+        }
+
+        foreach (KeyValuePair<string, int> pair in merged)
+            output.Add(new ZimboSavedMagazine { weapon = pair.Key, ammo = pair.Value });
+    }
+
+    /// <summary>Server: nhận đạn đã lưu khi Player vào lại World.</summary>
+    public void ImportAmmoServer(List<ZimboSavedMagazine> saved)
+    {
+        savedAmmoByName.Clear();
+
+        if (saved == null)
+            return;
+
+        foreach (ZimboSavedMagazine entry in saved)
+        {
+            if (entry != null && !string.IsNullOrEmpty(entry.weapon))
+                savedAmmoByName[entry.weapon] = Mathf.Max(0, entry.ammo);
+        }
+
+        // Vũ khí đã được chọn trước khi nạp Save: áp dụng ngay.
+        List<WeaponData> known = new List<WeaponData>(ammoByWeapon.Keys);
+
+        foreach (WeaponData weapon in known)
+        {
+            if (weapon && savedAmmoByName.TryGetValue(weapon.name, out int ammo))
+                SetAmmo(weapon, ammo);
+        }
+    }
+
+    private int InitialAmmo(WeaponData weapon)
+    {
+        int full = Mathf.Max(0, weapon.magazineSize);
+
+        return savedAmmoByName.TryGetValue(weapon.name, out int saved)
+            ? Mathf.Clamp(saved, 0, full)
+            : full;
+    }
+
     private ZimboOnlineEquipmentBridge equipmentBridge;
 
     private ZimboOnlineInventory inventory;
@@ -732,7 +787,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         {
             ammoByWeapon.Add(
                 selected,
-                Mathf.Max(0, selected.magazineSize)
+                InitialAmmo(selected)
             );
         }
     }
@@ -750,7 +805,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             weapon,
             out int value)
                 ? value
-                : Mathf.Max(0, weapon.magazineSize);
+                : InitialAmmo(weapon);
     }
 
     private void SetAmmo(
