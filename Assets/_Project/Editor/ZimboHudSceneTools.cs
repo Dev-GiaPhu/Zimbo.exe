@@ -94,19 +94,19 @@ public static class ZimboHudSceneTools
             ZimboGameMenuStyle style = AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
             ZimboMenuUIBuilder ui = new ZimboMenuUIBuilder(style);
 
-            if (!canvas.GetComponentInChildren<ZimboSurvivalHUD>(true))
+            if (!SceneHas<ZimboSurvivalHUD>(scene))
             {
                 Register(ZimboSurvivalHUD.Build(ui, canvas).gameObject);
                 changed = true;
             }
 
-            if (!canvas.GetComponentInChildren<ZimboProgressionHUD>(true))
+            if (!SceneHas<ZimboProgressionHUD>(scene))
             {
                 Register(ZimboProgressionHUD.Build(ui, canvas).gameObject);
                 changed = true;
             }
 
-            if (!canvas.GetComponentInChildren<ZimboCraftingHUD>(true))
+            if (!SceneHas<ZimboCraftingHUD>(scene))
             {
                 Register(ZimboCraftingHUD.Build(ui, canvas).gameObject);
                 changed = true;
@@ -151,6 +151,18 @@ public static class ZimboHudSceneTools
         }
 
         return fallback ? (RectTransform)fallback.transform : null;
+    }
+
+    // Tìm trong cả Scene (người dùng có thể đã kéo HUD ra khỏi Canvas).
+    private static bool SceneHas<T>(Scene scene) where T : Component
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.GetComponentInChildren<T>(true))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool Remove<T>(RectTransform canvas) where T : Component

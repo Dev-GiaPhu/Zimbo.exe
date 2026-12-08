@@ -98,6 +98,13 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
     private void Awake()
     {
+        // HUD cũ còn sót trong prefab Menu: bỏ, chỉ dùng HUD đặt trong Scene (chỉnh được trong Editor).
+        if (GetComponentInParent<ZimboPauseMenu>(true))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         if (respawnButton)
             respawnButton.onClick.AddListener(() => { if (bound) bound.RequestRespawn(); });
 

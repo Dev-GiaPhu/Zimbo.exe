@@ -57,6 +57,13 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
 
     private void Awake()
     {
+        // HUD cũ còn sót trong prefab Menu: bỏ, chỉ dùng HUD đặt trong Scene (chỉnh được trong Editor).
+        if (GetComponentInParent<ZimboPauseMenu>(true))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         for (int i = 0; i < cardButtons.Length; i++)
         {
             int slot = i;
