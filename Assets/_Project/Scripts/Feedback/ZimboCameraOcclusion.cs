@@ -1,0 +1,387 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Vật che giữa camera và người chơi (nhà, tường, cây, công trình…)
+/// được khoét một lỗ tròn viền nhiễu, mờ dần vào / ra mượt.
+/// - Chỉ đổi hình ảnh phía Client: Collider, bóng đổ (Shadow Caster
+///   giữ nguyên) và đồng bộ mạng không bị ảnh hưởng.
+/// - Tạm thay Material URP Lit bằng bản sao dùng shader
+///   "Zimbo/OccluderDitherLit" (cùng thuộc tính), trả lại khi hết che.
+/// - Giới hạn số vật che xử lý cùng lúc để giữ hiệu năng.
+/// Tự tạo khi chạy game, không cần đặt vào Scene.
+/// </summary>
+[DefaultExecutionOrder(1000)]
+public sealed class ZimboCameraOcclusion : MonoBehaviour
+{
+    private const string LitShaderName = "Universal Render Pipeline/Lit";
+    private const string DitherMaterialPath = "Rendering/ZimboOccluderDither";
+
+    private static readonly int FromId = Shader.PropertyToID("_ZimboOccluderFrom");
+    private static readonly int ToId = Shader.PropertyToID("_ZimboOccluderTo");
+    private static readonly int ParamsId = Shader.PropertyToID("_ZimboOccluderParams");
+    private static readonly int FadeId = Shader.PropertyToID("_ZimboOccluderFade");
+
+    [Tooltip("Bán kính lỗ khoét quanh đường nhìn (mét).")]
+    [SerializeField]
+    private float holeRadius = 1.6f;
+
+    [Tooltip("Độ mềm / nhiễu của viền lỗ (mét).")]
+    [SerializeField]
+    private float edgeSoftness = 0.45f;
+
+    [Tooltip("Thời gian mờ vào / hiện lại (giây).")]
+    [SerializeField]
+    private float fadeTime = 0.22f;
+
+    [Tooltip("Số vật che tối đa xử lý cùng lúc.")]
+    [SerializeField]
+    private int maxOccluders = 8;
+
+    [Tooltip("Số Renderer tối đa đang khoét cùng lúc.")]
+    [SerializeField]
+    private int maxRenderers = 32;
+
+    [Tooltip("Chu kỳ dò vật che (giây).")]
+    [SerializeField]
+    private float probeInterval = 0.08f;
+
+    private sealed class Tracked
+    {
+        public Renderer renderer;
+        public Material[] original;
+        public float fade;
+        public bool wanted;
+        public bool hadBlock;
+    }
+
+    private readonly Dictionary<Renderer, Tracked> tracked = new Dictionary<Renderer, Tracked>();
+    private readonly List<Renderer> removeBuffer = new List<Renderer>();
+    private readonly List<Renderer> rendererBuffer = new List<Renderer>();
+    private readonly HashSet<Renderer> wantedNow = new HashSet<Renderer>();
+    private readonly Dictionary<Material, Material> ditherCopies = new Dictionary<Material, Material>();
+    private readonly RaycastHit[] hits = new RaycastHit[24];
+
+    private MaterialPropertyBlock block;
+    private Shader ditherShader;
+    private bool supported;
+    private float nextProbe;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (FindFirstObjectByType<ZimboCameraOcclusion>())
+            return;
+
+        GameObject host = new GameObject("Zimbo Camera Occlusion (Auto)");
+        DontDestroyOnLoad(host);
+        host.AddComponent<ZimboCameraOcclusion>();
+    }
+
+    private void Awake()
+    {
+        block = new MaterialPropertyBlock();
+
+        Material template = Resources.Load<Material>(DitherMaterialPath);
+        ditherShader = template ? template.shader : Shader.Find("Zimbo/OccluderDitherLit");
+
+        // Shader lỗi biên dịch / không hỗ trợ: tắt hẳn, không bao giờ hiện màu hồng.
+        supported = ditherShader && ditherShader.isSupported;
+    }
+
+    private void OnDisable()
+    {
+        RestoreAll();
+    }
+
+    private void OnDestroy()
+    {
+        RestoreAll();
+
+        foreach (Material copy in ditherCopies.Values)
+        {
+            if (copy)
+                Destroy(copy);
+        }
+
+        ditherCopies.Clear();
+    }
+
+    private void LateUpdate()
+    {
+        if (!supported)
+            return;
+
+        Camera camera = Camera.main;
+        ZimboOnlineItemPickup local = ZimboOnlineItemPickup.Local;
+        Transform player = local ? local.transform : null;
+
+        bool active = camera && player && !local.IsOwnerDead;
+
+        if (active)
+        {
+            Vector3 from = camera.transform.position;
+            Vector3 to = player.position + Vector3.up * 1.0f;
+
+            Shader.SetGlobalVector(FromId, from);
+            Shader.SetGlobalVector(ToId, to);
+            Shader.SetGlobalVector(ParamsId, new Vector4(holeRadius, edgeSoftness, 0f, 0f));
+
+            if (Time.unscaledTime >= nextProbe)
+            {
+                nextProbe = Time.unscaledTime + probeInterval;
+                Probe(from, to, player);
+            }
+        }
+        else if (tracked.Count > 0)
+        {
+            wantedNow.Clear();
+
+            foreach (Tracked t in tracked.Values)
+                t.wanted = false;
+        }
+
+        Animate();
+    }
+
+    // ==================================================
+    // DÒ VẬT CHE
+    // ==================================================
+
+    private void Probe(Vector3 from, Vector3 to, Transform player)
+    {
+        wantedNow.Clear();
+
+        Vector3 direction = to - from;
+        float distance = direction.magnitude - 0.6f;
+
+        if (distance > 0.1f)
+        {
+            int count = Physics.SphereCastNonAlloc(
+                from,
+                0.45f,
+                direction.normalized,
+                hits,
+                distance,
+                Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+
+            // Gần camera trước để vật che chính luôn được xử lý khi đầy giới hạn.
+            System.Array.Sort(hits, 0, count, HitDistanceComparer.Instance);
+
+            int occluders = 0;
+            float floorY = player.position.y + 0.4f;
+
+            for (int i = 0; i < count && occluders < maxOccluders; i++)
+            {
+                Collider collider = hits[i].collider;
+
+                if (!collider ||
+                    collider is TerrainCollider ||
+                    collider.transform.IsChildOf(player))
+                {
+                    continue;
+                }
+
+                // Zimbo, người chơi, đồ rơi: không khoét (chỉ khoét công trình người chơi xây).
+                NetworkObject networkObject = collider.GetComponentInParent<NetworkObject>();
+
+                if (networkObject && !networkObject.GetComponent<ZimboOnlineStructureStore>())
+                    continue;
+
+                Transform root = collider.attachedRigidbody ? collider.attachedRigidbody.transform : collider.transform;
+                root.GetComponentsInChildren(false, rendererBuffer);
+
+                if (rendererBuffer.Count == 0 && root.parent)
+                    root.parent.GetComponentsInChildren(false, rendererBuffer);
+
+                bool added = false;
+
+                foreach (Renderer renderer in rendererBuffer)
+                {
+                    if (wantedNow.Count >= maxRenderers)
+                        break;
+
+                    if (!(renderer is MeshRenderer) ||
+                        !renderer.enabled ||
+                        renderer.bounds.max.y < floorY ||
+                        !HasLitMaterial(renderer))
+                    {
+                        continue;
+                    }
+
+                    wantedNow.Add(renderer);
+                    added = true;
+                }
+
+                if (added)
+                    occluders++;
+            }
+        }
+
+        foreach (Tracked t in tracked.Values)
+            t.wanted = wantedNow.Contains(t.renderer);
+
+        foreach (Renderer renderer in wantedNow)
+        {
+            if (tracked.ContainsKey(renderer))
+                continue;
+
+            Tracked t = Begin(renderer);
+
+            if (t != null)
+            {
+                t.wanted = true;
+                tracked.Add(renderer, t);
+            }
+        }
+    }
+
+    private static bool HasLitMaterial(Renderer renderer)
+    {
+        Material[] materials = renderer.sharedMaterials;
+
+        for (int i = 0; i < materials.Length; i++)
+        {
+            Material material = materials[i];
+
+            if (material && material.shader && material.shader.name == LitShaderName)
+                return true;
+        }
+
+        return false;
+    }
+
+    // ==================================================
+    // ĐỔI / TRẢ MATERIAL
+    // ==================================================
+
+    private Tracked Begin(Renderer renderer)
+    {
+        Material[] original = renderer.sharedMaterials;
+        Material[] swapped = new Material[original.Length];
+        bool any = false;
+
+        for (int i = 0; i < original.Length; i++)
+        {
+            Material material = original[i];
+            swapped[i] = material;
+
+            if (!material || !material.shader || material.shader.name != LitShaderName)
+                continue;
+
+            if (!ditherCopies.TryGetValue(material, out Material copy) || !copy)
+            {
+                copy = new Material(material)
+                {
+                    name = material.name + " (Occluder)",
+                    shader = ditherShader,
+                    hideFlags = HideFlags.DontSave
+                };
+
+                // Giữ đúng hàng đợi / chế độ hòa trộn của Material gốc.
+                copy.renderQueue = material.renderQueue;
+                ditherCopies[material] = copy;
+            }
+
+            swapped[i] = copy;
+            any = true;
+        }
+
+        if (!any)
+            return null;
+
+        bool hadBlock = renderer.HasPropertyBlock();
+        renderer.sharedMaterials = swapped;
+        SetFade(renderer, 0f);
+
+        return new Tracked
+        {
+            renderer = renderer,
+            original = original,
+            fade = 0f,
+            hadBlock = hadBlock
+        };
+    }
+
+    private void Animate()
+    {
+        if (tracked.Count == 0)
+            return;
+
+        float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime);
+        removeBuffer.Clear();
+
+        foreach (var pair in tracked)
+        {
+            Tracked t = pair.Value;
+
+            if (!t.renderer)
+            {
+                removeBuffer.Add(pair.Key);
+                continue;
+            }
+
+            float target = t.wanted ? 1f : 0f;
+
+            if (Mathf.Approximately(t.fade, target))
+            {
+                if (!t.wanted)
+                    removeBuffer.Add(pair.Key);
+
+                continue;
+            }
+
+            t.fade = Mathf.MoveTowards(t.fade, target, step);
+            SetFade(t.renderer, Mathf.SmoothStep(0f, 1f, t.fade));
+        }
+
+        foreach (Renderer renderer in removeBuffer)
+        {
+            if (tracked.TryGetValue(renderer, out Tracked t))
+                Restore(t);
+
+            tracked.Remove(renderer);
+        }
+    }
+
+    private void SetFade(Renderer renderer, float fade)
+    {
+        renderer.GetPropertyBlock(block);
+        block.SetFloat(FadeId, fade);
+        renderer.SetPropertyBlock(block);
+    }
+
+    private void Restore(Tracked t)
+    {
+        if (!t.renderer)
+            return;
+
+        // Không để lại PropertyBlock thừa (giữ SRP Batcher cho Renderer).
+        if (t.hadBlock)
+            SetFade(t.renderer, 0f);
+        else
+            t.renderer.SetPropertyBlock(null);
+
+        t.renderer.sharedMaterials = t.original;
+    }
+
+    private void RestoreAll()
+    {
+        foreach (Tracked t in tracked.Values)
+            Restore(t);
+
+        tracked.Clear();
+    }
+
+    private sealed class HitDistanceComparer : IComparer<RaycastHit>
+    {
+        public static readonly HitDistanceComparer Instance = new HitDistanceComparer();
+
+        public int Compare(RaycastHit a, RaycastHit b)
+        {
+            return a.distance.CompareTo(b.distance);
+        }
+    }
+}
