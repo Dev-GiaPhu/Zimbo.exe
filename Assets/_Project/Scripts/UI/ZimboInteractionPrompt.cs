@@ -207,6 +207,16 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
             return true;
         }
 
+        ZimboCraftingStation station = ZimboCraftingStation.FindNearest(pickup.transform.position);
+
+        if (station)
+        {
+            target = station;
+            worldPosition = station.transform.position + Vector3.up * worldHeight;
+            action = "Use " + Highlight(station.DisplayName);
+            return true;
+        }
+
         return false;
     }
 

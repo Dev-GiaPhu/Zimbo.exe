@@ -102,7 +102,9 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             return;
         }
 
-        if (ZimboInputBindings.WasPressedThisFrame(ZimboInputAction.Crafting) &&
+        // Có bảng chế tạo mới (ZimboCraftingStationUI) thì phím [C] thuộc về bảng đó.
+        if (!ZimboCraftingStationUI.Instance &&
+            ZimboInputBindings.WasPressedThisFrame(ZimboInputAction.Crafting) &&
             (open || !ZimboInputBindings.GameplayInputBlocked))
         {
             SetOpen(!open);

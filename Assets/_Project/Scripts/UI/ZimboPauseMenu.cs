@@ -509,6 +509,12 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         ZimboOnlineInventoryUI inventoryUI =
             ZimboOnlineInventoryUI.LocalInstance;
 
+        // Bảng chế tạo đóng bằng Esc: không mở Pause cùng frame.
+        ZimboCraftingStationUI crafting = ZimboCraftingStationUI.Instance;
+
+        if (crafting && (crafting.IsOpen || crafting.ClosedThisFrame))
+            return false;
+
         return !inventoryUI ||
                (!inventoryUI.IsInventoryOpen && !inventoryUI.IsDragging);
     }

@@ -205,9 +205,21 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
             ZimboInputAction.Interact))
         {
             if (nearbyItems.Count > 0)
+            {
                 RequestPickupNearest();
-            else
+            }
+            else if (ZimboLootContainer.FindNearestOpenable(transform.position, PickupRadius))
+            {
                 RequestOpenNearestContainer();
+            }
+            else
+            {
+                // ADV-41: đứng gần Bàn chế tạo thì mở bảng chế tạo nâng cao.
+                ZimboCraftingStation station = ZimboCraftingStation.FindNearest(transform.position);
+
+                if (station && ZimboCraftingStationUI.Instance)
+                    ZimboCraftingStationUI.Instance.Open(station);
+            }
         }
     }
 

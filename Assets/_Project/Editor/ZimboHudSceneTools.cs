@@ -17,7 +17,7 @@ public static class ZimboHudSceneTools
 {
     private const string ScenePath = "Assets/_Project/Scenes/ZimboOnlineWorld.unity";
     private const string StyleAssetPath = "Assets/_Project/Data/UI/ZimboGameMenuStyle.asset";
-    private const string SessionKey = "Zimbo.HUD.SceneSetup.v1";
+    private const string SessionKey = "Zimbo.HUD.SceneSetup.v2";
 
     static ZimboHudSceneTools()
     {
@@ -89,6 +89,7 @@ public static class ZimboHudSceneTools
                 changed |= Remove<ZimboSurvivalHUD>(canvas);
                 changed |= Remove<ZimboProgressionHUD>(canvas);
                 changed |= Remove<ZimboCraftingHUD>(canvas);
+                changed |= Remove<ZimboCraftingStationUI>(canvas);
             }
 
             ZimboGameMenuStyle style = AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
@@ -109,6 +110,12 @@ public static class ZimboHudSceneTools
             if (!SceneHas<ZimboCraftingHUD>(scene))
             {
                 Register(ZimboCraftingHUD.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboCraftingStationUI>(scene))
+            {
+                Register(ZimboCraftingStationUI.Build(ui, canvas).gameObject);
                 changed = true;
             }
 

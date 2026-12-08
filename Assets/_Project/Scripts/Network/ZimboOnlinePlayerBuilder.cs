@@ -83,29 +83,89 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
     public bool CanCraft(ZimboRecipeBook.Recipe recipe)
     {
-        if (recipe == null || !recipe.result || !inventory)
-            return false;
+        return CanCraft(recipe, out _);
+    }
 
-        foreach (ZimboRecipeBook.Ingredient ingredient in recipe.ingredients)
+    /// <summary>Công thức đã mở khóa theo cấp Player chưa (ADV-42).</summary>
+    public bool IsUnlocked(ZimboRecipeBook.Recipe recipe)
+    {
+        if (recipe == null || recipe.unlockLevel <= 1)
+            return true;
+
+        ZimboOnlinePlayerProgression progression = GetComponent<ZimboOnlinePlayerProgression>();
+        return progression && progression.Level >= recipe.unlockLevel;
+    }
+
+    /// <summary>Player đang đứng gần Bàn chế tạo.</summary>
+    public bool NearStation =>
+        ZimboCraftingStation.AnyInRange(transform.position, IsServer && !IsOwner ? 0.75f : 0f);
+
+    /// <summary>Kiểm tra đủ điều kiện chế; reason là lý do hiển thị khi không chế được.</summary>
+    public bool CanCraft(ZimboRecipeBook.Recipe recipe, out string reason)
+    {
+        reason = null;
+
+        if (recipe == null || !recipe.result || !inventory)
         {
-            if (ingredient == null || !ingredient.item ||
-                inventory.CountItem(ingredient.item.ItemId) < ingredient.amount)
-            {
-                return false;
-            }
+            reason = "Unknown recipe";
+            return false;
+        }
+
+        if (!IsUnlocked(recipe))
+        {
+            reason = "Unlocks at level " + recipe.unlockLevel;
+            return false;
+        }
+
+        if (recipe.requiresStation && !NearStation)
+        {
+            reason = "Needs a Workbench";
+            return false;
+        }
+
+        if (MaxCraftable(recipe) <= 0)
+        {
+            reason = "Missing materials";
+            return false;
         }
 
         return true;
     }
 
+    /// <summary>Số lần chế tối đa theo nguyên liệu đang có.</summary>
+    public int MaxCraftable(ZimboRecipeBook.Recipe recipe)
+    {
+        if (recipe == null || !recipe.result || !inventory)
+            return 0;
+
+        int max = int.MaxValue;
+
+        foreach (ZimboRecipeBook.Ingredient ingredient in recipe.ingredients)
+        {
+            if (ingredient == null || !ingredient.item || ingredient.amount <= 0)
+                continue;
+
+            max = Mathf.Min(max, inventory.CountItem(ingredient.item.ItemId) / ingredient.amount);
+        }
+
+        return max == int.MaxValue ? 0 : max;
+    }
+
+
     public void RequestCraft(int recipeIndex)
     {
+        RequestCraft(recipeIndex, 1);
+    }
+
+    /// <summary>Chế times lần (Shift-click = chế tối đa).</summary>
+    public void RequestCraft(int recipeIndex, int times)
+    {
         if (IsOwner)
-            CraftRpc(recipeIndex);
+            CraftRpc(recipeIndex, Mathf.Clamp(times, 1, 99));
     }
 
     [Rpc(SendTo.Server)]
-    private void CraftRpc(int recipeIndex, RpcParams rpcParams = default)
+    private void CraftRpc(int recipeIndex, int times, RpcParams rpcParams = default)
     {
         if (rpcParams.Receive.SenderClientId != OwnerClientId)
             return;
@@ -118,17 +178,26 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
         ZimboRecipeBook.Recipe recipe = book.Recipes[recipeIndex];
 
-        if (!CanCraft(recipe))
+        if (!CanCraft(recipe, out string reason))
         {
-            FeedbackRpc(false, "Missing materials");
+            FeedbackRpc(false, reason ?? "Missing materials");
             return;
         }
 
-        foreach (ZimboRecipeBook.Ingredient ingredient in recipe.ingredients)
-            inventory.TryRemoveItemServer(ingredient.item.ItemId, ingredient.amount);
+        int count = Mathf.Min(Mathf.Clamp(times, 1, 99), MaxCraftable(recipe));
 
-        int added = inventory.TryAddItemServer(recipe.result.ItemId, recipe.resultAmount);
-        int leftover = recipe.resultAmount - added;
+        for (int c = 0; c < count; c++)
+        {
+            foreach (ZimboRecipeBook.Ingredient ingredient in recipe.ingredients)
+            {
+                if (ingredient != null && ingredient.item)
+                    inventory.TryRemoveItemServer(ingredient.item.ItemId, ingredient.amount);
+            }
+        }
+
+        int total = recipe.resultAmount * count;
+        int added = inventory.TryAddItemServer(recipe.result.ItemId, total);
+        int leftover = total - added;
 
         if (leftover > 0)
         {
@@ -138,7 +207,7 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
                 ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, recipe.result.ItemId, leftover, transform.position + Vector3.up * 0.5f, true);
         }
 
-        FeedbackRpc(true, "Crafted " + recipe.result.DisplayName + (recipe.resultAmount > 1 ? " x" + recipe.resultAmount : string.Empty));
+        FeedbackRpc(true, "Crafted " + recipe.result.DisplayName + (total > 1 ? " x" + total : string.Empty));
     }
 
     [Rpc(SendTo.Owner)]

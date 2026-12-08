@@ -25,6 +25,9 @@ public sealed class ZimboHudSkin : ScriptableObject
     [Tooltip("Ô công thức chế tạo: Crafting-cell.")]
     public Sprite craftCell;
 
+    [Tooltip("Dấu bằng giữa lưới chế tạo và ô kết quả: Crafting_Equal.")]
+    public Sprite craftEqual;
+
     [Tooltip("Nút trống (9-slice): Blank_Not-Pressed.")]
     public Sprite button;
 

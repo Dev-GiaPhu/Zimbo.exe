@@ -35,6 +35,13 @@ public sealed class ZimboRecipeBook : ScriptableObject
         [Min(1)]
         public int resultAmount = 1;
 
+        [Tooltip("Bật: chỉ chế được khi đứng gần Bàn chế tạo (Workbench).")]
+        public bool requiresStation;
+
+        [Tooltip("Cấp Player cần đạt để mở khóa công thức (1 = có sẵn).")]
+        [Min(1)]
+        public int unlockLevel = 1;
+
         [Tooltip("Nguyên liệu tiêu hao.")]
         public List<Ingredient> ingredients = new List<Ingredient>();
     }

@@ -13,13 +13,26 @@ MonoBehaviour:
   m_Name: ZimboRecipeBook
   m_EditorClassIdentifier: 
   recipes:
+  - result: {fileID: 11400000, guid: ae7b452d28654516b956b7d901403eb3, type: 2}
+    resultAmount: 1
+    requiresStation: 0
+    unlockLevel: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 2
   - result: {fileID: 11400000, guid: af220b273c6654a258b019762e3dbc49, type: 2}
     resultAmount: 1
+    requiresStation: 0
+    unlockLevel: 1
     ingredients:
     - item: {fileID: 11400000, guid: 1e1cadb155455400ba77875977aeca2d, type: 2}
       amount: 2
   - result: {fileID: 11400000, guid: ca0df645f5b7343528124b3634434f95, type: 2}
     resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 1
     ingredients:
     - item: {fileID: 11400000, guid: af220b273c6654a258b019762e3dbc49, type: 2}
       amount: 2
@@ -27,11 +40,15 @@ MonoBehaviour:
       amount: 1
   - result: {fileID: 11400000, guid: b68e33192d73446baa333d5288c14e28, type: 2}
     resultAmount: 1
+    requiresStation: 0
+    unlockLevel: 1
     ingredients:
     - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
       amount: 4
   - result: {fileID: 11400000, guid: 610b7683c63504a5297e58b3ca02eca3, type: 2}
     resultAmount: 1
+    requiresStation: 0
+    unlockLevel: 1
     ingredients:
     - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
       amount: 3
@@ -39,6 +56,8 @@ MonoBehaviour:
       amount: 1
   - result: {fileID: 11400000, guid: 63705fbfb3b3f455cb53333a585bc093, type: 2}
     resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 3
     ingredients:
     - item: {fileID: 11400000, guid: b68e33192d73446baa333d5288c14e28, type: 2}
       amount: 1
@@ -48,6 +67,8 @@ MonoBehaviour:
       amount: 2
   - result: {fileID: 11400000, guid: 6fc217d4b99d54b4a8ff0366686435d0, type: 2}
     resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 3
     ingredients:
     - item: {fileID: 11400000, guid: 610b7683c63504a5297e58b3ca02eca3, type: 2}
       amount: 1
@@ -55,11 +76,15 @@ MonoBehaviour:
       amount: 3
   - result: {fileID: 11400000, guid: de5c17c7e928e47ccbe3e51501ec8940, type: 2}
     resultAmount: 1
+    requiresStation: 0
+    unlockLevel: 1
     ingredients:
     - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
       amount: 3
   - result: {fileID: 11400000, guid: 9a0322c16adfc48b8afe9485c657e97a, type: 2}
     resultAmount: 10
+    requiresStation: 1
+    unlockLevel: 1
     ingredients:
     - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
       amount: 2
@@ -67,6 +92,8 @@ MonoBehaviour:
       amount: 1
   - result: {fileID: 11400000, guid: e8cd8b73c709d4bbbb9f7b09bc6805c7, type: 2}
     resultAmount: 10
+    requiresStation: 1
+    unlockLevel: 2
     ingredients:
     - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
       amount: 3
@@ -74,6 +101,8 @@ MonoBehaviour:
       amount: 1
   - result: {fileID: 11400000, guid: 864f73c18a90b40259b5acd71cd2b5a1, type: 2}
     resultAmount: 6
+    requiresStation: 1
+    unlockLevel: 2
     ingredients:
     - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
       amount: 3

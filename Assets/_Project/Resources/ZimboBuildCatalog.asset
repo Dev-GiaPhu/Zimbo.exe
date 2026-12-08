@@ -37,3 +37,9 @@ MonoBehaviour:
     maxHealth: 320
     isGate: 1
     footprint: {x: 2, y: 0.45}
+  - displayName: Workbench
+    item: {fileID: 11400000, guid: ae7b452d28654516b956b7d901403eb3, type: 2}
+    prefab: {fileID: 5811000000000000001, guid: 300e72b3eb4f4691b3bc21a766159a24, type: 3}
+    maxHealth: 220
+    isGate: 0
+    footprint: {x: 2, y: 1}
