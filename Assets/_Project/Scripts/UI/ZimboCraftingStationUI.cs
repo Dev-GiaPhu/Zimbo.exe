@@ -96,6 +96,9 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         if (craftButton)
             craftButton.onClick.AddListener(CraftSelected);
 
+        // Nút Craft: đủ chỗ cho "Craft x99", chữ căn giữa và tự co.
+        ZimboUIFit.FitButton(craftButton, 240f, 64f, 16f);
+
         SetPanel(0f);
     }
 
@@ -616,14 +619,15 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         Place(view.resultDescription.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(620f, 60f), new Vector2(0f, -222f));
 
         view.statusText = Label(ui, craftArea, string.Empty, style.smallFontSize * 0.65f, view.enoughColor, TextAlignmentOptions.Left);
-        Place(view.statusText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(400f, 44f), new Vector2(-110f, -280f));
+        Place(view.statusText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(380f, 44f), new Vector2(-140f, -280f));
 
-        view.craftButton = ui.CreateButton(craftArea, "Craft", 200f, 60f);
+        view.craftButton = ui.CreateButton(craftArea, "Craft", 240f, 64f);
         ApplyButtonSkin(skin, view.craftButton);
         RectTransform craftRect = (RectTransform)view.craftButton.transform;
         craftRect.anchorMin = craftRect.anchorMax = new Vector2(0.5f, 0.5f);
         craftRect.pivot = new Vector2(0.5f, 0.5f);
-        craftRect.anchoredPosition = new Vector2(210f, -280f);
+        craftRect.sizeDelta = new Vector2(240f, 64f);
+        craftRect.anchoredPosition = new Vector2(200f, -280f);
         view.craftButtonLabel = view.craftButton.GetComponentInChildren<TMP_Text>(true);
 
         view.panel.alpha = 0f;

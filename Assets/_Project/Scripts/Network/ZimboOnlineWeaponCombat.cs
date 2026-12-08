@@ -1497,7 +1497,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         stageEndTime = Time.time + duration;
 
         if (IsClient)
-            ZimboSfx.Play(ZimboSfx.Kind.Reload, transform.position);
+            ZimboSfx.PlayMagazineReload(transform.position, duration);
 
         weaponVisual.BeginReloadAnimation(duration);
 
@@ -1738,6 +1738,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         stageEndTime = Time.time + duration;
 
+        if (IsClient)
+        {
+            ZimboSfx.PlayShotgunStage(
+                stage == ReloadStage.RackAfterReload || stage == ReloadStage.RackAfterShot,
+                transform.position,
+                duration);
+        }
+
         weaponVisual.BeginShotgunStage(
             animation,
             duration
@@ -1791,7 +1799,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         if (visualStage == ReloadStage.Magazine)
         {
-            ZimboSfx.Play(ZimboSfx.Kind.Reload, transform.position);
+            ZimboSfx.PlayMagazineReload(transform.position, duration);
             weaponVisual.BeginReloadAnimation(duration);
             return;
         }
@@ -1828,6 +1836,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             default:
                 return;
         }
+
+        ZimboSfx.PlayShotgunStage(
+            visualStage == ReloadStage.RackAfterReload || visualStage == ReloadStage.RackAfterShot,
+            transform.position,
+            duration);
 
         weaponVisual.BeginShotgunStage(
             type,

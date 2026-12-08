@@ -37,7 +37,78 @@ public static class ZimboSfx
         Thunder,
         Death,
         Click,
-        BloodMoon
+        BloodMoon,
+        MagOut,
+        MagIn,
+        SlideRack,
+        ShellInsert,
+        PumpRack,
+        DamageTaken,
+        ChatPing,
+        Purchase
+    }
+
+    // Âm hẹn giờ (chuỗi thay đạn nhiều nhịp).
+    private struct Pending
+    {
+        public float at;
+        public Kind kind;
+        public Vector3 position;
+        public float gain;
+    }
+
+    private static readonly List<Pending> pending = new List<Pending>();
+
+    private sealed class Runner : MonoBehaviour
+    {
+        private void Update()
+        {
+            float now = Time.unscaledTime;
+
+            for (int i = pending.Count - 1; i >= 0; i--)
+            {
+                if (pending[i].at > now)
+                    continue;
+
+                Pending p = pending[i];
+                pending.RemoveAt(i);
+                PlayInternal(p.kind, p.position, p.gain, true);
+            }
+        }
+    }
+
+    /// <summary>Phát âm sau một khoảng trễ (giây, không phụ thuộc TimeScale).</summary>
+    public static void PlayDelayed(Kind kind, Vector3 position, float delay, float gain = 1f)
+    {
+        if (delay <= 0.001f)
+        {
+            Play(kind, position, gain);
+            return;
+        }
+
+        NextSource();
+        pending.Add(new Pending { at = Time.unscaledTime + delay, kind = kind, position = position, gain = gain });
+    }
+
+    /// <summary>
+    /// Chuỗi thay băng đạn thật: tháo băng → lắp băng → kéo khóa nòng,
+    /// chia theo thời gian thay đạn của súng.
+    /// </summary>
+    public static void PlayMagazineReload(Vector3 position, float duration)
+    {
+        duration = Mathf.Max(0.3f, duration);
+        Play(Kind.MagOut, position);
+        PlayDelayed(Kind.MagIn, position, duration * 0.52f);
+        PlayDelayed(Kind.SlideRack, position, Mathf.Max(duration * 0.52f + 0.12f, duration - 0.3f));
+    }
+
+    /// <summary>Nhịp nạp đạn Shotgun: nhét từng viên hoặc kéo bơm.</summary>
+    public static void PlayShotgunStage(bool rack, Vector3 position, float duration)
+    {
+        if (rack)
+            PlayDelayed(Kind.PumpRack, position, Mathf.Max(0f, duration * 0.2f));
+        else
+            PlayDelayed(Kind.ShellInsert, position, Mathf.Max(0f, duration * 0.45f));
     }
 
     private const int SampleRate = 22050;
@@ -126,6 +197,10 @@ public static class ZimboSfx
         // Giới hạn tần suất để 20 Zimbo trúng đạn không thành tiếng rè.
         float minGap = kind == Kind.Hit || kind == Kind.Xp || kind == Kind.Pickup ? 0.045f : 0.02f;
 
+        // Âm thay đạn của nhiều Player cùng lúc vẫn nghe đủ.
+        if (kind >= Kind.MagOut && kind <= Kind.PumpRack)
+            minGap = 0.005f;
+
         if (lastPlayed.TryGetValue(kind, out float last) && now - last < minGap)
             return;
 
@@ -154,6 +229,13 @@ public static class ZimboSfx
             case Kind.Hit: return 0.55f;
             case Kind.Xp: return 0.4f;
             case Kind.Click: return 0.5f;
+            case Kind.MagOut:
+            case Kind.MagIn:
+            case Kind.ShellInsert: return 0.6f;
+            case Kind.SlideRack:
+            case Kind.PumpRack: return 0.75f;
+            case Kind.DamageTaken: return 0.55f;
+            case Kind.ChatPing: return 0.3f;
             default: return 0.7f;
         }
     }
@@ -164,6 +246,7 @@ public static class ZimboSfx
         {
             GameObject root = new GameObject("Zimbo SFX");
             Object.DontDestroyOnLoad(root);
+            root.AddComponent<Runner>();
             pool = new AudioSource[PoolSize];
 
             for (int i = 0; i < PoolSize; i++)
@@ -229,6 +312,14 @@ public static class ZimboSfx
             case Kind.Death: return Sweep(0.9f, 300f, 60f, 0.45f);
             case Kind.Click: return Blip(0.04f, 900f, 700f, 0.3f, true);
             case Kind.BloodMoon: return Drone(r);
+            case Kind.MagOut: return MagOut(r);
+            case Kind.MagIn: return MagIn(r);
+            case Kind.SlideRack: return Rack(r, 1650f, 2300f, 0.13f);
+            case Kind.ShellInsert: return ShellInsert(r);
+            case Kind.PumpRack: return Rack(r, 900f, 1250f, 0.16f);
+            case Kind.DamageTaken: return Thud(r, 0.18f, 110f, 0.9f);
+            case Kind.ChatPing: return Blip(0.06f, 1400f, 1600f, 0.25f, false);
+            case Kind.Purchase: return Arp(new[] { 988f, 1318f, 1568f }, 0.06f, 0.3f, 0.35f, true);
             default: return new float[1];
         }
     }
@@ -380,6 +471,98 @@ public static class ZimboSfx
             }
         }
 
+        return d;
+    }
+
+    // ---------- Âm cơ khí thay đạn ----------
+
+    // Cộng một tiếng "tách" kim loại: nhiễu ngắn + tần số cộng hưởng tắt nhanh.
+    private static void MetalClick(float[] d, System.Random r, float at, float ringHz, float gain, float decay, float noise)
+    {
+        int start = Mathf.RoundToInt(at * SampleRate);
+        int length = Mathf.Min(d.Length - start, Mathf.RoundToInt(SampleRate * 6f / decay));
+
+        for (int i = 0; i < length; i++)
+        {
+            float t = (float)i / SampleRate;
+            float env = Mathf.Exp(-t * decay);
+            float ring = Mathf.Sin(t * ringHz * 6.28f) * 0.6f + Mathf.Sin(t * ringHz * 2.71f * 6.28f) * 0.25f;
+            d[start + i] += (Noise(r) * noise + ring) * env * gain;
+        }
+    }
+
+    // Tiếng kim loại trượt (lọc thấp nhiễu, biên độ hình chuông).
+    private static void Scrape(float[] d, System.Random r, float at, float seconds, float gain, float smooth)
+    {
+        int start = Mathf.RoundToInt(at * SampleRate);
+        int length = Mathf.Min(d.Length - start, Mathf.RoundToInt(seconds * SampleRate));
+        float low = 0f;
+
+        for (int i = 0; i < length; i++)
+        {
+            float k = (float)i / length;
+            low += (Noise(r) - low) * smooth;
+            d[start + i] += low * Mathf.Sin(k * Mathf.PI) * gain;
+        }
+    }
+
+    private static void Clamp(float[] d)
+    {
+        for (int i = 0; i < d.Length; i++)
+            d[i] = Mathf.Clamp(d[i], -1f, 1f);
+    }
+
+    private static float[] MagOut(System.Random r)
+    {
+        float[] d = Buffer(0.26f);
+        MetalClick(d, r, 0f, 2600f, 0.55f, 160f, 0.7f);   // Nút nhả băng.
+        Scrape(d, r, 0.02f, 0.12f, 0.35f, 0.25f);          // Băng trượt ra.
+        MetalClick(d, r, 0.13f, 700f, 0.35f, 60f, 0.4f);    // Băng rời tay.
+        Clamp(d);
+        return d;
+    }
+
+    private static float[] MagIn(System.Random r)
+    {
+        float[] d = Buffer(0.24f);
+        Scrape(d, r, 0f, 0.06f, 0.3f, 0.3f);
+        float[] thump = Thud(r, 0.1f, 190f, 0.6f);
+
+        for (int i = 0; i < thump.Length && i + 1300 < d.Length; i++)
+            d[i + 1300] += thump[i];
+
+        MetalClick(d, r, 0.062f, 3100f, 0.75f, 140f, 0.8f); // Chốt khóa băng "cách".
+        Clamp(d);
+        return d;
+    }
+
+    private static float[] Rack(System.Random r, float backHz, float forwardHz, float gap)
+    {
+        float[] d = Buffer(gap + 0.2f);
+        MetalClick(d, r, 0f, backHz, 0.6f, 90f, 0.6f);
+        Scrape(d, r, 0.01f, gap * 0.8f, 0.22f, 0.4f);
+        MetalClick(d, r, gap, forwardHz, 0.9f, 75f, 0.7f);
+        float[] thump = Thud(r, 0.08f, 140f, 0.5f);
+        int at = Mathf.RoundToInt(gap * SampleRate);
+
+        for (int i = 0; i < thump.Length && i + at < d.Length; i++)
+            d[i + at] += thump[i];
+
+        Clamp(d);
+        return d;
+    }
+
+    private static float[] ShellInsert(System.Random r)
+    {
+        float[] d = Buffer(0.16f);
+        Scrape(d, r, 0f, 0.05f, 0.25f, 0.35f);
+        MetalClick(d, r, 0.045f, 1900f, 0.5f, 120f, 0.5f);
+        float[] thump = Thud(r, 0.07f, 240f, 0.45f);
+
+        for (int i = 0; i < thump.Length && i + 990 < d.Length; i++)
+            d[i + 990] += thump[i];
+
+        Clamp(d);
         return d;
     }
 

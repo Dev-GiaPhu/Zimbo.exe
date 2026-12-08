@@ -112,6 +112,10 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         if (reviveButton)
             reviveButton.onClick.AddListener(() => { if (bound) bound.RequestRevive(); });
 
+        // Nút màn hình chết: đủ rộng, chữ tự co, không bị cắt ở mọi độ phân giải.
+        ZimboUIFit.FitButton(reviveButton, 620f, 96f, 28f);
+        ZimboUIFit.FitButton(respawnButton, 620f, 96f, 28f);
+
         if (vignette && !vignette.sprite)
             vignette.sprite = CreateVignetteSprite();
 
@@ -784,12 +788,14 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         hud.reviveButton = ui.CreateButton(deathRect, "Revive Here", 620f);
         RectTransform reviveRect = (RectTransform)hud.reviveButton.transform;
         reviveRect.anchorMin = reviveRect.anchorMax = new Vector2(0.5f, 0.5f);
+        reviveRect.sizeDelta = new Vector2(620f, 96f);
         reviveRect.anchoredPosition = new Vector2(0f, -30f);
         hud.reviveLabel = hud.reviveButton.GetComponentInChildren<TMP_Text>(true);
 
         hud.respawnButton = ui.CreateButton(deathRect, "Respawn", 620f);
         RectTransform respawnRect = (RectTransform)hud.respawnButton.transform;
         respawnRect.anchorMin = respawnRect.anchorMax = new Vector2(0.5f, 0.5f);
+        respawnRect.sizeDelta = new Vector2(620f, 96f);
         respawnRect.anchoredPosition = new Vector2(0f, -130f);
 
         hud.deathGroup.alpha = 0f;
