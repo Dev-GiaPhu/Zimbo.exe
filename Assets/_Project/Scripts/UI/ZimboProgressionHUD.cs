@@ -51,6 +51,7 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
     private float levelUpTimer;
     private float gainTimer;
     private int gainAccumulated;
+    private Vector2 xpGainBase;
     private float panelAlpha;
     private string lastOfferKey;
     private readonly List<int> offer = new List<int>();
@@ -76,7 +77,10 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
             levelUpText.alpha = 0f;
 
         if (xpGainText)
+        {
             xpGainText.alpha = 0f;
+            xpGainBase = xpGainText.rectTransform.anchoredPosition;
+        }
 
         SetPanel(0f);
     }
@@ -157,7 +161,7 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         {
             float t = gainTimer / 1.2f;
             xpGainText.alpha = Mathf.Clamp01(t * 2.5f);
-            xpGainText.rectTransform.anchoredPosition = new Vector2(0f, -40f - (1f - t) * 18f);
+            xpGainText.rectTransform.anchoredPosition = xpGainBase + new Vector2(0f, -40f - (1f - t) * 18f);
         }
 
         if (xpRoot)

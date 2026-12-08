@@ -95,6 +95,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private bool wasBloodMoon;
     private float bloodTint;
     private int lastAmmo = -1;
+    private Vector2 moneyGainBase;
 
     private void Awake()
     {
@@ -121,7 +122,11 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
             toastText.alpha = 0f;
 
         if (moneyGainText)
+        {
             moneyGainText.alpha = 0f;
+            // Giữ vị trí đã chỉnh trong Scene, chỉ nảy lên từ đó.
+            moneyGainBase = moneyGainText.rectTransform.anchoredPosition;
+        }
     }
 
     private void OnDisable()
@@ -231,7 +236,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
             gainTimer = Mathf.Max(0f, gainTimer - dt);
             float t = gainTimer / 1.2f;
             moneyGainText.alpha = Mathf.Clamp01(t * 2f);
-            moneyGainText.rectTransform.anchoredPosition = new Vector2(0f, -46f + (1f - t) * 26f);
+            moneyGainText.rectTransform.anchoredPosition = moneyGainBase + new Vector2(0f, -46f + (1f - t) * 26f);
         }
     }
 
@@ -500,7 +505,6 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
                 bloodMoonText.fontSize = 72f;
                 bloodMoonText.alpha = Mathf.Clamp01(bloodBanner);
                 bloodMoonText.rectTransform.localScale = Vector3.one * (elapsed < 0.3f ? Mathf.Lerp(1.8f, 1f, elapsed / 0.3f) : 1f);
-                bloodMoonText.rectTransform.anchoredPosition = new Vector2(0f, 160f);
             }
             else
             {
