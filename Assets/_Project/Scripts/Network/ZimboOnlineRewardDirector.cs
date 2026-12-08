@@ -21,6 +21,11 @@ public sealed class ZimboOnlineRewardDirector : MonoBehaviour
 
     private static bool applicationQuitting;
 
+    // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
+    // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetQuitFlag() { applicationQuitting = false; }
+
     [Header("1. Tiền rơi")]
 
     [Tooltip("ID Item tiền trong ZimboItemDatabase (Item có 'Là tiền').")]

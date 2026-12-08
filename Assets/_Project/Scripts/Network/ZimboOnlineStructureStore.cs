@@ -93,6 +93,11 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
     private static bool applicationQuitting;
 
+    // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
+    // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetQuitFlag() { applicationQuitting = false; }
+
     [Header("1. Đặt công trình")]
 
     [Tooltip("Khoảng cách tối đa từ Player tới vị trí đặt.")]
@@ -266,6 +271,20 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     }
 
     /// <summary>Kiểm tra vị trí đặt hợp lệ (Client dùng để tô màu bóng mờ).</summary>
+    /// <summary>Có công trình người chơi nằm đè lên điểm này (cộng thêm padding) không.</summary>
+    public bool IsBlockedByStructure(Vector3 point, float padding)
+    {
+        foreach (Live live in structures.Values)
+        {
+            ZimboBuildCatalog.Piece other = GetPiece(live.data.piece);
+
+            if (other != null && InsideFootprint(point, live.data.position, RotationOf(live.data.rotation), other.footprint, padding))
+                return true;
+        }
+
+        return false;
+    }
+
     public bool CanPlace(int pieceIndex, Vector3 position, int rotation, out string reason)
     {
         reason = null;

@@ -96,10 +96,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         if (craftButton)
             craftButton.onClick.AddListener(CraftSelected);
 
-        // Nút Craft: đủ chỗ cho "Craft x99", chữ căn giữa và tự co.
-        ZimboUIFit.FitButton(craftButton, 240f, 64f, 16f);
 
-        ApplyReadableLayout();
         SetPanel(0f);
     }
 

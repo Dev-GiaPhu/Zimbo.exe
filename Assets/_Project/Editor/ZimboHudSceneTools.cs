@@ -94,6 +94,7 @@ public static class ZimboHudSceneTools
                 changed |= Remove<ZimboPlayerIndicatorHUD>(canvas);
                 changed |= Remove<ZimboDamageFlash>(canvas);
                 changed |= Remove<ZimboVendingMachineUI>(canvas);
+                changed |= Remove<ZimboBuildPalette>(canvas);
             }
 
             ZimboGameMenuStyle style = AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
@@ -138,6 +139,12 @@ public static class ZimboHudSceneTools
             if (!SceneHas<ZimboChatUI>(scene))
             {
                 Register(ZimboChatUI.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboBuildPalette>(scene))
+            {
+                Register(ZimboBuildPalette.Build(canvas).gameObject);
                 changed = true;
             }
 

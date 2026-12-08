@@ -180,7 +180,9 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     private bool loaded;
     private float regenPerSecond;
     private float regenBuffer;
-    private int lastShownLevel = -1;
+    private int lastShownLevel = -1;
+    // Level nạp từ Save ngay sau khi vào World không được tính là lên cấp.
+    private float spawnTime;
 
     /// <summary>Client: vừa lên cấp (HUD + hiệu ứng).</summary>
     public event Action<int> LeveledUp;
@@ -259,7 +261,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
         ZimboOnlineXpDirector.EnsureInstance();
         syncedLevel.OnValueChanged += OnLevelChanged;
-        lastShownLevel = syncedLevel.Value;
+        lastShownLevel = syncedLevel.Value;
+        spawnTime = Time.unscaledTime;
 
         if (IsServer)
             syncedMagnet.Value = baseMagnetRadius;
@@ -285,7 +288,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
     private void OnLevelChanged(int previous, int current)
     {
-        if (current > previous && lastShownLevel >= 0)
+        if (current > previous && lastShownLevel >= 0 && Time.unscaledTime - spawnTime > 3f)
         {
             LeveledUp?.Invoke(current);
             ZimboVfx.Sparkle(transform.position + Vector3.up * 0.8f, new Color(0.5f, 1f, 0.9f), 40, 1.2f, 0.14f);

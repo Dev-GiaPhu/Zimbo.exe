@@ -51,6 +51,11 @@ public sealed class ZimboOnlineWorldPlayerStatsStore :
 
     private static bool applicationQuitting;
 
+    // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
+    // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetQuitFlag() { applicationQuitting = false; }
+
     private readonly Dictionary<string, ZimboPlayerStatsData> stats =
         new Dictionary<string, ZimboPlayerStatsData>(
             StringComparer.Ordinal

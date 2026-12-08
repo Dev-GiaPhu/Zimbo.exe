@@ -112,9 +112,6 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         if (reviveButton)
             reviveButton.onClick.AddListener(() => { if (bound) bound.RequestRevive(); });
 
-        // Nút màn hình chết: đủ rộng, chữ tự co, không bị cắt ở mọi độ phân giải.
-        ZimboUIFit.FitButton(reviveButton, 620f, 96f, 28f);
-        ZimboUIFit.FitButton(respawnButton, 620f, 96f, 28f);
 
         if (vignette && !vignette.sprite)
             vignette.sprite = CreateVignetteSprite();

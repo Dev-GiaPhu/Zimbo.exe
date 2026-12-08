@@ -28,6 +28,11 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
 
     private static bool applicationQuitting;
 
+    // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
+    // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetQuitFlag() { applicationQuitting = false; }
+
     [Header("1. Ánh sáng theo giờ")]
 
     [Tooltip("Màu nắng (trục ngang: 0 = 00:00, 1 = 24:00).")]

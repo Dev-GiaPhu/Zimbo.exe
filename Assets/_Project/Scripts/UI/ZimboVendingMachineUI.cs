@@ -73,20 +73,17 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
             if (rowButtons[i])
             {
                 rowButtons[i].onClick.AddListener(() => Buy(index));
-                ZimboUIFit.FitButton(rowButtons[i], 144f, 56f, 10f);
             }
         }
 
         if (dismantleButton)
         {
             dismantleButton.onClick.AddListener(Dismantle);
-            ZimboUIFit.FitButton(dismantleButton, 300f, 64f, 16f);
         }
 
         if (closeButton)
         {
             closeButton.onClick.AddListener(Close);
-            ZimboUIFit.FitButton(closeButton, 200f, 64f, 16f);
         }
 
         UpgradeLayout();
@@ -406,7 +403,6 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
             {
                 PlaceLeft((RectTransform)rowButtons[i].transform, 824f, 144f, 56f);
                 ApplyButtonSkin(skin, rowButtons[i]);
-                ZimboUIFit.FitButton(rowButtons[i], 144f, 56f, 10f);
             }
         }
 

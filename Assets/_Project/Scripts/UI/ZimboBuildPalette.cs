@@ -5,102 +5,66 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// Bảng chọn công trình ở góc phải dưới màn hình khi bật chế độ xây.
-/// Click vào ô để chọn (thay cho lăn chuột). Hiện số lượng đang có trong túi.
-/// Tự tạo khi chạy game, không cần đặt vào Scene.
+/// Bảng chọn công trình (góc phải dưới) khi bật chế độ xây.
+/// Là GameObject thật trong Canvas của Scene: chỉnh vị trí, màu, font
+/// trực tiếp trong Editor. Dòng mẫu "RowTemplate" (ẩn) được nhân bản
+/// cho mỗi công trình, nên sửa mẫu là sửa mọi dòng.
+/// Thêm vào Scene: Tools/Zimbo/HUD/Thêm HUD còn thiếu vào Scene.
 /// </summary>
 public sealed class ZimboBuildPalette : MonoBehaviour
 {
-    private const float RowHeight = 58f;
-    private const float PanelWidth = 330f;
-
-    private static ZimboBuildPalette instance;
-
     /// <summary>Con trỏ chuột đang nằm trên bảng (không đặt công trình khi click vào bảng).</summary>
     public static bool PointerOver { get; private set; }
+
+    [Tooltip("CanvasGroup để ẩn/hiện cả bảng.")]
+    [SerializeField] private CanvasGroup group;
+    [Tooltip("Khung nền của bảng (dùng để kiểm tra chuột có nằm trên bảng).")]
+    [SerializeField] private RectTransform panel;
+    [Tooltip("Nơi chứa các dòng công trình (nên có Vertical Layout Group).")]
+    [SerializeField] private RectTransform list;
+    [Tooltip("Dòng mẫu (ẩn). Cần con: Icon (Image), Name (TMP), Count (TMP).")]
+    [SerializeField] private RectTransform rowTemplate;
+    [Tooltip("Màu nền dòng bình thường.")]
+    [SerializeField] private Color rowColor = new Color(1f, 1f, 1f, 0.06f);
+    [Tooltip("Màu nền dòng đang chọn.")]
+    [SerializeField] private Color selectedColor = new Color(1f, 0.78f, 0.35f, 0.45f);
+    [Tooltip("Màu số lượng khi hết.")]
+    [SerializeField] private Color emptyCountColor = new Color(1f, 0.45f, 0.4f);
 
     private sealed class Row
     {
         public Image background;
         public Image icon;
-        public TMP_Text name;
         public TMP_Text count;
     }
 
     private readonly List<Row> rows = new List<Row>();
-    private Canvas canvas;
-    private CanvasGroup group;
-    private RectTransform panel;
-    private RectTransform list;
-    private TMP_FontAsset font;
     private float refreshTimer;
-    private int builtCount = -1;
-
-    private static readonly Color RowColor = new Color(1f, 1f, 1f, 0.06f);
-    private static readonly Color SelectedColor = new Color(1f, 0.78f, 0.35f, 0.45f);
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
-    {
-        if (instance || Application.isBatchMode)
-            return;
-
-        GameObject host = new GameObject("Zimbo Build Palette (Auto)");
-        DontDestroyOnLoad(host);
-        instance = host.AddComponent<ZimboBuildPalette>();
-    }
+    private ZimboBuildCatalog builtFor;
 
     private void Awake()
     {
-        canvas = gameObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 37;
+        if (rowTemplate)
+            rowTemplate.gameObject.SetActive(false);
 
-        CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        if (group)
+        {
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+        }
+    }
 
-        gameObject.AddComponent<GraphicRaycaster>();
-
-        group = gameObject.AddComponent<CanvasGroup>();
-        group.alpha = 0f;
-        group.blocksRaycasts = false;
-        group.interactable = false;
-
-        panel = NewRect("Panel", (RectTransform)transform);
-        panel.anchorMin = panel.anchorMax = new Vector2(1f, 0f);
-        panel.pivot = new Vector2(1f, 0f);
-        panel.anchoredPosition = new Vector2(-24f, 150f);
-        Image background = panel.gameObject.AddComponent<Image>();
-        background.color = new Color(0.06f, 0.05f, 0.06f, 0.92f);
-
-        TMP_Text title = NewText(panel, "BUILD", 30f, new Color(1f, 0.82f, 0.45f), TextAlignmentOptions.Center);
-        RectTransform titleRect = title.rectTransform;
-        titleRect.anchorMin = new Vector2(0f, 1f);
-        titleRect.anchorMax = new Vector2(1f, 1f);
-        titleRect.pivot = new Vector2(0.5f, 1f);
-        titleRect.sizeDelta = new Vector2(0f, 46f);
-        titleRect.anchoredPosition = new Vector2(0f, -10f);
-
-        TMP_Text hint = NewText(panel, "Click to choose", 18f, new Color(0.75f, 0.75f, 0.78f), TextAlignmentOptions.Center);
-        RectTransform hintRect = hint.rectTransform;
-        hintRect.anchorMin = new Vector2(0f, 0f);
-        hintRect.anchorMax = new Vector2(1f, 0f);
-        hintRect.pivot = new Vector2(0.5f, 0f);
-        hintRect.sizeDelta = new Vector2(0f, 30f);
-        hintRect.anchoredPosition = new Vector2(0f, 8f);
-
-        list = NewRect("List", panel);
-        list.anchorMin = new Vector2(0f, 1f);
-        list.anchorMax = new Vector2(1f, 1f);
-        list.pivot = new Vector2(0.5f, 1f);
-        list.anchoredPosition = new Vector2(0f, -60f);
-        list.sizeDelta = new Vector2(-24f, 0f);
+    private void OnDisable()
+    {
+        PointerOver = false;
     }
 
     private void Update()
     {
+        if (!group || !list || !rowTemplate)
+            return;
+
         ZimboOnlinePlayerBuilder builder = ZimboOnlinePlayerBuilder.Local;
         ZimboOnlineStructureStore store = ZimboOnlineStructureStore.Instance;
         ZimboBuildCatalog catalog = store ? store.Catalog : null;
@@ -111,13 +75,14 @@ public sealed class ZimboBuildPalette : MonoBehaviour
         group.interactable = visible;
 
         Mouse mouse = Mouse.current;
+        RectTransform hit = panel ? panel : list;
         PointerOver = visible && mouse != null &&
-                      RectTransformUtility.RectangleContainsScreenPoint(panel, mouse.position.ReadValue(), null);
+                      RectTransformUtility.RectangleContainsScreenPoint(hit, mouse.position.ReadValue(), null);
 
         if (!visible)
             return;
 
-        if (builtCount != catalog.Pieces.Count)
+        if (builtFor != catalog || rows.Count != catalog.Pieces.Count)
             Build(catalog);
 
         refreshTimer -= Time.unscaledDeltaTime;
@@ -131,88 +96,164 @@ public sealed class ZimboBuildPalette : MonoBehaviour
         {
             int count = builder.CountFor(i);
             Row row = rows[i];
-            row.background.color = i == builder.SelectedPiece ? SelectedColor : RowColor;
-            row.count.text = "x" + count;
-            row.count.color = count > 0 ? Color.white : new Color(1f, 0.45f, 0.4f);
-            row.icon.color = count > 0 ? Color.white : new Color(1f, 1f, 1f, 0.45f);
-        }
-    }
 
-    private void OnDisable()
-    {
-        PointerOver = false;
+            if (row.background)
+                row.background.color = i == builder.SelectedPiece ? selectedColor : rowColor;
+
+            if (row.count)
+            {
+                row.count.text = "x" + count;
+                row.count.color = count > 0 ? Color.white : emptyCountColor;
+            }
+
+            if (row.icon)
+                row.icon.color = count > 0 ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+        }
     }
 
     private void Build(ZimboBuildCatalog catalog)
     {
-        foreach (Transform child in list)
-            Destroy(child.gameObject);
+        foreach (Row old in rows)
+        {
+            if (old.background)
+                Destroy(old.background.gameObject);
+        }
 
         rows.Clear();
-        builtCount = catalog.Pieces.Count;
+        builtFor = catalog;
 
         for (int i = 0; i < catalog.Pieces.Count; i++)
         {
             ZimboBuildCatalog.Piece piece = catalog.Pieces[i];
             int index = i;
 
-            RectTransform rowRect = NewRect("Piece_" + i, list);
-            rowRect.anchorMin = new Vector2(0f, 1f);
-            rowRect.anchorMax = new Vector2(1f, 1f);
-            rowRect.pivot = new Vector2(0.5f, 1f);
-            rowRect.sizeDelta = new Vector2(0f, RowHeight - 6f);
-            rowRect.anchoredPosition = new Vector2(0f, -i * RowHeight);
+            RectTransform rowRect = Instantiate(rowTemplate, list);
+            rowRect.name = "Piece_" + i;
+            rowRect.gameObject.SetActive(true);
 
-            Image background = rowRect.gameObject.AddComponent<Image>();
-            background.color = RowColor;
-            Button button = rowRect.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
-            button.onClick.AddListener(() =>
+            Image background = rowRect.GetComponent<Image>();
+            Button button = rowRect.GetComponent<Button>();
+
+            if (button)
             {
-                if (ZimboOnlinePlayerBuilder.Local)
-                    ZimboOnlinePlayerBuilder.Local.SelectPiece(index);
+                button.onClick.AddListener(() =>
+                {
+                    if (ZimboOnlinePlayerBuilder.Local)
+                        ZimboOnlinePlayerBuilder.Local.SelectPiece(index);
 
-                refreshTimer = 0f;
+                    refreshTimer = 0f;
+                });
+            }
+
+            Transform iconT = rowRect.Find("Icon");
+            Image icon = iconT ? iconT.GetComponent<Image>() : null;
+
+            if (icon)
+            {
+                icon.sprite = piece.item ? piece.item.Icon : null;
+                icon.enabled = icon.sprite;
+            }
+
+            Transform nameT = rowRect.Find("Name");
+            TMP_Text name = nameT ? nameT.GetComponent<TMP_Text>() : null;
+
+            if (name)
+            {
+                name.text = !string.IsNullOrEmpty(piece.displayName)
+                    ? piece.displayName
+                    : piece.item ? piece.item.DisplayName : "Piece " + (i + 1);
+            }
+
+            Transform countT = rowRect.Find("Count");
+
+            rows.Add(new Row
+            {
+                background = background,
+                icon = icon,
+                count = countT ? countT.GetComponent<TMP_Text>() : null
             });
-
-            RectTransform iconRect = NewRect("Icon", rowRect);
-            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
-            iconRect.pivot = new Vector2(0f, 0.5f);
-            iconRect.sizeDelta = new Vector2(42f, 42f);
-            iconRect.anchoredPosition = new Vector2(8f, 0f);
-            Image icon = iconRect.gameObject.AddComponent<Image>();
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
-            icon.sprite = piece.item ? piece.item.Icon : null;
-            icon.enabled = icon.sprite;
-
-            string label = !string.IsNullOrEmpty(piece.displayName)
-                ? piece.displayName
-                : piece.item ? piece.item.DisplayName : "Piece " + (i + 1);
-
-            TMP_Text name = NewText(rowRect, label, 22f, Color.white, TextAlignmentOptions.Left);
-            RectTransform nameRect = name.rectTransform;
-            nameRect.anchorMin = new Vector2(0f, 0f);
-            nameRect.anchorMax = new Vector2(1f, 1f);
-            nameRect.offsetMin = new Vector2(60f, 0f);
-            nameRect.offsetMax = new Vector2(-62f, 0f);
-            name.enableAutoSizing = true;
-            name.fontSizeMax = 22f;
-            name.fontSizeMin = 14f;
-
-            TMP_Text count = NewText(rowRect, "x0", 22f, Color.white, TextAlignmentOptions.Right);
-            RectTransform countRect = count.rectTransform;
-            countRect.anchorMin = new Vector2(1f, 0f);
-            countRect.anchorMax = new Vector2(1f, 1f);
-            countRect.pivot = new Vector2(1f, 0.5f);
-            countRect.sizeDelta = new Vector2(56f, 0f);
-            countRect.anchoredPosition = new Vector2(-8f, 0f);
-
-            rows.Add(new Row { background = background, icon = icon, name = name, count = count });
         }
 
-        panel.sizeDelta = new Vector2(PanelWidth, 60f + catalog.Pieces.Count * RowHeight + 40f);
         refreshTimer = 0f;
+    }
+
+#if UNITY_EDITOR
+    /// <summary>Editor: dựng bảng mặc định trong Canvas của Scene (chỉ gọi từ công cụ HUD).</summary>
+    public static ZimboBuildPalette Build(RectTransform canvas)
+    {
+        TMP_FontAsset font = null;
+        TextMeshProUGUI existing = canvas.GetComponentInChildren<TextMeshProUGUI>(true);
+        font = existing ? existing.font : TMP_Settings.defaultFontAsset;
+
+        RectTransform root = NewRect("BuildPalette", canvas);
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.offsetMin = root.offsetMax = Vector2.zero;
+        ZimboBuildPalette palette = root.gameObject.AddComponent<ZimboBuildPalette>();
+        palette.group = root.gameObject.AddComponent<CanvasGroup>();
+
+        RectTransform panel = NewRect("Panel", root);
+        panel.anchorMin = panel.anchorMax = new Vector2(1f, 0f);
+        panel.pivot = new Vector2(1f, 0f);
+        panel.anchoredPosition = new Vector2(-24f, 150f);
+        panel.gameObject.AddComponent<Image>().color = new Color(0.06f, 0.05f, 0.06f, 0.92f);
+        VerticalLayoutGroup panelLayout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        panelLayout.padding = new RectOffset(12, 12, 10, 10);
+        panelLayout.spacing = 6f;
+        panelLayout.childControlWidth = panelLayout.childControlHeight = true;
+        panelLayout.childForceExpandHeight = false;
+        ContentSizeFitter fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        panel.sizeDelta = new Vector2(330f, 0f);
+        palette.panel = panel;
+
+        TMP_Text title = NewText(panel, "Title", "BUILD", 30f, new Color(1f, 0.82f, 0.45f), TextAlignmentOptions.Center, font);
+        title.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
+
+        RectTransform list = NewRect("List", panel);
+        VerticalLayoutGroup listLayout = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        listLayout.spacing = 6f;
+        listLayout.childControlWidth = listLayout.childControlHeight = true;
+        listLayout.childForceExpandHeight = false;
+        palette.list = list;
+
+        RectTransform row = NewRect("RowTemplate", list);
+        row.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+        Image rowBg = row.gameObject.AddComponent<Image>();
+        rowBg.color = palette.rowColor;
+        row.gameObject.AddComponent<Button>().targetGraphic = rowBg;
+
+        RectTransform icon = NewRect("Icon", row);
+        icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
+        icon.pivot = new Vector2(0f, 0.5f);
+        icon.sizeDelta = new Vector2(42f, 42f);
+        icon.anchoredPosition = new Vector2(8f, 0f);
+        Image iconImage = icon.gameObject.AddComponent<Image>();
+        iconImage.preserveAspect = true;
+        iconImage.raycastTarget = false;
+
+        TMP_Text name = NewText(row, "Name", "Piece", 22f, Color.white, TextAlignmentOptions.Left, font);
+        name.rectTransform.anchorMin = Vector2.zero;
+        name.rectTransform.anchorMax = Vector2.one;
+        name.rectTransform.offsetMin = new Vector2(60f, 0f);
+        name.rectTransform.offsetMax = new Vector2(-62f, 0f);
+        name.enableAutoSizing = true;
+        name.fontSizeMax = 22f;
+        name.fontSizeMin = 14f;
+
+        TMP_Text count = NewText(row, "Count", "x0", 22f, Color.white, TextAlignmentOptions.Right, font);
+        count.rectTransform.anchorMin = new Vector2(1f, 0f);
+        count.rectTransform.anchorMax = new Vector2(1f, 1f);
+        count.rectTransform.pivot = new Vector2(1f, 0.5f);
+        count.rectTransform.sizeDelta = new Vector2(56f, 0f);
+        count.rectTransform.anchoredPosition = new Vector2(-8f, 0f);
+        palette.rowTemplate = row;
+        row.gameObject.SetActive(false);
+
+        TMP_Text hint = NewText(panel, "Hint", "Click to choose", 18f, new Color(0.75f, 0.75f, 0.78f), TextAlignmentOptions.Center, font);
+        hint.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+
+        return palette;
     }
 
     private static RectTransform NewRect(string name, RectTransform parent)
@@ -222,15 +263,9 @@ public sealed class ZimboBuildPalette : MonoBehaviour
         return (RectTransform)go.transform;
     }
 
-    private TMP_Text NewText(RectTransform parent, string text, float size, Color color, TextAlignmentOptions alignment)
+    private static TMP_Text NewText(RectTransform parent, string objectName, string text, float size, Color color, TextAlignmentOptions alignment, TMP_FontAsset font)
     {
-        if (!font)
-        {
-            TextMeshProUGUI existing = FindAnyObjectByType<TextMeshProUGUI>();
-            font = existing ? existing.font : TMP_Settings.defaultFontAsset;
-        }
-
-        GameObject go = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
         go.transform.SetParent(parent, false);
         TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
 
@@ -247,4 +282,5 @@ public sealed class ZimboBuildPalette : MonoBehaviour
         tmp.outlineColor = new Color32(0, 0, 0, 200);
         return tmp;
     }
+#endif
 }

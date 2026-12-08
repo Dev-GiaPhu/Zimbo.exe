@@ -64,7 +64,11 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
     )]
     [Min(0.01f)]
     [SerializeField]
-    private float maxHealth = 30f;
+    private float maxHealth = 30f;
+
+    [SerializeField]
+    [Tooltip("Nhân Max Health theo kích thước vật (Container lớn bền hơn thùng nhỏ, tối đa x10).")]
+    private bool scaleHealthBySize = true;
 
     [Header("3. Mở vật chứa")]
 
@@ -173,7 +177,7 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
 
     /// <summary>% HP còn lại (0..1). Chỉ chính xác trên Server.</summary>
     public float HealthFraction =>
-        Mathf.Clamp01(CurrentHealth / Mathf.Max(0.01f, maxHealth));
+        Mathf.Clamp01(CurrentHealth / Mathf.Max(0.01f, EffectiveMaxHealth));
 
     private static readonly List<ZimboLootContainer> activeContainers =
         new List<ZimboLootContainer>();
@@ -214,7 +218,39 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
     public float FallbackRingRadius => fallbackRingRadius;
 
     public float CurrentHealth =>
-        healthInitialized ? currentHealth : maxHealth;
+        healthInitialized ? currentHealth : EffectiveMaxHealth;
+
+    private float sizeHealthScale = -1f;
+
+    /// <summary>
+    /// HP thực tế = Max Health x hệ số kích thước (vật càng to càng bền,
+    /// ví dụ Container nhiều máu hơn thùng gỗ). Tắt bằng Scale Health By Size.
+    /// </summary>
+    public float EffectiveMaxHealth
+    {
+        get
+        {
+            if (!scaleHealthBySize)
+                return maxHealth;
+
+            if (sizeHealthScale < 0f)
+            {
+                Bounds b = default;
+                bool has = false;
+
+                foreach (Renderer r in GetComponentsInChildren<Renderer>())
+                {
+                    if (!has) { b = r.bounds; has = true; }
+                    else b.Encapsulate(r.bounds);
+                }
+
+                float side = has ? Mathf.Pow(Mathf.Max(0.001f, b.size.x * b.size.y * b.size.z), 1f / 3f) : 1f;
+                sizeHealthScale = Mathf.Clamp(Mathf.Pow(side, 1.5f), 1f, 10f);
+            }
+
+            return maxHealth * sizeHealthScale;
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -311,7 +347,7 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
     /// </summary>
     public void ResetHealthServer()
     {
-        currentHealth = Mathf.Max(0.01f, maxHealth);
+        currentHealth = Mathf.Max(0.01f, EffectiveMaxHealth);
         healthInitialized = true;
     }
 

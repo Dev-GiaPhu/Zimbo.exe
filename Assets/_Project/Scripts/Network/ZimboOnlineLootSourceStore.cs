@@ -152,6 +152,11 @@ public sealed class ZimboOnlineLootSourceStore :
 
     private static bool applicationQuitting;
 
+    // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
+    // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetQuitFlag() { applicationQuitting = false; }
+
     public int SavedSourceCount => serverStates.Count;
 
     // ==================================================
@@ -335,6 +340,15 @@ public sealed class ZimboOnlineLootSourceStore :
 
         if (playClock - at < source.RespawnSeconds)
             return;
+
+        // Không hồi sinh đè lên công trình người chơi đã xây: hoãn lại, thử lại sau.
+        ZimboOnlineStructureStore structureStore = ZimboOnlineStructureStore.Instance;
+
+        if (structureStore && structureStore.IsBlockedByStructure(source.transform.position, 1f))
+        {
+            releasedAt[key] = playClock;
+            return;
+        }
 
         serverStates.Remove(key);
         releasedAt.Remove(key);
