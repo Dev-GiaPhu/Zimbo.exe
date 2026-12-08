@@ -26,13 +26,13 @@ MonoBehaviour:
   leftRotationX: 30
   rightRotationX: 30
   fireRate: 0.8
-  magazineSize: 6
+  magazineSize: 2
   reloadTime: 1
   ammoType: 3
-  projectilesPerShot: 6
-  spreadAngle: 60
-  projectileRange: 3
-  projectileDamage: 10
+  projectilesPerShot: 7
+  spreadAngle: 42
+  projectileRange: 4.5
+  projectileDamage: 15
   knockbackForce: 5
   deathVariant: 2
   equippedMoveSpeedMultiplier: 0.5

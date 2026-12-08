@@ -620,7 +620,7 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
                 if (added > 0)
                     inventory.TryRemoveItemServer(slot.itemId, added);
 
-                SendResult(clientId, false, "Inventory full");
+                SendResult(clientId, false, "Backpack full");
                 return;
             }
 

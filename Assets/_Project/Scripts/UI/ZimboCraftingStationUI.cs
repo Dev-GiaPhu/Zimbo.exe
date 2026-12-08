@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// - Trái: danh sách công thức (icon + tên, khóa theo cấp / cần bàn).
 /// - Phải: lưới 3x3 nguyên liệu (có/cần), dấu "=", ô kết quả.
 /// - Click ô kết quả hoặc nút Craft để chế 1 lần; giữ Shift để chế tối đa.
-/// - [C] mở chế tạo tay (công thức cơ bản). [F] cạnh Workbench mở chế tạo nâng cao.
+/// - [C] mở chế tạo tay (công thức cơ bản). [E] cạnh Workbench mở chế tạo nâng cao.
 ///
 /// Đặt sẵn trong Canvas của Scene (Tools/Zimbo/HUD) để chỉnh trực tiếp.
 /// </summary>

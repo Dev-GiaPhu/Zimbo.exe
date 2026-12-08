@@ -1497,7 +1497,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         stageEndTime = Time.time + duration;
 
         if (IsClient)
-            ZimboSfx.PlayMagazineReload(transform.position, duration);
+            ZimboSfx.PlayMagazineReload(transform.position, duration, GetInstanceID());
 
         weaponVisual.BeginReloadAnimation(duration);
 
@@ -1738,12 +1738,15 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         stageEndTime = Time.time + duration;
 
-        if (IsClient)
+        // Đúng 1 tiếng cho mỗi viên nạp (chỉ ở bước nhét đạn) + 1 tiếng kéo bơm.
+        // Bước mở/đóng khoang đạn không phát âm để tránh 3 tiếng cho 1 viên.
+        if (IsClient && IsShotgunSoundStage(stage))
         {
             ZimboSfx.PlayShotgunStage(
-                stage == ReloadStage.RackAfterReload || stage == ReloadStage.RackAfterShot,
+                stage != ReloadStage.ShotgunInsert,
                 transform.position,
-                duration);
+                duration,
+                GetInstanceID());
         }
 
         weaponVisual.BeginShotgunStage(
@@ -1757,9 +1760,18 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         );
     }
 
+    private static bool IsShotgunSoundStage(ReloadStage value)
+    {
+        return value == ReloadStage.ShotgunInsert ||
+               value == ReloadStage.RackAfterReload ||
+               value == ReloadStage.RackAfterShot;
+    }
+
     private void FinishReloadServer()
     {
         stage = ReloadStage.Ready;
+
+        ZimboSfx.CancelDelayed(GetInstanceID());
 
         stageEndTime = 0f;
         rackStartTime = 0f;
@@ -1799,7 +1811,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         if (visualStage == ReloadStage.Magazine)
         {
-            ZimboSfx.PlayMagazineReload(transform.position, duration);
+            ZimboSfx.PlayMagazineReload(transform.position, duration, GetInstanceID());
             weaponVisual.BeginReloadAnimation(duration);
             return;
         }
@@ -1837,10 +1849,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 return;
         }
 
-        ZimboSfx.PlayShotgunStage(
-            visualStage == ReloadStage.RackAfterReload || visualStage == ReloadStage.RackAfterShot,
-            transform.position,
-            duration);
+        if (IsShotgunSoundStage(visualStage))
+        {
+            ZimboSfx.PlayShotgunStage(
+                visualStage != ReloadStage.ShotgunInsert,
+                transform.position,
+                duration,
+                GetInstanceID());
+        }
 
         weaponVisual.BeginShotgunStage(
             type,
@@ -1851,6 +1867,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     [Rpc(SendTo.NotServer)]
     private void StopReloadVisualRpc()
     {
+        ZimboSfx.CancelDelayed(GetInstanceID());
+
         if (IsClient && weaponVisual)
             weaponVisual.StopReloadAnimation();
     }

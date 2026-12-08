@@ -59,7 +59,7 @@ public static class ZimboInputBindings
     [Serializable]
     private sealed class BindingDocument
     {
-        public int version = 1;
+        public int version = 2;
 
         public List<BindingEntry> entries =
             new List<BindingEntry>();
@@ -128,7 +128,7 @@ public static class ZimboInputBindings
 
     /// <summary>
     /// Phím mặc định giữ đúng điều khiển hiện có của game:
-    /// WASD + mũi tên, F nhặt (Q322), R nạp đạn, Tab Inventory,
+    /// WASD + mũi tên, E tương tác, R nạp đạn, Tab Inventory,
     /// Q thả đồ, Ctrl thả cả Stack, 1–4 và Numpad 1–4 chọn Hotbar.
     /// </summary>
     public static Key GetDefault(
@@ -148,7 +148,7 @@ public static class ZimboInputBindings
             case ZimboInputAction.MoveRight:
                 return primary ? Key.D : Key.RightArrow;
             case ZimboInputAction.Interact:
-                return primary ? Key.F : Key.None;
+                return primary ? Key.E : Key.None;
             case ZimboInputAction.Reload:
                 return primary ? Key.R : Key.None;
             case ZimboInputAction.Inventory:
@@ -443,7 +443,7 @@ public static class ZimboInputBindings
         }
 
         if (document == null ||
-            document.version != 1 ||
+            document.version < 1 ||
             document.entries == null)
         {
             return;
@@ -469,6 +469,27 @@ public static class ZimboInputBindings
 
             if (candidate[action][0] == Key.None)
                 candidate[action][0] = GetDefault(action, 0);
+        }
+
+        // Bản lưu cũ (v1) dùng F để tương tác: chuyển một lần sang E
+        // nếu E chưa bị hành động khác chiếm.
+        if (document.version < 2 &&
+            candidate.TryGetValue(ZimboInputAction.Interact, out Key[] interact) &&
+            interact[0] == Key.F)
+        {
+            bool eTaken = false;
+
+            foreach (var pair in candidate)
+            {
+                if (pair.Key == ZimboInputAction.Interact)
+                    continue;
+
+                foreach (Key key in pair.Value)
+                    eTaken |= key == Key.E;
+            }
+
+            if (!eTaken)
+                interact[0] = Key.E;
         }
 
         // Dữ liệu lưu bị trùng (sửa tay hoặc lỗi): giữ mặc định

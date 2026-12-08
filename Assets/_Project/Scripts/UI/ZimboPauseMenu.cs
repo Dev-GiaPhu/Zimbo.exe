@@ -861,7 +861,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         dialog = ZimboMenuDialog.Build(ui, canvas);
         settingsPanel.SetDialog(dialog);
 
-        // ---- Gợi ý phím tương tác ([F] Open ...) ----
+        // ---- Gợi ý phím tương tác ([E] Open ...) ----
         // Đặt đầu danh sách để luôn nằm dưới các màn hình Menu.
         interactionPrompt = ZimboInteractionPrompt.Build(ui, canvas);
         interactionPrompt.transform.SetAsFirstSibling();

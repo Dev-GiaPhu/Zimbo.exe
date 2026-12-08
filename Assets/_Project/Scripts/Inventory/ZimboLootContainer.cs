@@ -139,7 +139,7 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
     [Header("5. Hiển thị và hiệu ứng")]
 
     [Tooltip(
-        "Tên hiện trong gợi ý phím, ví dụ \"[F] Open Supply Crate\".\n" +
+        "Tên hiện trong gợi ý phím, ví dụ \"[E] Open Supply Crate\".\n" +
         "Chữ tiếng Anh. Để trống: \"Container\"."
     )]
     [SerializeField]
@@ -249,6 +249,58 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
             : transform.position;
 
     /// <summary>
+    /// Điểm văng Loot ở phía người chơi đang đứng: sát mép thùng,
+    /// lùi ra ngoài thân một chút, ngang mặt đất của thùng.
+    /// Có Loot Launch Point thì luôn dùng điểm đó (người thiết kế đặt tay).
+    /// </summary>
+    public Vector3 OpeningPosition(Vector3 actorPosition)
+    {
+        if (lootLaunchPoint)
+            return lootLaunchPoint.position;
+
+        Vector3 pivot = transform.position;
+        Vector3 edge = ClosestPointXZ(actorPosition);
+        Vector3 outward = actorPosition - edge;
+        outward.y = 0f;
+
+        if (outward.sqrMagnitude < 0.0001f)
+        {
+            outward = actorPosition - pivot;
+            outward.y = 0f;
+        }
+
+        if (outward.sqrMagnitude < 0.0001f)
+            outward = transform.forward;
+
+        outward.y = 0f;
+        Vector3 position = edge + outward.normalized * 0.4f;
+        position.y = pivot.y;
+        return position;
+    }
+
+    /// <summary>Bán kính vòng dự phòng: luôn nằm ngoài thân thùng, kể cả thùng lớn.</summary>
+    public float RingRadiusOutsideBody()
+    {
+        if (interactColliders == null)
+            interactColliders = GetComponentsInChildren<Collider>(true);
+
+        float extent = 0f;
+
+        foreach (Collider collider in interactColliders)
+        {
+            if (!collider || !collider.enabled || collider.isTrigger)
+                continue;
+
+            Bounds bounds = collider.bounds;
+            Vector3 offset = bounds.center - transform.position;
+            offset.y = 0f;
+            extent = Mathf.Max(extent, offset.magnitude + Mathf.Max(bounds.extents.x, bounds.extents.z));
+        }
+
+        return Mathf.Max(fallbackRingRadius, extent + 0.35f);
+    }
+
+    /// <summary>
     /// Đặt lại HP đầy, dùng khi Key vừa được xác định
     /// hoặc World thay đổi. Chỉ Store trên Server gọi.
     /// </summary>
@@ -356,11 +408,83 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
         return best;
     }
 
+    /// <summary>
+    /// Khoảng cách (bình phương, mặt phẳng XZ) tới mép Collider
+    /// gần nhất thay vì tới tâm: đứng ở mặt nào của thùng cũng mở được.
+    /// Client và Server dùng chung hàm này nên kết quả khớp nhau.
+    /// </summary>
     public float GetSqrDistanceXZ(Vector3 position)
     {
-        Vector3 delta = transform.position - position;
+        Vector3 delta = ClosestPointXZ(position) - position;
         delta.y = 0f;
         return delta.sqrMagnitude;
+    }
+
+    private Collider[] interactColliders;
+
+    /// <summary>Độ cao mặt trên của vật chứa (để đặt gợi ý phím ngay trên nắp).</summary>
+    public float TopHeight()
+    {
+        if (interactColliders == null)
+            interactColliders = GetComponentsInChildren<Collider>(true);
+
+        float top = float.MinValue;
+
+        foreach (Collider collider in interactColliders)
+        {
+            if (collider && collider.enabled && collider.gameObject.activeInHierarchy && !collider.isTrigger)
+                top = Mathf.Max(top, collider.bounds.max.y);
+        }
+
+        return top > float.MinValue ? top : transform.position.y + 1f;
+    }
+
+    /// <summary>Điểm gần nhất trên thân vật chứa (theo Collider đang bật).</summary>
+    public Vector3 ClosestPointXZ(Vector3 position)
+    {
+        Vector3 pivot = transform.position;
+        Vector3 flat = pivot - position;
+        flat.y = 0f;
+
+        // Ở xa: tâm là đủ chính xác, khỏi tốn truy vấn vật lý.
+        if (flat.sqrMagnitude > 64f)
+            return pivot;
+
+        if (interactColliders == null)
+            interactColliders = GetComponentsInChildren<Collider>(true);
+
+        Vector3 best = pivot;
+        float bestSqr = flat.sqrMagnitude;
+
+        foreach (Collider collider in interactColliders)
+        {
+            if (!collider ||
+                !collider.enabled ||
+                !collider.gameObject.activeInHierarchy ||
+                collider.isTrigger)
+            {
+                continue;
+            }
+
+            Vector3 query = position;
+            query.y = collider.bounds.center.y;
+
+            Vector3 point =
+                collider is MeshCollider mesh && !mesh.convex
+                    ? collider.ClosestPointOnBounds(query)
+                    : collider.ClosestPoint(query);
+
+            Vector3 d = point - position;
+            d.y = 0f;
+
+            if (d.sqrMagnitude < bestSqr)
+            {
+                bestSqr = d.sqrMagnitude;
+                best = point;
+            }
+        }
+
+        return best;
     }
 
     // ==================================================

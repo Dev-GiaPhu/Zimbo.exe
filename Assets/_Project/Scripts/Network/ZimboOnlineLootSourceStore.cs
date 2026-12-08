@@ -791,17 +791,24 @@ public sealed class ZimboOnlineLootSourceStore :
     {
         string itemId = stack.ItemId.ToString();
 
+        // Thùng mở bình thường (vẫn còn thân): văng ra ở phía người chơi
+        // đứng mở, ngang mặt đất. Thùng vỡ: văng từ chỗ thùng từng đứng.
+        Vector3 start =
+            container.AppliedState == ZimboLootSourceState.Broken
+                ? container.LaunchPosition
+                : container.OpeningPosition(actorPosition);
+
         if (ZimboWorldItem.SpawnServer(
             prefab,
             itemId,
             stack.Amount,
-            container.LaunchPosition,
+            start,
             true))
         {
             return true;
         }
 
-        float radius = container.FallbackRingRadius;
+        float radius = container.RingRadiusOutsideBody();
 
         if (radius > 0f)
         {

@@ -149,6 +149,9 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
             bound.MoneyGained -= OnMoneyGained;
         }
 
+        if (pickup)
+            pickup.PickupCompleted -= OnPickupCompleted;
+
         bound = survival;
         combat = survival ? survival.GetComponent<ZimboOnlineWeaponCombat>() : null;
         inventory = survival ? survival.GetComponent<ZimboOnlineInventory>() : null;
@@ -160,10 +163,34 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
             bound.UseFeedback += OnUseFeedback;
             bound.MoneyGained += OnMoneyGained;
         }
+
+        pickup = survival ? survival.GetComponent<ZimboOnlineItemPickup>() : null;
+
+        if (pickup)
+            pickup.PickupCompleted += OnPickupCompleted;
+    }
+
+    private ZimboOnlineItemPickup pickup;
+    private static ZimboSurvivalHUD activeHud;
+
+    private void OnPickupCompleted(ZimboOnlineItemPickup.PickupResult result, int amount)
+    {
+        if (result == ZimboOnlineItemPickup.PickupResult.InventoryFull)
+            ShowToast("Backpack full!", new Color(1f, 0.45f, 0.35f));
+        else if (result == ZimboOnlineItemPickup.PickupResult.Partial)
+            ShowToast("Backpack full - picked up x" + amount, new Color(1f, 0.7f, 0.4f));
+    }
+
+    /// <summary>Thông báo ngắn giữa màn hình (dùng chung cho hệ thống khác).</summary>
+    public static void Toast(string text, Color color)
+    {
+        if (activeHud)
+            activeHud.ShowToast(text, color);
     }
 
     private void Update()
     {
+        activeHud = this;
         Bind(ZimboOnlinePlayerSurvival.Local);
 
         float dt = Time.unscaledDeltaTime;

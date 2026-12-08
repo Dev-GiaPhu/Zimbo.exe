@@ -195,48 +195,49 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
             return;
         }
 
-        // Cho phép nhặt bằng F cả khi Inventory mở.
-        // Không kích hoạt combat hoặc consumable.
-        //
-        // Ưu tiên nhặt vật phẩm. Chỉ khi không có vật phẩm
-        // nào trong phạm vi, cùng phím này mới mở vật chứa
-        // gần nhất (không thêm phím mới).
+        // Một phím [E] cho mọi tương tác (kể cả khi Inventory mở).
+        // Mục tiêu do ZimboInteractionTargeting chọn: ưu tiên vật
+        // đang nhìn / trỏ chuột vào, sau đó tới vật gần nhất, bỏ qua
+        // vật bị tường che. Prompt trên màn hình dùng cùng kết quả.
         if (ZimboInputBindings.WasPressedThisFrame(
             ZimboInputAction.Interact))
         {
-            if (nearbyItems.Count > 0)
-            {
-                RequestPickupNearest();
-            }
-            else if (ZimboLootContainer.FindNearestOpenable(transform.position, PickupRadius))
-            {
-                RequestOpenNearestContainer();
-            }
-            else
-            {
-                // ADV-41: đứng gần Bàn chế tạo thì mở bảng chế tạo nâng cao.
-                ZimboCraftingStation station = ZimboCraftingStation.FindNearest(transform.position);
-                ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
-                int gate = structures ? structures.FindGateNear(transform.position) : -1;
+            Interact(ZimboInteractionTargeting.Resolve(this));
+        }
+    }
 
-                if (station && ZimboCraftingStationUI.Instance)
-                {
-                    ZimboCraftingStationUI.Instance.Open(station);
-                }
-                else if (gate >= 0)
-                {
-                    // Cổng chỉ mở/đóng khi bấm phím, Server đồng bộ cho mọi người.
-                    ZimboOnlinePlayerBuilder builder = GetComponent<ZimboOnlinePlayerBuilder>();
+    private void Interact(ZimboInteractionTargeting.Target target)
+    {
+        if (!target.IsValid)
+            return;
 
-                    if (builder)
-                        builder.RequestToggleGate(gate);
-                }
-                else if (ZimboVendingMachine.FindNearest(transform.position) is ZimboVendingMachine machine &&
-                         ZimboVendingMachineUI.Instance)
-                {
-                    ZimboVendingMachineUI.Instance.Open(machine);
-                }
-            }
+        switch (target.kind)
+        {
+            case ZimboInteractionTargeting.Kind.Item:
+                RequestPickupItem((ZimboWorldItem)target.obj);
+                break;
+
+            case ZimboInteractionTargeting.Kind.Container:
+                RequestOpenContainer((ZimboLootContainer)target.obj);
+                break;
+
+            case ZimboInteractionTargeting.Kind.Station:
+                if (ZimboCraftingStationUI.Instance)
+                    ZimboCraftingStationUI.Instance.Open((ZimboCraftingStation)target.obj);
+                break;
+
+            case ZimboInteractionTargeting.Kind.Gate:
+                // Cổng chỉ mở/đóng khi bấm phím, Server đồng bộ cho mọi người.
+                ZimboOnlinePlayerBuilder builder = GetComponent<ZimboOnlinePlayerBuilder>();
+
+                if (builder)
+                    builder.RequestToggleGate(target.gateId);
+                break;
+
+            case ZimboInteractionTargeting.Kind.Vending:
+                if (ZimboVendingMachineUI.Instance)
+                    ZimboVendingMachineUI.Instance.Open((ZimboVendingMachine)target.obj);
+                break;
         }
     }
 
@@ -251,14 +252,18 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
     /// </summary>
     public void RequestOpenNearestContainer()
     {
-        if (!CanSendPickupRequest())
-            return;
-
-        ZimboLootContainer container =
+        RequestOpenContainer(
             ZimboLootContainer.FindNearestOpenable(
                 transform.position,
                 PickupRadius
-            );
+            ));
+    }
+
+    /// <summary>Mở đúng vật chứa được chọn (Server kiểm tra lại phạm vi).</summary>
+    public void RequestOpenContainer(ZimboLootContainer container)
+    {
+        if (!CanSendPickupRequest())
+            return;
 
         if (!container ||
             !container.HasSourceKey ||

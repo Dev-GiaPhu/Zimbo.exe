@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Bảng mua hàng của máy bán hàng tự động.
 ///
-/// - [F] cạnh máy để mở; [F]/[Esc] hoặc đi xa để đóng.
+/// - [E] cạnh máy để mở; [E]/[Esc] hoặc đi xa để đóng.
 /// - Mỗi dòng: icon, tên, số lượng còn, giá, nút Buy (khóa khi hết hàng / thiếu tiền).
 /// - Máy hết hàng: hiện nút Dismantle để tháo lấy vật liệu.
 ///
@@ -32,6 +32,9 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
     [SerializeField] private Button[] rowButtons = new Button[MaxSlots];
     [SerializeField] private Button dismantleButton;
     [SerializeField] private Button closeButton;
+
+    [Tooltip("Phiên bản bố cục đã áp dụng (tự nâng cấp bảng cũ, không đụng chỉnh sửa tay sau đó).")]
+    [SerializeField, HideInInspector] private int layoutVersion;
 
     [Header("2. Màu")]
     [SerializeField] private Color affordColor = new Color(1f, 0.85f, 0.35f);
@@ -70,7 +73,7 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
             if (rowButtons[i])
             {
                 rowButtons[i].onClick.AddListener(() => Buy(index));
-                ZimboUIFit.FitButton(rowButtons[i], 150f, 56f, 12f);
+                ZimboUIFit.FitButton(rowButtons[i], 144f, 56f, 10f);
             }
         }
 
@@ -86,6 +89,7 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
             ZimboUIFit.FitButton(closeButton, 200f, 64f, 16f);
         }
 
+        UpgradeLayout();
         ZimboOnlineVendingStore.ResultReceived += OnResult;
         SetPanel(0f);
     }
@@ -123,6 +127,8 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
         openedFrame = Time.frameCount;
         refreshTimer = 0f;
         statusTimer = 0f;
+
+        RefreshKeyHint();
 
         if (statusText)
             statusText.text = string.Empty;
@@ -333,6 +339,89 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
         refreshTimer = 0f;
     }
 
+    private const int LayoutVersion = 2;
+
+    /// <summary>
+    /// Bố cục dòng hàng v2: giá không bị cắt, nút Buy đúng skin và chữ căn giữa,
+    /// số lượng còn lại dễ đọc. Chỉ chạy một lần cho bảng dựng bằng bản cũ.
+    /// Trả về true nếu có thay đổi (công cụ Editor đánh dấu Scene cần lưu).
+    /// </summary>
+    /// <summary>Dòng gợi ý đóng bảng luôn hiện đúng phím tương tác đang gán.</summary>
+    private void RefreshKeyHint()
+    {
+        string key = ZimboInputBindings.GetKeyLabel(
+            ZimboInputBindings.GetKey(ZimboInputAction.Interact, 0));
+
+        foreach (TMP_Text label in GetComponentsInChildren<TMP_Text>(true))
+        {
+            int index = label.text.IndexOf("/ [Esc] close", System.StringComparison.Ordinal);
+
+            if (index > 0)
+                label.text = "[" + key + "] " + label.text.Substring(index);
+        }
+    }
+
+    public bool UpgradeLayout()
+    {
+        if (layoutVersion >= LayoutVersion)
+            return false;
+
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+
+        for (int i = 0; i < rows.Length; i++)
+        {
+            if (!rows[i])
+                continue;
+
+            if (rowIcons[i])
+                PlaceLeft(rowIcons[i].rectTransform, 16f, 52f, 52f);
+
+            if (rowNames[i])
+            {
+                PlaceLeft(rowNames[i].rectTransform, 84f, 400f, 60f);
+                rowNames[i].overflowMode = TextOverflowModes.Ellipsis;
+            }
+
+            if (rowStocks[i])
+            {
+                PlaceLeft(rowStocks[i].rectTransform, 494f, 120f, 60f);
+                rowStocks[i].color = new Color(0.86f, 0.89f, 0.93f);
+                rowStocks[i].fontStyle = FontStyles.Bold;
+                rowStocks[i].outlineWidth = 0.2f;
+                rowStocks[i].outlineColor = new Color32(0, 0, 0, 200);
+            }
+
+            if (rowPrices[i])
+            {
+                PlaceLeft(rowPrices[i].rectTransform, 624f, 190f, 60f);
+                rowPrices[i].enableAutoSizing = true;
+                rowPrices[i].fontSizeMax = rowPrices[i].fontSize;
+                rowPrices[i].fontSizeMin = rowPrices[i].fontSize * 0.6f;
+                rowPrices[i].overflowMode = TextOverflowModes.Overflow;
+            }
+
+            if (rowButtons[i])
+            {
+                PlaceLeft((RectTransform)rowButtons[i].transform, 824f, 144f, 56f);
+                ApplyButtonSkin(skin, rowButtons[i]);
+                ZimboUIFit.FitButton(rowButtons[i], 144f, 56f, 10f);
+            }
+        }
+
+        ApplyButtonSkin(skin, dismantleButton);
+        ApplyButtonSkin(skin, closeButton);
+        layoutVersion = LayoutVersion;
+        return true;
+    }
+
+    private static void PlaceLeft(RectTransform rect, float left, float width, float height)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+        rect.pivot = new Vector2(0f, 0.5f);
+        rect.sizeDelta = new Vector2(width, height);
+        rect.anchoredPosition = new Vector2(left, 0f);
+    }
+
     // ==================================================
     // DỰNG GIAO DIỆN (Editor)
     // ==================================================
@@ -382,26 +471,15 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
             back.raycastTarget = false;
             view.rows[i] = row.gameObject;
 
-            RectTransform iconRect = NewRect("Icon", row, new Vector2(0f, 0.5f), new Vector2(52f, 52f), new Vector2(42f, 0f));
+            RectTransform iconRect = NewRect("Icon", row, new Vector2(0f, 0.5f), new Vector2(52f, 52f), Vector2.zero);
             view.rowIcons[i] = iconRect.gameObject.AddComponent<Image>();
             view.rowIcons[i].preserveAspect = true;
             view.rowIcons[i].raycastTarget = false;
 
             view.rowNames[i] = Label(ui, row, "Item", style.smallFontSize * 0.62f, Color.white, TextAlignmentOptions.Left);
-            Place(view.rowNames[i].rectTransform, new Vector2(0f, 0.5f), new Vector2(470f, 60f), new Vector2(320f, 0f));
-            view.rowNames[i].overflowMode = TextOverflowModes.Ellipsis;
-
-            view.rowStocks[i] = Label(ui, row, "x1 left", style.smallFontSize * 0.5f, style.mutedTextColor, TextAlignmentOptions.Center);
-            Place(view.rowStocks[i].rectTransform, new Vector2(1f, 0.5f), new Vector2(150f, 60f), new Vector2(-370f, 0f));
-
+            view.rowStocks[i] = Label(ui, row, "x1 left", style.smallFontSize * 0.5f, Color.white, TextAlignmentOptions.Center);
             view.rowPrices[i] = Label(ui, row, "0", style.smallFontSize * 0.62f, view.affordColor, TextAlignmentOptions.Right);
-            Place(view.rowPrices[i].rectTransform, new Vector2(1f, 0.5f), new Vector2(150f, 60f), new Vector2(-220f, 0f));
-
-            Button buy = ui.CreateButton(row, "Buy", 150f, 56f);
-            ApplyButtonSkin(skin, buy);
-            RectTransform buyRect = (RectTransform)buy.transform;
-            Place(buyRect, new Vector2(1f, 0.5f), new Vector2(150f, 56f), new Vector2(-82f, 0f));
-            view.rowButtons[i] = buy;
+            view.rowButtons[i] = ui.CreateButton(row, "Buy", 144f, 56f);
         }
 
         view.statusText = Label(ui, panelRect, string.Empty, style.smallFontSize * 0.62f, view.successColor, TextAlignmentOptions.Center);
@@ -415,9 +493,10 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
         ApplyButtonSkin(skin, view.closeButton);
         Place((RectTransform)view.closeButton.transform, new Vector2(0.5f, 0f), new Vector2(200f, 64f), new Vector2(170f, 80f));
 
-        TMP_Text hint = Label(ui, panelRect, "[F] / [Esc] close   -   Empty machines can be dismantled for parts", style.smallFontSize * 0.45f, style.mutedTextColor, TextAlignmentOptions.Center);
+        TMP_Text hint = Label(ui, panelRect, "[E] / [Esc] close   -   Empty machines can be dismantled for parts", style.smallFontSize * 0.45f, style.mutedTextColor, TextAlignmentOptions.Center);
         Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(1000f, 32f), new Vector2(0f, 30f));
 
+        view.UpgradeLayout();
         view.panel.alpha = 0f;
         view.panel.blocksRaycasts = false;
         view.panel.interactable = false;
@@ -451,20 +530,22 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
         if (!image)
             return;
 
-        image.sprite = skin.button;
-        image.type = Image.Type.Sliced;
         image.color = Color.white;
+        ZimboHudSkin.Apply(image, skin.button, 3f);
+        button.transition = Selectable.Transition.SpriteSwap;
 
-        if (skin.buttonPressed)
-        {
-            button.transition = Selectable.Transition.SpriteSwap;
-            SpriteState state = button.spriteState;
-            state.pressedSprite = skin.buttonPressed;
-            state.highlightedSprite = skin.button;
-            state.selectedSprite = skin.button;
-            state.disabledSprite = skin.button;
-            button.spriteState = state;
-        }
+        SpriteState state = button.spriteState;
+        state.highlightedSprite = skin.button;
+        state.selectedSprite = skin.button;
+        state.pressedSprite = skin.buttonPressed ? skin.buttonPressed : skin.button;
+        state.disabledSprite = skin.buttonPressed ? skin.buttonPressed : skin.button;
+        button.spriteState = state;
+
+        ZimboMenuButtonFX fx = button.GetComponent<ZimboMenuButtonFX>();
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+
+        if (fx && label)
+            fx.Setup(label, new Color(0.17f, 0.11f, 0.2f), new Color(0.55f, 0.12f, 0.1f), new Color(0.35f, 0.32f, 0.36f, 0.7f));
     }
 
     private static TMP_Text Label(ZimboMenuUIBuilder ui, RectTransform parent, string text, float size, Color color, TextAlignmentOptions alignment)

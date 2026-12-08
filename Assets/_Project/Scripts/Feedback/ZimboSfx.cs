@@ -55,6 +55,7 @@ public static class ZimboSfx
         public Kind kind;
         public Vector3 position;
         public float gain;
+        public int owner;
     }
 
     private static readonly List<Pending> pending = new List<Pending>();
@@ -78,7 +79,7 @@ public static class ZimboSfx
     }
 
     /// <summary>Phát âm sau một khoảng trễ (giây, không phụ thuộc TimeScale).</summary>
-    public static void PlayDelayed(Kind kind, Vector3 position, float delay, float gain = 1f)
+    public static void PlayDelayed(Kind kind, Vector3 position, float delay, float gain = 1f, int owner = 0)
     {
         if (delay <= 0.001f)
         {
@@ -87,28 +88,45 @@ public static class ZimboSfx
         }
 
         NextSource();
-        pending.Add(new Pending { at = Time.unscaledTime + delay, kind = kind, position = position, gain = gain });
+        pending.Add(new Pending { at = Time.unscaledTime + delay, kind = kind, position = position, gain = gain, owner = owner });
+    }
+
+    /// <summary>Hủy các âm hẹn giờ của một chủ (thay đạn bị ngắt: đổi súng, chết...).</summary>
+    public static void CancelDelayed(int owner)
+    {
+        if (owner == 0)
+            return;
+
+        for (int i = pending.Count - 1; i >= 0; i--)
+        {
+            if (pending[i].owner == owner)
+                pending.RemoveAt(i);
+        }
     }
 
     /// <summary>
     /// Chuỗi thay băng đạn thật: tháo băng → lắp băng → kéo khóa nòng,
     /// chia theo thời gian thay đạn của súng.
     /// </summary>
-    public static void PlayMagazineReload(Vector3 position, float duration)
+    public static void PlayMagazineReload(Vector3 position, float duration, int owner = 0)
     {
         duration = Mathf.Max(0.3f, duration);
+        CancelDelayed(owner);
         Play(Kind.MagOut, position);
-        PlayDelayed(Kind.MagIn, position, duration * 0.52f);
-        PlayDelayed(Kind.SlideRack, position, Mathf.Max(duration * 0.52f + 0.12f, duration - 0.3f));
+        PlayDelayed(Kind.MagIn, position, duration * 0.52f, 1f, owner);
+        PlayDelayed(Kind.SlideRack, position, Mathf.Max(duration * 0.52f + 0.12f, duration - 0.3f), 1f, owner);
     }
 
     /// <summary>Nhịp nạp đạn Shotgun: nhét từng viên hoặc kéo bơm.</summary>
-    public static void PlayShotgunStage(bool rack, Vector3 position, float duration)
+    public static void PlayShotgunStage(bool rack, Vector3 position, float duration, int owner = 0)
     {
+        // Mỗi bước chỉ một âm: bỏ âm còn chờ của bước trước (không chồng tiếng).
+        CancelDelayed(owner);
+
         if (rack)
-            PlayDelayed(Kind.PumpRack, position, Mathf.Max(0f, duration * 0.2f));
+            PlayDelayed(Kind.PumpRack, position, Mathf.Max(0f, duration * 0.2f), 1f, owner);
         else
-            PlayDelayed(Kind.ShellInsert, position, Mathf.Max(0f, duration * 0.45f));
+            PlayDelayed(Kind.ShellInsert, position, Mathf.Max(0f, duration * 0.45f), 1f, owner);
     }
 
     private const int SampleRate = 22050;

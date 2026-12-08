@@ -262,6 +262,21 @@ public class ZimboProjectile : MonoBehaviour
 
         impactDeathVariant =
             weapon.ResolveDeathVariant();
+
+        // Đạn chùm (Shotgun): gần thì mạnh hơn, xa thì yếu dần.
+        pelletFalloff = weapon.projectilesPerShot > 1;
+    }
+
+    // Sát thương theo khoảng cách cho đạn chùm: x1.4 sát nòng → x0.6 cuối tầm.
+    private bool pelletFalloff;
+
+    private float DamageAtDistance()
+    {
+        if (!pelletFalloff || maxDistance <= 0.01f)
+            return impactDamage;
+
+        float t = Mathf.Clamp01(traveledDistance / maxDistance);
+        return impactDamage * Mathf.Lerp(1.4f, 0.6f, t * t);
     }
 
     /// <summary>
@@ -426,7 +441,7 @@ public class ZimboProjectile : MonoBehaviour
             if (health)
             {
                 health.TakeDamage(
-                    impactDamage,
+                    DamageAtDistance(),
                     moveDirection,
                     impactKnockbackForce,
                     impactDeathVariant

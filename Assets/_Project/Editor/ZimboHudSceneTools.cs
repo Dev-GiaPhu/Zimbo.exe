@@ -17,7 +17,7 @@ public static class ZimboHudSceneTools
 {
     private const string ScenePath = "Assets/_Project/Scenes/ZimboOnlineWorld.unity";
     private const string StyleAssetPath = "Assets/_Project/Data/UI/ZimboGameMenuStyle.asset";
-    private const string SessionKey = "Zimbo.HUD.SceneSetup.v4";
+    private const string SessionKey = "Zimbo.HUD.SceneSetup.v5";
 
     static ZimboHudSceneTools()
     {
@@ -150,6 +150,16 @@ public static class ZimboHudSceneTools
             // Thẻ nâng cấp: thêm icon / độ hiếm vào HUD đã có (không đổi vị trí người dùng chỉnh).
             foreach (GameObject root in scene.GetRootGameObjects())
             {
+                // Máy bán hàng: nâng bố cục hàng (giá bị cắt, nút Buy lệch) một lần theo phiên bản.
+                foreach (ZimboVendingMachineUI vending in root.GetComponentsInChildren<ZimboVendingMachineUI>(true))
+                {
+                    if (vending.UpgradeLayout())
+                    {
+                        EditorUtility.SetDirty(vending);
+                        changed = true;
+                    }
+                }
+
                 foreach (ZimboProgressionHUD progression in root.GetComponentsInChildren<ZimboProgressionHUD>(true))
                 {
                     if (progression.EnsureCardExtras())

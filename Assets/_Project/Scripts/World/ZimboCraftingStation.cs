@@ -34,6 +34,8 @@ public sealed class ZimboCraftingStation : MonoBehaviour
     public string DisplayName => displayName;
     public float UseRadius => useRadius;
 
+    public static IReadOnlyList<ZimboCraftingStation> Active => active;
+
     private void Awake()
     {
         if (cubeMaterial && BuildBlockModel())

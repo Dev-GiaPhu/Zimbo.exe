@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Gợi ý phím tương tác nổi phía trên mục tiêu gần nhất:
-/// "[F] Pick up Bandage x2", "[F] Open Supply Chest".
+/// "[E] Pick up Bandage x2", "[E] Open Supply Chest".
 ///
 /// - Chỉ đọc dữ liệu phía Client (Player cục bộ), không gửi
 ///   gì lên Server. Cùng thứ tự ưu tiên với phím tương tác:
@@ -177,67 +177,74 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
             return false;
         }
 
-        ZimboWorldItem item = pickup.NearestItem;
+        ZimboInteractionTargeting.Target chosen = ZimboInteractionTargeting.Resolve(pickup);
 
-        if (item && item.IsAvailable)
+        if (!chosen.IsValid)
+            return false;
+
+        switch (chosen.kind)
         {
-            string name = item.TryGetDefinition(out ZimboItemDefinition definition) &&
-                          definition &&
-                          !string.IsNullOrWhiteSpace(definition.DisplayName)
-                ? definition.DisplayName
-                : "Item";
+            case ZimboInteractionTargeting.Kind.Item:
+            {
+                ZimboWorldItem item = (ZimboWorldItem)chosen.obj;
+                string name = item.TryGetDefinition(out ZimboItemDefinition definition) &&
+                              definition &&
+                              !string.IsNullOrWhiteSpace(definition.DisplayName)
+                    ? definition.DisplayName
+                    : "Item";
 
-            string amount = item.Amount > 1 ? " x" + item.Amount : string.Empty;
+                string amount = item.Amount > 1 ? " x" + item.Amount : string.Empty;
 
-            target = item;
-            worldPosition = item.transform.position + Vector3.up * (worldHeight * 0.6f);
-            action = "Pick up " + Highlight(name) + amount;
-            return true;
-        }
+                target = item;
+                worldPosition = item.transform.position + Vector3.up * (worldHeight * 0.6f);
+                action = "Pick up " + Highlight(name) + amount;
+                return true;
+            }
 
-        ZimboLootContainer container = ZimboLootContainer.FindNearestOpenable(
-            pickup.transform.position,
-            pickup.PickupRadius);
+            case ZimboInteractionTargeting.Kind.Container:
+            {
+                ZimboLootContainer container = (ZimboLootContainer)chosen.obj;
+                Vector3 top = container.transform.position;
+                top.y = container.TopHeight();
 
-        if (container)
-        {
-            target = container;
-            worldPosition = container.transform.position + Vector3.up * worldHeight;
-            action = "Open " + Highlight(container.DisplayName);
-            return true;
-        }
+                target = container;
+                worldPosition = top + Vector3.up * (worldHeight * 0.45f);
+                action = "Open " + Highlight(container.DisplayName);
+                return true;
+            }
 
-        ZimboCraftingStation station = ZimboCraftingStation.FindNearest(pickup.transform.position);
+            case ZimboInteractionTargeting.Kind.Station:
+            {
+                ZimboCraftingStation station = (ZimboCraftingStation)chosen.obj;
+                target = station;
+                worldPosition = station.transform.position + Vector3.up * worldHeight;
+                action = "Use " + Highlight(station.DisplayName);
+                return true;
+            }
 
-        if (station)
-        {
-            target = station;
-            worldPosition = station.transform.position + Vector3.up * worldHeight;
-            action = "Use " + Highlight(station.DisplayName);
-            return true;
-        }
+            case ZimboInteractionTargeting.Kind.Gate:
+            {
+                ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
 
-        ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
-        int gate = structures ? structures.FindGateNear(pickup.transform.position) : -1;
+                if (!structures)
+                    return false;
 
-        if (gate >= 0)
-        {
-            target = structures;
-            worldPosition = structures.StructurePosition(gate) + Vector3.up * (worldHeight + 0.6f);
-            action = (structures.IsGateOpen(gate) ? "Close " : "Open ") + Highlight("Gate");
-            return true;
-        }
+                target = structures;
+                worldPosition = structures.StructurePosition(chosen.gateId) + Vector3.up * (worldHeight + 0.6f);
+                action = (structures.IsGateOpen(chosen.gateId) ? "Close " : "Open ") + Highlight("Gate");
+                return true;
+            }
 
-        ZimboVendingMachine machine = ZimboVendingMachine.FindNearest(pickup.transform.position);
-
-        if (machine)
-        {
-            target = machine;
-            worldPosition = machine.transform.position + Vector3.up * (worldHeight + 0.8f);
-            action = machine.IsEmpty
-                ? "Use " + Highlight("Vending Machine") + " (empty)"
-                : "Shop " + Highlight("Vending Machine");
-            return true;
+            case ZimboInteractionTargeting.Kind.Vending:
+            {
+                ZimboVendingMachine machine = (ZimboVendingMachine)chosen.obj;
+                target = machine;
+                worldPosition = machine.transform.position + Vector3.up * (worldHeight + 0.8f);
+                action = machine.IsEmpty
+                    ? "Use " + Highlight("Vending Machine") + " (empty)"
+                    : "Shop " + Highlight("Vending Machine");
+                return true;
+            }
         }
 
         return false;
@@ -351,7 +358,7 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
         badgeLayout.preferredWidth = 52f;
         badgeLayout.preferredHeight = 52f;
 
-        TMP_Text key = CreateLabel(ui, (RectTransform)badge.transform, "F", style.bodyFontSize * 0.85f, style.textHoverColor);
+        TMP_Text key = CreateLabel(ui, (RectTransform)badge.transform, "E", style.bodyFontSize * 0.85f, style.textHoverColor);
         RectTransform keyRect = key.rectTransform;
         keyRect.anchorMin = Vector2.zero;
         keyRect.anchorMax = Vector2.one;

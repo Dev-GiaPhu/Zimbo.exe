@@ -346,6 +346,32 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         return best;
     }
 
+    /// <summary>Mọi cổng có thể bấm mở từ điểm này (dùng cho chọn mục tiêu tương tác).</summary>
+    public void CollectGatesNear(Vector3 point, List<int> results)
+    {
+        results.Clear();
+
+        foreach (Live live in structures.Values)
+        {
+            if (!live.isGate)
+                continue;
+
+            ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
+
+            if (piece != null &&
+                InsideFootprint(point, live.data.position, RotationOf(live.data.rotation), piece.footprint, gateOpenRadius - 0.3f))
+            {
+                results.Add(live.data.id);
+            }
+        }
+    }
+
+    /// <summary>GameObject hiển thị của công trình (để bỏ qua khi kiểm tra tầm nhìn).</summary>
+    public GameObject StructureInstance(int id)
+    {
+        return structures.TryGetValue(id, out Live live) ? live.instance : null;
+    }
+
     public bool IsGateOpen(int id)
     {
         return structures.TryGetValue(id, out Live live) && live.data.open;

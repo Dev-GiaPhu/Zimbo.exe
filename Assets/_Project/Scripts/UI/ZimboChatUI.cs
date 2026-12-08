@@ -39,6 +39,10 @@ public sealed class ZimboChatUI : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float typingBackgroundAlpha = 0.55f;
 
+    [Tooltip("Độ đậm ô nhập khi không gõ (vẫn thấy chỗ gõ).")]
+    [Range(0f, 1f)]
+    [SerializeField] private float idleInputAlpha = 0.35f;
+
     [Header("3. Màu")]
     [SerializeField] private Color messageColor = new Color(0.95f, 0.95f, 0.92f);
     [SerializeField] private Color systemColor = new Color(0.75f, 0.8f, 0.9f);
@@ -140,6 +144,12 @@ public sealed class ZimboChatUI : MonoBehaviour
             if (logText && logText.enabled)
                 logText.enabled = false;
 
+            if (inputGroup && inputGroup.alpha > 0f)
+            {
+                inputGroup.alpha = 0f;
+                inputGroup.blocksRaycasts = false;
+            }
+
             return;
         }
 
@@ -150,6 +160,15 @@ public sealed class ZimboChatUI : MonoBehaviour
         }
 
         HandleKeys();
+
+        if (inputGroup)
+        {
+            float target = typing ? 1f : idleInputAlpha;
+            inputGroup.blocksRaycasts = true;
+
+            if (!Mathf.Approximately(inputGroup.alpha, target))
+                inputGroup.alpha = Mathf.MoveTowards(inputGroup.alpha, target, Time.unscaledDeltaTime * 5f);
+        }
 
         refreshTimer -= Time.unscaledDeltaTime;
 
@@ -172,7 +191,8 @@ public sealed class ZimboChatUI : MonoBehaviour
 
         if (!typing)
         {
-            if (enter && !ZimboInputBindings.GameplayInputBlocked)
+            // Bấm Enter, hoặc bấm chuột vào ô nhập mờ.
+            if ((enter && !ZimboInputBindings.GameplayInputBlocked) || (input && input.isFocused))
                 SetTyping(true);
 
             return;
@@ -226,9 +246,9 @@ public sealed class ZimboChatUI : MonoBehaviour
 
         if (inputGroup)
         {
-            inputGroup.alpha = value ? 1f : 0f;
-            inputGroup.blocksRaycasts = value;
-            inputGroup.interactable = value;
+            // Không gõ: ô nhập vẫn hiện mờ để biết chỗ gõ; độ mờ chuyển mượt trong Update.
+            inputGroup.blocksRaycasts = true;
+            inputGroup.interactable = true;
         }
 
         if (input)
