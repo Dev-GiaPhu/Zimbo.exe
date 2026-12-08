@@ -656,8 +656,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         // Khóa toàn bộ Combat trong lúc kéo vật phẩm
         // hoặc chờ giao dịch với Server hoàn tất.
         //
-        // Không dùng inventoryOpen làm điều kiện khóa.
-        if (dragging || transferPending)
+        // UIT-DF-15: túi đang mở thì không bắn dù chuột ở ngoài khung.
+        if (inventoryOpen || dragging || transferPending)
         {
             return true;
         }
@@ -899,6 +899,12 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
     {
         if (!inventory || !inventory.IsSpawned)
             return;
+
+        if (hasSource && !dragging && !sourceNearby &&
+            dragGhost && dragGhost.gameObject.activeSelf)
+        {
+            FollowPointer();
+        }
 
         // Nếu Player chết khi đang quản lý vật phẩm,
         // đóng Inventory và hủy thao tác kéo hiện tại.
@@ -1300,6 +1306,22 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             );
         }
 
+        // UIT-DF-21: nhấc bằng click (chưa kéo) cũng ẩn phần đang cầm ở ô nguồn.
+        if (!dragging &&
+            hasSource &&
+            !sourceNearby &&
+            !transferPending &&
+            sourceHotbar == isHotbar &&
+            sourceIndex == index)
+        {
+            return SubtractVisualAmount(
+                stack,
+                splitMode
+                    ? (stack.Amount + 1) / 2
+                    : stack.Amount
+            );
+        }
+
         if (transferPending &&
             pendingSourceHotbar == isHotbar &&
             pendingSourceIndex == index &&
@@ -1656,7 +1678,10 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             CancelInteraction();
 
             if (!stack.IsEmpty && stack.Amount > 1)
+            {
                 SetSource(isHotbar, index, true);
+                ShowCarriedGhost();
+            }
 
             Refresh();
             return;
@@ -1675,9 +1700,72 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         }
 
         if (!stack.IsEmpty)
+        {
             SetSource(isHotbar, index, false);
+            ShowCarriedGhost();
+        }
 
         Refresh();
+    }
+
+    // Item đang cầm bằng click: icon bám theo con trỏ như kéo.
+    private void ShowCarriedGhost()
+    {
+        if (!hasSource || sourceNearby || dragging || !inventory)
+            return;
+
+        ZimboItemStack stack =
+            inventory.GetSlot(sourceHotbar, sourceIndex);
+
+        if (stack.IsEmpty)
+            return;
+
+        int amount = splitMode
+            ? (stack.Amount + 1) / 2
+            : stack.Amount;
+
+        if (dragIcon)
+        {
+            ZimboItemDefinition definition = GetDefinition(stack);
+            dragIcon.sprite = definition ? definition.Icon : null;
+            dragIcon.enabled = dragIcon.sprite != null;
+        }
+
+        if (dragAmount)
+            dragAmount.text = amount > 1 ? "x" + amount : "";
+
+        if (dragGhost)
+        {
+            dragGhost.gameObject.SetActive(true);
+            dragGhost.SetAsLastSibling();
+            FollowPointer();
+        }
+    }
+
+    private void FollowPointer()
+    {
+        if (!dragGhost || Mouse.current == null)
+            return;
+
+        RectTransform parent = dragGhost.parent as RectTransform;
+        Canvas canvas = dragGhost.GetComponentInParent<Canvas>();
+
+        if (!parent)
+            return;
+
+        Camera cam = canvas &&
+            canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? canvas.worldCamera
+                : null;
+
+        if (RectTransformUtility.ScreenPointToWorldPointInRectangle(
+                parent,
+                Mouse.current.position.ReadValue(),
+                cam,
+                out Vector3 position))
+        {
+            dragGhost.position = position;
+        }
     }
 
     private void SetSource(

@@ -319,6 +319,56 @@ public class PlayerEquipmentVisual : MonoBehaviour
         {
             EquipSlot(4);
         }
+        else
+        {
+            HandleScrollHotbar();
+        }
+    }
+
+    // UT-DF-PS40: con lăn chuột đổi ô Hotbar (vòng 1..4).
+    // Bỏ qua khi mở túi hoặc đang ở Build Mode (cuộn đổi khối).
+    private void HandleScrollHotbar()
+    {
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null ||
+            ZimboOnlinePlayerBuilder.LocalBuildModeActive)
+        {
+            return;
+        }
+
+        ZimboOnlineInventoryUI ui = ZimboOnlineInventoryUI.LocalInstance;
+
+        if (ui && ui.IsInventoryOpen)
+            return;
+
+        float scroll = mouse.scroll.ReadValue().y;
+
+        if (Mathf.Abs(scroll) < 0.01f)
+            return;
+
+        int current = 1;
+
+        if (onlineBridge)
+        {
+            ZimboOnlineInventory inv =
+                onlineBridge.GetComponent<ZimboOnlineInventory>();
+
+            if (inv)
+                current = inv.SelectedHotbar + 1;
+        }
+        else
+        {
+            current = Mathf.Clamp(selectedSlot, 1, 4);
+        }
+
+        // Cuộn lên = ô trước, cuộn xuống = ô sau.
+        int next = current + (scroll > 0f ? -1 : 1);
+
+        if (next < 1) next = 4;
+        if (next > 4) next = 1;
+
+        EquipSlot(next);
     }
 
     /// <summary>
