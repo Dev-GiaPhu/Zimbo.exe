@@ -21,8 +21,9 @@ using UnityEngine;
 /// </summary>
 public static class ZimboRelayService
 {
-    // dtls: mã hóa, chạy trên PC. (wss chỉ cho bản Web.)
-    private const string ConnectionType = "dtls";
+    // udp: không qua lớp DTLS/TLS. Trên Mac, Burst không biên dịch được
+    // callback UnityTLS (DTLSLayer) nên StartHost lỗi; Relay UDP vẫn đi qua Internet.
+    private const string ConnectionType = "udp";
 
     public struct HostAllocation
     {

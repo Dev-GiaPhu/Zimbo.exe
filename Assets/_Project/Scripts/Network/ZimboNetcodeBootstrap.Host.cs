@@ -126,7 +126,36 @@ public sealed partial class ZimboNetcodeBootstrap
         shutdownRequestedForReconnect = false;
         reconnectAttempts = 0;
 
-        if (!networkManager.StartHost())
+        bool started = networkManager.StartHost();
+
+        // Relay cấp phát được nhưng Transport không khởi động được
+        // (xem Console): tắt phiên lỗi rồi mở lại World ở chế độ LAN.
+        if (!started && UsesRelay)
+        {
+            Debug.LogWarning("[Zimbo Netcode] StartHost qua Relay thất bại, thử lại ở chế độ LAN.", this);
+
+            if (networkManager.IsListening || networkManager.ShutdownInProgress)
+                networkManager.Shutdown();
+
+            float waitUntil = Time.realtimeSinceStartup + 3f;
+
+            while (networkManager.ShutdownInProgress && Time.realtimeSinceStartup < waitUntil)
+                await System.Threading.Tasks.Task.Yield();
+
+            UsesRelay = false;
+            JoinCode = string.Empty;
+            transport.SetConnectionData("127.0.0.1", lanPort, serverListenAddress);
+
+            started = networkManager.StartHost();
+
+            if (started)
+            {
+                result.fellBackToLan = true;
+                result.relayError = "Online play could not start (Relay transport error).";
+            }
+        }
+
+        if (!started)
         {
             return Fail(
                 result,
