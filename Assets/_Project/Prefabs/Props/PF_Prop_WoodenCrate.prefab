@@ -87,6 +87,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sourceId: 
   logLootSource: 0
+  respawnMinutes: 0
   lootTable: {fileID: 11400000, guid: cbc1403dddc9bf94f88f6821fecfb476, type: 2}
   accessMode: 0
   maxHealth: 25

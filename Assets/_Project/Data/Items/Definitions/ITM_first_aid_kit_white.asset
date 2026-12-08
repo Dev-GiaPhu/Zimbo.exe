@@ -18,3 +18,12 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: eb10ab38819cd46dea8fc61505f43676, type: 3}
   description: Emergency medical supplies.
   weaponData: {fileID: 0}
+  ammoType: 0
+  ammoStackLimit: 25
+  healAmount: 50
+  hungerRestore: 0
+  thirstRestore: 0
+  foodHealAmount: 0
+  useTime: 1.5
+  isCurrency: 0
+  isUpgradeCard: 0

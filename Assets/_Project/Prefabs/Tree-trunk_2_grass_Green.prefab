@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 926515808776230555}
   - component: {fileID: 8594501505935600342}
+  - component: {fileID: 6089506437831030287}
   m_Layer: 0
   m_Name: Tree-trunk_2_grass_Green
   m_TagString: Untagged
@@ -55,6 +56,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.9957825, y: 0.63850695, z: 0.4539551}
   m_Center: {x: 0.0028751493, y: 0.23487863, z: 0}
+--- !u!114 &6089506437831030287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1972034030042749163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5dd38256f671ce49a5464649da8d291, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sourceId: 
+  logLootSource: 0
+  respawnMinutes: 10
+  lootTable: {fileID: 11400000, guid: d5ed334ea471b4bd980da2e7582dbeb9, type: 2}
+  accessMode: 0
+  maxHealth: 25
+  interactionPadding: 0.4
+  lootLaunchPoint: {fileID: 0}
+  fallbackRingRadius: 1.5978913
+  hideWhenBroken: []
+  showWhenBroken: []
+  hideWhenOpened: []
+  showWhenOpened: []
+  displayName: Tree Stump
+  debrisColors:
+  - {r: 0.36862746, g: 0.23137255, b: 0.13333334, a: 1}
+  - {r: 0.24705882, g: 0.47843137, b: 0.18039216, a: 1}
+  - {r: 0.37254903, g: 0.627451, b: 0.24313726, a: 1}
+  debrisCount: 16
+  breakShake: 0.3
 --- !u!1 &2347412395517962547
 GameObject:
   m_ObjectHideFlags: 0

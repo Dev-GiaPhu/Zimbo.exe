@@ -1518,7 +1518,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 816, y: 0}
-  m_SizeDelta: {x: 88, y: -120}
+  m_SizeDelta: {x: 88, y: -70}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &4994595769196872951
 CanvasRenderer:
@@ -4653,7 +4653,7 @@ MonoBehaviour:
   damageText: {fileID: 4309824464073134626}
   magazineText: {fileID: 4783453661652712090}
   fireRateText: {fileID: 4100697900788860398}
-  boldValues: 1
+  boldValues: 0
   rifleAmmoLabel: Rifle Ammo
   pistolAmmoLabel: Pistol Ammo
   shotgunAmmoLabel: Shotgun Shell
@@ -12553,7 +12553,7 @@ MonoBehaviour:
   m_ChildAlignment: 6
   m_Spacing: 25
   m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 0
+  m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
@@ -15762,8 +15762,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 50, y: -50}
-  m_SizeDelta: {x: -100, y: -500}
+  m_AnchoredPosition: {x: 100, y: -200}
+  m_SizeDelta: {x: -150, y: -600}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &5397917358731510354
 GameObject:
@@ -20406,11 +20406,8 @@ MonoBehaviour:
   dragIcon: {fileID: 2662328745800161482}
   dragAmount: {fileID: 6805609296946892393}
   transferVisualTimeout: 1.5
-  toggleKey: 3
   cancelDragKey: 60
   enableDragDropToWorld: 1
-  dropKey: 31
-  dropStackModifier: 55
 --- !u!114 &4599909005619134476
 MonoBehaviour:
   m_ObjectHideFlags: 0

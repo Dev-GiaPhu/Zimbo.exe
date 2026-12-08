@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d54608855a887b54a71ca4fa36869ac0, type: 3}
+  m_Name: ITM_water_bottle
+  m_EditorClassIdentifier: 
+  itemId: consumable.water_bottle
+  displayName: Water Bottle
+  category: 3
+  icon: {fileID: 21300000, guid: 2e42fa651f6624a8db1affe6e5d81fd4, type: 3}
+  description: Clean drinking water.
+  weaponData: {fileID: 0}
+  ammoType: 0
+  ammoStackLimit: 25
+  healAmount: 0
+  hungerRestore: 0
+  thirstRestore: 45
+  foodHealAmount: 5
+  useTime: 1.5
+  isCurrency: 0
+  isUpgradeCard: 0

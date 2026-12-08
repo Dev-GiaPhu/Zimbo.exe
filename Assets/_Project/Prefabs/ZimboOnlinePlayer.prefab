@@ -678,6 +678,9 @@ GameObject:
   - component: {fileID: 1414310281874262821}
   - component: {fileID: -2868794657399592822}
   - component: {fileID: 5285880124204327790}
+  - component: {fileID: 5248208331295128849}
+  - component: {fileID: 656941158681060099}
+  - component: {fileID: 3656738872155788306}
   m_Layer: 0
   m_Name: ZimboOnlinePlayer
   m_TagString: Untagged
@@ -941,7 +944,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 1629736453
+  GlobalObjectIdHash: 3440255852
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1026,6 +1029,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   enableReload: 1
+  consumeInventoryAmmo: 1
   clientInputRate: 20
   maxAcceptedInputsPerSecond: 40
   inputTimeoutSeconds: 0.3
@@ -1085,8 +1089,135 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   inventory: {fileID: -2868794657399592822}
   playerHealth: {fileID: 1414310281874262821}
-  pickupKey: 20
   pickupRadius: 2
   pickupCooldown: 0.15
   showPickupRadius: 1
   logPickup: 1
+--- !u!114 &5248208331295128849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c3c2b7867e64e7aa776c22aec6daaff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHunger: 100
+  maxThirst: 100
+  hungerDrainPerMinute: 1.5
+  thirstDrainPerMinute: 2.2
+  starvationDamagePerSecond: 1
+  starvationSpeedMultiplier: 0.7
+  startStatRatio: 1
+  respawnStatRatio: 0.6
+  usingSpeedMultiplier: 0.5
+  reviveWindowSeconds: 5
+  reviveCost: 100
+  reviveHealthRatio: 0.5
+  autoRespawnSeconds: 20
+  respawnMinDistance: 45
+  respawnMaxDistance: 90
+  dropScatterRadius: 1.2
+  recordInterval: 3
+--- !u!114 &656941158681060099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ed33b75924c4510b8a10e69fcb12d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  validColor: {r: 0.4, g: 1, b: 0.5, a: 0.45}
+  invalidColor: {r: 1, g: 0.3, b: 0.25, a: 0.45}
+--- !u!114 &3656738872155788306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690839421359051745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d48397e9faac4c19ba5a1179e2b831b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  xpBase: 20
+  xpGrowth: 1.25
+  maxLevel: 99
+  baseMagnetRadius: 3.5
+  cardsOffered: 3
+  cards:
+  - id: dmg
+    title: Hollow Points
+    description: +{0}% damage
+    stat: 0
+    valuePerStack: 0.12
+    maxStacks: 8
+    weight: 10
+    color: {r: 1, g: 0.4, b: 0.3, a: 1}
+  - id: rate
+    title: Trigger Discipline
+    description: +{0}% fire rate
+    stat: 1
+    valuePerStack: 0.1
+    maxStacks: 6
+    weight: 9
+    color: {r: 1, g: 0.75, b: 0.3, a: 1}
+  - id: reload
+    title: Speed Loader
+    description: +{0}% reload speed
+    stat: 2
+    valuePerStack: 0.15
+    maxStacks: 5
+    weight: 8
+    color: {r: 0.95, g: 0.9, b: 0.4, a: 1}
+  - id: move
+    title: Light Feet
+    description: +{0}% move speed
+    stat: 3
+    valuePerStack: 0.07
+    maxStacks: 5
+    weight: 9
+    color: {r: 0.45, g: 0.9, b: 1, a: 1}
+  - id: hp
+    title: Thick Skin
+    description: +{0}% max HP
+    stat: 4
+    valuePerStack: 0.15
+    maxStacks: 6
+    weight: 10
+    color: {r: 0.4, g: 1, b: 0.45, a: 1}
+  - id: regen
+    title: Second Wind
+    description: Regenerate {0} HP/s
+    stat: 5
+    valuePerStack: 0.3
+    maxStacks: 5
+    weight: 6
+    color: {r: 0.55, g: 1, b: 0.7, a: 1}
+  - id: magnet
+    title: Scavenger
+    description: +{0}% XP pickup range
+    stat: 6
+    valuePerStack: 0.3
+    maxStacks: 4
+    weight: 7
+    color: {r: 0.7, g: 0.55, b: 1, a: 1}
+  - id: drain
+    title: Iron Stomach
+    description: -{0}% hunger & thirst drain
+    stat: 7
+    valuePerStack: 0.12
+    maxStacks: 4
+    weight: 6
+    color: {r: 1, g: 0.6, b: 0.85, a: 1}

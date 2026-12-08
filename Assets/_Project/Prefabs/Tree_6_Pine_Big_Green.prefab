@@ -97,6 +97,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5829205143887715039}
   - component: {fileID: 937581310062315869}
+  - component: {fileID: 8758308590284786050}
   m_Layer: 0
   m_Name: Tree_6_Pine_Big_Green
   m_TagString: Untagged
@@ -142,6 +143,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.67562413, y: 1.0096143, z: 0.44515407}
   m_Center: {x: -0.07011855, y: 0.42043233, z: 0}
+--- !u!114 &8758308590284786050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114024905929188173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5dd38256f671ce49a5464649da8d291, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sourceId: 
+  logLootSource: 0
+  respawnMinutes: 10
+  lootTable: {fileID: 11400000, guid: d5ed334ea471b4bd980da2e7582dbeb9, type: 2}
+  accessMode: 0
+  maxHealth: 45
+  interactionPadding: 0.4
+  lootLaunchPoint: {fileID: 0}
+  fallbackRingRadius: 0.9378121
+  hideWhenBroken: []
+  showWhenBroken: []
+  hideWhenOpened: []
+  showWhenOpened: []
+  displayName: Tree
+  debrisColors:
+  - {r: 0.36862746, g: 0.23137255, b: 0.13333334, a: 1}
+  - {r: 0.24705882, g: 0.47843137, b: 0.18039216, a: 1}
+  - {r: 0.37254903, g: 0.627451, b: 0.24313726, a: 1}
+  debrisCount: 16
+  breakShake: 0.3
 --- !u!1 &2137167286037923674
 GameObject:
   m_ObjectHideFlags: 0

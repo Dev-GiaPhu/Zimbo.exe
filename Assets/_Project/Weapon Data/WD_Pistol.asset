@@ -28,6 +28,7 @@ MonoBehaviour:
   fireRate: 4
   magazineSize: 12
   reloadTime: 1
+  ammoType: 2
   projectilesPerShot: 1
   spreadAngle: 2
   projectileRange: 14
