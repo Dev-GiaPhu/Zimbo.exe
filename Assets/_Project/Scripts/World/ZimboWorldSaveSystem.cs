@@ -297,6 +297,10 @@ public class ZimboWorldSaveSystem : MonoBehaviour
         if (autoSaveIntervalSeconds <= 0f)
             return;
 
+        // Scene cũ có thể vẫn để 120 giây: luôn lưu tối đa mỗi 30 giây
+        // để tắt game đột ngột (crash, tắt máy) mất ít tiến trình nhất.
+        float interval = Mathf.Min(autoSaveIntervalSeconds, MaxAutoSaveInterval);
+
         autoSaveTimer += Time.unscaledDeltaTime;
 
         // Lưu sớm sau thay đổi quan trọng (xây/phá, mua bán...), gộp nhiều thay đổi liền nhau.
@@ -311,12 +315,14 @@ public class ZimboWorldSaveSystem : MonoBehaviour
             }
         }
 
-        if (autoSaveTimer >= autoSaveIntervalSeconds)
+        if (autoSaveTimer >= interval)
         {
             if (SaveNow())
                 autoSaveTimer = 0f;
         }
     }
+
+    private const float MaxAutoSaveInterval = 30f;
 
     private float pendingSoonSave = -1f;
 
@@ -2098,6 +2104,13 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     private void OnApplicationQuit()
     {
         if (saveOnExit)
+            SaveNow();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        // Chuyển cửa sổ (Alt+Tab) cũng lưu: phòng trường hợp tắt game từ Task Manager.
+        if (!focused && saveOnExit && IsReady)
             SaveNow();
     }
 

@@ -219,7 +219,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
         buildText.text =
             "<color=#E3F57A>BUILD</color>   " + name + "  <color=#" + (count > 0 ? "8CFF8C" : "FF7066") + ">x" + count + "</color>" +
-            "\n<size=70%>[LMB] Place   [Scroll] Change   [" + rotate + "] Rotate   [RMB] Remove   [" + exit + "] Exit</size>";
+            "\n<size=70%>[LMB] Place   [Right Panel] Choose   [" + rotate + "] Rotate   [RMB] Remove   [" + exit + "] Exit</size>";
     }
 
     private void OnFeedback(bool success, string message)

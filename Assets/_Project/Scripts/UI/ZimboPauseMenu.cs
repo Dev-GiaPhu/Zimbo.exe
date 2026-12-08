@@ -563,6 +563,13 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         bool isServer = network && network.IsServer;
         bool isHost = network && network.IsHost;
 
+        // Menu tạm dừng: đóng mọi bảng đang mở để không chồng lên nhau.
+        ZimboPanelGroup.CloseCurrent();
+
+        // Mở menu tạm dừng là lúc dễ thoát game nhất: lưu luôn.
+        if (isServer && ZimboWorldSaveSystem.Instance && ZimboWorldSaveSystem.Instance.IsReady)
+            ZimboWorldSaveSystem.Instance.SaveNow();
+
         inviteButton.gameObject.SetActive(isHost);
         saveButton.gameObject.SetActive(isServer);
 

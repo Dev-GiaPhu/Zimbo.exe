@@ -999,7 +999,17 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
             return;
         }
 
+        bool changed = inventoryOpen != open;
         inventoryOpen = open;
+
+        // Chỉ một bảng lớn mở cùng lúc.
+        if (changed && inventory.IsOwner)
+        {
+            if (open)
+                ZimboPanelGroup.Opened(this, () => SetInventoryOpen(false));
+            else
+                ZimboPanelGroup.Closed(this);
+        }
 
         // Đóng Inventory trong lúc kéo:
         // hủy kéo và khôi phục vũ khí nếu hợp lệ.

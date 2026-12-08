@@ -124,6 +124,7 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
 
         machine = target;
         open = true;
+        ZimboPanelGroup.Opened(this, Close);
         openedFrame = Time.frameCount;
         refreshTimer = 0f;
         statusTimer = 0f;
@@ -149,6 +150,7 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
 
         open = false;
         machine = null;
+        ZimboPanelGroup.Closed(this);
         closedFrame = Time.frameCount;
 
         if (blockPushed)

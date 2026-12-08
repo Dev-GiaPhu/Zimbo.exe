@@ -364,8 +364,17 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
     private void SetBuildMode(bool active)
     {
+        bool changed = buildMode != active;
         buildMode = active;
         LocalBuildModeActive = active && IsOwner;
+
+        if (changed && IsOwner)
+        {
+            if (active)
+                ZimboPanelGroup.Opened(this, () => SetBuildMode(false));
+            else
+                ZimboPanelGroup.Closed(this);
+        }
 
         if (!active && ghost)
         {
@@ -373,6 +382,19 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             ghost = null;
             ghostPiece = -1;
         }
+    }
+
+    /// <summary>Chọn công trình từ bảng chọn (click thay cho lăn chuột).</summary>
+    public void SelectPiece(int pieceIndex)
+    {
+        ZimboOnlineStructureStore store = ZimboOnlineStructureStore.Instance;
+        ZimboBuildCatalog catalog = store ? store.Catalog : null;
+
+        if (!catalog || pieceIndex < 0 || pieceIndex >= catalog.Pieces.Count)
+            return;
+
+        selectedPiece = pieceIndex;
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Click);
     }
 
     public int CountFor(int pieceIndex)
@@ -432,7 +454,7 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
         // Không đặt khi con trỏ đang trên giao diện.
         ZimboOnlineInventoryUI ui = ZimboOnlineInventoryUI.LocalInstance;
-        bool overUi = ui && ui.BlocksCombatInput();
+        bool overUi = (ui && ui.BlocksCombatInput()) || ZimboBuildPalette.PointerOver;
 
         if (mouse == null || overUi)
             return;

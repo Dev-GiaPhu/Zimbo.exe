@@ -216,7 +216,16 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
 
     private void SetOpen(bool value)
     {
+        bool changed = open != value;
         open = value;
+
+        if (changed)
+        {
+            if (value)
+                ZimboPanelGroup.Opened(this, Close);
+            else
+                ZimboPanelGroup.Closed(this);
+        }
 
         if (open && !blockPushed)
         {

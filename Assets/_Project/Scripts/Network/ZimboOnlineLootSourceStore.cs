@@ -441,8 +441,11 @@ public sealed class ZimboOnlineLootSourceStore :
 
         CopySources();
 
-        foreach (ZimboLootSourceBase source in sourceBuffer)
+        // Duyệt theo chỉ số: áp trạng thái có thể gọi lại CopySources (đổi danh sách giữa chừng).
+        for (int index = 0; index < sourceBuffer.Count; index++)
         {
+            ZimboLootSourceBase source = sourceBuffer[index];
+
             if (!source || !source.isActiveAndEnabled)
                 continue;
 
