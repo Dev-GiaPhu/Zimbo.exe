@@ -205,9 +205,9 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
         accessMode == AccessMode.Open ||
         accessMode == AccessMode.OpenOrBreak;
 
-    public bool CanBeBroken =>
-        accessMode == AccessMode.Break ||
-        accessMode == AccessMode.OpenOrBreak;
+    // Mọi vật chứa đều phá được (kể cả loại chỉ mở bằng phím):
+    // thế giới sinh tồn, cái gì cũng đập được.
+    public bool CanBeBroken => true;
 
     public float InteractionPadding => interactionPadding;
 

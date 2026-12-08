@@ -101,7 +101,7 @@ public sealed class ZimboHeldItemVisual : MonoBehaviour
 
         float t = Time.time;
         Vector3 position = transform.position +
-                           Vector3.up * (0.42f + Mathf.Sin(t * 3.1f) * 0.012f) +
+                           Vector3.up * (0.3f + Mathf.Sin(t * 3.1f) * 0.012f) +
                            aim * 0.3f +
                            smoothedSide * 0.24f;
 
@@ -112,7 +112,7 @@ public sealed class ZimboHeldItemVisual : MonoBehaviour
             // Đưa lên miệng và lắc nhẹ như đang ăn / uống / băng bó.
             float progress = survival.UseProgress01;
             float lift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress * 4f));
-            position += Vector3.up * (0.28f * lift) - aim * (0.12f * lift) - smoothedSide * (0.14f * lift);
+            position += Vector3.up * (0.4f * lift) - aim * (0.12f * lift) - smoothedSide * (0.14f * lift);
             rotation *= Quaternion.Euler(-35f * lift + Mathf.Sin(t * 14f) * 9f * lift, 0f, Mathf.Sin(t * 9f) * 6f * lift);
         }
 

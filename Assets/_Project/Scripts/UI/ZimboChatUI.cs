@@ -283,6 +283,15 @@ public sealed class ZimboChatUI : MonoBehaviour
 
         if (hintText)
             hintText.enabled = value;
+
+        SetPlaceholder(value);
+    }
+
+    // Lúc chưa gõ: ô nhập mờ ghi rõ phím để mở chat.
+    private void SetPlaceholder(bool isTyping)
+    {
+        if (input && input.placeholder is TMP_Text placeholder)
+            placeholder.text = isTyping ? "Say something..." : "Press [Enter] to chat";
     }
 
     private void Redraw()
@@ -439,6 +448,7 @@ public sealed class ZimboChatUI : MonoBehaviour
         hintRect.anchoredPosition = new Vector2(188f, 198f);
         view.hintText.enabled = false;
 
+        view.SetPlaceholder(false);
         view.inputGroup.alpha = 0f;
         view.inputGroup.blocksRaycasts = false;
         view.inputGroup.interactable = false;

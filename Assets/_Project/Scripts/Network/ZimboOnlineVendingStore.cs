@@ -116,7 +116,18 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
     [SerializeField] private string[] dismantleItems = { "material.scrap_metal", "material.cloth", "material.wood" };
     [SerializeField] private int[] dismantleAmounts = { 6, 2, 3 };
 
+    [Header("3. Phá máy")]
+
+    [Tooltip("Máu của máy bán hàng khi bị đập / bắn (chỉ giữ trong phiên chạy).")]
+    [Min(1f)]
+    [SerializeField] private float machineHealth = 160f;
+
+    [Tooltip("Tỉ lệ hàng còn trong máy văng ra khi máy bị phá (0-1). Thẻ nâng cấp không rơi.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float breakStockDropFraction = 0.35f;
+
     private readonly Dictionary<int, Live> machines = new Dictionary<int, Live>();
+    private readonly Dictionary<int, float> machineDamage = new Dictionary<int, float>();
     private readonly List<ulong> sendTargets = new List<ulong>();
     private readonly System.Random random = new System.Random();
 
@@ -684,6 +695,60 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
 
         ZimboWorldSaveSystem.RequestSaveSoon();
         SendResult(clientId, true, "Machine dismantled for parts");
+    }
+
+    /// <summary>
+    /// Server: máy bị đạn / vũ khí cận chiến đánh trúng. Hết máu thì vỡ,
+    /// rơi vật liệu và một phần hàng còn lại.
+    /// </summary>
+    public void DamageMachineServer(ZimboVendingMachine machine, float damage)
+    {
+        NetworkManager network = NetworkManager.Singleton;
+
+        if (!machine || damage <= 0f || !network || !network.IsServer ||
+            !machines.TryGetValue(machine.Id, out Live live))
+        {
+            return;
+        }
+
+        machineDamage.TryGetValue(machine.Id, out float taken);
+        taken += damage;
+
+        if (taken < machineHealth)
+        {
+            machineDamage[machine.Id] = taken;
+            ZimboCameraShake.Add(0.05f, live.data.position);
+            return;
+        }
+
+        machineDamage.Remove(machine.Id);
+        Vector3 position = live.data.position;
+        RemoveLocal(machine.Id, true);
+        BroadcastRemove(machine.Id);
+
+        ZimboOnlineWorldItemStore itemStore = ZimboOnlineWorldItemStore.Instance;
+
+        if (itemStore && itemStore.WorldItemPrefab)
+        {
+            for (int i = 0; i < dismantleItems.Length && i < dismantleAmounts.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(dismantleItems[i]) && dismantleAmounts[i] > 0)
+                    ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, dismantleItems[i], dismantleAmounts[i], position + Vector3.up * 0.8f, true);
+            }
+
+            foreach (ZimboVendingSlot slot in live.data.slots)
+            {
+                if (slot.IsCard || string.IsNullOrEmpty(slot.itemId) || slot.stock <= 0)
+                    continue;
+
+                int units = Mathf.FloorToInt(slot.stock * breakStockDropFraction + (float)random.NextDouble());
+
+                if (units > 0)
+                    ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, slot.itemId, Mathf.Max(1, slot.amount) * units, position + Vector3.up * 0.8f, true);
+            }
+        }
+
+        ZimboWorldSaveSystem.RequestSaveSoon();
     }
 
     private static string DisplayNameOf(ZimboOnlineInventory inventory, string itemId)

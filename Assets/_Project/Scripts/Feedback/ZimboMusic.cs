@@ -22,6 +22,8 @@ public sealed class ZimboMusic : MonoBehaviour
     private AudioClip menuClip;
     private AudioClip worldClip;
     private AudioClip wanted;
+    private AudioListener fallbackListener;
+    private float nextListenerCheck;
 
     public static float Volume
     {
@@ -72,6 +74,8 @@ public sealed class ZimboMusic : MonoBehaviour
 
     private void Update()
     {
+        EnsureListener();
+
         // Soạn sẵn nhạc World khi đang ở menu (tránh khựng lúc vào World).
         if (!worldClip && Time.unscaledTime > 3f)
             worldClip = Compose(true);
@@ -103,6 +107,31 @@ public sealed class ZimboMusic : MonoBehaviour
             if (i != active && source.isPlaying && source.volume <= 0.001f)
                 source.Stop();
         }
+    }
+
+    // Scene menu không có AudioListener nên không nghe được gì: tự gắn một cái
+    // khi Scene thiếu, gỡ ra khi Scene đã có (camera World) để tránh trùng.
+    private void EnsureListener()
+    {
+        if (Time.unscaledTime < nextListenerCheck)
+            return;
+
+        nextListenerCheck = Time.unscaledTime + 0.5f;
+        bool other = false;
+
+        foreach (AudioListener listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+        {
+            if (listener != fallbackListener && listener.isActiveAndEnabled)
+            {
+                other = true;
+                break;
+            }
+        }
+
+        if (!fallbackListener)
+            fallbackListener = gameObject.AddComponent<AudioListener>();
+
+        fallbackListener.enabled = !other;
     }
 
     private AudioClip MenuClip => menuClip ? menuClip : (menuClip = Compose(false));

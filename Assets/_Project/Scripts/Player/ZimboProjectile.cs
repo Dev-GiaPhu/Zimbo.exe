@@ -464,6 +464,14 @@ public class ZimboProjectile : MonoBehaviour
                             : hit.point
                     );
                 }
+                else
+                {
+                    ZimboVendingMachine machine =
+                        hit.collider.GetComponentInParent<ZimboVendingMachine>();
+
+                    if (machine && ZimboOnlineVendingStore.Instance)
+                        ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, impactDamage);
+                }
             }
 
             // Vật cản thật sẽ tiêu hủy viên đạn.

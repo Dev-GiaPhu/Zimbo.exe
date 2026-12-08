@@ -1155,7 +1155,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             origin + Vector3.up * 0.5f,
             containerRange,
             Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore
+            QueryTriggerInteraction.Collide
         );
 
         ApplyServerMeleeToLootContainers(
@@ -1183,11 +1183,33 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     {
         HashSet<ZimboLootContainer> damaged =
             new HashSet<ZimboLootContainer>();
+        HashSet<ZimboVendingMachine> damagedMachines =
+            new HashSet<ZimboVendingMachine>();
 
         foreach (Collider hit in hits)
         {
             if (!hit)
                 continue;
+
+            // Máy bán hàng cũng phá được.
+            ZimboVendingMachine machine = hit.GetComponentInParent<ZimboVendingMachine>();
+
+            if (machine)
+            {
+                if (damagedMachines.Add(machine) && ZimboOnlineVendingStore.Instance)
+                {
+                    Vector3 towardsMachine = hit.ClosestPoint(origin + Vector3.up * 0.5f) - origin;
+                    towardsMachine.y = 0f;
+
+                    if (towardsMachine.sqrMagnitude <= range * range &&
+                        (towardsMachine.sqrMagnitude < 0.0001f || Vector3.Dot(aim, towardsMachine.normalized) >= minimumDot))
+                    {
+                        ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * DamageMultiplier);
+                    }
+                }
+
+                continue;
+            }
 
             ZimboLootContainer container =
                 hit.GetComponentInParent<ZimboLootContainer>();

@@ -621,9 +621,15 @@ public sealed class ZimboOnlineLootSourceStore :
             !TryRegister() ||
             !container ||
             !container.CanBeBroken ||
-            !container.TryResolveSourceKey() ||
-            GetState(container.SourceKey) !=
-                ZimboLootSourceState.Untouched)
+            !container.TryResolveSourceKey())
+        {
+            return;
+        }
+
+        ZimboLootSourceState current = GetState(container.SourceKey);
+
+        if (current != ZimboLootSourceState.Untouched &&
+            current != ZimboLootSourceState.Opened)
         {
             return;
         }
@@ -632,6 +638,13 @@ public sealed class ZimboOnlineLootSourceStore :
         {
             // Chưa vỡ: báo cho mọi máy để rung, chớp sáng.
             BroadcastHit(container, sourcePosition);
+            return;
+        }
+
+        // Đã mở lấy đồ rồi: phá chỉ làm vỡ, không ra thêm Loot.
+        if (current == ZimboLootSourceState.Opened)
+        {
+            SetServerState(container.SourceKey, ZimboLootSourceState.Broken);
             return;
         }
 

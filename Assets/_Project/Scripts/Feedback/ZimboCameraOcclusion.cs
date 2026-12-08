@@ -47,6 +47,14 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     [SerializeField]
     private float minCoverWidth = 0.9f;
 
+    [Tooltip("Vật 3D phải dày ít nhất mức này ở cả hai chiều ngang (mét) mới khoét (loại cột đèn mảnh).")]
+    [SerializeField]
+    private float minCoverThickness = 0.6f;
+
+    [Tooltip("Bán kính quét quanh đường nhìn để tìm cây cối dạng Sprite (mét).")]
+    [SerializeField]
+    private float spriteSearchRadius = 2.5f;
+
     [Tooltip("Số vật che tối đa xử lý cùng lúc.")]
     [SerializeField]
     private int maxOccluders = 8;
@@ -76,6 +84,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private readonly HashSet<Renderer> wantedNow = new HashSet<Renderer>();
     private readonly Dictionary<Material, Material> ditherCopies = new Dictionary<Material, Material>();
     private readonly RaycastHit[] hits = new RaycastHit[24];
+    private readonly Collider[] overlapBuffer = new Collider[48];
 
     private MaterialPropertyBlock block;
     private Shader ditherShader;
@@ -214,10 +223,12 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
                 candidateBuffer.Clear();
                 Bounds cover = default;
+                bool anySprite = false;
 
                 foreach (Renderer renderer in rendererBuffer)
                 {
-                    if (!(renderer is MeshRenderer) ||
+                    // Cây cối dạng 2.5D là SpriteRenderer: cũng khoét được.
+                    if (!(renderer is MeshRenderer || renderer is SpriteRenderer) ||
                         !renderer.enabled ||
                         renderer.bounds.max.y < floorY ||
                         !HasLitMaterial(renderer))
@@ -231,11 +242,20 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                         cover.Encapsulate(renderer.bounds);
 
                     candidateBuffer.Add(renderer);
+                    anySprite |= renderer is SpriteRenderer;
                 }
 
                 // Vật nhỏ (thùng, cột mảnh, bụi thấp…) không che hết người chơi: bỏ qua.
                 if (candidateBuffer.Count == 0 || !CoversPlayer(cover, player.position.y, side))
                     continue;
+
+                // Vật 3D mảnh theo một chiều (cột đèn, cột điện, hàng rào): bỏ qua.
+                // Công trình người chơi xây (tường mỏng) vẫn khoét bình thường.
+                if (!anySprite && !networkObject &&
+                    Mathf.Min(cover.size.x, cover.size.z) < minCoverThickness)
+                {
+                    continue;
+                }
 
                 foreach (Renderer renderer in candidateBuffer)
                 {
@@ -247,6 +267,8 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
                 occluders++;
             }
+
+            ProbeSprites(from, direction, distance, player, side);
         }
 
         // Vật đã khoét: còn che khi tia dò trúng HOẶC khung bao (bounds) vẫn cắt
@@ -278,6 +300,56 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 t.wanted = true;
                 t.lastSeen = Time.unscaledTime;
                 tracked.Add(renderer, t);
+            }
+        }
+    }
+
+    // Cây 2.5D: Collider chỉ ở gốc thân nên tia dò thường đi qua tán lá mà không
+    // trúng. Quét Collider quanh đường nhìn rồi kiểm tra khung bao của Sprite.
+    private void ProbeSprites(Vector3 from, Vector3 direction, float distance, Transform player, Vector3 side)
+    {
+        Vector3 dir = direction.normalized;
+        Ray sight = new Ray(from, dir);
+        int count = Physics.OverlapCapsuleNonAlloc(
+            from + dir * 1f,
+            from + dir * distance,
+            spriteSearchRadius,
+            overlapBuffer,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Collide);
+
+        for (int i = 0; i < count && wantedNow.Count < maxRenderers; i++)
+        {
+            Collider collider = overlapBuffer[i];
+
+            if (!collider || collider.transform.IsChildOf(player) ||
+                collider.GetComponentInParent<NetworkObject>())
+            {
+                continue;
+            }
+
+            Transform root = collider.attachedRigidbody ? collider.attachedRigidbody.transform : collider.transform;
+            root.GetComponentsInChildren(false, rendererBuffer);
+
+            foreach (Renderer renderer in rendererBuffer)
+            {
+                if (!(renderer is SpriteRenderer) ||
+                    !renderer.enabled ||
+                    wantedNow.Contains(renderer) ||
+                    !HasLitMaterial(renderer))
+                {
+                    continue;
+                }
+
+                Bounds bounds = renderer.bounds;
+
+                if (!CoversPlayer(bounds, player.position.y, side))
+                    continue;
+
+                bounds.Expand(new Vector3(0.1f, 0f, 0.6f));
+
+                if (bounds.IntersectRay(sight, out float hit) && hit <= distance)
+                    wantedNow.Add(renderer);
             }
         }
     }

@@ -186,6 +186,7 @@ GameObject:
   - component: {fileID: 8232652720565501806}
   - component: {fileID: 4813580631151136221}
   - component: {fileID: 5897168553636640789}
+  - component: {fileID: 3184459204617730561}
   m_Layer: 7
   m_Name: Bush_2_Green
   m_TagString: Untagged
@@ -248,6 +249,37 @@ MonoBehaviour:
   leafTint: {r: 0.32092285, g: 0.4339623, b: 0.28862587, a: 1}
   applyLeafTint: 1
   logBulletPassThrough: 0
+--- !u!114 &3184459204617730561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7524286147549362878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5dd38256f671ce49a5464649da8d291, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sourceId: 
+  logLootSource: 0
+  respawnMinutes: 6
+  lootTable: {fileID: 11400000, guid: d5ed334ea471b4bd980da2e7582dbeb9, type: 2}
+  accessMode: 0
+  maxHealth: 8
+  interactionPadding: 0.3
+  lootLaunchPoint: {fileID: 0}
+  fallbackRingRadius: 1
+  hideWhenBroken: []
+  showWhenBroken: []
+  hideWhenOpened: []
+  showWhenOpened: []
+  displayName: Bush
+  debrisColors:
+  - {r: 0.24705882, g: 0.47843137, b: 0.18039216, a: 1}
+  - {r: 0.37254903, g: 0.627451, b: 0.24313726, a: 1}
+  debrisCount: 12
+  breakShake: 0.1
 --- !u!54 &5897168553636640789
 Rigidbody:
   m_ObjectHideFlags: 0

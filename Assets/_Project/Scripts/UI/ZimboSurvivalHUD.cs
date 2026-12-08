@@ -387,8 +387,34 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         if (useFill)
             useFill.fillAmount = bound.UseProgress01;
 
+        FollowPlayer((RectTransform)useGroup.transform);
+
         if (useLabel)
             useLabel.text = ItemName(bound.UsingItemId).ToUpperInvariant();
+    }
+
+    // Thanh tiến trình bám theo đầu nhân vật (không đè lên túi đồ ở giữa màn hình).
+    private void FollowPlayer(RectTransform rect)
+    {
+        Camera camera = Camera.main;
+        RectTransform parent = rect.parent as RectTransform;
+
+        if (!camera || !parent)
+            return;
+
+        Vector3 screen = camera.WorldToScreenPoint(bound.transform.position + Vector3.up * 1.35f);
+
+        if (screen.z <= 0f)
+            return;
+
+        Canvas canvas = rect.GetComponentInParent<Canvas>();
+        Camera uiCamera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, uiCamera, out Vector2 local))
+        {
+            Vector2 anchor = Vector2.Scale(parent.rect.size, rect.anchorMin - parent.pivot);
+            rect.anchoredPosition = local - anchor + new Vector2(0f, rect.rect.height * 0.5f);
+        }
     }
 
     private void OnUseFeedback(ZimboOnlinePlayerSurvival.UseResult result, string itemId)
@@ -766,7 +792,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         useGo.transform.SetParent(layerRect, false);
         RectTransform useRect = (RectTransform)useGo.transform;
         useRect.anchorMin = useRect.anchorMax = new Vector2(0.5f, 0.5f);
-        useRect.sizeDelta = new Vector2(320f, 70f);
+        useRect.sizeDelta = new Vector2(240f, 56f);
         useRect.anchoredPosition = new Vector2(0f, -120f);
         hud.useGroup = useGo.GetComponent<CanvasGroup>();
         hud.useGroup.blocksRaycasts = false;
