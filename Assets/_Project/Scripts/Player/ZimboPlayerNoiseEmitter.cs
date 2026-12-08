@@ -128,8 +128,24 @@ public class ZimboPlayerNoiseEmitter : MonoBehaviour
         nextFootstepTime = Time.time;
     }
 
+    private Vector3 lastOnlinePosition;
+    private bool hasOnlinePosition;
+
     private void LateUpdate()
     {
+        // Online: chỉ Server mô phỏng Zimbo. Tiếng súng do ZimboOnlineWeaponCombat
+        // báo (EmitWeaponNoise); bước chân tính theo quãng di chuyển thực của Player
+        // (bản sao trên Server không có CharacterController hoạt động).
+        Unity.Netcode.NetworkManager network = Unity.Netcode.NetworkManager.Singleton;
+
+        if (network && network.IsListening)
+        {
+            if (network.IsServer)
+                UpdateFootstepNoiseOnline();
+
+            return;
+        }
+
         if (!playerMovement || !playerMovement.isActiveAndEnabled)
             return;
 
@@ -210,6 +226,38 @@ public class ZimboPlayerNoiseEmitter : MonoBehaviour
 
         nextFootstepTime = Time.time + Mathf.Max(0.05f, footstepInterval);
         Emit(transform.position, footstepNoiseRadius, ZimboNoiseKind.Footstep);
+    }
+
+    private void UpdateFootstepNoiseOnline()
+    {
+        Vector3 position = transform.position;
+
+        if (!hasOnlinePosition)
+        {
+            lastOnlinePosition = position;
+            hasOnlinePosition = true;
+            return;
+        }
+
+        if (!enableFootstepNoise || footstepNoiseRadius <= 0f || Time.time < nextFootstepTime)
+            return;
+
+        float interval = Mathf.Max(0.05f, footstepInterval);
+        Vector3 moved = position - lastOnlinePosition;
+        moved.y = 0f;
+        lastOnlinePosition = position;
+        nextFootstepTime = Time.time + interval;
+
+        if (moved.magnitude / interval < Mathf.Max(0.05f, footstepMinSpeed))
+            return;
+
+        Emit(position, footstepNoiseRadius, ZimboNoiseKind.Footstep);
+    }
+
+    /// <summary>Server Online: báo tiếng súng / đòn cận chiến cho Zimbo nghe.</summary>
+    public void EmitWeaponNoise(WeaponType type, Vector3 origin)
+    {
+        Emit(origin, GetWeaponNoiseRadius(type), type == WeaponType.Melee ? ZimboNoiseKind.Melee : ZimboNoiseKind.Gunshot);
     }
 
     /// <summary>Trả về bán kính riêng của từng loại vũ khí đã có trong WeaponData.</summary>

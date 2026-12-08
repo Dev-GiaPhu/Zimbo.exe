@@ -1724,11 +1724,18 @@ public class ZimboEnemyMovement : MonoBehaviour
             nextRepathTime = Time.time +
                 Mathf.Max(0.05f, repathInterval);
 
+            // Player trong nhà / chỗ không có NavMesh: tìm điểm đi được gần nhất
+            // (cửa, sát tường) thay vì đứng im. Đường thiếu (Partial) vẫn đi tới sát nhất.
             if (NavMesh.SamplePosition(
-                position,
-                out NavMeshHit hit,
-                targetSampleDistance,
-                agent.areaMask))
+                    position,
+                    out NavMeshHit hit,
+                    targetSampleDistance,
+                    agent.areaMask) ||
+                NavMesh.SamplePosition(
+                    position,
+                    out hit,
+                    Mathf.Max(targetSampleDistance * 4f, 8f),
+                    agent.areaMask))
             {
                 agent.isStopped = false;
                 agent.SetDestination(hit.position);

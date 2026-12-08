@@ -251,7 +251,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
                 // Vật 3D mảnh theo một chiều (cột đèn, cột điện, hàng rào): bỏ qua.
                 // Công trình người chơi xây (tường mỏng) vẫn khoét bình thường.
-                if (!anySprite && !networkObject &&
+                if (!anySprite && !networkObject && !collider.GetComponentInParent<ZimboStructureMarker>() &&
                     Mathf.Min(cover.size.x, cover.size.z) < minCoverThickness)
                 {
                     continue;

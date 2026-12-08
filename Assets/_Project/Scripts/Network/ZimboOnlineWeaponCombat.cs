@@ -1032,6 +1032,12 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             );
         }
 
+        // Zimbo nghe tiếng súng / tiếng đánh (Server mô phỏng AI).
+        ZimboPlayerNoiseEmitter noise = GetComponent<ZimboPlayerNoiseEmitter>();
+
+        if (noise)
+            noise.EmitWeaponNoise(pendingWeapon.weaponType, origin);
+
         if (IsClient)
             ZimboSfx.PlayAttack(melee, pendingWeapon.projectilesPerShot, pendingWeapon.fireRate, origin);
 
