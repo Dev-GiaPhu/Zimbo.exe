@@ -39,6 +39,14 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     [SerializeField]
     private float holdTime = 0.75f;
 
+    [Tooltip("Vật che phải cao tới ít nhất mức này so với chân người chơi (mét) mới khoét.")]
+    [SerializeField]
+    private float minCoverHeight = 0.9f;
+
+    [Tooltip("Vật che phải rộng ít nhất mức này theo chiều ngang màn hình (mét) mới khoét.")]
+    [SerializeField]
+    private float minCoverWidth = 0.9f;
+
     [Tooltip("Số vật che tối đa xử lý cùng lúc.")]
     [SerializeField]
     private int maxOccluders = 8;
@@ -64,6 +72,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private readonly Dictionary<Renderer, Tracked> tracked = new Dictionary<Renderer, Tracked>();
     private readonly List<Renderer> removeBuffer = new List<Renderer>();
     private readonly List<Renderer> rendererBuffer = new List<Renderer>();
+    private readonly List<Renderer> candidateBuffer = new List<Renderer>();
     private readonly HashSet<Renderer> wantedNow = new HashSet<Renderer>();
     private readonly Dictionary<Material, Material> ditherCopies = new Dictionary<Material, Material>();
     private readonly RaycastHit[] hits = new RaycastHit[24];
@@ -177,6 +186,8 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
             int occluders = 0;
             float floorY = player.position.y + 0.4f;
+            Vector3 side = Vector3.Cross(Vector3.up, direction);
+            side = side.sqrMagnitude > 0.0001f ? side.normalized : Vector3.right;
 
             for (int i = 0; i < count && occluders < maxOccluders; i++)
             {
@@ -201,13 +212,11 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 if (rendererBuffer.Count == 0 && root.parent)
                     root.parent.GetComponentsInChildren(false, rendererBuffer);
 
-                bool added = false;
+                candidateBuffer.Clear();
+                Bounds cover = default;
 
                 foreach (Renderer renderer in rendererBuffer)
                 {
-                    if (wantedNow.Count >= maxRenderers)
-                        break;
-
                     if (!(renderer is MeshRenderer) ||
                         !renderer.enabled ||
                         renderer.bounds.max.y < floorY ||
@@ -216,12 +225,27 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                         continue;
                     }
 
-                    wantedNow.Add(renderer);
-                    added = true;
+                    if (candidateBuffer.Count == 0)
+                        cover = renderer.bounds;
+                    else
+                        cover.Encapsulate(renderer.bounds);
+
+                    candidateBuffer.Add(renderer);
                 }
 
-                if (added)
-                    occluders++;
+                // Vật nhỏ (thùng, cột mảnh, bụi thấp…) không che hết người chơi: bỏ qua.
+                if (candidateBuffer.Count == 0 || !CoversPlayer(cover, player.position.y, side))
+                    continue;
+
+                foreach (Renderer renderer in candidateBuffer)
+                {
+                    if (wantedNow.Count >= maxRenderers)
+                        break;
+
+                    wantedNow.Add(renderer);
+                }
+
+                occluders++;
             }
         }
 
@@ -256,6 +280,18 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 tracked.Add(renderer, t);
             }
         }
+    }
+
+    private bool CoversPlayer(Bounds cover, float playerY, Vector3 side)
+    {
+        if (cover.max.y < playerY + minCoverHeight)
+            return false;
+
+        // Bề rộng khung bao chiếu lên trục ngang của màn hình.
+        Vector3 e = cover.extents;
+        float width = 2f * (Mathf.Abs(e.x * side.x) + Mathf.Abs(e.z * side.z));
+
+        return width >= minCoverWidth;
     }
 
     private static bool StillBlocks(Renderer renderer, Ray sight, float distance)
