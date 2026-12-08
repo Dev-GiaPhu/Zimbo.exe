@@ -290,7 +290,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         panelGo.transform.SetParent(layerRect, false);
         RectTransform panelRect = (RectTransform)panelGo.transform;
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(980f, 860f);
+        panelRect.sizeDelta = new Vector2(980f, 890f);
         Image panelImage = panelGo.GetComponent<Image>();
         panelImage.color = new Color(0.06f, 0.05f, 0.06f, 0.95f);
         ui.ApplySliced(panelImage, style.panelSprite);
@@ -309,7 +309,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         titleRect.anchorMax = new Vector2(1f, 1f);
         titleRect.pivot = new Vector2(0.5f, 1f);
         titleRect.sizeDelta = new Vector2(0f, 90f);
-        titleRect.anchoredPosition = new Vector2(0f, -16f);
+        titleRect.anchoredPosition = new Vector2(0f, -36f);
 
         float rowHeight = 60f;
 
@@ -322,7 +322,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             rowRect.anchorMax = new Vector2(1f, 1f);
             rowRect.pivot = new Vector2(0.5f, 1f);
             rowRect.sizeDelta = new Vector2(-48f, rowHeight - 6f);
-            rowRect.anchoredPosition = new Vector2(0f, -112f - i * rowHeight);
+            rowRect.anchoredPosition = new Vector2(0f, -132f - i * rowHeight);
             Image rowImage = row.GetComponent<Image>();
             rowImage.color = i % 2 == 0 ? new Color(1f, 1f, 1f, 0.05f) : new Color(1f, 1f, 1f, 0.02f);
             rowImage.raycastTarget = false;
@@ -355,7 +355,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
                 iconRect.sizeDelta = new Vector2(38f, 38f);
             }
 
-            TMP_Text name = Label(ui, rowRect, "Item", style.smallFontSize * 0.85f, style.textColor, TextAlignmentOptions.Left);
+            TMP_Text name = Label(ui, rowRect, "Item", style.smallFontSize * 0.92f, style.textColor, TextAlignmentOptions.Left);
             RectTransform nameRect = name.rectTransform;
             nameRect.anchorMin = new Vector2(0f, 0.5f);
             nameRect.anchorMax = new Vector2(0f, 1f);
@@ -363,7 +363,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             nameRect.sizeDelta = new Vector2(560f, 0f);
             nameRect.anchoredPosition = new Vector2(66f, 0f);
 
-            TMP_Text cost = Label(ui, rowRect, "-", style.smallFontSize * 0.6f, style.mutedTextColor, TextAlignmentOptions.Left);
+            TMP_Text cost = Label(ui, rowRect, "-", style.smallFontSize * 0.74f, style.mutedTextColor, TextAlignmentOptions.Left);
             RectTransform costRect = cost.rectTransform;
             costRect.anchorMin = new Vector2(0f, 0f);
             costRect.anchorMax = new Vector2(0f, 0.5f);

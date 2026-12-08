@@ -43,3 +43,24 @@ MonoBehaviour:
     maxHealth: 220
     isGate: 0
     footprint: {x: 2, y: 1}
+  - displayName: Spike Trap
+    item: {fileID: 11400000, guid: d1df428b982c4f32b760fa6bc3a104b0, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 90
+    isGate: 0
+    footprint: {x: 1, y: 1}
+    defense: 1
+  - displayName: Bear Trap
+    item: {fileID: 11400000, guid: 038b0b4169ed452f9b5b0226a62175b7, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 100
+    isGate: 0
+    footprint: {x: 1, y: 1}
+    defense: 2
+  - displayName: Auto Turret
+    item: {fileID: 11400000, guid: f7abf978b52b4093b335cdb768d13bc4, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 200
+    isGate: 0
+    footprint: {x: 1, y: 1}
+    defense: 3

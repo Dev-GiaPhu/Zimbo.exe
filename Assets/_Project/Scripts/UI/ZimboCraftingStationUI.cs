@@ -99,7 +99,80 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         // Nút Craft: đủ chỗ cho "Craft x99", chữ căn giữa và tự co.
         ZimboUIFit.FitButton(craftButton, 240f, 64f, 16f);
 
+        ApplyReadableLayout();
         SetPanel(0f);
+    }
+
+    /// <summary>
+    /// Bảng đã dựng sẵn trong Scene (bản cũ): nâng cỡ chữ nhỏ cho dễ đọc và
+    /// đẩy tiêu đề xuống khỏi viền khung. Chạy nhiều lần vẫn cho cùng kết quả.
+    /// </summary>
+    private void ApplyReadableLayout()
+    {
+        RectTransform panelRect = panel ? (RectTransform)panel.transform : null;
+
+        if (panelRect && panelRect.sizeDelta.y < 840f)
+        {
+            float grow = 840f - panelRect.sizeDelta.y;
+            panelRect.sizeDelta = new Vector2(panelRect.sizeDelta.x, 840f);
+
+            // Giữ danh sách / vùng chế tạo cách tiêu đề như cũ.
+            RectTransform list = recipeButtons.Length > 0 && recipeButtons[0] && recipeButtons[0].transform.parent
+                ? recipeButtons[0].transform.parent.parent as RectTransform
+                : null;
+            RectTransform craftArea = resultName ? resultName.transform.parent as RectTransform : null;
+
+            if (list)
+                list.anchoredPosition += new Vector2(0f, -grow * 0.17f);
+
+            if (craftArea)
+                craftArea.anchoredPosition += new Vector2(0f, -grow * 0.17f);
+        }
+
+        if (titleText)
+        {
+            RectTransform title = titleText.rectTransform;
+
+            if (title.anchoredPosition.y > -82f)
+                title.anchoredPosition = new Vector2(title.anchoredPosition.x, -82f);
+        }
+
+        if (hintText)
+        {
+            Grow(hintText, 19f);
+            RectTransform hint = hintText.rectTransform;
+
+            if (hint.anchoredPosition.y < 46f)
+                hint.anchoredPosition = new Vector2(hint.anchoredPosition.x, 46f);
+        }
+
+        foreach (TMP_Text text in recipeNames)
+        {
+            if (!text)
+                continue;
+
+            Grow(text, 25f);
+            text.enableAutoSizing = true;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = 18f;
+        }
+
+        foreach (TMP_Text text in recipeTags)
+            Grow(text, 19f);
+
+        foreach (TMP_Text text in gridCounts)
+            Grow(text, 19f);
+
+        Grow(resultCount, 22f);
+        Grow(resultName, 28f);
+        Grow(resultDescription, 20f);
+        Grow(statusText, 21f);
+    }
+
+    private static void Grow(TMP_Text text, float minimum)
+    {
+        if (text && text.fontSize < minimum)
+            text.fontSize = minimum;
     }
 
     private void OnDestroy()
@@ -471,7 +544,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         ZimboCraftingStationUI view = layer.AddComponent<ZimboCraftingStationUI>();
 
         // ---- Khung chính ----
-        RectTransform panelRect = NewRect("Panel", layerRect, new Vector2(0.5f, 0.5f), new Vector2(1240f, 780f), Vector2.zero);
+        RectTransform panelRect = NewRect("Panel", layerRect, new Vector2(0.5f, 0.5f), new Vector2(1240f, 840f), Vector2.zero);
         Image panelImage = panelRect.gameObject.AddComponent<Image>();
         panelImage.color = new Color(0.06f, 0.05f, 0.06f, 0.96f);
         ui.ApplySliced(panelImage, style.panelSprite);
@@ -484,15 +557,16 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
 
         view.panel = panelRect.gameObject.AddComponent<CanvasGroup>();
 
-        view.titleText = Label(ui, panelRect, "CRAFTING", style.headerFontSize, style.titleColor, TextAlignmentOptions.Center);
+        view.titleText = Label(ui, panelRect, "CRAFTING", style.headerFontSize * 0.9f, style.titleColor, TextAlignmentOptions.Center);
         view.titleText.font = ui.TitleFont;
-        Place(view.titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(1100f, 80f), new Vector2(0f, -54f));
+        // Tiêu đề cách mép trên đủ xa, không dính viền khung.
+        Place(view.titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(1100f, 80f), new Vector2(0f, -82f));
 
-        view.hintText = Label(ui, panelRect, "[Shift + Click] craft all", style.smallFontSize * 0.55f, style.mutedTextColor, TextAlignmentOptions.Center);
-        Place(view.hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1100f, 36f), new Vector2(0f, 34f));
+        view.hintText = Label(ui, panelRect, "[Shift + Click] craft all", style.smallFontSize * 0.7f, style.mutedTextColor, TextAlignmentOptions.Center);
+        Place(view.hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1100f, 40f), new Vector2(0f, 46f));
 
         // ---- Danh sách công thức (trái) ----
-        RectTransform listFrame = NewRect("RecipeList", panelRect, new Vector2(0f, 0.5f), new Vector2(470f, 600f), new Vector2(270f, -10f));
+        RectTransform listFrame = NewRect("RecipeList", panelRect, new Vector2(0f, 0.5f), new Vector2(470f, 600f), new Vector2(270f, -20f));
         Image listImage = listFrame.gameObject.AddComponent<Image>();
         listImage.color = new Color(0f, 0f, 0f, 0.35f);
 
@@ -538,10 +612,13 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
             Image icon = NewImage("Icon", row, new Vector2(0f, 0.5f), new Vector2(40f, 40f), new Vector2(34f, 0f));
             icon.preserveAspect = true;
 
-            TMP_Text name = Label(ui, row, "Item", style.smallFontSize * 0.8f, Color.white, TextAlignmentOptions.Left);
+            TMP_Text name = Label(ui, row, "Item", style.smallFontSize * 0.92f, Color.white, TextAlignmentOptions.Left);
+            name.enableAutoSizing = true;
+            name.fontSizeMax = style.smallFontSize * 0.92f;
+            name.fontSizeMin = style.smallFontSize * 0.7f;
             Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(280f, 50f), new Vector2(214f, 0f));
 
-            TMP_Text tag = Label(ui, row, string.Empty, style.smallFontSize * 0.55f, new Color(1f, 0.82f, 0.45f), TextAlignmentOptions.Right);
+            TMP_Text tag = Label(ui, row, string.Empty, style.smallFontSize * 0.7f, new Color(1f, 0.82f, 0.45f), TextAlignmentOptions.Right);
             Place(tag.rectTransform, new Vector2(1f, 0.5f), new Vector2(100f, 40f), new Vector2(-60f, 0f));
 
             view.recipeButtons[i] = rowButton;
@@ -552,7 +629,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         }
 
         // ---- Lưới chế tạo 3x3 (phải) ----
-        RectTransform craftArea = NewRect("CraftArea", panelRect, new Vector2(1f, 0.5f), new Vector2(680f, 600f), new Vector2(-380f, -10f));
+        RectTransform craftArea = NewRect("CraftArea", panelRect, new Vector2(1f, 0.5f), new Vector2(680f, 600f), new Vector2(-380f, -20f));
         float cellSize = 104f;
         Vector2 gridOrigin = new Vector2(-230f, 150f);
 
@@ -572,7 +649,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
             Image icon = NewImage("Icon", (RectTransform)cell.transform, new Vector2(0.5f, 0.5f), new Vector2(64f, 64f), new Vector2(0f, 6f));
             icon.preserveAspect = true;
 
-            TMP_Text amount = Label(ui, (RectTransform)cell.transform, string.Empty, style.smallFontSize * 0.5f, Color.white, TextAlignmentOptions.BottomRight);
+            TMP_Text amount = Label(ui, (RectTransform)cell.transform, string.Empty, style.smallFontSize * 0.72f, Color.white, TextAlignmentOptions.BottomRight);
             Place(amount.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(cellSize - 18f, cellSize - 14f), Vector2.zero);
             amount.outlineWidth = 0.25f;
 
@@ -606,19 +683,19 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         view.resultIcon = NewImage("Icon", (RectTransform)resultCell.transform, new Vector2(0.5f, 0.5f), new Vector2(92f, 92f), new Vector2(0f, 6f));
         view.resultIcon.preserveAspect = true;
 
-        view.resultCount = Label(ui, (RectTransform)resultCell.transform, string.Empty, style.smallFontSize * 0.6f, Color.white, TextAlignmentOptions.BottomRight);
+        view.resultCount = Label(ui, (RectTransform)resultCell.transform, string.Empty, style.smallFontSize * 0.8f, Color.white, TextAlignmentOptions.BottomRight);
         Place(view.resultCount.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(120f, 124f), Vector2.zero);
         view.resultCount.outlineWidth = 0.25f;
 
         // ---- Thông tin + nút ----
-        view.resultName = Label(ui, craftArea, "-", style.smallFontSize * 0.95f, style.titleColor, TextAlignmentOptions.Left);
+        view.resultName = Label(ui, craftArea, "-", style.smallFontSize * 1.05f, style.titleColor, TextAlignmentOptions.Left);
         Place(view.resultName.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(620f, 44f), new Vector2(0f, -170f));
 
-        view.resultDescription = Label(ui, craftArea, string.Empty, style.smallFontSize * 0.6f, style.mutedTextColor, TextAlignmentOptions.TopLeft);
+        view.resultDescription = Label(ui, craftArea, string.Empty, style.smallFontSize * 0.74f, style.mutedTextColor, TextAlignmentOptions.TopLeft);
         view.resultDescription.textWrappingMode = TextWrappingModes.Normal;
-        Place(view.resultDescription.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(620f, 60f), new Vector2(0f, -222f));
+        Place(view.resultDescription.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(620f, 64f), new Vector2(0f, -224f));
 
-        view.statusText = Label(ui, craftArea, string.Empty, style.smallFontSize * 0.65f, view.enoughColor, TextAlignmentOptions.Left);
+        view.statusText = Label(ui, craftArea, string.Empty, style.smallFontSize * 0.78f, view.enoughColor, TextAlignmentOptions.Left);
         Place(view.statusText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(380f, 44f), new Vector2(-140f, -280f));
 
         view.craftButton = ui.CreateButton(craftArea, "Craft", 240f, 64f);

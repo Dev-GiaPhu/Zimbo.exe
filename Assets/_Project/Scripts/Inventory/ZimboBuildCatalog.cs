@@ -35,6 +35,13 @@ public sealed class ZimboBuildCatalog : ScriptableObject
 
         [Tooltip("Kích thước chiếm chỗ (X rộng, Z dày) để kiểm tra va chạm.")]
         public Vector2 footprint = new Vector2(2f, 0.4f);
+
+        [Tooltip("Công trình phòng thủ (bẫy / súng tự động). Khác None: mô hình dựng bằng code, Prefab để trống được.")]
+        public ZimboDefenseKind defense;
+
+        public bool HasVisual => prefab || defense != ZimboDefenseKind.None;
+
+        public bool IsTrap => defense == ZimboDefenseKind.SpikeTrap || defense == ZimboDefenseKind.BearTrap;
     }
 
     [SerializeField]

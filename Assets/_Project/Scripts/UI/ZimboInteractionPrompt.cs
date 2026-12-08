@@ -235,6 +235,19 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
                 return true;
             }
 
+            case ZimboInteractionTargeting.Kind.Turret:
+            {
+                ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
+
+                if (!structures)
+                    return false;
+
+                target = structures;
+                worldPosition = structures.StructurePosition(chosen.gateId) + Vector3.up * (worldHeight + 0.5f);
+                action = "Load " + Highlight("Turret") + " (" + structures.TurretAmmo(chosen.gateId) + "/" + structures.TurretCapacity + " ammo)";
+                return true;
+            }
+
             case ZimboInteractionTargeting.Kind.Vending:
             {
                 ZimboVendingMachine machine = (ZimboVendingMachine)chosen.obj;

@@ -16,6 +16,9 @@ public struct ZimboStructureNet : INetworkSerializable
     public float health;
     public bool open;
 
+    // Súng tự động: số viên đạn đang nạp.
+    public short ammo;
+
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
         serializer.SerializeValue(ref id);
@@ -24,6 +27,7 @@ public struct ZimboStructureNet : INetworkSerializable
         serializer.SerializeValue(ref position);
         serializer.SerializeValue(ref health);
         serializer.SerializeValue(ref open);
+        serializer.SerializeValue(ref ammo);
     }
 }
 
@@ -49,6 +53,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         public Vector3 position;
         public float health;
         public bool open;
+        public int ammo;
     }
 
     [Serializable]
@@ -70,6 +75,10 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         public float hitFlash;
         public float openT;
         public bool isGate;
+        public ZimboDefenseKind defense;
+        public ZimboDefenseVisual defenseVisual;
+        public float defenseTimer;
+        public double rearmAt;
     }
 
     // Bản lề cánh cổng (theo mô hình: cột trái, x = -12px / 16).
@@ -119,7 +128,54 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     [SerializeField]
     private float zombieDamagePerSecond = 6f;
 
+    [Header("4. Bẫy và súng tự động")]
+
+    [Tooltip("Bẫy chông: sát thương mỗi lần đâm (mỗi 0,5 giây) lên mỗi Zimbo đứng trên bẫy.")]
+    [Min(0f)]
+    [SerializeField]
+    private float spikeDamage = 9f;
+
+    [Tooltip("Bẫy chông: độ bền mất đi mỗi lần đâm trúng một Zimbo.")]
+    [Min(0f)]
+    [SerializeField]
+    private float spikeWear = 3f;
+
+    [Tooltip("Bẫy kẹp: sát thương khi sập.")]
+    [Min(0f)]
+    [SerializeField]
+    private float bearTrapDamage = 70f;
+
+    [Tooltip("Bẫy kẹp: thời gian tự giương lại sau khi sập (giây).")]
+    [Min(0.5f)]
+    [SerializeField]
+    private float bearTrapRearm = 6f;
+
+    [Tooltip("Bẫy kẹp: độ bền mất đi mỗi lần sập.")]
+    [Min(0f)]
+    [SerializeField]
+    private float bearTrapWear = 20f;
+
+    [Tooltip("Súng tự động: sát thương mỗi phát.")]
+    [Min(0f)]
+    [SerializeField]
+    private float turretDamage = 12f;
+
+    [Tooltip("Súng tự động: thời gian giữa hai phát (giây).")]
+    [Min(0.05f)]
+    [SerializeField]
+    private float turretFireInterval = 0.45f;
+
+    [Tooltip("Súng tự động: số viên đạn chứa tối đa.")]
+    [Min(1)]
+    [SerializeField]
+    private int turretCapacity = 60;
+
+    [Tooltip("ID vật phẩm đạn nạp cho súng tự động (1 vật phẩm = 1 viên).")]
+    [SerializeField]
+    private string turretAmmoItemId = "ammo.box_blue";
+
     private readonly Dictionary<int, Live> structures = new Dictionary<int, Live>();
+    private double defenseClock;
     private readonly List<int> removeBuffer = new List<int>();
     private ZimboBuildCatalog catalog;
     private ZimboWorldSaveSystem saveSystem;
@@ -215,7 +271,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         reason = null;
         ZimboBuildCatalog.Piece piece = GetPiece(pieceIndex);
 
-        if (piece == null || !piece.prefab)
+        if (piece == null || !piece.HasVisual)
         {
             reason = "Unknown piece";
             return false;
@@ -490,6 +546,301 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         return best;
     }
 
+    /// <summary>Tạo GameObject hiển thị của một loại công trình (Prefab hoặc mô hình phòng thủ).</summary>
+    public GameObject InstantiatePiece(ZimboBuildCatalog.Piece piece, Transform parent)
+    {
+        if (piece.prefab)
+            return Instantiate(piece.prefab, parent);
+
+        GameObject go = ZimboDefenseVisual.Create(piece.defense, BaseMaterial());
+        go.transform.SetParent(parent, false);
+        return go;
+    }
+
+    private Material baseMaterial;
+
+    private Material BaseMaterial()
+    {
+        if (baseMaterial)
+            return baseMaterial;
+
+        ZimboBuildCatalog book = Catalog;
+
+        for (int i = 0; book && i < book.Pieces.Count; i++)
+        {
+            GameObject prefab = book.Pieces[i].prefab;
+            MeshRenderer renderer = prefab ? prefab.GetComponentInChildren<MeshRenderer>(true) : null;
+
+            if (renderer && renderer.sharedMaterial)
+            {
+                baseMaterial = renderer.sharedMaterial;
+                break;
+            }
+        }
+
+        return baseMaterial;
+    }
+
+    public int TurretCapacity => turretCapacity;
+    public string TurretAmmoItemId => turretAmmoItemId;
+
+    /// <summary>Mọi súng tự động trong tầm nạp đạn từ điểm này.</summary>
+    public void CollectTurretsNear(Vector3 point, float radius, List<int> results)
+    {
+        results.Clear();
+
+        foreach (Live live in structures.Values)
+        {
+            if (live.defense != ZimboDefenseKind.Turret)
+                continue;
+
+            Vector3 delta = live.data.position - point;
+            delta.y = 0f;
+
+            if (delta.sqrMagnitude <= radius * radius)
+                results.Add(live.data.id);
+        }
+    }
+
+    public int TurretAmmo(int id)
+    {
+        return structures.TryGetValue(id, out Live live) ? live.data.ammo : 0;
+    }
+
+    /// <summary>Server: nạp đạn từ túi Player vào súng tự động.</summary>
+    public bool TryLoadTurretServer(int id, ZimboOnlineInventory inventory, Vector3 playerPosition, out string message)
+    {
+        message = null;
+
+        if (!IsServer || !inventory || !structures.TryGetValue(id, out Live live) ||
+            live.defense != ZimboDefenseKind.Turret)
+        {
+            return false;
+        }
+
+        Vector3 delta = live.data.position - playerPosition;
+        delta.y = 0f;
+
+        if (delta.magnitude > 3f)
+        {
+            message = "Too far away";
+            return false;
+        }
+
+        int space = turretCapacity - live.data.ammo;
+
+        if (space <= 0)
+        {
+            message = "Turret is full";
+            return false;
+        }
+
+        int have = inventory.CountItem(turretAmmoItemId);
+        int amount = Mathf.Min(space, have);
+
+        if (amount <= 0 || !inventory.TryRemoveItemServer(turretAmmoItemId, amount))
+        {
+            message = "No Pistol Ammo to load";
+            return false;
+        }
+
+        live.data.ammo = (short)(live.data.ammo + amount);
+        Broadcast(live.data);
+        ZimboWorldSaveSystem.RequestSaveSoon();
+        message = "Loaded " + amount + " rounds (" + live.data.ammo + "/" + turretCapacity + ")";
+        return true;
+    }
+
+    // ==================================================
+    // BẪY / SÚNG TỰ ĐỘNG (SERVER)
+    // ==================================================
+
+    private readonly List<int> defenseRemoveBuffer = new List<int>();
+
+    private void TickDefensesServer(float dt)
+    {
+        defenseClock += dt;
+        defenseRemoveBuffer.Clear();
+
+        foreach (Live live in structures.Values)
+        {
+            if (live.defense == ZimboDefenseKind.None)
+                continue;
+
+            ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
+
+            if (piece == null)
+                continue;
+
+            live.defenseTimer -= dt;
+
+            switch (live.defense)
+            {
+                case ZimboDefenseKind.SpikeTrap:
+                    TickSpikeTrap(live, piece);
+                    break;
+
+                case ZimboDefenseKind.BearTrap:
+                    TickBearTrap(live, piece);
+                    break;
+
+                case ZimboDefenseKind.Turret:
+                    TickTurret(live);
+                    break;
+            }
+
+            if (live.data.health <= 0f)
+                defenseRemoveBuffer.Add(live.data.id);
+        }
+
+        foreach (int id in defenseRemoveBuffer)
+        {
+            DestroyStructure(id, true);
+            Broadcast(new ZimboStructureNet { id = id }, true);
+        }
+
+        if (defenseRemoveBuffer.Count > 0)
+            ZimboWorldSaveSystem.RequestSaveSoon();
+    }
+
+    private void TickSpikeTrap(Live live, ZimboBuildCatalog.Piece piece)
+    {
+        if (live.defenseTimer > 0f)
+            return;
+
+        live.defenseTimer = 0.5f;
+        Quaternion rot = RotationOf(live.data.rotation);
+        int hits = 0;
+
+        foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.ServerActive)
+        {
+            if (!enemy || enemy.IsDeadSynced ||
+                !InsideFootprint(enemy.transform.position, live.data.position, rot, piece.footprint, 0.1f))
+            {
+                continue;
+            }
+
+            DamageEnemy(enemy, spikeDamage, live.data.position, 0.5f);
+            hits++;
+        }
+
+        if (hits <= 0)
+            return;
+
+        live.data.health -= spikeWear * hits;
+
+        if (live.defenseVisual)
+            live.defenseVisual.PulseSpikes();
+
+        if (live.data.health > 0f)
+            Broadcast(live.data);
+    }
+
+    private void TickBearTrap(Live live, ZimboBuildCatalog.Piece piece)
+    {
+        if (live.data.open)
+        {
+            if (defenseClock < live.rearmAt)
+                return;
+
+            live.data.open = false;
+            ApplyVisual(live);
+            Broadcast(live.data);
+            return;
+        }
+
+        if (live.defenseTimer > 0f)
+            return;
+
+        live.defenseTimer = 0.1f;
+        Quaternion rot = RotationOf(live.data.rotation);
+
+        foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.ServerActive)
+        {
+            if (!enemy || enemy.IsDeadSynced ||
+                !InsideFootprint(enemy.transform.position, live.data.position, rot, piece.footprint, 0.05f))
+            {
+                continue;
+            }
+
+            DamageEnemy(enemy, bearTrapDamage, live.data.position, 0f);
+            live.data.open = true;
+            live.rearmAt = defenseClock + bearTrapRearm;
+            live.data.health -= bearTrapWear;
+            ApplyVisual(live);
+
+            if (live.data.health > 0f)
+                Broadcast(live.data);
+
+            return;
+        }
+    }
+
+    private void TickTurret(Live live)
+    {
+        if (live.defenseTimer > 0f || live.data.ammo <= 0)
+            return;
+
+        live.defenseTimer = 0.15f;
+
+        ZimboOnlineEnemyBridge target = null;
+        float bestSqr = ZimboDefenseVisual.TurretRange * ZimboDefenseVisual.TurretRange;
+        Vector3 eye = live.data.position + Vector3.up * 0.75f;
+
+        foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.ServerActive)
+        {
+            if (!enemy || enemy.IsDeadSynced)
+                continue;
+
+            Vector3 delta = enemy.transform.position - live.data.position;
+            delta.y = 0f;
+            float sqr = delta.sqrMagnitude;
+
+            if (sqr >= bestSqr)
+                continue;
+
+            // Không bắn xuyên tường / nhà.
+            Vector3 aim = enemy.transform.position + Vector3.up * 0.7f;
+
+            if (Physics.Linecast(eye, aim, out RaycastHit hit, blockingLayers, QueryTriggerInteraction.Ignore) &&
+                !hit.collider.transform.IsChildOf(enemy.transform) &&
+                !(live.instance && hit.collider.transform.IsChildOf(live.instance.transform)))
+            {
+                continue;
+            }
+
+            bestSqr = sqr;
+            target = enemy;
+        }
+
+        if (!target)
+            return;
+
+        live.defenseTimer = turretFireInterval;
+        live.data.ammo--;
+        DamageEnemy(target, turretDamage, live.data.position, 1.5f);
+
+        if (live.defenseVisual)
+            live.defenseVisual.PlayShot();
+
+        Broadcast(live.data);
+
+        if (live.data.ammo == 0)
+            ZimboWorldSaveSystem.RequestSaveSoon();
+    }
+
+    private static void DamageEnemy(ZimboOnlineEnemyBridge enemy, float damage, Vector3 from, float knockback)
+    {
+        ZimboEnemyHealth health = enemy.GetComponentInChildren<ZimboEnemyHealth>();
+
+        if (!health)
+            return;
+
+        Vector3 direction = enemy.transform.position - from;
+        direction.y = 0f;
+        health.TakeDamage(damage, direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero, knockback);
+    }
+
     public ZimboStructureNet[] Snapshot()
     {
         ZimboStructureNet[] result = new ZimboStructureNet[structures.Count];
@@ -598,6 +949,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         }
 
         TryRegister();
+        TickDefensesServer(Time.deltaTime);
 
         tickTimer += Time.deltaTime;
 
@@ -615,7 +967,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         {
             ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
 
-            if (piece == null)
+            // Bẫy nằm dưới đất: Zimbo đi qua, không cào phá.
+            if (piece == null || piece.IsTrap)
                 continue;
 
             Quaternion rot = RotationOf(live.data.rotation);
@@ -706,6 +1059,15 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 ZimboSfx.Play(ZimboSfx.Kind.Hit, data.position, 0.7f);
             }
 
+            if (live.defenseVisual && !IsServer)
+            {
+                if (live.defense == ZimboDefenseKind.Turret && data.ammo < live.data.ammo)
+                    live.defenseVisual.PlayShot();
+
+                if (live.defense == ZimboDefenseKind.SpikeTrap && data.health < live.data.health)
+                    live.defenseVisual.PulseSpikes();
+            }
+
             live.data = data;
             ApplyVisual(live);
             return;
@@ -713,10 +1075,11 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
         ZimboBuildCatalog.Piece piece = GetPiece(data.piece);
 
-        if (piece == null || !piece.prefab)
+        if (piece == null || !piece.HasVisual)
             return;
 
-        GameObject instance = Instantiate(piece.prefab, data.position, RotationOf(data.rotation), transform);
+        GameObject instance = InstantiatePiece(piece, transform);
+        instance.transform.SetPositionAndRotation(data.position, RotationOf(data.rotation));
         instance.name = "Structure_" + data.id + "_" + piece.displayName;
 
         if (!instance.GetComponent<ZimboStructureMarker>())
@@ -731,7 +1094,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             blocker = instance.GetComponent<Collider>(),
             obstacle = instance.GetComponent<NavMeshObstacle>(),
             isGate = piece.isGate,
-            openT = data.open ? 1f : 0f
+            openT = data.open ? 1f : 0f,
+            defense = piece.defense,
+            defenseVisual = instance.GetComponent<ZimboDefenseVisual>()
         };
 
         structures[data.id] = live;
@@ -774,7 +1139,12 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 live.openedVisual.SetActive(open);
         }
 
-        if (live.blocker)
+        if (live.defenseVisual)
+            live.defenseVisual.SetSprung(open);
+
+        if (live.blocker && !live.isGate && live.defense != ZimboDefenseKind.None)
+            live.blocker.enabled = true;
+        else if (live.blocker)
             live.blocker.enabled = !open;
 
         // Cổng mở vẫn chặn Zimbo trên NavMesh (chỉ Player đi qua).
@@ -863,7 +1233,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 rotation = live.data.rotation,
                 position = live.data.position,
                 health = live.data.health,
-                open = live.data.open
+                open = live.data.open,
+                ammo = live.data.ammo
             });
         }
 
@@ -907,7 +1278,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 rotation = (byte)(saved.rotation & 3),
                 position = saved.position,
                 health = saved.health,
-                open = saved.open
+                open = saved.open,
+                ammo = (short)Mathf.Clamp(saved.ammo, 0, short.MaxValue)
             }, false);
 
             nextId = Mathf.Max(nextId, saved.id + 1);

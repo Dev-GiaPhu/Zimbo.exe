@@ -263,6 +263,35 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             FeedbackRpc(false, reason ?? "Cannot build here");
     }
 
+    /// <summary>Nạp đạn từ túi vào súng tự động (phím Tương tác).</summary>
+    public void RequestLoadTurret(int id)
+    {
+        if (IsOwner && IsSpawned && id >= 0)
+            LoadTurretRpc(id);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void LoadTurretRpc(int id, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        ZimboOnlinePlayerHealth health = GetComponent<ZimboOnlinePlayerHealth>();
+
+        if (health && health.IsDead)
+            return;
+
+        ZimboOnlineStructureStore store = ZimboOnlineStructureStore.EnsureInstance();
+
+        if (!store)
+            return;
+
+        bool ok = store.TryLoadTurretServer(id, GetComponent<ZimboOnlineInventory>(), transform.position, out string message);
+
+        if (!string.IsNullOrEmpty(message))
+            FeedbackRpc(ok, message);
+    }
+
     /// <summary>Mở/đóng cổng gần nhất (phím Tương tác).</summary>
     public void RequestToggleGate(int id)
     {
@@ -447,7 +476,7 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
     {
         ZimboBuildCatalog.Piece piece = store.GetPiece(selectedPiece);
 
-        if (piece == null || !piece.prefab)
+        if (piece == null || !piece.HasVisual)
             return;
 
         if (!ghost || ghostPiece != selectedPiece)
@@ -455,8 +484,12 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             if (ghost)
                 Destroy(ghost);
 
-            ghost = Instantiate(piece.prefab);
+            ghost = store.InstantiatePiece(piece, null);
             ghost.name = "BuildGhost";
+
+            // Ghost chỉ để xem: tắt hiệu ứng / âm thanh của mô hình phòng thủ.
+            foreach (ZimboDefenseVisual visual in ghost.GetComponentsInChildren<ZimboDefenseVisual>(true))
+                Destroy(visual);
             ghostPiece = selectedPiece;
 
             foreach (Collider collider in ghost.GetComponentsInChildren<Collider>(true))

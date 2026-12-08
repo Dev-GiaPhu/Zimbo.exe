@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d54608855a887b54a71ca4fa36869ac0, type: 3}
+  m_Name: ITM_auto_turret
+  m_EditorClassIdentifier: 
+  itemId: building.auto_turret
+  displayName: Auto Turret
+  category: 4
+  icon: {fileID: 21300000, guid: 6af66cb767a0459f8cb36f5e0b7dcb3a, type: 3}
+  description: Shoots Zimbos in range on its own. Press Interact nearby to load Pistol Ammo into it.
+  weaponData: {fileID: 0}
+  ammoType: 0
+  ammoStackLimit: 10
+  healAmount: 0
+  hungerRestore: 0
+  thirstRestore: 0
+  foodHealAmount: 0
+  useTime: 1.5
+  isCurrency: 0
+  isUpgradeCard: 0
+  speedBoost: 0
+  boostSeconds: 0
+  weight: 6.0
