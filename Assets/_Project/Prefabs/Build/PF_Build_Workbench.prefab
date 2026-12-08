@@ -104,6 +104,7 @@ MonoBehaviour:
   displayName: Workbench
   useRadius: 2.6
   faceCameraVisual: {fileID: 5811000000000000012}
+  cubeMaterial: {fileID: 2100000, guid: 2cddb34013c6e584eb420866aa209eec, type: 2}
 --- !u!1 &5811000000000000011
 GameObject:
   m_ObjectHideFlags: 0
