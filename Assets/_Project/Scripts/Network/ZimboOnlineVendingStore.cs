@@ -695,8 +695,8 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
 
     /// <summary>
     /// Server: máy bị đạn / vũ khí cận chiến đánh trúng.
-    /// Máy còn hàng thì không phá được (không bao giờ làm rơi hàng);
-    /// máy đã bán hết hàng hết máu thì vỡ và chỉ rơi vật liệu.
+    /// Máy nào cũng phá được (còn hàng hay hết hàng); hết máu thì vỡ,
+    /// chỉ rơi vật liệu, không bao giờ rơi hàng đang bán.
     /// </summary>
     public void DamageMachineServer(ZimboVendingMachine machine, float damage)
     {
@@ -706,12 +706,6 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
             !machines.TryGetValue(machine.Id, out Live live))
         {
             return;
-        }
-
-        foreach (ZimboVendingSlot slot in live.data.slots)
-        {
-            if (slot.stock > 0)
-                return;
         }
 
         machineDamage.TryGetValue(machine.Id, out float taken);
