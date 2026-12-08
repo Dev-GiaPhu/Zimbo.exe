@@ -162,6 +162,14 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
         worldItemTemplate.gameObject.SetActive(false);
 
+        // Âm lượng Nhạc / Hiệu ứng trong Settings (cùng giá trị với menu tạm dừng).
+        if (controlsButton)
+        {
+            int index = controlsButton.transform.GetSiblingIndex();
+            ZimboAudioSettingsUI.Create(controlsButton, ZimboAudioSettingsUI.Channel.Music, index);
+            ZimboAudioSettingsUI.Create(controlsButton, ZimboAudioSettingsUI.Channel.Sound, index + 1);
+        }
+
         // Chuyển cảnh mượt cho từng màn hình (mờ vào, trượt lên, nút xuất hiện so le).
         foreach (GameObject screen in new[] { titleScreen, worldsScreen, multiplayerScreen, settingsScreen, loadingScreen })
         {
@@ -321,6 +329,9 @@ public sealed class ZimboMainMenu : MonoBehaviour
             Button item = Instantiate(worldItemTemplate, worldListContent);
             item.name = "World_" + id;
             item.gameObject.SetActive(true);
+            if (item.TryGetComponent(out CanvasGroup itemGroup))
+                itemGroup.alpha = 1f;
+
 
             ZimboMenuUIBuilder.SetButtonLabel(item, FormatWorldLine(info));
 

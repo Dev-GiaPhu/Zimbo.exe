@@ -753,7 +753,14 @@ public sealed class ZimboOnlineLootSourceStore :
         lootBuffer.Clear();
 
         if (container.LootTable)
+        {
             container.LootTable.Roll(random, lootBuffer);
+
+            // Thùng MỞ bằng tay không bao giờ rỗng (người chơi đã tốn công tìm);
+            // tỉ lệ rỗng chỉ áp dụng cho vật bị phá. Rút lại tối đa 4 lần.
+            for (int retry = 0; retry < 4 && lootBuffer.Count == 0 && state == ZimboLootSourceState.Opened; retry++)
+                container.LootTable.Roll(random, lootBuffer);
+        }
 
         int spawned = 0;
 

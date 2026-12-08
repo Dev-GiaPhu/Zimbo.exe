@@ -196,8 +196,11 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
         if (soundButton)
         {
-            soundButton.onClick.AddListener(OnSoundClicked);
-            RefreshSoundLabel();
+            // Thay nút Sound cũ bằng 2 nút Music / Sound (dùng chung giá trị với menu chính).
+            int index = soundButton.transform.GetSiblingIndex();
+            ZimboAudioSettingsUI.Create(soundButton, ZimboAudioSettingsUI.Channel.Music, index);
+            ZimboAudioSettingsUI.Create(soundButton, ZimboAudioSettingsUI.Channel.Sound, index + 1);
+            soundButton.gameObject.SetActive(false);
         }
         mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         quitButton.onClick.AddListener(OnQuitClicked);
@@ -586,30 +589,6 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
         if (EventSystem.current)
             EventSystem.current.SetSelectedGameObject(null);
-    }
-
-    // Bấm để đổi âm lượng hiệu ứng: 0 → 25 → 50 → 80 → 100%.
-    private void OnSoundClicked()
-    {
-        float[] steps = { 0f, 0.25f, 0.5f, 0.8f, 1f };
-        float current = ZimboSfx.Volume;
-        int index = 0;
-
-        for (int i = 0; i < steps.Length; i++)
-        {
-            if (Mathf.Abs(steps[i] - current) < 0.05f)
-                index = i;
-        }
-
-        ZimboSfx.Volume = steps[(index + 1) % steps.Length];
-        RefreshSoundLabel();
-        ZimboSfx.PlayUi(ZimboSfx.Kind.Coin);
-    }
-
-    private void RefreshSoundLabel()
-    {
-        if (soundButton)
-            ZimboMenuUIBuilder.SetButtonLabel(soundButton, ZimboSfx.Volume <= 0.001f ? "Sound: Off" : "Sound: " + Mathf.RoundToInt(ZimboSfx.Volume * 100f) + "%");
     }
 
     private void OpenSettings()

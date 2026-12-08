@@ -819,14 +819,31 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
 
         foreach (KeyValuePair<string, int> pair in totals)
         {
-            if (!inventory.TryRemoveItemServer(pair.Key, pair.Value))
+            // Gậy bat là công cụ khai thác và tự vệ duy nhất: luôn giữ lại 1 cây.
+            int amount = pair.Key == KeepOnDeathItemId ? pair.Value - 1 : pair.Value;
+
+            if (amount <= 0 || !inventory.TryRemoveItemServer(pair.Key, amount))
                 continue;
 
             Vector2 offset = UnityEngine.Random.insideUnitCircle * dropScatterRadius;
             Vector3 spot = position + new Vector3(offset.x, 0.35f, offset.y);
 
-            ZimboWorldItem.SpawnServer(prefab, pair.Key, pair.Value, spot, true);
+            ZimboWorldItem.SpawnServer(prefab, pair.Key, amount, spot, true);
         }
+
+        EnsureKeepItemServer();
+    }
+
+    private const string KeepOnDeathItemId = "weapon.bat";
+
+    /// <summary>Hồi sinh mà không có bat (save cũ đã rơi mất): cấp lại một cây, ưu tiên ô Hotbar 3.</summary>
+    private void EnsureKeepItemServer()
+    {
+        if (!inventory || inventory.CountItem(KeepOnDeathItemId) > 0)
+            return;
+
+        if (inventory.TryAddItemToSlotServer(KeepOnDeathItemId, 1, true, 2) <= 0)
+            inventory.TryAddItemServer(KeepOnDeathItemId, 1);
     }
 
     private void CollectStacks(bool hotbar, int count, Dictionary<string, int> totals)

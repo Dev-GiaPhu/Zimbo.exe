@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Vật che giữa camera và người chơi (nhà, tường, cây, công trình…)
-/// được khoét một lỗ tròn viền nhiễu, mờ dần vào / ra mượt.
+/// được khoét một lỗ tròn viền sạch, nở / thu mượt.
 /// - Chỉ đổi hình ảnh phía Client: Collider, bóng đổ (Shadow Caster
 ///   giữ nguyên) và đồng bộ mạng không bị ảnh hưởng.
 /// - Tạm thay Material URP Lit bằng bản sao dùng shader
@@ -54,6 +54,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         public float fade;
         public bool wanted;
         public bool hadBlock;
+        public float lastSeen;
     }
 
     private readonly Dictionary<Renderer, Tracked> tracked = new Dictionary<Renderer, Tracked>();
@@ -221,7 +222,13 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         }
 
         foreach (Tracked t in tracked.Values)
-            t.wanted = wantedNow.Contains(t.renderer);
+        {
+            // Giữ trạng thái che thêm một chút để không bật/tắt liên tục (nhấp nháy).
+            if (wantedNow.Contains(t.renderer))
+                t.lastSeen = Time.unscaledTime;
+
+            t.wanted = Time.unscaledTime - t.lastSeen < 0.4f;
+        }
 
         foreach (Renderer renderer in wantedNow)
         {
@@ -233,6 +240,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
             if (t != null)
             {
                 t.wanted = true;
+                t.lastSeen = Time.unscaledTime;
                 tracked.Add(renderer, t);
             }
         }

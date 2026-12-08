@@ -1179,7 +1179,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
 
         RefreshSlots(bagViews, false);
         RefreshSlots(hotbarSlots, true);
-        RefreshWeight();
 
         if (statusText)
         {
@@ -1218,115 +1217,6 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         {
             RefreshTooltip();
         }
-    }
-
-    // ==================================================
-    // TRỌNG LƯỢNG BALO
-    // ==================================================
-
-    private TMP_Text weightText;
-
-    /// <summary>
-    /// Nhãn khối lượng tạo lúc chạy, ngang hàng tiêu đề túi đồ
-    /// (góc phải), dùng cùng font: không sửa Prefab của người dùng.
-    /// </summary>
-    private void EnsureWeightLabel()
-    {
-        if (weightText || !inventoryPanel)
-            return;
-
-        RectTransform panel = inventoryPanel.transform as RectTransform;
-
-        if (!panel)
-            return;
-
-        TMP_Text title = null;
-
-        foreach (Transform child in panel)
-        {
-            if (child.name == "Title" && child.TryGetComponent(out TMP_Text text))
-            {
-                title = text;
-                break;
-            }
-        }
-
-        GameObject go = new GameObject("WeightLabel", typeof(RectTransform));
-        go.transform.SetParent(panel, false);
-
-        TextMeshProUGUI label = go.AddComponent<TextMeshProUGUI>();
-        label.raycastTarget = false;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.alignment = TextAlignmentOptions.MidlineRight;
-        label.richText = true;
-
-        RectTransform rect = label.rectTransform;
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(1f, 0.5f);
-
-        float height = 36f;
-        float centerFromTop = -26f;
-
-        if (title)
-        {
-            label.font = title.font;
-            label.fontSharedMaterial = title.fontSharedMaterial;
-            label.fontSize = title.fontSize * 0.62f;
-
-            Vector3[] corners = new Vector3[4];
-            title.rectTransform.GetWorldCorners(corners);
-            Vector3 center = panel.InverseTransformPoint((corners[0] + corners[2]) * 0.5f);
-            height = Mathf.Max(28f, title.rectTransform.rect.height);
-            centerFromTop = center.y - panel.rect.yMax;
-        }
-        else
-        {
-            label.fontSize = 22f;
-        }
-
-        rect.sizeDelta = new Vector2(300f, height);
-        rect.anchoredPosition = new Vector2(-22f, centerFromTop);
-        label.enableAutoSizing = true;
-        label.fontSizeMax = label.fontSize;
-        label.fontSizeMin = label.fontSize * 0.6f;
-
-        weightText = label;
-    }
-
-    private void RefreshWeight()
-    {
-        EnsureWeightLabel();
-
-        if (!weightText || !inventory)
-            return;
-
-        float weight = inventory.TotalWeight;
-        float load = inventory.LoadFactor;
-
-        string state;
-        Color color;
-
-        if (weight <= ZimboOnlineInventory.LightLoad)
-        {
-            state = "Light";
-            color = new Color(0.62f, 0.9f, 0.55f);
-        }
-        else if (load < 0.6f)
-        {
-            state = "Medium";
-            color = new Color(1f, 0.82f, 0.4f);
-        }
-        else
-        {
-            state = "Heavy";
-            color = new Color(1f, 0.45f, 0.38f);
-        }
-
-        weightText.color = color;
-        weightText.text =
-            weight.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
-            " / " + ZimboOnlineInventory.HeavyLoad.ToString("0", System.Globalization.CultureInfo.InvariantCulture) +
-            " kg  <size=80%>" + state + "</size>";
     }
 
     private void RefreshSlots(
@@ -1789,8 +1679,8 @@ public sealed class ZimboOnlineInventoryUI : MonoBehaviour
         }
 
         // Nhấp đúp chuột trái vào đồ ăn / nước / thuốc: dùng ngay.
+        // (Lần nhấp đầu đã nhấc vật phẩm lên: hủy nhấc rồi dùng luôn.)
         if (button == PointerEventData.InputButton.Left &&
-            !hasSource &&
             lastClickHotbar == isHotbar &&
             lastClickIndex == index &&
             Time.unscaledTime - lastClickTime < 0.32f &&

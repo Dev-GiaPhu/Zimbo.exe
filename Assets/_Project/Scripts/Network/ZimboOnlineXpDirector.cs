@@ -22,6 +22,7 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
         public int amount;
         public Vector3 position;
         public Vector3 velocity;
+        public float homingTime;
         public float age;
         public float groundY;
         public bool homing;
@@ -281,7 +282,11 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
                 Vector3 toGoal = goal - orb.position;
                 float distance = toGoal.magnitude;
 
-                if (distance <= collectRadius)
+                // Bước di chuyển frame này đủ chạm người chơi thì tính là hút luôn
+                // (tránh vọt qua rồi quay vòng quanh người chơi).
+                float step = orb.velocity.magnitude * dt;
+
+                if (distance <= collectRadius + step)
                 {
                     if (server)
                     {
@@ -298,13 +303,18 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
                     continue;
                 }
 
-                orb.velocity += toGoal / Mathf.Max(0.01f, distance) * homingAcceleration * dt;
-                orb.velocity = Vector3.ClampMagnitude(orb.velocity, homingMaxSpeed);
+                // Lái thẳng về phía người chơi (không dùng gia tốc thuần,
+                // vốn tạo quỹ đạo quay vòng khi người chơi di chuyển).
+                float speed = Mathf.Min(homingMaxSpeed, 4f + homingAcceleration * 0.25f * orb.homingTime);
+                Vector3 desired = toGoal / Mathf.Max(0.01f, distance) * speed;
+                orb.velocity = Vector3.Lerp(orb.velocity, desired, 1f - Mathf.Exp(-12f * dt));
+                orb.homingTime += dt;
                 orb.position += orb.velocity * dt;
             }
             else
             {
                 orb.homing = false;
+                orb.homingTime = 0f;
 
                 // Văng, rơi và nảy nhẹ trên mặt đất, rồi lơ lửng.
                 orb.velocity.y -= 14f * dt;

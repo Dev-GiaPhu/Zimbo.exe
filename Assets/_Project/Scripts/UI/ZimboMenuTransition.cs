@@ -59,6 +59,11 @@ public sealed class ZimboMenuTransition : MonoBehaviour
             if (index >= 14)
                 break;
 
+            // Bỏ qua nút trong danh sách cuộn (World...): chúng được tạo lại
+            // bằng Instantiate từ mẫu, nếu mẫu đang mờ thì bản sao sẽ bị ẩn mãi.
+            if (button.GetComponentInParent<ScrollRect>(true))
+                continue;
+
             CanvasGroup buttonGroup = button.GetComponent<CanvasGroup>();
 
             if (!buttonGroup)

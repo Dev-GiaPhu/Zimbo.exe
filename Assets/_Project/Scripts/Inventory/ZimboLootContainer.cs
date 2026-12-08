@@ -274,7 +274,12 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
 
         outward.y = 0f;
         Vector3 position = edge + outward.normalized * 0.4f;
-        position.y = pivot.y;
+
+        // Độ cao lấy theo chân người chơi (luôn đứng trên mặt đất),
+        // tránh trường hợp gốc thùng nằm dưới nền làm đồ rơi xuyên đất.
+        position.y = float.IsNaN(actorPosition.y) || float.IsInfinity(actorPosition.y)
+            ? pivot.y
+            : Mathf.Max(pivot.y, actorPosition.y);
         return position;
     }
 

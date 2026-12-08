@@ -153,18 +153,25 @@ public sealed class ZimboChatUI : MonoBehaviour
             return;
         }
 
-        if (logText && !logText.enabled)
+        HandleKeys();
+
+        // Túi đồ mở: ẩn khung chat (trừ khi đang gõ) để không đè lên túi.
+        ZimboOnlineInventoryUI bag = ZimboOnlineInventoryUI.LocalInstance;
+        bool bagOpen = !typing && bag && bag.IsInventoryOpen;
+
+        if (logText && logText.enabled == bagOpen)
         {
-            logText.enabled = true;
+            logText.enabled = !bagOpen;
             dirty = true;
         }
 
-        HandleKeys();
-
         if (inputGroup)
         {
-            float target = typing ? 1f : idleInputAlpha;
-            inputGroup.blocksRaycasts = true;
+            // Ô nhập mờ chỉ để biết chỗ gõ: không nhận chuột (không cản bắn),
+            // chỉ mở bằng Enter.
+            float target = bagOpen ? 0f : (typing ? 1f : idleInputAlpha);
+            inputGroup.blocksRaycasts = typing;
+            inputGroup.interactable = typing;
 
             if (!Mathf.Approximately(inputGroup.alpha, target))
                 inputGroup.alpha = Mathf.MoveTowards(inputGroup.alpha, target, Time.unscaledDeltaTime * 5f);
@@ -191,8 +198,8 @@ public sealed class ZimboChatUI : MonoBehaviour
 
         if (!typing)
         {
-            // Bấm Enter, hoặc bấm chuột vào ô nhập mờ.
-            if ((enter && !ZimboInputBindings.GameplayInputBlocked) || (input && input.isFocused))
+            // Chỉ mở bằng Enter.
+            if (enter && !ZimboInputBindings.GameplayInputBlocked)
                 SetTyping(true);
 
             return;
@@ -247,8 +254,8 @@ public sealed class ZimboChatUI : MonoBehaviour
         if (inputGroup)
         {
             // Không gõ: ô nhập vẫn hiện mờ để biết chỗ gõ; độ mờ chuyển mượt trong Update.
-            inputGroup.blocksRaycasts = true;
-            inputGroup.interactable = true;
+            inputGroup.blocksRaycasts = value;
+            inputGroup.interactable = value;
         }
 
         if (input)

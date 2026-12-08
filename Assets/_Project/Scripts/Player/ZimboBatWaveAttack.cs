@@ -635,6 +635,12 @@ public class ZimboBatWaveAttack : MonoBehaviour
     private float EffectiveAngle =>
         Mathf.Clamp(arcAngle, 0f, 360f);
 
+    /// <summary>Tầm xa nhất sóng đòn lan chạm tới (mét).</summary>
+    public float WaveReach => FarRange + EffectiveWidth * 0.5f;
+
+    /// <summary>Góc quét của sóng đòn lan (độ).</summary>
+    public float WaveArc => EffectiveAngle;
+
     private float EffectiveDuration =>
         Mathf.Max(0.0001f, travelTime);
 

@@ -1137,13 +1137,34 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             );
         }
 
+        // Vật phá được (thùng, cây, đá, đèn đường): dùng cùng tầm và góc
+        // với sóng đòn lan đang hiển thị, để chỗ nào có hiệu ứng là có sát thương.
+        // Quét mọi Layer mặc định vì vật chứa không nhất thiết nằm trong
+        // Projectile Hit Layers.
+        float containerRange = range;
+        float containerDot = minimumDot;
+        ZimboBatWaveAttack wave = GetComponentInChildren<ZimboBatWaveAttack>(true);
+
+        if (wave && weapon.weaponType == WeaponType.Melee)
+        {
+            containerRange = Mathf.Max(range, wave.WaveReach);
+            containerDot = Mathf.Min(minimumDot, Mathf.Cos(Mathf.Clamp(wave.WaveArc, 1f, 360f) * 0.5f * Mathf.Deg2Rad));
+        }
+
+        Collider[] containerHits = Physics.OverlapSphere(
+            origin + Vector3.up * 0.5f,
+            containerRange,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
         ApplyServerMeleeToLootContainers(
-            hits,
+            containerHits,
             weapon,
             origin,
             aim,
-            range,
-            minimumDot
+            containerRange,
+            containerDot
         );
     }
 

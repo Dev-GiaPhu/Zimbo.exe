@@ -1,7 +1,7 @@
 #ifndef ZIMBO_OCCLUDER_DITHER_INCLUDED
 #define ZIMBO_OCCLUDER_DITHER_INCLUDED
 
-// Khoét lỗ tròn viền nhiễu trên vật che giữa camera và người chơi.
+// Khoét lỗ tròn viền sạch trên vật che giữa camera và người chơi.
 // Toàn cục (ZimboCameraOcclusion đặt mỗi frame):
 //   _ZimboOccluderFrom   = vị trí camera (xyz)
 //   _ZimboOccluderTo     = ngực người chơi (xyz)
@@ -38,18 +38,14 @@ void ZimboOccluderClip(float4 positionCS)
     float t = saturate(dot(positionWS - a, ab) / max(dot(ab, ab), 1e-4));
     float d = distance(positionWS, a + ab * t);
 
-    float radius = _ZimboOccluderParams.x;
-    float soft = max(_ZimboOccluderParams.y, 0.01);
+    // Lỗ tròn sạch (không nhiễu, không lưới): bán kính nở dần theo Fade
+    // nên vật che "mở ra" mượt từ tâm thay vì nhấp nháy.
+    float radius = _ZimboOccluderParams.x * smoothstep(0.0, 1.0, _ZimboOccluderFade);
 
-    // Viền lởm chởm như vết khoét: nhiễu theo ô 6px.
-    d += (ZimboHash(floor(positionCS.xy / 6.0)) - 0.5) * soft;
+    // Chỉ khoét phần nằm trước người chơi (phía camera); thu hẹp dần ở sát người chơi.
+    radius *= 1.0 - smoothstep(0.9, 1.0, t);
 
-    float mask = 1.0 - smoothstep(radius - soft, radius, d);
-
-    // Chỉ khoét phần nằm trước người chơi (phía camera).
-    mask *= 1.0 - smoothstep(0.92, 1.0, t);
-
-    clip(ZimboIgn(positionCS.xy) - mask * _ZimboOccluderFade * 1.001);
+    clip(d - radius);
 }
 
 #endif
