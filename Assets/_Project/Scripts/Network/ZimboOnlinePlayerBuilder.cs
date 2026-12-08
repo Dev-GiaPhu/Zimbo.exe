@@ -263,6 +263,30 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             FeedbackRpc(false, reason ?? "Cannot build here");
     }
 
+    /// <summary>Mở/đóng cổng gần nhất (phím Tương tác).</summary>
+    public void RequestToggleGate(int id)
+    {
+        if (IsOwner && IsSpawned && id >= 0)
+            ToggleGateRpc(id);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ToggleGateRpc(int id, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        ZimboOnlinePlayerHealth health = GetComponent<ZimboOnlinePlayerHealth>();
+
+        if (health && health.IsDead)
+            return;
+
+        ZimboOnlineStructureStore store = ZimboOnlineStructureStore.EnsureInstance();
+
+        if (store)
+            store.TryToggleGateServer(id, transform.position);
+    }
+
     [Rpc(SendTo.Server)]
     private void RemoveRpc(int id, RpcParams rpcParams = default)
     {
@@ -361,7 +385,10 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             return;
         }
 
-        Vector3 position = store.Snap(point);
+        // Ưu tiên bám đầu nối tường/cổng gần đó, không có thì bám lưới.
+        point.y = transform.position.y;
+        Vector3 joinedPosition = store.SnapToNeighbors(selectedPiece, point, rotation, out bool joined);
+        Vector3 position = joined ? joinedPosition : store.Snap(point);
         position.y = transform.position.y;
 
         Vector3 delta = position - transform.position;

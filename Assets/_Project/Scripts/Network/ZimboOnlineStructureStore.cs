@@ -48,6 +48,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         public int rotation;
         public Vector3 position;
         public float health;
+        public bool open;
     }
 
     [Serializable]
@@ -67,7 +68,17 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         public Collider blocker;
         public NavMeshObstacle obstacle;
         public float hitFlash;
+        public float openT;
+        public bool isGate;
     }
+
+    // Bản lề cánh cổng (theo mô hình: cột trái, x = -12px / 16).
+    private static readonly Vector3 GateHinge = new Vector3(-0.75f, 0f, 0f);
+    private const float GateOpenAngle = -90f;
+    private const float GateSwingSpeed = 2.6f;
+
+    // Tỉ lệ diện tích chồng lên nhau tối đa (so với công trình nhỏ hơn) vẫn cho đặt.
+    private const float MaxOverlapFraction = 0.3f;
 
     public static ZimboOnlineStructureStore Instance { get; private set; }
 
@@ -91,7 +102,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
     [Header("2. Cổng")]
 
-    [Tooltip("Player trong bán kính này thì cổng tự mở.")]
+    [Tooltip("Khoảng cách tối đa (m) từ Player tới cổng để mở/đóng bằng phím Tương tác (F).\nCổng không còn tự mở.")]
     [Min(0.5f)]
     [SerializeField]
     private float gateOpenRadius = 1.8f;
@@ -272,12 +283,23 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
     private static bool Overlaps(Vector3 a, Quaternion ra, Vector2 sa, Vector3 b, Quaternion rb, Vector2 sb)
     {
-        // Gần đúng bằng hộp bao trục XZ (góc xoay luôn bội số 90°).
+        // Hộp bao trục XZ (góc xoay luôn bội số 90°).
+        // Cho phép chồng nhẹ (nối đầu, góc, chữ T) để tường kín không khe hở;
+        // chỉ chặn khi phần chồng chiếm quá MaxOverlapFraction công trình nhỏ hơn.
         Vector2 ea = AxisExtents(ra, sa);
         Vector2 eb = AxisExtents(rb, sb);
 
-        return Mathf.Abs(a.x - b.x) < ea.x + eb.x - 0.05f &&
-               Mathf.Abs(a.z - b.z) < ea.y + eb.y - 0.05f;
+        float overlapX = ea.x + eb.x - Mathf.Abs(a.x - b.x);
+        float overlapZ = ea.y + eb.y - Mathf.Abs(a.z - b.z);
+
+        if (overlapX <= 0.001f || overlapZ <= 0.001f)
+            return false;
+
+        overlapX = Mathf.Min(overlapX, 2f * Mathf.Min(ea.x, eb.x));
+        overlapZ = Mathf.Min(overlapZ, 2f * Mathf.Min(ea.y, eb.y));
+
+        float smaller = Mathf.Min(sa.x * sa.y, sb.x * sb.y);
+        return overlapX * overlapZ > smaller * MaxOverlapFraction;
     }
 
     private static Vector2 AxisExtents(Quaternion rotation, Vector2 size)
@@ -290,6 +312,131 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     {
         ZimboBuildCatalog book = Catalog;
         return book && index >= 0 && index < book.Pieces.Count ? book.Pieces[index] : null;
+    }
+
+    /// <summary>Cổng gần nhất Player có thể mở/đóng (-1 nếu không có).</summary>
+    public int FindGateNear(Vector3 point, float padding = 0f)
+    {
+        int best = -1;
+        float bestSqr = float.MaxValue;
+
+        foreach (Live live in structures.Values)
+        {
+            if (!live.isGate)
+                continue;
+
+            ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
+
+            if (piece == null ||
+                !InsideFootprint(point, live.data.position, RotationOf(live.data.rotation), piece.footprint, gateOpenRadius - 0.3f + padding))
+            {
+                continue;
+            }
+
+            Vector3 delta = live.data.position - point;
+            delta.y = 0f;
+
+            if (delta.sqrMagnitude < bestSqr)
+            {
+                bestSqr = delta.sqrMagnitude;
+                best = live.data.id;
+            }
+        }
+
+        return best;
+    }
+
+    public bool IsGateOpen(int id)
+    {
+        return structures.TryGetValue(id, out Live live) && live.data.open;
+    }
+
+    public Vector3 StructurePosition(int id)
+    {
+        return structures.TryGetValue(id, out Live live) ? live.data.position : Vector3.zero;
+    }
+
+    /// <summary>Server: mở/đóng cổng theo yêu cầu Player (đã kiểm tra khoảng cách).</summary>
+    public bool TryToggleGateServer(int id, Vector3 playerPosition)
+    {
+        if (!IsServer || !structures.TryGetValue(id, out Live live) || !live.isGate)
+            return false;
+
+        ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
+
+        if (piece == null ||
+            !InsideFootprint(playerPosition, live.data.position, RotationOf(live.data.rotation), piece.footprint, gateOpenRadius + 0.5f))
+        {
+            return false;
+        }
+
+        live.data.open = !live.data.open;
+        ApplyVisual(live);
+        Broadcast(live.data);
+        ZimboWorldSaveSystem.RequestSaveSoon();
+        return true;
+    }
+
+    /// <summary>
+    /// Bám đầu nối: tường/cổng đặt gần công trình khác sẽ tự nối
+    /// vào cột đầu (thẳng hàng hoặc góc vuông), chồng nhẹ không hở.
+    /// </summary>
+    public Vector3 SnapToNeighbors(int pieceIndex, Vector3 position, int rotation, out bool snapped)
+    {
+        snapped = false;
+        ZimboBuildCatalog.Piece piece = GetPiece(pieceIndex);
+
+        if (piece == null || piece.footprint.x < 1.5f)
+            return position;
+
+        Quaternion rot = RotationOf(rotation);
+        Vector3 axis = rot * Vector3.right;
+        float halfSpan = piece.footprint.x * 0.5f - 0.125f;
+        Vector3 best = position;
+        float bestSqr = 0.95f * 0.95f;
+
+        foreach (Live live in structures.Values)
+        {
+            ZimboBuildCatalog.Piece other = GetPiece(live.data.piece);
+
+            if (other == null || other.footprint.x < 1.5f)
+                continue;
+
+            Vector3 otherCenter = live.data.position;
+
+            if ((otherCenter - position).sqrMagnitude > 9f)
+                continue;
+
+            Vector3 otherAxis = RotationOf(live.data.rotation) * Vector3.right;
+            float otherHalf = other.footprint.x * 0.5f - 0.125f;
+
+            for (int end = -1; end <= 1; end += 2)
+            {
+                // Tâm cột đầu của công trình kia.
+                Vector3 post = otherCenter + otherAxis * (otherHalf * end);
+
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 candidate = post + axis * (halfSpan * side);
+                    candidate.y = position.y;
+
+                    // Bỏ vị trí trùng chính công trình kia.
+                    if ((candidate - otherCenter).sqrMagnitude < 0.04f)
+                        continue;
+
+                    float sqr = (candidate - position).sqrMagnitude;
+
+                    if (sqr < bestSqr)
+                    {
+                        bestSqr = sqr;
+                        best = candidate;
+                        snapped = true;
+                    }
+                }
+            }
+        }
+
+        return best;
     }
 
     public int FindStructureAt(Vector3 point, float radius)
@@ -346,7 +493,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             return false;
         }
 
-        position = Snap(position);
+        // Giữ vị trí đã bám đầu nối (Client tính cùng công thức), nếu không thì bám lưới.
+        Vector3 neighbor = SnapToNeighbors(pieceIndex, position, rotation, out bool joined);
+        position = joined && (neighbor - position).sqrMagnitude < 0.0025f ? neighbor : Snap(position);
         position.y = builder.transform.position.y;
 
         Vector3 delta = position - builder.transform.position;
@@ -378,6 +527,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
         Upsert(data, true);
         builder.BroadcastStructure(data, false);
+        ZimboWorldSaveSystem.RequestSaveSoon();
         return true;
     }
 
@@ -409,6 +559,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
         DestroyStructure(id, true);
         builder.BroadcastStructure(new ZimboStructureNet { id = id }, true);
+        ZimboWorldSaveSystem.RequestSaveSoon();
         return true;
     }
 
@@ -443,27 +594,6 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
             Quaternion rot = RotationOf(live.data.rotation);
 
-            if (piece.isGate)
-            {
-                bool open = false;
-
-                foreach (ZimboOnlinePlayerProgression player in ZimboOnlinePlayerProgression.Active)
-                {
-                    if (player && InsideFootprint(player.transform.position, live.data.position, rot, piece.footprint, gateOpenRadius - 0.5f))
-                    {
-                        open = true;
-                        break;
-                    }
-                }
-
-                if (open != live.data.open)
-                {
-                    live.data.open = open;
-                    ApplyVisual(live);
-                    Broadcast(live.data);
-                }
-            }
-
             int attackers = 0;
 
             foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.ServerActive)
@@ -492,6 +622,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             DestroyStructure(id, true);
             Broadcast(new ZimboStructureNet { id = id }, true);
         }
+
+        if (removeBuffer.Count > 0)
+            ZimboWorldSaveSystem.RequestSaveSoon();
 
         AnimateHits();
     }
@@ -570,7 +703,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             closedVisual = FindChild(instance.transform, "Closed"),
             openedVisual = FindChild(instance.transform, "Opened"),
             blocker = instance.GetComponent<Collider>(),
-            obstacle = instance.GetComponent<NavMeshObstacle>()
+            obstacle = instance.GetComponent<NavMeshObstacle>(),
+            isGate = piece.isGate,
+            openT = data.open ? 1f : 0f
         };
 
         structures[data.id] = live;
@@ -594,11 +729,24 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     {
         bool open = live.data.open;
 
-        if (live.closedVisual)
-            live.closedVisual.SetActive(!open);
+        if (live.isGate && live.closedVisual)
+        {
+            // Cánh cổng xoay mượt quanh bản lề (AnimateHits), không đổi mô hình tức thì.
+            live.closedVisual.SetActive(true);
 
-        if (live.openedVisual)
-            live.openedVisual.SetActive(open);
+            if (live.openedVisual)
+                live.openedVisual.SetActive(false);
+
+            PoseGate(live);
+        }
+        else
+        {
+            if (live.closedVisual)
+                live.closedVisual.SetActive(!open);
+
+            if (live.openedVisual)
+                live.openedVisual.SetActive(open);
+        }
 
         if (live.blocker)
             live.blocker.enabled = !open;
@@ -608,12 +756,37 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             live.obstacle.enabled = true;
     }
 
+    private static void PoseGate(Live live)
+    {
+        float t = live.openT;
+        float eased = t * t * (3f - 2f * t);
+        Quaternion swing = Quaternion.Euler(0f, GateOpenAngle * eased, 0f);
+        Transform panel = live.closedVisual.transform;
+        panel.localRotation = swing;
+        panel.localPosition = GateHinge - swing * GateHinge;
+    }
+
     private void AnimateHits()
     {
         float dt = Time.deltaTime;
 
         foreach (Live live in structures.Values)
         {
+            if (live.isGate && live.closedVisual)
+            {
+                float target = live.data.open ? 1f : 0f;
+
+                if (!Mathf.Approximately(live.openT, target))
+                {
+                    float before = live.openT;
+                    live.openT = Mathf.MoveTowards(live.openT, target, dt * GateSwingSpeed);
+                    PoseGate(live);
+
+                    if (before == 0f || before == 1f)
+                        ZimboSfx.Play(live.data.open ? ZimboSfx.Kind.Open : ZimboSfx.Kind.Click, live.data.position, 0.8f);
+                }
+            }
+
             if (live.hitFlash <= 0f || !live.instance)
                 continue;
 
@@ -663,7 +836,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 itemId = piece.item.ItemId,
                 rotation = live.data.rotation,
                 position = live.data.position,
-                health = live.data.health
+                health = live.data.health,
+                open = live.data.open
             });
         }
 
@@ -706,7 +880,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 piece = (byte)pieceIndex,
                 rotation = (byte)(saved.rotation & 3),
                 position = saved.position,
-                health = saved.health
+                health = saved.health,
+                open = saved.open
             }, false);
 
             nextId = Mathf.Max(nextId, saved.id + 1);

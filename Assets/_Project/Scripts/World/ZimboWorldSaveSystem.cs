@@ -299,11 +299,40 @@ public class ZimboWorldSaveSystem : MonoBehaviour
 
         autoSaveTimer += Time.unscaledDeltaTime;
 
+        // Lưu sớm sau thay đổi quan trọng (xây/phá, mua bán...), gộp nhiều thay đổi liền nhau.
+        if (pendingSoonSave >= 0f)
+        {
+            pendingSoonSave -= Time.unscaledDeltaTime;
+
+            if (pendingSoonSave < 0f && SaveNow())
+            {
+                autoSaveTimer = 0f;
+                return;
+            }
+        }
+
         if (autoSaveTimer >= autoSaveIntervalSeconds)
         {
             if (SaveNow())
                 autoSaveTimer = 0f;
         }
+    }
+
+    private float pendingSoonSave = -1f;
+
+    /// <summary>
+    /// Hẹn lưu World sau vài giây (gộp các thay đổi liên tiếp).
+    /// Gọi trên Server sau thay đổi cần bền vững ngay (công trình, mua hàng...).
+    /// </summary>
+    public static void RequestSaveSoon(float delaySeconds = 4f)
+    {
+        ZimboWorldSaveSystem system = Instance;
+
+        if (!system)
+            return;
+
+        if (system.pendingSoonSave < 0f || system.pendingSoonSave > delaySeconds)
+            system.pendingSoonSave = Mathf.Max(0.5f, delaySeconds);
     }
 
     // ==================================================
