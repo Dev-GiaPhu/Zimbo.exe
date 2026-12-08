@@ -617,7 +617,19 @@ public sealed class ZimboLootContainer : ZimboLootSourceBase
             if (target)
                 target.enabled = visible && autoColliderStates[i];
         }
+
+        // Đèn gắn trên vật (cột đèn đường) tắt theo khi vật bị phá.
+        if (autoLights == null)
+            autoLights = GetComponentsInChildren<Light>(true);
+
+        foreach (Light light in autoLights)
+        {
+            if (light)
+                light.enabled = visible;
+        }
     }
+
+    private Light[] autoLights;
 
     private void OnValidate()
     {
