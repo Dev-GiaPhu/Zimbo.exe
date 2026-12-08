@@ -749,6 +749,7 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
     private void OnSlotsChanged(
         NetworkListEvent<ZimboItemStack> change)
     {
+        weightDirty = true;
         NotifyChanged();
     }
 
@@ -1710,6 +1711,61 @@ public sealed class ZimboOnlineInventory : NetworkBehaviour
         }
 
         return false;
+    }
+
+    // ==================================================
+    // TRỌNG LƯỢNG BALO
+    // ==================================================
+
+    /// <summary>Ngưỡng nặng (kg): dưới Light không bị phạt, tới Heavy là phạt tối đa.</summary>
+    public const float LightLoad = 12f;
+    public const float HeavyLoad = 40f;
+
+    private float cachedWeight;
+    private bool weightDirty = true;
+
+    /// <summary>Tổng khối lượng (kg) của túi và Hotbar. Client và Server tính giống nhau từ NetworkList.</summary>
+    public float TotalWeight
+    {
+        get
+        {
+            if (weightDirty)
+            {
+                weightDirty = false;
+                cachedWeight = WeightOf(bag) + WeightOf(hotbar);
+            }
+
+            return cachedWeight;
+        }
+    }
+
+    /// <summary>0 = nhẹ, 1 = rất nặng (nội suy mượt giữa Light và Heavy).</summary>
+    public float LoadFactor =>
+        Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LightLoad, HeavyLoad, TotalWeight));
+
+    /// <summary>Hệ số tốc độ đói/khát theo độ nặng: 1 (nhẹ) → 1.35 (vừa) → 1.8 (nặng).</summary>
+    public float WeightDrainMultiplier => 1f + 0.8f * LoadFactor;
+
+    private float WeightOf(NetworkList<ZimboItemStack> list)
+    {
+        if (list == null || !database)
+            return 0f;
+
+        float total = 0f;
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            ZimboItemStack stack = list[i];
+
+            if (!stack.IsEmpty &&
+                database.TryGetItem(stack.ItemId.ToString(), out ZimboItemDefinition definition) &&
+                definition)
+            {
+                total += definition.UnitWeight * stack.Amount;
+            }
+        }
+
+        return total;
     }
 
     public int CountItem(string itemId)

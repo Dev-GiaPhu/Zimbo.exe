@@ -161,6 +161,53 @@ public sealed class ZimboItemDefinition : ScriptableObject
     [SerializeField]
     private bool isUpgradeCard;
 
+    [Header("7. Trọng lượng")]
+
+    [Tooltip(
+        "Khối lượng một đơn vị (kg). Balo càng nặng thì đói và khát " +
+        "càng nhanh. -1: tự tính theo loại vật phẩm.")]
+    [SerializeField]
+    private float weight = -1f;
+
+    /// <summary>Khối lượng một đơn vị (kg), tự suy ra theo loại nếu chưa đặt.</summary>
+    public float UnitWeight
+    {
+        get
+        {
+            if (weight >= 0f)
+                return weight;
+
+            if (isCurrency || isUpgradeCard)
+                return 0f;
+
+            if (IsAmmo)
+                return 0.03f;
+
+            string id = itemId ?? string.Empty;
+
+            if (id.StartsWith("building"))
+                return 4f;
+
+            switch (category)
+            {
+                case ZimboItemCategory.Firearm:
+                    return 3f;
+                case ZimboItemCategory.MeleeWeapon:
+                    return 1.5f;
+                case ZimboItemCategory.Tool:
+                    return 1f;
+                case ZimboItemCategory.Consumable:
+                    return healAmount > 0f && !IsFoodOrDrink ? 0.2f : 0.45f;
+                default:
+                    if (id.Contains("rock")) return 1f;
+                    if (id.Contains("wood")) return 0.8f;
+                    if (id.Contains("scrap")) return 0.6f;
+                    if (id.Contains("cloth")) return 0.15f;
+                    return 0.5f;
+            }
+        }
+    }
+
     public float HealAmount => healAmount;
     public float HungerRestore => hungerRestore;
     public float ThirstRestore => thirstRestore;

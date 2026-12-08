@@ -12,60 +12,60 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73216421c02ff124fa25e2efc64d7681, type: 3}
   m_Name: LT_Military
   m_EditorClassIdentifier: 
-  emptyChance: 0
-  minRolls: 2
+  emptyChance: 18
+  minRolls: 1
   maxRolls: 3
   allowDuplicateEntries: 1
   entries:
   - item: {fileID: 11400000, guid: 864f73c18a90b40259b5acd71cd2b5a1, type: 2}
-    weight: 5
+    weight: 50
     minAmount: 6
     maxAmount: 10
   - item: {fileID: 11400000, guid: e8cd8b73c709d4bbbb9f7b09bc6805c7, type: 2}
-    weight: 5
+    weight: 50
     minAmount: 6
     maxAmount: 10
   - item: {fileID: 11400000, guid: 9a0322c16adfc48b8afe9485c657e97a, type: 2}
-    weight: 5
+    weight: 50
     minAmount: 6
     maxAmount: 10
   - item: {fileID: 11400000, guid: 2834fc2584d4140bd9402816bb38eec2, type: 2}
-    weight: 2
+    weight: 10
     minAmount: 10
     maxAmount: 25
   - item: {fileID: 11400000, guid: ec4285685a4fb46afacf7d8e363a1198, type: 2}
-    weight: 2
+    weight: 10
     minAmount: 10
     maxAmount: 25
   - item: {fileID: 11400000, guid: 0df2902c9d9214b14bbc500f78bedb1e, type: 2}
-    weight: 2
+    weight: 10
     minAmount: 10
     maxAmount: 25
   - item: {fileID: 11400000, guid: af220b273c6654a258b019762e3dbc49, type: 2}
-    weight: 2
+    weight: 20
     minAmount: 1
     maxAmount: 2
   - item: {fileID: 11400000, guid: cb79cd4ed2ece4c18a4ec6629e144350, type: 2}
-    weight: 2
+    weight: 8
     minAmount: 1
     maxAmount: 1
   - item: {fileID: 11400000, guid: e717dc1b661c44f10a7d6f5af0fa690d, type: 2}
-    weight: 1
+    weight: 2
     minAmount: 1
     maxAmount: 1
   - item: {fileID: 11400000, guid: 4db5569bc84c1440c951a31cd38d16a0, type: 2}
-    weight: 1
+    weight: 2
     minAmount: 1
     maxAmount: 1
   - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
-    weight: 3
+    weight: 30
     minAmount: 1
     maxAmount: 3
   - item: {fileID: 11400000, guid: eb3e81b21af124f13ab1954db83bd266, type: 2}
-    weight: 1
+    weight: 2
     minAmount: 1
     maxAmount: 1
   - item: {fileID: 11400000, guid: 0a42707e3b9fb4983940f95dd3b6533a, type: 2}
-    weight: 2
+    weight: 20
     minAmount: 10
     maxAmount: 40

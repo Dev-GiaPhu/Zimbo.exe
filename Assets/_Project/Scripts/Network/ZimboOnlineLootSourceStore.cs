@@ -69,6 +69,13 @@ public sealed class ZimboOnlineLootSourceStore :
     [SerializeField]
     private int maxSurfacePointsPerPass = 8;
 
+    [Tooltip(
+        "Nhân tỉ lệ có Loot của mọi điểm Loot bề mặt (cân bằng độ khan hiếm). " +
+        "1 = đúng Spawn Chance của từng điểm. Điểm đã sinh trong World cũ không đổi.")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float surfaceSpawnScale = 0.6f;
+
     [Header("2. Đồng bộ Client")]
 
     [Tooltip(
@@ -524,7 +531,7 @@ public sealed class ZimboOnlineLootSourceStore :
 
         bool hasLoot =
             point.LootTable &&
-            random.NextDouble() * 100.0 < point.SpawnChance;
+            random.NextDouble() * 100.0 < point.SpawnChance * surfaceSpawnScale;
 
         lootBuffer.Clear();
 

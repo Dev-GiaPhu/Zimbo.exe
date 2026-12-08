@@ -133,6 +133,36 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
     [SerializeField]
     private int maximumSpawnsPerCycle = 3;
 
+    [Header("3b. Mật độ (cân bằng v2)")]
+
+    [Tooltip("Nhân số Zimbo mục tiêu quanh mỗi Player (1 = như cũ).")]
+    [Min(0.1f)]
+    [SerializeField]
+    private float populationScale = 1.6f;
+
+    [Tooltip("Nhân tốc độ bổ sung Zimbo (chia nhỏ Spawn Interval, 1 = như cũ).")]
+    [Min(0.1f)]
+    [SerializeField]
+    private float spawnRateScale = 1.6f;
+
+    [Tooltip(
+        "Giới hạn tổng tối thiểu: nếu Maximum World Enemies nhỏ hơn số này " +
+        "thì dùng số này (World cũ đặt 10 quá ít).")]
+    [Min(0)]
+    [SerializeField]
+    private int minimumWorldCap = 40;
+
+    [Tooltip("Trần cứng vì hiệu năng (AI, Physics, Network). Không bao giờ vượt.")]
+    [Min(1)]
+    [SerializeField]
+    private int performanceCap = 64;
+
+    /// <summary>Giới hạn tổng thật sự đang dùng.</summary>
+    private int WorldCap =>
+        maximumWorldEnemies <= 0
+            ? 0
+            : Mathf.Min(performanceCap, Mathf.Max(maximumWorldEnemies, minimumWorldCap));
+
     [Tooltip(
         "Số lần thử tìm vị trí cho mỗi Zimbo.\n" +
         "Nếu không tìm được vị trí hợp lệ, " +
@@ -448,7 +478,8 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
         nextSpawnAt =
             Time.unscaledTime +
             Mathf.Max(0.01f, spawnInterval) /
-            (worldTime.IsBloodMoonNight ? bloodMoonSpawnSpeed : 1f);
+            (Mathf.Max(0.1f, spawnRateScale) *
+             (worldTime.IsBloodMoonNight ? bloodMoonSpawnSpeed : 1f));
 
         RunSpawnCycle();
     }
@@ -457,8 +488,10 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
     {
         RemoveDestroyedEnemies();
 
-        if (maximumWorldEnemies <= 0 ||
-            activeEnemies.Count >= maximumWorldEnemies)
+        int worldCap = WorldCap;
+
+        if (worldCap <= 0 ||
+            activeEnemies.Count >= worldCap)
         {
             return;
         }
@@ -492,7 +525,7 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
         for (int i = 0; i < players.Count; i++)
         {
             if (spawnedThisCycle >= maximumSpawnsPerCycle ||
-                activeEnemies.Count >= maximumWorldEnemies)
+                activeEnemies.Count >= worldCap)
             {
                 break;
             }
@@ -506,11 +539,11 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
                 CountEnemiesAround(player.position);
 
             int missing =
-                Mathf.RoundToInt(targetEnemiesPerPlayer * IntensityMultiplier(worldDay)) - existingEnemies;
+                Mathf.RoundToInt(targetEnemiesPerPlayer * populationScale * IntensityMultiplier(worldDay)) - existingEnemies;
 
             while (missing > 0 &&
                    spawnedThisCycle < maximumSpawnsPerCycle &&
-                   activeEnemies.Count < maximumWorldEnemies)
+                   activeEnemies.Count < worldCap)
             {
                 ZimboOnlineEnemySpawnEntry type =
                     SelectEnemyType(worldDay);

@@ -12,24 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73216421c02ff124fa25e2efc64d7681, type: 3}
   m_Name: LT_Medical
   m_EditorClassIdentifier: 
-  emptyChance: 5
+  emptyChance: 28
   minRolls: 1
   maxRolls: 3
   allowDuplicateEntries: 1
   entries:
   - item: {fileID: 11400000, guid: af220b273c6654a258b019762e3dbc49, type: 2}
-    weight: 6
+    weight: 60
     minAmount: 1
     maxAmount: 3
   - item: {fileID: 11400000, guid: ca0df645f5b7343528124b3634434f95, type: 2}
-    weight: 3
+    weight: 18
     minAmount: 1
     maxAmount: 1
   - item: {fileID: 11400000, guid: 602e2528cac4d40b9a696cf7b7bbfb79, type: 2}
-    weight: 2
+    weight: 8
     minAmount: 1
     maxAmount: 1
   - item: {fileID: 11400000, guid: 1e1cadb155455400ba77875977aeca2d, type: 2}
-    weight: 4
+    weight: 40
     minAmount: 1
     maxAmount: 3

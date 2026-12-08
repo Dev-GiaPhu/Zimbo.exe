@@ -317,6 +317,10 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
 
         // Gom phần giảm nhỏ, chỉ đồng bộ khi đủ 0.1 để tiết kiệm băng thông.
         float drainScale = progression ? progression.DrainMultiplier : 1f;
+
+        // Balo nặng làm đói/khát nhanh hơn (tăng mượt theo khối lượng).
+        if (inventory)
+            drainScale *= inventory.WeightDrainMultiplier;
         pendingHungerDrain += hungerDrainPerMinute * drainScale * dt / 60f;
         pendingThirstDrain += thirstDrainPerMinute * drainScale * dt / 60f;
 

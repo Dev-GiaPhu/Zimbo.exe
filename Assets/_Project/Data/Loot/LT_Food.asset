@@ -12,20 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73216421c02ff124fa25e2efc64d7681, type: 3}
   m_Name: LT_Food
   m_EditorClassIdentifier: 
-  emptyChance: 8
+  emptyChance: 25
   minRolls: 1
   maxRolls: 3
   allowDuplicateEntries: 1
   entries:
   - item: {fileID: 11400000, guid: 50f75e8878d3a422d83e54b306d72ad8, type: 2}
-    weight: 5
+    weight: 50
     minAmount: 1
     maxAmount: 2
   - item: {fileID: 11400000, guid: a91083337cd2d44e7b3da07aa079e989, type: 2}
-    weight: 4
+    weight: 40
     minAmount: 1
     maxAmount: 2
   - item: {fileID: 11400000, guid: e865dff1f9254493aab531bc01a0423e, type: 2}
-    weight: 5
+    weight: 50
     minAmount: 1
     maxAmount: 2
