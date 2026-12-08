@@ -217,6 +217,29 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
             return true;
         }
 
+        ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
+        int gate = structures ? structures.FindGateNear(pickup.transform.position) : -1;
+
+        if (gate >= 0)
+        {
+            target = structures;
+            worldPosition = structures.StructurePosition(gate) + Vector3.up * (worldHeight + 0.6f);
+            action = (structures.IsGateOpen(gate) ? "Close " : "Open ") + Highlight("Gate");
+            return true;
+        }
+
+        ZimboVendingMachine machine = ZimboVendingMachine.FindNearest(pickup.transform.position);
+
+        if (machine)
+        {
+            target = machine;
+            worldPosition = machine.transform.position + Vector3.up * (worldHeight + 0.8f);
+            action = machine.IsEmpty
+                ? "Use " + Highlight("Vending Machine") + " (empty)"
+                : "Shop " + Highlight("Vending Machine");
+            return true;
+        }
+
         return false;
     }
 

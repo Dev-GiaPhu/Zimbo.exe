@@ -515,6 +515,10 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         if (crafting && (crafting.IsOpen || crafting.ClosedThisFrame))
             return false;
 
+        // Esc đang dùng để hủy gõ chat / đóng máy bán hàng.
+        if (ZimboChatUI.BlocksPause || ZimboVendingMachineUI.BlocksPause)
+            return false;
+
         return !inventoryUI ||
                (!inventoryUI.IsInventoryOpen && !inventoryUI.IsDragging);
     }

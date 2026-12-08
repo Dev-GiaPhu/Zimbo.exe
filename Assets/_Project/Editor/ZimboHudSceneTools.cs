@@ -17,7 +17,7 @@ public static class ZimboHudSceneTools
 {
     private const string ScenePath = "Assets/_Project/Scenes/ZimboOnlineWorld.unity";
     private const string StyleAssetPath = "Assets/_Project/Data/UI/ZimboGameMenuStyle.asset";
-    private const string SessionKey = "Zimbo.HUD.SceneSetup.v3";
+    private const string SessionKey = "Zimbo.HUD.SceneSetup.v4";
 
     static ZimboHudSceneTools()
     {
@@ -90,6 +90,10 @@ public static class ZimboHudSceneTools
                 changed |= Remove<ZimboProgressionHUD>(canvas);
                 changed |= Remove<ZimboCraftingHUD>(canvas);
                 changed |= Remove<ZimboCraftingStationUI>(canvas);
+                changed |= Remove<ZimboChatUI>(canvas);
+                changed |= Remove<ZimboPlayerIndicatorHUD>(canvas);
+                changed |= Remove<ZimboDamageFlash>(canvas);
+                changed |= Remove<ZimboVendingMachineUI>(canvas);
             }
 
             ZimboGameMenuStyle style = AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
@@ -116,6 +120,30 @@ public static class ZimboHudSceneTools
             if (!SceneHas<ZimboCraftingStationUI>(scene))
             {
                 Register(ZimboCraftingStationUI.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboDamageFlash>(scene))
+            {
+                Register(ZimboDamageFlash.Build(canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboPlayerIndicatorHUD>(scene))
+            {
+                Register(ZimboPlayerIndicatorHUD.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboChatUI>(scene))
+            {
+                Register(ZimboChatUI.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboVendingMachineUI>(scene))
+            {
+                Register(ZimboVendingMachineUI.Build(ui, canvas).gameObject);
                 changed = true;
             }
 

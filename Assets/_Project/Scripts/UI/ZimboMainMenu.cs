@@ -17,8 +17,7 @@ using UnityEngine.UI;
 ///   Vào World = chạy Host: máy này vừa là Server vừa có
 ///   Player để điều khiển. Bật "Friends Can Join: Online" để
 ///   bạn bè vào qua Internet bằng Join Code (Unity Relay).
-/// - Multiplayer: vào World của bạn bè bằng Join Code, hoặc
-///   Direct Connect bằng IP và Port (LAN, Dedicated Server).
+/// - Multiplayer: vào World của bạn bè bằng Join Code (Relay).
 /// - Settings: tên người chơi (lưu trên máy) và gán phím.
 /// - Quit Game: thoát (có xác nhận).
 ///
@@ -142,7 +141,6 @@ public sealed class ZimboMainMenu : MonoBehaviour
         worldsBackButton.onClick.AddListener(() => ShowScreen(titleScreen));
 
         joinCodeButton.onClick.AddListener(OnJoinCodeClicked);
-        directConnectButton.onClick.AddListener(OnDirectConnectClicked);
         multiplayerBackButton.onClick.AddListener(() => ShowScreen(titleScreen));
 
         playerNameField.onValueChanged.AddListener(OnPlayerNameEdited);
@@ -172,8 +170,7 @@ public sealed class ZimboMainMenu : MonoBehaviour
         versionText.text = versionLabel;
 
         joinCodeField.text = ZimboPlayerSettings.LastJoinCode;
-        addressField.text = ZimboPlayerSettings.LastAddress;
-        portField.text = ZimboPlayerSettings.LastPort;
+        HideDirectConnect();
 
         RefreshPlayerName();
 
@@ -484,38 +481,30 @@ public sealed class ZimboMainMenu : MonoBehaviour
         );
     }
 
-    private void OnDirectConnectClicked()
+    /// <summary>
+    /// Đã có chơi Online bằng Join Code (Relay): bỏ mục kết nối trực tiếp
+    /// bằng địa chỉ IP / localhost. Ẩn lúc chạy để không phải sửa Scene Menu.
+    /// </summary>
+    private void HideDirectConnect()
     {
-        string address = addressField.text.Trim();
-        string port = portField.text.Trim();
+        Transform row = addressField ? addressField.transform.parent : directConnectButton ? directConnectButton.transform.parent : null;
 
-        if (string.IsNullOrEmpty(address))
-        {
-            multiplayerStatusText.text = "Enter the server address.";
+        if (!row || !row.parent)
             return;
-        }
 
-        if (!ushort.TryParse(port, out ushort portValue) || portValue == 0)
+        Transform list = row.parent;
+        int index = row.GetSiblingIndex();
+        row.gameObject.SetActive(false);
+
+        // Nhãn "Direct Connect" và khoảng trống ngay phía trên.
+        for (int i = index - 1; i >= 0 && i >= index - 2; i--)
         {
-            multiplayerStatusText.text = "Port must be a number from 1 to 65535.";
-            return;
+            Transform above = list.GetChild(i);
+            TMP_Text label = above.GetComponent<TMP_Text>();
+
+            if ((label && label.text.Contains("Direct")) || above.name.StartsWith("Spacer"))
+                above.gameObject.SetActive(false);
         }
-
-        ZimboPlayerSettings.LastAddress = address;
-        ZimboPlayerSettings.LastPort = port;
-
-        Launch(
-            new ZimboMenuLaunchRequest
-            {
-                mode = ZimboMenuLaunchMode.JoinDirect,
-                profile = ZimboPlayerSettings.Profile,
-                address = address,
-                port = port
-            },
-            "Connecting...",
-            address + ":" + port,
-            multiplayerStatusText
-        );
     }
 
     // ==================================================
@@ -847,16 +836,6 @@ public sealed class ZimboMainMenu : MonoBehaviour
             style.smallFontSize * 1.4f);
 
         ui.CreateSpacer(panel, 12f);
-
-        CreateSectionLabel(ui, panel, "Direct Connect (LAN / Server)");
-
-        RectTransform directRow = ui.CreateRow(panel, style.buttonHeight);
-        addressField = ui.CreateInputField(directRow, "127.0.0.1",
-            TMP_InputField.ContentType.Standard, 0f, "IP address");
-        portField = ui.CreateInputField(directRow, "7777",
-            TMP_InputField.ContentType.IntegerNumber, 180f, "Port");
-        portField.characterLimit = 5;
-        directConnectButton = ui.CreateButton(directRow, "Connect", 300f);
 
         multiplayerStatusText = ui.CreateNote(panel, string.Empty, style.smallFontSize * 1.4f, true);
 

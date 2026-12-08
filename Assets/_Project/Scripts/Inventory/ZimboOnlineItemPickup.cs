@@ -216,9 +216,26 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
             {
                 // ADV-41: đứng gần Bàn chế tạo thì mở bảng chế tạo nâng cao.
                 ZimboCraftingStation station = ZimboCraftingStation.FindNearest(transform.position);
+                ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
+                int gate = structures ? structures.FindGateNear(transform.position) : -1;
 
                 if (station && ZimboCraftingStationUI.Instance)
+                {
                     ZimboCraftingStationUI.Instance.Open(station);
+                }
+                else if (gate >= 0)
+                {
+                    // Cổng chỉ mở/đóng khi bấm phím, Server đồng bộ cho mọi người.
+                    ZimboOnlinePlayerBuilder builder = GetComponent<ZimboOnlinePlayerBuilder>();
+
+                    if (builder)
+                        builder.RequestToggleGate(gate);
+                }
+                else if (ZimboVendingMachine.FindNearest(transform.position) is ZimboVendingMachine machine &&
+                         ZimboVendingMachineUI.Instance)
+                {
+                    ZimboVendingMachineUI.Instance.Open(machine);
+                }
             }
         }
     }
