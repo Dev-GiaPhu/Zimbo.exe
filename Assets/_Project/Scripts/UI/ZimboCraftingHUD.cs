@@ -274,6 +274,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         layerCanvas.sortingOrder = 36;
 
         ZimboCraftingHUD hud = layer.AddComponent<ZimboCraftingHUD>();
+        ZimboHudSkin skin = ZimboHudSkin.Load();
 
         // ---- Bảng chế tạo ----
         GameObject panelGo = new GameObject("CraftPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
@@ -284,6 +285,12 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         Image panelImage = panelGo.GetComponent<Image>();
         panelImage.color = new Color(0.06f, 0.05f, 0.06f, 0.95f);
         ui.ApplySliced(panelImage, style.panelSprite);
+
+        if (skin && skin.panel)
+        {
+            panelImage.color = Color.white;
+            ZimboHudSkin.Apply(panelImage, skin.panel, skin.panelScale);
+        }
         hud.panel = panelGo.GetComponent<CanvasGroup>();
 
         TMP_Text title = Label(ui, panelRect, "CRAFTING", style.headerFontSize, style.titleColor, TextAlignmentOptions.Center);
@@ -322,6 +329,23 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             icon.preserveAspect = true;
             icon.raycastTarget = false;
 
+            // Khung ô công thức của pack phía sau icon.
+            if (skin && skin.craftCell)
+            {
+                GameObject cellGo = new GameObject("Cell", typeof(RectTransform), typeof(Image));
+                cellGo.transform.SetParent(rowRect, false);
+                cellGo.transform.SetSiblingIndex(iconGo.transform.GetSiblingIndex());
+                RectTransform cellRect = (RectTransform)cellGo.transform;
+                cellRect.anchorMin = cellRect.anchorMax = new Vector2(0f, 0.5f);
+                cellRect.pivot = new Vector2(0f, 0.5f);
+                cellRect.sizeDelta = new Vector2(54f, 54f);
+                cellRect.anchoredPosition = new Vector2(4f, 0f);
+                Image cell = cellGo.GetComponent<Image>();
+                cell.raycastTarget = false;
+                ZimboHudSkin.Apply(cell, skin.craftCell, 2.5f);
+                iconRect.sizeDelta = new Vector2(38f, 38f);
+            }
+
             TMP_Text name = Label(ui, rowRect, "Item", style.smallFontSize * 0.85f, style.textColor, TextAlignmentOptions.Left);
             RectTransform nameRect = name.rectTransform;
             nameRect.anchorMin = new Vector2(0f, 0.5f);
@@ -339,6 +363,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             costRect.anchoredPosition = new Vector2(66f, 0f);
 
             Button button = ui.CreateButton(rowRect, "Craft", 170f, rowHeight - 14f);
+            ApplyButtonSkin(skin, button);
             RectTransform buttonRect = (RectTransform)button.transform;
             buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(1f, 0.5f);
             buttonRect.pivot = new Vector2(1f, 0.5f);
@@ -361,12 +386,18 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         RectTransform barRect = (RectTransform)barGo.transform;
         barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0f);
         barRect.pivot = new Vector2(0.5f, 0f);
-        barRect.sizeDelta = new Vector2(1100f, 96f);
-        barRect.anchoredPosition = new Vector2(0f, 150f);
+        barRect.sizeDelta = new Vector2(820f, 100f);
+        barRect.anchoredPosition = new Vector2(0f, 28f);
         Image barImage = barGo.GetComponent<Image>();
         barImage.color = new Color(0.05f, 0.04f, 0.05f, 0.85f);
         barImage.raycastTarget = false;
         ui.ApplySliced(barImage, style.panelSprite);
+
+        if (skin && skin.panel)
+        {
+            barImage.color = new Color(1f, 1f, 1f, 0.94f);
+            ZimboHudSkin.Apply(barImage, skin.panel, skin.panelScale);
+        }
         hud.buildBar = barGo.GetComponent<CanvasGroup>();
         hud.buildBar.blocksRaycasts = false;
         hud.buildBar.alpha = 0f;
@@ -379,9 +410,38 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         RectTransform toastRect = hud.toastText.rectTransform;
         toastRect.anchorMin = toastRect.anchorMax = new Vector2(0.5f, 0f);
         toastRect.sizeDelta = new Vector2(900f, 50f);
-        toastRect.anchoredPosition = new Vector2(0f, 270f);
+        toastRect.anchoredPosition = new Vector2(0f, 280f);
 
         return hud;
+    }
+
+    // Nút Craft dùng nút trống của pack (Blank), chữ tối cho dễ đọc trên nền sáng.
+    private static void ApplyButtonSkin(ZimboHudSkin skin, Button button)
+    {
+        if (!skin || !skin.button || !button)
+            return;
+
+        Image image = button.targetGraphic as Image;
+
+        if (!image)
+            return;
+
+        image.color = Color.white;
+        ZimboHudSkin.Apply(image, skin.button, 3f);
+        button.transition = Selectable.Transition.SpriteSwap;
+
+        SpriteState state = button.spriteState;
+        state.highlightedSprite = skin.button;
+        state.selectedSprite = skin.button;
+        state.pressedSprite = skin.buttonPressed ? skin.buttonPressed : skin.button;
+        state.disabledSprite = skin.buttonPressed ? skin.buttonPressed : skin.button;
+        button.spriteState = state;
+
+        ZimboMenuButtonFX fx = button.GetComponent<ZimboMenuButtonFX>();
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+
+        if (fx && label)
+            fx.Setup(label, new Color(0.17f, 0.11f, 0.2f), new Color(0.55f, 0.12f, 0.1f), new Color(0.35f, 0.32f, 0.36f, 0.7f));
     }
 
     private static TMP_Text Label(ZimboMenuUIBuilder ui, RectTransform parent, string text, float size, Color color, TextAlignmentOptions alignment)

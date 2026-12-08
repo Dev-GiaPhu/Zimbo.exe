@@ -41,9 +41,16 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     [SerializeField] private TMP_Text reviveLabel;
     [SerializeField] private TMP_Text bloodMoonText;
     [SerializeField] private TMP_Text weatherText;
+    [SerializeField] private TMP_Text bloodMoonTag;
+    [SerializeField] private Image moneyIcon;
+    [SerializeField] private RectTransform ammoBullets;
+    [SerializeField] private Image[] ammoIcons = new Image[MaxAmmoIcons];
+    [SerializeField] private ZimboHudSkin skin;
+
+    private const int MaxAmmoIcons = 12;
 
     /// <summary>Tăng khi đổi bố cục HUD để công cụ Editor dựng lại prefab.</summary>
-    public const int HudVersion = 3;
+    public const int HudVersion = 4;
 
     [SerializeField, HideInInspector] private int builtVersion;
 
@@ -76,6 +83,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private ZimboOnlinePlayerSurvival bound;
     private ZimboOnlineWeaponCombat combat;
     private ZimboOnlineInventory inventory;
+    private PlayerEquipmentVisual equipment;
     private int shownMoney = -1;
     private float moneyPop;
     private float gainTimer;
@@ -128,6 +136,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         bound = survival;
         combat = survival ? survival.GetComponent<ZimboOnlineWeaponCombat>() : null;
         inventory = survival ? survival.GetComponent<ZimboOnlineInventory>() : null;
+        equipment = survival ? survival.GetComponentInChildren<PlayerEquipmentVisual>(true) : null;
         shownMoney = -1;
 
         if (bound)
@@ -195,6 +204,16 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
                 moneyText.text = "$ " + money.ToString("N0");
         }
 
+        // Icon đồng xu lấy từ Item Database (được tạo bởi công cụ Survival).
+        if (moneyIcon && !moneyIcon.sprite &&
+            inventory && inventory.Database &&
+            inventory.Database.TryGetItem("currency.coins", out ZimboItemDefinition coin) &&
+            coin && coin.Icon)
+        {
+            moneyIcon.sprite = coin.Icon;
+            moneyIcon.enabled = true;
+        }
+
         moneyPop = Mathf.MoveTowards(moneyPop, 0f, dt * 3f);
 
         if (moneyRoot)
@@ -242,6 +261,8 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         ammoPop = Mathf.MoveTowards(ammoPop, 0f, dt * 6f);
         ammoRoot.localScale = Vector3.one * (1f + ammoPop * 0.08f);
 
+        UpdateAmmoIcons(ammo, combat.MagazineSize);
+
         ammoText.text = reserve >= 0
             ? ammo + "<size=60%><color=#B9B29A> / " + reserve + "</color></size>"
             : ammo + "<size=60%><color=#B9B29A> / " + combat.MagazineSize + "</color></size>";
@@ -269,6 +290,44 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
             {
                 ammoStateText.text = string.Empty;
             }
+        }
+    }
+
+    // Hàng viên đạn: sprite theo loại súng, viên vừa bắn nảy nhẹ.
+    private void UpdateAmmoIcons(int ammo, int magazine)
+    {
+        if (!skin || !ammoBullets || ammoIcons == null)
+            return;
+
+        WeaponData weapon = equipment ? equipment.SelectedWeapon : null;
+        WeaponType type = weapon ? weapon.weaponType : WeaponType.Pistol;
+        Sprite full = type == WeaponType.Shotgun ? skin.shotgunShell : type == WeaponType.Rifle ? skin.rifleBullet : skin.pistolBullet;
+        Sprite empty = type == WeaponType.Shotgun ? skin.shotgunShellEmpty : type == WeaponType.Rifle ? skin.rifleBulletEmpty : skin.pistolBulletEmpty;
+
+        int count = Mathf.Clamp(magazine, 0, ammoIcons.Length);
+        int filled = magazine <= count ? ammo : Mathf.CeilToInt(ammo * (float)count / Mathf.Max(1, magazine));
+        float spacing = Mathf.Min(26f, (ammoBullets.rect.width - 4f) / Mathf.Max(1, count));
+
+        for (int i = 0; i < ammoIcons.Length; i++)
+        {
+            Image icon = ammoIcons[i];
+
+            if (!icon)
+                continue;
+
+            bool active = i < count;
+
+            if (icon.gameObject.activeSelf != active)
+                icon.gameObject.SetActive(active);
+
+            if (!active)
+                continue;
+
+            icon.sprite = i < filled ? full : empty;
+            RectTransform rect = icon.rectTransform;
+            rect.anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * spacing, 0f);
+            float pop = i == filled ? ammoPop * 0.35f : 0f;
+            rect.localScale = Vector3.one * (1f + pop);
         }
     }
 
@@ -436,19 +495,15 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
                 bloodMoonText.rectTransform.localScale = Vector3.one * (elapsed < 0.3f ? Mathf.Lerp(1.8f, 1f, elapsed / 0.3f) : 1f);
                 bloodMoonText.rectTransform.anchoredPosition = new Vector2(0f, 160f);
             }
-            else if (blood)
-            {
-                bloodMoonText.text = "BLOOD MOON";
-                bloodMoonText.fontSize = 30f;
-                bloodMoonText.alpha = 0.6f + 0.4f * pulse;
-                bloodMoonText.rectTransform.localScale = Vector3.one;
-                bloodMoonText.rectTransform.anchoredPosition = new Vector2(0f, 470f);
-            }
             else
             {
                 bloodMoonText.alpha = 0f;
             }
         }
+
+        // Nhãn nhỏ góc trên trái suốt đêm Blood Moon (không đè thanh XP).
+        if (bloodMoonTag)
+            bloodMoonTag.alpha = blood && bloodBanner <= 0f ? 0.6f + 0.4f * pulse : 0f;
 
         if (weatherText)
         {
@@ -569,36 +624,99 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         bloodRect.sizeDelta = new Vector2(1400f, 120f);
         hud.bloodMoonText.alpha = 0f;
 
-        hud.weatherText = Label(ui, layerRect, string.Empty, style.smallFontSize * 0.75f, style.mutedTextColor, TextAlignmentOptions.Right);
-        RectTransform weatherRect = hud.weatherText.rectTransform;
-        weatherRect.anchorMin = weatherRect.anchorMax = new Vector2(1f, 1f);
-        weatherRect.pivot = new Vector2(1f, 1f);
-        weatherRect.sizeDelta = new Vector2(400f, 40f);
-        weatherRect.anchoredPosition = new Vector2(-44f, -112f);
+        // ---- Bố cục (Canvas 1920x1080) ----
+        // Dưới trái: thanh HP có sẵn (x100-500, y~87-162) -> Đói/Khát nằm ngay trên.
+        // Trái giữa: Hotbar dọc. Trên phải: đồng hồ World. Trên giữa: XP.
+        // => Tiền + thời tiết + Blood Moon ở trên trái; Đạn ở dưới phải.
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+        hud.skin = skin;
 
-        // Đói / Khát: góc dưới trái, trên thanh HP.
-        hud.hungerRow = BuildBar(ui, layerRect, "FOOD", new Vector2(40f, 150f), hud.hungerColor, out hud.hungerFill);
-        hud.thirstRow = BuildBar(ui, layerRect, "WATER", new Vector2(40f, 104f), hud.thirstColor, out hud.thirstFill);
+        if (skin)
+            hud.hungerColor = hud.thirstColor = Color.white;
 
-        // Tiền: góc trên phải.
-        hud.moneyRoot = NewPanel(ui, layerRect, "Money", new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(260f, 64f), new Vector2(1f, 1f));
-        hud.moneyText = Label(ui, hud.moneyRoot, "$ 0", style.bodyFontSize, new Color(1f, 0.86f, 0.3f), TextAlignmentOptions.Center);
-        ZimboMenuUIBuilder.Stretch(hud.moneyText.rectTransform);
-        hud.moneyGainText = Label(ui, hud.moneyRoot, "+$0", style.smallFontSize, new Color(0.6f, 1f, 0.5f), TextAlignmentOptions.Center);
+        // Tiền: góc trên trái.
+        hud.moneyRoot = NewPanel(ui, skin, layerRect, "Money", new Vector2(0f, 1f), new Vector2(40f, -36f), new Vector2(250f, 76f), new Vector2(0f, 1f));
+        hud.moneyIcon = NewImage("Coin", hud.moneyRoot, null, Color.white);
+        RectTransform coinRect = hud.moneyIcon.rectTransform;
+        coinRect.anchorMin = coinRect.anchorMax = new Vector2(0f, 0.5f);
+        coinRect.pivot = new Vector2(0f, 0.5f);
+        coinRect.sizeDelta = new Vector2(44f, 44f);
+        coinRect.anchoredPosition = new Vector2(18f, 0f);
+        hud.moneyIcon.preserveAspect = true;
+        hud.moneyIcon.enabled = false;
+
+        hud.moneyText = Label(ui, hud.moneyRoot, "$ 0", style.bodyFontSize * 0.85f, new Color(1f, 0.86f, 0.3f), TextAlignmentOptions.Left);
+        RectTransform moneyTextRect = hud.moneyText.rectTransform;
+        ZimboMenuUIBuilder.Stretch(moneyTextRect);
+        moneyTextRect.offsetMin = new Vector2(74f, 0f);
+        moneyTextRect.offsetMax = new Vector2(-12f, 0f);
+
+        hud.moneyGainText = Label(ui, hud.moneyRoot, "+$0", style.smallFontSize * 0.85f, new Color(0.6f, 1f, 0.5f), TextAlignmentOptions.Center);
         RectTransform gainRect = hud.moneyGainText.rectTransform;
         gainRect.anchorMin = gainRect.anchorMax = new Vector2(0.5f, 0f);
         gainRect.sizeDelta = new Vector2(240f, 40f);
 
-        // Đạn: góc dưới phải.
-        hud.ammoRoot = NewPanel(ui, layerRect, "Ammo", new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(300f, 96f), new Vector2(1f, 0f));
-        hud.ammoText = Label(ui, hud.ammoRoot, "0 / 0", style.headerFontSize, Color.white, TextAlignmentOptions.Center);
+        // Thời tiết + nhãn Blood Moon: dưới ô tiền.
+        hud.weatherText = Label(ui, layerRect, string.Empty, style.smallFontSize * 0.7f, style.mutedTextColor, TextAlignmentOptions.Left);
+        RectTransform weatherRect = hud.weatherText.rectTransform;
+        weatherRect.anchorMin = weatherRect.anchorMax = new Vector2(0f, 1f);
+        weatherRect.pivot = new Vector2(0f, 1f);
+        weatherRect.sizeDelta = new Vector2(420f, 36f);
+        weatherRect.anchoredPosition = new Vector2(46f, -150f);
+
+        hud.bloodMoonTag = Label(ui, layerRect, "BLOOD MOON", style.smallFontSize * 0.8f, new Color(1f, 0.25f, 0.2f), TextAlignmentOptions.Left);
+        RectTransform tagRect = hud.bloodMoonTag.rectTransform;
+        tagRect.anchorMin = tagRect.anchorMax = new Vector2(0f, 1f);
+        tagRect.pivot = new Vector2(0f, 1f);
+        tagRect.sizeDelta = new Vector2(420f, 40f);
+        tagRect.anchoredPosition = new Vector2(46f, -188f);
+        hud.bloodMoonTag.alpha = 0f;
+
+        // Đói / Khát: cạnh nhau, ngay trên thanh HP.
+        if (skin && skin.hungerBar && skin.thirstBar)
+        {
+            hud.hungerRow = ZimboHudSkin.BuildBar(skin, layerRect, "Hunger", skin.hungerBar, skin.hungerFill, new Vector2(100f, 168f), 300f, out hud.hungerFill);
+            hud.thirstRow = ZimboHudSkin.BuildBar(skin, layerRect, "Thirst", skin.thirstBar, skin.thirstFill, new Vector2(412f, 168f), 300f, out hud.thirstFill);
+        }
+        else
+        {
+            hud.hungerRow = BuildBar(ui, layerRect, "FOOD", new Vector2(100f, 168f), hud.hungerColor, out hud.hungerFill);
+            hud.thirstRow = BuildBar(ui, layerRect, "WATER", new Vector2(470f, 168f), hud.thirstColor, out hud.thirstFill);
+        }
+
+        // Đạn: góc dưới phải, hàng viên đạn + số.
+        hud.ammoRoot = NewPanel(ui, skin, layerRect, "Ammo", new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(360f, 132f), new Vector2(1f, 0f));
+
+        GameObject bulletsGo = new GameObject("Bullets", typeof(RectTransform));
+        bulletsGo.transform.SetParent(hud.ammoRoot, false);
+        hud.ammoBullets = (RectTransform)bulletsGo.transform;
+        hud.ammoBullets.anchorMin = new Vector2(0f, 0.5f);
+        hud.ammoBullets.anchorMax = new Vector2(1f, 1f);
+        hud.ammoBullets.offsetMin = new Vector2(22f, 0f);
+        hud.ammoBullets.offsetMax = new Vector2(-22f, -14f);
+
+        for (int i = 0; i < MaxAmmoIcons; i++)
+        {
+            Image bullet = NewImage("Bullet_" + i, hud.ammoBullets, skin ? skin.pistolBullet : null, Color.white);
+            RectTransform bulletRect = bullet.rectTransform;
+            bulletRect.anchorMin = bulletRect.anchorMax = new Vector2(0.5f, 0.5f);
+            bulletRect.sizeDelta = new Vector2(24f, 46f);
+            bullet.preserveAspect = true;
+            bullet.gameObject.SetActive(false);
+            hud.ammoIcons[i] = bullet;
+        }
+
+        hud.ammoText = Label(ui, hud.ammoRoot, "0 / 0", style.bodyFontSize, Color.white, TextAlignmentOptions.Center);
         RectTransform ammoRect = hud.ammoText.rectTransform;
-        ZimboMenuUIBuilder.Stretch(ammoRect);
-        ammoRect.offsetMax = new Vector2(0f, -4f);
-        hud.ammoStateText = Label(ui, hud.ammoRoot, string.Empty, style.smallFontSize, Color.white, TextAlignmentOptions.Center);
+        ammoRect.anchorMin = new Vector2(0f, 0f);
+        ammoRect.anchorMax = new Vector2(1f, 0.5f);
+        ammoRect.offsetMin = new Vector2(0f, 8f);
+        ammoRect.offsetMax = Vector2.zero;
+
+        hud.ammoStateText = Label(ui, hud.ammoRoot, string.Empty, style.smallFontSize * 0.85f, Color.white, TextAlignmentOptions.Center);
         RectTransform stateRect = hud.ammoStateText.rectTransform;
         stateRect.anchorMin = stateRect.anchorMax = new Vector2(0.5f, 1f);
-        stateRect.sizeDelta = new Vector2(300f, 40f);
+        stateRect.sizeDelta = new Vector2(340f, 40f);
         stateRect.anchoredPosition = new Vector2(0f, 24f);
 
         // Tiến trình ăn/uống: dưới tâm màn hình.
@@ -679,7 +797,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         out Image fill)
     {
         ZimboGameMenuStyle style = ui.Style;
-        RectTransform row = NewPanel(ui, parent, "Bar_" + label, Vector2.zero, position, new Vector2(360f, 40f), new Vector2(0f, 0f));
+        RectTransform row = NewPanel(ui, null, parent, "Bar_" + label, Vector2.zero, position, new Vector2(360f, 40f), new Vector2(0f, 0f));
 
         TMP_Text text = Label(ui, row, label, style.smallFontSize * 0.75f, color, TextAlignmentOptions.Left);
         RectTransform textRect = text.rectTransform;
@@ -715,6 +833,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
     private static RectTransform NewPanel(
         ZimboMenuUIBuilder ui,
+        ZimboHudSkin skin,
         RectTransform parent,
         string name,
         Vector2 anchor,
@@ -723,7 +842,16 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         Vector2 pivot)
     {
         Image image = NewImage(name, parent, null, new Color(0.05f, 0.04f, 0.05f, 0.78f));
-        ui.ApplySliced(image, ui.Style.panelSprite);
+
+        if (skin && skin.panel)
+        {
+            image.color = new Color(1f, 1f, 1f, 0.94f);
+            ZimboHudSkin.Apply(image, skin.panel, skin.panelScale);
+        }
+        else
+        {
+            ui.ApplySliced(image, ui.Style.panelSprite);
+        }
         RectTransform rect = image.rectTransform;
         rect.anchorMin = rect.anchorMax = anchor;
         rect.pivot = pivot;

@@ -195,9 +195,16 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         {
             float elapsed = levelUpDuration - levelUpTimer;
             float pop = elapsed < 0.25f ? Mathf.Lerp(2.2f, 1f, elapsed / 0.25f) : 1f + Mathf.Sin(elapsed * 6f) * 0.03f;
-            levelUpText.alpha = levelUpTimer > 0f ? Mathf.Clamp01(levelUpTimer * 2f) : 0f;
+            // Gán màu trước rồi mới đặt alpha (gán color sẽ ghi đè alpha).
+            Color flash = Color.Lerp(Color.white, new Color(1f, 0.85f, 0.3f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f));
+            flash.a = levelUpTimer > 0f ? Mathf.Clamp01(levelUpTimer * 2f) : 0f;
+            levelUpText.color = flash;
             levelUpText.rectTransform.localScale = Vector3.one * pop;
-            levelUpText.color = Color.Lerp(Color.white, xpColor, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f));
+
+            bool show = flash.a > 0.001f;
+
+            if (levelUpText.gameObject.activeSelf != show)
+                levelUpText.gameObject.SetActive(show);
         }
 
         if (pendingText)
@@ -379,35 +386,58 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         hud.xpRoot = (RectTransform)xpGo.transform;
         hud.xpRoot.anchorMin = hud.xpRoot.anchorMax = new Vector2(0.5f, 1f);
         hud.xpRoot.pivot = new Vector2(0.5f, 1f);
-        hud.xpRoot.sizeDelta = new Vector2(640f, 34f);
-        hud.xpRoot.anchoredPosition = new Vector2(0f, -26f);
+        ZimboHudSkin skin = ZimboHudSkin.Load();
 
-        Image back = NewImage("Back", hud.xpRoot, null, new Color(0.05f, 0.04f, 0.05f, 0.85f));
-        ui.ApplySliced(back, style.panelSprite);
-        ZimboMenuUIBuilder.Stretch(back.rectTransform);
+        if (skin && skin.xpBar)
+        {
+            // Khung XP của pack-style (ngôi sao bên trái), cùng tỷ lệ pixel với thanh HP.
+            float height = skin.xpBar.rect.height * skin.pixelScale;
+            hud.xpRoot.sizeDelta = new Vector2(620f, height);
+            hud.xpRoot.anchoredPosition = new Vector2(0f, -18f);
 
-        Image track = NewImage("Track", hud.xpRoot, style.pixelSprite, new Color(0f, 0f, 0f, 0.6f));
-        ZimboMenuUIBuilder.Stretch(track.rectTransform);
-        track.rectTransform.offsetMin = new Vector2(8f, 8f);
-        track.rectTransform.offsetMax = new Vector2(-8f, -8f);
+            RectTransform bar = ZimboHudSkin.BuildBar(skin, hud.xpRoot, "XP", skin.xpBar, skin.xpFill, Vector2.zero, 620f, out hud.xpFill);
+            ZimboMenuUIBuilder.Stretch(bar);
+            hud.xpFill.fillAmount = 0f;
+            hud.xpColor = Color.white;
+        }
+        else
+        {
+            hud.xpRoot.sizeDelta = new Vector2(640f, 34f);
+            hud.xpRoot.anchoredPosition = new Vector2(0f, -26f);
 
-        hud.xpFill = NewImage("Fill", track.rectTransform, style.pixelSprite, hud.xpColor);
-        ZimboMenuUIBuilder.Stretch(hud.xpFill.rectTransform);
-        hud.xpFill.type = Image.Type.Filled;
-        hud.xpFill.fillMethod = Image.FillMethod.Horizontal;
-        hud.xpFill.fillAmount = 0f;
+            Image back = NewImage("Back", hud.xpRoot, null, new Color(0.05f, 0.04f, 0.05f, 0.85f));
+            ui.ApplySliced(back, style.panelSprite);
+            ZimboMenuUIBuilder.Stretch(back.rectTransform);
 
-        hud.levelText = Label(ui, hud.xpRoot, "LV 1", style.bodyFontSize * 0.8f, Color.white, TextAlignmentOptions.Right);
+            Image track = NewImage("Track", hud.xpRoot, style.pixelSprite, new Color(0f, 0f, 0f, 0.6f));
+            ZimboMenuUIBuilder.Stretch(track.rectTransform);
+            track.rectTransform.offsetMin = new Vector2(8f, 8f);
+            track.rectTransform.offsetMax = new Vector2(-8f, -8f);
+
+            hud.xpFill = NewImage("Fill", track.rectTransform, style.pixelSprite, hud.xpColor);
+            ZimboMenuUIBuilder.Stretch(hud.xpFill.rectTransform);
+            hud.xpFill.type = Image.Type.Filled;
+            hud.xpFill.fillMethod = Image.FillMethod.Horizontal;
+            hud.xpFill.fillAmount = 0f;
+        }
+
+        // Cấp độ: bên trái khung, chữ nhỏ gọn.
+        hud.levelText = Label(ui, hud.xpRoot, "LV 1", style.bodyFontSize * 0.7f, new Color(1f, 0.9f, 0.45f), TextAlignmentOptions.Right);
         RectTransform levelRect = hud.levelText.rectTransform;
         levelRect.anchorMin = levelRect.anchorMax = new Vector2(0f, 0.5f);
         levelRect.pivot = new Vector2(1f, 0.5f);
-        levelRect.sizeDelta = new Vector2(160f, 50f);
-        levelRect.anchoredPosition = new Vector2(-14f, 0f);
+        levelRect.sizeDelta = new Vector2(150f, 50f);
+        levelRect.anchoredPosition = new Vector2(-10f, 0f);
 
-        hud.xpText = Label(ui, hud.xpRoot, "0 / 20", style.smallFontSize * 0.7f, new Color(1f, 1f, 1f, 0.9f), TextAlignmentOptions.Center);
-        ZimboMenuUIBuilder.Stretch(hud.xpText.rectTransform);
+        // Số XP: bên phải khung (không đè lên ruột thanh mảnh).
+        hud.xpText = Label(ui, hud.xpRoot, "0 / 20", style.smallFontSize * 0.6f, new Color(1f, 1f, 1f, 0.85f), TextAlignmentOptions.Left);
+        RectTransform xpTextRect = hud.xpText.rectTransform;
+        xpTextRect.anchorMin = xpTextRect.anchorMax = new Vector2(1f, 0.5f);
+        xpTextRect.pivot = new Vector2(0f, 0.5f);
+        xpTextRect.sizeDelta = new Vector2(200f, 40f);
+        xpTextRect.anchoredPosition = new Vector2(10f, 0f);
 
-        hud.xpGainText = Label(ui, hud.xpRoot, "+0 XP", style.smallFontSize * 0.85f, hud.xpColor, TextAlignmentOptions.Center);
+        hud.xpGainText = Label(ui, hud.xpRoot, "+0 XP", style.smallFontSize * 0.85f, new Color(0.55f, 1f, 0.8f), TextAlignmentOptions.Center);
         RectTransform gainRect = hud.xpGainText.rectTransform;
         gainRect.anchorMin = gainRect.anchorMax = new Vector2(0.5f, 0f);
         gainRect.sizeDelta = new Vector2(300f, 40f);
@@ -416,7 +446,7 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         RectTransform pendingRect = hud.pendingText.rectTransform;
         pendingRect.anchorMin = pendingRect.anchorMax = new Vector2(0.5f, 1f);
         pendingRect.sizeDelta = new Vector2(700f, 40f);
-        pendingRect.anchoredPosition = new Vector2(0f, -112f);
+        pendingRect.anchoredPosition = new Vector2(0f, -136f);
         hud.pendingText.gameObject.SetActive(false);
 
         hud.levelUpText = Label(ui, layerRect, "LEVEL UP!", style.titleFontSize, Color.white, TextAlignmentOptions.Center);
@@ -469,8 +499,18 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         rect.sizeDelta = new Vector2(300f, 400f);
 
         Image image = go.GetComponent<Image>();
-        image.color = new Color(0.1f, 0.09f, 0.1f, 0.96f);
-        ui.ApplySliced(image, style.panelSprite);
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+
+        if (skin && skin.panel)
+        {
+            image.color = Color.white;
+            ZimboHudSkin.Apply(image, skin.panel, skin.panelScale);
+        }
+        else
+        {
+            image.color = new Color(0.1f, 0.09f, 0.1f, 0.96f);
+            ui.ApplySliced(image, style.panelSprite);
+        }
 
         Button button = go.GetComponent<Button>();
         ColorBlock colors = button.colors;

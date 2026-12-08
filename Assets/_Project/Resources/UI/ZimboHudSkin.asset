@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 439cb07eefd7439aa90690d9fce4f269, type: 3}
+  m_Name: ZimboHudSkin
+  m_EditorClassIdentifier: 
+  panel: {fileID: 21300000, guid: 43382e2d8a1a743f5b1fd413dfa53b0d, type: 3}
+  cell: {fileID: 21300000, guid: 747f8ca7a808147119574a0dc251a6e7, type: 3}
+  cellChosen: {fileID: 21300000, guid: 86bb00b94c4b84e088b1e45bef1b9b60, type: 3}
+  craftCell: {fileID: 21300000, guid: 51a3631b7eda7470296276916f2f341b, type: 3}
+  button: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
+  buttonPressed: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
+  hungerBar: {fileID: 21300000, guid: 5ff1272c7871e4822a9f8ceb7f632175, type: 3}
+  hungerFill: {fileID: 21300000, guid: 23e40379fed904d81b1f7e428f6122bc, type: 3}
+  thirstBar: {fileID: 21300000, guid: 4488357b22d1418e887e619517211da5, type: 3}
+  thirstFill: {fileID: 21300000, guid: fdcc19ef30d14af283260e64cdae7e97, type: 3}
+  xpBar: {fileID: 21300000, guid: 2b77ea5e76d641d58999cf24fdce5727, type: 3}
+  xpFill: {fileID: 21300000, guid: d9778c33d69d464381a766b1c67a401e, type: 3}
+  pistolBullet: {fileID: 21300000, guid: b2b5ee8be52e24a7a98b2c7809fde4ab, type: 3}
+  pistolBulletEmpty: {fileID: 21300000, guid: c04ab0c438c0c4d34b09abe9c90b8cc7, type: 3}
+  rifleBullet: {fileID: 21300000, guid: 02f179069a8b94ff4aa17be628e92b14, type: 3}
+  rifleBulletEmpty: {fileID: 21300000, guid: 8d9182ee241b740bdbcda818dbf576ed, type: 3}
+  shotgunShell: {fileID: 21300000, guid: ff3b62325b2cb4ca5a8c27f5cc555852, type: 3}
+  shotgunShellEmpty: {fileID: 21300000, guid: 503cb33952c1c4f1b94db0ba8e7a4de5, type: 3}
+  pixelScale: 7.5
+  panelScale: 5
