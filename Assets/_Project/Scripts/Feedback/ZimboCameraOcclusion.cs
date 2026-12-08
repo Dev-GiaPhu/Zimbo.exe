@@ -35,6 +35,10 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     [SerializeField]
     private float fadeTime = 0.22f;
 
+    [Tooltip("Giữ lỗ mở thêm bao lâu sau khi vật hết che (giây), chống thu phóng liên tục.")]
+    [SerializeField]
+    private float holdTime = 0.75f;
+
     [Tooltip("Số vật che tối đa xử lý cùng lúc.")]
     [SerializeField]
     private int maxOccluders = 8;
@@ -221,13 +225,21 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
             }
         }
 
+        // Vật đã khoét: còn che khi tia dò trúng HOẶC khung bao (bounds) vẫn cắt
+        // đường nhìn. Khung bao ổn định hơn Collider (không bị hụt khi camera nằm
+        // trong MeshCollider / giữa các khe), nên lỗ mở một lần và giữ nguyên.
+        Ray sight = new Ray(from, direction.normalized);
+
         foreach (Tracked t in tracked.Values)
         {
-            // Giữ trạng thái che thêm một chút để không bật/tắt liên tục (nhấp nháy).
-            if (wantedNow.Contains(t.renderer))
+            if (!t.renderer)
+                continue;
+
+            if (wantedNow.Contains(t.renderer) || StillBlocks(t.renderer, sight, distance))
                 t.lastSeen = Time.unscaledTime;
 
-            t.wanted = Time.unscaledTime - t.lastSeen < 0.4f;
+            // Giữ thêm một khoảng để không bật/tắt liên tục (lỗ thu phóng).
+            t.wanted = Time.unscaledTime - t.lastSeen < holdTime;
         }
 
         foreach (Renderer renderer in wantedNow)
@@ -244,6 +256,17 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 tracked.Add(renderer, t);
             }
         }
+    }
+
+    private static bool StillBlocks(Renderer renderer, Ray sight, float distance)
+    {
+        if (!renderer.enabled || distance <= 0.1f)
+            return false;
+
+        Bounds bounds = renderer.bounds;
+        bounds.Expand(0.3f);
+
+        return bounds.IntersectRay(sight, out float hit) && hit <= distance;
     }
 
     private static bool HasLitMaterial(Renderer renderer)
