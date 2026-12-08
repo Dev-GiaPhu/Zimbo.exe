@@ -216,10 +216,15 @@ public class ZimboPlayerHealth :
     /// - Có giá trị: cùng khóa không gây damage lần hai
     ///   trong cửa sổ lịch sử hit gần nhất.
     /// </summary>
+    /// <summary>Hệ số sát thương nhận vào (thẻ Kevlar Vest), Server đặt.</summary>
+    public float DamageTakenMultiplier { get; set; } = 1f;
+
     public bool TakeDamage(
         float amount,
         string uniqueHitKey = null)
     {
+        amount *= Mathf.Clamp(DamageTakenMultiplier, 0.1f, 1f);
+
         if (IsOnlineClientReplica() ||
             !initialized ||
             isDead ||

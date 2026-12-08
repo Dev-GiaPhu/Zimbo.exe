@@ -452,6 +452,12 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         if (!IsServer || amount <= 0)
             return;
 
+        // Thẻ Scrounger: thêm tiền khi nhặt.
+        ZimboOnlinePlayerProgression progression = GetComponent<ZimboOnlinePlayerProgression>();
+
+        if (progression && progression.CoinMultiplier > 1f)
+            amount = Mathf.Max(amount, Mathf.RoundToInt(amount * progression.CoinMultiplier));
+
         syncedMoney.Value = Mathf.Min(int.MaxValue - amount, syncedMoney.Value) + amount;
         MoneyGainedRpc(amount);
     }

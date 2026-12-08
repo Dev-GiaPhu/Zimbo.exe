@@ -18,7 +18,10 @@ public enum ZimboUpgradeStat
     MaxHealth = 4,
     HealthRegen = 5,
     MagnetRange = 6,
-    SurvivalDrain = 7
+    SurvivalDrain = 7,
+    Armor = 8,
+    XpGain = 9,
+    CoinGain = 10
 }
 
 /// <summary>
@@ -150,6 +153,17 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         new ZimboUpgradeCard("drain", "Iron Stomach", "-{0}% hunger & thirst drain", ZimboUpgradeStat.SurvivalDrain, 0.12f, 4, 6, new Color(1f, 0.6f, 0.85f))
     };
 
+    // Thẻ bổ sung (thêm bằng code để không phải sửa prefab Player).
+    // Tự gắn vào cuối danh sách nếu chưa có ID → thứ tự giống nhau trên mọi máy.
+    private static readonly ZimboUpgradeCard[] ExtraCards =
+    {
+        new ZimboUpgradeCard("armor", "Kevlar Vest", "-{0}% damage taken", ZimboUpgradeStat.Armor, 0.07f, 5, 8, new Color(0.6f, 0.7f, 0.85f)),
+        new ZimboUpgradeCard("xpgain", "Quick Learner", "+{0}% XP gained", ZimboUpgradeStat.XpGain, 0.12f, 5, 9, new Color(0.45f, 0.95f, 0.85f)),
+        new ZimboUpgradeCard("coins", "Scrounger", "+{0}% coins picked up", ZimboUpgradeStat.CoinGain, 0.2f, 5, 9, new Color(1f, 0.85f, 0.3f)),
+        new ZimboUpgradeCard("juggernaut", "Juggernaut", "+{0}% max HP", ZimboUpgradeStat.MaxHealth, 0.3f, 2, 4, new Color(0.25f, 0.9f, 0.35f)),
+        new ZimboUpgradeCard("deadeye", "Deadeye", "+{0}% damage", ZimboUpgradeStat.Damage, 0.25f, 2, 4, new Color(1f, 0.25f, 0.2f))
+    };
+
     private readonly NetworkVariable<int> syncedLevel = new NetworkVariable<int>(1);
     private readonly NetworkVariable<int> syncedXp = new NetworkVariable<int>(0);
     private readonly NetworkVariable<int> syncedPending = new NetworkVariable<int>(0);
@@ -188,12 +202,50 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     /// <summary>Hệ số tốc độ giảm Đói/Khát từ thẻ (Server).</summary>
     public float DrainMultiplier { get; private set; } = 1f;
 
+    /// <summary>Hệ số XP nhận được (Server).</summary>
+    public float XpMultiplier { get; private set; } = 1f;
+
+    /// <summary>Hệ số tiền nhặt được (Server).</summary>
+    public float CoinMultiplier { get; private set; } = 1f;
+
+    public int CardIndexOf(string cardId)
+    {
+        return cards.FindIndex(c => c != null && c.id == cardId);
+    }
+
+    public bool IsCardMaxed(int index)
+    {
+        return index >= 0 && index < cards.Count && GetCount(index) >= cards[index].maxStacks;
+    }
+
+    /// <summary>Server: cộng một bậc thẻ (mua từ máy bán hàng). False nếu đã tối đa.</summary>
+    public bool TryGrantCardServer(int index)
+    {
+        if (!IsServer || !loaded || counts == null || index < 0 || index >= cards.Count)
+            return false;
+
+        if (counts[index] >= cards[index].maxStacks)
+            return false;
+
+        counts[index]++;
+        ApplyEffectsServer();
+        WriteStatsServer();
+        return true;
+    }
+
     private void Awake()
     {
         survival = GetComponent<ZimboOnlinePlayerSurvival>();
         health = GetComponent<ZimboOnlinePlayerHealth>();
         localHealth = GetComponent<ZimboPlayerHealth>();
         combat = GetComponent<ZimboOnlineWeaponCombat>();
+
+        foreach (ZimboUpgradeCard extra in ExtraCards)
+        {
+            if (cards.FindIndex(c => c != null && c.id == extra.id) < 0)
+                cards.Add(new ZimboUpgradeCard(extra.id, extra.title, extra.description, extra.stat, extra.valuePerStack, extra.maxStacks, extra.weight, extra.color));
+        }
+
         counts = new int[cards.Count];
     }
 
@@ -372,6 +424,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         if (!IsServer || !loaded || amount <= 0)
             return;
 
+        // Thẻ Quick Learner.
+        amount = Mathf.Max(1, Mathf.RoundToInt(amount * XpMultiplier));
         int xp = syncedXp.Value + amount;
         int level = syncedLevel.Value;
         int gained = 0;
@@ -564,6 +618,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     private void ApplyEffectsServer()
     {
         float damage = 0f, rate = 0f, reload = 0f, move = 0f, hp = 0f, regen = 0f, magnet = 0f, drain = 0f;
+        float armor = 0f, xpGain = 0f, coinGain = 0f;
         StringBuilder builder = new StringBuilder();
 
         for (int i = 0; i < cards.Count; i++)
@@ -585,6 +640,9 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
                 case ZimboUpgradeStat.HealthRegen: regen += value; break;
                 case ZimboUpgradeStat.MagnetRange: magnet += value; break;
                 case ZimboUpgradeStat.SurvivalDrain: drain += value; break;
+                case ZimboUpgradeStat.Armor: armor += value; break;
+                case ZimboUpgradeStat.XpGain: xpGain += value; break;
+                case ZimboUpgradeStat.CoinGain: coinGain += value; break;
             }
         }
 
@@ -606,6 +664,12 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         DrainMultiplier = Mathf.Clamp(1f - drain, 0.2f, 1f);
         regenPerSecond = regen;
         syncedMagnet.Value = baseMagnetRadius * (1f + magnet);
+        XpMultiplier = 1f + xpGain;
+        CoinMultiplier = 1f + coinGain;
+
+        // Giáp: giảm sát thương nhận vào, tối đa 50%.
+        if (localHealth)
+            localHealth.DamageTakenMultiplier = Mathf.Clamp(1f - armor, 0.5f, 1f);
 
         if (health && localHealth)
         {
