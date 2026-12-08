@@ -840,9 +840,52 @@ public class ZimboEnemyAttack : MonoBehaviour
     /// ZimboGroundShockwave sẽ kiểm tra tiếp xúc
     /// khi vòng sóng thực sự quét qua Collider.
     /// </summary>
+    /// <summary>
+    /// INT-DF-14: Client dựng sóng chỉ để hiển thị
+    /// (không mục tiêu, không sát thương, không đẩy vật thể).
+    /// </summary>
+    public void ClientSpawnVisualShockwave(Vector3 impactPosition)
+    {
+        GameObject waveObject =
+            new GameObject("ZimboBig_GroundShockwave_Visual");
+
+        waveObject.transform.position = impactPosition;
+
+        ZimboGroundShockwave wave =
+            waveObject.AddComponent<ZimboGroundShockwave>();
+
+        wave.Initialize(
+            impactPosition,
+            null,
+            0,
+            currentHitKey + "_Visual",
+            shockwaveRadius,
+            shockwaveTravelSeconds,
+            shockwaveHitBand,
+            shockwaveVisualWidth,
+            shockwaveVisualHeight,
+            shockwaveColor,
+            dirtColor,
+            dirtParticlesPerSecond,
+            transform,
+            0,
+            shockwaveUpwardVelocity,
+            shockwaveOutwardVelocity,
+            shockwaveControllerGravity,
+            shockwaveMaxFlightSeconds,
+            shockwaveContactHeight
+        );
+    }
+
     private void SpawnShockwaveAtImpact()
     {
         Vector3 impactPosition = transform.position;
+
+        // INT-DF-14: Client dựng sóng chỉ để hiển thị.
+        ZimboOnlineEnemyBridge bridge = GetComponent<ZimboOnlineEnemyBridge>();
+
+        if (bridge && bridge.IsSpawned && bridge.IsServer)
+            bridge.ServerBroadcastShockwave(impactPosition);
 
         GameObject waveObject =
             new GameObject("ZimboBig_GroundShockwave");

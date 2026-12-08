@@ -193,6 +193,33 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
         AddOrb(id, position, amount);
     }
 
+    /// <summary>Server: gửi các viên XP hiện có cho Player vừa vào (INT-DF-11).</summary>
+    public void ServerSendSnapshot(ZimboOnlinePlayerProgression target)
+    {
+        if (!IsServer || !target)
+            return;
+
+        for (int i = 0; i < orbs.Count; i++)
+            target.SendOrbSnapshot(orbs[i].id, orbs[i].position, orbs[i].amount, orbs[i].age);
+    }
+
+    /// <summary>Client vào sau: tạo viên XP tại vị trí hiện tại (đã nằm đất).</summary>
+    public void ClientSpawnSnapshot(int id, Vector3 position, int amount, float age)
+    {
+        if (IsServer || orbs.Exists(o => o.id == id))
+            return;
+
+        orbs.Add(new Orb
+        {
+            id = id,
+            amount = amount,
+            position = position,
+            velocity = Vector3.zero,
+            groundY = position.y,
+            age = age
+        });
+    }
+
     public void ClientCollect(int id, ulong collectorObjectId)
     {
         if (IsServer)

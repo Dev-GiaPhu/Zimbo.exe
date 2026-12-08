@@ -31,6 +31,14 @@ public class ZimboAxeProjectile : MonoBehaviour
         new RaycastHit[MaxCollisionHits];
 
     private ZimboAxeCombat owner;
+
+    // INT-DF-13: bản sao trên Client chỉ hiển thị, không gây sát thương.
+    private bool visualOnly;
+
+    public void MarkVisualOnly()
+    {
+        visualOnly = true;
+    }
     private ZimboEnemyVisualData visualData;
     private SpriteRenderer spriteRenderer;
     private SphereCollider pickupCollider;
@@ -255,7 +263,8 @@ public class ZimboAxeProjectile : MonoBehaviour
             if (player &&
                 player.IsInitialized &&
                 !player.IsDead &&
-                owner != null)
+                owner != null &&
+                !visualOnly)
             {
                 player.TakeDamage(
                     owner.ThrowDamage,

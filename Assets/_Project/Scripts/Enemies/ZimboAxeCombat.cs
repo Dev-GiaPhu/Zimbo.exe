@@ -714,6 +714,50 @@ public class ZimboAxeCombat : MonoBehaviour
         if (throwDirection.sqrMagnitude < 0.0001f)
             throwDirection = lockedDirection;
 
+        ZimboAxeProjectile newProjectile =
+            CreateAxeProjectile(
+                spawnPoint,
+                throwDirection,
+                lockedDirectionName
+            );
+
+        projectile = newProjectile;
+        hasAxe = false;
+        retrievalAbandoned = false;
+
+        // INT-DF-13: Client tạo bản sao chỉ để hiển thị.
+        ZimboOnlineEnemyBridge bridge = GetComponent<ZimboOnlineEnemyBridge>();
+
+        if (bridge && bridge.IsSpawned && bridge.IsServer)
+            bridge.ServerBroadcastAxeThrow(spawnPoint, throwDirection, lockedDirectionName);
+
+        LogEvent("Đã thả rìu ở frame ném.");
+    }
+
+    private ZimboAxeProjectile clientVisualAxe;
+
+    /// <summary>Client: tạo rìu bay chỉ để hiển thị (không gây sát thương).</summary>
+    public void ClientSpawnVisualAxe(Vector3 spawnPoint, Vector3 direction, string facing)
+    {
+        ClientRemoveVisualAxe();
+        clientVisualAxe = CreateAxeProjectile(spawnPoint, direction, facing);
+        clientVisualAxe.MarkVisualOnly();
+    }
+
+    /// <summary>Client: Server đã nhặt rìu, xóa bản sao hiển thị.</summary>
+    public void ClientRemoveVisualAxe()
+    {
+        if (clientVisualAxe)
+            Destroy(clientVisualAxe.gameObject);
+
+        clientVisualAxe = null;
+    }
+
+    private ZimboAxeProjectile CreateAxeProjectile(
+        Vector3 spawnPoint,
+        Vector3 throwDirection,
+        string facing)
+    {
         GameObject axeObject = new GameObject(
             "Zimbo_Axe_Thrown"
         );
@@ -726,7 +770,7 @@ public class ZimboAxeCombat : MonoBehaviour
         newProjectile.Initialize(
             this,
             visualData,
-            lockedDirectionName,
+            facing,
             throwDirection,
             projectileSpeed,
             projectileMaxDistance,
@@ -742,11 +786,7 @@ public class ZimboAxeCombat : MonoBehaviour
             logEvents
         );
 
-        projectile = newProjectile;
-        hasAxe = false;
-        retrievalAbandoned = false;
-
-        LogEvent("Đã thả rìu ở frame ném.");
+        return newProjectile;
     }
 
     private void ApplyMeleeDamage()
@@ -826,6 +866,11 @@ public class ZimboAxeCombat : MonoBehaviour
 
         if (!projectile.TryCollect(this))
             return false;
+
+        ZimboOnlineEnemyBridge bridge = GetComponent<ZimboOnlineEnemyBridge>();
+
+        if (bridge && bridge.IsSpawned && bridge.IsServer)
+            bridge.ServerBroadcastAxeCollected();
 
         projectile = null;
         hasAxe = true;

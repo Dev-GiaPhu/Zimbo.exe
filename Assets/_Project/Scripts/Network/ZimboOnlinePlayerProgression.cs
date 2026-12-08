@@ -211,6 +211,15 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
         if (IsServer)
             syncedMagnet.Value = baseMagnetRadius;
+
+        // INT-DF-11: Player vào sau nhận các viên XP đang có trên World.
+        if (IsServer && !IsOwner)
+        {
+            ZimboOnlineXpDirector director = ZimboOnlineXpDirector.Instance;
+
+            if (director)
+                director.ServerSendSnapshot(this);
+        }
     }
 
     public override void OnNetworkDespawn()
@@ -425,6 +434,21 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
         if (director)
             director.ClientSpawn(id, position, amount);
+    }
+
+    public void SendOrbSnapshot(int id, Vector3 position, int amount, float age)
+    {
+        if (IsServer && IsSpawned)
+            OrbSnapshotRpc(id, position, amount, age);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void OrbSnapshotRpc(int id, Vector3 position, int amount, float age)
+    {
+        ZimboOnlineXpDirector director = ZimboOnlineXpDirector.EnsureInstance();
+
+        if (director)
+            director.ClientSpawnSnapshot(id, position, amount, age);
     }
 
     [Rpc(SendTo.NotServer)]

@@ -287,8 +287,19 @@ public class ZimboAwarenessIndicator : MonoBehaviour
 
     private bool warnedMissingRenderer;
 
+    // INT-DF-12: Client không chạy AI, đọc trạng thái icon do Server đồng bộ.
+    private ZimboOnlineEnemyBridge netBridge;
+
+    private bool UseNetworkState =>
+        netBridge && netBridge.IsSpawned && !netBridge.IsServer;
+
+    /// <summary>Server đọc trạng thái icon hiện tại để đồng bộ (0 ẩn, 1 ?, 2 !).</summary>
+    public byte ServerAwarenessState => (byte)GetDesiredState();
+
     private void Awake()
     {
+        netBridge = GetComponentInParent<ZimboOnlineEnemyBridge>();
+
         if (!movement)
             movement = GetComponent<ZimboEnemyMovement>();
 
@@ -362,6 +373,13 @@ public class ZimboAwarenessIndicator : MonoBehaviour
 
     private IconState GetDesiredState()
     {
+        if (UseNetworkState)
+        {
+            return netBridge.IsDeadSynced
+                ? IconState.Hidden
+                : (IconState)netBridge.SyncedAwareness;
+        }
+
         if (!movement || !movement.isActiveAndEnabled ||
             (health && health.IsDead))
         {
@@ -485,8 +503,11 @@ public class ZimboAwarenessIndicator : MonoBehaviour
             return;
         }
 
-        if ((health && health.IsDead) ||
-            !movement || !movement.isActiveAndEnabled)
+        if ((UseNetworkState
+                ? netBridge.IsDeadSynced
+                : (health && health.IsDead)) ||
+            (!UseNetworkState &&
+             (!movement || !movement.isActiveAndEnabled)))
         {
             HideNow();
             return;

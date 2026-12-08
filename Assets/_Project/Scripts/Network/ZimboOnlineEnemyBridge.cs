@@ -1,6 +1,7 @@
 
 using System;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -190,6 +191,55 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
     [SerializeField]
     private ZimboAwarenessIndicator awarenessIndicator;
 
+    // ==================================================
+    // INT-DF-13 / INT-DF-14: hiệu ứng tấn công cho Client
+    // ==================================================
+
+    public void ServerBroadcastAxeThrow(Vector3 spawnPoint, Vector3 direction, string facing)
+    {
+        if (IsServer && IsSpawned)
+            AxeThrownClientRpc(spawnPoint, direction, new FixedString32Bytes(facing ?? ""));
+    }
+
+    public void ServerBroadcastAxeCollected()
+    {
+        if (IsServer && IsSpawned)
+            AxeCollectedClientRpc();
+    }
+
+    public void ServerBroadcastShockwave(Vector3 position)
+    {
+        if (IsServer && IsSpawned)
+            ShockwaveClientRpc(position);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void AxeThrownClientRpc(Vector3 spawnPoint, Vector3 direction, FixedString32Bytes facing)
+    {
+        ZimboAxeCombat axe = GetComponent<ZimboAxeCombat>();
+
+        if (axe)
+            axe.ClientSpawnVisualAxe(spawnPoint, direction, facing.ToString());
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void AxeCollectedClientRpc()
+    {
+        ZimboAxeCombat axe = GetComponent<ZimboAxeCombat>();
+
+        if (axe)
+            axe.ClientRemoveVisualAxe();
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void ShockwaveClientRpc(Vector3 position)
+    {
+        ZimboEnemyAttack attack = GetComponent<ZimboEnemyAttack>();
+
+        if (attack)
+            attack.ClientSpawnVisualShockwave(position);
+    }
+
     [Header("2. Đồng bộ Animation")]
 
     [Tooltip(
@@ -220,6 +270,16 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server
         );
+
+    // INT-DF-12: trạng thái icon ?/! (0 ẩn, 1 nghi ngờ, 2 phát hiện).
+    private readonly NetworkVariable<byte>
+        syncedAwareness = new NetworkVariable<byte>(
+            0,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
+    public byte SyncedAwareness => syncedAwareness.Value;
 
     private readonly NetworkVariable<bool>
         syncedDead = new NetworkVariable<bool>(
@@ -402,8 +462,7 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
         if (controller)
             controller.enabled = false;
 
-        if (awarenessIndicator)
-            awarenessIndicator.enabled = false;
+        // INT-DF-12: giữ icon ?/! bật trên Client, nó đọc syncedAwareness.
     }
 
     private void OnServerDied()
@@ -484,6 +543,14 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
 
         if (IsServer)
         {
+            if (awarenessIndicator)
+            {
+                byte awareness = awarenessIndicator.ServerAwarenessState;
+
+                if (syncedAwareness.Value != awareness)
+                    syncedAwareness.Value = awareness;
+            }
+
             if (Time.unscaledTime >= nextSpriteSampleTime)
             {
                 nextSpriteSampleTime =
