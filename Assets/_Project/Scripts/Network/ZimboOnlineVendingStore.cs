@@ -122,10 +122,6 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
     [Min(1f)]
     [SerializeField] private float machineHealth = 160f;
 
-    [Tooltip("Tỉ lệ hàng còn trong máy văng ra khi máy bị phá (0-1). Thẻ nâng cấp không rơi.")]
-    [Range(0f, 1f)]
-    [SerializeField] private float breakStockDropFraction = 0.35f;
-
     private readonly Dictionary<int, Live> machines = new Dictionary<int, Live>();
     private readonly Dictionary<int, float> machineDamage = new Dictionary<int, float>();
     private readonly List<ulong> sendTargets = new List<ulong>();
@@ -698,8 +694,9 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
     }
 
     /// <summary>
-    /// Server: máy bị đạn / vũ khí cận chiến đánh trúng. Hết máu thì vỡ,
-    /// rơi vật liệu và một phần hàng còn lại.
+    /// Server: máy bị đạn / vũ khí cận chiến đánh trúng.
+    /// Máy còn hàng thì không phá được (không bao giờ làm rơi hàng);
+    /// máy đã bán hết hàng hết máu thì vỡ và chỉ rơi vật liệu.
     /// </summary>
     public void DamageMachineServer(ZimboVendingMachine machine, float damage)
     {
@@ -709,6 +706,12 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
             !machines.TryGetValue(machine.Id, out Live live))
         {
             return;
+        }
+
+        foreach (ZimboVendingSlot slot in live.data.slots)
+        {
+            if (slot.stock > 0)
+                return;
         }
 
         machineDamage.TryGetValue(machine.Id, out float taken);
@@ -734,17 +737,6 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
             {
                 if (!string.IsNullOrEmpty(dismantleItems[i]) && dismantleAmounts[i] > 0)
                     ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, dismantleItems[i], dismantleAmounts[i], position + Vector3.up * 0.8f, true);
-            }
-
-            foreach (ZimboVendingSlot slot in live.data.slots)
-            {
-                if (slot.IsCard || string.IsNullOrEmpty(slot.itemId) || slot.stock <= 0)
-                    continue;
-
-                int units = Mathf.FloorToInt(slot.stock * breakStockDropFraction + (float)random.NextDouble());
-
-                if (units > 0)
-                    ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, slot.itemId, Mathf.Max(1, slot.amount) * units, position + Vector3.up * 0.8f, true);
             }
         }
 
