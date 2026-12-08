@@ -161,6 +161,25 @@ public sealed class ZimboMainMenu : MonoBehaviour
         joinCodeField.onSubmit.AddListener(_ => OnJoinCodeClicked());
 
         worldItemTemplate.gameObject.SetActive(false);
+
+        // Chuyển cảnh mượt cho từng màn hình (mờ vào, trượt lên, nút xuất hiện so le).
+        foreach (GameObject screen in new[] { titleScreen, worldsScreen, multiplayerScreen, settingsScreen, loadingScreen })
+        {
+            if (screen && !screen.GetComponent<ZimboMenuTransition>())
+                screen.AddComponent<ZimboMenuTransition>();
+        }
+
+        // Chữ trên nút luôn vừa khung ở mọi độ phân giải (tự co, không bị cắt).
+        foreach (Button button in new[]
+                 {
+                     playButton, multiplayerButton, settingsButton, quitButton, onlineToggleButton,
+                     playWorldButton, createWorldButton, deleteWorldButton, worldsBackButton,
+                     joinCodeButton, multiplayerBackButton, controlsButton, settingsBackButton
+                 })
+        {
+            if (button)
+                ZimboUIFit.FitLabel(button.GetComponentInChildren<TMPro.TMP_Text>(true), 12f);
+        }
     }
 
     private void Start()
