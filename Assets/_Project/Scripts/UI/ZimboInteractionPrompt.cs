@@ -207,6 +207,18 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
             return true;
         }
 
+        ZimboTraderMachine trader = ZimboTraderMachine.FindNearest(
+            pickup.transform.position,
+            pickup.PickupRadius);
+
+        if (trader)
+        {
+            target = trader;
+            worldPosition = trader.transform.position + Vector3.up * (worldHeight + 0.6f);
+            action = "Trade at " + Highlight(trader.DisplayName);
+            return true;
+        }
+
         return false;
     }
 

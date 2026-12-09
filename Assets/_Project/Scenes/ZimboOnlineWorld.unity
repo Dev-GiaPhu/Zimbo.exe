@@ -1201,11 +1201,14 @@ MonoBehaviour:
   daytimeLabel: Daytime
   nighttimeLabel: Nighttime
   bloodMoonLabel: Blood Moon
+  hordeLabel: Horde Night
+  showHordeCountdown: 1
   waitingLabel: Synchronizing...
   showYear: 1
   daytimeColor: {r: 1, g: 0.9370357, b: 0.5707547, a: 1}
   nighttimeColor: {r: 0.7019608, g: 0.79770076, b: 1, a: 1}
   bloodMoonColor: {r: 0.7924528, g: 0.14578143, b: 0.14578143, a: 1}
+  hordeColor: {r: 1, g: 0.55, b: 0.1, a: 1}
   waitingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
 --- !u!1 &87846113
 GameObject:
@@ -5096,6 +5099,7 @@ GameObject:
   - component: {fileID: 517399550}
   - component: {fileID: 517399551}
   - component: {fileID: 517399552}
+  - component: {fileID: 517399553}
   m_Layer: 0
   m_Name: ZimboWorldSystems
   m_TagString: Untagged
@@ -5358,6 +5362,29 @@ MonoBehaviour:
   maxRestoresPerPass: 16
   saveOnServerStop: 1
   logWorldItemStore: 1
+--- !u!114 &517399553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 517399542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c273f852713c04691fea08963c6a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  everyDays: 7
+  waveInterval: 45
+  baseWaveSize: 6
+  extraPerHorde: 2
+  hordeCap: 40
+  baseSearchRadius: 25
+  lureRadius: 45
+  lureInterval: 4
+  moneyDropsPerPlayer: 6
+  spawner: {fileID: 0}
+  logEvents: 1
 --- !u!1 &523861109
 GameObject:
   m_ObjectHideFlags: 0

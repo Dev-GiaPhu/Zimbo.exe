@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 883b54cec15c4a040bfeddf3bc39b020, type: 3}
+  m_Name: ZimboTraderCatalog
+  m_EditorClassIdentifier: 
+  offers:
+  - item: {fileID: 11400000, guid: 864f73c18a90b40259b5acd71cd2b5a1, type: 2}
+    amount: 1
+    price: 15
+  - item: {fileID: 11400000, guid: e8cd8b73c709d4bbbb9f7b09bc6805c7, type: 2}
+    amount: 1
+    price: 15
+  - item: {fileID: 11400000, guid: 9a0322c16adfc48b8afe9485c657e97a, type: 2}
+    amount: 1
+    price: 15
+  - item: {fileID: 11400000, guid: 50f75e8878d3a422d83e54b306d72ad8, type: 2}
+    amount: 1
+    price: 10
+  - item: {fileID: 11400000, guid: e865dff1f9254493aab531bc01a0423e, type: 2}
+    amount: 1
+    price: 8
+  - item: {fileID: 11400000, guid: af220b273c6654a258b019762e3dbc49, type: 2}
+    amount: 1
+    price: 12
+  - item: {fileID: 11400000, guid: 602e2528cac4d40b9a696cf7b7bbfb79, type: 2}
+    amount: 1
+    price: 35
+  - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+    amount: 10
+    price: 20
+  - item: {fileID: 11400000, guid: eb3e81b21af124f13ab1954db83bd266, type: 2}
+    amount: 1
+    price: 150
+  - item: {fileID: 11400000, guid: e717dc1b661c44f10a7d6f5af0fa690d, type: 2}
+    amount: 1
+    price: 250
+  - item: {fileID: 11400000, guid: 4db5569bc84c1440c951a31cd38d16a0, type: 2}
+    amount: 1
+    price: 450

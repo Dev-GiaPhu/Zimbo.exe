@@ -34,6 +34,12 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
     [SerializeField]
     private Color invalidColor = new Color(1f, 0.3f, 0.25f, 0.45f);
 
+    [Header("2. Trader (máy bán hàng)")]
+
+    [Tooltip("Bán kính Server chấp nhận khi kiểm tra Player đứng gần máy bán hàng.")]
+    [Min(0.5f)]
+    [SerializeField] private float traderServerRadius = 3f;
+
     private ZimboOnlineInventory inventory;
     private bool buildMode;
     private int selectedPiece;
@@ -139,6 +145,66 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         }
 
         FeedbackRpc(true, "Crafted " + recipe.result.DisplayName + (recipe.resultAmount > 1 ? " x" + recipe.resultAmount : string.Empty));
+    }
+
+    // ==================================================
+    // TRADER (MÁY BÁN HÀNG)
+    // ==================================================
+
+    public bool CanAfford(ZimboTraderCatalog.Offer offer)
+    {
+        ZimboOnlinePlayerSurvival survival = GetComponent<ZimboOnlinePlayerSurvival>();
+        return offer != null && offer.item && survival && survival.Money >= offer.price;
+    }
+
+    public void RequestBuy(int offerIndex)
+    {
+        if (IsOwner)
+            BuyRpc(offerIndex);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void BuyRpc(int offerIndex, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+
+        ZimboTraderCatalog catalog = ZimboTraderCatalog.Load();
+        ZimboOnlinePlayerHealth health = GetComponent<ZimboOnlinePlayerHealth>();
+        ZimboOnlinePlayerSurvival survival = GetComponent<ZimboOnlinePlayerSurvival>();
+
+        if (!catalog || !survival || !inventory || offerIndex < 0 || offerIndex >= catalog.Offers.Count || (health && health.IsDead))
+        {
+            return;
+        }
+
+        if (!ZimboTraderMachine.FindNearest(transform.position, traderServerRadius))
+        {
+            FeedbackRpc(false, "Too far from the machine");
+            return;
+        }
+
+        ZimboTraderCatalog.Offer offer = catalog.Offers[offerIndex];
+
+        if (offer == null || !offer.item) return;
+
+        if (!survival.TrySpendMoneyServer(offer.price))
+        {
+            FeedbackRpc(false, "Not enough money");
+            return;
+        }
+
+        int added = inventory.TryAddItemServer(offer.item.ItemId, offer.amount);
+        int leftover = offer.amount - added;
+
+        if (leftover > 0)
+        {
+            ZimboOnlineWorldItemStore itemStore = ZimboOnlineWorldItemStore.Instance;
+
+            if (itemStore && itemStore.WorldItemPrefab)
+                ZimboWorldItem.SpawnServer(itemStore.WorldItemPrefab, offer.item.ItemId, leftover, transform.position + Vector3.up * 0.5f, true);
+        }
+
+        FeedbackRpc(true, "Bought " + offer.item.DisplayName + (offer.amount > 1 ? " x" + offer.amount : string.Empty));
     }
 
     [Rpc(SendTo.Owner)]

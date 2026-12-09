@@ -93,6 +93,8 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private float ammoPop;
     private float bloodBanner;
     private bool wasBloodMoon;
+    private bool wasHorde;
+    private bool bannerIsHorde;
     private float bloodTint;
     private int lastAmmo = -1;
     private Vector2 moneyGainBase;
@@ -483,25 +485,40 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private void UpdateWorldEvents(float dt, float pulse)
     {
         ZimboOnlineWorldTime clock = ZimboOnlineWorldTime.Instance;
-        bool blood = clock && clock.IsReady && clock.IsBloodMoonNight;
+        bool ready = clock && clock.IsReady;
+        bool blood = ready && clock.IsBloodMoonNight;
 
-        if (blood && !wasBloodMoon)
+        // Horde Night: client tự tính từ đồng hồ World đã đồng bộ.
+        bool horde = ready && ZimboHordeSchedule.IsHordeNight(clock.CurrentDateTime);
+        bool hordeWarning = ready && ZimboHordeSchedule.IsWarning(clock.CurrentDateTime);
+
+        if (horde && !wasHorde)
+        {
+            // Horde được ưu tiên hơn banner Blood Moon nếu trùng đêm.
+            bloodBanner = 4f;
+            bannerIsHorde = true;
+            ZimboSfx.PlayUi(ZimboSfx.Kind.HordeHorn);
+            ZimboCameraShake.Add(0.5f);
+        }
+        else if (blood && !wasBloodMoon)
         {
             bloodBanner = 4f;
+            bannerIsHorde = false;
             ZimboSfx.PlayUi(ZimboSfx.Kind.BloodMoon);
             ZimboCameraShake.Add(0.35f);
         }
 
+        wasHorde = horde;
         wasBloodMoon = blood;
         bloodBanner = Mathf.Max(0f, bloodBanner - dt);
-        bloodTint = Mathf.MoveTowards(bloodTint, blood ? 1f : 0f, dt * 0.5f);
+        bloodTint = Mathf.MoveTowards(bloodTint, blood || horde ? 1f : 0f, dt * 0.5f);
 
         if (bloodMoonText)
         {
             if (bloodBanner > 0f)
             {
                 float elapsed = 4f - bloodBanner;
-                bloodMoonText.text = "THE BLOOD MOON RISES";
+                bloodMoonText.text = bannerIsHorde ? "THE HORDE IS COMING" : "THE BLOOD MOON RISES";
                 bloodMoonText.fontSize = 72f;
                 bloodMoonText.alpha = Mathf.Clamp01(bloodBanner);
                 bloodMoonText.rectTransform.localScale = Vector3.one * (elapsed < 0.3f ? Mathf.Lerp(1.8f, 1f, elapsed / 0.3f) : 1f);
@@ -513,8 +530,25 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         }
 
         // Nhãn nhỏ góc trên trái suốt đêm Blood Moon (không đè thanh XP).
+        // Dùng chung nhãn này cho Horde (đang diễn ra / cảnh báo trước 17:00-19:00).
         if (bloodMoonTag)
-            bloodMoonTag.alpha = blood && bloodBanner <= 0f ? 0.6f + 0.4f * pulse : 0f;
+        {
+            if (horde)
+            {
+                bloodMoonTag.text = blood ? "HORDE NIGHT + BLOOD MOON" : "HORDE NIGHT";
+                bloodMoonTag.alpha = bloodBanner <= 0f ? 0.6f + 0.4f * pulse : 0f;
+            }
+            else if (hordeWarning)
+            {
+                bloodMoonTag.text = "HORDE TONIGHT - FORTIFY YOUR BASE!";
+                bloodMoonTag.alpha = 0.55f + 0.45f * pulse;
+            }
+            else
+            {
+                bloodMoonTag.text = "BLOOD MOON";
+                bloodMoonTag.alpha = blood && bloodBanner <= 0f ? 0.6f + 0.4f * pulse : 0f;
+            }
+        }
 
         if (weatherText)
         {

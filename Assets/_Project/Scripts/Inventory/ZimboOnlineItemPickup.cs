@@ -206,8 +206,10 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         {
             if (nearbyItems.Count > 0)
                 RequestPickupNearest();
-            else
+            else if (ZimboLootContainer.FindNearestOpenable(transform.position, PickupRadius))
                 RequestOpenNearestContainer();
+            else if (ZimboTraderMachine.FindNearest(transform.position, PickupRadius))
+                ZimboCraftingHUD.OpenTrader(); // chỉ mở UI; mua mới gửi RPC lên Server
         }
     }
 

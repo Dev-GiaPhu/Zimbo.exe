@@ -10,7 +10,9 @@ public enum ZimboNoiseKind
 {
     Gunshot,
     Melee,
-    Footstep
+    Footstep,
+    // Horde Night: tiếng ồn kéo Zimbo về căn cứ (do ZimboHordeDirector phát).
+    Horde
 }
 
 /// <summary>

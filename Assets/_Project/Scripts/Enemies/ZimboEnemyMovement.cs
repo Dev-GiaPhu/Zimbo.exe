@@ -1734,9 +1734,20 @@ public class ZimboEnemyMovement : MonoBehaviour
             }
         }
 
+        // Horde Night: khi căn cứ bị rào kín, NavMesh chỉ trả PathPartial.
+        // Vẫn cho Zimbo đi tới điểm gần nhất (sát chân tường) để
+        // ZimboOnlineStructureStore tính sát thương cào phá công trình.
+        // Ngoài đêm Horde giữ nguyên hành vi cũ.
+        bool partialAllowed =
+            agent.pathStatus == NavMeshPathStatus.PathPartial &&
+            ZimboHordeDirector.ServerHordeActive &&
+            (CurrentMode == AwarenessMode.Chasing ||
+             CurrentMode == AwarenessMode.Investigating);
+
         if (agent.pathPending ||
             !agent.hasPath ||
-            agent.pathStatus != NavMeshPathStatus.PathComplete)
+            (agent.pathStatus != NavMeshPathStatus.PathComplete &&
+             !partialAllowed))
         {
             controller.SimpleMove(Vector3.zero);
             return;

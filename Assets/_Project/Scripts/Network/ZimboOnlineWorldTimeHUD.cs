@@ -64,6 +64,14 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
     [SerializeField]
     private string bloodMoonLabel = "Blood Moon";
 
+    [Tooltip("Nội dung hiển thị trong đêm Horde.")]
+    [SerializeField]
+    private string hordeLabel = "Horde Night";
+
+    [Tooltip("Hiện đếm ngược tới đêm Horde sau số ngày, ví dụ: Day 5 · Horde in 2d.")]
+    [SerializeField]
+    private bool showHordeCountdown = true;
+
     [Tooltip(
         "Nội dung hiển thị khi Client chưa nhận được " +
         "dữ liệu đồng hồ từ Server."
@@ -94,6 +102,11 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
     [SerializeField]
     private Color bloodMoonColor =
         new Color(1f, 0.2f, 0.2f, 1f);
+
+    [Tooltip("Màu chữ trạng thái khi Horde Night đang diễn ra.")]
+    [SerializeField]
+    private Color hordeColor =
+        new Color(1f, 0.55f, 0.1f, 1f);
 
     [Tooltip("Màu chữ khi đang chờ đồng bộ từ Server.")]
     [SerializeField]
@@ -181,30 +194,50 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
             currentTime.ToString("HH:mm")
         );
 
-        SetText(
-            dayText,
-            dayPrefix + survivalDay
-        );
+        SetText(dayText, dayPrefix + survivalDay);
 
-        // Blood Moon được ưu tiên hiển thị hơn
-        // trạng thái ban đêm thông thường.
-        if (subscribedClock.IsBloodMoonNight)
+        bool hordeNight = ZimboHordeSchedule.IsHordeNight(currentTime);
+
+        // Đếm ngược Horde đặt thành dòng thứ hai dưới trạng thái
+        // (ô Day hẹp, thêm chữ vào đó sẽ xuống dòng đè lên ngày tháng).
+        // Chỉ dùng ký tự ASCII vì font pixel không có dấu đặc biệt.
+        string hordeLine = string.Empty;
+
+        if (showHordeCountdown && !hordeNight)
         {
-            SetText(statusText, bloodMoonLabel);
+            int left = ZimboHordeSchedule.DaysUntilNext(survivalDay);
+
+            if (left == 0)
+                hordeLine = "\nHorde tonight!";
+            else if (left < int.MaxValue)
+                hordeLine = "\nHorde in " + left + "d";
+        }
+
+        // Horde > Blood Moon > ngày/đêm thường.
+        if (hordeNight)
+        {
+            SetText(statusText, hordeLabel);
+
+            if (statusText)
+                statusText.color = hordeColor;
+        }
+        else if (subscribedClock.IsBloodMoonNight)
+        {
+            SetText(statusText, bloodMoonLabel + hordeLine);
 
             if (statusText)
                 statusText.color = bloodMoonColor;
         }
         else if (subscribedClock.IsDaytime)
         {
-            SetText(statusText, daytimeLabel);
+            SetText(statusText, daytimeLabel + hordeLine);
 
             if (statusText)
                 statusText.color = daytimeColor;
         }
         else
         {
-            SetText(statusText, nighttimeLabel);
+            SetText(statusText, nighttimeLabel + hordeLine);
 
             if (statusText)
                 statusText.color = nighttimeColor;

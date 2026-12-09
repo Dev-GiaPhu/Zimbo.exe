@@ -294,7 +294,11 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
     {
         float multiplier = Mathf.Min(maxDayMultiplier, 1f + perDayGrowth * Mathf.Max(0, worldDay - 1));
 
-        if (worldTime && worldTime.IsBloodMoonNight)
+        // Đêm Horde: Spawn thường chỉ ở mức đêm bình thường,
+        // ZimboHordeDirector lo phần Zimbo tấn công căn cứ.
+        if (ZimboHordeDirector.ServerHordeActive)
+            multiplier *= nightMultiplier;
+        else if (worldTime && worldTime.IsBloodMoonNight)
             multiplier *= bloodMoonMultiplier;
         else if (worldTime && worldTime.IsNighttime)
             multiplier *= nightMultiplier;
@@ -879,5 +883,21 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
         float z = first.z - second.z;
 
         return x * x + z * z;
+    }
+
+    /// <summary>
+    /// Horde Night: sinh 1 Zimbo quanh `center` (tâm căn cứ, không phải quanh Player).
+    /// Bỏ qua maximumWorldEnemies, dùng hordeCap riêng.
+    /// </summary>
+    public bool SpawnHordeEnemyServer(Vector3 center, int worldDay, int hordeCap)
+    {
+        if (!networkManager || !networkManager.IsServer) return false;
+        RemoveDestroyedEnemies();
+        if (activeEnemies.Count >= hordeCap) return false;
+
+        ZimboOnlineEnemySpawnEntry type = SelectEnemyType(worldDay);
+        if (type == null) return false;
+        if (!TryFindSpawnPosition(center, out Vector3 position)) return false;
+        return SpawnEnemy(type, position, worldDay);
     }
 }

@@ -37,7 +37,8 @@ public static class ZimboSfx
         Thunder,
         Death,
         Click,
-        BloodMoon
+        BloodMoon,
+        HordeHorn
     }
 
     private const int SampleRate = 22050;
@@ -151,6 +152,7 @@ public static class ZimboSfx
         {
             case Kind.Thunder: return 0.9f;
             case Kind.BloodMoon: return 0.8f;
+            case Kind.HordeHorn: return 0.9f;
             case Kind.Hit: return 0.55f;
             case Kind.Xp: return 0.4f;
             case Kind.Click: return 0.5f;
@@ -229,6 +231,7 @@ public static class ZimboSfx
             case Kind.Death: return Sweep(0.9f, 300f, 60f, 0.45f);
             case Kind.Click: return Blip(0.04f, 900f, 700f, 0.3f, true);
             case Kind.BloodMoon: return Drone(r);
+            case Kind.HordeHorn: return Sweep(2.2f, 150f, 95f, 0.6f); // còi trầm, kéo dài
             default: return new float[1];
         }
     }

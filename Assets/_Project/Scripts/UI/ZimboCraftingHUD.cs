@@ -37,12 +37,53 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
     [SerializeField]
     private Color missingColor = new Color(1f, 0.45f, 0.4f);
 
+    [Header("3. Trader (máy bán hàng)")]
+
+    [Tooltip("Tiêu đề bảng. Để trống sẽ tự tìm chữ \"CRAFTING\" trong bảng.")]
+    [SerializeField] private TMP_Text titleText;
+
+    [Tooltip("Đi xa máy bán hàng hơn khoảng này thì bảng Trader tự đóng.")]
+    [Min(0.5f)]
+    [SerializeField] private float traderCloseDistance = 3.5f;
+
+    private static ZimboCraftingHUD instance;
+
     private ZimboOnlinePlayerBuilder bound;
     private bool open;
+    private bool traderMode;
+    private int traderOpenedFrame = -1;
     private bool blockPushed;
     private float alpha;
     private float toastTimer;
     private float refreshTimer;
+    private readonly TMP_Text[] buttonLabels = new TMP_Text[MaxRows];
+
+    /// <summary>
+    /// Gọi từ phím Interact (F) khi đứng cạnh máy bán hàng.
+    /// Bấm lại khi bảng Trader đang mở thì đóng.
+    /// </summary>
+    public static void OpenTrader()
+    {
+        if (!instance || !instance.bound)
+            return;
+
+        if (instance.open && instance.traderMode)
+        {
+            instance.SetOpen(false);
+            return;
+        }
+
+        instance.traderMode = true;
+        instance.SetOpen(true);
+        instance.refreshTimer = 0f;
+        instance.traderOpenedFrame = Time.frameCount;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+            instance = null;
+    }
 
     private void Awake()
     {
@@ -53,12 +94,41 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             return;
         }
 
+        instance = this;
+
         for (int i = 0; i < craftButtons.Length; i++)
         {
             int index = i;
 
-            if (craftButtons[i])
-                craftButtons[i].onClick.AddListener(() => { if (bound) bound.RequestCraft(index); });
+            if (!craftButtons[i])
+                continue;
+
+            if (i < MaxRows)
+                buttonLabels[i] = craftButtons[i].GetComponentInChildren<TMP_Text>(true);
+
+            // Cùng một nút: chế độ Trader thì Mua, còn lại thì Chế tạo.
+            craftButtons[i].onClick.AddListener(() =>
+            {
+                if (!bound)
+                    return;
+
+                if (traderMode)
+                    bound.RequestBuy(index);
+                else
+                    bound.RequestCraft(index);
+            });
+        }
+
+        if (!titleText && panel)
+        {
+            foreach (TMP_Text text in panel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text && string.Equals(text.text, "CRAFTING", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    titleText = text;
+                    break;
+                }
+            }
         }
 
         SetPanel(0f);
@@ -105,7 +175,15 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
         if (ZimboInputBindings.WasPressedThisFrame(ZimboInputAction.Crafting) &&
             (open || !ZimboInputBindings.GameplayInputBlocked))
         {
-            SetOpen(!open);
+            // Đang mở Trader mà bấm C: chuyển sang bảng Chế tạo thay vì đóng.
+            if (open && traderMode)
+                traderMode = false;
+            else
+            {
+                traderMode = false;
+                SetOpen(!open);
+            }
+
             refreshTimer = 0f;
         }
 
@@ -113,6 +191,19 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
         if (open && health && health.IsDead)
             SetOpen(false);
+
+        // Đóng bảng Trader: đi xa máy, hoặc bấm lại F
+        // (khi bảng mở, gameplay bị khóa nên ZimboOnlineItemPickup không nhận F).
+        if (open && traderMode &&
+            (!ZimboTraderMachine.FindNearest(bound.transform.position, traderCloseDistance) ||
+             (Time.frameCount != traderOpenedFrame &&
+              ZimboInputBindings.WasPressedThisFrame(ZimboInputAction.Interact))))
+        {
+            SetOpen(false);
+        }
+
+        if (titleText)
+            titleText.text = traderMode ? "TRADER" : "CRAFTING";
 
         alpha = Mathf.MoveTowards(alpha, open ? 1f : 0f, dt * 8f);
         SetPanel(alpha);
@@ -139,6 +230,12 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
     private void Refresh()
     {
+        if (traderMode)
+        {
+            RefreshTrader();
+            return;
+        }
+
         ZimboRecipeBook book = ZimboRecipeBook.Load();
         ZimboOnlineInventory inventory = bound.GetComponent<ZimboOnlineInventory>();
         int count = book ? Mathf.Min(book.Recipes.Count, MaxRows) : 0;
@@ -194,6 +291,56 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
             if (craftButtons[i])
                 craftButtons[i].interactable = bound.CanCraft(recipe);
+
+            if (buttonLabels[i])
+                buttonLabels[i].text = "Craft";
+        }
+    }
+
+    /// <summary>
+    /// Bảng Trader: dùng lại các hàng của bảng Chế tạo.
+    /// Màu/nút chỉ để hiển thị, Server mới quyết định mua được hay không.
+    /// </summary>
+    private void RefreshTrader()
+    {
+        ZimboTraderCatalog catalog = ZimboTraderCatalog.Load();
+        ZimboOnlinePlayerSurvival survival = bound.GetComponent<ZimboOnlinePlayerSurvival>();
+        int money = survival ? survival.Money : 0;
+        int count = catalog ? Mathf.Min(catalog.Offers.Count, MaxRows) : 0;
+
+        for (int i = 0; i < MaxRows; i++)
+        {
+            if (!rows[i])
+                continue;
+
+            ZimboTraderCatalog.Offer offer = i < count ? catalog.Offers[i] : null;
+            bool active = offer != null && offer.item;
+            rows[i].gameObject.SetActive(active);
+
+            if (!active)
+                continue;
+
+            if (icons[i])
+            {
+                icons[i].sprite = offer.item.Icon;
+                icons[i].enabled = offer.item.Icon;
+            }
+
+            if (names[i])
+                names[i].text = offer.item.DisplayName + (offer.amount > 1 ? " <size=75%>x" + offer.amount + "</size>" : string.Empty);
+
+            bool affordable = money >= offer.price;
+            Color color = affordable ? enoughColor : missingColor;
+
+            if (costs[i])
+                costs[i].text = "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">$" + offer.price +
+                                "</color>   <size=80%>(you have $" + money + ")</size>";
+
+            if (craftButtons[i])
+                craftButtons[i].interactable = affordable;
+
+            if (buttonLabels[i])
+                buttonLabels[i].text = "Buy";
         }
     }
 
@@ -222,7 +369,9 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
     private void OnFeedback(bool success, string message)
     {
-        ZimboSfx.PlayUi(success ? ZimboSfx.Kind.Craft : ZimboSfx.Kind.Error);
+        ZimboSfx.PlayUi(success
+            ? (traderMode ? ZimboSfx.Kind.Coin : ZimboSfx.Kind.Craft)
+            : ZimboSfx.Kind.Error);
 
         if (!toastText)
             return;
@@ -239,6 +388,9 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             return;
 
         open = value;
+
+        if (!open)
+            traderMode = false;
 
         if (open && !blockPushed)
         {
