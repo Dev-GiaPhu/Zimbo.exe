@@ -5607,6 +5607,15 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         lastCapturedSignal = signal;
     }
 
+    private static object lastPickupResult;
+    private static int lastPickupAmount;
+
+    private static void CapturePickupResult(object result, int amount)
+    {
+        lastPickupResult = result;
+        lastPickupAmount = amount;
+    }
+
     [Test]
     public void CORE05_Sfx_SynthesizesEveryKindWithFiniteBoundedSamples()
     {
@@ -7236,6 +7245,151 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             UnityEngine.Object.DestroyImmediate(wall);
             UnityEngine.Object.DestroyImmediate(target);
             UnityEngine.Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void CORE05_OnlineItemPickup_UnspawnedGuardsAndPublishesEachResult()
+    {
+        Type pickupType = U.GameType("ZimboOnlineItemPickup");
+        Type resultType = U.GameType("ZimboOnlineItemPickup+PickupResult");
+        GameObject player = new GameObject("Unspawned item pickup coverage");
+        GameObject itemRoot = new GameObject("Unavailable pickup candidate");
+        player.SetActive(false);
+        itemRoot.SetActive(false);
+        Component pickup = player.AddComponent(pickupType);
+        Component item = itemRoot.AddComponent(U.GameType("ZimboWorldItem"));
+        EventInfo completed = pickupType.GetEvent("PickupCompleted");
+        ParameterInfo[] eventParameters = completed.EventHandlerType.GetMethod("Invoke").GetParameters();
+        var resultParameter = System.Linq.Expressions.Expression.Parameter(eventParameters[0].ParameterType, "result");
+        var amountParameter = System.Linq.Expressions.Expression.Parameter(eventParameters[1].ParameterType, "amount");
+        MethodInfo capture = typeof(ZimboCore05GddTests).GetMethod(
+            nameof(CapturePickupResult), BindingFlags.Static | BindingFlags.NonPublic);
+        Delegate handler = System.Linq.Expressions.Expression.Lambda(
+            completed.EventHandlerType,
+            System.Linq.Expressions.Expression.Call(capture,
+                System.Linq.Expressions.Expression.Convert(resultParameter, typeof(object)), amountParameter),
+            resultParameter, amountParameter).Compile();
+        int originalAmount = lastPickupAmount;
+        object originalResult = lastPickupResult;
+        try
+        {
+            U.Call(pickup, "ResolveReferences");
+            Assert.IsNotNull(U.Get(pickup, "inventory"));
+            Assert.AreEqual(2f, U.Get(pickup, "PickupRadius"));
+            Assert.IsFalse((bool)U.Call(pickup, "CanSendPickupRequest"));
+
+            IList nearby = U.Get(pickup, "nearbyItems") as IList;
+            nearby.Add(item);
+            U.Call(pickup, "RefreshNearbyItems");
+            Assert.AreEqual(0, nearby.Count,
+                "An unspawned player cannot publish stale nearby item candidates.");
+            U.Call(pickup, "RequestPickupNearest");
+            U.Call(pickup, "RequestPickupItem", item);
+
+            U.Set(pickup, "pickupRadius", -1f);
+            U.Set(pickup, "pickupCooldown", 0f);
+            U.Call(pickup, "OnValidate");
+            Assert.AreEqual(0.1f, U.Get(pickup, "pickupRadius"));
+            Assert.AreEqual(0.01f, U.Get(pickup, "pickupCooldown"));
+
+            U.Set(pickup, "logPickup", false);
+            completed.AddEventHandler(pickup, handler);
+            foreach (object result in Enum.GetValues(resultType))
+            {
+                U.Call(pickup, "PublishResult", result, 7);
+                Assert.AreEqual(result, lastPickupResult);
+                Assert.AreEqual(7, lastPickupAmount);
+            }
+
+            nearby.Add(item);
+            U.Call(pickup, "OnNetworkDespawn");
+            Assert.AreEqual(0, nearby.Count);
+            completed.RemoveEventHandler(pickup, handler);
+        }
+        finally
+        {
+            completed.RemoveEventHandler(pickup, handler);
+            lastPickupResult = originalResult;
+            lastPickupAmount = originalAmount;
+            UnityEngine.Object.DestroyImmediate(player);
+            UnityEngine.Object.DestroyImmediate(itemRoot);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineItemPickup_ServerValidatesRangeAndCollectsWorldItems()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component pickup = player.GetComponent(U.GameType("ZimboOnlineItemPickup"));
+        Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Component store = U.Get(U.GameType("ZimboOnlineWorldItemStore"), "Instance") as Component;
+        Assert.IsNotNull(pickup);
+        Assert.IsNotNull(inventory);
+        Assert.IsNotNull(store);
+        for (int frame = 0; frame < 120 && !(bool)U.Get(inventory, "IsPersistenceReady"); frame++)
+            yield return null;
+        Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+
+        Component prefab = U.Get(store, "WorldItemPrefab") as Component;
+        Assert.IsNotNull(prefab);
+        int originalWood = (int)U.Call(inventory, "CountItem", "material.wood");
+        Vector3 origin = player.transform.position;
+        object originalResult = lastPickupResult;
+        int originalResultAmount = lastPickupAmount;
+        Type pickupType = pickup.GetType();
+        EventInfo completed = pickupType.GetEvent("PickupCompleted");
+        ParameterInfo[] eventParameters = completed.EventHandlerType.GetMethod("Invoke").GetParameters();
+        var resultParameter = System.Linq.Expressions.Expression.Parameter(eventParameters[0].ParameterType, "result");
+        var amountParameter = System.Linq.Expressions.Expression.Parameter(eventParameters[1].ParameterType, "amount");
+        MethodInfo capture = typeof(ZimboCore05GddTests).GetMethod(
+            nameof(CapturePickupResult), BindingFlags.Static | BindingFlags.NonPublic);
+        Delegate handler = System.Linq.Expressions.Expression.Lambda(
+            completed.EventHandlerType,
+            System.Linq.Expressions.Expression.Call(capture,
+                System.Linq.Expressions.Expression.Convert(resultParameter, typeof(object)), amountParameter),
+            resultParameter, amountParameter).Compile();
+        Component spawned = null;
+        try
+        {
+            U.Set(pickup, "logPickup", false);
+            completed.AddEventHandler(pickup, handler);
+            player.transform.position = new Vector3(25000f, 0f, 25000f);
+
+            spawned = U.Call(U.GameType("ZimboWorldItem"), "SpawnServer", prefab,
+                "material.wood", 1, player.transform.position + Vector3.forward * 20f, false, null) as Component;
+            Assert.IsNotNull(spawned);
+            U.Call(pickup, "ExecutePickupServer", spawned);
+            Assert.AreEqual("OutOfRange", lastPickupResult.ToString());
+            Assert.AreEqual(0, lastPickupAmount);
+            U.Call(U.Get(spawned, "NetworkObject"), "Despawn", true);
+            spawned = null;
+
+            spawned = U.Call(U.GameType("ZimboWorldItem"), "SpawnServer", prefab,
+                "material.wood", 2, player.transform.position + Vector3.forward * 0.5f, false, null) as Component;
+            Assert.IsNotNull(spawned);
+            U.Call(pickup, "ExecutePickupServer", spawned);
+            Assert.AreEqual("Success", lastPickupResult.ToString());
+            Assert.AreEqual(2, lastPickupAmount);
+            Assert.AreEqual(originalWood + 2, U.Call(inventory, "CountItem", "material.wood"));
+        }
+        finally
+        {
+            completed.RemoveEventHandler(pickup, handler);
+            if (spawned)
+            {
+                object networkObject = U.Get(spawned, "NetworkObject");
+                if ((bool)U.Get(networkObject, "IsSpawned"))
+                    U.Call(networkObject, "Despawn", true);
+                if (spawned) UnityEngine.Object.Destroy(spawned.gameObject);
+            }
+            int addedWood = (int)U.Call(inventory, "CountItem", "material.wood") - originalWood;
+            if (addedWood > 0)
+                Assert.IsTrue((bool)U.Call(inventory, "TryRemoveItemServer", "material.wood", addedWood));
+            player.transform.position = origin;
+            lastPickupResult = originalResult;
+            lastPickupAmount = originalResultAmount;
         }
     }
 
