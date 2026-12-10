@@ -3791,6 +3791,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Behaviour visual = U.Get(combat, "weaponVisual") as Behaviour;
             object selectedWeapon = U.Get(equipment, "selectedWeapon");
             bool visualEnabled = visual.enabled;
+            object databaseBeforeCombatGuards = U.Get(inventory, "database");
+            object persistenceBeforeCombatGuards = U.Get(inventory, "persistenceReady");
             try
             {
                 U.Set(bridge, "serverDragActive", true);
@@ -3806,11 +3808,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 U.Set(equipment, "selectedWeapon", null);
                 Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
                     "Combat must reject equipment state without a selected weapon.");
+                U.Set(equipment, "selectedWeapon", selectedWeapon);
+
+                U.Set(inventory, "persistenceReady", false);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "Combat must wait until the persistent inventory has loaded.");
+                U.Set(inventory, "persistenceReady", persistenceBeforeCombatGuards);
+
+                U.Set(inventory, "database", null);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "Combat cannot validate a hotbar weapon without its item database.");
             }
             finally
             {
                 visual.enabled = visualEnabled;
                 U.Set(equipment, "selectedWeapon", selectedWeapon);
+                U.Set(inventory, "database", databaseBeforeCombatGuards);
+                U.Set(inventory, "persistenceReady", persistenceBeforeCombatGuards);
                 U.Set(bridge, "serverDragActive", false);
             }
 
