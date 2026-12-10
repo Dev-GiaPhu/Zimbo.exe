@@ -11056,6 +11056,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         ground.transform.localScale = new Vector3(8f, 1f, 8f);
         Physics.SyncTransforms();
         bool originalLog = false;
+        float originalBounciness = 0f;
+        float originalSurfaceFriction = 0f;
         Component item = null;
         GameObject wall = null;
 
@@ -11064,6 +11066,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Vector3 origin = ground.transform.position + Vector3.up;
             item = U.Call(itemType, "SpawnServer", prefab, itemId, 2, origin, false, null) as Component;
             Assert.IsNotNull(item);
+            originalBounciness = (float)U.Get(item, "dropBounciness");
+            originalSurfaceFriction = (float)U.Get(item, "dropSurfaceFriction");
             var flying = U.Get(item, "flyingState") as NetworkVariable<bool>;
             Assert.IsNotNull(flying);
             SpriteRenderer renderer = U.Get(item, "itemRenderer") as SpriteRenderer;
@@ -11138,6 +11142,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.Greater(((Vector3)U.Get(item, "flightVelocity")).y, 0f,
                 "Ground contact should reflect vertical velocity upward.");
 
+            U.Set(item, "dropBounciness", 0f);
+            U.Set(item, "dropSurfaceFriction", 1f);
+            item.transform.position = ground.transform.position + Vector3.up * 0.13f;
+            U.Set(item, "flightVelocity", Vector3.down);
+            U.Set(item, "flightElapsedTime", 0f);
+            flying.Value = true;
+            U.Call(item, "SimulateFlightStepServer", delta);
+            Assert.IsFalse(flying.Value,
+                "A low speed ground impact with no retained bounce or slide should finish flight.");
+
+            U.Set(item, "lastSupportedPosition", origin - Vector3.up);
+            flying.Value = true;
             item.transform.position = origin;
             U.Set(item, "flightVelocity", Vector3.zero);
             U.Set(item, "flightElapsedTime", 0f);
@@ -11183,6 +11199,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             if (item)
             {
                 U.Set(item, "logWorldItem", originalLog);
+                U.Set(item, "dropBounciness", originalBounciness);
+                U.Set(item, "dropSurfaceFriction", originalSurfaceFriction);
                 object networkObject = U.Get(item, "NetworkObject");
                 if ((bool)U.Get(networkObject, "IsSpawned"))
                     U.Call(networkObject, "Despawn", true);
