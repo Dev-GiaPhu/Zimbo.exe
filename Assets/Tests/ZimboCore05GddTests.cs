@@ -7587,6 +7587,153 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_WeaponVisualDirection_CoversPosesBarrelAndMuzzleEditing()
+    {
+        Type movementType = U.GameType("ZimboPlayerMovement");
+        Type visualType = U.GameType("WeaponVisualDirection");
+        Type weaponType = U.GameType("WeaponData");
+        Type visualDataType = U.GameType("WeaponVisualData");
+        Type animationType = U.GameType("WeaponAnimationType");
+        Type animationClass = U.GameType("WeaponAnimation");
+        Type weaponKind = U.GameType("WeaponType");
+        GameObject player = new GameObject("Weapon pose coverage player");
+        player.SetActive(false);
+        player.AddComponent<CharacterController>();
+        Component movement = player.AddComponent(movementType);
+        GameObject weaponRoot = new GameObject("Weapon pose coverage view");
+        weaponRoot.transform.SetParent(player.transform, false);
+        SpriteRenderer renderer = weaponRoot.AddComponent<SpriteRenderer>();
+        Component visual = weaponRoot.AddComponent(visualType);
+        ScriptableObject rifle = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject visualData = ScriptableObject.CreateInstance(visualDataType);
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * 0.5f);
+        try
+        {
+            U.Set(visual, "playerMovement", movement);
+            U.Set(movement, "<FacingDirection>k__BackingField", "Right");
+            U.Set(rifle, "weaponType", Enum.Parse(weaponKind, "Rifle"));
+            U.Set(rifle, "visualData", visualData);
+            player.SetActive(true);
+            U.Call(visual, "EquipWeapon", rifle);
+
+            object downVisual = U.Get(visualData, "down");
+            object reloadAnimation = Activator.CreateInstance(animationClass);
+            U.Set(reloadAnimation, "type", Enum.Parse(animationType, "Reload"));
+            U.Set(reloadAnimation, "frames", new[] { sprite, sprite });
+            U.Set(reloadAnimation, "framesPerSecond", 10f);
+            Array reloadAnimations = Array.CreateInstance(animationClass, 1);
+            reloadAnimations.SetValue(reloadAnimation, 0);
+            U.Set(downVisual, "animations", reloadAnimations);
+            U.Set(downVisual, "idleRun", new[] { sprite });
+
+            U.Call(visual, "BeginReloadAnimation", 2f);
+            U.Set(visual, "reloadStartedAt", Time.time - 0.5f);
+            Assert.IsTrue((bool)U.Call(visual, "TryUpdateReloadSprite", downVisual));
+            Assert.AreSame(sprite, renderer.sprite);
+            U.Call(visual, "StopReloadAnimation");
+            Assert.IsFalse((bool)U.Call(visual, "TryUpdateReloadSprite", downVisual));
+            U.Set(downVisual, "animations", Array.CreateInstance(animationClass, 0));
+            U.Call(visual, "BeginReloadAnimation", 1f);
+            Assert.IsFalse((bool)U.Call(visual, "TryUpdateReloadSprite", downVisual),
+                "Missing reload frames leave the current sprite untouched.");
+            U.Set(downVisual, "idleRun", Array.Empty<Sprite>());
+            U.Call(visual, "UpdateWeaponSprite", downVisual);
+            Assert.IsNull(renderer.sprite);
+            U.Set(downVisual, "idleRun", new[] { sprite });
+            U.Call(visual, "StopReloadAnimation");
+            U.Call(visual, "UpdateWeaponSprite", downVisual);
+            Assert.AreSame(sprite, renderer.sprite);
+            U.Call(visual, "LateUpdate");
+            Assert.IsTrue(renderer.enabled);
+
+            MethodInfo getPose = U.FindMethod(visualType, "GetDefaultPose", 3);
+            object[] pose = { "Up", Vector3.zero, 0f };
+            getPose.Invoke(visual, pose);
+            Assert.AreEqual(new Vector3(0f, 0.4f, 0.7f), pose[1]);
+            Assert.AreEqual(-75f, pose[2]);
+            pose[0] = "Left";
+            getPose.Invoke(visual, pose);
+            Assert.AreEqual(new Vector3(-0.3f, 0.4f, -0.3f), pose[1]);
+            Assert.AreEqual(75f, pose[2]);
+            pose[0] = "Right";
+            getPose.Invoke(visual, pose);
+            Assert.AreEqual(new Vector3(0.3f, 0.4f, -0.3f), pose[1]);
+            pose[0] = "Down";
+            getPose.Invoke(visual, pose);
+            Assert.AreEqual(new Vector3(0f, 0.4f, -0.7f), pose[1]);
+
+            U.Set(rifle, "useCustomWeaponPositions", true);
+            U.Set(rifle, "rightPosition", new Vector3(2f, 3f, 4f));
+            U.Set(rifle, "useCustomWeaponRotationX", true);
+            U.Set(rifle, "rightRotationX", 23f);
+            pose[0] = "Right";
+            getPose.Invoke(visual, pose);
+            Assert.AreEqual(new Vector3(2f, 3f, 4f), pose[1]);
+            Assert.AreEqual(23f, pose[2]);
+
+            MethodInfo getAxis = U.FindMethod(visualType, "GetBarrelAxis", 1);
+            Assert.AreEqual(Vector3.up, getAxis.Invoke(null, new object[] { "Up" }));
+            Assert.AreEqual(Vector3.down, getAxis.Invoke(null, new object[] { "Down" }));
+            Assert.AreEqual(Vector3.left, getAxis.Invoke(null, new object[] { "Left" }));
+            Assert.AreEqual(Vector3.right, getAxis.Invoke(null, new object[] { "Right" }));
+            Assert.AreEqual(Vector3.down, getAxis.Invoke(null, new object[] { "Other" }));
+
+            U.Set(movement, "<AimDirectionWorldXZ>k__BackingField", Vector3.zero);
+            U.Call(visual, "UpdateWeaponTransform", "Up");
+            Assert.AreEqual(-1f, U.Get(visual, "CurrentBarrelAimError"));
+            weaponRoot.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            Vector3 worldBarrel = (Vector3)U.Call(visual, "GetWorldBarrelDirection", "Right");
+            Assert.AreEqual(0f, worldBarrel.y, 0.0001f);
+            Assert.AreEqual(1f, worldBarrel.magnitude, 0.0001f);
+
+            Transform muzzle = U.Get(visual, "MuzzlePoint") as Transform;
+            Assert.IsNotNull(muzzle, "Awake creates the muzzle point when prefab data omits one.");
+            Assert.IsTrue((bool)U.Call(visual, "BeginPoseEditing"));
+            U.Call(visual, "SetPoseEditingValues", new Vector3(5f, 6f, 7f), 31f);
+            U.Call(visual, "SetPoseEditingMuzzlePosition", new Vector3(8f, 9f, 10f));
+            Assert.AreEqual(new Vector3(5f, 6f, 7f), U.Get(visual, "PoseEditingPosition"));
+            Assert.AreEqual(new Vector3(8f, 9f, 10f), muzzle.localPosition);
+            U.Call(visual, "ReloadPoseEditingFromData");
+            Assert.AreEqual(new Vector3(2f, 3f, 4f), U.Get(visual, "PoseEditingPosition"));
+            Assert.AreEqual(Vector3.zero, muzzle.localPosition,
+                "Reloading a pose uses the saved muzzle position or its zero fallback.");
+            U.Call(visual, "EndPoseEditing");
+            Assert.IsFalse((bool)U.Get(visual, "IsPoseEditing"));
+            Assert.IsTrue(((Behaviour)movement).enabled,
+                "Ending pose editing restores the player's prior enabled state.");
+
+            MethodInfo getSavedMuzzle = U.FindMethod(visualType, "GetSavedMuzzlePosition", 1);
+            Assert.AreEqual(Vector3.zero, getSavedMuzzle.Invoke(visual, new object[] { "Up" }));
+            U.Call(visual, "UpdateMuzzlePoint", "Up");
+            Assert.IsTrue(muzzle.gameObject.activeSelf);
+            U.Call(visual, "SetMuzzleDatabase", (object)null);
+            Assert.IsTrue(muzzle.gameObject.activeSelf);
+
+            GameObject body = new GameObject("Weapon sorting body");
+            try
+            {
+                U.Set(visual, "bodyRenderer", body.AddComponent<SpriteRenderer>());
+                renderer.sortingOrder = 10;
+                U.Call(visual, "UpdateSorting", "Up");
+                Assert.AreEqual(0, renderer.sortingOrder);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(body);
+            }
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(player);
+            UnityEngine.Object.DestroyImmediate(rifle);
+            UnityEngine.Object.DestroyImmediate(visualData);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
     public void CORE05_MainMenu_FormatsWorldNamesAndTogglesOfflineOnlineState()
     {
         Type menuType = U.GameType("ZimboMainMenu");
