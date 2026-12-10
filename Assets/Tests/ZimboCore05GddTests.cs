@@ -8003,6 +8003,129 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_WorldInventoryStore_ValidatesAndPersistsSnapshotsAtomically()
+    {
+        Type storeType = U.GameType("ZimboOnlineWorldPlayerInventoryStore");
+        Type inventoryType = U.GameType("ZimboSavedInventory");
+        Type slotType = U.GameType("ZimboSavedInventorySlot");
+        Type magazineType = U.GameType("ZimboSavedMagazine");
+        GameObject root = new GameObject("Inventory store snapshot coverage");
+        root.SetActive(false);
+        Component store = root.AddComponent(storeType);
+        System.Collections.IDictionary inventories = U.Get(store, "inventories") as System.Collections.IDictionary;
+
+        object MakeSlot(string itemId, int amount)
+        {
+            object slot = Activator.CreateInstance(slotType);
+            U.Set(slot, "itemId", itemId);
+            U.Set(slot, "amount", amount);
+            return slot;
+        }
+
+        object MakeInventory()
+        {
+            object inventory = Activator.CreateInstance(inventoryType);
+            IList bag = U.CreateList(slotType);
+            bag.Add(MakeSlot("material.scrap", 2));
+            bag.Add(MakeSlot(string.Empty, 0));
+            IList hotbar = U.CreateList(slotType);
+            hotbar.Add(MakeSlot("weapon.bat", 1));
+            for (int i = 1; i < 4; i++)
+                hotbar.Add(MakeSlot(string.Empty, 0));
+            U.Set(inventory, "bagCapacity", 2);
+            U.Set(inventory, "selectedHotbar", -1);
+            U.Set(inventory, "bag", bag);
+            U.Set(inventory, "hotbar", hotbar);
+            U.Set(inventory, "magazines", U.CreateList(magazineType));
+            return inventory;
+        }
+
+        try
+        {
+            U.Set(store, "logInventoryStore", false);
+            object valid = MakeInventory();
+            Assert.IsTrue((bool)U.Call(storeType, "IsValidToken", "00000000000000000000000000000001"));
+            Assert.IsFalse((bool)U.Call(storeType, "IsValidToken", "invalid-token"));
+            Assert.IsTrue((bool)U.Call(storeType, "ValidateDocumentInventory", valid));
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateDocumentInventory", new object[] { null }));
+            Assert.AreEqual(1, U.Call(storeType, "CountOccupiedSlots", U.Get(valid, "bag")));
+            Assert.AreEqual(0, U.Call(storeType, "CountOccupiedSlots", new object[] { null }));
+            Assert.AreEqual(0, U.Call(storeType, "CountOccupiedSlots", U.CreateList(slotType)));
+
+            IList invalidSlots = U.CreateList(slotType);
+            invalidSlots.Add(MakeSlot("bad", 0));
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateSlots", invalidSlots));
+            invalidSlots[0] = MakeSlot("bad", -1);
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateSlots", invalidSlots));
+            invalidSlots[0] = MakeSlot(" ", 1);
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateSlots", invalidSlots));
+            invalidSlots[0] = MakeSlot(new string('é', 31), 1);
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateSlots", invalidSlots),
+                "Item IDs are limited by UTF-8 bytes, not character count.");
+            invalidSlots[0] = null;
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateSlots", invalidSlots));
+
+            object badCapacity = MakeInventory();
+            U.Set(badCapacity, "bagCapacity", (int)U.Get(badCapacity, "bagCapacity") + 1);
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateDocumentInventory", badCapacity));
+            object badHotbar = MakeInventory();
+            (U.Get(badHotbar, "hotbar") as IList).RemoveAt(3);
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateDocumentInventory", badHotbar));
+            object badSelection = MakeInventory();
+            U.Set(badSelection, "selectedHotbar", 4);
+            Assert.IsFalse((bool)U.Call(storeType, "ValidateDocumentInventory", badSelection));
+
+            const string tokenA = "00000000000000000000000000000001";
+            const string tokenB = "00000000000000000000000000000002";
+            inventories[tokenB] = MakeInventory();
+            inventories[tokenA] = valid;
+            string captured = (string)U.Call(store, "CaptureWorldState");
+            Assert.Less(captured.IndexOf(tokenA, StringComparison.Ordinal),
+                captured.IndexOf(tokenB, StringComparison.Ordinal));
+            U.Call(store, "ApplyWorldState", captured);
+            Assert.AreEqual(2, inventories.Count);
+
+            inventories["invalid token"] = valid;
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "CaptureWorldState"));
+            inventories.Remove("invalid token");
+
+            string goodInventory = JsonUtility.ToJson(valid);
+            string entryA = "{\"id\":\"" + tokenA + "\",\"inventory\":" + goodInventory + "}";
+            string entryB = "{\"id\":\"" + tokenB + "\",\"inventory\":" + goodInventory + "}";
+            string invalidTokenEntry = "{\"id\":\"bad\",\"inventory\":" + goodInventory + "}";
+            object malformed = MakeInventory();
+            U.Set(malformed, "selectedHotbar", 4);
+            string badInventory = JsonUtility.ToJson(malformed);
+            string[] invalidDocuments =
+            {
+                string.Empty,
+                "{\"version\":2,\"entries\":[]}",
+                "{\"version\":1,\"entries\":[null]}",
+                "{\"version\":1,\"entries\":[" + entryA + "," + entryA + "]}",
+                "{\"version\":1,\"entries\":[" + invalidTokenEntry + "]}",
+                "{\"version\":1,\"entries\":[{\"id\":\"" + tokenA + "\",\"inventory\":" + badInventory + "}]}"
+            };
+            foreach (string invalid in invalidDocuments)
+            {
+                Assert.Throws<InvalidOperationException>(() => U.Call(store, "ApplyWorldState", invalid), invalid);
+                Assert.AreEqual(2, inventories.Count,
+                    "Invalid snapshots must not replace the current inventory map.");
+            }
+
+            U.Set(store, "logInventoryStore", true);
+            LogAssert.Expect(LogType.Log,
+                "[Zimbo Inventory Save] Khởi tạo Inventory Store cho World mới.");
+            U.Call(store, "InitializeForNewWorld");
+            Assert.AreEqual(0, inventories.Count);
+        }
+        finally
+        {
+            U.Set(store, "logInventoryStore", false);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_SpawnDirector_GroundAndCapsuleValidation()
     {
