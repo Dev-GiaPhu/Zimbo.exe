@@ -47,6 +47,65 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)Static("IsShotgunSoundStage", Enum.Parse(stageType, stage)), stage);
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineWeaponCombat_SpawnsRealServerProjectilesAndHonorsToggle()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component combat = player.GetComponent(U.GameType("ZimboOnlineWeaponCombat"));
+        Type projectileType = U.GameType("ZimboProjectile");
+        Assert.IsNotNull(combat);
+        Assert.IsNotNull(U.Get(combat, "akProjectilePrefab"),
+            "The Host player prefab must reference its real AK projectile.");
+
+        MethodInfo findProjectiles = typeof(UnityEngine.Object).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "FindObjectsByType" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 2)
+            .MakeGenericMethod(projectileType);
+        object[] findArgs =
+        {
+            Enum.Parse(U.GameType("UnityEngine.FindObjectsInactive"), "Include"),
+            Enum.Parse(U.GameType("UnityEngine.FindObjectsSortMode"), "None")
+        };
+
+        HashSet<int> before = new HashSet<int>();
+        foreach (Component projectile in (Array)findProjectiles.Invoke(null, findArgs))
+            if (projectile) before.Add(projectile.GetInstanceID());
+
+        ScriptableObject weapon = ScriptableObject.CreateInstance(U.GameType("WeaponData"));
+        U.Set(weapon, "weaponName", "Coverage Rifle");
+        U.Set(weapon, "weaponType", "Rifle");
+        U.Set(weapon, "projectilesPerShot", 3);
+        U.Set(weapon, "projectileDamage", 8f);
+        U.Set(weapon, "projectileRange", 20f);
+        U.Set(weapon, "spreadAngle", 4f);
+        U.Set(weapon, "knockbackForce", 2f);
+
+        try
+        {
+            U.Set(combat, "enableAKProjectiles", false);
+            U.Call(combat, "SpawnServerProjectiles", weapon, player.transform.position, Vector3.right, 17);
+            Assert.AreEqual(before.Count, ((Array)findProjectiles.Invoke(null, findArgs)).Length,
+                "A disabled projectile type should spawn no server bullets.");
+
+            U.Set(combat, "enableAKProjectiles", true);
+            U.Call(combat, "SpawnServerProjectiles", weapon, player.transform.position, Vector3.right, 17);
+            List<Component> spawned = new List<Component>();
+            foreach (Component projectile in (Array)findProjectiles.Invoke(null, findArgs))
+                if (projectile && !before.Contains(projectile.GetInstanceID()) &&
+                    projectile.gameObject.name.EndsWith("(Clone)"))
+                    spawned.Add(projectile);
+            Assert.AreEqual(3, spawned.Count, "Server Fire must create the weapon's configured projectile count.");
+        }
+        finally
+        {
+            foreach (Component projectile in (Array)findProjectiles.Invoke(null, findArgs))
+                if (projectile && !before.Contains(projectile.GetInstanceID()))
+                    UnityEngine.Object.DestroyImmediate(projectile.gameObject);
+            UnityEngine.Object.DestroyImmediate(weapon);
+        }
+    }
+
     [Test]
     public void CORE05_OnlineWeaponCombat_RoundTripsAndClampsSavedMagazines()
     {
@@ -179,11 +238,19 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Type managerType = U.GameType("Unity.Netcode.NetworkManager");
         Type transportType = U.GameType("Unity.Netcode.Transports.UTP.UnityTransport");
         Type configType = U.GameType("Unity.Netcode.NetworkConfig");
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
         GameObject root = new GameObject("Bootstrap invalid menu input coverage");
         root.SetActive(false);
+        PropertyInfo activeProfile = bootstrapType.GetProperty("ActiveClientProfile");
+        MethodInfo setProfile = activeProfile.GetSetMethod(true);
+        string originalProfile = (string)activeProfile.GetValue(null);
+        PropertyInfo saveInstance = saveType.GetProperty("Instance");
+        MethodInfo setSaveInstance = saveInstance.GetSetMethod(true);
+        object originalSave = saveInstance.GetValue(null);
 
         try
         {
+            setSaveInstance.Invoke(null, new object[] { null });
             Component manager = root.AddComponent(managerType);
             Component transport = root.AddComponent(transportType);
             object config = Activator.CreateInstance(configType);
@@ -223,9 +290,29 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "Invalid profile should be rejected before contacting Relay.");
             Assert.IsFalse(joinTask.Result);
             Assert.AreEqual("Invalid player name.", U.Get(bootstrap, "LastMenuError"));
+
+            var createWorldTask = U.Call(bootstrap, "StartHostFromMenuAsync",
+                "", "Coverage World", "coverage-host", false, 1, (ushort)7777)
+                as System.Threading.Tasks.Task;
+            Assert.IsTrue(createWorldTask.IsCompleted);
+            object createWorldResult = createWorldTask.GetType().GetProperty("Result").GetValue(createWorldTask);
+            Assert.IsFalse((bool)U.Get(createWorldResult, "success"));
+            Assert.AreEqual("Could not create the new world.", U.Get(createWorldResult, "error"));
+
+            U.Set(bootstrap, "portInput", "7777");
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Netcode] Không thể chạy Server: World Save System không hoạt động.");
+            Assert.IsFalse((bool)U.Call(bootstrap, "StartDedicatedServer"));
+
+            U.Set(config, "NetworkTransport", null);
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Netcode] Chưa gán Unity Transport vào NetworkManager.");
+            Assert.IsFalse((bool)U.Call(bootstrap, "ValidateComponents"));
         }
         finally
         {
+            setProfile.Invoke(null, new object[] { originalProfile });
+            setSaveInstance.Invoke(null, new[] { originalSave });
             UnityEngine.Object.DestroyImmediate(root);
         }
     }
