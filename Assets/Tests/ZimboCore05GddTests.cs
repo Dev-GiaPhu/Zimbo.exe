@@ -6018,6 +6018,36 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineBuilder_TogglesBuildModeAndRejectsInvalidPieces()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Type builderType = U.GameType("ZimboOnlinePlayerBuilder");
+        Component builder = player.GetComponent(builderType);
+        Assert.IsNotNull(builder);
+
+        try
+        {
+            Assert.AreEqual(0, U.Call(builder, "CountFor", -1));
+            U.Call(builder, "SelectPiece", -1);
+            U.Call(builder, "SelectPiece", 9999);
+
+            U.Call(builder, "SetBuildMode", true);
+            Assert.IsTrue((bool)U.Get(builder, "BuildMode"));
+            Assert.AreEqual((bool)U.Get(builder, "IsOwner"),
+                U.Get(builderType, "LocalBuildModeActive"));
+
+            U.Call(builder, "SetBuildMode", false);
+            Assert.IsFalse((bool)U.Get(builder, "BuildMode"));
+            Assert.IsFalse((bool)U.Get(builderType, "LocalBuildModeActive"));
+        }
+        finally
+        {
+            U.Call(builder, "SetBuildMode", false);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_SaveSystem_SaveNowGhiFileVaGiuBanBackup()
     {
         yield return U.LoadWorldTime();
