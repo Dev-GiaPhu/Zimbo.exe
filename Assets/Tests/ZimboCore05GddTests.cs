@@ -7182,6 +7182,19 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(inputType, "Update");
             Assert.IsFalse((bool)U.Call(ui, "IsPointerOverInventoryUI"),
                 "Con trỏ ngoài mọi panel Inventory không khóa combat.");
+
+            pointerArgs[1] = center;
+            queuePointer.Invoke(null, pointerArgs);
+            U.Call(inputType, "Update");
+            U.Set(ui, "inventoryCombatRect", null);
+            U.Set(ui, "hotbarPanel", panel);
+            Assert.IsTrue((bool)U.Call(ui, "IsPointerOverInventoryUI"),
+                "Hotbar phải khóa Combat cả khi Inventory lớn đóng.");
+
+            U.Set(ui, "hotbarPanel", null);
+            U.Set(ui, "nearbyCombatRect", panel);
+            Assert.IsTrue((bool)U.Call(ui, "IsPointerOverInventoryUI"),
+                "Panel Nearby đang hiển thị cũng phải khóa Combat.");
         }
         finally
         {
