@@ -1457,6 +1457,66 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public IEnumerator CORE05_AxeCombat_SuspendsAndResumesRetrievalTimersAndProjectile()
+    {
+        GameObject owner = new GameObject("Axe dormancy owner");
+        owner.SetActive(false);
+        Type axeType = U.GameType("ZimboAxeCombat");
+        Component axe = owner.AddComponent(axeType);
+        Behaviour movement = owner.GetComponent(U.GameType("ZimboEnemyMovement")) as Behaviour;
+        GameObject projectileObject = new GameObject("Independent thrown axe");
+        Component projectile = projectileObject.AddComponent(U.GameType("ZimboAxeProjectile"));
+        try
+        {
+            U.Set(axe, "initialized", true);
+            U.Set(axe, "movement", movement);
+            U.Set(axe, "projectile", projectile);
+            U.Set(axe, "movementLocked", true);
+            U.Set(axe, "state", "Retrieving");
+            U.Set(axe, "actionStartedAt", Time.time - 4f);
+            U.Set(axe, "actionDeadline", Time.time + 5f);
+            U.Set(axe, "nextAttackAt", Time.time + 7f);
+            U.Set(axe, "deathStartedAt", Mathf.Max(0.1f, Time.time - 2f));
+
+            U.Call(axe, "SuspendForChunkDormancy");
+            Assert.IsTrue((bool)U.Get(axe, "IsSuspendedForChunkDormancy"));
+            Assert.IsFalse(projectileObject.activeSelf,
+                "Axe projectile is outside the enemy hierarchy and must be paused explicitly.");
+
+            yield return new WaitForSeconds(0.05f);
+            float pausedDuration = Time.time - (float)U.Get(axe, "chunkDormancyStartedAt");
+            float pausedActionStart = (float)U.Get(axe, "actionStartedAt");
+            float pausedActionDeadline = (float)U.Get(axe, "actionDeadline");
+            float pausedAttackAt = (float)U.Get(axe, "nextAttackAt");
+            float pausedDeathStart = (float)U.Get(axe, "deathStartedAt");
+
+            U.Call(axe, "ResumeFromChunkDormancy");
+            Assert.IsFalse((bool)U.Get(axe, "IsSuspendedForChunkDormancy"));
+            Assert.IsTrue(projectileObject.activeSelf,
+                "Only projectiles active before suspension should be restored.");
+            Assert.That((float)U.Get(axe, "actionStartedAt"),
+                Is.EqualTo(pausedActionStart + pausedDuration).Within(0.001f));
+            Assert.That((float)U.Get(axe, "actionDeadline"),
+                Is.EqualTo(pausedActionDeadline + pausedDuration).Within(0.001f));
+            Assert.That((float)U.Get(axe, "nextAttackAt"),
+                Is.EqualTo(pausedAttackAt + pausedDuration).Within(0.001f));
+            Assert.That((float)U.Get(axe, "deathStartedAt"),
+                Is.EqualTo(pausedDeathStart + pausedDuration).Within(0.001f));
+            Assert.IsFalse((bool)movement.enabled,
+                "A suspended retrieval action keeps ordinary enemy movement locked.");
+
+            U.Call(axe, "DisposeChunkDormancy");
+            Assert.IsNull(U.Get(axe, "projectile"),
+                "Destroying a dormant owner must release its separately spawned projectile.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(owner);
+            UnityEngine.Object.DestroyImmediate(projectileObject);
+        }
+    }
+
     [Test]
     public void CORE05_NearbySlotView_RefreshesAndRejectsInvalidPointerActions()
     {
