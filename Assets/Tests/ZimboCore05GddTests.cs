@@ -5254,6 +5254,28 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
             Assert.IsFalse((bool)U.Get(enemy, "crossing"),
                 "Crossings exceeding their time budget must be cancelled.");
+
+            U.Set(enemy, "crossing", true);
+            U.Set(enemy, "crossingSeconds", 0f);
+            U.Set(health, "knockbackTimer", 1f);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A Zimbo being knocked back must not continue chunk traversal.");
+            U.Set(health, "knockbackTimer", 0f);
+
+            attacking.GetSetMethod(true).Invoke(attack, new object[] { true });
+            U.Set(enemy, "crossing", true);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A Zimbo in a melee attack must cancel chunk traversal.");
+            attacking.GetSetMethod(true).Invoke(attack, new object[] { false });
+
+            U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Melee"));
+            U.Set(enemy, "crossing", true);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A Zimbo performing an Axe action must cancel chunk traversal.");
+            U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Free"));
         }
         finally
         {
