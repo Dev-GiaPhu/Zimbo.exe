@@ -445,6 +445,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             existingRoot = new GameObject("Existing reward director coverage");
             Component existing = existingRoot.AddComponent(type);
             Assert.AreSame(existing, instanceProperty.GetValue(null));
+            Assert.AreSame(existing, U.Call(type, "EnsureInstance"),
+                "An already cached director instance should be returned directly.");
 
             duplicateRoot = new GameObject("Duplicate reward director coverage");
             Component duplicate = duplicateRoot.AddComponent(type);
