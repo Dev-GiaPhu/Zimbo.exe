@@ -5600,10 +5600,24 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)U.Call(spawner, "ValidateConfiguration"));
 
             Array validEntries = Array.CreateInstance(entryType, 1);
-            validEntries.SetValue(MakeEntry("zimbo_small", networkPrefab), 0);
+            object validEntry = MakeEntry("zimbo_small", networkPrefab);
+            U.Set(validEntry, "unlockDay", 4);
+            validEntries.SetValue(validEntry, 0);
             U.Set(spawner, "enemyTypes", validEntries);
             Assert.IsTrue((bool)U.Call(spawner, "ValidateConfiguration"),
                 "The registered online Zimbo prefab satisfies the server spawner contract.");
+            Assert.IsNull(U.Call(spawner, "SelectEnemyType", 3),
+                "An enemy type stays locked before its configured unlock day.");
+            Assert.AreSame(validEntry, U.Call(spawner, "SelectEnemyType", 4),
+                "A single unlocked positive-weight type is selected deterministically.");
+            U.Set(validEntry, "spawnWeight", float.NaN);
+            Assert.IsNull(U.Call(spawner, "SelectEnemyType", 4),
+                "Invalid spawn weights are excluded from the weighted selection.");
+            U.Set(validEntry, "spawnWeight", 1f);
+
+            Assert.AreEqual(1f, (float)U.Call(spawner, "IntensityMultiplier", 1), 0.001f);
+            Assert.AreEqual(1.24f, (float)U.Call(spawner, "IntensityMultiplier", 4), 0.001f,
+                "World intensity grows from the configured per-day multiplier.");
         }
         finally
         {
