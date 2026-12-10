@@ -6910,6 +6910,46 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_SurvivalHUD_ShowsEveryWeatherLabel()
+    {
+        yield return U.LoadWorldTime();
+        Type weatherType = U.GameType("ZimboDayNightWeather");
+        Component weather = U.Get(weatherType, "Instance") as Component;
+        bool createdWeather = !weather;
+        if (!weather)
+            weather = new GameObject("HUD weather coverage").AddComponent(weatherType);
+
+        object originalWeather = U.Get(weather, "CurrentWeather");
+        PropertyInfo weatherProperty = weatherType.GetProperty("CurrentWeather");
+        MethodInfo setWeather = weatherProperty.GetSetMethod(true);
+        GameObject hudRoot = new GameObject("HUD world event coverage");
+        Component hud = hudRoot.AddComponent(U.GameType("ZimboSurvivalHUD"));
+        Type labelType = Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro");
+        Component weatherLabel = new GameObject("Weather label").AddComponent(labelType);
+        weatherLabel.transform.SetParent(hudRoot.transform, false);
+        U.Set(hud, "weatherText", weatherLabel);
+
+        string[] labels = { "Clear", "Cloudy", "Rain", "Storm", "Fog" };
+        try
+        {
+            for (int i = 0; i < labels.Length; i++)
+            {
+                setWeather.Invoke(weather, new[] { Enum.ToObject(weatherProperty.PropertyType, i) });
+                U.Call(hud, "UpdateWorldEvents", 0.1f, 0.5f);
+                StringAssert.EndsWith(labels[i], (string)U.Get(weatherLabel, "text"),
+                    "HUD weather text must represent the active weather enum.");
+            }
+        }
+        finally
+        {
+            setWeather.Invoke(weather, new[] { originalWeather });
+            UnityEngine.Object.DestroyImmediate(hudRoot);
+            if (createdWeather && weather)
+                UnityEngine.Object.DestroyImmediate(weather.gameObject);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WeaponCombat_ClampVaXuatBanSaoAmmoTheoWeapon()
     {
         yield return U.LoadWorldTime();
