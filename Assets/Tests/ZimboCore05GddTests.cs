@@ -31,6 +31,21 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         MethodInfo describe = relayType.GetMethod("Describe", BindingFlags.Static | BindingFlags.NonPublic);
         Assert.AreEqual("Online play is not set up for this project yet.",
             describe.Invoke(null, new object[] { new System.Exception("unexpected") }));
+
+        Type requestFailedType = U.GameType("Unity.Services.Core.RequestFailedException");
+        Type authenticationType = U.GameType("Unity.Services.Authentication.AuthenticationException");
+        Type relayExceptionType = U.GameType("Unity.Services.Relay.RelayServiceException");
+        Type relayReasonType = U.GameType("Unity.Services.Relay.RelayExceptionReason");
+        object requestFailed = Activator.CreateInstance(requestFailedType,
+            1, "service unavailable");
+        object authentication = authenticationType.GetMethod("Create", BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { 10000, "authentication failed", null });
+        object relayException = Activator.CreateInstance(relayExceptionType,
+            Enum.GetValues(relayReasonType).GetValue(0), "relay failed");
+        const string offline = "Could not reach Unity online services. Check your internet connection.";
+        Assert.AreEqual(offline, describe.Invoke(null, new[] { authentication }));
+        Assert.AreEqual(offline, describe.Invoke(null, new[] { requestFailed }));
+        Assert.AreEqual("Online service error. Please try again later.",
+            describe.Invoke(null, new[] { relayException }));
     }
 
     [Test]
