@@ -1104,6 +1104,37 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineSurvival_DeathTimersHandleUnsetAndActiveDeathTime()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Assert.IsNotNull(survival);
+        object deathTime = U.Get(survival, "syncedDeathTime");
+        PropertyInfo valueProperty = deathTime.GetType().GetProperty("Value");
+        object originalDeathTime = valueProperty.GetValue(deathTime);
+        float originalAutoRespawn = (float)U.Get(survival, "autoRespawnSeconds");
+        try
+        {
+            valueProperty.SetValue(deathTime, -1d);
+            Assert.AreEqual(0f, U.Get(survival, "ReviveSecondsLeft"));
+            Assert.AreEqual(0f, U.Get(survival, "AutoRespawnSecondsLeft"));
+
+            valueProperty.SetValue(deathTime, U.Call(survival, "NowTime"));
+            Assert.Greater((float)U.Get(survival, "ReviveSecondsLeft"), 0f);
+            Assert.Greater((float)U.Get(survival, "AutoRespawnSecondsLeft"), 0f);
+
+            U.Set(survival, "autoRespawnSeconds", 0f);
+            Assert.AreEqual(0f, U.Get(survival, "AutoRespawnSecondsLeft"));
+        }
+        finally
+        {
+            valueProperty.SetValue(deathTime, originalDeathTime);
+            U.Set(survival, "autoRespawnSeconds", originalAutoRespawn);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
     {
         yield return U.LoadWorldTime();
