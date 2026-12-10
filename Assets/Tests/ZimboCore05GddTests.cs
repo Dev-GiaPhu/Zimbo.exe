@@ -7494,11 +7494,25 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         bool originalReadOnly = (bool)U.Get(save, "readOnlyNetworkClientMode");
         bool originalOnline = (bool)U.Get(save, "onlineScene");
         bool originalAuthorized = (bool)U.Get(save, "serverStorageAuthorized");
+        bool originalReady = (bool)U.Get(save, "isReady");
+        bool originalSwitching = (bool)U.Get(save, "isSwitchingWorld");
         System.IO.Directory.CreateDirectory(testDirectory);
 
         try
         {
             U.Set(save, "worldsDirectory", testDirectory);
+            U.Set(save, "isSwitchingWorld", true);
+            Assert.IsFalse((bool)U.Call(save, "SaveNow"),
+                "SaveNow must reject writes while a World transition is in progress.");
+            U.Set(save, "isSwitchingWorld", false);
+            U.Set(save, "isReady", false);
+            Assert.IsFalse((bool)U.Call(save, "SaveNow"),
+                "SaveNow must reject writes before World participants are ready.");
+            U.Set(save, "isReady", originalReady);
+            U.Set(save, "readOnlyNetworkClientMode", true);
+            Assert.IsFalse((bool)U.Call(save, "SaveNow"),
+                "A read-only network client must never write a World Save.");
+            U.Set(save, "readOnlyNetworkClientMode", false);
             Assert.IsTrue((bool)U.Call(save, "SaveNow"),
                 "SaveNow phải ghi snapshot Host thành công.");
             string activeId = (string)U.Get(save, "WorldId");
@@ -7598,6 +7612,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(save, "readOnlyNetworkClientMode", originalReadOnly);
             U.Set(save, "onlineScene", originalOnline);
             U.Set(save, "serverStorageAuthorized", originalAuthorized);
+            U.Set(save, "isReady", originalReady);
+            U.Set(save, "isSwitchingWorld", originalSwitching);
             if (System.IO.Directory.Exists(testDirectory))
                 System.IO.Directory.Delete(testDirectory, true);
         }
