@@ -3831,7 +3831,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
         foreach (object definition in definitions)
         {
-            if (!(bool)U.Get(definition, "IsWeapon") || U.Get(definition, "WeaponData") == null)
+            object weaponData = U.Get(definition, "WeaponData");
+            if (!(bool)U.Get(definition, "IsWeapon") || weaponData == null ||
+                (bool)U.Get(weaponData, "IsMelee"))
                 continue;
             string candidateId = (string)U.Get(definition, "ItemId");
             bool alreadyOwned = false;
@@ -3909,6 +3911,61 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsNotNull(serverWeapon,
                 "Authoritative combat resolves the weapon when the selected hotbar item and visuals agree.");
             Assert.AreSame(U.Get(U.Get(combat, "weaponVisual"), "EquippedWeapon"), serverWeapon);
+
+            object originalCombatWeapon = U.Get(combat, "activeWeapon");
+            object originalCombatStage = U.Get(combat, "stage");
+            object originalCombatStageEnd = U.Get(combat, "stageEndTime");
+            object originalCombatAmmo = U.Call(combat, "GetAmmo", serverWeapon);
+            object originalCombatPressed = U.Get(combat, "serverPressed");
+            object originalCombatTrigger = U.Get(combat, "serverTriggerHeld");
+            object originalCombatReload = U.Get(combat, "serverReloadRequested");
+            object originalCombatInputTime = U.Get(combat, "lastServerInputTime");
+            object originalConsumeAmmo = U.Get(combat, "consumeInventoryAmmo");
+            try
+            {
+                U.Set(combat, "activeWeapon", serverWeapon);
+                U.Set(combat, "stage", "Ready");
+                U.Set(combat, "lastServerInputTime",
+                    Time.unscaledTime - (float)U.Get(combat, "inputTimeoutSeconds") - 1f);
+                U.Set(combat, "serverTriggerHeld", true);
+                U.Set(combat, "serverPressed", true);
+                U.Set(combat, "serverReloadRequested", true);
+                U.Call(combat, "Update");
+                Assert.IsFalse((bool)U.Get(combat, "serverTriggerHeld"));
+                Assert.IsFalse((bool)U.Get(combat, "serverPressed"));
+                Assert.IsFalse((bool)U.Get(combat, "serverReloadRequested"),
+                    "Expired combat input must be cleared before it can attack or reload.");
+
+                U.Set(combat, "consumeInventoryAmmo", false);
+                U.Call(combat, "SetAmmo", serverWeapon, 0);
+                U.Set(combat, "lastServerInputTime", Time.unscaledTime);
+                U.Set(combat, "serverReloadRequested", true);
+                U.Call(combat, "Update");
+                Assert.AreEqual("Magazine", U.Get(combat, "stage").ToString(),
+                    "A valid reload request starts the server reload sequence.");
+
+                U.Call(combat, "FinishReloadServer");
+                U.Set(combat, "stage", "Ready");
+                U.Set(combat, "serverReloadRequested", false);
+                U.Call(combat, "Update");
+                Assert.AreEqual("Magazine", U.Get(combat, "stage").ToString(),
+                    "An empty automatic weapon reloads when the server still has it equipped.");
+            }
+            finally
+            {
+                if (U.Get(combat, "stage").ToString() != "Ready")
+                    U.Call(combat, "FinishReloadServer");
+                U.Set(combat, "activeWeapon", originalCombatWeapon);
+                U.Set(combat, "stage", originalCombatStage);
+                U.Set(combat, "stageEndTime", originalCombatStageEnd);
+                U.Call(combat, "SetAmmo", serverWeapon, originalCombatAmmo);
+                U.Set(combat, "serverPressed", originalCombatPressed);
+                U.Set(combat, "serverTriggerHeld", originalCombatTrigger);
+                U.Set(combat, "serverReloadRequested", originalCombatReload);
+                U.Set(combat, "lastServerInputTime", originalCombatInputTime);
+                U.Set(combat, "consumeInventoryAmmo", originalConsumeAmmo);
+            }
+
             object originalActiveWeapon = U.Get(combat, "activeWeapon");
             object originalPendingWeapon = U.Get(combat, "pendingWeapon");
             object originalPendingAttack = U.Get(combat, "hasPendingAttack");
