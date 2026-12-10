@@ -13911,11 +13911,14 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(0.1f, U.Get(spawner, "navMeshSearchRadius"));
 
             U.Set(spawner, "networkManager", null);
-            U.Call(spawner, "ResolveNetworkManager");
+            U.Call(spawner, "Awake");
             Assert.AreSame(manager, U.Get(spawner, "networkManager"));
-            U.Call(spawner, "SubscribeEvents");
+            U.Call(spawner, "OnEnable");
             Assert.AreSame(manager, U.Get(spawner, "subscribedManager"));
             U.Call(spawner, "SubscribeEvents");
+            LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Chưa gán Enemy Prefab"));
+            U.Call(spawner, "Start");
             U.Call(spawner, "OnDisable");
             Assert.IsNull(U.Get(spawner, "subscribedManager"));
 
@@ -13986,7 +13989,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(spawner, "enemyPrefab", enemyNetworkPrefab);
             U.Set(spawner, "spawnPoint", validSpawnPointRoot.transform);
             U.Set(spawner, "navMeshSearchRadius", 3f);
-            U.Set(spawner, "logSpawn", false);
+            U.Set(spawner, "logSpawn", true);
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Online Spawner\\] Spawn .* \\| NetworkId="));
             U.Call(spawner, "SpawnEnemyOnServer");
             Component spawned = U.Get(spawner, "spawnedEnemy") as Component;
             Assert.IsNotNull(spawned);
