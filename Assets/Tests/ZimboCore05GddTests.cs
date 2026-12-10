@@ -6836,8 +6836,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject player = U.LocalPlayerGameObject();
         Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
         Type uiType = U.GameType("ZimboOnlineInventoryUI");
+        Assert.IsNull(U.Call(uiType, "Create", (object)null),
+            "Inventory UI creation must reject a missing inventory.");
         Component ui = U.Call(uiType, "Create", inventory) as Component;
         Assert.IsNotNull(ui, "Menu World phải tạo UI Inventory cho Player host.");
+        Assert.AreSame(ui, U.Call(uiType, "Create", inventory),
+            "Creating the UI twice for the same owner must return its existing view.");
         Component combat = player.GetComponent(U.GameType("ZimboOnlineWeaponCombat"));
         Assert.IsNotNull(combat);
 
