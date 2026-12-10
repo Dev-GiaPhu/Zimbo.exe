@@ -1540,6 +1540,54 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AimDebug_UpdateAndOverlayHonorInputAndVisibilityGuards()
+    {
+        Type inputType = U.GameType("UnityEngine.InputSystem.InputSystem");
+        Type keyboardType = U.GameType("UnityEngine.InputSystem.Keyboard");
+        PropertyInfo currentKeyboard = keyboardType.GetProperty("current", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setCurrentKeyboard = currentKeyboard.GetSetMethod(true);
+        MethodInfo addKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethod &&
+                method.GetGenericArguments().Length == 1 && method.GetParameters().Length == 1)
+            .MakeGenericMethod(keyboardType);
+        MethodInfo removeKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1);
+        object previousKeyboard = currentKeyboard.GetValue(null);
+        Type overlayType = U.GameType("ZimboDebugOverlay");
+        object previousVisible = U.Get(overlayType, "visible");
+        object keyboard = null;
+        var root = new GameObject("Aim debug Update and overlay guards");
+        try
+        {
+            Component debug = root.AddComponent(U.GameType("ZimboAimDebug"));
+            setCurrentKeyboard.Invoke(null, new object[] { null });
+            U.Call(debug, "Update");
+
+            keyboard = addKeyboard.Invoke(null, new object[] { "AimDebugReleasedKeys" });
+            U.Call(keyboard, "MakeCurrent");
+            U.Call(debug, "Update");
+            Assert.IsFalse((bool)U.Get(debug, "recording"),
+                "Released F8/F9 keys must not start or stop recording.");
+
+            U.Set(overlayType, "visible", false);
+            U.Call(debug, "OnGUI");
+            U.Set(overlayType, "visible", true);
+            U.Set(debug, "showOverlay", false);
+            U.Call(debug, "OnGUI");
+            U.Set(debug, "showOverlay", true);
+            U.Call(debug, "OnGUI");
+        }
+        finally
+        {
+            setCurrentKeyboard.Invoke(null, new[] { previousKeyboard });
+            if (keyboard != null)
+                removeKeyboard.Invoke(null, new[] { keyboard });
+            U.Set(overlayType, "visible", previousVisible);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_AimDebug_SavesAndCopiesLastReport()
     {
         Type type = U.GameType("ZimboAimDebug");
