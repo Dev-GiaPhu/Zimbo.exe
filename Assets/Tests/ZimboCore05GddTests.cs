@@ -1297,9 +1297,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     public System.Collections.IEnumerator CORE05_WeaponGroundCollider_OfflineProbeTracksWallAndDisablesSafely()
     {
         GameObject actor = new GameObject("Offline weapon probe actor");
+        actor.transform.position = new Vector3(25000f, 0f, 25000f);
         actor.SetActive(false);
         CharacterController controller = actor.AddComponent<CharacterController>();
-        actor.AddComponent(U.GameType("ZimboPlayerMovement"));
+        Component playerMovement = actor.AddComponent(U.GameType("ZimboPlayerMovement"));
 
         GameObject probeObject = new GameObject("Weapon wall probe");
         probeObject.transform.SetParent(actor.transform, false);
@@ -1311,7 +1312,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.name = "Probe test wall";
-        wall.transform.position = new Vector3(0f, 3f, -1.2f);
+        wall.transform.position = actor.transform.position + new Vector3(0f, 3f, -1.2f);
         wall.transform.localScale = new Vector3(2f, 2f, 0.1f);
         GameObject missingPlayer = null;
         GameObject wrongParentActor = null;
@@ -1320,6 +1321,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             actor.SetActive(true);
             yield return null;
+            playerMovement.GetType().GetProperty("AimDirectionWorldXZ").GetSetMethod(true)
+                .Invoke(playerMovement, new object[] { Vector3.back });
             Physics.SyncTransforms();
 
             Assert.IsTrue((bool)U.Call(solver, "CanSimulateCollision"),
@@ -1344,13 +1347,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)U.Call(solver, "IsValidObstacle", ignoredCollider));
 
             float nearest = 10f;
-            Assert.IsTrue(Physics.Raycast(new Vector3(0f, 5f, -1.2f), Vector3.down,
+            Assert.IsTrue(Physics.Raycast(wall.transform.position + Vector3.up * 2f, Vector3.down,
                 out RaycastHit horizontalHit, 10f));
             object[] castArgs = { horizontalHit, nearest };
             U.FindMethod(solver.GetType(), "CheckCastHit", 2).Invoke(solver, castArgs);
             Assert.AreEqual(nearest, (float)castArgs[1],
                 "Horizontal floor or ceiling hits should be ignored.");
-            Assert.IsTrue(Physics.Raycast(new Vector3(2f, 3f, -1.2f), Vector3.left,
+            Assert.IsTrue(Physics.Raycast(wall.transform.position + Vector3.right * 2f, Vector3.left,
                 out RaycastHit sideHit, 5f));
             castArgs = new object[] { sideHit, nearest };
             U.FindMethod(solver.GetType(), "CheckCastHit", 2).Invoke(solver, castArgs);
@@ -3379,6 +3382,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     {
         GameObject enemyObject = new GameObject("Noise hearing coverage enemy");
         GameObject playerObject = null;
+        GameObject nonPlayerObject = null;
         enemyObject.AddComponent<CharacterController>();
         enemyObject.AddComponent<UnityEngine.AI.NavMeshAgent>();
         Component enemy = enemyObject.AddComponent(U.GameType("ZimboEnemyMovement"));
@@ -3418,7 +3422,16 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             playerObject = new GameObject("Noise source player coverage");
             playerObject.transform.position = enemyObject.transform.position + Vector3.right;
             playerObject.AddComponent<CharacterController>();
-            playerObject.AddComponent(U.GameType("ZimboPlayerMovement"));
+            MonoBehaviour playerMovement = playerObject.AddComponent(U.GameType("ZimboPlayerMovement")) as MonoBehaviour;
+            Assert.IsTrue((bool)U.Call(enemy, "TryAssignPlayerFromNoise", playerObject.transform),
+                "An active offline player source must be assigned as the noise target.");
+            playerMovement.enabled = false;
+            Assert.IsFalse((bool)U.Call(enemy, "TryAssignPlayerFromNoise", playerObject.transform),
+                "A disabled player controller must not be accepted as an audible player source.");
+            playerMovement.enabled = true;
+            nonPlayerObject = new GameObject("Noise source without player controller");
+            Assert.IsFalse((bool)U.Call(enemy, "TryAssignPlayerFromNoise", nonPlayerObject.transform),
+                "An ordinary transform must not be mistaken for a player noise source.");
             U.Set(noise, "position", playerObject.transform.position);
             U.Set(noise, "radius", 4f);
             U.Set(noise, "source", playerObject.transform);
@@ -3439,6 +3452,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         finally
         {
             if (playerObject) UnityEngine.Object.Destroy(playerObject);
+            if (nonPlayerObject) UnityEngine.Object.Destroy(nonPlayerObject);
             UnityEngine.Object.Destroy(enemyObject);
         }
     }
