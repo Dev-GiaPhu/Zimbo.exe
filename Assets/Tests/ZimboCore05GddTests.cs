@@ -8132,6 +8132,93 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldInventoryStore_BindsAndRebindsHostPlayerInventory()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldPlayerInventoryStore");
+        Type inventoryType = U.GameType("ZimboOnlineInventory");
+        GameObject player = U.LocalPlayerGameObject();
+        Component inventory = player.GetComponent(inventoryType);
+        Component store = U.Get(storeType, "Instance") as Component;
+        Assert.IsNotNull(inventory, "The Host player prefab should have an Online Inventory.");
+        Assert.IsNotNull(store);
+        Assert.IsTrue((bool)U.Get(inventory, "IsSpawned"));
+        Assert.IsTrue((bool)U.Get(inventory, "IsServer"));
+        Assert.IsTrue((bool)U.Get(U.Get(inventory, "Database"), "IsValid"));
+
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        bool wasPersistenceReady = (bool)U.Get(inventory, "IsPersistenceReady");
+        object originalInventory = null;
+        try
+        {
+            if (!wasPersistenceReady)
+                U.Call(inventory, "MarkPersistenceReadyServer");
+            originalInventory = U.Call(inventory, "CaptureSavedInventoryServer");
+        }
+        finally
+        {
+            if (!wasPersistenceReady)
+                U.Call(inventory, "ClearPersistenceReadyServer");
+        }
+        Assert.IsNotNull(originalInventory);
+        object originalDatabase = U.Get(inventory, "Database");
+        System.Collections.IDictionary activeSessions = U.Get(store, "activeSessions") as System.Collections.IDictionary;
+        System.Collections.IDictionary savedInventories = U.Get(store, "inventories") as System.Collections.IDictionary;
+        string token = Guid.NewGuid().ToString("N");
+        bool oldSaveOnDisconnect = (bool)U.Get(store, "saveOnPlayerDisconnect");
+        bool oldLogging = (bool)U.Get(store, "logInventoryStore");
+        bool bound = false;
+
+        try
+        {
+            U.Set(store, "saveOnPlayerDisconnect", false);
+            U.Set(store, "logInventoryStore", false);
+            Assert.IsFalse((bool)U.Call(store, "BindPlayer", "invalid-token", inventory));
+            U.Set(inventory, "database", null);
+            LogAssert.Expect(LogType.Error, "[Zimbo Inventory Save] Item Database không hợp lệ.");
+            Assert.IsFalse((bool)U.Call(store, "BindPlayer", token, inventory));
+            U.Set(inventory, "database", originalDatabase);
+
+            Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory));
+            bound = true;
+            Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+            Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory),
+                "Binding an already active token/inventory pair is idempotent.");
+
+            U.Call(store, "RecordInventory", "unknown.coverage", inventory);
+            U.Call(store, "RecordInventory", token, inventory);
+
+            U.Call(store, "ApplyWorldState", originalState);
+            bound = false;
+            Assert.IsFalse(activeSessions.Contains(token),
+                "Loading a World snapshot must remove live Player bindings.");
+            Assert.IsFalse((bool)U.Get(inventory, "IsPersistenceReady"));
+
+            savedInventories[token] = originalInventory;
+            Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory),
+                "A valid saved Inventory should restore during a later bind.");
+            bound = true;
+            Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+            U.Call(store, "UnbindPlayer", token, inventory);
+            bound = false;
+        }
+        finally
+        {
+            if (bound)
+                U.Call(store, "UnbindPlayer", token, inventory);
+            U.Call(store, "ApplyWorldState", originalState);
+            U.Set(inventory, "database", originalDatabase);
+            U.Call(inventory, "TryRestoreSavedInventoryServer", originalInventory);
+            if (wasPersistenceReady)
+                U.Call(inventory, "MarkPersistenceReadyServer");
+            else
+                U.Call(inventory, "ClearPersistenceReadyServer");
+            U.Set(store, "saveOnPlayerDisconnect", oldSaveOnDisconnect);
+            U.Set(store, "logInventoryStore", oldLogging);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_SpawnDirector_GroundAndCapsuleValidation()
     {
         yield return U.LoadWorldTime();
