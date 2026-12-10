@@ -6944,6 +6944,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     public void CORE05_WorldItem_PrepareFlightRejectsInvalidAndMissingNetworkTransform()
     {
         GameObject root = new GameObject("World item flight preparation coverage");
+        GameObject blocker = null;
+        GameObject ground = null;
         Component item = root.AddComponent(U.GameType("ZimboWorldItem"));
         MethodInfo prepare = U.FindMethod(item.GetType(), "TryPrepareFlight", 3);
         Vector3 source = new Vector3(20000f, 20f, 20000f);
@@ -6971,7 +6973,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             root.AddComponent(U.GameType("Unity.Netcode.Components.NetworkTransform"));
             U.Set(item, "logWorldItem", true);
-            GameObject blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
             blocker.transform.position = source + Vector3.up;
             blocker.transform.localScale = Vector3.one;
             Physics.SyncTransforms();
@@ -6982,14 +6984,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(source + Vector3.up, (Vector3)blockedLaunch[1]);
 
             UnityEngine.Object.DestroyImmediate(blocker);
+            blocker = null;
             Physics.SyncTransforms();
             UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
                 new System.Text.RegularExpressions.Regex("Không tìm thấy.*mặt đất hợp lệ"));
             object[] unsupportedLaunch = { source, Vector3.zero, Vector3.zero };
             Assert.IsFalse((bool)prepare.Invoke(item, unsupportedLaunch));
+
+            ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.position = source - Vector3.up * 0.5f;
+            ground.transform.localScale = Vector3.one * 2f;
+            Physics.SyncTransforms();
+            object[] supportedLaunch = { source, Vector3.zero, Vector3.zero };
+            Assert.IsTrue((bool)prepare.Invoke(item, supportedLaunch),
+                "A clear launch position above walkable ground should be accepted.");
+            Assert.AreEqual(source + Vector3.up, (Vector3)supportedLaunch[1]);
+            Assert.Less(((Vector3)supportedLaunch[2]).y, ((Vector3)supportedLaunch[1]).y,
+                "The safe drop position should settle below the launch point.");
+            UnityEngine.Object.DestroyImmediate(ground);
+            ground = null;
         }
         finally
         {
+            if (blocker) UnityEngine.Object.DestroyImmediate(blocker);
+            if (ground) UnityEngine.Object.DestroyImmediate(ground);
             UnityEngine.Object.DestroyImmediate(root);
         }
     }
