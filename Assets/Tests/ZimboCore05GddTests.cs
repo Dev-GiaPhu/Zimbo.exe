@@ -1137,6 +1137,78 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_KeyBindingPanel_HandlesListeningClearEscapeAndReset()
+    {
+        Type panelType = U.GameType("ZimboKeyBindingPanel");
+        Type rowType = panelType.GetNestedType("BindingRow", BindingFlags.NonPublic);
+        Type actionType = U.GameType("ZimboInputAction");
+        Type bindingsType = U.GameType("ZimboInputBindings");
+        GameObject root = new GameObject("Key binding panel test");
+        GameObject primaryObject = new GameObject("Primary", typeof(RectTransform), typeof(Image), typeof(Button));
+        GameObject secondaryObject = new GameObject("Secondary", typeof(RectTransform), typeof(Image), typeof(Button));
+        primaryObject.transform.SetParent(root.transform, false);
+        secondaryObject.transform.SetParent(root.transform, false);
+        Component panel = root.AddComponent(panelType);
+        object row = Activator.CreateInstance(rowType, true);
+        rowType.GetField("action").SetValue(row, Enum.Parse(actionType, "MoveRight"));
+        rowType.GetField("primary").SetValue(row, primaryObject.GetComponent<Button>());
+        rowType.GetField("secondary").SetValue(row, secondaryObject.GetComponent<Button>());
+        IList rows = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(rowType));
+        rows.Add(row);
+        U.Set(panel, "rows", rows);
+        int oldBlocks = (int)U.Get(bindingsType, "gameplayBlockCount");
+        Array allActions = U.Get(bindingsType, "AllActions") as Array;
+        object[,] oldKeys = new object[allActions.Length, 2];
+        for (int i = 0; i < allActions.Length; i++)
+            for (int slot = 0; slot < 2; slot++)
+                oldKeys[i, slot] = U.Call(bindingsType, "GetKey", allActions.GetValue(i), slot);
+        try
+        {
+            U.Call(panel, "Open");
+            Assert.IsTrue((bool)U.Get(panel, "IsOpen"));
+            secondaryObject.GetComponent<Button>().onClick.Invoke();
+            Assert.IsTrue((bool)U.Get(panel, "IsListening"));
+            U.Call(panel, "ClearListeningSlot");
+            Assert.IsFalse((bool)U.Get(panel, "IsListening"));
+            Assert.AreEqual("None", U.Call(bindingsType, "GetKey", Enum.Parse(actionType, "MoveRight"), 1).ToString());
+
+            int backCount = 0;
+            Action back = () => backCount++;
+            panelType.GetEvent("BackRequested").AddEventHandler(panel, back);
+            Assert.IsTrue((bool)U.Call(panel, "HandleEscape"));
+            Assert.AreEqual(1, backCount);
+
+            primaryObject.GetComponent<Button>().onClick.Invoke();
+            Assert.IsTrue((bool)U.Get(panel, "IsListening"));
+            Assert.IsTrue((bool)U.Call(panel, "HandleEscape"));
+            Assert.IsFalse((bool)U.Get(panel, "IsListening"));
+
+            U.Call(panel, "OnResetClicked");
+            Assert.AreEqual("D", U.Call(bindingsType, "GetKey", Enum.Parse(actionType, "MoveRight"), 0).ToString());
+            U.Call(panel, "Close");
+            Assert.IsFalse((bool)U.Get(panel, "IsOpen"));
+            Assert.IsFalse((bool)U.Call(panel, "HandleEscape"));
+        }
+        finally
+        {
+            U.Call(bindingsType, "ResetAllToDefault");
+            object none = Enum.Parse(U.GameType("UnityEngine.InputSystem.Key"), "None");
+            for (int i = 0; i < allActions.Length; i++)
+                for (int slot = 0; slot < 2; slot++)
+                    U.Call(bindingsType, "TryRebind", allActions.GetValue(i), slot,
+                        none, allActions.GetValue(i), -1);
+            for (int i = 0; i < allActions.Length; i++)
+                for (int slot = 0; slot < 2; slot++)
+                    if (!oldKeys[i, slot].Equals(none))
+                        U.Call(bindingsType, "TryRebind", allActions.GetValue(i), slot,
+                            oldKeys[i, slot], allActions.GetValue(i), -1);
+            U.Call(bindingsType, "ClearGameplayBlocks");
+            U.Set(bindingsType, "gameplayBlockCount", oldBlocks);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlinePlayerMotor_ReadsReboundKeyboardInputAndHonorsBlocks()
     {
         Type inputSystem = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
