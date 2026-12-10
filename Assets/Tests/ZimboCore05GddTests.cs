@@ -5336,6 +5336,34 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     Assert.AreEqual(0, trackedMap.Count,
                         "A zero renderer cap prevents tracked occluder creation.");
                     U.Set(occlusion, "maxRenderers", originalMaxRenderers);
+
+                    prop.transform.position = new Vector3(50f, 0.5f, 5f);
+                    Physics.SyncTransforms();
+                    Texture2D spriteTexture = new Texture2D(20, 20);
+                    Sprite sprite = Sprite.Create(spriteTexture,
+                        new Rect(0f, 0f, 20f, 20f), new Vector2(0.5f, 0.5f), 10f);
+                    GameObject spriteObject = new GameObject("Sprite occluder");
+                    try
+                    {
+                        spriteObject.transform.position = new Vector3(0.9f, 0.5f, 5f);
+                        SpriteRenderer spriteRenderer = spriteObject.AddComponent<SpriteRenderer>();
+                        spriteRenderer.sprite = sprite;
+                        spriteRenderer.sharedMaterial = material;
+                        BoxCollider spriteCollider = spriteObject.AddComponent<BoxCollider>();
+                        spriteCollider.size = new Vector3(0.1f, 1f, 0.1f);
+                        Physics.SyncTransforms();
+                        U.Call(occlusion, "Probe", Vector3.zero,
+                            player.transform.position + Vector3.up, player.transform);
+                        Assert.IsTrue(trackedMap.Contains(spriteRenderer),
+                            "A SpriteRenderer whose collider misses the narrow ray is found by the overlap probe.");
+                        U.Call(occlusion, "RestoreAll");
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(spriteObject);
+                        UnityEngine.Object.DestroyImmediate(sprite);
+                        UnityEngine.Object.DestroyImmediate(spriteTexture);
+                    }
                 }
             }
 
