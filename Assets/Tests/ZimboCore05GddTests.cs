@@ -19,6 +19,21 @@ using U = ZimboAutoTestUtil;
 public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 {
     [Test]
+    public void CORE05_RelayService_RejectsShortCodesAndDescribesUnexpectedErrors()
+    {
+        Type relayType = U.GameType("ZimboRelayService");
+        object shortCodeTask = U.Call(relayType, "JoinAsync", null, "  abc  ");
+        Assert.IsTrue((bool)U.Get(shortCodeTask, "IsCompleted"));
+        object shortCodeResult = U.Get(shortCodeTask, "Result");
+        Assert.IsFalse((bool)U.Get(shortCodeResult, "success"));
+        Assert.AreEqual("Please enter a valid join code.", U.Get(shortCodeResult, "error"));
+
+        MethodInfo describe = relayType.GetMethod("Describe", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.AreEqual("Online play is not set up for this project yet.",
+            describe.Invoke(null, new object[] { new System.Exception("unexpected") }));
+    }
+
+    [Test]
     public void CORE05_OnlineWeaponCombat_CoversAimFacingSpreadAndReloadHelpers()
     {
         Type type = U.GameType("ZimboOnlineWeaponCombat");
