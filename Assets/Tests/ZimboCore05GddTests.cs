@@ -7862,6 +7862,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsNotNull(store);
         string originalState = (string)U.Call(store, "CaptureWorldState");
         System.Collections.IDictionary positions = U.Get(store, "positions") as System.Collections.IDictionary;
+        bool originalLogging = (bool)U.Get(store, "logPositionStore");
+        bool originalDisconnectSave = (bool)U.Get(store, "saveOnPlayerDisconnect");
 
         try
         {
@@ -7880,20 +7882,35 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Vector3 second = new Vector3(-3f, 4f, 9f);
             U.Call(store, "RecordServerPosition", "coverage-position-b", second);
             U.Call(store, "RecordServerPosition", "coverage-position-a", first);
+            positions["bad.coverage"] = new Vector3(float.NaN, 0f, 0f);
             lookup = new object[] { "coverage-position-a", Vector3.zero };
             Assert.IsTrue((bool)U.Call(store, "TryGetServerPosition", lookup));
             Assert.AreEqual(first, lookup[1]);
+            lookup = new object[] { "bad.coverage", Vector3.zero };
+            Assert.IsFalse((bool)U.Call(store, "TryGetServerPosition", lookup));
 
             string captured = (string)U.Call(store, "CaptureWorldState");
+            Assert.IsFalse(captured.Contains("bad.coverage"),
+                "Snapshots must filter records with non-finite coordinates.");
             Assert.Less(captured.IndexOf("coverage-position-a", StringComparison.Ordinal),
                 captured.IndexOf("coverage-position-b", StringComparison.Ordinal),
                 "Position snapshots should sort entries by identity.");
+            positions.Remove("bad.coverage");
+
+            U.Set(store, "saveOnPlayerDisconnect", false);
+            U.Call(store, "SaveDisconnect");
+            U.Set(store, "saveOnPlayerDisconnect", true);
 
             const string validState = "{\"version\":1,\"entries\":[{\"id\":\"restored.coverage\",\"position\":{\"x\":1,\"y\":2,\"z\":3}}]}";
             U.Call(store, "ApplyWorldState", validState);
             lookup = new object[] { "restored.coverage", Vector3.zero };
             Assert.IsTrue((bool)U.Call(store, "TryGetServerPosition", lookup));
             Assert.AreEqual(new Vector3(1f, 2f, 3f), lookup[1]);
+
+            U.Set(store, "logPositionStore", true);
+            LogAssert.Expect(LogType.Log, "[Zimbo Online Save] Đã khôi phục 1 vị trí Player.");
+            U.Call(store, "ApplyWorldState", validState);
+            U.Set(store, "logPositionStore", false);
 
             Assert.Throws<ArgumentException>(
                 () => U.Call(store, "ApplyWorldState", "null"),
@@ -7921,7 +7938,31 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
         finally
         {
+            U.Set(store, "logPositionStore", originalLogging);
+            U.Set(store, "saveOnPlayerDisconnect", originalDisconnectSave);
             U.Call(store, "ApplyWorldState", originalState);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldPositionStore_DisablesDuplicateSingleton()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldPlayerPositionStore");
+        object original = U.Get(storeType, "Instance");
+        Assert.IsNotNull(original);
+        GameObject duplicateRoot = new GameObject("Duplicate position store coverage");
+        try
+        {
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Online Save] Trùng Player Position Store.");
+            Component duplicate = duplicateRoot.AddComponent(storeType);
+            Assert.IsFalse(((Behaviour)duplicate).enabled);
+            Assert.AreSame(original, U.Get(storeType, "Instance"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(duplicateRoot);
         }
     }
 
