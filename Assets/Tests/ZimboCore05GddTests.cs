@@ -5016,7 +5016,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Type agentType = U.GameType("UnityEngine.AI.NavMeshAgent");
         GameObject host = new GameObject("Dormancy speed sync test");
         Component agent = host.AddComponent(agentType);
-        Component movement = host.AddComponent(U.GameType("ZimboEnemyMovement"));
+        MonoBehaviour movement = host.AddComponent(U.GameType("ZimboEnemyMovement")) as MonoBehaviour;
+        GameObject axeRoot = new GameObject("Dormant Axe state probe");
+        axeRoot.SetActive(false);
+        Component axeCombat = axeRoot.AddComponent(U.GameType("ZimboAxeCombat"));
         Component dormancy = host.AddComponent(dormancyType);
         Type enemyType = dormancyType.GetNestedType("Enemy", System.Reflection.BindingFlags.NonPublic);
         object enemy = Activator.CreateInstance(enemyType, true);
@@ -5026,19 +5029,36 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(enemy, "root", host);
             U.Set(enemy, "agent", agent);
             U.Set(enemy, "movement", movement);
+            U.Set(enemy, "axeCombat", axeCombat);
             U.Set(enemy, "movementSpeed", 99f);
             U.Call(dormancy, "SyncMovementSpeed", enemy);
             Assert.AreEqual(4.5f, U.Get(enemy, "movementSpeed"));
+
+            U.Set(enemy, "movementSpeed", 3f);
+            Type axeActionType = axeCombat.GetType().GetNestedType("AxeAction", BindingFlags.NonPublic);
+            U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Melee"));
+            U.Call(dormancy, "SyncMovementSpeed", enemy);
+            Assert.AreEqual(3f, U.Get(enemy, "movementSpeed"),
+                "An active Axe action must retain its action-specific movement speed.");
+            U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Free"));
 
             U.Set(enemy, "movementSpeed", 2f);
             (agent as Behaviour).enabled = false;
             U.Call(dormancy, "SyncMovementSpeed", enemy);
             Assert.AreEqual(2f, U.Get(enemy, "movementSpeed"),
                 "Agent tắt không được đồng bộ tốc độ.");
+
+            (agent as Behaviour).enabled = true;
+            movement.enabled = false;
+            U.Set(enemy, "movementSpeed", 1f);
+            U.Call(dormancy, "SyncMovementSpeed", enemy);
+            Assert.AreEqual(1f, U.Get(enemy, "movementSpeed"),
+                "Inactive movement must not overwrite the dormant speed snapshot.");
         }
         finally
         {
             UnityEngine.Object.DestroyImmediate(host);
+            UnityEngine.Object.DestroyImmediate(axeRoot);
         }
     }
 
