@@ -3801,6 +3801,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject fartherBlocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
         GameObject character = new GameObject("Non-environment character controller");
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        GameObject triggerObject = null;
         Component item = root.AddComponent(U.GameType("ZimboWorldItem"));
         Vector3 origin = new Vector3(20000f, 20f, 20000f);
         try
@@ -3820,6 +3821,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             Assert.IsTrue((bool)U.Call(item, "IsPositionClear", origin),
                 "An unobstructed destination should be accepted.");
+            MethodInfo isEnvironment = U.FindMethod(item.GetType(), "IsEnvironmentCollider", 1);
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { null }),
+                "Missing colliders must not count as environment geometry.");
+            Assert.IsTrue((bool)isEnvironment.Invoke(item, new object[] { blocker.GetComponent<Collider>() }));
+            Collider disabledCollider = fartherBlocker.GetComponent<Collider>();
+            disabledCollider.enabled = false;
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { disabledCollider }));
+            disabledCollider.enabled = true;
+            triggerObject = new GameObject("Trigger is not environment geometry");
+            triggerObject.transform.position = origin + Vector3.left * 3f;
+            Collider triggerCollider = triggerObject.AddComponent<BoxCollider>();
+            triggerCollider.isTrigger = true;
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { triggerCollider }));
+            GameObject childObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            childObject.transform.SetParent(root.transform, false);
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { childObject.GetComponent<Collider>() }),
+                "Colliders on the world item itself must not block its placement.");
             Assert.IsFalse((bool)U.Call(item, "IsPositionClear", new Vector3(float.NaN, 0f, 0f)),
                 "Non-finite destinations must be rejected before physics queries.");
             Assert.IsTrue((bool)U.Call(item, "IsPositionClear", character.transform.position),
@@ -3907,6 +3925,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             UnityEngine.Object.DestroyImmediate(fartherBlocker);
             UnityEngine.Object.DestroyImmediate(character);
             UnityEngine.Object.DestroyImmediate(ground);
+            if (triggerObject) UnityEngine.Object.DestroyImmediate(triggerObject);
             UnityEngine.Object.DestroyImmediate(root);
         }
     }
