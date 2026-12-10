@@ -6157,6 +6157,45 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Enemy_DirectAlertRejectsSelfZeroRadiusAndDisabledReceiver()
+    {
+        var root = new GameObject("Direct alert rejection coverage");
+        root.AddComponent<CharacterController>();
+        root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+        Component enemy = root.AddComponent(U.GameType("ZimboEnemyMovement"));
+        yield return null;
+
+        try
+        {
+            Type alertType = U.GameType("ZimboDirectAlert");
+            object alert = Activator.CreateInstance(alertType);
+            U.Set(alert, "senderPosition", root.transform.position);
+            U.Set(alert, "reportedPosition", root.transform.position + Vector3.forward * 3f);
+            U.Set(alert, "radius", 5f);
+            U.Set(alert, "sender", enemy);
+            U.Call(enemy, "OnDirectAlert", alert);
+            Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
+                "An enemy must ignore its own alert event.");
+
+            U.Set(alert, "sender", null);
+            U.Set(alert, "radius", 0f);
+            U.Call(enemy, "OnDirectAlert", alert);
+            Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
+                "An alert without a positive radius cannot start an investigation.");
+
+            U.Set(alert, "radius", 5f);
+            ((Behaviour)enemy).enabled = false;
+            U.Call(enemy, "OnDirectAlert", alert);
+            Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
+                "A disabled receiver must not process alerts.");
+        }
+        finally
+        {
+            UnityEngine.Object.Destroy(root);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_Enemy_PackLeaderChiDuocTimKhiCoCuePlayerVaTrongTam()
     {
         GameObject seekerRoot = new GameObject("Pack seeker coverage");
