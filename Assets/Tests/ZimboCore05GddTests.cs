@@ -12406,6 +12406,189 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_CosmeticProjectile_FliesBillboardsAndExpiresSafely()
+    {
+        yield return null;
+
+        Type projectileType = U.GameType("ZimboOnlineCosmeticProjectile");
+        Camera[] previousCameras = UnityEngine.Object.FindObjectsByType<Camera>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        string[] previousTags = previousCameras
+            .Select(camera => camera.gameObject.tag).ToArray();
+        foreach (Camera camera in previousCameras)
+            camera.gameObject.tag = "Untagged";
+
+        GameObject cameraObject = null;
+        GameObject projectileObject = null;
+        GameObject noVisualObject = null;
+        GameObject noCameraVisualObject = null;
+        GameObject invalidObject = null;
+
+        try
+        {
+            cameraObject = new GameObject("Cosmetic projectile camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.AddComponent<Camera>();
+
+            projectileObject = new GameObject("Cosmetic projectile coverage");
+            GameObject visual = new GameObject("Sprite visual");
+            visual.transform.SetParent(projectileObject.transform, false);
+            visual.AddComponent<SpriteRenderer>();
+            Component projectile = projectileObject.AddComponent(projectileType);
+            U.Call(projectile, "Initialize", new Vector3(1f, 8f, 0f), 12f, 0.5f);
+            Assert.IsTrue((bool)U.Get(projectile, "initialized"));
+            Assert.AreEqual(Vector3.right, U.Get(projectile, "direction"));
+            U.Call(projectile, "LateUpdate");
+            U.Set(projectile, "remainingRange", 0.01f);
+            U.Set(projectile, "speed", 100f);
+            U.Call(projectile, "Update");
+            U.Set(projectile, "remainingRange", 0f);
+            U.Call(projectile, "Update");
+
+            noVisualObject = new GameObject("Projectile without sprite");
+            Component noVisual = noVisualObject.AddComponent(projectileType);
+            U.Call(noVisual, "Initialize", Vector3.forward, 0f, 0f);
+            Assert.IsTrue((bool)U.Get(noVisual, "initialized"));
+            U.Call(noVisual, "UpdateBillboard");
+            U.Call(noVisual, "LateUpdate");
+
+            UnityEngine.Object.DestroyImmediate(cameraObject);
+            cameraObject = null;
+            U.Call(noVisual, "UpdateBillboard");
+
+            noCameraVisualObject = new GameObject("Projectile with no camera");
+            GameObject noCameraSprite = new GameObject("Sprite without camera");
+            noCameraSprite.transform.SetParent(noCameraVisualObject.transform, false);
+            noCameraSprite.AddComponent<SpriteRenderer>();
+            Component noCameraProjectile = noCameraVisualObject.AddComponent(projectileType);
+            U.Call(noCameraProjectile, "Initialize", Vector3.right, 2f, 1f);
+            U.Call(noCameraProjectile, "UpdateBillboard");
+
+            invalidObject = new GameObject("Invalid projectile");
+            Component invalid = invalidObject.AddComponent(projectileType);
+            U.Call(invalid, "Update");
+            U.Call(invalid, "LateUpdate");
+            U.Call(invalid, "Initialize", Vector3.zero, 10f, 10f);
+            Assert.IsFalse((bool)U.Get(invalid, "initialized"));
+        }
+        finally
+        {
+            foreach (GameObject instance in new[]
+                     { projectileObject, noVisualObject, noCameraVisualObject,
+                       invalidObject, cameraObject })
+            {
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
+            }
+
+            for (int i = 0; i < previousCameras.Length; i++)
+            {
+                if (previousCameras[i])
+                    previousCameras[i].gameObject.tag = previousTags[i];
+            }
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_GroundShockwave_ValidatesContactsAndTracksLaunches()
+    {
+        yield return null;
+
+        Type waveType = U.GameType("ZimboGroundShockwave");
+        GameObject waveRoot = new GameObject("Ground shockwave coverage");
+        GameObject sourceRoot = new GameObject("Shockwave source");
+        GameObject bodyObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject highObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject characterObject = new GameObject("Shockwave character");
+        GameObject childOfSource = new GameObject("Source child");
+        childOfSource.transform.SetParent(sourceRoot.transform, false);
+        Component wave = waveRoot.AddComponent(waveType);
+        Rigidbody body = bodyObject.AddComponent<Rigidbody>();
+        CharacterController character = characterObject.AddComponent<CharacterController>();
+        IList activeFlights = U.Get(wave, "activeFlights") as IList;
+        ISet<int> affected = U.Get(wave, "affectedObjects") as ISet<int>;
+
+        try
+        {
+            U.Set(wave, "center", Vector3.zero);
+            U.Set(wave, "contactHeight", 2f);
+            U.Set(wave, "hitBand", 0.1f);
+            U.Set(wave, "maxRadius", 5f);
+            U.Set(wave, "source", sourceRoot.transform);
+            bodyObject.transform.position = new Vector3(2f, 0f, 0f);
+            highObject.transform.position = new Vector3(2f, 10f, 0f);
+            Physics.SyncTransforms();
+
+            Assert.IsTrue((bool)U.Call(wave, "IsSourceObject", sourceRoot.transform));
+            Assert.IsTrue((bool)U.Call(wave, "IsSourceObject", childOfSource.transform));
+            Assert.IsFalse((bool)U.Call(wave, "IsSourceObject", bodyObject.transform));
+            Assert.IsFalse((bool)U.Call(wave, "IsSourceObject", (object)null));
+            Assert.IsTrue((bool)U.Call(wave, "TouchesWave", body.GetComponent<Collider>(), 0f, 1.6f));
+            Assert.IsFalse((bool)U.Call(wave, "TouchesWave", highObject.GetComponent<Collider>(), 0f, 3f));
+            Assert.IsFalse((bool)U.Call(wave, "TouchesWave", body.GetComponent<Collider>(), 7f, 8f));
+            U.Call(wave, "ProcessContact", highObject.GetComponent<Collider>());
+
+            U.Set(wave, "source", null);
+            U.Set(wave, "upwardVelocity", 5f);
+            U.Set(wave, "outwardVelocity", 2f);
+            U.Call(wave, "LaunchRigidbody", body);
+            Assert.IsTrue(affected.Contains(body.GetInstanceID()));
+            U.Call(wave, "LaunchRigidbody", body);
+            Assert.AreEqual(1, affected.Count,
+                "A rigidbody should only be registered once per wave.");
+
+            U.Set(wave, "source", sourceRoot.transform);
+            U.Call(wave, "LaunchRigidbody", body);
+            Assert.AreEqual(1, affected.Count,
+                "The shockwave source must not receive its own launch impulse.");
+
+            U.Set(wave, "source", null);
+            U.Call(wave, "LaunchCharacter", character);
+            Assert.AreEqual(1, activeFlights.Count);
+            U.Call(wave, "LaunchCharacter", character);
+            Assert.AreEqual(1, activeFlights.Count,
+                "A character should only be launched once per wave.");
+            character.enabled = false;
+            U.Call(wave, "UpdateCharacterFlights", 0.02f);
+            Assert.AreEqual(0, activeFlights.Count,
+                "Disabled CharacterControllers should be removed from flight tracking.");
+
+            U.Call(wave, "UpdateRing", 1f, 0.5f);
+            U.Call(wave, "SpawnDirt", 1f, 0.1f);
+            U.Call(wave, "FinishWave");
+            U.Call(wave, "Cancel");
+            Assert.IsTrue((bool)U.Get(wave, "IsFinished"));
+
+            if (!Shader.Find("Universal Render Pipeline/Particles/Simple Lit") &&
+                !Shader.Find("Universal Render Pipeline/Simple Lit"))
+            {
+                LogAssert.Expect(LogType.Warning,
+                    "[Zimbo M04] Không tìm thấy Shader cho sóng xung kích. Damage và Knockup vẫn hoạt động.");
+            }
+
+            U.Call(wave, "Initialize", Vector3.zero, (object)null,
+                10f, "coverage-wave", 8f, 1f, 0.3f, 0.2f, 0.1f,
+                Color.red, Color.gray, 0, (Transform)null, (LayerMask)0,
+                5f, 2f, 9.81f, 1.5f, 2f);
+            Assert.IsFalse((bool)U.Get(wave, "IsFinished"));
+            Assert.AreEqual(0f, U.Get(wave, "dustPerSecond"));
+            U.Call(wave, "LateUpdate");
+            U.Set(wave, "elapsed", U.Get(wave, "travelSeconds"));
+            U.Call(wave, "Update");
+            Assert.IsTrue((bool)U.Get(wave, "IsFinished"));
+        }
+        finally
+        {
+            foreach (GameObject instance in new[]
+                     { waveRoot, sourceRoot, bodyObject, highObject, characterObject })
+            {
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+    }
+
 }
 
 
