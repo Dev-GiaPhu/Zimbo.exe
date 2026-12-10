@@ -3787,6 +3787,33 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "Authoritative combat resolves the weapon when the selected hotbar item and visuals agree.");
             Assert.AreSame(U.Get(U.Get(combat, "weaponVisual"), "EquippedWeapon"), serverWeapon);
 
+            Component equipment = U.Get(combat, "equipment") as Component;
+            Behaviour visual = U.Get(combat, "weaponVisual") as Behaviour;
+            object selectedWeapon = U.Get(equipment, "selectedWeapon");
+            bool visualEnabled = visual.enabled;
+            try
+            {
+                U.Set(bridge, "serverDragActive", true);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "Combat must reject a weapon while its hotbar slot is being dragged.");
+                U.Set(bridge, "serverDragActive", false);
+
+                visual.enabled = false;
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "A disabled weapon visual cannot authorize combat damage.");
+                visual.enabled = visualEnabled;
+
+                U.Set(equipment, "selectedWeapon", null);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "Combat must reject equipment state without a selected weapon.");
+            }
+            finally
+            {
+                visual.enabled = visualEnabled;
+                U.Set(equipment, "selectedWeapon", selectedWeapon);
+                U.Set(bridge, "serverDragActive", false);
+            }
+
             object invalidState = Activator.CreateInstance(equipmentStateType,
                 slotIndex + 1, new FixedString64Bytes("missing.weapon.coverage"), true);
             LogAssert.Expect(LogType.Warning,
