@@ -7315,8 +7315,24 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             Assert.IsTrue((bool)U.Call(store, "IsAttached", id, item));
             Assert.IsFalse((bool)U.Call(store, "IsAttached", id + "missing", item));
+            Assert.IsFalse((bool)U.Call(store, "IsAttached", "", item));
             Assert.IsFalse((bool)U.FindMethod(store.GetType(), "IsAttached", 2)
                 .Invoke(store, new object[] { id, null }));
+            bool wasRegistered = (bool)U.Get(store, "registered");
+            object saveSystem = U.Get(store, "saveSystem");
+            try
+            {
+                U.Set(store, "registered", false);
+                Assert.IsFalse((bool)U.Call(store, "IsAttached", id, item));
+                U.Set(store, "registered", wasRegistered);
+                U.Set(store, "saveSystem", null);
+                Assert.IsFalse((bool)U.Call(store, "IsAttached", id, item));
+            }
+            finally
+            {
+                U.Set(store, "registered", wasRegistered);
+                U.Set(store, "saveSystem", saveSystem);
+            }
 
             string staleId = "drop:stale_" + Guid.NewGuid().ToString("N");
             staleRoot = new GameObject("Destroyed world item snapshot");
