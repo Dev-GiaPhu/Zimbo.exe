@@ -7854,6 +7854,78 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldPositionStore_ValidatesRecordsAndSnapshots()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldPlayerPositionStore");
+        Component store = U.Get(storeType, "Instance") as Component;
+        Assert.IsNotNull(store);
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        System.Collections.IDictionary positions = U.Get(store, "positions") as System.Collections.IDictionary;
+
+        try
+        {
+            positions.Clear();
+            object[] lookup = { "missing.coverage", Vector3.one };
+            Assert.IsFalse((bool)U.Call(store, "TryGetServerPosition", lookup));
+            Assert.AreEqual(Vector3.zero, lookup[1]);
+
+            U.Call(store, "RecordServerPosition", "", Vector3.one);
+            U.Call(store, "RecordServerPosition", "invalid.coverage",
+                new Vector3(float.NaN, 0f, 0f));
+            Assert.AreEqual(0, positions.Count,
+                "Empty identity and non-finite server positions must be ignored.");
+
+            Vector3 first = new Vector3(11f, 2f, -8f);
+            Vector3 second = new Vector3(-3f, 4f, 9f);
+            U.Call(store, "RecordServerPosition", "coverage-position-b", second);
+            U.Call(store, "RecordServerPosition", "coverage-position-a", first);
+            lookup = new object[] { "coverage-position-a", Vector3.zero };
+            Assert.IsTrue((bool)U.Call(store, "TryGetServerPosition", lookup));
+            Assert.AreEqual(first, lookup[1]);
+
+            string captured = (string)U.Call(store, "CaptureWorldState");
+            Assert.Less(captured.IndexOf("coverage-position-a", StringComparison.Ordinal),
+                captured.IndexOf("coverage-position-b", StringComparison.Ordinal),
+                "Position snapshots should sort entries by identity.");
+
+            const string validState = "{\"version\":1,\"entries\":[{\"id\":\"restored.coverage\",\"position\":{\"x\":1,\"y\":2,\"z\":3}}]}";
+            U.Call(store, "ApplyWorldState", validState);
+            lookup = new object[] { "restored.coverage", Vector3.zero };
+            Assert.IsTrue((bool)U.Call(store, "TryGetServerPosition", lookup));
+            Assert.AreEqual(new Vector3(1f, 2f, 3f), lookup[1]);
+
+            Assert.Throws<ArgumentException>(
+                () => U.Call(store, "ApplyWorldState", "null"),
+                "JsonUtility rejects a non-object document before store validation.");
+
+            string[] corruptStates =
+            {
+                "{\"version\":2,\"entries\":[]}",
+                "{\"version\":1,\"entries\":[null]}",
+                "{\"version\":1,\"entries\":[{\"id\":\" \"}]}",
+                "{\"version\":1,\"entries\":[{\"id\":\"duplicate\",\"position\":{\"x\":0,\"y\":0,\"z\":0}},{\"id\":\"duplicate\",\"position\":{\"x\":1,\"y\":0,\"z\":0}}]}"
+            };
+            foreach (string corrupt in corruptStates)
+            {
+                Assert.Throws<InvalidOperationException>(
+                    () => U.Call(store, "ApplyWorldState", corrupt),
+                    "Corrupt position payload should be rejected: " + corrupt);
+                Assert.AreEqual(1, positions.Count,
+                    "A corrupt position document must not partially replace the live snapshot.");
+                Assert.AreEqual(new Vector3(1f, 2f, 3f), positions["restored.coverage"]);
+            }
+
+            U.Call(store, "InitializeForNewWorld");
+            Assert.AreEqual(0, positions.Count);
+        }
+        finally
+        {
+            U.Call(store, "ApplyWorldState", originalState);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_SpawnDirector_GroundAndCapsuleValidation()
     {
         yield return U.LoadWorldTime();
