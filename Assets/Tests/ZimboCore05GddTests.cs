@@ -9155,6 +9155,46 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(manager, "configurationValid", false);
             args[1] = null;
             Assert.IsFalse((bool)managerType.GetMethod("TryResolveChunkPrefabId").Invoke(manager, args));
+
+            IList validPrefabs = U.Get(manager, "validPrefabs") as IList;
+            validPrefabs.Clear();
+            validPrefabs.Add(onlyOption);
+            U.Set(manager, "saveSystem", save);
+            U.Set(manager, "useBalancedDistribution", false);
+            Assert.AreEqual("chunk_one", U.Call(manager, "SelectPrefabId", new Vector2Int(2, 2)),
+                "A single configured prefab is selected directly.");
+
+            U.Set(onlyOption, "weight", 1);
+            U.Set(secondOption, "weight", 1);
+            validPrefabs.Add(secondOption);
+            U.Set(manager, "useBalancedDistribution", true);
+            var balancedIds = new HashSet<string>();
+            balancedIds.Add((string)U.Call(manager, "SelectPrefabId", new Vector2Int(-2, -2)));
+            balancedIds.Add((string)U.Call(manager, "SelectPrefabId", new Vector2Int(-1, -2)));
+            balancedIds.Add((string)U.Call(manager, "SelectPrefabId", new Vector2Int(-2, -1)));
+            balancedIds.Add((string)U.Call(manager, "SelectPrefabId", new Vector2Int(-1, -1)));
+            Assert.AreEqual(2, balancedIds.Count,
+                "Balanced prefab selection distributes both IDs across a 2x2 block, including negative coordinates.");
+
+            U.Set(manager, "useBalancedDistribution", false);
+            U.Set(manager, "enableAdjacencyRules", false);
+            string weighted = (string)U.Call(manager, "SelectPrefabId", new Vector2Int(5, 5));
+            Assert.Contains(weighted, new[] { "chunk_one", "chunk_two" });
+
+            U.Set(manager, "enableAdjacencyRules", true);
+            blocked.Add((string)U.Call(managerType, "MakePairKey", "chunk_two", "chunk_three"));
+            discovered.Clear();
+            foreach (Vector2Int offset in new[]
+                     { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                discovered[offset] = "chunk_three";
+            Assert.AreEqual("chunk_one", U.Call(manager, "SelectPrefabId", Vector2Int.zero),
+                "Adjacency rules retain the compatible candidate.");
+            blocked.Add((string)U.Call(managerType, "MakePairKey", "chunk_one", "chunk_three"));
+            U.Set(manager, "universalConnectorChunkId", "chunk_connector");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Không có ứng viên phù hợp"));
+            Assert.AreEqual("chunk_connector", U.Call(manager, "SelectPrefabId", Vector2Int.zero),
+                "The configured connector is used when every prefab violates adjacent saved chunks.");
         }
         finally
         {
@@ -9259,6 +9299,89 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             UnityEngine.Object.DestroyImmediate(prefabB);
             UnityEngine.Object.DestroyImmediate(host);
         }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldChunks_OnlineRequestsCoverEachPlayerAndUnloadOnlyDistantChunks()
+    {
+        yield return U.LoadWorldTime();
+        Component manager = U.Get(U.GameType("ZimboWorldChunkManager"), "Instance") as Component;
+        Assert.IsNotNull(manager);
+
+        IDictionary loaded = U.Get(manager, "loadedChunks") as IDictionary;
+        IList centers = U.Get(manager, "onlineCenters") as IList;
+        IList pending = U.Get(manager, "pendingLoads") as IList;
+        object wanted = U.Get(manager, "onlineWanted");
+        object failed = U.Get(manager, "failedCoordinates");
+        var originalLoaded = new Hashtable();
+        var originalCenters = new List<object>();
+        var originalPending = new List<object>();
+        var originalWanted = new List<object>();
+        var originalFailed = new List<object>();
+        foreach (DictionaryEntry entry in loaded) originalLoaded.Add(entry.Key, entry.Value);
+        foreach (object value in centers) originalCenters.Add(value);
+        foreach (object value in pending) originalPending.Add(value);
+        foreach (object value in wanted as IEnumerable) originalWanted.Add(value);
+        foreach (object value in failed as IEnumerable) originalFailed.Add(value);
+
+        int originalLoadRadius = (int)U.Get(manager, "loadRadius");
+        int originalUnloadRadius = (int)U.Get(manager, "unloadRadius");
+        bool originalNavDirty = (bool)U.Get(manager, "navMeshDirty");
+        GameObject alreadyLoaded = new GameObject("Already loaded online chunk");
+        GameObject retained = new GameObject("Online chunk retained near second player");
+        GameObject distant = new GameObject("Online chunk unloaded far from players");
+        Vector2Int retainedCoordinate = new Vector2Int(12, 10);
+        Vector2Int distantCoordinate = new Vector2Int(50, 50);
+
+        try
+        {
+            loaded.Clear();
+            centers.Clear();
+            pending.Clear();
+            U.Call(wanted, "Clear");
+            U.Call(failed, "Clear");
+            U.Set(manager, "loadRadius", 1);
+            U.Set(manager, "unloadRadius", 2);
+            centers.Add(Vector2Int.zero);
+            centers.Add(new Vector2Int(10, 10));
+            loaded.Add(new Vector2Int(1, 0), alreadyLoaded);
+            loaded.Add(retainedCoordinate, retained);
+            loaded.Add(distantCoordinate, distant);
+            U.Call(failed, "Add", new Vector2Int(0, 1));
+
+            U.Call(manager, "RefreshOnlineChunkRequests");
+
+            Assert.AreEqual(18, U.Get(wanted, "Count"),
+                "Load radius must form a 3x3 region around both separated players.");
+            Assert.AreEqual(16, pending.Count,
+                "Already loaded and previously failed coordinates are not requested again.");
+            Assert.IsTrue(loaded.Contains(new Vector2Int(1, 0)));
+            Assert.IsTrue(loaded.Contains(retainedCoordinate),
+                "A loaded chunk near any player remains loaded.");
+            Assert.IsFalse(loaded.Contains(distantCoordinate),
+                "A chunk outside every player's unload radius is removed.");
+        }
+        finally
+        {
+            loaded.Clear();
+            foreach (DictionaryEntry entry in originalLoaded) loaded.Add(entry.Key, entry.Value);
+            centers.Clear();
+            foreach (object value in originalCenters) centers.Add(value);
+            pending.Clear();
+            foreach (object value in originalPending) pending.Add(value);
+            U.Call(wanted, "Clear");
+            foreach (object value in originalWanted) U.Call(wanted, "Add", value);
+            U.Call(failed, "Clear");
+            foreach (object value in originalFailed) U.Call(failed, "Add", value);
+            U.Set(manager, "loadRadius", originalLoadRadius);
+            U.Set(manager, "unloadRadius", originalUnloadRadius);
+            U.Set(manager, "navMeshDirty", originalNavDirty);
+            if (alreadyLoaded) UnityEngine.Object.DestroyImmediate(alreadyLoaded);
+            if (retained) UnityEngine.Object.DestroyImmediate(retained);
+            if (distant) UnityEngine.Object.DestroyImmediate(distant);
+        }
+
+        yield return null;
     }
 
     [Test]
