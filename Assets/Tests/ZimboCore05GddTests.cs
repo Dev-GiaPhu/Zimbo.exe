@@ -13803,6 +13803,76 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_TilemapMeshCollider_CoversGeometryAndStableNamingHelpers()
+    {
+        Type type = U.GameType("TilemapToMeshCollider");
+        var triangle = new List<Vector2>
+        {
+            Vector2.zero, Vector2.right, Vector2.up
+        };
+        var concave = new List<Vector2>
+        {
+            new Vector2(0, 0), new Vector2(2, 0), new Vector2(2, 2),
+            new Vector2(1, 1), new Vector2(0, 2)
+        };
+        var clockwise = new List<Vector2>
+        {
+            Vector2.zero, Vector2.up, Vector2.right
+        };
+
+        Assert.IsNull(U.Call(type, "Triangulate", new List<Vector2>()));
+        Assert.IsNull(U.Call(type, "Triangulate",
+            new List<Vector2> { Vector2.zero, Vector2.right }));
+        Assert.IsNull(U.Call(type, "Triangulate",
+            new List<Vector2> { Vector2.zero, Vector2.right, Vector2.right * 2f }));
+
+        var triangleIndices = U.Call(type, "Triangulate", triangle) as List<int>;
+        Assert.IsNotNull(triangleIndices);
+        Assert.AreEqual(3, triangleIndices.Count);
+        Assert.AreEqual(9, ((List<int>)U.Call(type, "Triangulate", concave)).Count,
+            "A simple concave five point shape should produce three triangles.");
+        Assert.AreEqual(3, ((List<int>)U.Call(type, "Triangulate", clockwise)).Count,
+            "Ear clipping must support either polygon winding.");
+
+        Assert.AreEqual(1f, U.Call(type, "Cross", Vector2.right, Vector2.up));
+        Assert.IsTrue((bool)U.Call(type, "PointInTriangle", new Vector2(0.2f, 0.2f),
+            Vector2.zero, Vector2.right, Vector2.up));
+        Assert.IsTrue((bool)U.Call(type, "PointInTriangle", Vector2.right,
+            Vector2.zero, Vector2.right, Vector2.up),
+            "Triangle edges count as contained points.");
+        Assert.IsFalse((bool)U.Call(type, "PointInTriangle", new Vector2(2f, 2f),
+            Vector2.zero, Vector2.right, Vector2.up));
+
+        Assert.AreEqual("Tilemap", U.Call(type, "MakeSafeAssetName", (object)null));
+        Assert.AreEqual("Tilemap", U.Call(type, "MakeSafeAssetName", string.Empty));
+        Assert.AreEqual("Grass___Chunk-2", U.Call(type, "MakeSafeAssetName", "Grass / Chunk-2"));
+        uint stable = (uint)U.Call(type, "StableHash", "Grass___Chunk-2");
+        Assert.AreEqual(stable, U.Call(type, "StableHash", "Grass___Chunk-2"));
+        Assert.AreNotEqual(stable, U.Call(type, "StableHash", "Grass___Chunk-3"));
+
+        GameObject root = new GameObject("Tilemap root");
+        GameObject first = new GameObject("First sibling");
+        GameObject second = new GameObject("Second sibling");
+        GameObject nested = new GameObject("Nested tilemap");
+        first.transform.SetParent(root.transform);
+        second.transform.SetParent(root.transform);
+        nested.transform.SetParent(second.transform);
+        try
+        {
+            Assert.AreEqual("root", U.Call(type, "GetRelativeHierarchyPath",
+                root.transform, root.transform));
+            Assert.AreEqual("1", U.Call(type, "GetRelativeHierarchyPath",
+                second.transform, root.transform));
+            Assert.AreEqual("1_0", U.Call(type, "GetRelativeHierarchyPath",
+                nested.transform, root.transform));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
 }
 
 
