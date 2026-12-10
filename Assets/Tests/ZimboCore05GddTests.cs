@@ -10197,6 +10197,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject mergeGround = GameObject.CreatePrimitive(PrimitiveType.Plane);
         mergeGround.name = "World item auto merge support coverage";
         mergeGround.transform.position = center;
+        mergeGround.transform.localScale = Vector3.one * 10f;
         Physics.SyncTransforms();
         try
         {
@@ -10227,6 +10228,14 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 itemId, 1, center + Vector3.right * 5f, false, null) as Component;
             if (far) spawned.Add(far);
             Assert.IsNotNull(far, "Host phải Spawn vật phẩm test xa.");
+
+            Component launched = U.Call(itemType, "SpawnServer", prefab,
+                itemId, 1, center + Vector3.right * 8f, true, null) as Component;
+            if (launched) spawned.Add(launched);
+            Assert.IsNotNull(launched, "A valid supported drop should spawn with its launch effect.");
+            Assert.IsTrue((bool)U.Get(launched, "IsFlying"),
+                "A launched drop should enter authoritative flight after network spawn.");
+            Assert.Greater(((Vector3)U.Get(launched, "flightVelocity")).sqrMagnitude, 0f);
 
             U.Call(nearOne, "LateUpdate");
             Assert.IsFalse((bool)U.Get(nearOne, "isRareDrop"),
