@@ -84,6 +84,64 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Inventory_RestoresSavedSnapshotAtomically()
+    {
+        yield return U.LoadWorldTime();
+        Component inventory = U.LocalPlayerGameObject().GetComponent(
+            U.GameType("ZimboOnlineInventory"));
+        Type savedType = U.GameType("ZimboSavedInventory");
+        bool wasReady = (bool)U.Get(inventory, "persistenceReady");
+        if (!wasReady)
+            U.Call(inventory, "MarkPersistenceReadyServer");
+        object original = U.Call(inventory, "CaptureSavedInventoryServer");
+        if (original == null && !wasReady)
+            U.Call(inventory, "ClearPersistenceReadyServer");
+        Assert.IsNotNull(original);
+        string originalJson = JsonUtility.ToJson(original);
+
+        object CloneSaved() => JsonUtility.FromJson(originalJson, savedType);
+
+        try
+        {
+            U.Call(inventory, "ClearPersistenceReadyServer");
+
+            object invalid = CloneSaved();
+            U.Set(invalid, "bagCapacity", 0);
+            Assert.IsFalse((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", invalid));
+
+            invalid = CloneSaved();
+            U.Set(invalid, "selectedHotbar", 100);
+            Assert.IsFalse((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", invalid));
+
+            invalid = CloneSaved();
+            U.Set(invalid, "hotbar", null);
+            Assert.IsFalse((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", invalid));
+
+            invalid = CloneSaved();
+            IList bag = U.Get(invalid, "bag") as IList;
+            if (bag.Count > 0)
+            {
+                U.Set(bag[0], "itemId", "material.wood");
+                U.Set(bag[0], "amount", -1);
+                Assert.IsFalse((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", invalid));
+            }
+
+            Assert.IsTrue((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", CloneSaved()),
+                "A valid saved snapshot should restore after all invalid snapshots were rejected.");
+        }
+        finally
+        {
+            if (original != null && !(bool)U.Get(inventory, "persistenceReady"))
+                U.Call(inventory, "TryRestoreSavedInventoryServer", original);
+
+            if (wasReady)
+                U.Call(inventory, "MarkPersistenceReadyServer");
+            else
+                U.Call(inventory, "ClearPersistenceReadyServer");
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldSaveParticipantRegisterAndUnregister()
     {
         yield return U.LoadWorldTime();
