@@ -10273,6 +10273,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Physics.SyncTransforms();
         bool originalLog = false;
         Component item = null;
+        GameObject wall = null;
 
         try
         {
@@ -10325,6 +10326,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.Greater(item.transform.position.x, before.x,
                 "Attached Server flight should advance the item with its velocity.");
             Assert.IsTrue(flying.Value);
+
+            wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "World item wall sweep coverage";
+            wall.transform.position = origin + Vector3.right;
+            Physics.SyncTransforms();
+            item.transform.position = origin;
+            U.Set(item, "flightVelocity", Vector3.right * 50f);
+            U.Set(item, "flightElapsedTime", 0f);
+            flying.Value = true;
+            U.Call(item, "FixedUpdate");
+            Assert.Less(((Vector3)U.Get(item, "flightVelocity")).x, 0f,
+                "A swept wall impact should reflect horizontal velocity instead of tunneling through.");
 
             item.transform.position = ground.transform.position + Vector3.up * 0.5f;
             U.Set(item, "flightVelocity", Vector3.down * 30f);
@@ -10386,6 +10399,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             }
             U.Call(store, "ApplyWorldState", originalState);
             UnityEngine.Object.DestroyImmediate(ground);
+            if (wall) UnityEngine.Object.DestroyImmediate(wall);
         }
     }
 
