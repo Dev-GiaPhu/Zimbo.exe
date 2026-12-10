@@ -247,6 +247,91 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_OnlinePlayerBridge_ReadsKeyboardMovementAndHonorsGameplayBlocks()
+    {
+        Type inputSystemType = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
+        Type keyboardType = Type.GetType("UnityEngine.InputSystem.Keyboard, Unity.InputSystem");
+        Type keyboardStateType = Type.GetType("UnityEngine.InputSystem.LowLevel.KeyboardState, Unity.InputSystem");
+        Type keyType = Type.GetType("UnityEngine.InputSystem.Key, Unity.InputSystem");
+        Type bindingsType = U.GameType("ZimboInputBindings");
+        Assert.IsNotNull(inputSystemType);
+        Assert.IsNotNull(keyboardType);
+        Assert.IsNotNull(keyboardStateType);
+
+        MethodInfo addDevice = inputSystemType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1);
+        MethodInfo queueState = inputSystemType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "QueueStateEvent" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 3);
+        MethodInfo inputUpdate = inputSystemType.GetMethod("Update", BindingFlags.Public | BindingFlags.Static,
+            null, Type.EmptyTypes, null);
+        MethodInfo removeDevice = inputSystemType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1);
+        ConstructorInfo stateConstructor = keyboardStateType.GetConstructor(new[] { keyType.MakeArrayType() });
+        object keyboard = addDevice.MakeGenericMethod(keyboardType).Invoke(null, new object[] { "Bridge movement coverage" });
+        int oldBlocks = (int)U.Get(bindingsType, "gameplayBlockCount");
+        Type actionType = U.GameType("ZimboInputAction");
+        object rightKey = U.Call(bindingsType, "GetKey", Enum.Parse(actionType, "MoveRight"), 0);
+        object upKey = U.Call(bindingsType, "GetKey", Enum.Parse(actionType, "MoveUp"), 0);
+        object leftKey = U.Call(bindingsType, "GetKey", Enum.Parse(actionType, "MoveLeft"), 0);
+        object downKey = U.Call(bindingsType, "GetKey", Enum.Parse(actionType, "MoveDown"), 0);
+
+        void QueueEmpty()
+        {
+            queueState.MakeGenericMethod(keyboardStateType).Invoke(null,
+                new[] { keyboard, stateConstructor.Invoke(new object[] { Array.CreateInstance(keyType, 0) }), (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+        }
+
+        try
+        {
+            U.Call(bindingsType, "ClearGameplayBlocks");
+            QueueEmpty();
+            Assert.AreEqual(Vector3.zero, U.Call(U.GameType("ZimboOnlinePlayerBridge"), "ReadKeyboardMovement"));
+            Array oneKey = Array.CreateInstance(keyType, 1);
+            oneKey.SetValue(rightKey, 0);
+            queueState.MakeGenericMethod(keyboardStateType).Invoke(null,
+                new[] { keyboard, stateConstructor.Invoke(new object[] { oneKey }), (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+            Vector3 right = (Vector3)U.Call(U.GameType("ZimboOnlinePlayerBridge"), "ReadKeyboardMovement");
+            Assert.AreEqual(1f, right.magnitude, 0.001f);
+            Array leftOnly = Array.CreateInstance(keyType, 1);
+            leftOnly.SetValue(leftKey, 0);
+            queueState.MakeGenericMethod(keyboardStateType).Invoke(null,
+                new[] { keyboard, stateConstructor.Invoke(new object[] { leftOnly }), (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+            Assert.AreEqual(1f, ((Vector3)U.Call(U.GameType("ZimboOnlinePlayerBridge"), "ReadKeyboardMovement")).magnitude,
+                0.001f);
+            Array twoKeys = Array.CreateInstance(keyType, 2);
+            twoKeys.SetValue(upKey, 0);
+            twoKeys.SetValue(rightKey, 1);
+            queueState.MakeGenericMethod(keyboardStateType).Invoke(null,
+                new[] { keyboard, stateConstructor.Invoke(new object[] { twoKeys }), (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+            Vector3 diagonal = (Vector3)U.Call(U.GameType("ZimboOnlinePlayerBridge"), "ReadKeyboardMovement");
+            Assert.AreEqual(1f, diagonal.magnitude, 0.001f,
+                "Diagonal movement must be clamped to the same max speed as straight movement.");
+            Array downOnly = Array.CreateInstance(keyType, 1);
+            downOnly.SetValue(downKey, 0);
+            queueState.MakeGenericMethod(keyboardStateType).Invoke(null,
+                new[] { keyboard, stateConstructor.Invoke(new object[] { downOnly }), (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+            Assert.AreEqual(1f, ((Vector3)U.Call(U.GameType("ZimboOnlinePlayerBridge"), "ReadKeyboardMovement")).magnitude,
+                0.001f);
+
+            U.Call(bindingsType, "PushGameplayBlock");
+            Assert.AreEqual(Vector3.zero, U.Call(U.GameType("ZimboOnlinePlayerBridge"), "ReadKeyboardMovement"),
+                "Pause/menu input blocks movement even while a key is held.");
+        }
+        finally
+        {
+            U.Set(bindingsType, "gameplayBlockCount", oldBlocks);
+            removeDevice.Invoke(null, new[] { keyboard });
+        }
+    }
+
+    [Test]
     public void CORE05_OnlineWeaponCombat_StopsUnspawnedAndUIBlockedCombatInput()
     {
         Type combatType = U.GameType("ZimboOnlineWeaponCombat");
