@@ -12352,12 +12352,47 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(guide, "OnDrawGizmos");
             Assert.AreEqual(previousColor, Gizmos.color);
             Assert.AreEqual(previousMatrix, Gizmos.matrix);
+
+            U.Set(guide, "columns", 3);
+            U.Set(guide, "rows", 2);
+            U.Set(guide, "showGrid", true);
+            var drawnLines = new List<Vector3[]>();
+            U.Call(guide, "DrawGrid", gridObject.GetComponent<UnityEngine.Tilemaps.Tilemap>(),
+                new Action<Vector3, Vector3>((start, end) => drawnLines.Add(new[] { start, end })));
+            Assert.AreEqual(7, drawnLines.Count,
+                "A 3 by 2 grid contains two inner verticals, one inner horizontal and four outline edges.");
+            Assert.AreEqual(previousColor, Gizmos.color,
+                "Drawing the guide restores the caller's Gizmos color.");
+            Assert.AreEqual(previousMatrix, Gizmos.matrix,
+                "Drawing the guide restores the caller's Gizmos matrix.");
         }
         finally
         {
             Gizmos.color = previousColor;
             Gizmos.matrix = previousMatrix;
             UnityEngine.Object.DestroyImmediate(gridObject);
+        }
+    }
+
+    [Test]
+    public void CORE05_RecipeBook_LoadsAndCachesItsResourcesAsset()
+    {
+        Type bookType = U.GameType("ZimboRecipeBook");
+        object originalCache = U.Get(bookType, "cached");
+        try
+        {
+            U.Set(bookType, "cached", null);
+            object loaded = U.Call(bookType, "Load");
+            Assert.IsNotNull(loaded,
+                "The recipe book must load from its Resources path.");
+            Assert.AreSame(loaded, U.Call(bookType, "Load"),
+                "The loaded resource should be reused from the static cache.");
+            Assert.IsNotNull(U.Get(loaded, "Recipes"));
+            Assert.Greater(((System.Collections.ICollection)U.Get(loaded, "Recipes")).Count, 0);
+        }
+        finally
+        {
+            U.Set(bookType, "cached", originalCache);
         }
     }
 

@@ -31,6 +31,15 @@ public sealed class ZimboTilemapGridGuide : MonoBehaviour
         Tilemap map = GetComponent<Tilemap>();
         if (map == null) return;
 
+        DrawGrid(map, Gizmos.DrawLine);
+    }
+
+    // Keep grid geometry independently testable; Gizmos.DrawLine itself can
+    // only run inside Unity's OnDrawGizmos callback.
+    private void DrawGrid(Tilemap map, System.Action<Vector3, Vector3> drawLine)
+    {
+        if (map == null || drawLine == null) return;
+
         // Draw using actual Tilemap cell-to-world conversion. This follows XY
         // and XZ setups (including Grid Cell Swizzle = XZY), positions and scales.
         int w = Mathf.Clamp(columns, 1, 512);
@@ -63,18 +72,18 @@ public sealed class ZimboTilemapGridGuide : MonoBehaviour
 
         Gizmos.color = lineColor;
         for (int x = 1; x < w; x++)
-            Gizmos.DrawLine(a + stepX * x, a + stepX * x + stepY * h);
+            drawLine(a + stepX * x, a + stepX * x + stepY * h);
         for (int y = 1; y < h; y++)
-            Gizmos.DrawLine(a + stepY * y, a + stepY * y + stepX * w);
+            drawLine(a + stepY * y, a + stepY * y + stepX * w);
 
         Gizmos.color = outlineColor;
         Vector3 b = a + stepX * w;
         Vector3 c = b + stepY * h;
         Vector3 d = a + stepY * h;
-        Gizmos.DrawLine(a, b);
-        Gizmos.DrawLine(b, c);
-        Gizmos.DrawLine(c, d);
-        Gizmos.DrawLine(d, a);
+        drawLine(a, b);
+        drawLine(b, c);
+        drawLine(c, d);
+        drawLine(d, a);
 
         Gizmos.color = previous;
         Gizmos.matrix = previousMatrix;
