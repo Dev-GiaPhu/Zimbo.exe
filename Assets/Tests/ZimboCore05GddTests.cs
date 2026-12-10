@@ -1000,6 +1000,31 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_EnemyAttack_MapsKnockbackDirectionsAndOptionalMissLog()
+    {
+        Type attackType = U.GameType("ZimboEnemyAttack");
+        Assert.AreEqual("Right", U.Call(attackType, "GetDirectionName", Vector3.right));
+        Assert.AreEqual("Left", U.Call(attackType, "GetDirectionName", Vector3.left));
+        Assert.AreEqual("Up", U.Call(attackType, "GetDirectionName", Vector3.forward));
+        Assert.AreEqual("Down", U.Call(attackType, "GetDirectionName", Vector3.back));
+
+        GameObject root = new GameObject("Enemy attack miss log coverage");
+        root.SetActive(false);
+        try
+        {
+            Component attack = root.AddComponent(attackType);
+            U.Call(attack, "LogMiss", "test miss");
+            U.Set(attack, "logAttackEvents", true);
+            LogAssert.Expect(LogType.Log, "[Zimbo M04] Enemy attack miss log coverage đánh trượt: test miss");
+            U.Call(attack, "LogMiss", "test miss");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
     {
