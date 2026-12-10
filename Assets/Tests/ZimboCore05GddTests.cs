@@ -7544,6 +7544,46 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_MainMenu_SwitchesBetweenSettingsOnlineAndTitleScreens()
+    {
+        Type menuType = U.GameType("ZimboMainMenu");
+        Component menu = UnityEngine.Object.FindObjectOfType(menuType) as Component;
+        Assert.IsNotNull(menu, "PlayMode tests begin on the application's main menu scene.");
+
+        GameObject title = U.Get(menu, "titleScreen") as GameObject;
+        GameObject multiplayer = U.Get(menu, "multiplayerScreen") as GameObject;
+        GameObject settings = U.Get(menu, "settingsScreen") as GameObject;
+        Component onlineStatus = U.Get(menu, "multiplayerStatusText") as Component;
+        Component settingsStatus = U.Get(menu, "settingsStatusText") as Component;
+        Component playerName = U.Get(menu, "playerNameField") as Component;
+        Component playerNameLabel = U.Get(menu, "playerNameText") as Component;
+        Assert.IsNotNull(title);
+        Assert.IsNotNull(multiplayer);
+        Assert.IsNotNull(settings);
+        Assert.IsNotNull(onlineStatus);
+        Assert.IsNotNull(settingsStatus);
+        Assert.IsNotNull(playerName);
+        Assert.IsNotNull(playerNameLabel);
+
+        onlineStatus.GetType().GetProperty("text").SetValue(onlineStatus, "stale online status");
+        settingsStatus.GetType().GetProperty("text").SetValue(settingsStatus, "stale settings status");
+        U.Call(menu, "ShowScreen", multiplayer);
+        Assert.IsTrue(multiplayer.activeSelf);
+        Assert.IsFalse(settings.activeSelf);
+        Assert.AreEqual(string.Empty, U.Get(onlineStatus, "text"));
+
+        U.Call(menu, "ShowScreen", settings);
+        Assert.IsTrue(settings.activeSelf);
+        Assert.IsFalse(multiplayer.activeSelf);
+        Assert.AreEqual(string.Empty, U.Get(settingsStatus, "text"));
+
+        U.Call(menu, "ShowScreen", title);
+        Assert.IsTrue(title.activeSelf);
+        Assert.IsFalse(settings.activeSelf);
+        StringAssert.StartsWith("Player: ", U.Get(playerNameLabel, "text") as string);
+    }
+
+    [Test]
     public void CORE05_OnlineItemPickup_UnspawnedGuardsAndPublishesEachResult()
     {
         Type pickupType = U.GameType("ZimboOnlineItemPickup");
