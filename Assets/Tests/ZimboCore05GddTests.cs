@@ -5767,6 +5767,56 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(dormancy, "SimulateDormant", 0.2f);
             Assert.IsTrue((bool)U.Get(enemy, "hasGoal"),
                 "Không được xóa mục tiêu khi hết ngân sách tìm đường trong bước này.");
+
+            Vector3 outsidePosition = new Vector3(10000f, 0f, 10000f);
+            root.transform.position = outsidePosition;
+            U.Set(enemy, "position", outsidePosition);
+            U.Set(enemy, "enteredLoadedChunk", true);
+            U.Set(enemy, "pauseSeconds", 0f);
+            U.Call(dormancy, "SimulateDormant", 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "enteredLoadedChunk"),
+                "A dormant Zimbo outside loaded chunks must clear the loaded-chunk entry state.");
+
+            Type navigationType = U.GameType("ZimboWorldNavigation");
+            Component navigation = U.Get(navigationType, "Instance") as Component;
+            Vector3 loadedPosition = U.LocalPlayerGameObject().transform.position;
+            object[] nodeArgs = { loadedPosition, 0, 0 };
+            Assert.IsTrue((bool)navigationType.GetMethod("TryGetWorldNode").Invoke(navigation, nodeArgs));
+            int originX = (int)nodeArgs[1];
+            int originZ = (int)nodeArgs[2];
+            int blockedX = 0;
+            int blockedZ = 0;
+            bool foundBlockedNode = false;
+            for (int dz = -24; dz <= 24 && !foundBlockedNode; dz++)
+            {
+                for (int dx = -24; dx <= 24; dx++)
+                {
+                    int gx = originX + dx;
+                    int gz = originZ + dz;
+                    if ((bool)U.Call(navigation, "IsWalkable", gx, gz))
+                        continue;
+                    blockedX = gx;
+                    blockedZ = gz;
+                    foundBlockedNode = true;
+                    break;
+                }
+            }
+            Assert.IsTrue(foundBlockedNode, "Loaded navigation must expose blocked cells for stale-route validation.");
+            root.transform.position = loadedPosition;
+            U.Set(enemy, "position", loadedPosition);
+            U.Set(enemy, "enteredLoadedChunk", true);
+            U.Set(enemy, "movementSpeed", 1f);
+            U.Set(enemy, "hasGoal", true);
+            U.Set(enemy, "retrySeconds", 0f);
+            U.Set(enemy, "routeIndex", 0);
+            IList route = U.Get(enemy, "route") as IList;
+            route.Add((long)navigationType.GetMethod("Pack").Invoke(null,
+                new object[] { blockedX, blockedZ }));
+            U.Call(dormancy, "SimulateDormant", 0.2f);
+            Assert.AreEqual(0, route.Count,
+                "A route whose next navigation cell becomes blocked must be discarded.");
+            Assert.Greater((float)U.Get(enemy, "retrySeconds"), 0f,
+                "A discarded route must enter the retry cooldown.");
         }
         finally
         {
