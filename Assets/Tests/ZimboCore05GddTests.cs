@@ -5627,6 +5627,54 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineEnemySpawner_RetainsUnrestorableSavedRecordsForRetry()
+    {
+        yield return U.LoadWorldTime();
+        Type spawnerType = U.GameType("ZimboOnlineWorldEnemySpawner");
+        Type entryType = U.GameType("ZimboOnlineEnemySpawnEntry");
+        Type assetDatabaseType = U.GameType("UnityEditor.AssetDatabase");
+        MethodInfo loadAsset = assetDatabaseType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "LoadAssetAtPath" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1);
+        GameObject prefab = loadAsset.MakeGenericMethod(typeof(GameObject))
+            .Invoke(null, new object[] { "Assets/_Project/Prefabs/Enemies/PF_ZimboSmall_Online.prefab" }) as GameObject;
+        Assert.IsNotNull(prefab);
+        object entry = Activator.CreateInstance(entryType);
+        U.Set(entry, "id", "zimbo_small");
+        U.Set(entry, "prefab", prefab.GetComponent(U.GameType("Unity.Netcode.NetworkObject")));
+        Array entries = Array.CreateInstance(entryType, 1);
+        entries.SetValue(entry, 0);
+
+        GameObject root = new GameObject("Enemy save restore retry coverage");
+        root.SetActive(false);
+        Component spawner = root.AddComponent(spawnerType);
+        IList pending = U.Get(spawner, "pendingRestore") as IList;
+        try
+        {
+            U.Set(spawner, "enemyTypes", entries);
+            U.Set(spawner, "networkManager", U.Get(U.GameType("Unity.Netcode.NetworkManager"), "Singleton"));
+            U.Set(spawner, "worldTime", UnityEngine.Object.FindFirstObjectByType(
+                U.GameType("ZimboWorldTime")));
+
+            U.Call(spawner, "ApplyWorldState",
+                "{\"version\":1,\"enemies\":[{\"typeId\":\"removed_type\",\"position\":{\"x\":0,\"y\":0,\"z\":0}}]}");
+            U.Call(spawner, "RestoreSavedEnemies");
+            Assert.AreEqual(0, pending.Count,
+                "Saved records for an enemy type removed from the catalog are discarded.");
+
+            U.Call(spawner, "ApplyWorldState",
+                "{\"version\":1,\"enemies\":[{\"typeId\":\"zimbo_small\",\"position\":{\"x\":50000,\"y\":0,\"z\":50000}}]}");
+            U.Call(spawner, "RestoreSavedEnemies");
+            Assert.AreEqual(1, pending.Count,
+                "A known enemy with no NavMesh location remains pending for the next restore attempt.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_Enemy_InvestigationHandlesArrivalPauseAndTimeout()
     {
         GameObject root = new GameObject("Investigation state coverage enemy");
