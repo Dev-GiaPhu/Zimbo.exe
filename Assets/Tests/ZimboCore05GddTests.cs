@@ -993,15 +993,38 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Type bindingsType = U.GameType("ZimboInputBindings");
         Type inputType = U.GameType("UnityEngine.InputSystem.InputSystem");
         Type keyboardType = U.GameType("UnityEngine.InputSystem.Keyboard");
+        Type mouseType = U.GameType("UnityEngine.InputSystem.Mouse");
+        Type mouseStateType = U.GameType("UnityEngine.InputSystem.LowLevel.MouseState");
+        Type mouseButtonType = U.GameType("UnityEngine.InputSystem.LowLevel.MouseButton");
         PropertyInfo currentKeyboard = keyboardType.GetProperty("current", BindingFlags.Public | BindingFlags.Static);
+        PropertyInfo currentMouse = mouseType.GetProperty("current", BindingFlags.Public | BindingFlags.Static);
         MethodInfo setCurrentKeyboard = currentKeyboard.GetSetMethod(true);
+        MethodInfo setCurrentMouse = currentMouse.GetSetMethod(true);
         MethodInfo addKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
             .First(method => method.Name == "AddDevice" && method.IsGenericMethodDefinition &&
                              method.GetParameters().Length == 1).MakeGenericMethod(keyboardType);
         MethodInfo removeKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
             .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1);
         object previousKeyboard = currentKeyboard.GetValue(null);
+        object previousMouse = currentMouse.GetValue(null);
         object keyboard = addKeyboard.Invoke(null, new object[] { "Combat local input coverage" });
+        MethodInfo addMouse = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1).MakeGenericMethod(mouseType);
+        object mouse = addMouse.Invoke(null, new object[] { "Combat fire release coverage" });
+        MethodInfo queueMouseState = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "QueueStateEvent" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 3).MakeGenericMethod(mouseStateType);
+        MethodInfo inputUpdate = inputType.GetMethod("Update", BindingFlags.Public | BindingFlags.Static,
+            null, Type.EmptyTypes, null);
+        MethodInfo withButton = mouseStateType.GetMethod("WithButton");
+        void QueueMouse(bool held)
+        {
+            object state = Activator.CreateInstance(mouseStateType);
+            state = withButton.Invoke(state, new[] { Enum.Parse(mouseButtonType, "Left"), (object)held });
+            queueMouseState.Invoke(null, new[] { mouse, state, (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+        }
         Assert.IsNotNull(combat);
         object originalLogging = U.Get(combat, "logUIInputBlocking");
         object[] originalState =
@@ -1019,6 +1042,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(combat, "logUIInputBlocking", true);
             U.Call(bindingsType, "ClearGameplayBlocks");
             U.Call(keyboard, "MakeCurrent");
+            U.Call(mouse, "MakeCurrent");
+            QueueMouse(false);
+            QueueMouse(true);
             U.Call(bindingsType, "PushGameplayBlock");
             LogAssert.Expect(LogType.Log, "[Zimbo Combat Input] Khóa input vì Inventory/Hotbar.");
             U.Call(combat, "SendLocalCombatInput");
@@ -1026,16 +1052,34 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "Entering a blocked UI state must release local fire input.");
 
             U.Call(bindingsType, "PopGameplayBlock");
-            U.Set(combat, "clientRequireFireRelease", true);
+            Assert.IsTrue((bool)U.Get(combat, "clientRequireFireRelease"),
+                "A held click during a UI lock requires release before firing again.");
             U.Set(combat, "clientPressedLatch", true);
             U.Set(combat, "clientReloadLatch", true);
             LogAssert.Expect(LogType.Log, "[Zimbo Combat Input] Đã rời vùng khóa input.");
             U.Call(combat, "SendLocalCombatInput");
             Assert.IsFalse((bool)U.Get(combat, "clientWasUIBlocked"),
                 "Leaving a blocked UI state must resume combat input.");
+            Assert.IsTrue((bool)U.Get(combat, "clientRequireFireRelease"),
+                "Holding the mouse through the UI transition must not resume automatic fire.");
+
+            QueueMouse(false);
+            U.Set(combat, "nextClientSendTime", 0f);
+            U.Set(combat, "clientPressedLatch", true);
+            U.Set(combat, "clientReloadLatch", true);
+            U.Call(combat, "SendLocalCombatInput");
             Assert.IsFalse((bool)U.Get(combat, "clientPressedLatch"));
             Assert.IsFalse((bool)U.Get(combat, "clientReloadLatch"));
             Assert.IsFalse((bool)U.Get(combat, "clientRequireFireRelease"));
+
+            U.Call(bindingsType, "PushGameplayBlock");
+            LogAssert.Expect(LogType.Log, "[Zimbo Combat Input] Khóa input vì Inventory/Hotbar.");
+            U.Call(combat, "SendLocalCombatInput");
+            Assert.IsFalse((bool)U.Get(combat, "clientRequireFireRelease"),
+                "A UI lock entered with the mouse already released must not wait for another release.");
+            U.Call(bindingsType, "PopGameplayBlock");
+            LogAssert.Expect(LogType.Log, "[Zimbo Combat Input] Đã rời vùng khóa input.");
+            U.Call(combat, "SendLocalCombatInput");
 
             U.Set(combat, "clientPressedLatch", true);
             U.Set(combat, "nextClientSendTime", Time.unscaledTime + 10f);
@@ -1047,7 +1091,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             U.Call(bindingsType, "ClearGameplayBlocks");
             setCurrentKeyboard.Invoke(null, new[] { previousKeyboard });
+            setCurrentMouse.Invoke(null, new[] { previousMouse });
             removeKeyboard.Invoke(null, new[] { keyboard });
+            removeKeyboard.Invoke(null, new[] { mouse });
             U.Set(combat, "logUIInputBlocking", originalLogging);
             U.Set(combat, "clientWasUIBlocked", originalState[0]);
             U.Set(combat, "clientRequireFireRelease", originalState[1]);
