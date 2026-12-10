@@ -9537,6 +9537,84 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineBuilder_CreatesAndMovesBuildGhost()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Type builderType = U.GameType("ZimboOnlinePlayerBuilder");
+        Type storeType = U.GameType("ZimboOnlineStructureStore");
+        Component builder = player.GetComponent(builderType);
+        Component store = U.Call(storeType, "EnsureInstance") as Component;
+        Assert.IsNotNull(builder);
+        Assert.IsNotNull(store);
+
+        object previousGhost = U.Get(builder, "ghost");
+        object previousMaterial = U.Get(builder, "ghostMaterial");
+        int previousPiece = (int)U.Get(builder, "selectedPiece");
+        int previousGhostPiece = (int)U.Get(builder, "ghostPiece");
+        bool previousValidity = (bool)U.Get(builder, "ghostValid");
+        GameObject createdGhost = null;
+        Material createdMaterial = null;
+        try
+        {
+            object catalog = U.Get(store, "Catalog");
+            IEnumerable pieces = U.Get(catalog, "Pieces") as IEnumerable;
+            int selected = -1;
+            int index = 0;
+            foreach (object piece in pieces)
+            {
+                GameObject prefab = U.Get(piece, "prefab") as GameObject;
+                if (prefab)
+                {
+                    selected = index;
+                    break;
+                }
+                index++;
+            }
+            Assert.GreaterOrEqual(selected, 0,
+                "The build catalog needs at least one prefab-backed structure.");
+
+            U.Set(builder, "selectedPiece", selected);
+            U.Set(builder, "ghostPiece", -1);
+            U.Set(builder, "ghostValid", true);
+            Vector3 firstPosition = player.transform.position + Vector3.forward * 2f;
+            U.Call(builder, "UpdateGhost", store, firstPosition);
+            createdGhost = U.Get(builder, "ghost") as GameObject;
+            createdMaterial = U.Get(builder, "ghostMaterial") as Material;
+            Assert.IsNotNull(createdGhost);
+            Assert.AreEqual("BuildGhost", createdGhost.name);
+            Assert.IsTrue(createdGhost.activeSelf);
+            Assert.IsNotNull(createdMaterial);
+
+            Vector3 secondPosition = firstPosition + Vector3.right * 4f;
+            float oldDistance = Vector3.Distance(createdGhost.transform.position, secondPosition);
+            U.Call(builder, "UpdateGhost", store, secondPosition);
+            Assert.Less(Vector3.Distance(createdGhost.transform.position, secondPosition), oldDistance,
+                "Repeated ghost updates interpolate toward the latest snapped placement point.");
+
+            foreach (Renderer renderer in createdGhost.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material material in renderer.sharedMaterials)
+                    Assert.AreSame(createdMaterial, material,
+                        "Ghost materials are replaced with the shared transparent preview material.");
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, renderer.shadowCastingMode);
+            }
+        }
+        finally
+        {
+            U.Set(builder, "ghost", previousGhost);
+            U.Set(builder, "ghostMaterial", previousMaterial);
+            U.Set(builder, "selectedPiece", previousPiece);
+            U.Set(builder, "ghostPiece", previousGhostPiece);
+            U.Set(builder, "ghostValid", previousValidity);
+            if (createdGhost)
+                UnityEngine.Object.DestroyImmediate(createdGhost);
+            if (createdMaterial && createdMaterial != previousMaterial)
+                UnityEngine.Object.DestroyImmediate(createdMaterial);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_SaveSystem_SaveNowGhiFileVaGiuBanBackup()
     {
         yield return U.LoadWorldTime();
