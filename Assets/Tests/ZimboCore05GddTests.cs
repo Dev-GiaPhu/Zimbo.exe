@@ -9759,6 +9759,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
         Vector3 center = new Vector3(4321f, 0f, 4321f);
         var spawned = new List<Component>();
+        GameObject mergeGround = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        mergeGround.name = "World item auto merge support coverage";
+        mergeGround.transform.position = center;
+        Physics.SyncTransforms();
         try
         {
             object prefab = U.Get(store, "WorldItemPrefab");
@@ -9781,7 +9785,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             if (nearOne) spawned.Add(nearOne);
             Assert.IsNotNull(nearOne, "Host phải Spawn vật phẩm test đầu tiên.");
             Component nearTwo = U.Call(itemType, "SpawnServer", U.Get(store, "WorldItemPrefab"),
-                itemId, 1, center + Vector3.right * 1f, false, null) as Component;
+                itemId, 3, center + Vector3.right * 1f, false, null) as Component;
             if (nearTwo) spawned.Add(nearTwo);
             Assert.IsNotNull(nearTwo, "Host phải Spawn vật phẩm test thứ hai.");
             Component far = U.Call(itemType, "SpawnServer", U.Get(store, "WorldItemPrefab"),
@@ -9794,6 +9798,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(2, nearby.Count, "Radius phải lọc item xa khỏi danh sách.");
             Assert.AreSame(nearTwo, nearby[0], "Danh sách Nearby phải sắp xếp từ gần đến xa.");
             Assert.AreSame(nearOne, nearby[1]);
+
+            U.Set(nearOne, "mergeReadyTime", Time.time - 1f);
+            U.Set(nearTwo, "mergeReadyTime", Time.time - 1f);
+            U.Set(nearOne, "nextMergeScanTime", 0f);
+            U.Call(nearOne, "UpdateAutoMergeServer", 0.02f);
+            Assert.AreSame(nearTwo, U.Get(nearOne, "mergeTarget"),
+                "A smaller stack with valid support should select the nearby larger stack.");
+            Assert.AreSame(nearOne, U.Get(nearTwo, "mergeIncoming"));
+            Vector3 beforeAttraction = nearOne.transform.position;
+            U.Call(nearOne, "UpdateAutoMergeServer", 0.05f);
+            Assert.Greater((nearOne.transform.position - beforeAttraction).sqrMagnitude, 0.001f,
+                "The accepted merge pair should move the smaller stack along the supported path.");
         }
         finally
         {
@@ -9804,6 +9820,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     U.Call(networkObject, "Despawn", true);
             }
             U.Call(store, "ApplyWorldState", original);
+            if (mergeGround) UnityEngine.Object.DestroyImmediate(mergeGround);
         }
     }
 
