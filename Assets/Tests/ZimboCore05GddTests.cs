@@ -6311,7 +6311,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
         Type hudType = U.GameType("ZimboProgressionHUD");
         GameObject hudRoot = new GameObject("Progression HUD panel update coverage");
-        Component hud = hudRoot.AddComponent(hudType);
+        object builder = Activator.CreateInstance(U.GameType("ZimboMenuUIBuilder"), new object[] { null });
+        ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        RectTransform canvas = U.Call(builder, "SetupCanvas", hudRoot, 17, new Vector2(1280f, 720f)) as RectTransform;
+        Component hud = U.Call(hudType, "Build", builder, canvas) as Component;
+        Assert.IsNotNull(hud);
         object pendingVariable = U.Get(progression, "syncedPending");
         object offerVariable = U.Get(progression, "syncedOffer");
         object originalPending = U.Get(pendingVariable, "Value");
@@ -6331,6 +6335,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             pendingValue.SetValue(pendingVariable, 1, null);
             offerValue.SetValue(offerVariable, new FixedString32Bytes("0"), null);
             U.Call(hud, "SetOpen", true);
+            U.Call(hud, "OnXpGained", 10);
+            U.Call(hud, "OnLeveledUp", 2);
+            U.Call(hud, "OnCardFound");
+            U.Call(hud, "UpdateXp", 0.2f);
+            U.Call(hud, "UpdateLevelUp", 0.2f);
             U.Call(hud, "UpdatePanel", 0.1f);
             Assert.IsTrue((bool)U.Get(hud, "panelOpen"));
             Assert.AreEqual(1, (U.Get(hud, "offer") as IList).Count,
@@ -6349,6 +6358,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             pendingValue.SetValue(pendingVariable, originalPending, null);
             offerValue.SetValue(offerVariable, originalOffer, null);
             UnityEngine.Object.DestroyImmediate(hudRoot);
+            if (style) UnityEngine.Object.DestroyImmediate(style);
         }
     }
 
