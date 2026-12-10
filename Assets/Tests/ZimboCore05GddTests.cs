@@ -5262,6 +5262,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 renderer.sharedMaterial = material;
                 Assert.IsTrue((bool)U.Call(U.GameType("ZimboCameraOcclusion"),
                     "HasLitMaterial", renderer));
+
+                Shader ditherShader = Shader.Find("Zimbo/OccluderDitherLit");
+                if (ditherShader)
+                {
+                    U.Set(occlusion, "ditherShader", ditherShader);
+                    renderer.SetPropertyBlock(new MaterialPropertyBlock());
+                    object tracked = U.Call(occlusion, "Begin", renderer);
+                    Assert.IsNotNull(tracked);
+                    Material swapped = renderer.sharedMaterial;
+                    Assert.AreNotSame(material, swapped);
+                    U.Call(occlusion, "Restore", tracked);
+                    Assert.AreSame(material, renderer.sharedMaterial);
+                    Assert.IsTrue(renderer.HasPropertyBlock(),
+                        "A pre-existing property block must be preserved when restoring.");
+
+                    object trackedAgain = U.Call(occlusion, "Begin", renderer);
+                    Assert.IsNotNull(trackedAgain);
+                    System.Collections.IDictionary trackedMap =
+                        U.Get(occlusion, "tracked") as System.Collections.IDictionary;
+                    trackedMap.Add(renderer, trackedAgain);
+                    U.Call(occlusion, "RestoreAll");
+                    Assert.AreEqual(0, trackedMap.Count);
+                    Assert.AreSame(material, renderer.sharedMaterial);
+                }
             }
 
             Type comparerType = U.GameType("ZimboCameraOcclusion+HitDistanceComparer");
