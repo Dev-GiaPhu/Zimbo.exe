@@ -13897,6 +13897,169 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_PlayerProjectile_InitializesOnXZAndAppliesPelletFalloff()
+    {
+        Type projectileType = U.GameType("ZimboProjectile");
+        Type weaponType = U.GameType("WeaponData");
+        GameObject root = new GameObject("Player projectile initialization coverage");
+        root.transform.position = new Vector3(6000f, 0f, 0f);
+        SpriteRenderer renderer = root.AddComponent<SpriteRenderer>();
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * 0.5f);
+        renderer.sprite = sprite;
+        Component projectile = root.AddComponent(projectileType);
+        ScriptableObject weapon = ScriptableObject.CreateInstance(weaponType);
+        try
+        {
+            U.Set(projectile, "billboardToCamera", false);
+            U.Call(projectile, "Initialize", new Vector3(3f, 9f, 0f), 0f, 20f, 0f,
+                (LayerMask)0, null, null, 99, 99, false);
+            Assert.IsTrue((bool)U.Get(projectile, "initialized"));
+            Assert.AreEqual(Vector3.right, U.Get(projectile, "moveDirection"),
+                "Projectile motion is flattened to the XZ plane before normalization.");
+            Assert.AreEqual(0.1f, U.Get(projectile, "speed"));
+            Assert.AreEqual(20f, U.Get(projectile, "maxDistance"));
+            Assert.AreEqual(0.005f, U.Get(projectile, "collisionRadius"));
+            Assert.AreEqual(20f, U.Call(projectile, "DamageAtDistance"),
+                "Without weapon data a projectile uses its fallback damage.");
+
+            U.Set(weapon, "projectileDamage", 40f);
+            U.Set(weapon, "knockbackForce", 6f);
+            U.Set(weapon, "projectilesPerShot", 5);
+            U.Call(projectile, "ConfigureWeaponImpact", weapon);
+            U.Call(projectile, "ScaleDamage", 0.5f);
+            Assert.AreEqual(28f, U.Call(projectile, "DamageAtDistance"),
+                "Shotgun pellets start at 1.4x scaled damage.");
+            U.Set(projectile, "traveledDistance", 10f);
+            Assert.AreEqual(24f, U.Call(projectile, "DamageAtDistance"));
+            U.Set(projectile, "traveledDistance", 20f);
+            Assert.AreEqual(12f, U.Call(projectile, "DamageAtDistance"),
+                "Pellet damage falls to 0.6x at maximum range.");
+            U.Call(projectile, "ScaleDamage", -1f);
+            Assert.AreEqual(0f, U.Call(projectile, "DamageAtDistance"),
+                "Negative upgrade multipliers clamp to zero damage.");
+
+            U.Set(projectile, "initialized", false);
+            U.Call(projectile, "Initialize", Vector3.up, 10f, 5f, 0.1f,
+                (LayerMask)0, null, null, 0, 0, false);
+            Assert.IsFalse((bool)U.Get(projectile, "initialized"),
+                "A direction with no XZ component must not initialize a projectile.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(weapon);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
+    public void CORE05_PlayerProjectile_IgnoresShooterAndGrassButFindsNearestSolid()
+    {
+        Type projectileType = U.GameType("ZimboProjectile");
+        GameObject root = new GameObject("Projectile collision query");
+        GameObject shooter = new GameObject("Projectile shooter");
+        GameObject grassRoot = new GameObject("Projectile grass trigger");
+        GameObject farSolid = new GameObject("Far projectile wall");
+        GameObject nearSolid = new GameObject("Near projectile wall");
+        root.transform.position = new Vector3(6000f, 0f, 0f);
+        shooter.transform.position = root.transform.position;
+        grassRoot.transform.position = root.transform.position + Vector3.forward * 1.2f;
+        farSolid.transform.position = root.transform.position + Vector3.forward * 5f;
+        nearSolid.transform.position = root.transform.position + Vector3.forward * 3f;
+        Component projectile = root.AddComponent(projectileType);
+        shooter.AddComponent<BoxCollider>();
+        SphereCollider grassCollider = grassRoot.AddComponent<SphereCollider>();
+        grassCollider.isTrigger = true;
+        Component grass = grassRoot.AddComponent(U.GameType("ZimboGrassBulletPassThrough"));
+        farSolid.AddComponent<BoxCollider>();
+        BoxCollider nearCollider = nearSolid.AddComponent<BoxCollider>();
+        Component nearGrassMarker = nearSolid.AddComponent(U.GameType("ZimboGrassBulletPassThrough"));
+        try
+        {
+            U.Set(projectile, "collisionRadius", 0.05f);
+            U.Set(projectile, "moveDirection", Vector3.forward);
+            U.Set(projectile, "hitLayers", (LayerMask)(-1));
+            U.Set(projectile, "shooterRoot", shooter.transform);
+            Physics.SyncTransforms();
+
+            MethodInfo findSolidHit = U.FindMethod(projectileType, "TryFindSolidHit", 2);
+            object[] hitArgs = { 8f, default(RaycastHit) };
+            Assert.IsTrue((bool)findSolidHit.Invoke(projectile, hitArgs));
+            Assert.AreSame(nearCollider, ((RaycastHit)hitArgs[1]).collider,
+                "The query ignores the shooter and grass trigger, then selects the nearest wall.");
+
+            U.Call(projectile, "ScanGrassOnPath", 4f);
+            HashSet<int> touched = U.Get(projectile, "touchedGrass") as HashSet<int>;
+            Assert.IsTrue(touched.Contains(grass.GetInstanceID()));
+            U.Call(projectile, "ScanGrassOnPath", 4f);
+            Assert.AreEqual(1, touched.Count,
+                "A projectile triggers a grass bush at most once even when paths overlap.");
+
+            Assert.IsNotNull(nearGrassMarker);
+            hitArgs[1] = default(RaycastHit);
+            Assert.IsTrue((bool)findSolidHit.Invoke(projectile, hitArgs));
+            Assert.AreSame(nearCollider, ((RaycastHit)hitArgs[1]).collider,
+                "A grass marker on a non-trigger collider does not make a wall pass-through.");
+
+            U.Set(projectile, "hitLayers", (LayerMask)0);
+            hitArgs[1] = default(RaycastHit);
+            Assert.IsFalse((bool)findSolidHit.Invoke(projectile, hitArgs));
+            Assert.IsFalse(((RaycastHit)hitArgs[1]).collider);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(shooter);
+            UnityEngine.Object.DestroyImmediate(grassRoot);
+            UnityEngine.Object.DestroyImmediate(farSolid);
+            UnityEngine.Object.DestroyImmediate(nearSolid);
+        }
+    }
+
+    [Test]
+    public void CORE05_PlayerProjectile_FliesOnXZAndExpiresAtRange()
+    {
+        Type projectileType = U.GameType("ZimboProjectile");
+        GameObject root = new GameObject("Projectile flight lifecycle");
+        root.transform.position = new Vector3(8000f, 0f, 0f);
+        SpriteRenderer renderer = root.AddComponent<SpriteRenderer>();
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * 0.5f);
+        renderer.sprite = sprite;
+        Component projectile = root.AddComponent(projectileType);
+        projectile.GetType().GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(projectile, null);
+        Assert.AreEqual(new Vector3(8000f, 0f, 0f), root.transform.position,
+            "An uninitialized projectile does not move.");
+
+        try
+        {
+            U.Set(projectile, "billboardToCamera", false);
+            U.Set(projectile, "enableGrassInteraction", false);
+            U.Call(projectile, "Initialize", Vector3.forward, 100f, 0.1f, 0f,
+                (LayerMask)0, null, null, 0, 0, false);
+            U.Call(projectile, "Update");
+
+            Assert.AreEqual(0.1f, (float)U.Get(projectile, "traveledDistance"), 0.0001f);
+            Assert.AreEqual(0.1f, root.transform.position.z, 0.001f,
+                "The projectile advances only on its initialized XZ direction.");
+
+            U.Call(projectile, "Update");
+            Assert.AreEqual(0.1f, (float)U.Get(projectile, "traveledDistance"), 0.0001f,
+                "A projectile already at its range schedules destruction without moving again.");
+        }
+        finally
+        {
+            if (root)
+                UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
     public void CORE05_WeaponMuzzleDatabase_StoresDirectionalOffsetsAndFlashRotations()
     {
         Type databaseType = U.GameType("WeaponMuzzleDatabase");

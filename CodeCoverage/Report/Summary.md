@@ -1,25 +1,25 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 12/11/2026 - 1:39:14 AM |
+| Generated on: | 12/11/2026 - 1:57:57 AM |
 | Parser: | MultiReportParser (4x OpenCoverParser) |
 | Assemblies: | 1 |
 | Classes: | 152 |
 | Files: | 135 |
-| Covered lines: | 22446 |
-| Uncovered lines: | 11984 |
+| Covered lines: | 22420 |
+| Uncovered lines: | 12010 |
 | Coverable lines: | 34430 |
 | Total lines: | 84206 |
-| Line coverage: | 65.1% (22446 of 34430) |
+| Line coverage: | 65.1% (22420 of 34430) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 2207 |
+| Covered methods: | 2211 |
 | Total methods: | 2888 |
-| Method coverage: | 76.4% (2207 of 2888) |
+| Method coverage: | 76.5% (2211 of 2888) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|**Assembly-CSharp**|**22446**|**11984**|**34430**|**100433**|**65.1%**|**0**|**0**|****|**2207**|**2888**|**76.4%**|
+|**Assembly-CSharp**|**22420**|**12010**|**34430**|**100433**|**65.1%**|**0**|**0**|****|**2211**|**2888**|**76.5%**|
 |PlayerEquipmentVisual|182|100|282|726|64.5%|0|0||22|26|84.6%|
 |PlayerVisualAim|26|0|26|62|100%|0|0||3|3|100%|
 |TilemapToMeshCollider|241|139|380|935|63.4%|0|0||13|15|86.6%|
@@ -32,7 +32,7 @@
 |ZimboAimDebug|236|57|293|799|80.5%|0|0||21|22|95.4%|
 |ZimboAudioSettingsUI|25|30|55|100|45.4%|0|0||5|8|62.5%|
 |ZimboAutoFitCollider|31|1|32|58|96.8%|0|0||2|2|100%|
-|ZimboAwarenessIndicator|168|38|206|659|81.5%|0|0||12|12|100%|
+|ZimboAwarenessIndicator|99|107|206|659|48%|0|0||10|12|83.3%|
 |ZimboAxeCombat|299|404|703|1738|42.5%|0|0||30|54|55.5%|
 |ZimboAxeProjectile|143|110|253|602|56.5%|0|0||18|22|81.8%|
 |ZimboAxeProjectileSprites|3|0|3|497|100%|0|0||1|1|100%|
@@ -55,11 +55,11 @@
 |ZimboDayNightWeather|92|133|225|410|40.8%|0|0||13|19|68.4%|
 |ZimboDebugOverlay|13|5|18|46|72.2%|0|0||3|4|75%|
 |ZimboDefenseVisual|207|15|222|368|93.2%|0|0||15|16|93.7%|
-|ZimboEnemyAttack|246|126|372|1256|66.1%|0|0||19|26|73%|
-|ZimboEnemyChunkDormancy|677|215|892|2095|75.8%|0|0||27|32|84.3%|
+|ZimboEnemyAttack|244|128|372|1256|65.5%|0|0||19|26|73%|
+|ZimboEnemyChunkDormancy|666|226|892|2095|74.6%|0|0||27|32|84.3%|
 |ZimboEnemyDirectionSprites|7|0|7|497|100%|0|0||1|1|100%|
 |ZimboEnemyHealth|138|40|178|525|77.5%|0|0||16|23|69.5%|
-|ZimboEnemyMovement|716|183|899|2242|79.6%|0|0||49|56|87.5%|
+|ZimboEnemyMovement|690|209|899|2242|76.7%|0|0||49|56|87.5%|
 |ZimboEnemyVisual|130|63|193|573|67.3%|0|0||21|23|91.3%|
 |ZimboEnemyVisualData|50|41|91|497|54.9%|0|0||9|15|60%|
 |ZimboGameMenuStyle|22|0|22|162|100%|0|0||2|2|100%|
@@ -101,7 +101,7 @@
 |ZimboNetworkEquipmentState|23|0|23|911|100%|0|0||5|5|100%|
 |ZimboOnlineChat|170|140|310|541|54.8%|0|0||18|31|58%|
 |ZimboOnlineCosmeticProjectile|45|0|45|97|100%|0|0||4|4|100%|
-|ZimboOnlineEnemyBridge|174|191|365|871|47.6%|0|0||17|37|45.9%|
+|ZimboOnlineEnemyBridge|173|192|365|871|47.3%|0|0||17|37|45.9%|
 |ZimboOnlineEnemySpawnEntry|4|0|4|1062|100%|0|0||1|1|100%|
 |ZimboOnlineEnemyTestSpawner|79|3|82|261|96.3%|0|0||12|12|100%|
 |ZimboOnlineEquipmentBridge|136|177|313|911|43.4%|0|0||17|29|58.6%|
@@ -122,7 +122,7 @@
 |ZimboOnlineVendingStore|310|330|640|1101|48.4%|0|0||33|52|63.4%|
 |ZimboOnlineWeaponCombat|451|337|788|2188|57.2%|0|0||45|57|78.9%|
 |ZimboOnlineWorldChunkReplica|201|147|348|890|57.7%|0|0||13|21|61.9%|
-|ZimboOnlineWorldEnemySpawner|317|56|373|1062|84.9%|0|0||30|30|100%|
+|ZimboOnlineWorldEnemySpawner|313|60|373|1062|83.9%|0|0||30|30|100%|
 |ZimboOnlineWorldItemStore|399|55|454|1249|87.8%|0|0||37|41|90.2%|
 |ZimboOnlineWorldPlayerInventoryStore|270|22|292|850|92.4%|0|0||23|24|95.8%|
 |ZimboOnlineWorldPlayerPositionStore|116|0|116|321|100%|0|0||17|17|100%|
@@ -146,7 +146,7 @@
 |ZimboPlayerSettings|56|4|60|163|93.3%|0|0||14|14|100%|
 |ZimboPlayerStatsData|7|0|7|230|100%|0|0||2|2|100%|
 |ZimboProgressionHUD|495|61|556|800|89%|0|0||22|23|95.6%|
-|ZimboProjectile|73|131|204|757|35.7%|0|0||8|14|57.1%|
+|ZimboProjectile|160|44|204|757|78.4%|0|0||14|14|100%|
 |ZimboRecipeBook|11|0|11|64|100%|0|0||5|5|100%|
 |ZimboRelayService|16|35|51|141|31.3%|0|0||2|4|50%|
 |ZimboSavedInventory|4|0|4|850|100%|0|0||1|1|100%|
