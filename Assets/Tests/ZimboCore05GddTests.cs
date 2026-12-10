@@ -5534,6 +5534,84 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_OnlineEnemySpawner_ValidatesPrefabRegistry()
+    {
+        Type spawnerType = U.GameType("ZimboOnlineWorldEnemySpawner");
+        Type entryType = U.GameType("ZimboOnlineEnemySpawnEntry");
+        Type networkObjectType = U.GameType("Unity.Netcode.NetworkObject");
+        Type assetDatabaseType = U.GameType("UnityEditor.AssetDatabase");
+        MethodInfo loadAsset = assetDatabaseType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "LoadAssetAtPath" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1);
+        GameObject prefab = loadAsset.MakeGenericMethod(typeof(GameObject))
+            .Invoke(null, new object[] { "Assets/_Project/Prefabs/Enemies/PF_ZimboSmall_Online.prefab" }) as GameObject;
+        Assert.IsNotNull(prefab, "Load the production network Zimbo prefab.");
+        Component networkPrefab = prefab.GetComponent(networkObjectType);
+        Assert.IsNotNull(networkPrefab);
+
+        GameObject root = new GameObject("Enemy spawn registry validation");
+        root.SetActive(false);
+        Component spawner = root.AddComponent(spawnerType);
+        GameObject incompletePrefab = new GameObject("Incomplete enemy network prefab");
+        incompletePrefab.SetActive(false);
+        Component incompleteNetworkObject = incompletePrefab.AddComponent(networkObjectType);
+
+        object MakeEntry(string id, Component prefabReference)
+        {
+            object entry = Activator.CreateInstance(entryType);
+            U.Set(entry, "id", id);
+            U.Set(entry, "prefab", prefabReference);
+            return entry;
+        }
+
+        try
+        {
+            U.Set(spawner, "enemyTypes", null);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Chưa cấu hình thư viện Zimbo"));
+            Assert.IsFalse((bool)U.Call(spawner, "ValidateConfiguration"));
+
+            U.Set(spawner, "enemyTypes", Array.CreateInstance(entryType, 0));
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Chưa cấu hình thư viện Zimbo"));
+            Assert.IsFalse((bool)U.Call(spawner, "ValidateConfiguration"));
+
+            Array missingEntry = Array.CreateInstance(entryType, 1);
+            missingEntry.SetValue(null, 0);
+            U.Set(spawner, "enemyTypes", missingEntry);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Loại Zimbo thiếu ID hoặc Prefab"));
+            Assert.IsFalse((bool)U.Call(spawner, "ValidateConfiguration"));
+
+            Array duplicateEntries = Array.CreateInstance(entryType, 2);
+            duplicateEntries.SetValue(MakeEntry("zimbo_small", networkPrefab), 0);
+            duplicateEntries.SetValue(MakeEntry("zimbo_small", networkPrefab), 1);
+            U.Set(spawner, "enemyTypes", duplicateEntries);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Trùng ID: zimbo_small"));
+            Assert.IsFalse((bool)U.Call(spawner, "ValidateConfiguration"));
+
+            Array incompleteEntries = Array.CreateInstance(entryType, 1);
+            incompleteEntries.SetValue(MakeEntry("missing_components", incompleteNetworkObject), 0);
+            U.Set(spawner, "enemyTypes", incompleteEntries);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Prefab thiếu component: missing_components"));
+            Assert.IsFalse((bool)U.Call(spawner, "ValidateConfiguration"));
+
+            Array validEntries = Array.CreateInstance(entryType, 1);
+            validEntries.SetValue(MakeEntry("zimbo_small", networkPrefab), 0);
+            U.Set(spawner, "enemyTypes", validEntries);
+            Assert.IsTrue((bool)U.Call(spawner, "ValidateConfiguration"),
+                "The registered online Zimbo prefab satisfies the server spawner contract.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(incompletePrefab);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_Enemy_InvestigationHandlesArrivalPauseAndTimeout()
     {
