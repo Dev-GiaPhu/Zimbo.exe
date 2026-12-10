@@ -1082,6 +1082,22 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_PlayerBridge_CleansUpRuntimeObjectAfterDespawn()
+    {
+        GameObject runtimePlayer = new GameObject("Runtime player cleanup coverage");
+        runtimePlayer.AddComponent(U.GameType("ZimboOnlinePlayerBridge"));
+        Component bridge = runtimePlayer.GetComponent(U.GameType("ZimboOnlinePlayerBridge"));
+        System.Collections.IEnumerator cleanup = U.Call(bridge,
+            "CleanupRuntimePlayerAfterDespawn") as System.Collections.IEnumerator;
+        Assert.IsNotNull(cleanup);
+
+        Assert.IsTrue(cleanup.MoveNext(), "Cleanup waits one frame for NGO despawn to finish.");
+        Assert.IsFalse(cleanup.MoveNext(), "An unspawned runtime player should be destroyed.");
+        yield return null;
+        Assert.IsTrue(runtimePlayer == null, "The old runtime player should be removed after the frame.");
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
     {
         yield return U.LoadWorldTime();
