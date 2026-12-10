@@ -7862,6 +7862,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsNotNull(store);
         string originalState = (string)U.Call(store, "CaptureWorldState");
         System.Collections.IDictionary positions = U.Get(store, "positions") as System.Collections.IDictionary;
+        Component saveSystem = U.Get(store, "saveSystem") as Component;
+        Type saveSystemType = U.GameType("ZimboWorldSaveSystem");
+        System.Reflection.PropertyInfo saveInstance = saveSystemType.GetProperty(
+            "Instance", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setSaveInstance = saveInstance.GetSetMethod(true);
+        object originalSaveInstance = saveInstance.GetValue(null);
         bool originalLogging = (bool)U.Get(store, "logPositionStore");
         bool originalDisconnectSave = (bool)U.Get(store, "saveOnPlayerDisconnect");
 
@@ -7871,12 +7877,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             object[] lookup = { "missing.coverage", Vector3.one };
             Assert.IsFalse((bool)U.Call(store, "TryGetServerPosition", lookup));
             Assert.AreEqual(Vector3.zero, lookup[1]);
+            lookup = new object[] { " ", Vector3.one };
+            Assert.IsFalse((bool)U.Call(store, "TryGetServerPosition", lookup));
+            Assert.AreEqual(Vector3.zero, lookup[1]);
 
             U.Call(store, "RecordServerPosition", "", Vector3.one);
             U.Call(store, "RecordServerPosition", "invalid.coverage",
                 new Vector3(float.NaN, 0f, 0f));
             Assert.AreEqual(0, positions.Count,
                 "Empty identity and non-finite server positions must be ignored.");
+
+            U.Set(store, "registered", false);
+            U.Set(store, "saveSystem", null);
+            setSaveInstance.Invoke(null, new object[] { null });
+            try
+            {
+                U.Call(store, "RecordServerPosition", "unregistered.coverage", Vector3.one);
+                Assert.IsFalse(positions.Contains("unregistered.coverage"),
+                    "Server position updates are ignored until the save participant registers.");
+            }
+            finally
+            {
+                setSaveInstance.Invoke(null, new[] { originalSaveInstance });
+                U.Call(store, "TryRegister");
+            }
 
             Vector3 first = new Vector3(11f, 2f, -8f);
             Vector3 second = new Vector3(-3f, 4f, 9f);
@@ -7900,6 +7924,19 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(store, "saveOnPlayerDisconnect", false);
             U.Call(store, "SaveDisconnect");
             U.Set(store, "saveOnPlayerDisconnect", true);
+
+            bool originalSwitching = (bool)U.Get(saveSystem, "isSwitchingWorld");
+            try
+            {
+                U.Set(saveSystem, "isSwitchingWorld", true);
+                LogAssert.Expect(LogType.Warning,
+                    "[Zimbo Online Save] Save World khi disconnect thất bại.");
+                U.Call(store, "SaveDisconnect");
+            }
+            finally
+            {
+                U.Set(saveSystem, "isSwitchingWorld", originalSwitching);
+            }
 
             const string validState = "{\"version\":1,\"entries\":[{\"id\":\"restored.coverage\",\"position\":{\"x\":1,\"y\":2,\"z\":3}}]}";
             U.Call(store, "ApplyWorldState", validState);
