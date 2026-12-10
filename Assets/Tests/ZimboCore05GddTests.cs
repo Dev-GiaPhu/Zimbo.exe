@@ -5228,6 +5228,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     {
         GameObject host = new GameObject("Camera occlusion coverage");
         GameObject prop = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject player = null;
         Material material = null;
         try
         {
@@ -5285,6 +5286,33 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     U.Call(occlusion, "RestoreAll");
                     Assert.AreEqual(0, trackedMap.Count);
                     Assert.AreSame(material, renderer.sharedMaterial);
+
+                    player = new GameObject("Camera occlusion target");
+                    player.transform.position = new Vector3(0f, 0f, 10f);
+                    U.Call(occlusion, "Probe", Vector3.zero, Vector3.zero, player.transform);
+                    Assert.AreEqual(0, trackedMap.Count,
+                        "A ray too short to probe must not track an occluder.");
+
+                    prop.transform.position = new Vector3(0f, 0.5f, 5f);
+                    prop.transform.localScale = new Vector3(3f, 2f, 0.8f);
+                    Physics.SyncTransforms();
+                    U.Call(occlusion, "Probe", Vector3.zero,
+                        player.transform.position + Vector3.up, player.transform);
+                    Assert.AreEqual(1, trackedMap.Count,
+                        "A wide, tall lit wall on the camera ray should be tracked.");
+
+                    prop.transform.position = new Vector3(50f, 0.5f, 5f);
+                    Physics.SyncTransforms();
+                    foreach (object trackedEntry in trackedMap.Values)
+                        U.Set(trackedEntry, "lastSeen", Time.unscaledTime - 2f);
+                    U.Call(occlusion, "Probe", Vector3.zero,
+                        player.transform.position + Vector3.up, player.transform);
+                    foreach (object trackedEntry in trackedMap.Values)
+                        Assert.IsFalse((bool)U.Get(trackedEntry, "wanted"),
+                            "An occluder that left the ray should expire after its hold time.");
+                    U.Call(occlusion, "Animate");
+                    Assert.AreEqual(0, trackedMap.Count);
+                    Assert.AreSame(material, renderer.sharedMaterial);
                 }
             }
 
@@ -5301,6 +5329,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         finally
         {
             if (material) UnityEngine.Object.DestroyImmediate(material);
+            if (player) UnityEngine.Object.DestroyImmediate(player);
             UnityEngine.Object.DestroyImmediate(prop);
             UnityEngine.Object.DestroyImmediate(host);
         }
