@@ -1372,6 +1372,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         PropertyInfo thirstValue = thirst.GetType().GetProperty("Value");
         object originalHunger = hungerValue.GetValue(hunger);
         object originalThirst = thirstValue.GetValue(thirst);
+        object selectedHotbar = U.Get(inventory, "selectedHotbar");
+        PropertyInfo selectedValue = selectedHotbar.GetType().GetProperty("Value");
+        object originalSelected = selectedValue.GetValue(selectedHotbar);
         bool inventoryWasReady = (bool)U.Get(inventory, "IsPersistenceReady");
 
         try
@@ -1402,10 +1405,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.GreaterOrEqual((float)thirstValue.GetValue(thirst), 40f);
             Assert.Less((float)U.Get(survival, "UseProgress01"), 0.01f,
                 "A completed use clears the replicated progress state.");
+
+            Assert.AreEqual("NotUsable", U.Call(survival, "TryStartUseItemServer", "missing.food", -2).ToString(),
+                "A missing item must not start a use transaction.");
+            Assert.AreEqual(1, U.Call(inventory, "TryAddItemServer", itemId, 1));
+            selectedValue.SetValue(selectedHotbar, 0);
+            Assert.AreEqual("Started", U.Call(survival, "TryStartUseItemServer", itemId, 0).ToString());
+            selectedValue.SetValue(selectedHotbar, 1);
+            U.Call(survival, "ServerUseTick");
+            Assert.IsFalse((bool)U.Get(survival, "IsUsing"),
+                "Changing the selected hotbar slot cancels a normal consume transaction.");
+            Assert.AreEqual(originalCount + 1, U.Call(inventory, "CountItem", itemId),
+                "Cancelling use must preserve the item in the inventory.");
         }
         finally
         {
             U.Call(survival, "CancelUseServer", false);
+            selectedValue.SetValue(selectedHotbar, originalSelected);
             int remaining = (int)U.Call(inventory, "CountItem", itemId);
             if (remaining > originalCount)
                 U.Call(inventory, "TryRemoveItemServer", itemId, remaining - originalCount);
