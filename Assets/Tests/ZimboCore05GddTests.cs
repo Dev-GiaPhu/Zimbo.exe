@@ -1518,6 +1518,54 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AxeCombat_StopsRetrievalWhenNavMeshOrLandedAxeIsUnavailable()
+    {
+        GameObject owner = new GameObject("Axe retrieval guard owner");
+        owner.SetActive(false);
+        Type axeType = U.GameType("ZimboAxeCombat");
+        Component axe = owner.AddComponent(axeType);
+        Component agent = owner.GetComponent(U.GameType("UnityEngine.AI.NavMeshAgent"));
+        Component movement = owner.GetComponent(U.GameType("ZimboEnemyMovement"));
+        GameObject projectileObject = new GameObject("Landed axe retrieval guard");
+        projectileObject.SetActive(false);
+        Component projectile = projectileObject.AddComponent(U.GameType("ZimboAxeProjectile"));
+        try
+        {
+            U.Set(axe, "agent", agent);
+            U.Set(axe, "movement", movement);
+            U.Set(projectile, "initialized", true);
+            U.Set(projectile, "state", "Landed");
+            U.Set(axe, "projectile", projectile);
+
+            U.Call(axe, "BeginRetrieval");
+            Assert.IsTrue((bool)U.Get(axe, "retrievalAbandoned"),
+                "The Zimbo must abandon automatic retrieval when its agent is not on a NavMesh.");
+            Assert.AreEqual("Free", U.Get(axe, "state").ToString());
+
+            U.Set(axe, "retrievalAbandoned", false);
+            U.Set(axe, "state", "Retrieving");
+            U.Set(axe, "projectile", null);
+            U.Call(axe, "UpdateRetrieval");
+            Assert.AreEqual("Free", U.Get(axe, "state").ToString(),
+                "If the landed axe disappears, retrieval should end without marking failure.");
+            Assert.IsFalse((bool)U.Get(axe, "retrievalAbandoned"));
+
+            U.Set(axe, "projectile", projectile);
+            U.Set(axe, "state", "Retrieving");
+            U.Set(axe, "actionDeadline", Time.time - 1f);
+            U.Call(axe, "UpdateRetrieval");
+            Assert.AreEqual("Free", U.Get(axe, "state").ToString());
+            Assert.IsTrue((bool)U.Get(axe, "retrievalAbandoned"),
+                "An expired retrieval deadline should prevent repeated attempts for the same axe.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(owner);
+            UnityEngine.Object.DestroyImmediate(projectileObject);
+        }
+    }
+
+    [Test]
     public void CORE05_NearbySlotView_RefreshesAndRejectsInvalidPointerActions()
     {
         GameObject slotRoot = new GameObject("Nearby slot view coverage");
