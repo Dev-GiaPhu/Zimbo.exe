@@ -8107,6 +8107,98 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_SaveSystem_InitializesEmptyAndAmbiguousStorageSafely()
+    {
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
+        GameObject root = new GameObject("Save storage initialization coverage");
+        root.SetActive(false);
+        Component save = root.AddComponent(saveType);
+        string directory = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "ZimboStorageInitCoverage_" + Guid.NewGuid().ToString("N"));
+        const string offlineKey = "Zimbo.ActiveWorldId.V1";
+        const string serverKey = "Zimbo.Server.ActiveWorldId.V1";
+        bool hadOfflineChoice = PlayerPrefs.HasKey(offlineKey);
+        string originalOfflineChoice = PlayerPrefs.GetString(offlineKey, string.Empty);
+        bool hadServerChoice = PlayerPrefs.HasKey(serverKey);
+        string originalServerChoice = PlayerPrefs.GetString(serverKey, string.Empty);
+        bool originalReadOnly = (bool)U.Get(save, "readOnlyNetworkClientMode");
+        bool originalOnline = (bool)U.Get(save, "onlineScene");
+        bool originalAuthorized = (bool)U.Get(save, "serverStorageAuthorized");
+        System.IO.Directory.CreateDirectory(directory);
+
+        try
+        {
+            U.Set(save, "worldsDirectory", directory);
+            U.Set(save, "readOnlyNetworkClientMode", false);
+            U.Set(save, "onlineScene", false);
+            U.Set(save, "serverStorageAuthorized", false);
+            U.Set(save, "saveBlocked", false);
+            U.Set(save, "isReady", false);
+            U.Set(save, "currentDocument", null);
+            PlayerPrefs.SetString(offlineKey, string.Empty);
+            PlayerPrefs.SetString(serverKey, string.Empty);
+
+            U.Call(save, "InitializeWorldStorage", string.Empty, false);
+            Assert.IsTrue((bool)U.Get(save, "IsReady"));
+            Assert.AreEqual("World 1", U.Get(save, "WorldName"));
+            string firstId = (string)U.Get(save, "WorldId");
+            Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(directory, firstId + ".json")),
+                "An empty offline storage should create its first world and persist it.");
+
+            Assert.IsTrue((bool)U.Call(save, "CreateNewWorld", "Second stored world"));
+            PlayerPrefs.SetString(offlineKey, string.Empty);
+            PlayerPrefs.SetString(serverKey, string.Empty);
+            U.Set(save, "currentDocument", null);
+            U.Set(save, "isReady", false);
+            U.Set(save, "saveBlocked", false);
+            U.Call(save, "InitializeWorldStorage", string.Empty, false);
+            IList worlds = U.Call(save, "GetWorlds") as IList;
+            Assert.AreEqual(2, worlds.Count);
+            Assert.AreEqual(U.Get(worlds[0], "worldId"), U.Get(save, "WorldId"),
+                "Offline startup with no saved selection loads the most recently saved world.");
+
+            PlayerPrefs.SetString(offlineKey, string.Empty);
+            PlayerPrefs.SetString(serverKey, string.Empty);
+            U.Set(save, "onlineScene", true);
+            U.Set(save, "serverStorageAuthorized", true);
+            U.Set(save, "currentDocument", null);
+            U.Set(save, "isReady", false);
+            U.Set(save, "saveBlocked", false);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Có nhiều World hợp lệ"));
+            U.Call(save, "InitializeWorldStorage", string.Empty, true);
+            Assert.IsTrue((bool)U.Get(save, "saveBlocked"),
+                "Dedicated startup must require an explicit selection when multiple worlds exist.");
+
+            foreach (string path in System.IO.Directory.GetFiles(directory, "*.json"))
+                System.IO.File.Delete(path);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(directory, "broken.json"), "not a world save");
+            U.Set(save, "onlineScene", false);
+            U.Set(save, "serverStorageAuthorized", false);
+            U.Set(save, "saveBlocked", false);
+            U.Set(save, "isReady", false);
+            PlayerPrefs.SetString(offlineKey, string.Empty);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Có dữ liệu World nhưng không đọc được"));
+            U.Call(save, "InitializeWorldStorage", string.Empty, false);
+            Assert.IsTrue((bool)U.Get(save, "saveBlocked"),
+                "Corrupt save files must block startup rather than be overwritten by a new world.");
+        }
+        finally
+        {
+            if (hadOfflineChoice) PlayerPrefs.SetString(offlineKey, originalOfflineChoice);
+            else PlayerPrefs.DeleteKey(offlineKey);
+            if (hadServerChoice) PlayerPrefs.SetString(serverKey, originalServerChoice);
+            else PlayerPrefs.DeleteKey(serverKey);
+            PlayerPrefs.Save();
+            UnityEngine.Object.DestroyImmediate(root);
+            if (System.IO.Directory.Exists(directory))
+                System.IO.Directory.Delete(directory, true);
+        }
+        yield return null;
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_SaveSystem_ChuyenWorldThanhCongVaRollbackKhiStateLoi()
     {
         yield return U.LoadWorldTime();
