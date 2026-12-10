@@ -5659,8 +5659,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual("Bed", U.Get(bedTarget, "kind").ToString());
 
             U.Set(bedLive, "defense", Enum.Parse(defenseType, "None"));
-            object none = U.Call(targeting, "Compute", pickup);
-            Assert.AreEqual("None", U.Get(none, "kind").ToString());
+            System.Collections.IList activeVending = U.Get(vendingType, "active")
+                as System.Collections.IList;
+            activeVending.Add(null);
+            try
+            {
+                object none = U.Call(targeting, "Compute", pickup);
+                Assert.AreEqual("None", U.Get(none, "kind").ToString());
+            }
+            finally
+            {
+                activeVending.Remove(null);
+            }
         }
         finally
         {
