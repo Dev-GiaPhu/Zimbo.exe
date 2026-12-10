@@ -7199,6 +7199,53 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(id, attachArgs[5]);
             Assert.AreEqual(U.Get(item, "Stack"), attachArgs[6]);
 
+            attachArgs[1] = true;
+            attachArgs[2] = " ";
+            attachArgs[3] = null;
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("World Item đặt trong Scene chưa có Persistent Scene Id"));
+            Assert.IsFalse((bool)attach.Invoke(store, attachArgs));
+
+            Vector3 originalItemPosition = item.transform.position;
+            ConstructorInfo stackConstructor = stackType.GetConstructor(new[] { typeof(string), typeof(int) });
+            attachArgs[4] = stackConstructor.Invoke(new object[] { new string('x', 61), 1 });
+            attachArgs[2] = "coverage_invalid_scene_position";
+            Assert.IsFalse((bool)attach.Invoke(store, attachArgs),
+                "A new scene entry with an invalid item ID must not be recorded.");
+            attachArgs[4] = U.Get(item, "Stack");
+
+            Type entryType = storeType.GetNestedType("ItemEntry", BindingFlags.NonPublic);
+            const string invalidSceneId = "scene:coverage_invalid_existing_entry";
+            object invalidEntry = Activator.CreateInstance(entryType, true);
+            U.Set(invalidEntry, "id", invalidSceneId);
+            U.Set(invalidEntry, "itemId", itemId);
+            U.Set(invalidEntry, "amount", -1);
+            U.Set(invalidEntry, "position", originalItemPosition);
+            records[invalidSceneId] = invalidEntry;
+            attachArgs[2] = "coverage_invalid_existing_entry";
+            Assert.IsFalse((bool)attach.Invoke(store, attachArgs),
+                "An invalid saved entry must be rejected before it becomes live.");
+            records.Remove(invalidSceneId);
+
+            object validEntry = records[id];
+            object missingDefinition = Activator.CreateInstance(entryType, true);
+            U.Set(missingDefinition, "id", id);
+            U.Set(missingDefinition, "itemId", "missing.coverage.definition");
+            U.Set(missingDefinition, "amount", 1);
+            U.Set(missingDefinition, "position", originalItemPosition);
+            U.Set(missingDefinition, "createdUtcTicks", DateTime.UtcNow.Ticks);
+            records[id] = missingDefinition;
+            attachArgs[1] = false;
+            attachArgs[2] = null;
+            attachArgs[3] = id;
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Item không tồn tại\\. \\| ID=missing\\.coverage\\.definition"));
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Không khôi phục được Item: missing\\.coverage\\.definition"));
+            Assert.IsFalse((bool)attach.Invoke(store, attachArgs),
+                "A missing saved item definition must keep the record but reject live attachment.");
+            records[id] = validEntry;
+
             duplicateRoot = new GameObject("Duplicate world item link");
             duplicateRoot.SetActive(false);
             Component duplicate = duplicateRoot.AddComponent(itemType);
