@@ -3550,6 +3550,125 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineEquipmentBridge_SyncsRealHotbarAndPreservesDragState()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Type bridgeType = U.GameType("ZimboOnlineEquipmentBridge");
+        Component bridge = player.GetComponent(bridgeType);
+        Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Assert.IsNotNull(bridge);
+        Assert.IsNotNull(inventory);
+        for (int frame = 0; frame < 120 && !(bool)U.Get(inventory, "IsPersistenceReady"); frame++)
+            yield return null;
+        Assert.IsTrue((int)U.Get(inventory, "HotbarCount") > 0,
+            "Host player must have an initialized hotbar before equipment synchronization.");
+
+        object database = U.Get(inventory, "Database");
+        IEnumerable definitions = U.Get(database, "Items") as IEnumerable;
+        string itemId = null;
+        int slotIndex = -1;
+        int originalSelected = (int)U.Get(inventory, "SelectedHotbar");
+        int hotbarCount = (int)U.Get(inventory, "HotbarCount");
+        int bagCount = (int)U.Get(inventory, "BagCount");
+
+        foreach (object definition in definitions)
+        {
+            if (!(bool)U.Get(definition, "IsWeapon") || U.Get(definition, "WeaponData") == null)
+                continue;
+            string candidateId = (string)U.Get(definition, "ItemId");
+            bool alreadyOwned = false;
+            for (int i = 0; i < hotbarCount + bagCount; i++)
+            {
+                bool fromHotbar = i < hotbarCount;
+                int index = fromHotbar ? i : i - hotbarCount;
+                object stack = U.Call(inventory, "GetSlot", fromHotbar, index);
+                if (!(bool)U.Get(stack, "IsEmpty") &&
+                    U.Call(U.Get(stack, "ItemId"), "ToString").ToString() == candidateId)
+                {
+                    alreadyOwned = true;
+                    break;
+                }
+            }
+            if (alreadyOwned)
+                continue;
+
+            for (int i = 0; i < hotbarCount; i++)
+            {
+                object stack = U.Call(inventory, "GetSlot", true, i);
+                if ((bool)U.Get(stack, "IsEmpty") &&
+                    (bool)U.Call(definition, "CanPlaceInHotbarSlot", i + 1))
+                {
+                    itemId = candidateId;
+                    slotIndex = i;
+                    break;
+                }
+            }
+            if (slotIndex >= 0)
+                break;
+        }
+
+        Assert.IsNotNull(itemId, "Test world needs one unowned weapon and an empty compatible hotbar slot.");
+        object selectedNetworkVariable = U.Get(inventory, "selectedHotbar");
+        PropertyInfo selectedValue = selectedNetworkVariable.GetType().GetProperty("Value");
+        object stateNetworkVariable = U.Get(bridge, "equipmentState");
+        PropertyInfo stateValue = stateNetworkVariable.GetType().GetProperty("Value");
+        object originalEquipmentState = stateValue.GetValue(stateNetworkVariable);
+        bool originalDrag = (bool)U.Get(bridge, "serverDragActive");
+
+        try
+        {
+            selectedValue.SetValue(selectedNetworkVariable, slotIndex);
+            Assert.AreEqual(1, U.Call(inventory, "TryAddItemToSlotServer",
+                itemId, 1, true, slotIndex));
+
+            U.Call(bridge, "SynchronizeEquipmentServer");
+            Assert.AreEqual(slotIndex + 1, U.Get(bridge, "CurrentSlot"));
+            Assert.AreEqual(itemId, U.Get(bridge, "CurrentItemId"));
+            Assert.IsTrue((bool)U.Get(bridge, "IsWeaponEquipped"));
+
+            Type equipmentStateType = U.GameType("ZimboNetworkEquipmentState");
+            object unequippedState = Activator.CreateInstance(equipmentStateType,
+                slotIndex + 1, new FixedString64Bytes(itemId), false);
+            U.Call(bridge, "SetEquipmentStateServer", unequippedState);
+            U.Call(bridge, "OnInventoryChanged");
+            Assert.IsFalse((bool)U.Get(bridge, "IsWeaponEquipped"),
+                "A same-weapon inventory update must preserve the server unequip state.");
+
+            U.Set(bridge, "serverDragActive", true);
+            object equippedState = Activator.CreateInstance(equipmentStateType,
+                slotIndex + 1, new FixedString64Bytes(itemId), true);
+            U.Call(bridge, "SetEquipmentStateServer", equippedState);
+            U.Call(bridge, "OnInventoryChanged");
+            Assert.IsFalse((bool)U.Get(bridge, "IsWeaponEquipped"),
+                "Inventory synchronization must not re-equip a weapon during a server-confirmed drag.");
+            U.Set(bridge, "serverDragActive", false);
+
+            U.Call(bridge, "SetEquipmentStateServer", equippedState);
+            Assert.IsTrue((bool)U.Get(bridge, "IsWeaponEquipped"));
+
+            object invalidState = Activator.CreateInstance(equipmentStateType,
+                slotIndex + 1, new FixedString64Bytes("missing.weapon.coverage"), true);
+            LogAssert.Expect(LogType.Warning,
+                "[Zimbo Equipment] Thiếu WeaponData: missing.weapon.coverage");
+            U.Call(bridge, "ApplyEquipmentState", invalidState);
+            Assert.IsTrue((bool)U.Get(bridge, "IsWeaponEquipped"),
+                "Invalid remote state must not replace authoritative server equipment.");
+
+            U.Call(bridge, "SetEquipmentStateServer", originalEquipmentState);
+            U.Call(bridge, "ApplyEquipmentState", originalEquipmentState);
+        }
+        finally
+        {
+            selectedValue.SetValue(selectedNetworkVariable, originalSelected);
+            U.Set(bridge, "serverDragActive", originalDrag);
+            U.Call(inventory, "TryRemoveItemServer", itemId, 1);
+            U.Call(bridge, "SetEquipmentStateServer", originalEquipmentState);
+            U.Call(bridge, "ApplyEquipmentState", originalEquipmentState);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_EquipmentVisual_OfflineHotbarSelectEquipAndClear()
     {
         Type weaponType = U.GameType("WeaponData");
