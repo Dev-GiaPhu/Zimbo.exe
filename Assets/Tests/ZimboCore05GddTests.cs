@@ -277,6 +277,36 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AimDebug_CoversDirectionAndReportFormattingHelpers()
+    {
+        Type type = U.GameType("ZimboAimDebug");
+        Assert.AreEqual("Right", U.Call(type, "GetDirectionFromAim", Vector3.right));
+        Assert.AreEqual("Left", U.Call(type, "GetDirectionFromAim", Vector3.left));
+        Assert.AreEqual("Up", U.Call(type, "GetDirectionFromAim", Vector3.forward));
+        Assert.AreEqual("Down", U.Call(type, "GetDirectionFromAim", Vector3.back));
+        Assert.AreEqual("Left", U.Call(type, "GetDirectionFromSpriteName", "Hero_Side-Left_00"));
+        Assert.AreEqual("Right", U.Call(type, "GetDirectionFromSpriteName", "Hero_Side_00"));
+        Assert.AreEqual("Up", U.Call(type, "GetDirectionFromSpriteName", "Hero_Up_00"));
+        Assert.AreEqual("Down", U.Call(type, "GetDirectionFromSpriteName", "Hero_Down_00"));
+        Assert.AreEqual("Unknown", U.Call(type, "GetDirectionFromSpriteName", "unknown"));
+        Assert.AreEqual(0f, U.Call(type, "GetSpriteCenterAngle", "Right"));
+        Assert.AreEqual(90f, U.Call(type, "GetSpriteCenterAngle", "Up"));
+        Assert.AreEqual(180f, U.Call(type, "GetSpriteCenterAngle", "Left"));
+        Assert.AreEqual(-90f, U.Call(type, "GetSpriteCenterAngle", "other"));
+        Assert.AreEqual(Vector3.zero, U.Call(type, "FlatNormalized", Vector3.zero));
+        Assert.AreEqual(Vector3.right, U.Call(type, "FlatNormalized", new Vector3(2f, 7f, 0f)));
+        Assert.AreEqual(0f, U.Call(type, "WorldAngle", Vector3.zero));
+        Assert.AreEqual(90f, Convert.ToSingle(U.Call(type, "WorldAngle", Vector3.forward)), 0.001f);
+        Assert.AreEqual(0f, U.Call(type, "SignedAngleXZ", Vector3.zero, Vector3.right));
+        Assert.AreEqual(-90f, Convert.ToSingle(U.Call(type, "SignedAngleXZ", Vector3.right, Vector3.forward)), 0.001f);
+        Assert.AreEqual("1.2500", U.Call(type, "F", 1.25f));
+        Assert.AreEqual("1.0000;2.0000;3.0000", U.Call(type, "Vec3", new Vector3(1f, 2f, 3f)));
+        Assert.AreEqual("0.0000;0.0000;0.0000;1.0000", U.Call(type, "Quat", Quaternion.identity));
+        Assert.AreEqual("\"a,\"\"b\"\"\"", U.Call(type, "Csv", "a,\"b\""));
+        Assert.AreEqual("\"\"", U.Call(type, "Csv", new object[] { null }));
+    }
+
+    [Test]
     public void CORE05_PlayerIndicator_PlacesVisibleEdgeAndBehindTargets()
     {
         Type indicatorType = U.GameType("ZimboPlayerIndicatorHUD");
