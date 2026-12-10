@@ -365,6 +365,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsTrue((bool)U.Get(bootstrap, "reconnectPending"));
             Assert.IsTrue((bool)U.Get(bootstrap, "IsReconnectPending"));
 
+            // A scheduled reconnect must wait for its unscaled-time deadline.
+            U.Set(bootstrap, "reconnectAttempts", 0);
+            U.Set(bootstrap, "nextReconnectTime", Time.unscaledTime + 60f);
+            U.Call(bootstrap, "Update");
+            Assert.IsTrue((bool)U.Get(bootstrap, "reconnectPending"));
+            Assert.AreEqual(0, U.Get(bootstrap, "reconnectAttempts"));
+
             U.Set(bootstrap, "reconnectAttempts", U.Get(bootstrap, "maxReconnectAttempts"));
             U.Set(bootstrap, "nextReconnectTime", Time.unscaledTime - 1f);
             LogAssert.Expect(LogType.Warning,
