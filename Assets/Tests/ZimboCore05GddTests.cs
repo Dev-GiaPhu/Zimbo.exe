@@ -6,6 +6,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Unity.Collections;
 using Unity.Netcode;
 using U = ZimboAutoTestUtil;
@@ -417,6 +418,53 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 removeKeyboard.Invoke(null, new[] { testKeyboard });
             U.Set(overlayType, "visible", originalVisible);
             U.Set(overlayType, "toggledFrame", originalFrame);
+        }
+    }
+
+    [Test]
+    public void CORE05_InventorySlot_InitializeMigratesLegacyVisualsAndLabels()
+    {
+        Type slotType = U.GameType("ZimboInventorySlotView");
+        Type tmpType = Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro");
+        GameObject root = new GameObject("Inventory slot initialize coverage",
+            typeof(RectTransform), typeof(Image));
+        GameObject legacySelection = new GameObject("Legacy selection visual");
+        GameObject nameRoot = new GameObject("Legacy item name", typeof(RectTransform));
+        GameObject numberRoot = new GameObject("Hotbar slot number", typeof(RectTransform));
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), Vector2.one * 0.5f);
+        try
+        {
+            Image background = root.GetComponent<Image>();
+            background.sprite = sprite;
+            Component itemName = nameRoot.AddComponent(tmpType);
+            Component slotNumber = numberRoot.AddComponent(tmpType);
+            itemName.GetType().GetProperty("text").SetValue(itemName, "Old name");
+            slotNumber.GetType().GetProperty("text").SetValue(slotNumber, "Old number");
+            Component slot = root.AddComponent(slotType);
+            U.Set(slot, "slotBackground", null);
+            U.Set(slot, "normalSprite", null);
+            U.Set(slot, "selectionVisual", legacySelection);
+            U.Set(slot, "itemNameText", itemName);
+            U.Set(slot, "slotNumberText", slotNumber);
+
+            U.Call(slot, "Initialize", null, true, 2);
+
+            Assert.AreSame(background, U.Get(slot, "slotBackground"));
+            Assert.AreSame(sprite, U.Get(slot, "normalSprite"));
+            Assert.IsFalse(legacySelection.activeSelf);
+            Assert.AreEqual(string.Empty, U.Get(itemName, "text"));
+            Assert.IsFalse((bool)U.Get(itemName, "enabled"));
+            Assert.AreEqual("3", U.Get(slotNumber, "text"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(legacySelection);
+            UnityEngine.Object.DestroyImmediate(nameRoot);
+            UnityEngine.Object.DestroyImmediate(numberRoot);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
         }
     }
 
