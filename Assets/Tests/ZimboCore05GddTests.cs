@@ -55,6 +55,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         object Static(string method, params object[] args) =>
             type.GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
 
+        var root = new GameObject("Unequipped server combat guard");
+        root.SetActive(false);
+        try
+        {
+            Component combat = root.AddComponent(type);
+            Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                "Combat without a network equipment bridge cannot resolve a server weapon.");
+            Component bridge = root.AddComponent(U.GameType("ZimboOnlineEquipmentBridge"));
+            U.Set(combat, "equipmentBridge", bridge);
+            Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                "An unequipped network state must not select an authoritative weapon.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
         Assert.AreEqual(Vector3.right, Static("GetSpreadDirection", Vector3.right, 0f, new System.Random(3)));
         Vector3 spread = (Vector3)Static("GetSpreadDirection", Vector3.forward, 8f, new System.Random(17));
         Assert.AreEqual(1f, spread.magnitude, 0.001f);
