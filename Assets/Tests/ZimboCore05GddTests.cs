@@ -6968,6 +6968,25 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             object[] missingTransform = { source, Vector3.zero, Vector3.zero };
             Assert.IsFalse((bool)prepare.Invoke(item, missingTransform));
             Assert.AreEqual(source, (Vector3)missingTransform[1]);
+
+            root.AddComponent(U.GameType("Unity.Netcode.Components.NetworkTransform"));
+            U.Set(item, "logWorldItem", true);
+            GameObject blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            blocker.transform.position = source + Vector3.up;
+            blocker.transform.localScale = Vector3.one;
+            Physics.SyncTransforms();
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Vị trí bắt đầu.*bị vật cản"));
+            object[] blockedLaunch = { source, Vector3.zero, Vector3.zero };
+            Assert.IsFalse((bool)prepare.Invoke(item, blockedLaunch));
+            Assert.AreEqual(source + Vector3.up, (Vector3)blockedLaunch[1]);
+
+            UnityEngine.Object.DestroyImmediate(blocker);
+            Physics.SyncTransforms();
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Không tìm thấy.*mặt đất hợp lệ"));
+            object[] unsupportedLaunch = { source, Vector3.zero, Vector3.zero };
+            Assert.IsFalse((bool)prepare.Invoke(item, unsupportedLaunch));
         }
         finally
         {
