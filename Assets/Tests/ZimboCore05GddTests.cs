@@ -3786,6 +3786,39 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsNotNull(serverWeapon,
                 "Authoritative combat resolves the weapon when the selected hotbar item and visuals agree.");
             Assert.AreSame(U.Get(U.Get(combat, "weaponVisual"), "EquippedWeapon"), serverWeapon);
+            object originalActiveWeapon = U.Get(combat, "activeWeapon");
+            object originalPendingWeapon = U.Get(combat, "pendingWeapon");
+            object originalPendingAttack = U.Get(combat, "hasPendingAttack");
+            try
+            {
+                U.Set(combat, "activeWeapon", serverWeapon);
+                U.Set(combat, "pendingWeapon", null);
+                U.Set(combat, "hasPendingAttack", true);
+                U.Call(combat, "LateUpdate");
+                Assert.IsFalse((bool)U.Get(combat, "hasPendingAttack"),
+                    "A missing queued weapon must cancel the pending server attack.");
+
+                U.Set(combat, "activeWeapon", null);
+                U.Set(combat, "pendingWeapon", serverWeapon);
+                U.Set(combat, "hasPendingAttack", true);
+                U.Call(combat, "LateUpdate");
+                Assert.IsFalse((bool)U.Get(combat, "hasPendingAttack"),
+                    "A weapon changed after input acceptance must cancel the pending attack.");
+
+                U.Set(combat, "activeWeapon", serverWeapon);
+                U.Set(bridge, "serverDragActive", true);
+                U.Set(combat, "hasPendingAttack", true);
+                U.Call(combat, "LateUpdate");
+                Assert.IsFalse((bool)U.Get(combat, "hasPendingAttack"),
+                    "A drag that starts before LateUpdate must invalidate a queued attack.");
+            }
+            finally
+            {
+                U.Set(combat, "activeWeapon", originalActiveWeapon);
+                U.Set(combat, "pendingWeapon", originalPendingWeapon);
+                U.Set(combat, "hasPendingAttack", originalPendingAttack);
+                U.Set(bridge, "serverDragActive", false);
+            }
 
             Component equipment = U.Get(combat, "equipment") as Component;
             Behaviour visual = U.Get(combat, "weaponVisual") as Behaviour;
