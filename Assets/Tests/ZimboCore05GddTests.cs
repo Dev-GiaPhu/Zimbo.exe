@@ -5608,6 +5608,44 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_Sfx_SynthesizesEveryKindWithFiniteBoundedSamples()
+    {
+        Type sfx = U.GameType("ZimboSfx");
+        Type kindType = U.GameType("ZimboSfx+Kind");
+        Array kinds = Enum.GetValues(kindType);
+        try
+        {
+            foreach (object kind in kinds)
+            {
+                float[] samples = U.Call(sfx, "Synthesize", kind) as float[];
+                Assert.IsNotNull(samples, kind.ToString());
+                Assert.Greater(samples.Length, 1, kind + " should have an audible duration.");
+                bool audible = false;
+                for (int i = 0; i < samples.Length; i++)
+                {
+                    Assert.IsFalse(float.IsNaN(samples[i]) || float.IsInfinity(samples[i]),
+                        kind + " contains a non-finite sample at " + i);
+                    Assert.LessOrEqual(Mathf.Abs(samples[i]), 1f,
+                        kind + " exceeds the normalized audio range at " + i);
+                    audible |= Mathf.Abs(samples[i]) > 0.00001f;
+                }
+                Assert.IsTrue(audible, kind + " should not synthesize silence.");
+                Assert.Greater((float)U.Call(sfx, "BaseGain", kind), 0f,
+                    kind + " should have a positive mix gain.");
+            }
+
+            Assert.AreEqual(1, ((float[])U.Call(sfx, "Buffer", 0f)).Length,
+                "Degenerate sample duration must still produce a safe buffer.");
+            Assert.AreEqual(1, ((float[])U.Call(sfx, "Buffer", -1f)).Length,
+                "Negative sample duration must not request a negative allocation.");
+        }
+        finally
+        {
+            U.Call(sfx, "CancelDelayed", 0);
+        }
+    }
+
+    [Test]
     public void CORE05_Sfx_DelayedOwnerDuocThayTheVaHuyDung()
     {
         Type sfx = U.GameType("ZimboSfx");
