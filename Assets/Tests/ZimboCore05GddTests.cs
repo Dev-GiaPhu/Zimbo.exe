@@ -1137,6 +1137,60 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AxeCombat_MeleeDamageHonorsHealthRangeAngleAndHitKey()
+    {
+        GameObject axeRoot = new GameObject("Axe melee damage coverage");
+        GameObject playerRoot = new GameObject("Axe target health coverage");
+        axeRoot.SetActive(false);
+        playerRoot.SetActive(false);
+        Component axe = axeRoot.AddComponent(U.GameType("ZimboAxeCombat"));
+        Component health = playerRoot.AddComponent(U.GameType("ZimboPlayerHealth"));
+        try
+        {
+            U.Set(axe, "meleeRange", 2f);
+            U.Set(axe, "meleeAngle", 90f);
+            U.Set(axe, "meleeDamage", 10f);
+            U.Set(axe, "lockedDirection", Vector3.forward);
+            U.Set(axe, "currentHitKey", "axe-melee-test-hit");
+            U.Set(axe, "attackTarget", playerRoot.transform);
+            U.Set(axe, "attackTargetHealth", health);
+            U.Call(axe, "ApplyMeleeDamage");
+            Assert.AreEqual(0f, U.Get(health, "CurrentHealth"),
+                "An uninitialized target cannot receive Axe damage.");
+
+            U.Call(health, "InitializeForNewWorld");
+            playerRoot.transform.position = Vector3.forward * 3f;
+            U.Call(axe, "ApplyMeleeDamage");
+            Assert.AreEqual(100f, U.Get(health, "CurrentHealth"),
+                "A target outside melee reach must not be hit.");
+
+            playerRoot.transform.position = Vector3.right;
+            U.Call(axe, "ApplyMeleeDamage");
+            Assert.AreEqual(100f, U.Get(health, "CurrentHealth"),
+                "A target outside the locked attack arc must not be hit.");
+
+            playerRoot.transform.position = Vector3.forward;
+            U.Call(axe, "ApplyMeleeDamage");
+            Assert.AreEqual(90f, U.Get(health, "CurrentHealth"));
+            U.Call(axe, "ApplyMeleeDamage");
+            Assert.AreEqual(90f, U.Get(health, "CurrentHealth"),
+                "The same melee hit key must never damage twice.");
+
+            U.Set(axe, "attackTargetHealth", null);
+            U.Call(axe, "ApplyMeleeDamage");
+            U.Set(axe, "attackTarget", null);
+            U.Set(axe, "attackTargetHealth", health);
+            U.Call(axe, "ApplyMeleeDamage");
+            Assert.AreEqual(90f, U.Get(health, "CurrentHealth"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(axeRoot);
+            UnityEngine.Object.DestroyImmediate(playerRoot);
+        }
+    }
+
+    [Test]
     public void CORE05_AxeCombat_ValidatesTuningAndNormalizesDamageAndDirection()
     {
         Type axeType = U.GameType("ZimboAxeCombat");
