@@ -7607,6 +7607,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             .Select(definition => (string)U.Get(definition, "ItemId"))
             .First();
         int oldBudget = (int)U.Get(store, "maxRestoresPerPass");
+        object originalChunkManager = U.Get(store, "chunkManager");
         string distantId = "drop:" + Guid.NewGuid().ToString("N");
         string restoreA = "drop:" + Guid.NewGuid().ToString("N");
         string restoreB = "drop:" + Guid.NewGuid().ToString("N");
@@ -7630,6 +7631,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "The Host spawn chunk must be available for restore coverage.");
             Assert.IsFalse((bool)U.Call(store, "IsChunkLoaded", new Vector3(4321f, 0f, 4321f)),
                 "The far test location must be outside the Host's loaded chunks.");
+            Assert.IsFalse((bool)U.Call(store, "IsChunkLoaded", new Vector3(float.NaN, 0f, 0f)),
+                "Non-finite coordinates cannot belong to a loaded Chunk.");
+            U.Set(store, "chunkManager", null);
+            Assert.IsFalse((bool)U.Call(store, "IsChunkLoaded", loadedPosition),
+                "Without a ChunkManager, no World Item may be classified as loaded.");
+            U.Set(store, "chunkManager", originalChunkManager);
 
             records[distantId] = MakeEntry(distantId, loadedPosition + Vector3.up * 0.5f);
             movingDrop = U.Call(itemType, "SpawnServer", prefab, itemId, 2,
@@ -7674,6 +7681,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             if (movingDrop && (bool)U.Get(U.Get(movingDrop, "NetworkObject"), "IsSpawned"))
                 U.Call(U.Get(movingDrop, "NetworkObject"), "Despawn", true);
             U.Set(store, "maxRestoresPerPass", oldBudget);
+            U.Set(store, "chunkManager", originalChunkManager);
             U.Call(store, "ApplyWorldState", originalState);
         }
     }
