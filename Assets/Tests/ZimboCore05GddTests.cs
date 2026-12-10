@@ -3793,6 +3793,96 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_WorldItem_SweepsAndRejectsBlockedOrInvalidDropPositions()
+    {
+        GameObject root = new GameObject("World item collision query coverage");
+        GameObject blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject fartherBlocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject character = new GameObject("Non-environment character controller");
+        Component item = root.AddComponent(U.GameType("ZimboWorldItem"));
+        Vector3 origin = new Vector3(20000f, 20f, 20000f);
+        try
+        {
+            U.Set(item, "dropCollisionRadius", 0.1f);
+            U.Set(item, "dropCollisionLayers", (LayerMask)~0);
+            blocker.transform.position = origin + Vector3.right * 2f;
+            blocker.transform.localScale = Vector3.one * 0.5f;
+            fartherBlocker.transform.position = origin + Vector3.right * 3.5f;
+            fartherBlocker.transform.localScale = Vector3.one * 0.5f;
+            character.transform.position = origin + Vector3.right;
+            character.AddComponent<CharacterController>();
+            Physics.SyncTransforms();
+
+            Assert.IsTrue((bool)U.Call(item, "IsPositionClear", origin),
+                "An unobstructed destination should be accepted.");
+            Assert.IsFalse((bool)U.Call(item, "IsPositionClear", new Vector3(float.NaN, 0f, 0f)),
+                "Non-finite destinations must be rejected before physics queries.");
+            Assert.IsTrue((bool)U.Call(item, "IsPositionClear", character.transform.position),
+                "Character controllers must not count as static drop obstructions.");
+            Assert.IsFalse((bool)U.Call(item, "IsPositionClear", blocker.transform.position),
+                "A destination overlapping solid environment geometry must be rejected.");
+
+            MethodInfo sweep = U.FindMethod(item.GetType(), "TrySweep", 4);
+            object[] args = { origin, Vector3.right, 5f, default(RaycastHit) };
+            Assert.IsTrue((bool)sweep.Invoke(item, args),
+                "A valid sphere sweep should report the obstacle along its path.");
+            Assert.Less(((RaycastHit)args[3]).distance, 5f);
+            Assert.AreEqual(blocker.transform.position.x - origin.x - 0.25f,
+                ((RaycastHit)args[3]).distance, 0.12f,
+                "The sweep must ignore the character and select the nearest environment hit.");
+
+            MethodInfo selectHit = U.FindMethod(item.GetType(), "TrySelectNearestSweepHit", 2);
+            RaycastHit validHit = (RaycastHit)args[3];
+            RaycastHit fartherHit = validHit;
+            fartherHit.distance += 0.5f;
+            object[] selectArgs = { new[] { fartherHit, validHit }, default(RaycastHit) };
+            Assert.IsTrue((bool)selectHit.Invoke(item, selectArgs));
+            Assert.AreEqual(validHit.distance, ((RaycastHit)selectArgs[1]).distance, 0.001f,
+                "Among multiple surfaces, the nearest valid hit must win.");
+
+            RaycastHit invalidSweepHit = validHit;
+            invalidSweepHit.distance = float.NaN;
+            selectArgs = new object[] { new[] { invalidSweepHit, validHit }, default(RaycastHit) };
+            Assert.IsTrue((bool)selectHit.Invoke(item, selectArgs),
+                "An invalid hit must be skipped while a later valid hit is retained.");
+            selectArgs = new object[] { new[] { invalidSweepHit }, default(RaycastHit) };
+            Assert.IsFalse((bool)selectHit.Invoke(item, selectArgs));
+            selectArgs = new object[] { Array.Empty<RaycastHit>(), default(RaycastHit) };
+            Assert.IsFalse((bool)selectHit.Invoke(item, selectArgs));
+
+            MethodInfo validateHit = U.FindMethod(item.GetType(), "IsValidSweepHit", 1);
+            Assert.IsTrue((bool)validateHit.Invoke(null, new object[] { validHit }));
+            Assert.IsFalse((bool)validateHit.Invoke(null, new object[] { default(RaycastHit) }),
+                "A hit without a surface normal must be rejected.");
+            RaycastHit nonFiniteHit = validHit;
+            nonFiniteHit.distance = float.NaN;
+            Assert.IsFalse((bool)validateHit.Invoke(null, new object[] { nonFiniteHit }),
+                "A hit with a non-finite distance must be rejected.");
+            RaycastHit negativeHit = validHit;
+            negativeHit.distance = -1f;
+            Assert.IsFalse((bool)validateHit.Invoke(null, new object[] { negativeHit }),
+                "A negative hit distance must be rejected.");
+
+            args = new object[] { new Vector3(float.NaN, 0f, 0f), Vector3.right, 5f, default(RaycastHit) };
+            Assert.IsFalse((bool)sweep.Invoke(item, args),
+                "Non-finite origins must be rejected before querying physics.");
+            args = new object[] { origin, Vector3.zero, 5f, default(RaycastHit) };
+            Assert.IsFalse((bool)sweep.Invoke(item, args),
+                "A zero-length direction cannot form a sweep.");
+            args = new object[] { origin, Vector3.right, -1f, default(RaycastHit) };
+            Assert.IsFalse((bool)sweep.Invoke(item, args),
+                "A non-positive sweep distance cannot form a sweep.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(blocker);
+            UnityEngine.Object.DestroyImmediate(fartherBlocker);
+            UnityEngine.Object.DestroyImmediate(character);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_InventoryUI_MoDongChanCombatInputChoInventoryChu()
     {
@@ -4422,6 +4512,25 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "Ghi lần hai phải giữ bản Save hợp lệ trước đó.");
             StringAssert.Contains("first write", System.IO.File.ReadAllText(backup));
 
+            System.IO.File.WriteAllText(primary, "corrupt primary");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Save\\] (Document null|Không đọc được file)"));
+            U.Call(save, "WriteDocument", document);
+            StringAssert.Contains("second write", System.IO.File.ReadAllText(primary),
+                "A valid document must replace the corrupt primary.");
+            StringAssert.Contains("first write", System.IO.File.ReadAllText(backup),
+                "Recovering a corrupt primary must preserve the known-good backup.");
+            Assert.AreEqual(1, System.IO.Directory.GetFiles(testDirectory, id + ".json.corrupt-*").Length,
+                "The rejected primary should be retained for diagnosis.");
+
+            System.IO.File.Delete(backup);
+            System.IO.File.WriteAllText(primary, "corrupt primary without backup");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Save\\] (Document null|Không đọc được file)"));
+            U.Call(save, "WriteDocument", document);
+            StringAssert.Contains("second write", System.IO.File.ReadAllText(backup),
+                "When no backup exists, recovery should seed it from the new valid primary.");
+
             object invalidDocument = Activator.CreateInstance(documentType);
             U.Set(invalidDocument, "worldId", id);
             U.Set(invalidDocument, "worldName", "invalid seed");
@@ -4622,6 +4731,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsNotNull(save);
         string originalId = (string)U.Get(save, "WorldId");
         string originalDirectory = (string)U.Get(save, "worldsDirectory");
+        Component worldTime = UnityEngine.Object.FindFirstObjectByType(U.GameType("ZimboWorldTime")) as Component;
+        string worldTimeKey = (string)U.Get(worldTime, "SaveKey");
+        System.Collections.IDictionary storedStates = U.Get(save, "storedStates") as System.Collections.IDictionary;
+        string originalWorldTimeState = storedStates[worldTimeKey] as string;
         object originalBlocked = U.Get(save, "saveBlocked");
         object originalSwitching = U.Get(save, "isSwitchingWorld");
         string testDirectory = System.IO.Path.Combine(
@@ -4659,6 +4772,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "{\"version\":1,\"worldId\":\"" + badId + "\",\"worldSeed\":5," +
                 "\"entries\":[{\"key\":\"core.world-time\",\"json\":\"bad-state\"}]}");
 
+            storedStates.Remove(worldTimeKey);
+
             UnityEngine.TestTools.LogAssert.Expect(
                 LogType.Error,
                 new System.Text.RegularExpressions.Regex("\\[Zimbo Save\\] Chuyển World thất bại"));
@@ -4667,9 +4782,17 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(originalId, U.Get(save, "WorldId"));
             Assert.IsTrue((bool)U.Get(save, "IsReady"),
                 "Rollback thành công phải giữ SaveSystem hoạt động.");
+            U.Call(worldTime, "ApplyWorldState", originalWorldTimeState);
+            storedStates[worldTimeKey] = originalWorldTimeState;
         }
         finally
         {
+            if (worldTime && !storedStates.Contains(worldTimeKey))
+            {
+                U.Call(worldTime, "ApplyWorldState", originalWorldTimeState);
+                storedStates[worldTimeKey] = originalWorldTimeState;
+            }
+
             if ((string)U.Get(save, "WorldId") != originalId &&
                 System.IO.Directory.Exists(testDirectory))
             {

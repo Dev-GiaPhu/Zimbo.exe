@@ -1760,6 +1760,21 @@ public sealed class ZimboWorldItem : NetworkBehaviour
                 QueryTriggerInteraction.Ignore
             );
 
+        return TrySelectNearestSweepHit(
+            hits,
+            out nearestHit
+        );
+    }
+
+    private bool TrySelectNearestSweepHit(
+        RaycastHit[] hits,
+        out RaycastHit nearestHit)
+    {
+        nearestHit = default;
+
+        if (hits == null || hits.Length == 0)
+            return false;
+
         bool found = false;
 
         float nearestDistance =
@@ -1773,10 +1788,7 @@ public sealed class ZimboWorldItem : NetworkBehaviour
                 continue;
             }
 
-            if (!IsFinite(hit.distance) ||
-                !IsFinite(hit.normal) ||
-                hit.distance < 0f ||
-                hit.normal.sqrMagnitude <= 0f)
+            if (!IsValidSweepHit(hit))
             {
                 continue;
             }
@@ -1793,6 +1805,14 @@ public sealed class ZimboWorldItem : NetworkBehaviour
         }
 
         return found;
+    }
+
+    private static bool IsValidSweepHit(RaycastHit hit)
+    {
+        return IsFinite(hit.distance) &&
+               IsFinite(hit.normal) &&
+               hit.distance >= 0f &&
+               hit.normal.sqrMagnitude > 0f;
     }
 
     // ==================================================
