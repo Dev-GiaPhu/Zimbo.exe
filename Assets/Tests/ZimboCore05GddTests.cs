@@ -8142,6 +8142,20 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Component store = U.Get(storeType, "Instance") as Component;
         Assert.IsNotNull(inventory, "The Host player prefab should have an Online Inventory.");
         Assert.IsNotNull(store);
+
+        GameObject duplicateStoreRoot = new GameObject("Duplicate inventory store coverage");
+        try
+        {
+            LogAssert.Expect(LogType.Error, "[Zimbo Inventory Save] Trùng Inventory Store.");
+            Component duplicateStore = duplicateStoreRoot.AddComponent(storeType);
+            Assert.IsFalse(((Behaviour)duplicateStore).enabled);
+            Assert.AreSame(store, U.Get(storeType, "Instance"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(duplicateStoreRoot);
+        }
+
         Assert.IsTrue((bool)U.Get(inventory, "IsSpawned"));
         Assert.IsTrue((bool)U.Get(inventory, "IsServer"));
         Assert.IsTrue((bool)U.Get(U.Get(inventory, "Database"), "IsValid"));
@@ -8225,8 +8239,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreSame(invalidSavedInventory, savedInventories[token]);
             savedInventories.Remove(token);
 
+            U.Set(store, "logInventoryStore", true);
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Inventory Save\\] Player "));
             Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory));
             bound = true;
+            U.Set(store, "logInventoryStore", false);
             Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
             Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory),
                 "Binding an already active token/inventory pair is idempotent.");
@@ -8249,11 +8267,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             bound = true;
             Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
             U.Set(store, "logInventoryStore", true);
+            U.Set(store, "saveOnPlayerDisconnect", true);
+            object saveSystem = U.Get(store, "saveSystem");
+            bool originalSwitching = (bool)U.Get(saveSystem, "isSwitchingWorld");
+            U.Set(saveSystem, "isSwitchingWorld", true);
+            LogAssert.Expect(LogType.Warning,
+                "[Zimbo Inventory Save] Chưa ghi được World khi disconnect. " +
+                "Snapshot vẫn được giữ trong bộ nhớ.");
             LogAssert.Expect(LogType.Log,
                 "[Zimbo Inventory Save] Đã kết thúc phiên Inventory.");
-            U.Call(store, "UnbindPlayer", token, inventory);
+            try
+            {
+                U.Call(store, "UnbindPlayer", token, inventory);
+            }
+            finally
+            {
+                U.Set(saveSystem, "isSwitchingWorld", originalSwitching);
+            }
             bound = false;
             U.Set(store, "logInventoryStore", false);
+
+            U.Call(store, "OnDisable");
+            Assert.IsFalse((bool)U.Get(store, "registered"));
+            Assert.IsTrue((bool)U.Call(store, "TryRegister"),
+                "An active store should re-register after disable cleanup.");
         }
         finally
         {
