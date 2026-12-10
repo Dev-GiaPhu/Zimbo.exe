@@ -1093,6 +1093,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject runtimePlayer = new GameObject("Runtime player cleanup coverage");
         runtimePlayer.AddComponent(U.GameType("ZimboOnlinePlayerBridge"));
         Component bridge = runtimePlayer.GetComponent(U.GameType("ZimboOnlinePlayerBridge"));
+        System.Collections.IEnumerator registration = U.Call(bridge,
+            "RegisterSessionAfterSpawn") as System.Collections.IEnumerator;
+        Assert.IsTrue(registration.MoveNext());
+        Assert.IsFalse(registration.MoveNext(),
+            "A despawned or non-owner bridge must not register a session token.");
         System.Collections.IEnumerator cleanup = U.Call(bridge,
             "CleanupRuntimePlayerAfterDespawn") as System.Collections.IEnumerator;
         Assert.IsNotNull(cleanup);
