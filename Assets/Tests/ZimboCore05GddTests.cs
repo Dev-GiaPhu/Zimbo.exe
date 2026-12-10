@@ -1137,6 +1137,63 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AxeCombat_ValidatesTuningAndNormalizesDamageAndDirection()
+    {
+        Type axeType = U.GameType("ZimboAxeCombat");
+        GameObject root = new GameObject("Axe combat tuning coverage");
+        root.SetActive(false);
+        Component axe = root.AddComponent(axeType);
+        try
+        {
+            string[] nonNegative = { "throwRange", "minimumThrowDistance", "throwCooldown",
+                "throwDamage", "throwSpawnHeight", "throwSpawnForward", "throwTargetHeight",
+                "meleeRange", "meleeDamage", "meleeCooldown", "pickupHeightTolerance",
+                "retreatDistance", "waitAfterPickup" };
+            string[] positive = { "throwAnimationFPS", "projectileSpeed", "projectileMaxDistance",
+                "projectileGravity", "axeLandedLifetime", "projectileFlyingFPS",
+                "projectileLandingFPS", "meleeAnimationFPS", "pickupDistance",
+                "retrieveMoveSpeed", "retrieveTimeout", "takingAxeFPS", "retreatMoveSpeed",
+                "retreatTimeout", "noAxeMovementFPS", "noAxeDeathFPS" };
+            foreach (string field in nonNegative) U.Set(axe, field, -1f);
+            foreach (string field in positive) U.Set(axe, field, 0f);
+            U.Set(axe, "projectileRadius", 0f);
+            U.Set(axe, "retrieveRepathInterval", 0f);
+            U.Set(axe, "meleeAngle", 500f);
+            U.Set(axe, "throwReleaseFrame", 0);
+            U.Set(axe, "meleeDamageFrame", 0);
+            U.Call(axe, "OnValidate");
+            foreach (string field in nonNegative) Assert.AreEqual(0f, U.Get(axe, field), field);
+            foreach (string field in positive) Assert.Greater((float)U.Get(axe, field), 0f, field);
+            Assert.AreEqual(0.01f, U.Get(axe, "projectileRadius"));
+            Assert.AreEqual(0.05f, U.Get(axe, "retrieveRepathInterval"));
+            Assert.AreEqual(360f, U.Get(axe, "meleeAngle"));
+            Assert.AreEqual(1, U.Get(axe, "throwReleaseFrame"));
+            Assert.AreEqual(1, U.Get(axe, "meleeDamageFrame"));
+
+            U.Set(axe, "meleeDamage", 8f);
+            U.Set(axe, "throwDamage", 12f);
+            U.Call(axe, "ApplyDamageMultiplier", -2f);
+            Assert.AreEqual(0f, U.Get(axe, "meleeDamage"));
+            Assert.AreEqual(0f, U.Get(axe, "ThrowDamage"));
+            U.Set(axe, "meleeDamage", 8f);
+            U.Set(axe, "throwDamage", 12f);
+            U.Call(axe, "ApplyDamageMultiplier", 1.5f);
+            Assert.AreEqual(12f, U.Get(axe, "meleeDamage"));
+            Assert.AreEqual(18f, U.Get(axe, "ThrowDamage"));
+
+            Assert.AreEqual("Right", U.Call(axeType, "DirectionFromVector", new Vector3(3f, 8f, 2f)));
+            Assert.AreEqual("Left", U.Call(axeType, "DirectionFromVector", new Vector3(-3f, 0f, 2f)));
+            Assert.AreEqual("Up", U.Call(axeType, "DirectionFromVector", new Vector3(1f, 0f, 2f)));
+            Assert.AreEqual("Down", U.Call(axeType, "DirectionFromVector", new Vector3(1f, 0f, -2f)));
+            Assert.AreEqual(new Vector3(2f, 0f, 3f), U.Call(axeType, "Flat", new Vector3(2f, 9f, 3f)));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_NearbySlotView_RefreshesAndRejectsInvalidPointerActions()
     {
         GameObject slotRoot = new GameObject("Nearby slot view coverage");
