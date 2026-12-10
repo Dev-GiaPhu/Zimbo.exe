@@ -13726,6 +13726,83 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_OfflineWeaponCombat_MeleeHonorsRangeArcAndDeduplicatesTargets()
+    {
+        Type combatType = U.GameType("ZimboWeaponCombat");
+        Type healthType = U.GameType("ZimboEnemyHealth");
+        Type weaponType = U.GameType("WeaponData");
+        GameObject combatRoot = new GameObject("Melee combat origin");
+        combatRoot.transform.position = new Vector3(100f, 0f, 100f);
+        combatRoot.SetActive(false);
+        Component combat = combatRoot.AddComponent(combatType);
+        ScriptableObject weapon = ScriptableObject.CreateInstance(weaponType);
+        U.Set(weapon, "meleeRange", 3f);
+        U.Set(weapon, "meleeDamage", 10f);
+        var targets = new List<GameObject>();
+
+        GameObject MakeTarget(string name, Vector3 position, bool hasHealth, bool addSecondCollider = false)
+        {
+            var target = new GameObject(name);
+            target.transform.position = combatRoot.transform.position + position;
+            target.AddComponent<CapsuleCollider>();
+            if (addSecondCollider)
+            {
+                GameObject second = new GameObject("Additional hit collider");
+                second.transform.SetParent(target.transform, false);
+                second.transform.localPosition = Vector3.zero;
+                second.AddComponent<SphereCollider>().radius = 0.4f;
+            }
+            if (hasHealth)
+                target.AddComponent(healthType);
+            targets.Add(target);
+            return target;
+        }
+
+        GameObject front = MakeTarget("Front enemy", new Vector3(0f, 0f, 1f), true, true);
+        Component frontHealth = front.GetComponent(healthType);
+        GameObject side = MakeTarget("Inside arc enemy", new Vector3(1f, 0f, 1f), true);
+        Component sideHealth = side.GetComponent(healthType);
+        GameObject rear = MakeTarget("Outside arc enemy", new Vector3(0f, 0f, -1f), true);
+        Component rearHealth = rear.GetComponent(healthType);
+        GameObject far = MakeTarget("Out of range enemy", new Vector3(0f, 0f, 5f), true);
+        Component farHealth = far.GetComponent(healthType);
+        MakeTarget("Collider without health", new Vector3(-0.5f, 0f, 0.8f), false);
+
+        try
+        {
+            Physics.SyncTransforms();
+            U.Set(weapon, "meleeDamage", 0f);
+            U.Call(combat, "PerformMeleeHit", weapon, Vector3.forward);
+            Assert.AreEqual(100f, U.Get(frontHealth, "CurrentHealth"),
+                "A zero-damage weapon must not apply melee damage.");
+
+            U.Set(weapon, "meleeDamage", 10f);
+            U.Call(combat, "PerformMeleeHit", weapon, Vector3.forward);
+            Assert.AreEqual(90f, U.Get(frontHealth, "CurrentHealth"),
+                "Multiple colliders belonging to one enemy must only deal one hit.");
+            Assert.AreEqual(90f, U.Get(sideHealth, "CurrentHealth"));
+            Assert.AreEqual(100f, U.Get(rearHealth, "CurrentHealth"),
+                "Targets behind the melee arc must not be hit.");
+            Assert.AreEqual(100f, U.Get(farHealth, "CurrentHealth"),
+                "Targets outside melee range must not be hit.");
+
+            U.Set(weapon, "meleeRange", -1f);
+            U.Call(combat, "PerformMeleeHit", weapon, Vector3.forward);
+            Assert.AreEqual(90f, U.Get(frontHealth, "CurrentHealth"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(combatRoot);
+            UnityEngine.Object.DestroyImmediate(weapon);
+            foreach (GameObject target in targets)
+            {
+                if (target)
+                    UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+    }
+
 }
 
 
