@@ -1037,6 +1037,50 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_OnlineWeaponCombat_MapsProjectileTypesAndEnableFlags()
+    {
+        Type combatType = U.GameType("ZimboOnlineWeaponCombat");
+        Type projectileType = U.GameType("ZimboProjectile");
+        Type weaponType = U.GameType("WeaponType");
+        GameObject combatObject = new GameObject("Weapon projectile mapping coverage");
+        combatObject.SetActive(false);
+        GameObject[] projectileObjects = new GameObject[3];
+        try
+        {
+            Component combat = combatObject.AddComponent(combatType);
+            string[] names = { "Pistol", "Rifle", "Shotgun" };
+            string[] fields = { "pistolProjectilePrefab", "akProjectilePrefab", "shotgunProjectilePrefab" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                projectileObjects[i] = new GameObject("Projectile " + names[i]);
+                projectileObjects[i].SetActive(false);
+                Component projectile = projectileObjects[i].AddComponent(projectileType);
+                U.Set(combat, fields[i], projectile);
+                object kind = Enum.Parse(weaponType, names[i]);
+                Assert.AreSame(projectile, U.Call(combat, "GetProjectilePrefab", kind));
+                Assert.IsTrue((bool)U.Call(combat, "ShouldSpawnProjectiles", kind));
+            }
+
+            U.Set(combat, "enableAKProjectiles", false);
+            U.Set(combat, "enablePistolProjectiles", false);
+            U.Set(combat, "enableShotgunProjectiles", false);
+            foreach (string name in names)
+                Assert.IsFalse((bool)U.Call(combat, "ShouldSpawnProjectiles", Enum.Parse(weaponType, name)));
+
+            object melee = Enum.Parse(weaponType, "Melee");
+            Assert.IsNull(U.Call(combat, "GetProjectilePrefab", melee));
+            Assert.IsFalse((bool)U.Call(combat, "ShouldSpawnProjectiles", melee));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(combatObject);
+            foreach (GameObject projectile in projectileObjects)
+                if (projectile)
+                    UnityEngine.Object.DestroyImmediate(projectile);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
     {
