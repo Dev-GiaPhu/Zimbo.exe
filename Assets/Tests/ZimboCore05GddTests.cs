@@ -6301,6 +6301,57 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_ProgressionHUD_UpdatesUpgradePanelForPendingCards()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component progression = player.GetComponent(U.GameType("ZimboOnlinePlayerProgression"));
+        Assert.IsNotNull(progression);
+
+        Type hudType = U.GameType("ZimboProgressionHUD");
+        GameObject hudRoot = new GameObject("Progression HUD panel update coverage");
+        Component hud = hudRoot.AddComponent(hudType);
+        object pendingVariable = U.Get(progression, "syncedPending");
+        object offerVariable = U.Get(progression, "syncedOffer");
+        object originalPending = U.Get(pendingVariable, "Value");
+        object originalOffer = U.Get(offerVariable, "Value");
+        PropertyInfo pendingValue = pendingVariable.GetType().GetProperty("Value");
+        PropertyInfo offerValue = offerVariable.GetType().GetProperty("Value");
+
+        try
+        {
+            U.Call(hud, "Bind", progression);
+            pendingValue.SetValue(pendingVariable, 0, null);
+            U.Call(hud, "SetOpen", false);
+            U.Call(hud, "UpdatePanel", 0.1f);
+            Assert.IsFalse((bool)U.Get(hud, "panelOpen"),
+                "The upgrade panel stays closed when there are no pending choices.");
+
+            pendingValue.SetValue(pendingVariable, 1, null);
+            offerValue.SetValue(offerVariable, new FixedString32Bytes("0"), null);
+            U.Call(hud, "SetOpen", true);
+            U.Call(hud, "UpdatePanel", 0.1f);
+            Assert.IsTrue((bool)U.Get(hud, "panelOpen"));
+            Assert.AreEqual(1, (U.Get(hud, "offer") as IList).Count,
+                "A new server offer should populate the displayed card slots.");
+            Assert.AreEqual("0|1", U.Get(hud, "lastOfferKey"));
+
+            pendingValue.SetValue(pendingVariable, 0, null);
+            U.Call(hud, "UpdatePanel", 0.1f);
+            Assert.IsFalse((bool)U.Get(hud, "panelOpen"),
+                "The panel closes when the last pending choice is consumed elsewhere.");
+        }
+        finally
+        {
+            U.Call(hud, "SetOpen", false);
+            U.Call(hud, "Bind", (object)null);
+            pendingValue.SetValue(pendingVariable, originalPending, null);
+            offerValue.SetValue(offerVariable, originalOffer, null);
+            UnityEngine.Object.DestroyImmediate(hudRoot);
+        }
+    }
+
     [Test]
     public void CORE05_WorldItem_ValidateStackAndItemDatabaseBeforeSpawn()
     {
