@@ -8044,6 +8044,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         try
         {
             U.Set(store, "logInventoryStore", false);
+            Assert.IsFalse((bool)U.Call(store, "TryRegister"),
+                "A non-singleton Inventory Store cannot register with the World Save.");
+            Assert.IsFalse((bool)U.Call(store, "BindPlayer", "invalid-token", null),
+                "A disconnected store cannot bind Player Inventory data.");
+            U.Call(store, "UnbindPlayer", "", null);
             object valid = MakeInventory();
             Assert.IsTrue((bool)U.Call(storeType, "IsValidToken", "00000000000000000000000000000001"));
             Assert.IsFalse((bool)U.Call(storeType, "IsValidToken", "invalid-token"));
