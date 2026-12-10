@@ -5529,6 +5529,34 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Type targeting = U.GameType("ZimboInteractionTargeting");
         Type stationType = U.GameType("ZimboCraftingStation");
         Type vendingType = U.GameType("ZimboVendingMachine");
+        Type storeType = U.GameType("ZimboOnlineStructureStore");
+        Type liveType = storeType.GetNestedType("Live", BindingFlags.NonPublic);
+        Type structureDataType = U.GameType("ZimboStructureNet");
+        Type defenseType = U.GameType("ZimboDefenseKind");
+        Component store = U.Call(storeType, "EnsureInstance") as Component;
+        Assert.IsNotNull(store);
+        System.Collections.IDictionary structures = U.Get(store, "structures") as System.Collections.IDictionary;
+        var originalStructures = new ArrayList();
+        foreach (System.Collections.DictionaryEntry entry in structures)
+            originalStructures.Add(entry);
+        object catalog = U.Get(store, "Catalog");
+        IEnumerable pieces = U.Get(catalog, "Pieces") as IEnumerable;
+        int gatePiece = -1;
+        int turretPiece = -1;
+        int bedPiece = -1;
+        int pieceIndex = 0;
+        foreach (object piece in pieces)
+        {
+            string defense = U.Get(piece, "defense").ToString();
+            if (gatePiece < 0 && (bool)U.Get(piece, "isGate")) gatePiece = pieceIndex;
+            if (turretPiece < 0 && defense == "Turret") turretPiece = pieceIndex;
+            if (bedPiece < 0 && defense == "Bed") bedPiece = pieceIndex;
+            pieceIndex++;
+        }
+        Assert.GreaterOrEqual(gatePiece, 0);
+        Assert.GreaterOrEqual(turretPiece, 0);
+        Assert.GreaterOrEqual(bedPiece, 0);
+        var injectedStructures = new List<GameObject>();
         Vector3 originalPosition = player.transform.position;
         System.Collections.IList nearbyItems = U.Get(pickup, "nearbyItems") as System.Collections.IList;
         var originalItems = new ArrayList(nearbyItems);
@@ -5564,6 +5592,46 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreSame(vending, U.Get(vendingTarget, "obj"));
 
             ((Behaviour)vending).enabled = false;
+
+            void AddLive(int id, int piece, string defense, bool isGate, Vector3 position)
+            {
+                object data = Activator.CreateInstance(structureDataType);
+                U.Set(data, "id", id);
+                U.Set(data, "piece", (byte)piece);
+                U.Set(data, "position", position);
+                GameObject instance = new GameObject("Interaction target structure " + id);
+                instance.transform.position = position;
+                injectedStructures.Add(instance);
+                object live = Activator.CreateInstance(liveType, true);
+                U.Set(live, "data", data);
+                U.Set(live, "instance", instance);
+                U.Set(live, "isGate", isGate);
+                U.Set(live, "defense", Enum.Parse(defenseType, defense));
+                structures.Add(id, live);
+            }
+
+            AddLive(900101, gatePiece, "None", true,
+                player.transform.position + Vector3.forward * 0.2f);
+            AddLive(900102, turretPiece, "Turret", false,
+                player.transform.position + Vector3.forward * 0.4f);
+            AddLive(900103, bedPiece, "Bed", false,
+                player.transform.position + Vector3.left * 2f);
+            object gateLive = structures[900101];
+            object turretLive = structures[900102];
+            object bedLive = structures[900103];
+
+            object gateTarget = U.Call(targeting, "Compute", pickup);
+            Assert.AreEqual("Gate", U.Get(gateTarget, "kind").ToString());
+            U.Set(gateLive, "isGate", false);
+            U.Set(bedLive, "defense", Enum.Parse(defenseType, "None"));
+            object turretTarget = U.Call(targeting, "Compute", pickup);
+            Assert.AreEqual("Turret", U.Get(turretTarget, "kind").ToString());
+            U.Set(turretLive, "defense", Enum.Parse(defenseType, "None"));
+            U.Set(bedLive, "defense", Enum.Parse(defenseType, "Bed"));
+            object bedTarget = U.Call(targeting, "Compute", pickup);
+            Assert.AreEqual("Bed", U.Get(bedTarget, "kind").ToString());
+
+            U.Set(bedLive, "defense", Enum.Parse(defenseType, "None"));
             object none = U.Call(targeting, "Compute", pickup);
             Assert.AreEqual("None", U.Get(none, "kind").ToString());
         }
@@ -5576,6 +5644,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(targeting, "cachedOwner", oldCachedOwner);
             U.Set(targeting, "cached", oldCached);
             U.Set(targeting, "cachedFrame", oldCachedFrame);
+            structures.Clear();
+            foreach (System.Collections.DictionaryEntry entry in originalStructures)
+                structures.Add(entry.Key, entry.Value);
+            foreach (GameObject instance in injectedStructures)
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
             UnityEngine.Object.DestroyImmediate(stationObject);
             UnityEngine.Object.DestroyImmediate(ghostObject);
             UnityEngine.Object.DestroyImmediate(vendingObject);
