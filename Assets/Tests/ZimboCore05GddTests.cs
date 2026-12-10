@@ -13898,6 +13898,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         completeRoot.AddComponent(bridgeType);
         GameObject spawnPointRoot = new GameObject("Test spawn point");
         spawnPointRoot.transform.position = new Vector3(100000f, 0f, 100000f);
+        GameObject validSpawnPointRoot = new GameObject("Valid test spawn point");
+        GameObject navMeshFloor = null;
+        UnityEngine.AI.NavMeshDataInstance navMeshInstance = default;
         GameObject retainedRoot = new GameObject("Unspawned reference cleanup");
         Component retainedNetworkObject = retainedRoot.AddComponent(networkObjectType);
 
@@ -13916,6 +13919,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(spawner, "OnDisable");
             Assert.IsNull(U.Get(spawner, "subscribedManager"));
 
+            U.Set(spawner, "networkManager", manager);
+            U.Set(spawner, "networkManager", null);
+            U.Call(spawner, "SpawnEnemyOnServer");
             U.Set(spawner, "networkManager", manager);
             LogAssert.Expect(LogType.Error,
                 new System.Text.RegularExpressions.Regex("Chưa gán Enemy Prefab"));
@@ -13938,6 +13944,60 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 new System.Text.RegularExpressions.Regex("Không tìm thấy NavMesh gần vị trí Spawn"));
             U.Call(spawner, "SpawnEnemyOnServer");
 
+            Type assetDatabaseType = U.GameType("UnityEditor.AssetDatabase");
+            MethodInfo loadAsset = assetDatabaseType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .First(method => method.Name == "LoadAssetAtPath" &&
+                                 method.IsGenericMethodDefinition &&
+                                 method.GetParameters().Length == 1);
+            GameObject enemyPrefab = loadAsset.MakeGenericMethod(typeof(GameObject))
+                .Invoke(null, new object[] {
+                    "Assets/_Project/Prefabs/Enemies/PF_ZimboSmall_Online.prefab"
+                }) as GameObject;
+            Assert.IsNotNull(enemyPrefab);
+            Component enemyNetworkPrefab = enemyPrefab.GetComponent(networkObjectType);
+            Assert.IsNotNull(enemyNetworkPrefab);
+            UnityEngine.AI.NavMeshAgent prefabAgent =
+                enemyPrefab.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            Assert.IsNotNull(prefabAgent);
+            Vector3 validPosition = new Vector3(30000f, 0f, 30000f);
+            navMeshFloor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            navMeshFloor.name = "Test spawner NavMesh floor";
+            navMeshFloor.transform.position = validPosition - Vector3.up * 0.1f;
+            navMeshFloor.transform.localScale = Vector3.one * 10f;
+            var source = new UnityEngine.AI.NavMeshBuildSource
+            {
+                shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh,
+                sourceObject = navMeshFloor.GetComponent<MeshFilter>().sharedMesh,
+                transform = navMeshFloor.transform.localToWorldMatrix,
+                area = 0
+            };
+            var settings = UnityEngine.AI.NavMesh.GetSettingsByID(prefabAgent.agentTypeID);
+            var bounds = new Bounds(validPosition, new Vector3(100f, 10f, 100f));
+            UnityEngine.AI.NavMeshData navMeshData =
+                UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(
+                    settings,
+                    new List<UnityEngine.AI.NavMeshBuildSource> { source },
+                    bounds,
+                    Vector3.zero,
+                    Quaternion.identity);
+            Assert.IsNotNull(navMeshData);
+            navMeshInstance = UnityEngine.AI.NavMesh.AddNavMeshData(navMeshData);
+            validSpawnPointRoot.transform.position = validPosition;
+            U.Set(spawner, "enemyPrefab", enemyNetworkPrefab);
+            U.Set(spawner, "spawnPoint", validSpawnPointRoot.transform);
+            U.Set(spawner, "navMeshSearchRadius", 3f);
+            U.Set(spawner, "logSpawn", false);
+            U.Call(spawner, "SpawnEnemyOnServer");
+            Component spawned = U.Get(spawner, "spawnedEnemy") as Component;
+            Assert.IsNotNull(spawned);
+            Assert.IsTrue((bool)U.Get(spawned, "IsSpawned"),
+                "The host should spawn the configured enemy on a valid NavMesh point.");
+            U.Call(spawner, "OnServerStarted");
+            Assert.AreSame(spawned, U.Get(spawner, "spawnedEnemy"),
+                "Server-start callbacks must not duplicate a live enemy.");
+            U.Call(spawned, "Despawn", true);
+            U.Set(spawner, "spawnedEnemy", null);
+
             U.Set(spawner, "spawnedEnemy", retainedNetworkObject);
             U.Call(spawner, "SpawnEnemyOnServer");
             Assert.AreSame(retainedNetworkObject, U.Get(spawner, "spawnedEnemy"),
@@ -13950,6 +14010,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
         finally
         {
+            Component liveSpawn = U.Get(spawner, "spawnedEnemy") as Component;
+            if (liveSpawn && (bool)U.Get(liveSpawn, "IsSpawned"))
+                U.Call(liveSpawn, "Despawn", true);
+            if (navMeshInstance.valid)
+                navMeshInstance.Remove();
             if (root)
                 UnityEngine.Object.DestroyImmediate(root);
             if (incompleteRoot)
@@ -13958,6 +14023,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 UnityEngine.Object.DestroyImmediate(completeRoot);
             if (spawnPointRoot)
                 UnityEngine.Object.DestroyImmediate(spawnPointRoot);
+            if (validSpawnPointRoot)
+                UnityEngine.Object.DestroyImmediate(validSpawnPointRoot);
+            if (navMeshFloor)
+                UnityEngine.Object.DestroyImmediate(navMeshFloor);
             if (retainedRoot)
                 UnityEngine.Object.DestroyImmediate(retainedRoot);
         }
