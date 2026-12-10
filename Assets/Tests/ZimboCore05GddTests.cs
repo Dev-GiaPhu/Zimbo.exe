@@ -8118,11 +8118,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     "Invalid snapshots must not replace the current inventory map.");
             }
 
+            System.Collections.IDictionary activeSessions = U.Get(store, "activeSessions") as System.Collections.IDictionary;
+            Type activeSessionType = storeType.GetNestedType("ActiveSession", BindingFlags.NonPublic);
+            object staleSession = Activator.CreateInstance(activeSessionType, true);
+            U.Set(staleSession, "Inventory", null);
+            activeSessions["stale.coverage"] = staleSession;
+
             U.Set(store, "logInventoryStore", true);
             LogAssert.Expect(LogType.Log,
                 "[Zimbo Inventory Save] Khởi tạo Inventory Store cho World mới.");
             U.Call(store, "InitializeForNewWorld");
             Assert.AreEqual(0, inventories.Count);
+            Assert.AreEqual(0, activeSessions.Count);
         }
         finally
         {
@@ -8200,6 +8207,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             {
                 Assert.IsFalse((bool)U.Call(store, "TryRegister"),
                     "Inventory persistence must not register before World Save is ready.");
+                LogAssert.Expect(LogType.Error,
+                    "[Zimbo Inventory Save] World Save chưa sẵn sàng.");
+                Assert.IsFalse((bool)U.Call(store, "BindPlayer", token, inventory));
             }
             finally
             {
@@ -8217,6 +8227,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             U.Call(store, "RecordInventory", new object[] { token, null });
             U.Call(store, "RecordInventory", "unknown.coverage", inventory);
+            U.Call(store, "RemoveSession", "missing.coverage");
             U.Call(store, "UnbindPlayer", "unknown.coverage", inventory);
             U.Call(store, "UnbindPlayer", new object[] { "", null });
 
