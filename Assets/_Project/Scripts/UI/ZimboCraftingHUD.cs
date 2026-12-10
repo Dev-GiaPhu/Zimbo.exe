@@ -416,6 +416,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
 
         // ---- Thông báo ----
         hud.toastText = Label(ui, layerRect, string.Empty, style.bodyFontSize * 0.75f, Color.white, TextAlignmentOptions.Center);
+        hud.toastText.alpha = 0f;
         RectTransform toastRect = hud.toastText.rectTransform;
         toastRect.anchorMin = toastRect.anchorMax = new Vector2(0.5f, 0f);
         toastRect.sizeDelta = new Vector2(900f, 50f);

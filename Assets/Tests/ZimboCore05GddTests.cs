@@ -310,6 +310,49 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_CraftingHUD_BuildsCraftRowsAndWorldBar()
+    {
+        Type builderType = U.GameType("ZimboMenuUIBuilder");
+        Type hudType = U.GameType("ZimboCraftingHUD");
+        GameObject canvasObject = new GameObject("Crafting HUD coverage canvas", typeof(RectTransform));
+        object builder = Activator.CreateInstance(builderType, new object[] { null });
+        ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        try
+        {
+            Component hud = U.Call(hudType, "Build", builder,
+                canvasObject.transform as RectTransform) as Component;
+            Assert.IsNotNull(hud);
+            Assert.AreEqual("CraftingHUD", hud.gameObject.name);
+            Assert.AreEqual(12, ((Array)U.Get(hud, "rows")).Length);
+            Assert.AreEqual(12, ((Array)U.Get(hud, "craftButtons")).Length);
+            Assert.AreEqual(0f, U.Get(U.Get(hud, "panel"), "alpha"));
+            Assert.AreEqual(0f, U.Get(U.Get(hud, "buildBar"), "alpha"));
+            Assert.AreEqual(0f, U.Get(U.Get(hud, "toastText"), "alpha"));
+
+            U.Call(hud, "OnFeedback", true, "Crafted item.");
+            Assert.AreEqual("Crafted item.", U.Get(U.Get(hud, "toastText"), "text"));
+            Assert.AreEqual(1.6f, U.Get(hud, "toastTimer"));
+            U.Call(hud, "OnFeedback", false, "Missing materials.");
+            Assert.AreEqual("Missing materials.", U.Get(U.Get(hud, "toastText"), "text"));
+
+            U.Call(hud, "SetOpen", true);
+            Assert.IsTrue((bool)U.Get(U.GameType("ZimboInputBindings"), "GameplayInputBlocked"));
+            U.Call(hud, "SetOpen", false);
+            Assert.IsFalse((bool)U.Get(U.GameType("ZimboInputBindings"), "GameplayInputBlocked"));
+
+            U.Call(hud, "Update");
+            Assert.IsFalse((bool)U.Get(hud, "open"),
+                "The HUD must remain closed when no local builder is bound.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(canvasObject);
+            if (style)
+                UnityEngine.Object.DestroyImmediate(style);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_PauseMenu_HostPauseSaveInviteAndPendingNotice()
     {
