@@ -18,6 +18,44 @@ using U = ZimboAutoTestUtil;
 /// </summary>
 public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 {
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldSaveParticipantRegisterAndUnregister()
+    {
+        yield return U.LoadWorldTime();
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
+        Component save = U.Get(saveType, "Instance") as Component;
+        Assert.IsNotNull(save);
+        IDictionary participants = U.Get(save, "participants") as IDictionary;
+        IDictionary storedStates = U.Get(save, "storedStates") as IDictionary;
+        object participant = participants.Values.Cast<object>().FirstOrDefault();
+        Assert.IsNotNull(participant, "The loaded host scene should register save participants.");
+        string key = (string)U.Get(participant, "SaveKey");
+
+        try
+        {
+            Assert.IsFalse((bool)U.Call(save, "Register", (object)null));
+            Assert.IsTrue((bool)U.Call(save, "Register", participant));
+            Assert.AreSame(participant, participants[key]);
+            Assert.IsTrue((bool)U.Call(save, "Register", participant),
+                "Registering the same participant twice should be idempotent.");
+
+            U.Call(save, "Unregister", (object)null);
+            U.Call(save, "Unregister", participant);
+            Assert.IsFalse(participants.Contains(key));
+            Assert.IsTrue(storedStates.Contains(key),
+                "Unregister should retain the participant's final snapshot in the active world.");
+
+            Assert.IsTrue((bool)U.Call(save, "Register", participant),
+                "A valid participant should be able to register again after leaving.");
+            Assert.AreSame(participant, participants[key]);
+        }
+        finally
+        {
+            if (!participants.Contains(key))
+                U.Call(save, "Register", participant);
+        }
+    }
+
     [Test]
     public void CORE05_RelayService_RejectsShortCodesAndDescribesUnexpectedErrors()
     {
