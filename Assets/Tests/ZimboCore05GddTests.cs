@@ -11077,6 +11077,27 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(item, "RefreshVisual");
             Assert.IsTrue(renderer.enabled && renderer.sprite,
                 "A valid non-empty stack must show its database icon.");
+            string upgradeCardId = ((System.Collections.IEnumerable)U.Get(database, "Items"))
+                .Cast<object>()
+                .Where(definition => (bool)U.Get(definition, "IsUpgradeCard"))
+                .Select(definition => (string)U.Get(definition, "ItemId"))
+                .First();
+            Type itemStackType = U.GameType("ZimboItemStack");
+            U.Set(item, "nextGlowTime", Time.time + 10f);
+            itemState.GetType().GetProperty("Value").SetValue(
+                itemState, Activator.CreateInstance(itemStackType,
+                    new object[] { upgradeCardId, 1 }));
+            U.Call(item, "UpdateRareGlow", renderer.transform);
+            Assert.IsTrue((bool)U.Get(item, "isRareDrop"),
+                "Upgrade cards should be classified as rare drops for their glow effect.");
+            Color groundedGlow = renderer.color;
+            flying.Value = true;
+            U.Call(item, "UpdateRareGlow", renderer.transform);
+            Assert.AreEqual(groundedGlow, renderer.color,
+                "A flying drop should not update its grounded glow pulse.");
+            flying.Value = false;
+            itemState.GetType().GetProperty("Value").SetValue(itemState, originalStack);
+            U.Call(item, "RefreshVisual");
             U.Set(item, "enableFloating", true);
             U.Call(item, "LateUpdate");
             Assert.IsTrue(renderer.enabled);
@@ -11978,6 +11999,264 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             if (originalCustom == null) PlayerPrefs.DeleteKey(customKey);
             else PlayerPrefs.SetString(customKey, originalCustom);
             PlayerPrefs.Save();
+        }
+    }
+
+    [Test]
+    public void CORE05_CameraShake_AddFalloffAndRemovePreviousOffset()
+    {
+        Type shakeType = U.GameType("ZimboCameraShake");
+        float oldScale = (float)U.Get(shakeType, "GlobalScale");
+        U.Set(shakeType, "GlobalScale", 1f);
+        U.Set(shakeType, "instance", null);
+        Camera[] previousCameras = UnityEngine.Object.FindObjectsByType<Camera>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        string[] previousTags = previousCameras
+            .Select(camera => camera.gameObject.tag)
+            .ToArray();
+        foreach (Camera existingCamera in previousCameras)
+            existingCamera.gameObject.tag = "Untagged";
+        GameObject cameraObject = null;
+
+        try
+        {
+            U.Call(shakeType, "Add", 0f, (Vector3?)Vector3.zero);
+            Assert.IsNull(U.Get(shakeType, "instance"),
+                "Zero-strength noise must not create a camera effect.");
+
+            U.Set(shakeType, "GlobalScale", 0f);
+            U.Call(shakeType, "Add", 1f, null);
+            Assert.IsNull(U.Get(shakeType, "instance"),
+                "A disabled global shake scale must not create an effect.");
+            U.Set(shakeType, "GlobalScale", 1f);
+            U.Call(shakeType, "Add", 1f, null);
+            Assert.IsNull(U.Get(shakeType, "instance"),
+                "Noise must be ignored when no main camera exists.");
+
+            cameraObject = new GameObject("Camera shake coverage");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = new Vector3(0f, 5f, 0f);
+            cameraObject.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+            cameraObject.AddComponent<Camera>();
+
+            U.Call(shakeType, "Add", 0.4f, (Vector3?)Vector3.zero);
+            Component shake = cameraObject.GetComponent(shakeType);
+            Assert.IsNotNull(shake);
+            Vector3 listener = (Vector3)U.Call(shake, "GetListenerPosition");
+            Assert.That(listener.y, Is.EqualTo(0f).Within(0.01f),
+                "A downward-facing camera should measure noise at ground level.");
+            Assert.Greater((float)U.Get(shake, "trauma"), 0f);
+
+            float trauma = (float)U.Get(shake, "trauma");
+            U.Call(shakeType, "Add", 1f,
+                (Vector3?)(listener + Vector3.right * 14f));
+            Assert.AreEqual(trauma, U.Get(shake, "trauma"),
+                "Noise at the maximum distance should have no falloff contribution.");
+            cameraObject.transform.rotation = Quaternion.identity;
+            Assert.That(((Vector3)U.Call(shake, "GetListenerPosition")).y,
+                Is.EqualTo(5f).Within(0.01f),
+                "A horizontal camera should use its origin as the listener point.");
+            cameraObject.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+
+            Vector3 beforeShake = cameraObject.transform.position;
+            U.Call(shake, "LateUpdate");
+            U.Call(shake, "Update");
+            Assert.That(Vector3.Distance(beforeShake, cameraObject.transform.position),
+                Is.LessThan(0.0001f),
+                "The shake offset must be removed before camera follow updates.");
+            U.Call(shake, "OnDisable");
+            Assert.AreEqual(0f, U.Get(shake, "trauma"));
+        }
+        finally
+        {
+            U.Set(shakeType, "instance", null);
+            U.Set(shakeType, "GlobalScale", oldScale);
+            if (cameraObject)
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+            for (int i = 0; i < previousCameras.Length; i++)
+            {
+                if (previousCameras[i])
+                    previousCameras[i].gameObject.tag = previousTags[i];
+            }
+        }
+    }
+
+    [Test]
+    public void CORE05_HitFlash_TintsSpriteAndRestoresAfterDisable()
+    {
+        Type flashType = U.GameType("ZimboHitFlash");
+        GameObject target = new GameObject("Hit flash coverage");
+        SpriteRenderer sprite = target.AddComponent<SpriteRenderer>();
+        sprite.color = Color.cyan;
+        GameObject meshObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        meshObject.transform.SetParent(target.transform, false);
+        GameObject particleObject = new GameObject("Particle renderer child");
+        particleObject.transform.SetParent(target.transform, false);
+        particleObject.AddComponent<ParticleSystem>();
+
+        try
+        {
+            U.Call(flashType, "Play", null, 1f, Color.red);
+            Assert.IsNull(target.GetComponent(flashType),
+                "A missing hit target must be ignored.");
+
+            Component uninitialized = target.AddComponent(flashType);
+            U.Call(uninitialized, "Update");
+            Assert.IsFalse(((MonoBehaviour)uninitialized).enabled,
+                "An unused flash component should disable itself.");
+
+            U.Call(flashType, "Play", target, 1f, Color.red);
+            Component flash = target.GetComponent(flashType);
+            Assert.IsNotNull(flash);
+            Assert.AreNotEqual(Color.cyan, sprite.color,
+                "A hit should tint the sprite renderer.");
+
+            U.Set(flash, "flashUntil", Time.unscaledTime - 1f);
+            U.Call(flash, "Update");
+            Assert.AreEqual(Color.cyan, sprite.color,
+                "The flash should restore the original sprite color.");
+
+            U.Call(flash, "Trigger", 0.5f, Color.white);
+            ((MonoBehaviour)flash).enabled = false;
+            Assert.AreEqual(Color.cyan, sprite.color,
+                "Disabling an active flash must restore its renderer state.");
+            U.Set(flash, "squash", 0f);
+            U.Set(flash, "squashVelocity", 0f);
+            U.Call(flash, "Update");
+            Assert.IsFalse(((MonoBehaviour)flash).enabled,
+                "A settled squash animation should disable itself.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(target);
+        }
+    }
+
+    [Test]
+    public void CORE05_LootSurfacePoint_ClampsSettingsAndSurvivesStateChanges()
+    {
+        Type surfaceType = U.GameType("ZimboLootSurfacePoint");
+        GameObject surfaceObject = new GameObject("Loot surface coverage");
+        Component surface = surfaceObject.AddComponent(surfaceType);
+
+        try
+        {
+            U.Set(surface, "spawnChance", 150f);
+            U.Set(surface, "stackSpacing", -2f);
+            U.Call(surface, "OnValidate");
+            Assert.AreEqual(100f, U.Get(surface, "SpawnChance"));
+            Assert.AreEqual(0f, U.Get(surface, "StackSpacing"));
+            Assert.IsNull(U.Get(surface, "LootTable"));
+
+            Type stateType = U.GameType("ZimboLootSourceState");
+            U.Call(surface, "OnStateApplied", Enum.ToObject(stateType, 0));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(surfaceObject);
+        }
+    }
+
+    [Test]
+    public void CORE05_BatArcWave_BuildsPixelAndStripMeshes()
+    {
+        Type waveType = U.GameType("ZimboBatArcWaveVisual");
+        Mesh mesh = new Mesh();
+        GameObject waveObject = new GameObject("Bat arc coverage");
+
+        try
+        {
+            U.Call(waveType, "BuildArcMesh", null, 2f, 0.8f, 90f, 0.25f, 32);
+            U.Call(waveType, "BuildArcMesh", mesh, 2f, 0.8f, 120f, 0.25f, 32);
+            Assert.Greater(mesh.vertexCount, 0,
+                "Pixel cells should create a mesh for a valid arc.");
+
+            U.Call(waveType, "BuildArcMesh", mesh, 2f, 0.8f, 0f, 0.25f, 32);
+            Assert.AreEqual(0, mesh.vertexCount,
+                "A zero angle should clear the previous pixel mesh.");
+
+            U.Call(waveType, "BuildArcMesh", mesh, 2f, 0.8f, 360f, 0f, 32);
+            Assert.AreEqual(66, mesh.vertexCount,
+                "The polygon fallback should build a closed, segmented ring.");
+
+            Component wave = waveObject.AddComponent(waveType);
+            U.Set(wave, "colorOverLifetime", null);
+            U.Call(wave, "OnValidate");
+            U.Call(wave, "SetNormalizedLifetime", -1f);
+            U.Call(wave, "SetNormalizedLifetime", 1f);
+
+            Type snapType = U.GameType("ZimboBatArcWaveVisual+PixelSnapMode");
+            object manualWorldStep = Enum.ToObject(snapType, 1);
+            U.Call(wave, "SetArc", 2f, 0.8f, 180f, 0.25f, 32,
+                manualWorldStep, null, 1);
+            Mesh runtimeMesh = waveObject.GetComponent<MeshFilter>().sharedMesh;
+            Assert.IsNotNull(runtimeMesh);
+            Assert.Greater(runtimeMesh.vertexCount, 0);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(waveObject);
+            UnityEngine.Object.DestroyImmediate(mesh);
+        }
+    }
+
+    [Test]
+    public void CORE05_AxeProjectile_FallsLandsAndOnlyOwnerCollects()
+    {
+        Type assetDatabaseType = U.GameType("UnityEditor.AssetDatabase");
+        Type visualDataType = U.GameType("ZimboEnemyVisualData");
+        MethodInfo loadAsset = assetDatabaseType.GetMethods(
+                BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "LoadAssetAtPath" &&
+                             method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1);
+        UnityEngine.Object visualData = loadAsset
+            .MakeGenericMethod(visualDataType)
+            .Invoke(null, new object[]
+            {
+                "Assets/_Project/Data/Enemies/ZV_ZimboSmall.asset"
+            }) as UnityEngine.Object;
+        Assert.IsNotNull(visualData);
+
+        Type projectileType = U.GameType("ZimboAxeProjectile");
+        Type ownerType = U.GameType("ZimboAxeCombat");
+        GameObject ownerRoot = new GameObject("Axe owner coverage");
+        ownerRoot.SetActive(false);
+        Component owner = ownerRoot.AddComponent(ownerType);
+        GameObject otherOwnerRoot = new GameObject("Other axe owner coverage");
+        otherOwnerRoot.SetActive(false);
+        Component otherOwner = otherOwnerRoot.AddComponent(ownerType);
+        GameObject projectileRoot = new GameObject("Axe projectile coverage");
+        Component projectile = projectileRoot.AddComponent(projectileType);
+
+        try
+        {
+            LayerMask noLayers = 0;
+            U.Call(projectile, "Initialize", owner, visualData, "Down",
+                Vector3.zero, 0f, 0f, 0f, 0f, 0.1f, 0f, 0f,
+                noLayers, noLayers, -1, "coverage-axe", false);
+            Assert.IsTrue((bool)U.Get(projectile, "IsFlying"));
+            Assert.AreEqual(Vector3.forward, U.Get(projectile, "flightDirection"),
+                "A zero launch direction should use the safe forward fallback.");
+            Assert.IsFalse((bool)U.Call(projectile, "TryCollect", (object)null));
+
+            U.Set(projectile, "travelledDistance", U.Get(projectile, "maximumFlightDistance"));
+            U.Call(projectile, "Update");
+            Assert.AreEqual("Falling", U.Get(projectile, "state").ToString());
+
+            U.Set(projectile, "fallingElapsed", 3f);
+            U.Call(projectile, "UpdateFalling", 0.01f);
+            U.Call(projectile, "UpdateLanding", 100f);
+            Assert.IsTrue((bool)U.Get(projectile, "IsLanded"));
+            Assert.IsFalse((bool)U.Call(projectile, "TryCollect", otherOwner));
+            Assert.IsTrue((bool)U.Call(projectile, "TryCollect", owner));
+            Assert.IsTrue((bool)U.Get(projectile, "IsCollected"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(projectileRoot);
+            UnityEngine.Object.DestroyImmediate(ownerRoot);
+            UnityEngine.Object.DestroyImmediate(otherOwnerRoot);
         }
     }
 
