@@ -3937,6 +3937,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     "Expired combat input must be cleared before it can attack or reload.");
 
                 U.Set(combat, "consumeInventoryAmmo", false);
+                Assert.AreEqual(0, U.Call(combat, "TakeReserveAmmoServer", serverWeapon, 0),
+                    "Taking a non-positive reserve amount must not consume inventory.");
+                Assert.AreEqual(2, U.Call(combat, "TakeReserveAmmoServer", serverWeapon, 2),
+                    "Weapons configured for unlimited reserve ammo receive the requested amount.");
                 U.Call(combat, "SetAmmo", serverWeapon, 0);
                 U.Set(combat, "lastServerInputTime", Time.unscaledTime);
                 U.Set(combat, "serverReloadRequested", true);
