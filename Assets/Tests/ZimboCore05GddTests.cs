@@ -3816,6 +3816,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject character = new GameObject("Non-environment character controller");
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         GameObject triggerObject = null;
+        GameObject onlinePlayerObject = null;
+        GameObject onlineEnemyObject = null;
+        GameObject otherWorldItemObject = null;
         Component item = root.AddComponent(U.GameType("ZimboWorldItem"));
         Vector3 origin = new Vector3(20000f, 20f, 20000f);
         try
@@ -3852,6 +3855,28 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             childObject.transform.SetParent(root.transform, false);
             Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { childObject.GetComponent<Collider>() }),
                 "Colliders on the world item itself must not block its placement.");
+            onlinePlayerObject = new GameObject("Online player collider owner");
+            onlinePlayerObject.SetActive(false);
+            Collider onlinePlayerCollider = onlinePlayerObject.AddComponent<BoxCollider>();
+            onlinePlayerObject.AddComponent(U.GameType("ZimboOnlinePlayerBridge"));
+            Assert.IsNotNull(onlinePlayerObject.GetComponent(U.GameType("ZimboOnlinePlayerBridge")));
+            onlinePlayerObject.SetActive(true);
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { onlinePlayerCollider }),
+                "An online Player must not count as a static world obstruction.");
+            onlineEnemyObject = new GameObject("Online enemy collider owner");
+            onlineEnemyObject.SetActive(false);
+            Collider onlineEnemyCollider = onlineEnemyObject.AddComponent<BoxCollider>();
+            onlineEnemyObject.AddComponent(U.GameType("ZimboOnlineEnemyBridge"));
+            onlineEnemyObject.SetActive(true);
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { onlineEnemyCollider }),
+                "An online enemy must not count as static world geometry.");
+            otherWorldItemObject = new GameObject("Other world item collider owner");
+            otherWorldItemObject.SetActive(false);
+            Collider otherWorldItemCollider = otherWorldItemObject.AddComponent<BoxCollider>();
+            otherWorldItemObject.AddComponent(U.GameType("ZimboWorldItem"));
+            otherWorldItemObject.SetActive(true);
+            Assert.IsFalse((bool)isEnvironment.Invoke(item, new object[] { otherWorldItemCollider }),
+                "A dropped item must not obstruct another dropped item's collision checks.");
             Assert.IsFalse((bool)U.Call(item, "IsPositionClear", new Vector3(float.NaN, 0f, 0f)),
                 "Non-finite destinations must be rejected before physics queries.");
             Assert.IsTrue((bool)U.Call(item, "IsPositionClear", character.transform.position),
@@ -3940,6 +3965,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             UnityEngine.Object.DestroyImmediate(character);
             UnityEngine.Object.DestroyImmediate(ground);
             if (triggerObject) UnityEngine.Object.DestroyImmediate(triggerObject);
+            if (onlinePlayerObject) UnityEngine.Object.DestroyImmediate(onlinePlayerObject);
+            if (onlineEnemyObject) UnityEngine.Object.DestroyImmediate(onlineEnemyObject);
+            if (otherWorldItemObject) UnityEngine.Object.DestroyImmediate(otherWorldItemObject);
             UnityEngine.Object.DestroyImmediate(root);
         }
     }
