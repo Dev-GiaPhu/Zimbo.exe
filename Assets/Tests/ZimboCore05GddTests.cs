@@ -11088,6 +11088,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(item, "RefreshVisual");
 
             float delta = Time.fixedDeltaTime;
+            Vector3 idlePosition = item.transform.position;
+            U.Set(item, "flightVelocity", Vector3.zero);
+            U.Call(item, "SimulateFlightStepServer", 0f);
+            U.Call(item, "SimulateFlightStepServer", delta);
+            Assert.AreEqual(idlePosition, item.transform.position,
+                "A zero-duration or zero-velocity simulation step must not move the drop.");
             U.Set(item, "lastSupportedPosition", origin - Vector3.up);
             U.Set(item, "flightVelocity", Vector3.right);
             U.Set(item, "flightElapsedTime", 0f);
