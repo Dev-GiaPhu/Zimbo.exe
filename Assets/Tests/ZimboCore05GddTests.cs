@@ -3779,7 +3779,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(bridge, "serverDragActive", false);
 
             U.Call(bridge, "SetEquipmentStateServer", equippedState);
+            U.Call(bridge, "ApplyEquipmentState", equippedState);
             Assert.IsTrue((bool)U.Get(bridge, "IsWeaponEquipped"));
+            Component combat = player.GetComponent(U.GameType("ZimboOnlineWeaponCombat"));
+            object serverWeapon = U.Call(combat, "GetServerEquippedWeapon");
+            Assert.IsNotNull(serverWeapon,
+                "Authoritative combat resolves the weapon when the selected hotbar item and visuals agree.");
+            Assert.AreSame(U.Get(U.Get(combat, "weaponVisual"), "EquippedWeapon"), serverWeapon);
 
             object invalidState = Activator.CreateInstance(equipmentStateType,
                 slotIndex + 1, new FixedString64Bytes("missing.weapon.coverage"), true);
