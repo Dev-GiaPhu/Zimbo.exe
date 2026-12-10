@@ -1205,6 +1205,71 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AxeCombat_ReleasesThrownAndClientVisualProjectilesAtTheAttackFrame()
+    {
+        Type axeType = U.GameType("ZimboAxeCombat");
+        Type actionType = axeType.GetNestedType("AxeAction", BindingFlags.NonPublic);
+        GameObject root = new GameObject("Axe projectile release coverage");
+        root.SetActive(false);
+        Component axe = root.AddComponent(axeType);
+        ScriptableObject visualData = ScriptableObject.CreateInstance(U.GameType("ZimboEnemyVisualData"));
+        GameObject thrownObject = null;
+        GameObject clientObject = null;
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * 0.5f);
+        try
+        {
+            object axeSprites = U.Get(visualData, "axeDown");
+            U.Set(axeSprites, "thrown", new[] { sprite });
+            U.Set(axeSprites, "landing", new[] { sprite });
+            U.Set(axeSprites, "landed", new[] { sprite });
+            U.Set(axe, "visualData", visualData);
+            U.Set(axe, "lockedDirection", Vector3.forward);
+            U.Set(axe, "lockedDirectionName", "Down");
+            U.Set(axe, "lockedAimPoint", Vector3.forward * 6f);
+            U.Set(axe, "currentHitKey", "axe-release-frame-test");
+            U.Set(axe, "hasAxe", false);
+            U.Call(axe, "ReleaseThrownAxe");
+            Assert.IsNull(U.Get(axe, "projectile"),
+                "A Zimbo without an axe cannot spawn another thrown projectile.");
+
+            U.Set(axe, "hasAxe", true);
+            U.Set(axe, "state", Enum.Parse(actionType, "Throwing"));
+            U.Set(axe, "activeFrames", new[] { sprite, sprite, sprite });
+            U.Set(axe, "actionStartedAt", Time.time - 1f);
+            U.Set(axe, "throwAnimationFPS", 10f);
+            U.Set(axe, "throwReleaseFrame", 1);
+            U.Set(axe, "actionApplied", false);
+            U.Call(axe, "UpdateAttackAnimation");
+            Component projectile = U.Get(axe, "projectile") as Component;
+            Assert.IsNotNull(projectile);
+            Assert.IsTrue((bool)U.Get(projectile, "IsFlying"));
+            Assert.IsFalse((bool)U.Get(axe, "HasAxe"));
+            Assert.AreEqual("Free", U.Get(axe, "state").ToString(),
+                "The completed throw animation returns to the free action state.");
+            thrownObject = projectile.gameObject;
+
+            U.Call(axe, "ClientSpawnVisualAxe", Vector3.one, Vector3.right, "Right");
+            Component clientAxe = U.Get(axe, "clientVisualAxe") as Component;
+            Assert.IsNotNull(clientAxe);
+            Assert.IsTrue((bool)U.Get(clientAxe, "visualOnly"),
+                "A client visual projectile must be marked non-gameplay.");
+            clientObject = clientAxe.gameObject;
+            U.Call(axe, "ClientRemoveVisualAxe");
+            Assert.IsNull(U.Get(axe, "clientVisualAxe"));
+        }
+        finally
+        {
+            if (thrownObject) UnityEngine.Object.DestroyImmediate(thrownObject);
+            if (clientObject) UnityEngine.Object.DestroyImmediate(clientObject);
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(visualData);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
     public void CORE05_AxeCombat_MeleeDamageHonorsHealthRangeAngleAndHitKey()
     {
         GameObject axeRoot = new GameObject("Axe melee damage coverage");
