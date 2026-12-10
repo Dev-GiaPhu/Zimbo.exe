@@ -7166,6 +7166,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         float oldNextCleanup = (float)U.Get(store, "nextCleanupTime");
         string id = null;
         Component item = null;
+        GameObject duplicateRoot = null;
 
         try
         {
@@ -7185,6 +7186,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             id = (string)U.Get(item, "persistentId");
             Assert.IsTrue(liveItems.Contains(id));
 
+            Type stackType = U.GameType("ZimboItemStack");
+            System.Reflection.MethodInfo attach = storeType.GetMethod("TryAttachServer");
+            object[] attachArgs = { item, false, null, "drop:" + Guid.NewGuid().ToString("N"),
+                U.Get(item, "Stack"), null, Activator.CreateInstance(stackType), Vector3.zero };
+            Assert.IsFalse((bool)attach.Invoke(store, attachArgs),
+                "A restore ID absent from saved records must be rejected.");
+
+            attachArgs[3] = id;
+            Assert.IsTrue((bool)attach.Invoke(store, attachArgs),
+                "Reattaching the same live object to its saved ID is idempotent.");
+            Assert.AreEqual(id, attachArgs[5]);
+            Assert.AreEqual(U.Get(item, "Stack"), attachArgs[6]);
+
+            duplicateRoot = new GameObject("Duplicate world item link");
+            duplicateRoot.SetActive(false);
+            Component duplicate = duplicateRoot.AddComponent(itemType);
+            liveItems[id] = duplicate;
+            attachArgs[3] = id;
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo World Item Save\\] Trùng ID:"));
+            Assert.IsFalse((bool)attach.Invoke(store, attachArgs),
+                "A second object must not claim a live persistent ID.");
+            liveItems[id] = item;
+
             object entry = records[id];
             U.Set(entry, "createdUtcTicks", DateTime.UtcNow.Ticks - TimeSpan.FromMinutes(2).Ticks);
             U.Set(store, "dynamicItemLifetimeMinutes", 1f);
@@ -7199,6 +7224,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             if (item && (bool)U.Get(U.Get(item, "NetworkObject"), "IsSpawned"))
                 U.Call(U.Get(item, "NetworkObject"), "Despawn", true);
+            if (duplicateRoot)
+                UnityEngine.Object.DestroyImmediate(duplicateRoot);
             U.Call(store, "ApplyWorldState", originalState);
             U.Set(store, "dynamicItemLifetimeMinutes", oldLifetime);
             U.Set(store, "nextCleanupTime", oldNextCleanup);
