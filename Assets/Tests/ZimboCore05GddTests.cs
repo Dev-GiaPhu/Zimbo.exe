@@ -10209,6 +10209,55 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_PlayerHealthDebugHotkeys_ExerciseEditorActionsAndValidation()
+    {
+        GameObject root = new GameObject("HP debug hotkeys coverage");
+        root.SetActive(false);
+        Component health = root.AddComponent(U.GameType("ZimboPlayerHealth"));
+        Component hotkeys = root.AddComponent(U.GameType("ZimboPlayerHealthDebugHotkeys"));
+        try
+        {
+            U.Call(health, "InitializeForNewWorld");
+            U.Set(hotkeys, "playerHealth", health);
+            U.Set(hotkeys, "logDebugActions", false);
+            U.Set(hotkeys, "damageAmount", 20f);
+            U.Call(hotkeys, "TestDamage");
+            Assert.AreEqual(80f, U.Get(health, "CurrentHealth"));
+
+            U.Call(hotkeys, "TestHeal");
+            Assert.AreEqual(100f, U.Get(health, "CurrentHealth"),
+                "Default heal action should select a Health ContextMenu heal method.");
+            U.Call(hotkeys, "TestDamage");
+            U.Call(hotkeys, "TestReset");
+            Assert.AreEqual(100f, U.Get(health, "CurrentHealth"),
+                "Reset should invoke the Health editor reset action.");
+
+            U.Call(hotkeys, "TestInstantDeath");
+            Assert.IsTrue((bool)U.Get(health, "IsDead"));
+            U.Call(hotkeys, "TestDamage");
+            U.Call(hotkeys, "TestHeal");
+            Assert.IsTrue((bool)U.Get(health, "IsDead"),
+                "Damage and heal shortcuts must not alter a dead Player.");
+            U.Call(hotkeys, "TestReset");
+            Assert.IsFalse((bool)U.Get(health, "IsDead"));
+
+            Assert.IsTrue((bool)U.Call(hotkeys, "InvokeExistingContextMenu", "heal"));
+            Assert.IsTrue((bool)U.Call(hotkeys, "InvokeExistingContextMenu", "reset"));
+            Assert.IsFalse((bool)U.Call(hotkeys, "InvokeFloatHeal", 10f),
+                "The helper must reject Heal overloads requiring a non-optional source.");
+            U.Set(hotkeys, "damageAmount", -1f);
+            U.Set(hotkeys, "healAmount", 0f);
+            U.Call(hotkeys, "OnValidate");
+            Assert.AreEqual(0.01f, U.Get(hotkeys, "damageAmount"));
+            Assert.AreEqual(0.01f, U.Get(hotkeys, "healAmount"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_PlayerHealth_DamageHealDeathReviveVaSaveState()
     {
         var host = new GameObject("CORE05 Player Health state test");
