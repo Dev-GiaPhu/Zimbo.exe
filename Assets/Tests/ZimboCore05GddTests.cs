@@ -13102,6 +13102,223 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_PlayerNoiseEmitter_ReportsWeaponsAndOnlineFootsteps()
+    {
+        yield return null;
+
+        Type emitterType = U.GameType("ZimboPlayerNoiseEmitter");
+        Type weaponVisualType = U.GameType("WeaponVisualDirection");
+        Type weaponType = U.GameType("WeaponData");
+        Type weaponKindType = U.GameType("WeaponType");
+        Type noiseType = U.GameType("ZimboWorldNoiseSignals");
+        EventInfo noiseEvent = noiseType.GetEvent("NoiseEmitted");
+        Delegate noiseHandler = CaptureDelegate(noiseEvent.EventHandlerType);
+        noiseEvent.AddEventHandler(null, noiseHandler);
+
+        GameObject playerRoot = new GameObject("Player noise emitter coverage");
+        GameObject ground = null;
+        GameObject visualRoot = new GameObject("Weapon visual coverage");
+        visualRoot.transform.SetParent(playerRoot.transform, false);
+        GameObject muzzleRoot = new GameObject("Muzzle coverage");
+        muzzleRoot.transform.SetParent(visualRoot.transform, false);
+        muzzleRoot.transform.position = new Vector3(4f, 1f, 7f);
+        Component emitter = playerRoot.AddComponent(emitterType);
+        Behaviour visual = (Behaviour)visualRoot.AddComponent(weaponVisualType);
+        ScriptableObject weapon = ScriptableObject.CreateInstance(weaponType);
+
+        try
+        {
+            U.Set(visual, "muzzlePoint", muzzleRoot.transform);
+            U.Set(visual, "equippedWeapon", weapon);
+            U.Set(emitter, "weaponVisual", visual);
+            U.Set(visual, "attackPlaying", true);
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 1f);
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Pistol"));
+
+            U.Call(emitter, "UpdateWeaponNoise");
+            Assert.IsNotNull(lastCapturedSignal);
+            Assert.AreEqual("Gunshot", U.Get(lastCapturedSignal, "kind").ToString());
+            Assert.AreEqual(12f, U.Get(lastCapturedSignal, "radius"));
+            Assert.AreEqual(muzzleRoot.transform.position, U.Get(lastCapturedSignal, "position"));
+            Assert.AreSame(playerRoot.transform, U.Get(lastCapturedSignal, "source"));
+
+            lastCapturedSignal = null;
+            U.Call(emitter, "UpdateWeaponNoise");
+            Assert.IsNull(lastCapturedSignal,
+                "An unchanged attack animation timestamp must not emit twice.");
+
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 0f);
+            U.Call(emitter, "UpdateWeaponNoise");
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 2f);
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Rifle"));
+            U.Call(emitter, "UpdateWeaponNoise");
+            Assert.AreEqual(18f, U.Get(lastCapturedSignal, "radius"));
+
+            lastCapturedSignal = null;
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 3f);
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Shotgun"));
+            U.Call(emitter, "UpdateWeaponNoise");
+            Assert.AreEqual(20f, U.Get(lastCapturedSignal, "radius"));
+
+            lastCapturedSignal = null;
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 4f);
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Melee"));
+            U.Call(emitter, "UpdateWeaponNoise");
+            Assert.AreEqual("Melee", U.Get(lastCapturedSignal, "kind").ToString());
+            Assert.AreEqual(5f, U.Get(lastCapturedSignal, "radius"));
+            Assert.AreEqual(playerRoot.transform.position, U.Get(lastCapturedSignal, "position"),
+                "Melee sound originates at the Player, not the gun muzzle.");
+
+            lastCapturedSignal = null;
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 5f);
+            U.Set(visual, "equippedWeapon", null);
+            U.Call(emitter, "UpdateWeaponNoise");
+            Assert.IsNull(lastCapturedSignal,
+                "An attack without an equipped weapon must not create noise.");
+            U.Set(visual, "equippedWeapon", weapon);
+            visual.enabled = false;
+            U.Set(visual, "<CurrentAttackEndTime>k__BackingField", 6f);
+            U.Call(emitter, "UpdateWeaponNoise");
+            visual.enabled = true;
+            Assert.IsNull(lastCapturedSignal,
+                "Disabled weapon visuals must not generate attack noise.");
+
+            foreach (string typeName in new[] { "Pistol", "Rifle", "Shotgun", "Melee" })
+            {
+                object type = Enum.Parse(weaponKindType, typeName);
+                Assert.Greater((float)U.Call(emitter, "GetWeaponNoiseRadius", type), 0f);
+            }
+            Assert.AreEqual(0f, U.Call(emitter, "GetWeaponNoiseRadius",
+                Enum.ToObject(weaponKindType, 99)));
+
+            lastCapturedSignal = null;
+            U.Set(emitter, "pistolNoiseRadius", 0f);
+            U.Call(emitter, "EmitWeaponNoise",
+                Enum.Parse(weaponKindType, "Pistol"), Vector3.one);
+            Assert.IsNull(lastCapturedSignal,
+                "A zero configured radius disables the emitted sound signal.");
+
+            U.Set(emitter, "pistolNoiseRadius", -1f);
+            U.Set(emitter, "rifleNoiseRadius", -2f);
+            U.Set(emitter, "shotgunNoiseRadius", -3f);
+            U.Set(emitter, "meleeNoiseRadius", -4f);
+            U.Set(emitter, "footstepNoiseRadius", -5f);
+            U.Set(emitter, "footstepInterval", 0f);
+            U.Set(emitter, "footstepMinSpeed", -1f);
+            U.Call(emitter, "OnValidate");
+            Assert.AreEqual(0f, U.Get(emitter, "pistolNoiseRadius"));
+            Assert.AreEqual(0f, U.Get(emitter, "rifleNoiseRadius"));
+            Assert.AreEqual(0f, U.Get(emitter, "shotgunNoiseRadius"));
+            Assert.AreEqual(0f, U.Get(emitter, "meleeNoiseRadius"));
+            Assert.AreEqual(0f, U.Get(emitter, "footstepNoiseRadius"));
+            Assert.AreEqual(0.05f, U.Get(emitter, "footstepInterval"));
+            Assert.AreEqual(0f, U.Get(emitter, "footstepMinSpeed"));
+
+            U.Call(emitter, "UpdateFootstepNoise");
+            ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ground.name = "Footstep ground coverage";
+            ground.transform.position = new Vector3(0f, -0.5f, 0f);
+            ground.transform.localScale = new Vector3(20f, 1f, 20f);
+            CharacterController controller = playerRoot.AddComponent<CharacterController>();
+            controller.height = 2f;
+            controller.center = Vector3.up;
+            playerRoot.transform.position = Vector3.zero;
+            Physics.SyncTransforms();
+            controller.Move(Vector3.down * 0.05f);
+            Assert.IsTrue(controller.isGrounded,
+                "The footstep test requires a grounded CharacterController.");
+            controller.Move(Vector3.right * 0.2f);
+            Assert.IsTrue(controller.isGrounded);
+            U.Set(emitter, "playerController", controller);
+            U.Set(emitter, "footstepNoiseRadius", 3f);
+            U.Set(emitter, "footstepInterval", 0.05f);
+            U.Set(emitter, "footstepMinSpeed", 0.01f);
+            U.Set(emitter, "enableFootstepNoise", true);
+            U.Set(emitter, "nextFootstepTime", -1f);
+            lastCapturedSignal = null;
+            U.Call(emitter, "UpdateFootstepNoise");
+            Assert.IsNotNull(lastCapturedSignal,
+                "Ground movement above the speed threshold should emit footstep noise.");
+            Assert.AreEqual("Footstep", U.Get(lastCapturedSignal, "kind").ToString());
+            lastCapturedSignal = null;
+            U.Set(emitter, "nextFootstepTime", Time.time + 1f);
+            U.Call(emitter, "UpdateFootstepNoise");
+            Assert.IsNull(lastCapturedSignal,
+                "Footsteps must respect their configured interval.");
+
+            U.Set(emitter, "nextFootstepTime", -1f);
+            U.Set(emitter, "footstepMinSpeed", 1000f);
+            U.Call(emitter, "UpdateFootstepNoise");
+            Assert.IsNull(lastCapturedSignal,
+                "Movement below the configured minimum speed must remain quiet.");
+
+            U.Set(emitter, "playerMovement", null);
+            U.Call(emitter, "LateUpdate");
+            Behaviour disabledMovement = (Behaviour)playerRoot.AddComponent(
+                U.GameType("ZimboPlayerMovement"));
+            disabledMovement.enabled = false;
+            U.Set(emitter, "playerMovement", disabledMovement);
+            U.Call(emitter, "LateUpdate");
+
+            lastCapturedSignal = null;
+            U.Set(emitter, "footstepNoiseRadius", 3f);
+            U.Set(emitter, "footstepInterval", 0.5f);
+            U.Set(emitter, "footstepMinSpeed", 0.2f);
+            U.Set(emitter, "enableFootstepNoise", true);
+            U.Set(emitter, "hasOnlinePosition", false);
+            U.Set(emitter, "nextFootstepTime", -1f);
+            U.Call(emitter, "UpdateFootstepNoiseOnline");
+            Assert.IsNull(lastCapturedSignal,
+                "Online footsteps should first record the initial position.");
+
+            playerRoot.transform.position += Vector3.up * 2f;
+            U.Set(emitter, "nextFootstepTime", -1f);
+            U.Call(emitter, "UpdateFootstepNoiseOnline");
+            Assert.IsNull(lastCapturedSignal,
+                "Vertical movement must not produce horizontal footstep noise.");
+
+            playerRoot.transform.position += Vector3.right;
+            U.Set(emitter, "nextFootstepTime", -1f);
+            U.Call(emitter, "UpdateFootstepNoiseOnline");
+            Assert.IsNotNull(lastCapturedSignal);
+            Assert.AreEqual("Footstep", U.Get(lastCapturedSignal, "kind").ToString());
+            Assert.AreEqual(3f, U.Get(lastCapturedSignal, "radius"));
+
+            lastCapturedSignal = null;
+            playerRoot.transform.position += Vector3.right;
+            U.Set(emitter, "nextFootstepTime", -1f);
+            U.Set(emitter, "footstepMinSpeed", 5f);
+            U.Call(emitter, "UpdateFootstepNoiseOnline");
+            Assert.IsNull(lastCapturedSignal,
+                "Slow movement below the configured threshold must remain quiet.");
+
+            U.Set(emitter, "enableFootstepNoise", false);
+            playerRoot.transform.position += Vector3.right;
+            U.Set(emitter, "nextFootstepTime", -1f);
+            U.Call(emitter, "UpdateFootstepNoiseOnline");
+            Assert.IsNull(lastCapturedSignal);
+
+            U.Set(emitter, "logNoiseEvents", true);
+            U.Set(emitter, "footstepNoiseRadius", 1f);
+            LogAssert.Expect(LogType.Log, "[Zimbo Noise] Gunshot | radius=2");
+            U.Call(emitter, "Emit", Vector3.zero, 2f,
+                Enum.Parse(U.GameType("ZimboNoiseKind"), "Gunshot"));
+        }
+        finally
+        {
+            noiseEvent.RemoveEventHandler(null, noiseHandler);
+            lastCapturedSignal = null;
+            if (playerRoot)
+                UnityEngine.Object.DestroyImmediate(playerRoot);
+            if (visualRoot)
+                UnityEngine.Object.DestroyImmediate(visualRoot);
+            if (ground)
+                UnityEngine.Object.DestroyImmediate(ground);
+            UnityEngine.Object.DestroyImmediate(weapon);
+        }
+    }
+
 }
 
 
