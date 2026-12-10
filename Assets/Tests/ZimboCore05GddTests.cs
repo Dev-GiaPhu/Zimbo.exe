@@ -5649,12 +5649,14 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         root.SetActive(false);
         Component spawner = root.AddComponent(spawnerType);
         IList pending = U.Get(spawner, "pendingRestore") as IList;
+        IList activeEnemies = U.Get(spawner, "activeEnemies") as IList;
+        object networkManager = U.Get(U.GameType("Unity.Netcode.NetworkManager"), "Singleton");
+        Component worldTime = UnityEngine.Object.FindFirstObjectByType(U.GameType("ZimboWorldTime")) as Component;
         try
         {
             U.Set(spawner, "enemyTypes", entries);
-            U.Set(spawner, "networkManager", U.Get(U.GameType("Unity.Netcode.NetworkManager"), "Singleton"));
-            U.Set(spawner, "worldTime", UnityEngine.Object.FindFirstObjectByType(
-                U.GameType("ZimboWorldTime")));
+            U.Set(spawner, "networkManager", networkManager);
+            U.Set(spawner, "worldTime", worldTime);
 
             U.Call(spawner, "ApplyWorldState",
                 "{\"version\":1,\"enemies\":[{\"typeId\":\"removed_type\",\"position\":{\"x\":0,\"y\":0,\"z\":0}}]}");
@@ -5667,9 +5669,33 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(spawner, "RestoreSavedEnemies");
             Assert.AreEqual(1, pending.Count,
                 "A known enemy with no NavMesh location remains pending for the next restore attempt.");
+
+            U.Set(spawner, "networkManager", null);
+            Assert.IsFalse((bool)U.Call(spawner, "SpawnEnemy", entry,
+                new Vector3(50000f, 0f, 50000f), 4),
+                "Only the authoritative server can spawn a saved enemy.");
+            U.Set(spawner, "networkManager", networkManager);
+            Vector3 spawnPosition = U.LocalPlayerGameObject().transform.position + Vector3.right * 40f;
+            Assert.IsTrue((bool)U.Call(spawner, "SpawnEnemy", entry, spawnPosition, 4),
+                "A valid network enemy prefab should spawn on the host.");
+            Assert.AreEqual(1, U.Get(spawner, "ActiveEnemyCount"));
+            Assert.AreEqual(1, U.Call(spawner, "CountEnemiesAround", spawnPosition));
+            Assert.AreEqual(0, U.Call(spawner, "CountEnemiesAround", spawnPosition + Vector3.right * 100f));
+            Assert.IsTrue((bool)U.Call(spawner, "IsTooCloseToEnemy", spawnPosition + Vector3.right));
+            Assert.IsFalse((bool)U.Call(spawner, "IsTooCloseToEnemy", spawnPosition + Vector3.right * 4f));
         }
         finally
         {
+            foreach (object record in activeEnemies)
+            {
+                Component instance = U.Get(record, "instance") as Component;
+                if (instance)
+                {
+                    if ((bool)U.Get(instance, "IsSpawned"))
+                        U.Call(instance, "Despawn", true);
+                }
+            }
+            activeEnemies.Clear();
             UnityEngine.Object.DestroyImmediate(root);
         }
     }

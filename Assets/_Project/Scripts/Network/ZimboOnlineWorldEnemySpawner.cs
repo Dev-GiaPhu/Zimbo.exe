@@ -921,7 +921,7 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
         Vector3 position,
         int worldDay)
     {
-        if (!networkManager.IsServer)
+        if (!networkManager || !networkManager.IsServer)
             return false;
 
         NetworkObject enemy = null;
