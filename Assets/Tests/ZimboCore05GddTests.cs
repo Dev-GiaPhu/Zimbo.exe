@@ -5256,6 +5256,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             renderer.sharedMaterials = Array.Empty<Material>();
             Assert.IsFalse((bool)U.Call(U.GameType("ZimboCameraOcclusion"),
                 "HasLitMaterial", renderer));
+            renderer.sharedMaterials = new Material[] { null };
+            Assert.IsNull(U.Call(occlusion, "Begin", renderer),
+                "A renderer without a Lit material cannot begin dithering.");
             U.Set(occlusion, "supported", false);
             U.Call(occlusion, "LateUpdate");
             U.Set(occlusion, "supported", true);
@@ -5304,14 +5307,24 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
                     prop.transform.position = new Vector3(0f, 0.5f, 5f);
                     prop.transform.localScale = new Vector3(3f, 2f, 0.8f);
+                    prop.GetComponent<Collider>().enabled = false;
+                    GameObject childColliderObject = new GameObject("Occluder child collider");
+                    childColliderObject.transform.SetParent(prop.transform, false);
+                    childColliderObject.AddComponent<BoxCollider>();
+                    GameObject extraVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    extraVisual.name = "Occluder extra renderer";
+                    extraVisual.transform.SetParent(prop.transform, false);
+                    extraVisual.transform.localScale = Vector3.one * 0.25f;
+                    extraVisual.GetComponent<Collider>().enabled = false;
+                    extraVisual.GetComponent<Renderer>().sharedMaterial = material;
                     Physics.SyncTransforms();
                     U.Call(occlusion, "Probe", Vector3.zero,
                         player.transform.position + Vector3.up, player.transform);
-                    Assert.AreEqual(1, trackedMap.Count,
-                        "A wide, tall lit wall on the camera ray should be tracked.");
+                    Assert.AreEqual(2, trackedMap.Count,
+                        "A child collider uses its parent renderers, and all wall renderers are tracked.");
                     U.Call(occlusion, "Probe", Vector3.zero,
                         player.transform.position + Vector3.up, player.transform);
-                    Assert.AreEqual(1, trackedMap.Count,
+                    Assert.AreEqual(2, trackedMap.Count,
                         "A wall already tracked must not create a duplicate entry.");
 
                     prop.transform.position = new Vector3(50f, 0.5f, 5f);
