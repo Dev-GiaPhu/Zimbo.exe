@@ -5501,6 +5501,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(enemy, "OnWorldNoise", noise);
             Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
                 "A new noise must respect the investigation retarget cooldown.");
+
+            U.Set(enemy, "detectionRange", 6f);
+            U.Set(enemy, "near360DetectionRadius", 3f);
+            U.Set(enemy, "target", playerObject.transform);
+            U.Set(enemy, "targetHealth", null);
+            U.Call(enemy, "UpdatePerception");
+            Assert.IsTrue((bool)U.Get(enemy, "CanSeePlayer"));
+            Assert.AreEqual("Chasing", U.Get(enemy, "CurrentMode").ToString(),
+                "Direct visual contact must promote investigation to a chase.");
+            Assert.AreEqual(playerObject.transform.position, U.Get(enemy, "LastSeenPosition"));
+
+            Vector3 lastSeen = (Vector3)U.Get(enemy, "LastSeenPosition");
+            playerObject.transform.position = enemyObject.transform.position + Vector3.right * 20f;
+            U.Call(enemy, "UpdatePerception");
+            Assert.IsFalse((bool)U.Get(enemy, "CanSeePlayer"));
+            Assert.AreEqual("Searching", U.Get(enemy, "CurrentMode").ToString(),
+                "Losing direct sight without an allied witness resumes last-seen searching.");
+            Assert.AreEqual(lastSeen, U.Get(enemy, "LastSeenPosition"),
+                "The enemy retains the last position it actually saw.");
+
+            U.Set(enemy, "target", null);
+            U.Call(enemy, "UpdatePerception");
+            Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
+                "Searching ends when no player target remains.");
         }
         finally
         {
