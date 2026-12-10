@@ -5318,6 +5318,15 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     extraVisual.GetComponent<Collider>().enabled = false;
                     extraVisual.GetComponent<Renderer>().sharedMaterial = material;
                     Physics.SyncTransforms();
+
+                    U.Call(occlusion, "RestoreAll");
+                    Component networkObject = prop.AddComponent(U.GameType("Unity.Netcode.NetworkObject"));
+                    U.Call(occlusion, "Probe", Vector3.zero,
+                        player.transform.position + Vector3.up, player.transform);
+                    Assert.AreEqual(0, trackedMap.Count,
+                        "Networked world objects that are not player structures must be skipped.");
+                    UnityEngine.Object.DestroyImmediate(networkObject);
+
                     U.Call(occlusion, "Probe", Vector3.zero,
                         player.transform.position + Vector3.up, player.transform);
                     Assert.AreEqual(2, trackedMap.Count,
@@ -5339,6 +5348,15 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     U.Call(occlusion, "Animate");
                     Assert.AreEqual(0, trackedMap.Count);
                     Assert.AreSame(material, renderer.sharedMaterial);
+
+                    Type trackedType = U.GameType("ZimboCameraOcclusion+Tracked");
+                    object staleTracked = Activator.CreateInstance(trackedType, true);
+                    U.Set(staleTracked, "renderer", null);
+                    trackedMap.Add(renderer, staleTracked);
+                    U.Call(occlusion, "Probe", Vector3.zero, Vector3.zero, player.transform);
+                    U.Call(occlusion, "Animate");
+                    Assert.AreEqual(0, trackedMap.Count,
+                        "Destroyed renderers are removed from the tracked set.");
 
                     int originalMaxRenderers = (int)U.Get(occlusion, "maxRenderers");
                     U.Set(occlusion, "maxRenderers", 0);
