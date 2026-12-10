@@ -662,6 +662,48 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_InteractionPrompt_BuildsHiddenCanvasAndProjectsSafely()
+    {
+        Type builderType = U.GameType("ZimboMenuUIBuilder");
+        Type promptType = U.GameType("ZimboInteractionPrompt");
+        GameObject canvasObject = new GameObject("Interaction prompt coverage canvas", typeof(RectTransform));
+        object builder = Activator.CreateInstance(builderType, new object[] { null });
+        ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        GameObject cameraObject = new GameObject("Interaction prompt camera");
+        try
+        {
+            Component prompt = U.Call(promptType, "Build", builder,
+                canvasObject.transform as RectTransform) as Component;
+            Assert.IsNotNull(prompt);
+            Assert.AreEqual("InteractionPrompt", prompt.gameObject.name);
+            GameObject root = ((Component)U.Get(prompt, "root")).gameObject;
+            Assert.IsFalse(root.activeSelf);
+            Assert.AreEqual(0f, U.Get(U.Get(prompt, "group"), "alpha"));
+
+            Assert.AreEqual("<color=#" + ColorUtility.ToHtmlStringRGB((Color)U.Get(prompt, "highlightColor")) + ">Bat</color>",
+                U.Call(prompt, "Highlight", "Bat"));
+            U.Call(prompt, "LateUpdate");
+            Assert.IsFalse(root.activeSelf, "No local target keeps the prompt hidden.");
+
+            Camera camera = cameraObject.AddComponent<Camera>();
+            U.Set(prompt, "cachedCamera", camera);
+            object[] args = { Vector3.back, Vector2.one };
+            Assert.IsFalse((bool)U.FindMethod(promptType, "TryProject", 2).Invoke(prompt, args),
+                "World targets behind the camera must not show an interaction prompt.");
+
+            args = new object[] { Vector3.forward * 10f, Vector2.zero };
+            Assert.IsTrue((bool)U.FindMethod(promptType, "TryProject", 2).Invoke(prompt, args));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(canvasObject);
+            UnityEngine.Object.DestroyImmediate(cameraObject);
+            if (style)
+                UnityEngine.Object.DestroyImmediate(style);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlinePlayerBridge_ReadsKeyboardMovementAndHonorsGameplayBlocks()
     {
         Type inputSystemType = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
