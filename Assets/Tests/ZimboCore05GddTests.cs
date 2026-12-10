@@ -490,6 +490,57 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_CraftingStationUI_BuildsRecipeGridAndOpenCloseState()
+    {
+        Type builderType = U.GameType("ZimboMenuUIBuilder");
+        Type stationType = U.GameType("ZimboCraftingStationUI");
+        GameObject canvasObject = new GameObject("Crafting station UI coverage canvas", typeof(RectTransform));
+        object builder = Activator.CreateInstance(builderType, new object[] { null });
+        ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        try
+        {
+            Component ui = U.Call(stationType, "Build", builder,
+                canvasObject.transform as RectTransform) as Component;
+            Assert.IsNotNull(ui);
+            Assert.AreEqual("CraftingStationUI", ui.gameObject.name);
+            Assert.AreEqual(24, ((Array)U.Get(ui, "recipeButtons")).Length);
+            Assert.AreEqual(9, ((Array)U.Get(ui, "gridIcons")).Length);
+            Assert.AreEqual(0f, U.Get(U.Get(ui, "panel"), "alpha"));
+
+            RectTransform panel = ((Component)U.Get(ui, "panel")).transform as RectTransform;
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, 600f);
+            RectTransform title = U.Get(U.Get(ui, "titleText"), "rectTransform") as RectTransform;
+            title.anchoredPosition = new Vector2(title.anchoredPosition.x, -10f);
+            RectTransform hint = U.Get(U.Get(ui, "hintText"), "rectTransform") as RectTransform;
+            hint.sizeDelta = new Vector2(hint.sizeDelta.x, 10f);
+            hint.anchoredPosition = new Vector2(hint.anchoredPosition.x, 0f);
+            object resultName = U.Get(ui, "resultName");
+            resultName.GetType().GetProperty("fontSize").SetValue(resultName, 10f);
+            U.Call(ui, "ApplyReadableLayout");
+            Assert.AreEqual(840f, panel.sizeDelta.y);
+            Assert.AreEqual(-82f, title.anchoredPosition.y);
+            Assert.AreEqual(46f, hint.anchoredPosition.y);
+            Assert.AreEqual(28f, U.Get(resultName, "fontSize"));
+
+            U.Call(ui, "OpenHand");
+            Assert.IsTrue((bool)U.Get(ui, "IsOpen"));
+            Assert.IsTrue((bool)U.Get(U.GameType("ZimboInputBindings"), "GameplayInputBlocked"));
+            Assert.IsFalse((bool)U.Call(stationType, "ShiftHeld"));
+            U.Call(ui, "Close");
+            Assert.IsTrue((bool)U.Get(ui, "ClosedThisFrame"));
+            Assert.IsFalse((bool)U.Get(U.GameType("ZimboInputBindings"), "GameplayInputBlocked"));
+            U.Call(ui, "Update");
+            U.Call(ui, "LateUpdate");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(canvasObject);
+            if (style)
+                UnityEngine.Object.DestroyImmediate(style);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_PauseMenu_HostPauseSaveInviteAndPendingNotice()
     {
