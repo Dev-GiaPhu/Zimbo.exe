@@ -7106,6 +7106,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         string dropId = "drop:" + Guid.NewGuid().ToString("N");
         const string sceneId = "scene:coverage_expired_scene_item";
         const string legacyId = "drop:11111111111111111111111111111111";
+        const string unrelatedId = "other:coverage_not_a_world_item_drop";
         float oldLifetime = (float)U.Get(store, "dynamicItemLifetimeMinutes");
         float oldNextCleanup = (float)U.Get(store, "nextCleanupTime");
         long expiredTicks = DateTime.UtcNow.Ticks - TimeSpan.FromMinutes(2).Ticks;
@@ -7124,6 +7125,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         records[dropId] = MakeEntry(dropId, 3, expiredTicks);
         records[sceneId] = MakeEntry(sceneId, 1, expiredTicks);
         records[legacyId] = MakeEntry(legacyId, 1, 0L);
+        records[unrelatedId] = MakeEntry(unrelatedId, 1, expiredTicks);
         try
         {
             U.Set(store, "dynamicItemLifetimeMinutes", 1f);
@@ -7136,12 +7138,14 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsTrue((long)U.Get(records[legacyId], "createdUtcTicks") > 0,
                 "Save cũ thiếu thời điểm tạo phải được chuẩn hóa trước khi tính TTL.");
             Assert.IsTrue(records.Contains(legacyId), "Item legacy mới chuẩn hóa chưa hết TTL.");
+            Assert.IsTrue(records.Contains(unrelatedId), "TTL cleanup must ignore records owned by other systems.");
         }
         finally
         {
             records.Remove(dropId);
             records.Remove(sceneId);
             records.Remove(legacyId);
+            records.Remove(unrelatedId);
             U.Set(store, "dynamicItemLifetimeMinutes", oldLifetime);
             U.Set(store, "nextCleanupTime", oldNextCleanup);
         }
