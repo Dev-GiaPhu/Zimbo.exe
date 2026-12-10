@@ -347,6 +347,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsTrue((bool)U.Get(dialog, "IsOpen"));
         Assert.IsNull(U.Get(menu, "pendingInfoMessage"), "A notice should only be consumed once.");
         U.Call(menu, "HideAll");
+
+        Type netStateType = menuType.GetNestedType("NetState", BindingFlags.NonPublic);
+        Type launchModeType = U.GameType("ZimboMenuLaunchMode");
+        U.Set(menu, "launchedFromMenu", true);
+        U.Set(menu, "launchStarted", true);
+        U.Set(menu, "sawInGame", true);
+        U.Call(menu, "FollowNetwork", Enum.Parse(netStateType, "Connecting"));
+        Assert.IsTrue((U.Get(menu, "connectingScreen") as GameObject).activeSelf,
+            "An established session should show its reconnect screen while connecting.");
+
+        U.Call(menu, "HideAll");
+        U.Set(menu, "offlineTime", 1f);
+        U.Set(menu, "disconnectNoticeDelay", 0.1f);
+        U.Set(menu, "launchMode", Enum.Parse(launchModeType, "HostWorld"));
+        U.Call(menu, "FollowNetwork", Enum.Parse(netStateType, "Offline"));
+        Assert.IsTrue((bool)U.Get(dialog, "IsOpen"), "An unexpectedly closed Host world should report its saved state.");
+
+        U.Call(menu, "HideAll");
+        U.Set(menu, "sawInGame", false);
+        U.Set(menu, "offlineTime", 1f);
+        U.Set(menu, "launchMode", Enum.Parse(launchModeType, "JoinCode"));
+        U.Call(menu, "FollowNetwork", Enum.Parse(netStateType, "Offline"));
+        Assert.IsTrue((bool)U.Get(dialog, "IsOpen"), "A failed join should offer a return to the title screen.");
+        U.Call(menu, "HideAll");
     }
 
     [Test]
