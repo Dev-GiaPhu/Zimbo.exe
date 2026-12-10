@@ -7280,6 +7280,91 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldItemStore_RecordsUpdatesAndEmptyStacksCorrectly()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldItemStore");
+        Type itemType = U.GameType("ZimboWorldItem");
+        Type stackType = U.GameType("ZimboItemStack");
+        Component store = U.Get(storeType, "Instance") as Component;
+        Assert.IsNotNull(store);
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        IDictionary records = (IDictionary)U.Get(store, "records");
+        IDictionary liveItems = (IDictionary)U.Get(store, "liveItems");
+        string id = null;
+        Component item = null;
+        string sceneId = "scene:coverage_record_empty_" + Guid.NewGuid().ToString("N");
+
+        try
+        {
+            ScriptableObject database = U.LoadItemDatabase();
+            string itemId = ((IEnumerable)U.Get(database, "Items"))
+                .Cast<object>()
+                .Where(definition => (bool)U.Get(definition, "IsStackable") &&
+                                     (int)U.Get(definition, "MaxStack") > 2)
+                .Select(definition => (string)U.Get(definition, "ItemId"))
+                .First();
+            GameObject player = U.LocalPlayerGameObject();
+            item = U.Call(itemType, "SpawnServer", U.Get(store, "WorldItemPrefab"), itemId, 1,
+                player.transform.position + Vector3.up * 0.5f, false, null) as Component;
+            Assert.IsNotNull(item);
+            id = (string)U.Get(item, "persistentId");
+            object entry = records[id];
+            Vector3 originalPosition = (Vector3)U.Get(entry, "position");
+
+            U.Call(store, "RecordServer", null, item, U.Get(item, "Stack"), originalPosition);
+            U.Call(store, "RecordServer", id, null, U.Get(item, "Stack"), originalPosition);
+            records.Remove(id);
+            U.Call(store, "RecordServer", id, item, U.Get(item, "Stack"), originalPosition);
+            Assert.IsFalse(records.Contains(id), "An absent entry must not be recreated by a snapshot update.");
+            records[id] = entry;
+
+            Vector3 movedPosition = originalPosition + Vector3.right * 2f;
+            object largerStack = Activator.CreateInstance(stackType, new object[] { itemId, 2 });
+            U.Call(store, "RecordServer", id, item, largerStack, movedPosition);
+            Assert.AreEqual(2, U.Get(entry, "amount"));
+            Assert.AreEqual(itemId, U.Get(entry, "itemId"));
+            Assert.AreEqual(movedPosition, U.Get(entry, "position"));
+
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Vị trí không hợp lệ, giữ vị trí cũ"));
+            U.Call(store, "RecordServer", id, item,
+                Activator.CreateInstance(stackType, new object[] { itemId, 3 }),
+                new Vector3(float.NaN, 0f, 0f));
+            Assert.AreEqual(3, U.Get(entry, "amount"));
+            Assert.AreEqual(movedPosition, U.Get(entry, "position"));
+
+            Type entryType = storeType.GetNestedType("ItemEntry", BindingFlags.NonPublic);
+            object sceneEntry = Activator.CreateInstance(entryType, true);
+            U.Set(sceneEntry, "id", sceneId);
+            U.Set(sceneEntry, "itemId", itemId);
+            U.Set(sceneEntry, "amount", 1);
+            U.Set(sceneEntry, "position", originalPosition);
+            records[sceneId] = sceneEntry;
+            liveItems[sceneId] = item;
+            U.Call(store, "RecordServer", sceneId, item,
+                Activator.CreateInstance(stackType), movedPosition);
+            Assert.AreEqual(0, U.Get(sceneEntry, "amount"),
+                "An empty scene stack remains as a tombstone.");
+            Assert.AreEqual(movedPosition, U.Get(sceneEntry, "position"));
+            liveItems.Remove(sceneId);
+
+            U.Call(store, "RecordServer", id, item,
+                Activator.CreateInstance(stackType), movedPosition);
+            Assert.IsFalse(records.Contains(id),
+                "An empty runtime stack must remove its save record.");
+            liveItems.Remove(id);
+        }
+        finally
+        {
+            if (item && (bool)U.Get(U.Get(item, "NetworkObject"), "IsSpawned"))
+                U.Call(U.Get(item, "NetworkObject"), "Despawn", true);
+            U.Call(store, "ApplyWorldState", originalState);
+            records.Remove(sceneId);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldItem_HostSpawnCoarseNearbyVaSapTheoKhoangCach()
     {
         yield return U.LoadWorldTime();
