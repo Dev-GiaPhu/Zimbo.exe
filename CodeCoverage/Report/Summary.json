@@ -1,24 +1,24 @@
 {
   "summary": {
-    "generatedon": "2026-12-10T14:24:12Z",
+    "generatedon": "2026-12-10T14:31:28Z",
     "parser": "MultiReportParser (2x OpenCoverParser)",
     "assemblies": 1,
     "classes": 152,
     "files": 135,
-    "coveredlines": 19653,
-    "uncoveredlines": 14773,
+    "coveredlines": 19803,
+    "uncoveredlines": 14623,
     "coverablelines": 34426,
     "totallines": 84197,
-    "linecoverage": 57,
+    "linecoverage": 57.5,
     "coveredbranches": 0,
     "totalbranches": 0,
-    "coveredmethods": 1925,
+    "coveredmethods": 1937,
     "totalmethods": 2887,
-    "methodcoverage": 66.6
+    "methodcoverage": 67
  },
   "coverage": {
     "assemblies": [
-      { "name": "Assembly-CSharp", "classes": 152, "coverage": 57, "coveredlines": 19653, "coverablelines": 34426, "totallines": 100424, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 66.6, "coveredmethods": 1925, "totalmethods": 2887, "classesinassembly": [
+      { "name": "Assembly-CSharp", "classes": 152, "coverage": 57.5, "coveredlines": 19803, "coverablelines": 34426, "totallines": 100424, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 67, "coveredmethods": 1937, "totalmethods": 2887, "classesinassembly": [
         { "name": "PlayerEquipmentVisual", "coverage": 64.5, "coveredlines": 182, "coverablelines": 282, "totallines": 726, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 84.6, "coveredmethods": 22, "totalmethods": 26 },
         { "name": "PlayerVisualAim", "coverage": 100, "coveredlines": 26, "coverablelines": 26, "totallines": 62, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 3, "totalmethods": 3 },
         { "name": "TilemapToMeshCollider", "coverage": 2.6, "coveredlines": 10, "coverablelines": 380, "totallines": 935, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 20, "coveredmethods": 3, "totalmethods": 15 },
@@ -55,10 +55,10 @@
         { "name": "ZimboDebugOverlay", "coverage": 72.2, "coveredlines": 13, "coverablelines": 18, "totallines": 46, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 75, "coveredmethods": 3, "totalmethods": 4 },
         { "name": "ZimboDefenseVisual", "coverage": 93.2, "coveredlines": 207, "coverablelines": 222, "totallines": 368, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 93.7, "coveredmethods": 15, "totalmethods": 16 },
         { "name": "ZimboEnemyAttack", "coverage": 66.1, "coveredlines": 246, "coverablelines": 372, "totallines": 1256, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 73, "coveredmethods": 19, "totalmethods": 26 },
-        { "name": "ZimboEnemyChunkDormancy", "coverage": 74.5, "coveredlines": 665, "coverablelines": 892, "totallines": 2095, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 84.3, "coveredmethods": 27, "totalmethods": 32 },
+        { "name": "ZimboEnemyChunkDormancy", "coverage": 77.3, "coveredlines": 690, "coverablelines": 892, "totallines": 2095, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 84.3, "coveredmethods": 27, "totalmethods": 32 },
         { "name": "ZimboEnemyDirectionSprites", "coverage": 100, "coveredlines": 7, "coverablelines": 7, "totallines": 497, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 1, "totalmethods": 1 },
         { "name": "ZimboEnemyHealth", "coverage": 72.4, "coveredlines": 129, "coverablelines": 178, "totallines": 525, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 65.2, "coveredmethods": 15, "totalmethods": 23 },
-        { "name": "ZimboEnemyMovement", "coverage": 79.9, "coveredlines": 719, "coverablelines": 899, "totallines": 2242, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 87.5, "coveredmethods": 49, "totalmethods": 56 },
+        { "name": "ZimboEnemyMovement", "coverage": 80, "coveredlines": 720, "coverablelines": 899, "totallines": 2242, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 87.5, "coveredmethods": 49, "totalmethods": 56 },
         { "name": "ZimboEnemyVisual", "coverage": 67.3, "coveredlines": 130, "coverablelines": 193, "totallines": 573, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 91.3, "coveredmethods": 21, "totalmethods": 23 },
         { "name": "ZimboEnemyVisualData", "coverage": 53.8, "coveredlines": 49, "coverablelines": 91, "totallines": 497, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 60, "coveredmethods": 9, "totalmethods": 15 },
         { "name": "ZimboGameMenuStyle", "coverage": 100, "coveredlines": 22, "coverablelines": 22, "totallines": 162, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 2, "totalmethods": 2 },
@@ -93,7 +93,7 @@
         { "name": "ZimboMenuTransition", "coverage": 89.5, "coveredlines": 77, "coverablelines": 86, "totallines": 170, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 100, "coveredmethods": 9, "totalmethods": 9 },
         { "name": "ZimboMenuUIBuilder", "coverage": 46.1, "coveredlines": 164, "coverablelines": 355, "totallines": 757, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 44, "coveredmethods": 11, "totalmethods": 25 },
         { "name": "ZimboMusic", "coverage": 2.7, "coveredlines": 5, "coverablelines": 182, "totallines": 292, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 9, "coveredmethods": 1, "totalmethods": 11 },
-        { "name": "ZimboMuzzleFlash", "coverage": 0, "coveredlines": 0, "coverablelines": 143, "totallines": 349, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 0, "coveredmethods": 0, "totalmethods": 13 },
+        { "name": "ZimboMuzzleFlash", "coverage": 86.7, "coveredlines": 124, "coverablelines": 143, "totallines": 349, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 92.3, "coveredmethods": 12, "totalmethods": 13 },
         { "name": "ZimboNearbyItemsUI", "coverage": 39.6, "coveredlines": 105, "coverablelines": 265, "totallines": 661, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 68.4, "coveredmethods": 13, "totalmethods": 19 },
         { "name": "ZimboNearbySlotView", "coverage": 10.3, "coveredlines": 11, "coverablelines": 106, "totallines": 327, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 18.1, "coveredmethods": 2, "totalmethods": 11 },
         { "name": "ZimboNetcodeBootstrap", "coverage": 56.4, "coveredlines": 290, "coverablelines": 514, "totallines": 1444, "branchcoverage": null, "coveredbranches": 0, "totalbranches": 0, "methodcoverage": 82.2, "coveredmethods": 37, "totalmethods": 45 },

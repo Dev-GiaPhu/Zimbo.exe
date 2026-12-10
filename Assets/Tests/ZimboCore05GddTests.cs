@@ -12589,6 +12589,105 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_MuzzleFlash_AnimatesFramesAndSupportsLegacySetup()
+    {
+        yield return null;
+
+        Type flashType = U.GameType("ZimboMuzzleFlash");
+        Texture2D texture = new Texture2D(4, 2);
+        Sprite firstFrame = Sprite.Create(texture,
+            new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f));
+        Sprite secondFrame = Sprite.Create(texture,
+            new Rect(2f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f));
+        GameObject oneShotRoot = new GameObject("Muzzle flash one shot coverage");
+        GameObject previewRoot = new GameObject("Muzzle flash preview coverage");
+        GameObject legacyRoot = new GameObject("Muzzle flash legacy coverage");
+        GameObject invalidRoot = new GameObject("Muzzle flash invalid coverage");
+        GameObject missingRendererRoot = new GameObject("Muzzle flash missing renderer coverage");
+
+        try
+        {
+            SpriteRenderer main = oneShotRoot.AddComponent<SpriteRenderer>();
+            main.sortingOrder = 5;
+            GameObject glowObject = new GameObject("Glow renderer");
+            glowObject.transform.SetParent(oneShotRoot.transform, false);
+            SpriteRenderer glow = glowObject.AddComponent<SpriteRenderer>();
+            glow.sortingOrder = 8;
+            Component oneShot = oneShotRoot.AddComponent(flashType);
+            U.Set(oneShot, "spriteRenderers", new List<SpriteRenderer> { null, main, glow });
+            U.Set(oneShot, "frames", new[] { firstFrame, secondFrame });
+            U.Call(oneShot, "Initialize", Vector3.right, "Right", (Camera)null, 4, 10);
+            Assert.AreSame(firstFrame, main.sprite);
+            Assert.AreSame(firstFrame, glow.sprite);
+            Assert.AreEqual(0, main.sortingOrder);
+            Assert.AreEqual(0, glow.sortingOrder);
+
+            Quaternion baseRotation = (Quaternion)U.Get(oneShot, "BaseLocalRotation");
+            U.Call(oneShot, "ApplyManualRotation", new Vector3(0f, 0f, 30f));
+            Assert.That(Quaternion.Angle(oneShotRoot.transform.localRotation,
+                baseRotation * Quaternion.Euler(0f, 0f, 30f)), Is.LessThan(0.01f));
+            U.Set(oneShot, "framesPerSecond", 1f);
+            U.Set(oneShot, "elapsed", 1f);
+            U.Call(oneShot, "Update");
+            Assert.AreSame(secondFrame, main.sprite);
+            U.Set(oneShot, "elapsed", 2f);
+            U.Call(oneShot, "Update");
+
+            SpriteRenderer previewRenderer = previewRoot.AddComponent<SpriteRenderer>();
+            Component preview = previewRoot.AddComponent(flashType);
+            U.Set(preview, "spriteRenderers", new List<SpriteRenderer> { previewRenderer });
+            U.Set(preview, "frames", new[] { firstFrame, secondFrame });
+            U.Call(preview, "InitializePreview", 3, 12);
+            U.Set(preview, "framesPerSecond", 1f);
+            U.Set(preview, "elapsed", 1f);
+            U.Call(preview, "Update");
+            Assert.AreSame(secondFrame, previewRenderer.sprite);
+            U.Set(preview, "frames", new Sprite[] { null });
+            U.Call(preview, "ApplyFrame", 0);
+
+            SpriteRenderer legacyRenderer = legacyRoot.AddComponent<SpriteRenderer>();
+            Component legacy = legacyRoot.AddComponent(flashType);
+            U.Set(legacy, "spriteRenderers", null);
+            U.Set(legacy, "spriteRenderer", legacyRenderer);
+            U.Set(legacy, "frames", new[] { firstFrame });
+            U.Call(legacy, "ApplyFrame", 0);
+            Assert.AreSame(firstFrame, legacyRenderer.sprite);
+            U.Set(legacy, "matchWeaponSorting", false);
+            U.Call(legacy, "ConfigureSorting", 2, 9);
+
+            SpriteRenderer invalidRenderer = invalidRoot.AddComponent<SpriteRenderer>();
+            Component invalid = invalidRoot.AddComponent(flashType);
+            U.Set(invalid, "spriteRenderers", new List<SpriteRenderer> { invalidRenderer });
+            U.Set(invalid, "frames", new Sprite[0]);
+            LogAssert.Expect(LogType.Error, "[Zimbo Fire] Chưa gán Frames.");
+            U.Call(invalid, "InitializePreview", 0, 0);
+            Assert.IsFalse((bool)U.Get(invalid, "initialized"));
+
+            Component missingRenderer = missingRendererRoot.AddComponent(flashType);
+            U.Set(missingRenderer, "spriteRenderers", new List<SpriteRenderer>());
+            U.Set(missingRenderer, "frames", new[] { firstFrame });
+            U.Call(missingRenderer, "ConfigureSorting", 0, 0);
+            LogAssert.Expect(LogType.Error, "[Zimbo Fire] Chưa gán SpriteRenderer.");
+            LogAssert.Expect(LogType.Error, "[Zimbo Fire] Chưa gán SpriteRenderer.");
+            Assert.IsFalse((bool)U.Call(missingRenderer, "ValidateSetup"));
+            U.Call(missingRenderer, "Initialize", Vector3.right, "Right", (Camera)null, 0, 0);
+        }
+        finally
+        {
+            foreach (GameObject instance in new[]
+                     { oneShotRoot, previewRoot, legacyRoot, invalidRoot, missingRendererRoot })
+            {
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
+            }
+
+            UnityEngine.Object.DestroyImmediate(firstFrame);
+            UnityEngine.Object.DestroyImmediate(secondFrame);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
 }
 
 
