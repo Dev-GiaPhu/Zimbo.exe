@@ -5256,6 +5256,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             renderer.sharedMaterials = Array.Empty<Material>();
             Assert.IsFalse((bool)U.Call(U.GameType("ZimboCameraOcclusion"),
                 "HasLitMaterial", renderer));
+            U.Set(occlusion, "supported", false);
+            U.Call(occlusion, "LateUpdate");
+            U.Set(occlusion, "supported", true);
             Shader lit = Shader.Find("Universal Render Pipeline/Lit");
             if (lit)
             {
@@ -5268,6 +5271,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 if (ditherShader)
                 {
                     U.Set(occlusion, "ditherShader", ditherShader);
+                    renderer.SetPropertyBlock(null);
+                    object trackedWithoutBlock = U.Call(occlusion, "Begin", renderer);
+                    Assert.IsNotNull(trackedWithoutBlock);
+                    U.Call(occlusion, "Restore", trackedWithoutBlock);
+                    Assert.IsFalse(renderer.HasPropertyBlock());
+
                     renderer.SetPropertyBlock(new MaterialPropertyBlock());
                     object tracked = U.Call(occlusion, "Begin", renderer);
                     Assert.IsNotNull(tracked);
@@ -5300,6 +5309,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                         player.transform.position + Vector3.up, player.transform);
                     Assert.AreEqual(1, trackedMap.Count,
                         "A wide, tall lit wall on the camera ray should be tracked.");
+                    U.Call(occlusion, "Probe", Vector3.zero,
+                        player.transform.position + Vector3.up, player.transform);
+                    Assert.AreEqual(1, trackedMap.Count,
+                        "A wall already tracked must not create a duplicate entry.");
 
                     prop.transform.position = new Vector3(50f, 0.5f, 5f);
                     Physics.SyncTransforms();
@@ -5313,6 +5326,16 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                     U.Call(occlusion, "Animate");
                     Assert.AreEqual(0, trackedMap.Count);
                     Assert.AreSame(material, renderer.sharedMaterial);
+
+                    int originalMaxRenderers = (int)U.Get(occlusion, "maxRenderers");
+                    U.Set(occlusion, "maxRenderers", 0);
+                    prop.transform.position = new Vector3(0f, 0.5f, 5f);
+                    Physics.SyncTransforms();
+                    U.Call(occlusion, "Probe", Vector3.zero,
+                        player.transform.position + Vector3.up, player.transform);
+                    Assert.AreEqual(0, trackedMap.Count,
+                        "A zero renderer cap prevents tracked occluder creation.");
+                    U.Set(occlusion, "maxRenderers", originalMaxRenderers);
                 }
             }
 
