@@ -5418,6 +5418,171 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_InteractionTargeting_ScoresRangeAndIgnoresNonBlockingColliders()
+    {
+        Type targeting = U.GameType("ZimboInteractionTargeting");
+        GameObject player = new GameObject("Interaction targeting player");
+        GameObject target = new GameObject("Interaction targeting target");
+        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject playerChild = null;
+        Component wallNetworkObject = null;
+        try
+        {
+            target.transform.position = new Vector3(0f, 0f, 5f);
+            wall.transform.position = new Vector3(0f, 0.75f, 2.5f);
+            wall.transform.localScale = new Vector3(2f, 2f, 0.2f);
+            Physics.SyncTransforms();
+
+            Assert.IsTrue((bool)U.Call(targeting, "IsBlocked", Vector3.zero,
+                target.transform.position, player.transform, target.transform));
+
+            Collider wallCollider = wall.GetComponent<Collider>();
+            wallCollider.isTrigger = true;
+            Physics.SyncTransforms();
+            Assert.IsFalse((bool)U.Call(targeting, "IsBlocked", Vector3.zero,
+                target.transform.position, player.transform, target.transform),
+                "Trigger volumes do not block interactions.");
+
+            wallCollider.isTrigger = false;
+            wallNetworkObject = wall.AddComponent(U.GameType("Unity.Netcode.NetworkObject"));
+            Physics.SyncTransforms();
+            Assert.IsFalse((bool)U.Call(targeting, "IsBlocked", Vector3.zero,
+                target.transform.position, player.transform, target.transform),
+                "A networked enemy or player does not block the interaction ray.");
+            UnityEngine.Object.DestroyImmediate(wallNetworkObject);
+            wallNetworkObject = null;
+
+            wallCollider.enabled = false;
+            playerChild = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            playerChild.name = "Player child collider on interaction ray";
+            playerChild.transform.SetParent(player.transform, false);
+            playerChild.transform.position = new Vector3(0f, 0.75f, 2.5f);
+            playerChild.transform.localScale = new Vector3(2f, 2f, 0.2f);
+            Physics.SyncTransforms();
+            Assert.IsFalse((bool)U.Call(targeting, "IsBlocked", Vector3.zero,
+                target.transform.position, player.transform, target.transform),
+                "Colliders attached to the player are ignored.");
+
+            UnityEngine.Object.DestroyImmediate(playerChild);
+            playerChild = null;
+            Collider targetCollider = target.AddComponent<BoxCollider>();
+            target.transform.localScale = new Vector3(1f, 2f, 1f);
+            Physics.SyncTransforms();
+            Assert.IsFalse((bool)U.Call(targeting, "IsBlocked", Vector3.zero,
+                target.transform.position, player.transform, target.transform),
+                "The target's own collider is ignored.");
+
+            Type targetType = U.GameType("ZimboInteractionTargeting+Target");
+            Type kindType = U.GameType("ZimboInteractionTargeting+Kind");
+            MethodInfo consider = targeting.GetMethod("Consider",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            object[] args = {
+                Activator.CreateInstance(targetType), float.MaxValue,
+                Enum.Parse(kindType, "Item"), target, Vector3.forward * 2f,
+                -1, 1f, Vector3.zero, Vector3.forward, false, Vector3.zero,
+                player.transform, target.transform, false
+            };
+            consider.Invoke(null, args);
+            Assert.AreEqual("None", U.Get(args[0], "kind").ToString(),
+                "Out-of-range targets are rejected unless already validated in range.");
+
+            args[1] = float.MaxValue;
+            args[6] = 3f;
+            consider.Invoke(null, args);
+            Assert.AreEqual("Item", U.Get(args[0], "kind").ToString());
+            Assert.AreSame(target, U.Get(args[0], "obj"));
+            Assert.Less((float)args[1], float.MaxValue);
+
+            args[0] = Activator.CreateInstance(targetType);
+            args[1] = -1f;
+            consider.Invoke(null, args);
+            Assert.AreEqual("None", U.Get(args[0], "kind").ToString(),
+                "A candidate that already scores worse is rejected before its blocker test.");
+
+            args[1] = float.MaxValue;
+            args[5] = 7;
+            args[6] = 1f;
+            args[13] = true;
+            consider.Invoke(null, args);
+            Assert.AreEqual(7, U.Get(args[0], "gateId"),
+                "A server-validated nearby target may be scored beyond its nominal radius.");
+        }
+        finally
+        {
+            if (wallNetworkObject)
+                UnityEngine.Object.DestroyImmediate(wallNetworkObject);
+            if (playerChild)
+                UnityEngine.Object.DestroyImmediate(playerChild);
+            UnityEngine.Object.DestroyImmediate(wall);
+            UnityEngine.Object.DestroyImmediate(target);
+            UnityEngine.Object.DestroyImmediate(player);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_InteractionTargeting_SelectsActiveStationAndVendingAndCachesFrame()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component pickup = player.GetComponent(U.GameType("ZimboOnlineItemPickup"));
+        Assert.IsNotNull(pickup);
+        Type targeting = U.GameType("ZimboInteractionTargeting");
+        Type stationType = U.GameType("ZimboCraftingStation");
+        Type vendingType = U.GameType("ZimboVendingMachine");
+        Vector3 originalPosition = player.transform.position;
+        System.Collections.IList nearbyItems = U.Get(pickup, "nearbyItems") as System.Collections.IList;
+        var originalItems = new ArrayList(nearbyItems);
+        object oldCachedOwner = U.Get(targeting, "cachedOwner");
+        object oldCached = U.Get(targeting, "cached");
+        object oldCachedFrame = U.Get(targeting, "cachedFrame");
+        GameObject stationObject = new GameObject("Interaction test station");
+        GameObject ghostObject = new GameObject("BuildGhost");
+        GameObject vendingObject = new GameObject("Interaction test vending machine");
+        try
+        {
+            player.transform.position = new Vector3(20000f, 0f, 20000f);
+            nearbyItems.Clear();
+
+            stationObject.transform.position = player.transform.position + Vector3.forward * 0.1f;
+            Component station = stationObject.AddComponent(stationType);
+            U.Set(station, "useRadius", 3f);
+            ghostObject.transform.position = player.transform.position + Vector3.forward * 0.1f;
+            ghostObject.AddComponent(stationType);
+            vendingObject.transform.position = player.transform.position + Vector3.right * 1.1f;
+            Component vending = vendingObject.AddComponent(vendingType);
+
+            object first = U.Call(targeting, "Resolve", pickup);
+            Assert.AreEqual("Station", U.Get(first, "kind").ToString());
+            Assert.AreSame(station, U.Get(first, "obj"));
+            Assert.AreEqual(first, U.Call(targeting, "Resolve", pickup),
+                "Repeated interaction queries for the same player are cached for the current frame.");
+
+            ((Behaviour)station).enabled = false;
+            U.Set(targeting, "cachedFrame", -1);
+            object vendingTarget = U.Call(targeting, "Compute", pickup);
+            Assert.AreEqual("Vending", U.Get(vendingTarget, "kind").ToString());
+            Assert.AreSame(vending, U.Get(vendingTarget, "obj"));
+
+            ((Behaviour)vending).enabled = false;
+            object none = U.Call(targeting, "Compute", pickup);
+            Assert.AreEqual("None", U.Get(none, "kind").ToString());
+        }
+        finally
+        {
+            player.transform.position = originalPosition;
+            nearbyItems.Clear();
+            foreach (object item in originalItems)
+                nearbyItems.Add(item);
+            U.Set(targeting, "cachedOwner", oldCachedOwner);
+            U.Set(targeting, "cached", oldCached);
+            U.Set(targeting, "cachedFrame", oldCachedFrame);
+            UnityEngine.Object.DestroyImmediate(stationObject);
+            UnityEngine.Object.DestroyImmediate(ghostObject);
+            UnityEngine.Object.DestroyImmediate(vendingObject);
+        }
+    }
+
+    [Test]
     public void CORE05_ProgressionHUD_TaoDuIconDoHiemVaOutlineNeuThieu()
     {
         GameObject root = new GameObject("Progression HUD coverage");
