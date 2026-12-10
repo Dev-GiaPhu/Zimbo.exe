@@ -13368,6 +13368,112 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_OfflineWeaponCombat_CoversMagazineReloadAndPrefabRouting()
+    {
+        Type combatType = U.GameType("ZimboWeaponCombat");
+        Type weaponType = U.GameType("WeaponData");
+        Type weaponKind = U.GameType("WeaponType");
+        GameObject root = new GameObject("Offline weapon combat coverage");
+        root.SetActive(false);
+        Component combat = root.AddComponent(combatType);
+        ScriptableObject rifle = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject pistol = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject unlimited = ScriptableObject.CreateInstance(weaponType);
+        GameObject akRoot = new GameObject("AK projectile prefab");
+        GameObject pistolRoot = new GameObject("Pistol projectile prefab");
+        GameObject shotgunRoot = new GameObject("Shotgun projectile prefab");
+        GameObject upRoot = new GameObject("Up muzzle prefab");
+        GameObject downRoot = new GameObject("Down muzzle prefab");
+        GameObject leftRoot = new GameObject("Left muzzle prefab");
+        GameObject rightRoot = new GameObject("Right muzzle prefab");
+        foreach (GameObject item in new[] { akRoot, pistolRoot, shotgunRoot,
+                     upRoot, downRoot, leftRoot, rightRoot })
+            item.SetActive(false);
+
+        Component ak = akRoot.AddComponent(U.GameType("ZimboProjectile"));
+        Component pistolProjectile = pistolRoot.AddComponent(U.GameType("ZimboProjectile"));
+        Component shotgun = shotgunRoot.AddComponent(U.GameType("ZimboProjectile"));
+        Component up = upRoot.AddComponent(U.GameType("ZimboMuzzleFlash"));
+        Component down = downRoot.AddComponent(U.GameType("ZimboMuzzleFlash"));
+        Component left = leftRoot.AddComponent(U.GameType("ZimboMuzzleFlash"));
+        Component right = rightRoot.AddComponent(U.GameType("ZimboMuzzleFlash"));
+
+        U.Set(rifle, "weaponType", Enum.Parse(weaponKind, "Rifle"));
+        U.Set(rifle, "magazineSize", 30);
+        U.Set(pistol, "weaponType", Enum.Parse(weaponKind, "Pistol"));
+        U.Set(pistol, "magazineSize", 12);
+        U.Set(unlimited, "weaponType", Enum.Parse(weaponKind, "Melee"));
+        U.Set(unlimited, "magazineSize", 0);
+        try
+        {
+            Assert.IsTrue((bool)U.Call(combatType, "UsesMagazine", rifle));
+            Assert.IsFalse((bool)U.Call(combatType, "UsesMagazine", unlimited));
+            Assert.IsFalse((bool)U.Call(combatType, "UsesMagazine", (object)null));
+            Assert.AreEqual(30, U.Call(combat, "GetAmmo", rifle),
+                "Untracked weapons start at their configured magazine capacity.");
+            Assert.AreEqual(0, U.Call(combat, "GetAmmo", (object)null));
+
+            U.Call(combat, "OnWeaponChanged", rifle);
+            IDictionary ammo = U.Get(combat, "ammoByWeapon") as IDictionary;
+            Assert.AreEqual(30, ammo[rifle]);
+            ammo[rifle] = -5;
+            U.Set(combat, "ammoWeapon", rifle);
+            U.Set(combat, "isReloading", true);
+            U.Set(combat, "reloadCompleteTime", Time.time - 1f);
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Reload\\].*Hoàn tất: 30/30"));
+            U.Call(combat, "UpdateGunReload");
+            Assert.AreEqual(30, U.Call(combat, "GetAmmo", rifle));
+            Assert.IsFalse((bool)U.Get(combat, "isReloading"));
+
+            U.Set(combat, "akProjectilePrefab", ak);
+            U.Set(combat, "pistolProjectilePrefab", pistolProjectile);
+            U.Set(combat, "shotgunProjectilePrefab", shotgun);
+            U.Set(combat, "flashUpPrefab", up);
+            U.Set(combat, "flashDownPrefab", down);
+            U.Set(combat, "flashLeftPrefab", left);
+            U.Set(combat, "flashRightPrefab", right);
+            foreach (string kind in new[] { "Rifle", "Pistol", "Shotgun" })
+            {
+                object value = Enum.Parse(weaponKind, kind);
+                Assert.IsNotNull(U.Call(combat, "GetProjectilePrefab", value));
+                Assert.IsTrue((bool)U.Call(combat, "ShouldSpawnProjectiles", value));
+            }
+            Assert.IsNull(U.Call(combat, "GetProjectilePrefab",
+                Enum.Parse(weaponKind, "Melee")));
+            Assert.IsFalse((bool)U.Call(combat, "ShouldSpawnProjectiles",
+                Enum.Parse(weaponKind, "Melee")));
+            U.Set(combat, "enableAKProjectiles", false);
+            U.Set(combat, "enablePistolProjectiles", false);
+            U.Set(combat, "enableShotgunProjectiles", false);
+            Assert.IsFalse((bool)U.Call(combat, "ShouldSpawnProjectiles",
+                Enum.Parse(weaponKind, "Rifle")));
+            Assert.AreSame(up, U.Call(combat, "GetFlashPrefab", "Up"));
+            Assert.AreSame(left, U.Call(combat, "GetFlashPrefab", "Left"));
+            Assert.AreSame(right, U.Call(combat, "GetFlashPrefab", "Right"));
+            Assert.AreSame(down, U.Call(combat, "GetFlashPrefab", "unknown"));
+
+            U.Set(combat, "isReloading", true);
+            U.Set(combat, "pendingShot", true);
+            U.Set(combat, "pendingMelee", true);
+            U.Call(combat, "OnDisable");
+            Assert.IsFalse((bool)U.Get(combat, "isReloading"));
+            Assert.IsFalse((bool)U.Get(combat, "pendingShot"));
+            Assert.IsFalse((bool)U.Get(combat, "pendingMelee"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(rifle);
+            UnityEngine.Object.DestroyImmediate(pistol);
+            UnityEngine.Object.DestroyImmediate(unlimited);
+            foreach (GameObject item in new[] { akRoot, pistolRoot, shotgunRoot,
+                         upRoot, downRoot, leftRoot, rightRoot })
+                UnityEngine.Object.DestroyImmediate(item);
+        }
+    }
+
 }
 
 
