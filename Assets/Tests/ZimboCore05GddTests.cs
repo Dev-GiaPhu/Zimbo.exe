@@ -173,6 +173,126 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_NetcodeBootstrap_MenuApisRejectInvalidConnectionInput()
+    {
+        Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        Type managerType = U.GameType("Unity.Netcode.NetworkManager");
+        Type transportType = U.GameType("Unity.Netcode.Transports.UTP.UnityTransport");
+        Type configType = U.GameType("Unity.Netcode.NetworkConfig");
+        GameObject root = new GameObject("Bootstrap invalid menu input coverage");
+        root.SetActive(false);
+
+        try
+        {
+            Component manager = root.AddComponent(managerType);
+            Component transport = root.AddComponent(transportType);
+            object config = Activator.CreateInstance(configType);
+            U.Set(manager, "NetworkConfig", config);
+            U.Set(config, "NetworkTransport", transport);
+
+            Component bootstrap = root.AddComponent(bootstrapType);
+            U.Set(bootstrap, "networkManager", manager);
+            U.Set(bootstrap, "transport", transport);
+
+            Assert.IsFalse((bool)U.Call(bootstrap, "StartClientFromMenu",
+                "127.0.0.1", "0", "valid-profile"));
+            Assert.AreEqual("Port không hợp lệ.", U.Get(bootstrap, "status"));
+
+            Assert.IsFalse((bool)U.Call(bootstrap, "StartClientFromMenu",
+                "  ", "7777", "valid-profile"));
+            Assert.AreEqual("Chưa nhập IP Server.", U.Get(bootstrap, "status"));
+
+            Assert.IsFalse((bool)U.Call(bootstrap, "StartClientFromMenu",
+                "127.0.0.1", "7777", "invalid profile"));
+            StringAssert.Contains("Hồ sơ chỉ dùng chữ", (string)U.Get(bootstrap, "status"));
+
+            var hostTask = U.Call(bootstrap, "StartHostFromMenuAsync",
+                "", null, "invalid profile", false, 2, (ushort)7777)
+                as System.Threading.Tasks.Task;
+            Assert.IsNotNull(hostTask);
+            Assert.IsTrue(hostTask.IsCompleted,
+                "Invalid profile should be rejected before any network await.");
+            object hostResult = hostTask.GetType().GetProperty("Result").GetValue(hostTask);
+            Assert.IsFalse((bool)U.Get(hostResult, "success"));
+            Assert.AreEqual("Invalid player name.", U.Get(bootstrap, "LastMenuError"));
+
+            var joinTask = U.Call(bootstrap, "JoinWithCodeFromMenuAsync",
+                "unused", "invalid profile") as System.Threading.Tasks.Task<bool>;
+            Assert.IsNotNull(joinTask);
+            Assert.IsTrue(joinTask.IsCompleted,
+                "Invalid profile should be rejected before contacting Relay.");
+            Assert.IsFalse(joinTask.Result);
+            Assert.AreEqual("Invalid player name.", U.Get(bootstrap, "LastMenuError"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
+    public void CORE05_NetcodeBootstrap_ReconnectCallbacksAndRetryLimit()
+    {
+        Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        Type managerType = U.GameType("Unity.Netcode.NetworkManager");
+        Type transportType = U.GameType("Unity.Netcode.Transports.UTP.UnityTransport");
+        Type configType = U.GameType("Unity.Netcode.NetworkConfig");
+        GameObject root = new GameObject("Bootstrap reconnect coverage");
+        root.SetActive(false);
+
+        try
+        {
+            Component manager = root.AddComponent(managerType);
+            Component transport = root.AddComponent(transportType);
+            object config = Activator.CreateInstance(configType);
+            U.Set(manager, "NetworkConfig", config);
+            U.Set(config, "NetworkTransport", transport);
+
+            Component bootstrap = root.AddComponent(bootstrapType);
+            U.Set(bootstrap, "networkManager", manager);
+            U.Set(bootstrap, "transport", transport);
+
+            U.Set(bootstrap, "wantsClientConnection", true);
+            U.Call(bootstrap, "OnClientConnected", (ulong)1);
+            U.Call(bootstrap, "OnClientConnected", (ulong)0);
+            Assert.IsTrue((bool)U.Get(bootstrap, "wantsClientConnection"));
+            Assert.IsFalse((bool)U.Get(bootstrap, "reconnectPending"));
+            StringAssert.Contains("Đã kết nối Server", (string)U.Get(bootstrap, "status"));
+
+            U.Set(bootstrap, "wantsClientConnection", false);
+            U.Call(bootstrap, "OnClientDisconnected", (ulong)0);
+            Assert.AreEqual("Đã ngắt kết nối.", U.Get(bootstrap, "status"));
+
+            U.Set(bootstrap, "wantsClientConnection", true);
+            U.Set(bootstrap, "autoReconnect", false);
+            LogAssert.Expect(LogType.Warning, "[Zimbo Netcode] Mất kết nối tới Server.");
+            U.Call(bootstrap, "OnClientDisconnected", (ulong)0);
+            Assert.IsFalse((bool)U.Get(bootstrap, "wantsClientConnection"));
+            Assert.IsFalse((bool)U.Get(bootstrap, "reconnectPending"));
+
+            U.Set(bootstrap, "wantsClientConnection", true);
+            U.Set(bootstrap, "autoReconnect", true);
+            U.Set(bootstrap, "reconnectDelaySeconds", 0.1f);
+            LogAssert.Expect(LogType.Warning, "[Zimbo Netcode] Mất kết nối tới Server.");
+            U.Call(bootstrap, "OnClientDisconnected", (ulong)0);
+            Assert.IsTrue((bool)U.Get(bootstrap, "reconnectPending"));
+            Assert.IsTrue((bool)U.Get(bootstrap, "IsReconnectPending"));
+
+            U.Set(bootstrap, "reconnectAttempts", U.Get(bootstrap, "maxReconnectAttempts"));
+            U.Set(bootstrap, "nextReconnectTime", Time.unscaledTime - 1f);
+            LogAssert.Expect(LogType.Warning,
+                "[Zimbo Netcode] Kết nối lại thất bại. Có thể kết nối thủ công.");
+            U.Call(bootstrap, "Update");
+            Assert.IsFalse((bool)U.Get(bootstrap, "reconnectPending"));
+            Assert.IsFalse((bool)U.Get(bootstrap, "wantsClientConnection"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_PauseMenu_ReportsOfflineWithoutBootstrap()
     {
         Type pauseType = U.GameType("ZimboPauseMenu");
@@ -188,6 +308,45 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             UnityEngine.Object.DestroyImmediate(root);
         }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_PauseMenu_HostPauseSaveInviteAndPendingNotice()
+    {
+        yield return U.LoadWorldTime();
+
+        Type menuType = U.GameType("ZimboPauseMenu");
+        Component menu = UnityEngine.Object.FindFirstObjectByType(menuType) as Component;
+        Assert.IsNotNull(menu, "The gameplay scene should have its pause menu prefab.");
+
+        U.Call(menu, "ShowPause", true);
+        GameObject pauseScreen = U.Get(menu, "pauseScreen") as GameObject;
+        GameObject inviteButton = U.Get(menu, "inviteButton") is Button invite
+            ? invite.gameObject
+            : null;
+        GameObject saveButton = U.Get(menu, "saveButton") is Button save
+            ? save.gameObject
+            : null;
+        Assert.IsTrue(pauseScreen && pauseScreen.activeSelf);
+        Assert.IsTrue(inviteButton && inviteButton.activeSelf,
+            "The Host can invite friends to a LAN world by direct address.");
+        Assert.IsTrue(saveButton && saveButton.activeSelf,
+            "The Host can save the world from the pause menu.");
+
+        U.Call(menu, "OnSaveClicked");
+        StringAssert.Contains("World saved at", (string)U.Get(U.Get(menu, "pauseStatusText"), "text"));
+
+        U.Call(menu, "OnInviteClicked");
+        Component dialog = U.Get(menu, "dialog") as Component;
+        Assert.IsTrue((bool)U.Get(dialog, "IsOpen"), "LAN invite should display a direct-connect address.");
+
+        U.Call(menu, "HideAll");
+        U.Set(menu, "pendingInfoTitle", "Coverage notice");
+        U.Set(menu, "pendingInfoMessage", "Relay fell back to LAN.");
+        U.Call(menu, "ShowPendingInfo");
+        Assert.IsTrue((bool)U.Get(dialog, "IsOpen"));
+        Assert.IsNull(U.Get(menu, "pendingInfoMessage"), "A notice should only be consumed once.");
+        U.Call(menu, "HideAll");
     }
 
     [Test]
@@ -824,6 +983,48 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
         finally
         {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
+    public void CORE05_AimDebug_SavesAndCopiesLastReport()
+    {
+        Type type = U.GameType("ZimboAimDebug");
+        GameObject root = new GameObject("Aim debug report export coverage");
+        root.SetActive(false);
+        string outputPath = null;
+        try
+        {
+            Component debug = root.AddComponent(type);
+            var report = U.Get(debug, "report") as System.Text.StringBuilder;
+            Assert.IsNotNull(report);
+            report.AppendLine("Frame,Angle");
+            report.AppendLine("1,90");
+            U.Set(debug, "recording", true);
+            U.Set(debug, "sampleCount", 2);
+
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[ZimboAimDebug\\] SAVED 2 FRAMES"));
+            U.Call(debug, "FinishRecording");
+
+            outputPath = (string)U.Get(debug, "latestPath");
+            Assert.IsTrue(System.IO.File.Exists(outputPath));
+            Assert.AreEqual(report.ToString(), U.Get(debug, "latestReport"));
+            Assert.AreEqual(report.ToString(), GUIUtility.systemCopyBuffer);
+            Assert.IsFalse((bool)U.Get(debug, "recording"));
+
+            LogAssert.Expect(LogType.Log, "[ZimboAimDebug] Report copied.");
+            U.Call(debug, "CopyLastReport");
+            U.Set(debug, "latestReport", string.Empty);
+            LogAssert.Expect(LogType.Warning, "[ZimboAimDebug] No report yet.");
+            U.Call(debug, "CopyLastReport");
+            U.Call(debug, "OnDisable");
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(outputPath) && System.IO.File.Exists(outputPath))
+                System.IO.File.Delete(outputPath);
             UnityEngine.Object.DestroyImmediate(root);
         }
     }
@@ -2088,6 +2289,58 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsFalse((bool)U.Get(result, "success"));
         Assert.AreEqual("The network is busy. Please try again.", U.Get(bootstrap, "LastMenuError"));
         Assert.IsTrue((bool)U.Get(network, "IsListening"), "A rejected duplicate start must preserve the active Host.");
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_NetcodeBootstrap_HostApiStartsPreparedWorldAfterShutdown()
+    {
+        yield return U.LoadWorldTime();
+
+        Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
+        Component bootstrap = UnityEngine.Object.FindFirstObjectByType(bootstrapType) as Component;
+        object network = U.Get(U.GameType("Unity.Netcode.NetworkManager"), "Singleton");
+        Component save = U.Get(saveType, "Instance") as Component;
+        Assert.IsNotNull(bootstrap);
+        Assert.IsNotNull(network);
+        Assert.IsNotNull(save);
+        Assert.IsTrue((bool)U.Get(save, "IsReady"));
+
+        U.Call(network, "Shutdown", false);
+        float shutdownTimeout = Time.realtimeSinceStartup + 8f;
+        while (Time.realtimeSinceStartup < shutdownTimeout &&
+               ((bool)U.Get(network, "IsListening") || (bool)U.Get(network, "ShutdownInProgress")))
+            yield return null;
+        Assert.IsFalse((bool)U.Get(network, "IsListening"), "The old Host must stop before the restart.");
+
+        string worldId = (string)U.Get(save, "WorldId");
+        var task = U.Call(bootstrap, "StartHostFromMenuAsync",
+            worldId, null, "coverage-restart", false, 1, (ushort)7778)
+            as System.Threading.Tasks.Task;
+        Assert.IsNotNull(task);
+        float startTimeout = Time.realtimeSinceStartup + 10f;
+        while (Time.realtimeSinceStartup < startTimeout && !task.IsCompleted)
+            yield return null;
+        Assert.IsTrue(task.IsCompleted, "Host start should finish without a Relay await.");
+
+        object result = task.GetType().GetProperty("Result").GetValue(task);
+        Assert.IsTrue((bool)U.Get(result, "success"), (string)U.Get(result, "error"));
+        Assert.IsTrue((bool)U.Get(network, "IsHost"));
+        Assert.AreEqual((ushort)7778, U.Get(bootstrap, "LanPort"));
+        Assert.IsFalse((bool)U.Get(bootstrap, "UsesRelay"));
+
+        U.Call(network, "Shutdown", false);
+        shutdownTimeout = Time.realtimeSinceStartup + 8f;
+        while (Time.realtimeSinceStartup < shutdownTimeout &&
+               ((bool)U.Get(network, "IsListening") || (bool)U.Get(network, "ShutdownInProgress")))
+            yield return null;
+        Assert.IsFalse((bool)U.Get(network, "IsListening"));
+
+        U.Set(bootstrap, "portInput", "7779");
+        Assert.IsTrue((bool)U.Call(bootstrap, "StartDedicatedServer"),
+            (string)U.Get(bootstrap, "status"));
+        Assert.IsTrue((bool)U.Get(network, "IsServer"));
+        Assert.IsFalse((bool)U.Get(network, "IsHost"));
     }
 
     [UnityTest]
