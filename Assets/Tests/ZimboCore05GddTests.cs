@@ -9749,7 +9749,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         string itemId = null;
         foreach (object definition in (System.Collections.IEnumerable)U.Get(database, "Items"))
         {
-            if ((bool)U.Get(definition, "IsStackable") && (int)U.Get(definition, "MaxStack") > 1)
+            if ((bool)U.Get(definition, "IsStackable") && (int)U.Get(definition, "MaxStack") >= 4)
             {
                 itemId = (string)U.Get(definition, "ItemId");
                 break;
@@ -9810,6 +9810,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(nearOne, "UpdateAutoMergeServer", 0.05f);
             Assert.Greater((nearOne.transform.position - beforeAttraction).sqrMagnitude, 0.001f,
                 "The accepted merge pair should move the smaller stack along the supported path.");
+            for (int step = 0; step < 20 && nearOne; step++)
+                U.Call(nearOne, "UpdateAutoMergeServer", 0.1f);
+            Assert.AreEqual(4, U.Get(nearTwo, "Amount"),
+                "The incoming stack should merge only the amount the target can contain.");
+            Assert.AreEqual(0, U.Get(nearOne, "Amount"));
+            Assert.IsFalse((bool)U.Get(U.Get(nearOne, "NetworkObject"), "IsSpawned"),
+                "An empty runtime item should be despawned after its full stack merges.");
         }
         finally
         {
