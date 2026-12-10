@@ -8164,6 +8164,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         object originalDatabase = U.Get(inventory, "Database");
         System.Collections.IDictionary activeSessions = U.Get(store, "activeSessions") as System.Collections.IDictionary;
         System.Collections.IDictionary savedInventories = U.Get(store, "inventories") as System.Collections.IDictionary;
+        Type saveSystemType = U.GameType("ZimboWorldSaveSystem");
+        System.Reflection.PropertyInfo saveInstance = saveSystemType.GetProperty(
+            "Instance", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setSaveInstance = saveInstance.GetSetMethod(true);
+        object originalSaveInstance = saveInstance.GetValue(null);
+        object originalStoreSave = U.Get(store, "saveSystem");
         string token = Guid.NewGuid().ToString("N");
         bool oldSaveOnDisconnect = (bool)U.Get(store, "saveOnPlayerDisconnect");
         bool oldLogging = (bool)U.Get(store, "logInventoryStore");
@@ -8173,7 +8179,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             U.Set(store, "saveOnPlayerDisconnect", false);
             U.Set(store, "logInventoryStore", false);
+
+            U.Set(store, "saveSystem", null);
+            setSaveInstance.Invoke(null, new object[] { null });
+            try
+            {
+                Assert.IsFalse((bool)U.Call(store, "TryRegister"),
+                    "Inventory persistence must not register before World Save is ready.");
+            }
+            finally
+            {
+                setSaveInstance.Invoke(null, new[] { originalSaveInstance });
+                U.Set(store, "saveSystem", originalStoreSave);
+            }
+            Assert.IsTrue((bool)U.Call(store, "TryRegister"));
+
             Assert.IsFalse((bool)U.Call(store, "BindPlayer", "invalid-token", inventory));
+            U.Call(store, "RecordInventory", new object[] { Guid.NewGuid().ToString("N"), inventory });
             U.Set(inventory, "database", null);
             LogAssert.Expect(LogType.Error, "[Zimbo Inventory Save] Item Database không hợp lệ.");
             Assert.IsFalse((bool)U.Call(store, "BindPlayer", token, inventory));
@@ -8188,6 +8210,20 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             object staleSession = Activator.CreateInstance(activeSessionType, true);
             U.Set(staleSession, "Inventory", null);
             activeSessions[token] = staleSession;
+
+            Type savedInventoryType = U.GameType("ZimboSavedInventory");
+            object invalidSavedInventory = JsonUtility.FromJson(
+                JsonUtility.ToJson(originalInventory), savedInventoryType);
+            U.Set(invalidSavedInventory, "bagCapacity",
+                (int)U.Get(invalidSavedInventory, "bagCapacity") + 1);
+            savedInventories[token] = invalidSavedInventory;
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Inventory Save] Không thể khôi phục Inventory.\n" +
+                "Giữ nguyên Save cũ để bảo vệ dữ liệu.");
+            Assert.IsFalse((bool)U.Call(store, "BindPlayer", token, inventory));
+            Assert.IsFalse(activeSessions.Contains(token));
+            Assert.AreSame(invalidSavedInventory, savedInventories[token]);
+            savedInventories.Remove(token);
 
             Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory));
             bound = true;
