@@ -5998,6 +5998,144 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "Long trips must be split at the configured planning distance.");
             Assert.LessOrEqual(Vector3.Distance(projected, segmentEnd), 1f,
                 "The first route segment should approach its projected walkable waypoint.");
+
+            int blockedX = 0;
+            int blockedZ = 0;
+            bool foundBlockedNode = false;
+            for (int dz = -48; dz <= 48 && !foundBlockedNode; dz++)
+            {
+                for (int dx = -48; dx <= 48; dx++)
+                {
+                    int gx = sx + dx;
+                    int gz = sz + dz;
+                    if ((bool)U.Call(navigation, "IsWalkable", gx, gz))
+                        continue;
+                    blockedX = gx;
+                    blockedZ = gz;
+                    foundBlockedNode = true;
+                    break;
+                }
+            }
+            Assert.IsTrue(foundBlockedNode, "The baked world navigation should contain blocked nodes.");
+            U.Set(dormancy, "planningSegmentDistance", 1000f);
+            U.Set(enemy, "position", start);
+            U.Set(enemy, "goal", ReadNodePosition(navigationType, navigation, blockedX, blockedZ));
+            Assert.IsFalse((bool)U.Call(dormancy, "CreateSimulationPath", enemy),
+                "A dormant Zimbo must not create a route to a blocked goal node.");
+            Assert.AreEqual(0, route.Count);
+
+            Vector3 fallbackGoal = default;
+            Vector3 fallbackPoint = default;
+            Vector3 fallbackStart = default;
+            bool foundFallback = false;
+            Vector2Int[] directions = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+            for (int startDz = -16; startDz <= 16 && !foundFallback; startDz += 4)
+            {
+                for (int startDx = -16; startDx <= 16 && !foundFallback; startDx += 4)
+                {
+                    int candidateStartX = sx + startDx;
+                    int candidateStartZ = sz + startDz;
+                    if (!(bool)U.Call(navigation, "IsWalkable", candidateStartX, candidateStartZ))
+                        continue;
+                    Vector3 candidateStart = ReadNodePosition(
+                        navigationType, navigation, candidateStartX, candidateStartZ);
+
+                    foreach (Vector2Int direction in directions)
+                    {
+                        for (int distance = 12; distance <= 48 && !foundFallback; distance += 4)
+                        {
+                            int gx = candidateStartX + direction.x * distance;
+                            int gz = candidateStartZ + direction.y * distance;
+                            if (!(bool)U.Call(navigation, "IsWalkable", gx, gz))
+                                continue;
+                            Vector3 candidateGoal = ReadNodePosition(navigationType, navigation, gx, gz);
+                            Vector3 flatDirection = candidateGoal - candidateStart;
+                            flatDirection.y = 0f;
+                            if (flatDirection.magnitude <= segmentDistance * 2f)
+                                continue;
+                            Vector3 blockedProjection = candidateStart + flatDirection.normalized * segmentDistance;
+                            if ((bool)U.Call(navigation, "IsWalkable", blockedProjection))
+                                continue;
+
+                            for (int radius = 1; radius <= 4 && !foundFallback; radius++)
+                            {
+                                for (int i = 0; i < 8; i++)
+                                {
+                                    float angle = i * Mathf.PI / 4f;
+                                    Vector3 detour = blockedProjection + new Vector3(
+                                        Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                                    if (!(bool)U.Call(navigation, "IsWalkable", detour))
+                                        continue;
+                                    fallbackStart = candidateStart;
+                                    fallbackGoal = candidateGoal;
+                                    fallbackPoint = detour;
+                                    foundFallback = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (foundFallback)
+                            break;
+                    }
+                }
+            }
+            Assert.IsTrue(foundFallback,
+                "World navigation should contain a blocked projected point with a nearby walkable detour.");
+            U.Set(dormancy, "planningSegmentDistance", segmentDistance);
+            U.Set(enemy, "position", fallbackStart);
+            U.Set(enemy, "goal", fallbackGoal);
+            Assert.IsTrue((bool)U.Call(dormancy, "CreateSimulationPath", enemy),
+                "A blocked projection should recover by routing to a nearby walkable detour.");
+            Assert.Greater(route.Count, 0);
+            long fallbackEndKey = (long)route[route.Count - 1];
+            Vector3 fallbackEnd = ReadNodePosition(navigationType, navigation,
+                (int)U.Call(navigationType, "UnpackX", fallbackEndKey),
+                (int)U.Call(navigationType, "UnpackZ", fallbackEndKey));
+            Assert.LessOrEqual(Vector3.Distance(fallbackEnd, fallbackPoint), 1.5f,
+                "The generated route should end near the selected walkable detour.");
+
+            Component manager = U.Get(U.GameType("ZimboWorldChunkManager"), "Instance") as Component;
+            Vector2Int coordinate = (Vector2Int)U.Call(manager, "WorldToChunkCoordinate", start);
+            object[] gridArgs = { coordinate, null };
+            Assert.IsTrue((bool)navigationType.GetMethod("TryGetGrid").Invoke(navigation, gridArgs));
+            UnityEngine.Object originalGrid = gridArgs[1] as UnityEngine.Object;
+            Assert.IsNotNull(originalGrid);
+            IDictionary lookup = U.Get(navigation, "lookup") as IDictionary;
+            string chunkId = U.Get(originalGrid, "ChunkId") as string;
+            int columns = (int)U.Get(originalGrid, "Columns");
+            int rows = (int)U.Get(originalGrid, "Rows");
+            float chunkWidth = (float)U.Get(originalGrid, "ChunkWidth");
+            float chunkDepth = (float)U.Get(originalGrid, "ChunkDepth");
+            float groundLocalY = (float)U.Get(originalGrid, "GroundLocalY");
+            Type gridType = U.GameType("ZimboChunkNavigationData");
+            UnityEngine.Object blockedGrid = ScriptableObject.CreateInstance(gridType);
+            try
+            {
+                U.Set(blockedGrid, "chunkId", chunkId);
+                U.Set(blockedGrid, "version", 1);
+                U.Set(blockedGrid, "columns", columns);
+                U.Set(blockedGrid, "rows", rows);
+                U.Set(blockedGrid, "chunkWidth", chunkWidth);
+                U.Set(blockedGrid, "chunkDepth", chunkDepth);
+                U.Set(blockedGrid, "groundLocalY", groundLocalY);
+                U.Set(blockedGrid, "blockedBits", Enumerable.Repeat((byte)255,
+                    ((columns * rows) + 7) / 8).ToArray());
+                U.Set(blockedGrid, "contentHash", "test-blocked-grid");
+                lookup[chunkId] = blockedGrid;
+
+                Vector3 chunkCenter = (Vector3)U.Call(manager, "ChunkCoordinateToWorld", coordinate);
+                Vector3 blockedGoal = chunkCenter + Vector3.right * (segmentDistance * 2f);
+                U.Set(enemy, "position", chunkCenter);
+                U.Set(enemy, "goal", blockedGoal);
+                Assert.IsFalse((bool)U.Call(dormancy, "CreateSimulationPath", enemy),
+                    "Long-range planning must fail when the projected region and all detours are blocked.");
+                Assert.AreEqual(0, route.Count);
+            }
+            finally
+            {
+                lookup[chunkId] = originalGrid;
+                UnityEngine.Object.DestroyImmediate(blockedGrid);
+            }
         }
         finally
         {
