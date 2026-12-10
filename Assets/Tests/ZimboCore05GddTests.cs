@@ -299,6 +299,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)U.Get(createWorldResult, "success"));
             Assert.AreEqual("Could not create the new world.", U.Get(createWorldResult, "error"));
 
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Netcode] Không thể chạy Server: World Save System không hoạt động.");
+            var missingSaveTask = U.Call(bootstrap, "StartHostFromMenuAsync",
+                "missing-world", null, "coverage-host", false, 1, (ushort)7777)
+                as System.Threading.Tasks.Task;
+            Assert.IsTrue(missingSaveTask.IsCompleted);
+            object missingSaveResult = missingSaveTask.GetType().GetProperty("Result")
+                .GetValue(missingSaveTask);
+            Assert.IsFalse((bool)U.Get(missingSaveResult, "success"));
+            Assert.AreEqual("Could not load the world save.",
+                U.Get(missingSaveResult, "error"));
+
             U.Set(bootstrap, "portInput", "7777");
             LogAssert.Expect(LogType.Error,
                 "[Zimbo Netcode] Không thể chạy Server: World Save System không hoạt động.");
