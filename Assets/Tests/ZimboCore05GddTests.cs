@@ -7587,6 +7587,75 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldItemStore_RejectsCorruptSnapshotsAtomically()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldItemStore");
+        Component store = U.Get(storeType, "Instance") as Component;
+        Assert.IsNotNull(store);
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        IDictionary records = (IDictionary)U.Get(store, "records");
+        int originalCount = records.Count;
+        Type documentType = storeType.GetNestedType("ItemDocument", BindingFlags.NonPublic);
+        Type entryType = storeType.GetNestedType("ItemEntry", BindingFlags.NonPublic);
+
+        object MakeDocument()
+        {
+            object document = Activator.CreateInstance(documentType, true);
+            U.Set(document, "version", 1);
+            return document;
+        }
+
+        object MakeEntry(string id)
+        {
+            object entry = Activator.CreateInstance(entryType, true);
+            U.Set(entry, "id", id);
+            U.Set(entry, "itemId", "material.wood");
+            U.Set(entry, "amount", 1);
+            U.Set(entry, "position", Vector3.zero);
+            return entry;
+        }
+
+        string invalidRecordKey = "drop:invalid_snapshot_test";
+        object invalidRecord = MakeEntry(invalidRecordKey);
+        try
+        {
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "ApplyWorldState", " "));
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "ApplyWorldState",
+                "{\"version\":2,\"entries\":[]}"));
+            Assert.Throws<ArgumentException>(() => U.Call(store, "ApplyWorldState",
+                "null"), "JsonUtility rejects a non-object document before deserialization.");
+            Assert.AreEqual(originalCount, records.Count,
+                "Rejected blank or incomplete documents must leave live records unchanged.");
+
+            object duplicateDocument = MakeDocument();
+            string duplicateId = "drop:" + Guid.NewGuid().ToString("N");
+            IList duplicateEntries = (IList)U.Get(duplicateDocument, "entries");
+            duplicateEntries.Add(MakeEntry(duplicateId));
+            duplicateEntries.Add(MakeEntry(duplicateId));
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "ApplyWorldState",
+                JsonUtility.ToJson(duplicateDocument)));
+            Assert.AreEqual(originalCount, records.Count,
+                "Duplicate IDs must be rejected before records are replaced.");
+
+            object invalidDocument = MakeDocument();
+            (U.Get(invalidDocument, "entries") as IList).Add(MakeEntry("drop:not-a-guid"));
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "ApplyWorldState",
+                JsonUtility.ToJson(invalidDocument)));
+            Assert.AreEqual(originalCount, records.Count);
+
+            records[invalidRecordKey] = invalidRecord;
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "CaptureWorldState"),
+                "Capture must stop instead of persisting a malformed in-memory record.");
+        }
+        finally
+        {
+            records.Remove(invalidRecordKey);
+            U.Call(store, "ApplyWorldState", originalState);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldItemStore_UnloadsDistantDropsAndRestoresLoadedItemsWithinBudget()
     {
         yield return U.LoadWorldTime();
