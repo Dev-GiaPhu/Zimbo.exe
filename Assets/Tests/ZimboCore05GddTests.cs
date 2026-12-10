@@ -248,6 +248,55 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_OnlinePlayerMotor_GuardsUnspawnedMovementAndRestoresController()
+    {
+        Type motorType = U.GameType("ZimboOnlinePlayerMotor");
+        GameObject root = new GameObject("Unspawned online player motor coverage");
+        root.SetActive(false);
+        root.AddComponent<NetworkObject>();
+        CharacterController controller = root.AddComponent<CharacterController>();
+        Component motor = root.AddComponent(motorType);
+        try
+        {
+            root.transform.position = new Vector3(10f, 0f, 0f);
+            root.SetActive(true);
+
+            U.Call(motor, "OnNetworkSpawn");
+            Assert.AreEqual(Vector3.zero, root.transform.position,
+                "A client initializes from the authoritative replicated position.");
+            Assert.IsFalse(controller.enabled,
+                "An unspawned client cannot locally drive collision movement.");
+
+            U.Set(motor, "currentServerInput", Vector2.right);
+            Vector3 beforeFixedStep = root.transform.position;
+            U.Call(motor, "FixedUpdate");
+            Assert.AreEqual(beforeFixedStep, root.transform.position,
+                "An unspawned client does not run the server movement step.");
+
+            root.transform.position = new Vector3(10f, 0f, 0f);
+            U.Call(motor, "ApplyServerPosition");
+            Assert.Less(root.transform.position.x, 10f,
+                "Client interpolation moves toward the replicated server position.");
+            Assert.Greater(root.transform.position.x, 0f,
+                "Interpolation approaches the target smoothly instead of snapping.");
+
+            U.Set(motor, "nextClientSendAt", Time.time + 10f);
+            U.Call(motor, "SendLocalInput");
+            Assert.Greater((float)U.Get(motor, "nextClientSendAt"), Time.time,
+                "Client input sending respects its rate limit.");
+
+            U.Call(motor, "OnNetworkDespawn");
+            Assert.IsTrue(controller.enabled,
+                "Despawn restores the controller for subsequent offline use.");
+            Assert.AreEqual(Vector2.zero, U.Get(motor, "currentServerInput"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlineWeaponCombat_CoversAimFacingSpreadAndReloadHelpers()
     {
         Type type = U.GameType("ZimboOnlineWeaponCombat");
