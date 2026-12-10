@@ -422,6 +422,65 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_RewardDirector_EnsureInstanceCoversExistingQuitAndCreatePaths()
+    {
+        Type type = U.GameType("ZimboOnlineRewardDirector");
+        System.Reflection.PropertyInfo instanceProperty = type.GetProperty(
+            "Instance", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setInstance = instanceProperty.GetSetMethod(true);
+        object originalInstance = instanceProperty.GetValue(null);
+        object originalQuitting = U.Get(type, "applicationQuitting");
+        GameObject existingRoot = null;
+        GameObject duplicateRoot = null;
+        GameObject createdRoot = null;
+
+        try
+        {
+            setInstance.Invoke(null, new object[] { null });
+            U.Set(type, "applicationQuitting", true);
+            Assert.IsNull(U.Call(type, "EnsureInstance"),
+                "The director must not be created during application shutdown.");
+
+            U.Set(type, "applicationQuitting", false);
+            existingRoot = new GameObject("Existing reward director coverage");
+            Component existing = existingRoot.AddComponent(type);
+            Assert.AreSame(existing, instanceProperty.GetValue(null));
+
+            duplicateRoot = new GameObject("Duplicate reward director coverage");
+            Component duplicate = duplicateRoot.AddComponent(type);
+            Assert.IsFalse(((Behaviour)duplicate).enabled);
+            Assert.AreSame(existing, instanceProperty.GetValue(null));
+
+            UnityEngine.Object.DestroyImmediate(duplicateRoot);
+            duplicateRoot = null;
+            setInstance.Invoke(null, new object[] { null });
+            Assert.AreSame(existing, U.Call(type, "EnsureInstance"),
+                "An existing scene director should be reused.");
+
+            UnityEngine.Object.DestroyImmediate(existingRoot);
+            existingRoot = null;
+            setInstance.Invoke(null, new object[] { null });
+
+            object created = U.Call(type, "EnsureInstance");
+            Assert.IsNotNull(created);
+            createdRoot = ((Component)created).gameObject;
+            Assert.AreEqual("Zimbo Reward Director (Auto)", createdRoot.name);
+            Assert.AreSame(created, instanceProperty.GetValue(null));
+        }
+        finally
+        {
+            if (existingRoot)
+                UnityEngine.Object.DestroyImmediate(existingRoot);
+            if (duplicateRoot)
+                UnityEngine.Object.DestroyImmediate(duplicateRoot);
+            if (createdRoot)
+                UnityEngine.Object.DestroyImmediate(createdRoot);
+            setInstance.Invoke(null, new[] { originalInstance });
+            U.Set(type, "applicationQuitting", originalQuitting);
+        }
+    }
+
+    [Test]
     public void CORE05_InventorySlot_InitializeMigratesLegacyVisualsAndLabels()
     {
         Type slotType = U.GameType("ZimboInventorySlotView");
