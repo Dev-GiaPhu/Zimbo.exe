@@ -1137,6 +1137,97 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_OnlinePlayerMotor_ReadsReboundKeyboardInputAndHonorsBlocks()
+    {
+        Type inputSystem = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
+        Type keyboardType = Type.GetType("UnityEngine.InputSystem.Keyboard, Unity.InputSystem");
+        Type stateType = Type.GetType("UnityEngine.InputSystem.LowLevel.KeyboardState, Unity.InputSystem");
+        Type keyType = Type.GetType("UnityEngine.InputSystem.Key, Unity.InputSystem");
+        Type bindings = U.GameType("ZimboInputBindings");
+        Assert.IsNotNull(inputSystem);
+
+        MethodInfo add = inputSystem.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(m => m.Name == "AddDevice" && m.IsGenericMethodDefinition && m.GetParameters().Length == 1)
+            .MakeGenericMethod(keyboardType);
+        MethodInfo queue = inputSystem.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(m => m.Name == "QueueStateEvent" && m.IsGenericMethodDefinition && m.GetParameters().Length == 3)
+            .MakeGenericMethod(stateType);
+        MethodInfo update = inputSystem.GetMethod("Update", BindingFlags.Public | BindingFlags.Static,
+            null, Type.EmptyTypes, null);
+        MethodInfo remove = inputSystem.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(m => m.Name == "RemoveDevice" && m.GetParameters().Length == 1);
+        ConstructorInfo stateConstructor = stateType.GetConstructor(new[] { keyType.MakeArrayType() });
+        object keyboard = add.Invoke(null, new object[] { "Online motor movement coverage" });
+        int oldBlocks = (int)U.Get(bindings, "gameplayBlockCount");
+        Type actionType = U.GameType("ZimboInputAction");
+        object oldRightKey = U.Call(bindings, "GetKey", Enum.Parse(actionType, "MoveRight"), 0);
+        try
+        {
+            U.Call(bindings, "ClearGameplayBlocks");
+            bool changed = (bool)U.Call(bindings, "TryRebind",
+                Enum.Parse(actionType, "MoveRight"), 0, Enum.Parse(keyType, "L"),
+                Enum.Parse(actionType, "MoveUp"), -1);
+            Assert.IsTrue(changed, "Test the configured binding rather than a hard-coded key.");
+
+            Array keys = Array.CreateInstance(keyType, 2);
+            keys.SetValue(Enum.Parse(keyType, "L"), 0);
+            keys.SetValue(Enum.Parse(keyType, "W"), 1);
+            queue.Invoke(null, new[] { keyboard, stateConstructor.Invoke(new object[] { keys }), (object)(-1d) });
+            update.Invoke(null, null);
+            Vector2 diagonal = (Vector2)U.Call(U.GameType("ZimboOnlinePlayerMotor"), "ReadMovementInput");
+            Assert.AreEqual(1f, diagonal.magnitude, 0.001f);
+            Assert.Greater(diagonal.x, 0f);
+            Assert.Greater(diagonal.y, 0f);
+
+            U.Call(bindings, "PushGameplayBlock");
+            Assert.AreEqual(Vector2.zero,
+                U.Call(U.GameType("ZimboOnlinePlayerMotor"), "ReadMovementInput"),
+                "Pause/menu blocks online movement input too.");
+        }
+        finally
+        {
+            U.Call(bindings, "TryRebind", Enum.Parse(actionType, "MoveRight"), 0,
+                oldRightKey, Enum.Parse(actionType, "MoveUp"), -1);
+            U.Set(bindings, "gameplayBlockCount", oldBlocks);
+            remove.Invoke(null, new[] { keyboard });
+        }
+    }
+
+    [Test]
+    public void CORE05_OnlinePlayerMotor_UnspawnedLifecycleAndConfigValidation()
+    {
+        Type motorType = U.GameType("ZimboOnlinePlayerMotor");
+        GameObject root = new GameObject("Online motor unspawned lifecycle");
+        try
+        {
+            Component motor = root.AddComponent(motorType);
+            U.Set(motor, "serverMoveSpeed", -5f);
+            U.Set(motor, "inputTimeoutSeconds", 0f);
+            U.Set(motor, "maxAcceptedInputsPerSecond", 0f);
+            U.Set(motor, "inputSendRate", 0f);
+            U.Set(motor, "clientInterpolation", 0f);
+            U.Set(motor, "testSpawnSpacing", -2f);
+            U.Call(motor, "OnValidate");
+            Assert.AreEqual(0f, U.Get(motor, "serverMoveSpeed"));
+            Assert.AreEqual(0.05f, U.Get(motor, "inputTimeoutSeconds"));
+            Assert.AreEqual(1f, U.Get(motor, "maxAcceptedInputsPerSecond"));
+            Assert.AreEqual(1f, U.Get(motor, "inputSendRate"));
+            Assert.AreEqual(0.1f, U.Get(motor, "clientInterpolation"));
+            Assert.AreEqual(0f, U.Get(motor, "testSpawnSpacing"));
+
+            U.Call(motor, "Update");
+            U.Call(motor, "FixedUpdate");
+            U.Call(motor, "OnNetworkDespawn");
+            Assert.IsTrue((bool)U.Get(motor, "controller").GetType()
+                .GetProperty("enabled").GetValue(U.Get(motor, "controller")));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlinePlayerBridge_ReadsKeyboardMovementAndHonorsGameplayBlocks()
     {
         Type inputSystemType = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
