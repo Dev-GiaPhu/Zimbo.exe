@@ -9020,8 +9020,38 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             U.Set(ingredient, "amount", 3);
             Assert.IsTrue((bool)canCraft.Invoke(builder, new object[] { recipe, null }));
+            Assert.IsTrue((bool)U.Call(builder, "CanCraft", recipe),
+                "The public convenience check must match the detailed crafting check.");
             Assert.IsTrue((bool)U.Call(builder, "IsUnlocked", (object)null),
                 "Recipe null không yêu cầu cấp mở khóa.");
+
+            int feedbackCount = 0;
+            bool feedbackSuccess = true;
+            string feedbackMessage = null;
+            Action<bool, string> captureFeedback = (success, message) =>
+            {
+                feedbackCount++;
+                feedbackSuccess = success;
+                feedbackMessage = message;
+            };
+            System.Reflection.EventInfo feedbackEvent = builderType.GetEvent("Feedback");
+            feedbackEvent.AddEventHandler(builder, captureFeedback);
+            try
+            {
+                U.Call(builder, "FeedbackRpc", false, "coverage rejection");
+                Assert.AreEqual(1, feedbackCount);
+                Assert.IsFalse(feedbackSuccess);
+                Assert.AreEqual("coverage rejection", feedbackMessage);
+
+                object rpcParams = Activator.CreateInstance(U.GameType("Unity.Netcode.RpcParams"));
+                U.Call(builder, "CraftRpc", -1, 1, rpcParams);
+                U.Call(builder, "CraftRpc", int.MaxValue, 1, rpcParams);
+            }
+            finally
+            {
+                feedbackEvent.RemoveEventHandler(builder, captureFeedback);
+            }
+
             U.Set(recipe, "result", null);
             args = new object[] { recipe, null };
             Assert.IsFalse((bool)canCraft.Invoke(builder, args));
