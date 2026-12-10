@@ -704,6 +704,61 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_VendingUI_BuildsRowsRefreshesEmptyMachineAndReportsResults()
+    {
+        Type builderType = U.GameType("ZimboMenuUIBuilder");
+        Type uiType = U.GameType("ZimboVendingMachineUI");
+        Type machineType = U.GameType("ZimboVendingMachine");
+        GameObject canvasObject = new GameObject("Vending UI coverage canvas", typeof(RectTransform));
+        GameObject machineObject = new GameObject("Vending UI empty machine");
+        object builder = Activator.CreateInstance(builderType, new object[] { null });
+        ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        try
+        {
+            Component ui = U.Call(uiType, "Build", builder,
+                canvasObject.transform as RectTransform) as Component;
+            Component machine = machineObject.AddComponent(machineType);
+            Assert.IsNotNull(ui);
+            Assert.AreEqual("VendingMachineUI", ui.gameObject.name);
+            Assert.AreEqual(7, ((Array)U.Get(ui, "rows")).Length);
+            Assert.AreEqual(0f, U.Get(U.Get(ui, "panel"), "alpha"));
+            Assert.AreEqual(2, U.Get(ui, "layoutVersion"));
+
+            U.Set(ui, "layoutVersion", 1);
+            Assert.IsTrue((bool)U.Call(ui, "UpgradeLayout"));
+            Assert.IsFalse((bool)U.Call(ui, "UpgradeLayout"));
+
+            U.Call(ui, "Open", machine);
+            Assert.IsTrue((bool)U.Get(ui, "IsOpen"));
+            Assert.IsTrue((bool)U.Get(uiType, "BlocksPause"));
+            U.Call(ui, "Refresh", new object[] { null });
+            StringAssert.Contains("(empty)", (string)U.Get(U.Get(ui, "titleText"), "text"));
+            Assert.IsTrue(((Button)U.Get(ui, "dismantleButton")).gameObject.activeSelf);
+            for (int i = 0; i < 7; i++)
+                Assert.IsFalse(((GameObject)((Array)U.Get(ui, "rows" )).GetValue(i)).activeSelf);
+
+            U.Call(ui, "OnResult", true, "Purchase complete.");
+            Assert.AreEqual("Purchase complete.", U.Get(U.Get(ui, "statusText"), "text"));
+            Assert.AreEqual(2.5f, U.Get(ui, "statusTimer"));
+            U.Call(ui, "OnResult", false, "Not enough coins.");
+            Assert.AreEqual("Not enough coins.", U.Get(U.Get(ui, "statusText"), "text"));
+
+            U.Call(ui, "Close");
+            Assert.IsFalse((bool)U.Get(ui, "IsOpen"));
+            Assert.IsTrue((bool)U.Get(uiType, "BlocksPause"),
+                "Closing the vending UI blocks Pause for the current frame.");
+            Assert.IsFalse((bool)U.Get(U.GameType("ZimboInputBindings"), "GameplayInputBlocked"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(canvasObject);
+            UnityEngine.Object.DestroyImmediate(machineObject);
+            if (style)
+                UnityEngine.Object.DestroyImmediate(style);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlinePlayerBridge_ReadsKeyboardMovementAndHonorsGameplayBlocks()
     {
         Type inputSystemType = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
