@@ -7680,6 +7680,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         string distantId = "drop:" + Guid.NewGuid().ToString("N");
         string restoreA = "drop:" + Guid.NewGuid().ToString("N");
         string restoreB = "drop:" + Guid.NewGuid().ToString("N");
+        string invalidRestore = "drop:" + Guid.NewGuid().ToString("N");
         Component movingDrop = null;
 
         object MakeEntry(string id, Vector3 position)
@@ -7733,10 +7734,26 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(store, "RestoreLoadedItemsServer");
             Assert.IsTrue(live.Contains(restoreA) && live.Contains(restoreB),
                 "A later pass must restore the remaining loaded-chunk item.");
+
+            // A missing prefab disables restoration without mutating saved records.
+            U.Set(store, "worldItemPrefab", null);
+            U.Call(store, "RestoreLoadedItemsServer");
+            U.Set(store, "worldItemPrefab", prefab);
+
+            object invalidEntry = MakeEntry(invalidRestore, loadedPosition);
+            U.Set(invalidEntry, "itemId", "missing.restore.coverage");
+            records[invalidRestore] = invalidEntry;
+            U.Set(store, "maxRestoresPerPass", 0);
+            LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo World Item\\] Item không tồn tại\\. \\| ID=missing\\.restore\\.coverage"));
+            U.Call(store, "RestoreLoadedItemsServer");
+            Assert.IsTrue(records.Contains(invalidRestore),
+                "A record must remain available if its item definition cannot be restored.");
+            Assert.IsFalse(live.Contains(invalidRestore));
         }
         finally
         {
-            foreach (string id in new[] { distantId, restoreA, restoreB })
+            foreach (string id in new[] { distantId, restoreA, restoreB, invalidRestore })
             {
                 Component liveItem = live.Contains(id) ? live[id] as Component : null;
                 if (liveItem)
@@ -7751,6 +7768,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 U.Call(U.Get(movingDrop, "NetworkObject"), "Despawn", true);
             U.Set(store, "maxRestoresPerPass", oldBudget);
             U.Set(store, "chunkManager", originalChunkManager);
+            U.Set(store, "worldItemPrefab", prefab);
             U.Call(store, "ApplyWorldState", originalState);
         }
     }
