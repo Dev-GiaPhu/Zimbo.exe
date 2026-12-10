@@ -7551,15 +7551,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsNotNull(menu, "PlayMode tests begin on the application's main menu scene.");
 
         GameObject title = U.Get(menu, "titleScreen") as GameObject;
+        GameObject worlds = U.Get(menu, "worldsScreen") as GameObject;
         GameObject multiplayer = U.Get(menu, "multiplayerScreen") as GameObject;
         GameObject settings = U.Get(menu, "settingsScreen") as GameObject;
+        Component worldEmptyText = U.Get(menu, "worldEmptyText") as Component;
+        Component playWorldButton = U.Get(menu, "playWorldButton") as Component;
+        Component deleteWorldButton = U.Get(menu, "deleteWorldButton") as Component;
         Component onlineStatus = U.Get(menu, "multiplayerStatusText") as Component;
         Component settingsStatus = U.Get(menu, "settingsStatusText") as Component;
         Component playerName = U.Get(menu, "playerNameField") as Component;
         Component playerNameLabel = U.Get(menu, "playerNameText") as Component;
         Assert.IsNotNull(title);
+        Assert.IsNotNull(worlds);
         Assert.IsNotNull(multiplayer);
         Assert.IsNotNull(settings);
+        Assert.IsNotNull(worldEmptyText);
+        Assert.IsNotNull(playWorldButton);
+        Assert.IsNotNull(deleteWorldButton);
         Assert.IsNotNull(onlineStatus);
         Assert.IsNotNull(settingsStatus);
         Assert.IsNotNull(playerName);
@@ -7567,6 +7575,25 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
         onlineStatus.GetType().GetProperty("text").SetValue(onlineStatus, "stale online status");
         settingsStatus.GetType().GetProperty("text").SetValue(settingsStatus, "stale settings status");
+
+        U.Call(menu, "ShowScreen", worlds);
+        Assert.IsTrue(worlds.activeSelf);
+        System.Collections.IList savedWorlds = U.Get(menu, "worlds") as System.Collections.IList;
+        Assert.IsNotNull(savedWorlds);
+        Assert.AreEqual(savedWorlds.Count == 0, (bool)U.Get(worldEmptyText.gameObject, "activeSelf"));
+        Assert.AreEqual(savedWorlds.Count > 0, (bool)U.Get(playWorldButton, "interactable"));
+        Assert.AreEqual(savedWorlds.Count > 0, (bool)U.Get(deleteWorldButton, "interactable"));
+
+        if (savedWorlds.Count > 0)
+        {
+            string firstWorldId = (string)U.Get(savedWorlds[0], "worldId");
+            U.Set(menu, "lastClickedWorldId", "previous-world-click");
+            U.Set(menu, "lastClickTime", Time.unscaledTime);
+            U.Call(menu, "OnWorldItemClicked", firstWorldId);
+            Assert.AreEqual(firstWorldId, U.Get(menu, "selectedWorldId"));
+            Assert.IsTrue((bool)U.Get(playWorldButton, "interactable"));
+        }
+
         U.Call(menu, "ShowScreen", multiplayer);
         Assert.IsTrue(multiplayer.activeSelf);
         Assert.IsFalse(settings.activeSelf);
