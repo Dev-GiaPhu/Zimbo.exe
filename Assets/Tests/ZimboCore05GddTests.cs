@@ -291,6 +291,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse(joinTask.Result);
             Assert.AreEqual("Invalid player name.", U.Get(bootstrap, "LastMenuError"));
 
+            joinTask = U.Call(bootstrap, "JoinWithCodeFromMenuAsync",
+                "short", "valid-profile") as System.Threading.Tasks.Task<bool>;
+            Assert.IsTrue(joinTask.IsCompleted);
+            Assert.IsFalse(joinTask.Result);
+            Assert.AreEqual("Please enter a valid join code.", U.Get(bootstrap, "LastMenuError"));
+
             var createWorldTask = U.Call(bootstrap, "StartHostFromMenuAsync",
                 "", "Coverage World", "coverage-host", false, 1, (ushort)7777)
                 as System.Threading.Tasks.Task;
