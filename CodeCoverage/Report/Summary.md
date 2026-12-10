@@ -1,25 +1,25 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 9:46:43 PM |
+| Generated on: | 12/10/2026 - 9:54:59 PM |
 | Parser: | MultiReportParser (2x OpenCoverParser) |
 | Assemblies: | 1 |
 | Classes: | 152 |
 | Files: | 135 |
-| Covered lines: | 20139 |
-| Uncovered lines: | 14287 |
+| Covered lines: | 20234 |
+| Uncovered lines: | 14192 |
 | Coverable lines: | 34426 |
 | Total lines: | 84197 |
-| Line coverage: | 58.4% (20139 of 34426) |
+| Line coverage: | 58.7% (20234 of 34426) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 1968 |
+| Covered methods: | 1978 |
 | Total methods: | 2887 |
-| Method coverage: | 68.1% (1968 of 2887) |
+| Method coverage: | 68.5% (1978 of 2887) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|**Assembly-CSharp**|**20139**|**14287**|**34426**|**100424**|**58.4%**|**0**|**0**|****|**1968**|**2887**|**68.1%**|
+|**Assembly-CSharp**|**20234**|**14192**|**34426**|**100424**|**58.7%**|**0**|**0**|****|**1978**|**2887**|**68.5%**|
 |PlayerEquipmentVisual|182|100|282|726|64.5%|0|0||22|26|84.6%|
 |PlayerVisualAim|26|0|26|62|100%|0|0||3|3|100%|
 |TilemapToMeshCollider|10|370|380|935|2.6%|0|0||3|15|20%|
@@ -32,7 +32,7 @@
 |ZimboAimDebug|236|57|293|799|80.5%|0|0||21|22|95.4%|
 |ZimboAudioSettingsUI|25|30|55|100|45.4%|0|0||5|8|62.5%|
 |ZimboAutoFitCollider|31|1|32|58|96.8%|0|0||2|2|100%|
-|ZimboAwarenessIndicator|168|38|206|659|81.5%|0|0||12|12|100%|
+|ZimboAwarenessIndicator|163|43|206|659|79.1%|0|0||12|12|100%|
 |ZimboAxeCombat|120|583|703|1738|17%|0|0||8|54|14.8%|
 |ZimboAxeProjectile|136|117|253|602|53.7%|0|0||17|22|77.2%|
 |ZimboAxeProjectileSprites|3|0|3|497|100%|0|0||1|1|100%|
@@ -55,16 +55,16 @@
 |ZimboDayNightWeather|92|133|225|410|40.8%|0|0||13|19|68.4%|
 |ZimboDebugOverlay|13|5|18|46|72.2%|0|0||3|4|75%|
 |ZimboDefenseVisual|207|15|222|368|93.2%|0|0||15|16|93.7%|
-|ZimboEnemyAttack|246|126|372|1256|66.1%|0|0||19|26|73%|
-|ZimboEnemyChunkDormancy|675|217|892|2095|75.6%|0|0||27|32|84.3%|
+|ZimboEnemyAttack|245|127|372|1256|65.8%|0|0||19|26|73%|
+|ZimboEnemyChunkDormancy|666|226|892|2095|74.6%|0|0||27|32|84.3%|
 |ZimboEnemyDirectionSprites|7|0|7|497|100%|0|0||1|1|100%|
 |ZimboEnemyHealth|129|49|178|525|72.4%|0|0||15|23|65.2%|
-|ZimboEnemyMovement|734|165|899|2242|81.6%|0|0||50|56|89.2%|
+|ZimboEnemyMovement|720|179|899|2242|80%|0|0||49|56|87.5%|
 |ZimboEnemyVisual|130|63|193|573|67.3%|0|0||21|23|91.3%|
 |ZimboEnemyVisualData|49|42|91|497|53.8%|0|0||9|15|60%|
 |ZimboGameMenuStyle|22|0|22|162|100%|0|0||2|2|100%|
-|ZimboGrassBulletPassThrough|3|11|14|367|21.4%|0|0||1|3|33.3%|
-|ZimboGrassLeafPool|0|120|120|367|0%|0|0||0|9|0%|
+|ZimboGrassBulletPassThrough|14|0|14|367|100%|0|0||3|3|100%|
+|ZimboGrassLeafPool|119|1|120|367|99.1%|0|0||9|9|100%|
 |ZimboGroundShockwave|205|109|314|800|65.2%|0|0||19|19|100%|
 |ZimboHeldItemVisual|118|9|127|231|92.9%|0|0||7|7|100%|
 |ZimboHitFlash|83|0|83|171|100%|0|0||8|8|100%|
@@ -122,7 +122,7 @@
 |ZimboOnlineVendingStore|91|549|640|1101|14.2%|0|0||15|52|28.8%|
 |ZimboOnlineWeaponCombat|451|337|788|2188|57.2%|0|0||45|57|78.9%|
 |ZimboOnlineWorldChunkReplica|201|147|348|890|57.7%|0|0||13|21|61.9%|
-|ZimboOnlineWorldEnemySpawner|317|56|373|1062|84.9%|0|0||30|30|100%|
+|ZimboOnlineWorldEnemySpawner|313|60|373|1062|83.9%|0|0||30|30|100%|
 |ZimboOnlineWorldItemStore|399|55|454|1249|87.8%|0|0||37|41|90.2%|
 |ZimboOnlineWorldPlayerInventoryStore|270|22|292|850|92.4%|0|0||23|24|95.8%|
 |ZimboOnlineWorldPlayerPositionStore|116|0|116|321|100%|0|0||17|17|100%|
@@ -166,7 +166,7 @@
 |ZimboWorldChunkManager|611|214|825|2080|74%|0|0||45|57|78.9%|
 |ZimboWorldItem|815|282|1097|3033|74.2%|0|0||62|72|86.1%|
 |ZimboWorldItemQuantityView|43|6|49|199|87.7%|0|0||6|6|100%|
-|ZimboWorldNavigation|240|62|302|735|79.4%|0|0||25|29|86.2%|
+|ZimboWorldNavigation|238|64|302|735|78.8%|0|0||25|29|86.2%|
 |ZimboWorldNoiseSignals|11|0|11|104|100%|0|0||2|2|100%|
 |ZimboWorldSaveDocument|2|0|2|2124|100%|0|0||1|1|100%|
 |ZimboWorldSaveSystem|543|233|776|2124|69.9%|0|0||39|51|76.4%|

@@ -12950,6 +12950,158 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_GrassLeafPool_ReusesEffectsAndEnforcesPoolLimits()
+    {
+        yield return null;
+
+        Type poolType = U.GameType("ZimboGrassLeafPool");
+        Type passType = U.GameType("ZimboGrassBulletPassThrough");
+        GameObject prefabRoot = new GameObject("Grass leaf prefab coverage");
+        ParticleSystem prefab = prefabRoot.AddComponent<ParticleSystem>();
+        GameObject dustObject = new GameObject("Dust child");
+        dustObject.transform.SetParent(prefabRoot.transform, false);
+        ParticleSystem dustPrefab = dustObject.AddComponent<ParticleSystem>();
+        var main = prefab.main;
+        main.loop = false;
+        main.startLifetime = 0.05f;
+        main.startSpeed = 0f;
+        main.startColor = Color.green;
+        var dustMain = dustPrefab.main;
+        dustMain.startColor = Color.gray;
+
+        GameObject grassRoot = new GameObject("Grass FX coverage");
+        Component passThrough = grassRoot.AddComponent(passType);
+        GameObject poolRoot = null;
+        List<GameObject> overflowObjects = new List<GameObject>();
+
+        try
+        {
+            U.Call(poolType, "Play", (ParticleSystem)null, Vector3.zero,
+                Vector3.forward, Color.green, true);
+            U.Set(passThrough, "leafBurstPrefab", null);
+            U.Call(passThrough, "OnBulletPassed", Vector3.zero, Vector3.forward);
+            U.Set(passThrough, "leafBurstPrefab", prefab);
+            U.Set(passThrough, "effectHeightOffset", 0.25f);
+            U.Set(passThrough, "leafTint", Color.yellow);
+            Assert.AreEqual(Color.yellow, U.Get(passThrough, "LeafTint"));
+            U.Set(passThrough, "applyLeafTint", true);
+            U.Call(passThrough, "OnBulletPassed", Vector3.one, Vector3.zero);
+
+            Component pool = U.Get(poolType, "instance") as Component;
+            Assert.IsNotNull(pool);
+            poolRoot = pool.gameObject;
+            IList active = U.Get(pool, "active") as IList;
+            Assert.AreEqual(1, active.Count);
+            ParticleSystem first = U.Get(active[0], "instance") as ParticleSystem;
+            Assert.IsNotNull(first);
+            Assert.AreEqual(new Vector3(1f, 1.25f, 1f), first.transform.position);
+            Assert.AreEqual(Vector3.forward,
+                Vector3.ProjectOnPlane(first.transform.up, Vector3.up).normalized,
+                "A zero horizontal direction must use the forward fallback.");
+
+            U.Call(pool, "Update");
+            Assert.AreEqual(1, active.Count,
+                "Effects spawned this frame must not return to the pool immediately.");
+            yield return null;
+            U.Set(active[0], "spawnFrame", Time.frameCount - 2);
+            first.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            U.Call(pool, "Update");
+            Assert.AreEqual(0, active.Count);
+
+            IDictionary inactive = U.Get(pool, "inactive") as IDictionary;
+            Queue<ParticleSystem> queue = inactive[prefab] as Queue<ParticleSystem>;
+            Assert.IsNotNull(queue);
+            Assert.AreEqual(1, queue.Count);
+
+            U.Call(poolType, "Play", prefab, Vector3.right, Vector3.right,
+                Color.cyan, false);
+            Assert.AreEqual(1, active.Count);
+            ParticleSystem reused = U.Get(active[0], "instance") as ParticleSystem;
+            Assert.AreSame(first, reused,
+                "A completed effect should be reused for the same prefab.");
+            U.Set(active[0], "spawnFrame", Time.frameCount - 2);
+            reused.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            U.Call(pool, "Update");
+            Assert.AreEqual(0, active.Count);
+
+            queue.Clear();
+            queue.Enqueue(null);
+            U.Call(poolType, "Play", prefab, Vector3.zero, Vector3.forward,
+                Color.white, true);
+            ParticleSystem replacement = U.Get(active[0], "instance") as ParticleSystem;
+            Assert.IsNotNull(replacement);
+            Assert.AreNotSame(first, replacement,
+                "Destroyed entries in the inactive queue should be skipped and replaced.");
+            U.Set(active[0], "spawnFrame", Time.frameCount - 2);
+            U.Call(pool, "Update");
+            Assert.AreEqual(1, active.Count,
+                "A still-playing particle effect must remain active.");
+            replacement.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            U.Call(pool, "Update");
+            Assert.AreEqual(0, active.Count);
+
+            U.Set(passThrough, "applyLeafTint", false);
+            U.Set(passThrough, "logBulletPassThrough", true);
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex(@"\[Zimbo Grass\] Leaf FX: Grass FX coverage \| Color:.*"));
+            U.Call(passThrough, "OnBulletPassed", Vector3.zero, Vector3.right);
+            passThrough.gameObject.SetActive(false);
+            int beforeDisabledHit = active.Count;
+            U.Call(passThrough, "OnBulletPassed", Vector3.zero, Vector3.right);
+            Assert.AreEqual(beforeDisabledHit, active.Count);
+            passThrough.gameObject.SetActive(true);
+
+            // Exercise the hard concurrent-effect cap without creating 96 live particles.
+            Type effectType = poolType.GetNestedType("ActiveEffect",
+                BindingFlags.NonPublic);
+            active.Clear();
+            for (int i = 0; i < 96; i++)
+                active.Add(Activator.CreateInstance(effectType));
+            U.Call(pool, "Spawn", prefab, Vector3.zero, Vector3.forward, Color.white, true);
+            Assert.AreEqual(96, active.Count);
+            active.Clear();
+
+            // A full inactive queue destroys excess effects instead of growing unbounded.
+            for (int i = 0; i < 33; i++)
+            {
+                GameObject overflow = new GameObject("Grass overflow " + i);
+                overflowObjects.Add(overflow);
+                ParticleSystem overflowEffect = overflow.AddComponent<ParticleSystem>();
+                U.Call(pool, "ReturnToPool", prefab, overflowEffect);
+            }
+            Assert.AreEqual(32, queue.Count);
+
+            GameObject doomed = new GameObject("Destroyed active grass effect");
+            ParticleSystem doomedEffect = doomed.AddComponent<ParticleSystem>();
+            Type activeEffectType = effectType;
+            object destroyedEntry = Activator.CreateInstance(activeEffectType);
+            U.Set(destroyedEntry, "prefab", prefab);
+            U.Set(destroyedEntry, "instance", doomedEffect);
+            U.Set(destroyedEntry, "spawnFrame", Time.frameCount - 2);
+            active.Add(destroyedEntry);
+            UnityEngine.Object.DestroyImmediate(doomed);
+            U.Call(pool, "Update");
+            Assert.AreEqual(0, active.Count,
+                "Destroyed active instances should be removed from tracking.");
+        }
+        finally
+        {
+            if (poolRoot)
+                UnityEngine.Object.DestroyImmediate(poolRoot);
+            foreach (GameObject overflow in overflowObjects)
+            {
+                if (overflow)
+                    UnityEngine.Object.DestroyImmediate(overflow);
+            }
+
+            if (grassRoot)
+                UnityEngine.Object.DestroyImmediate(grassRoot);
+            if (prefabRoot)
+                UnityEngine.Object.DestroyImmediate(prefabRoot);
+        }
+    }
+
 }
 
 
