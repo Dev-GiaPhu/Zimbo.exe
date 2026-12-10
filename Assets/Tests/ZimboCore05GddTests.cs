@@ -991,7 +991,19 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject player = U.LocalPlayerGameObject();
         Component combat = player.GetComponent(U.GameType("ZimboOnlineWeaponCombat"));
         Type bindingsType = U.GameType("ZimboInputBindings");
+        Type inputType = U.GameType("UnityEngine.InputSystem.InputSystem");
+        Type keyboardType = U.GameType("UnityEngine.InputSystem.Keyboard");
+        PropertyInfo currentKeyboard = keyboardType.GetProperty("current", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setCurrentKeyboard = currentKeyboard.GetSetMethod(true);
+        MethodInfo addKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1).MakeGenericMethod(keyboardType);
+        MethodInfo removeKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1);
+        object previousKeyboard = currentKeyboard.GetValue(null);
+        object keyboard = addKeyboard.Invoke(null, new object[] { "Combat local input coverage" });
         Assert.IsNotNull(combat);
+        object originalLogging = U.Get(combat, "logUIInputBlocking");
         object[] originalState =
         {
             U.Get(combat, "clientWasUIBlocked"), U.Get(combat, "clientRequireFireRelease"),
@@ -1004,20 +1016,26 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             U.Set(combat, "clientWasUIBlocked", false);
             U.Set(combat, "nextClientSendTime", 0f);
+            U.Set(combat, "logUIInputBlocking", true);
             U.Call(bindingsType, "ClearGameplayBlocks");
+            U.Call(keyboard, "MakeCurrent");
             U.Call(bindingsType, "PushGameplayBlock");
+            LogAssert.Expect(LogType.Log, "[Zimbo Combat Input] Khóa input vì Inventory/Hotbar.");
             U.Call(combat, "SendLocalCombatInput");
             Assert.IsTrue((bool)U.Get(combat, "clientWasUIBlocked"),
                 "Entering a blocked UI state must release local fire input.");
 
             U.Call(bindingsType, "PopGameplayBlock");
+            U.Set(combat, "clientRequireFireRelease", true);
             U.Set(combat, "clientPressedLatch", true);
             U.Set(combat, "clientReloadLatch", true);
+            LogAssert.Expect(LogType.Log, "[Zimbo Combat Input] Đã rời vùng khóa input.");
             U.Call(combat, "SendLocalCombatInput");
             Assert.IsFalse((bool)U.Get(combat, "clientWasUIBlocked"),
                 "Leaving a blocked UI state must resume combat input.");
             Assert.IsFalse((bool)U.Get(combat, "clientPressedLatch"));
             Assert.IsFalse((bool)U.Get(combat, "clientReloadLatch"));
+            Assert.IsFalse((bool)U.Get(combat, "clientRequireFireRelease"));
 
             U.Set(combat, "clientPressedLatch", true);
             U.Set(combat, "nextClientSendTime", Time.unscaledTime + 10f);
@@ -1028,6 +1046,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         finally
         {
             U.Call(bindingsType, "ClearGameplayBlocks");
+            setCurrentKeyboard.Invoke(null, new[] { previousKeyboard });
+            removeKeyboard.Invoke(null, new[] { keyboard });
+            U.Set(combat, "logUIInputBlocking", originalLogging);
             U.Set(combat, "clientWasUIBlocked", originalState[0]);
             U.Set(combat, "clientRequireFireRelease", originalState[1]);
             U.Set(combat, "clientPressedLatch", originalState[2]);
