@@ -6939,6 +6939,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Get(combat, "lastServerInputTime"), U.Get(combat, "nextAllowedInputTime")
         };
         GameObject temporaryVisualRoot = null;
+        GameObject temporaryAmmoHudRoot = null;
         try
         {
             Assert.AreEqual(5, U.Call(combat, "GetAmmo", weapon),
@@ -6957,10 +6958,41 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(-1, U.Get(combat, "ReserveAmmo"),
                 "Súng không dùng đạn dự trữ phải đồng bộ reserve = -1.");
             Assert.IsFalse((bool)U.Get(combat, "IsReloading"));
+
+            temporaryAmmoHudRoot = new GameObject("HUD ammunition coverage");
+            Component hud = temporaryAmmoHudRoot.AddComponent(U.GameType("ZimboSurvivalHUD"));
+            GameObject ammoPanel = new GameObject("Ammo panel");
+            ammoPanel.transform.SetParent(temporaryAmmoHudRoot.transform, false);
+            Component ammoLabel = ammoPanel.AddComponent(
+                Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro"));
+            Component ammoState = new GameObject("Ammo state").AddComponent(
+                Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro"));
+            ammoState.transform.SetParent(temporaryAmmoHudRoot.transform, false);
+            U.Set(hud, "combat", combat);
+            U.Set(hud, "ammoRoot", ammoPanel.transform);
+            U.Set(hud, "ammoText", ammoLabel);
+            U.Set(hud, "ammoStateText", ammoState);
+            U.Call(hud, "UpdateAmmo", 0.1f, 1f);
+            StringAssert.Contains("3", (string)U.Get(ammoLabel, "text"));
+            Assert.AreEqual(string.Empty, (string)U.Get(ammoState, "text"),
+                "Loaded ammunition should clear the empty/reloading prompt.");
+
             U.Set(combat, "stage", "Magazine");
             U.Call(combat, "UpdateServerSnapshot");
             Assert.IsTrue((bool)U.Get(combat, "IsReloading"));
+            U.Call(hud, "UpdateAmmo", 0.1f, 1f);
+            Assert.AreEqual("RELOADING", (string)U.Get(ammoState, "text"));
             Assert.AreEqual(0, U.Call(combat, "GetAmmo", (object)null));
+            U.Set(combat, "stage", "Ready");
+            U.Call(combat, "SetAmmo", weapon, 0);
+            U.Call(combat, "UpdateServerSnapshot");
+            U.Call(hud, "UpdateAmmo", 0.1f, 1f);
+            Assert.AreEqual("PRESS R", (string)U.Get(ammoState, "text"));
+            (U.Get(combat, "syncedReserve") as NetworkVariable<int>).Value = 0;
+            U.Call(hud, "UpdateAmmo", 0.1f, 1f);
+            Assert.AreEqual("NO AMMO", (string)U.Get(ammoState, "text"));
+            U.Call(combat, "SetAmmo", weapon, 3);
+            U.Call(combat, "UpdateServerSnapshot");
 
             Component visual = originalVisual as Component;
             if (!visual)
@@ -7080,6 +7112,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 ammo.Add(entry.Key, entry.Value);
             U.Call(combat, "UpdateServerSnapshot");
             if (temporaryVisualRoot) UnityEngine.Object.DestroyImmediate(temporaryVisualRoot);
+            if (temporaryAmmoHudRoot) UnityEngine.Object.DestroyImmediate(temporaryAmmoHudRoot);
             UnityEngine.Object.DestroyImmediate(weapon);
         }
     }
