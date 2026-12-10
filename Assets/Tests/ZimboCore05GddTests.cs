@@ -1205,6 +1205,83 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_BatWave_DamageSweepHonorsArcRangeAndHitDeduplication()
+    {
+        Type waveType = U.GameType("ZimboBatWaveAttack");
+        Type waveStateType = waveType.GetNestedType("WaveState", BindingFlags.NonPublic);
+        Type weaponType = U.GameType("WeaponData");
+        Type enemyHealthType = U.GameType("ZimboEnemyHealth");
+        GameObject waveRoot = new GameObject("Bat wave damage sweep");
+        waveRoot.SetActive(false);
+        Component wave = waveRoot.AddComponent(waveType);
+        ScriptableObject weapon = ScriptableObject.CreateInstance(weaponType);
+        GameObject forward = new GameObject("Bat wave forward target");
+        GameObject side = new GameObject("Bat wave side target");
+        GameObject rear = new GameObject("Bat wave rear target");
+        GameObject beyond = new GameObject("Bat wave out of range target");
+        GameObject[] targets = { forward, side, rear, beyond };
+        try
+        {
+            U.Set(weapon, "meleeDamage", 17f);
+            Component[] health = new Component[targets.Length];
+            for (int i = 0; i < targets.Length; i++)
+            {
+                targets[i].AddComponent<BoxCollider>();
+                health[i] = targets[i].AddComponent(enemyHealthType);
+            }
+            forward.transform.position = Vector3.forward * 2f;
+            side.transform.position = Vector3.right * 2f;
+            rear.transform.position = Vector3.back * 2f;
+            beyond.transform.position = Vector3.forward * 7f;
+            Physics.SyncTransforms();
+
+            U.Set(wave, "playerRoot", null);
+            U.Set(wave, "maxTargetsToProcess", 32);
+            U.Set(wave, "hitLayers", (LayerMask)(-1));
+            U.Set(wave, "minRange", 0f);
+            U.Set(wave, "maxRange", 5f);
+            U.Set(wave, "waveWidth", 0.2f);
+            U.Set(wave, "arcAngle", 60f);
+            U.Set(wave, "enableWaveDamage", true);
+            U.Set(wave, "impactOnMarkedSurfaces", false);
+            U.Call(wave, "EnsureColliderBuffer");
+
+            object firstWave = Activator.CreateInstance(waveStateType, true);
+            U.Set(firstWave, "weapon", weapon);
+            U.Set(firstWave, "origin", Vector3.zero);
+            U.Set(firstWave, "direction", Vector3.forward);
+            U.Call(wave, "ScanWaveHits", firstWave, 0f, 5f);
+            Assert.AreEqual(83f, U.Get(health[0], "CurrentHealth"));
+            Assert.AreEqual(100f, U.Get(health[1], "CurrentHealth"), "The side target is outside the 60 degree arc.");
+            Assert.AreEqual(100f, U.Get(health[2], "CurrentHealth"), "The rear target is outside the 60 degree arc.");
+            Assert.AreEqual(100f, U.Get(health[3], "CurrentHealth"), "The distant target is outside max range.");
+
+            U.Set(wave, "arcAngle", 360f);
+            U.Call(wave, "ScanWaveHits", firstWave, 0f, 5f);
+            Assert.AreEqual(83f, U.Get(health[0], "CurrentHealth"),
+                "The same target is damaged at most once per wave.");
+            Assert.AreEqual(83f, U.Get(health[1], "CurrentHealth"));
+            Assert.AreEqual(83f, U.Get(health[2], "CurrentHealth"));
+            Assert.AreEqual(100f, U.Get(health[3], "CurrentHealth"));
+
+            object nextWave = Activator.CreateInstance(waveStateType, true);
+            U.Set(nextWave, "weapon", weapon);
+            U.Set(nextWave, "origin", Vector3.zero);
+            U.Set(nextWave, "direction", Vector3.forward);
+            U.Call(wave, "ScanWaveHits", nextWave, 0f, 5f);
+            Assert.AreEqual(66f, U.Get(health[0], "CurrentHealth"),
+                "A new accepted wave receives an independent hit set.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(waveRoot);
+            UnityEngine.Object.DestroyImmediate(weapon);
+            foreach (GameObject target in targets)
+                UnityEngine.Object.DestroyImmediate(target);
+        }
+    }
+
+    [Test]
     public void CORE05_AxeCombat_ReleasesThrownAndClientVisualProjectilesAtTheAttackFrame()
     {
         Type axeType = U.GameType("ZimboAxeCombat");
