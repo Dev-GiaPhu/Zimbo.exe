@@ -47,6 +47,59 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_OnlineWeaponCombat_RoundTripsAndClampsSavedMagazines()
+    {
+        Type type = U.GameType("ZimboOnlineWeaponCombat");
+        Type savedType = U.GameType("ZimboSavedMagazine");
+        GameObject root = new GameObject("Saved magazine coverage");
+        ScriptableObject weapon = ScriptableObject.CreateInstance(U.GameType("WeaponData"));
+        try
+        {
+            weapon.name = "Coverage rifle";
+            U.Set(weapon, "magazineSize", 10);
+            Component combat = root.AddComponent(type);
+
+            U.Call(combat, "SetAmmo", weapon, 7);
+            IList output = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(savedType));
+            U.Call(combat, "ExportAmmoServer", output);
+            Assert.AreEqual(1, output.Count);
+            Assert.AreEqual("Coverage rifle", U.Get(output[0], "weapon"));
+            Assert.AreEqual(7, U.Get(output[0], "ammo"));
+            U.FindMethod(type, "ExportAmmoServer", 1).Invoke(combat, new object[] { null });
+
+            IList saved = U.CreateList(savedType);
+            object negative = Activator.CreateInstance(savedType);
+            U.Set(negative, "weapon", "Coverage rifle");
+            U.Set(negative, "ammo", -4);
+            saved.Add(negative);
+            saved.Add(null);
+            object empty = Activator.CreateInstance(savedType);
+            U.Set(empty, "weapon", "");
+            saved.Add(empty);
+            U.Call(combat, "ImportAmmoServer", saved);
+            Assert.AreEqual(0, U.Call(combat, "GetAmmo", weapon));
+
+            U.FindMethod(type, "ImportAmmoServer", 1).Invoke(combat, new object[] { null });
+            Assert.AreEqual(10, U.Call(combat, "InitialAmmo", weapon));
+            U.Call(combat, "SetAmmo", weapon, 99);
+            Assert.AreEqual(10, U.Call(combat, "GetAmmo", weapon));
+
+            IList reload = U.CreateList(savedType);
+            object full = Activator.CreateInstance(savedType);
+            U.Set(full, "weapon", "Coverage rifle");
+            U.Set(full, "ammo", 44);
+            reload.Add(full);
+            U.Call(combat, "ImportAmmoServer", reload);
+            Assert.AreEqual(10, U.Call(combat, "GetAmmo", weapon));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(weapon);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlineWeaponCombat_StopsUnspawnedAndUIBlockedCombatInput()
     {
         Type combatType = U.GameType("ZimboOnlineWeaponCombat");
