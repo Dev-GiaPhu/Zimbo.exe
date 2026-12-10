@@ -6645,6 +6645,47 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(combat, "stage", "Ready");
             U.Call(combat, "UpdateReloadServer");
 
+            U.Set(weapon, "weaponType", "Shotgun");
+            U.Set(weapon, "magazineSize", 3);
+            U.Call(combat, "SetAmmo", weapon, 0);
+            U.Set(combat, "stage", "ShotgunFirst");
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("ShotgunInsert", U.Get(combat, "stage").ToString());
+
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("ShotgunInsert", U.Get(combat, "stage").ToString(),
+                "An unfilled shotgun advances to its next shell insertion stage.");
+
+            U.Call(combat, "SetAmmo", weapon, 3);
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("ShotgunThird", U.Get(combat, "stage").ToString(),
+                "A full shotgun proceeds to its closing animation.");
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("RackAfterReload", U.Get(combat, "stage").ToString());
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("Ready", U.Get(combat, "stage").ToString());
+
+            U.Set(combat, "stage", "RackPending");
+            U.Set(combat, "rackStartTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("RackAfterShot", U.Get(combat, "stage").ToString());
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("Ready", U.Get(combat, "stage").ToString());
+
+            U.Set(weapon, "weaponType", "Rifle");
+            U.Call(combat, "SetAmmo", weapon, 1);
+            U.Set(combat, "stage", "Magazine");
+            U.Set(combat, "stageEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateReloadServer");
+            Assert.AreEqual("Ready", U.Get(combat, "stage").ToString(),
+                "Magazine reload completes after its timer.");
+
             object rpcParams = Activator.CreateInstance(U.GameType("Unity.Netcode.RpcParams"));
             U.Set(combat, "serverTriggerHeld", true);
             U.Set(combat, "serverPressed", true);
