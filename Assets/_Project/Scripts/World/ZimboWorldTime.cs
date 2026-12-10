@@ -610,6 +610,21 @@ public class ZimboWorldTime :
         EnsureMoonSelection();
     }
 
+    /// <summary>Tiến nhanh tới bình minh gần nhất; chỉ gọi bởi Server khi đang ban đêm.</summary>
+    public bool TrySleepUntilDawn()
+    {
+        if (!initialized || !IsNighttime)
+            return false;
+
+        DateTime dawn = currentTime.Date.AddHours(dayStartHour);
+
+        if (dawn <= currentTime)
+            dawn = dawn.AddDays(1);
+
+        AdvanceWorldSeconds((dawn - currentTime).TotalSeconds);
+        return IsDaytime;
+    }
+
     /// <summary>
     /// Cho phép hệ thống kiểm thử mô phỏng thời gian
     /// mà không thay đổi thiết lập ngày World.

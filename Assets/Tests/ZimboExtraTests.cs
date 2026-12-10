@@ -6,6 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using U = ZimboAutoTestUtil;
 
 public class ZimboExtraTests : ZimboPlayModeTestBase
 {
@@ -13,10 +14,9 @@ public class ZimboExtraTests : ZimboPlayModeTestBase
     [UnityTest]
     public IEnumerator Player_TakesDamage_HPDecreases()
     {
-        yield return SceneManager.LoadSceneAsync("SampleScene");
-        yield return null;
+        yield return U.LoadWorldTime();
 
-        GameObject player = GameObject.Find("Player");
+        GameObject player = U.LocalPlayerGameObject();
 
         Assert.IsNotNull(player, "Không tìm thấy Player.");
 
@@ -96,8 +96,7 @@ public class ZimboExtraTests : ZimboPlayModeTestBase
     [UnityTest]
     public IEnumerator WorldTime_AdvancesDuringGameplay()
     {
-        yield return SceneManager.LoadSceneAsync("SampleScene");
-        yield return null;
+        yield return U.LoadWorldTime();
 
         Component worldTime = null;
 

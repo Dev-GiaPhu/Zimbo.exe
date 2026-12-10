@@ -13,7 +13,12 @@ public enum ZimboDefenseKind
     BearTrap = 2,
 
     // Súng tự động: tự bắn Zimbo trong tầm, cần nạp đạn.
-    Turret = 3
+    Turret = 3,
+
+    // Giường: vật thể nghỉ để bỏ qua đêm nếu khu vực an toàn.
+    Bed = 4,
+    RapidTurret = 5,
+    HeavyTurret = 6
 }
 
 /// <summary>
@@ -72,6 +77,8 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
                 break;
 
             case ZimboDefenseKind.Turret:
+            case ZimboDefenseKind.RapidTurret:
+            case ZimboDefenseKind.HeavyTurret:
                 go.layer = 7;
                 model.gameObject.layer = 7;
                 visual.BuildTurret(model, baseMaterial);
@@ -87,9 +94,45 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
                 obstacle.carving = true;
                 obstacle.carveOnlyStationary = true;
                 break;
+
+            case ZimboDefenseKind.Bed:
+                go.layer = 7;
+                model.gameObject.layer = 7;
+                visual.BuildBed(model, baseMaterial);
+                BoxCollider bedCollider = go.AddComponent<BoxCollider>();
+                bedCollider.center = new Vector3(0f, 0.28f, 0f);
+                bedCollider.size = new Vector3(1.9f, 0.56f, 0.95f);
+                NavMeshObstacle bedObstacle = go.AddComponent<NavMeshObstacle>();
+                bedObstacle.shape = NavMeshObstacleShape.Box;
+                bedObstacle.center = bedCollider.center;
+                bedObstacle.size = bedCollider.size;
+                bedObstacle.carving = true;
+                bedObstacle.carveOnlyStationary = true;
+                break;
         }
 
         return go;
+    }
+
+    private void BuildBed(Transform model, Material material)
+    {
+        Color mattress = new Color(0.72f, 0.68f, 0.57f);
+        Color blanket = new Color(0.38f, 0.23f, 0.2f);
+        Color pillow = new Color(0.84f, 0.81f, 0.73f);
+
+        // Khung, vạt giường và bốn chân.
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.2f, 0f), new Vector3(1.9f, 0.16f, 0.95f), WoodDark, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.29f, 0f), new Vector3(1.78f, 0.06f, 0.84f), Wood, material);
+        for (int x = -1; x <= 1; x += 2)
+        for (int z = -1; z <= 1; z += 2)
+            ZimboBlockModel.Box(model, new Vector3(x * 0.8f, 0.12f, z * 0.36f), new Vector3(0.14f, 0.24f, 0.14f), Wood, material);
+
+        // Đầu giường, nệm, gối và chăn gấp phủ nửa giường.
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.44f, -0.43f), new Vector3(1.9f, 0.62f, 0.12f), WoodDark, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.37f, 0f), new Vector3(1.72f, 0.2f, 0.8f), mattress, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.5f, -0.25f), new Vector3(0.6f, 0.12f, 0.34f), pillow, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.49f, 0.18f), new Vector3(1.73f, 0.12f, 0.46f), blanket, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.56f, -0.02f), new Vector3(1.73f, 0.04f, 0.08f), new Color(0.62f, 0.39f, 0.3f), material);
     }
 
     private void BuildSpikeTrap(Transform model, Material material)
@@ -140,6 +183,11 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
 
     private void BuildTurret(Transform model, Material material)
     {
+        bool rapid = kind == ZimboDefenseKind.RapidTurret;
+        bool heavy = kind == ZimboDefenseKind.HeavyTurret;
+        Color casing = rapid ? new Color(0.24f, 0.55f, 0.48f) : heavy ? new Color(0.38f, 0.4f, 0.44f) : Olive;
+        Vector3 barrelSize = heavy ? new Vector3(0.18f, 0.16f, 0.62f) : new Vector3(0.08f, 0.08f, 0.45f);
+
         // Chân ba càng + hộp đạn.
         ZimboBlockModel.Box(model, new Vector3(0f, 0.06f, 0f), new Vector3(0.85f, 0.12f, 0.85f), SteelDark, material);
         ZimboBlockModel.Box(model, new Vector3(0f, 0.35f, 0f), new Vector3(0.22f, 0.5f, 0.22f), Steel, material);
@@ -148,10 +196,15 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
 
         head = ZimboBlockModel.CreateRoot(model, "Head");
         head.localPosition = new Vector3(0f, 0.72f, 0f);
-        ZimboBlockModel.Box(head, Vector3.zero, new Vector3(0.42f, 0.26f, 0.48f), Olive, material);
+        ZimboBlockModel.Box(head, Vector3.zero, heavy ? new Vector3(0.58f, 0.34f, 0.58f) : new Vector3(0.42f, 0.26f, 0.48f), casing, material);
         ZimboBlockModel.Box(head, new Vector3(0f, 0.15f, -0.05f), new Vector3(0.3f, 0.05f, 0.3f), SteelDark, material);
-        ZimboBlockModel.Box(head, new Vector3(0f, 0.02f, 0.42f), new Vector3(0.08f, 0.08f, 0.45f), SteelDark, material);
-        ZimboBlockModel.Box(head, new Vector3(0f, 0.02f, 0.64f), new Vector3(0.11f, 0.11f, 0.06f), Steel, material);
+        ZimboBlockModel.Box(head, new Vector3(rapid ? -0.1f : 0f, 0.02f, 0.42f), barrelSize, SteelDark, material);
+        ZimboBlockModel.Box(head, new Vector3(rapid ? -0.1f : 0f, 0.02f, heavy ? 0.75f : 0.64f), heavy ? new Vector3(0.2f, 0.18f, 0.08f) : new Vector3(0.11f, 0.11f, 0.06f), Steel, material);
+        if (rapid)
+        {
+            ZimboBlockModel.Box(head, new Vector3(0.1f, 0.02f, 0.42f), barrelSize, SteelDark, material);
+            ZimboBlockModel.Box(head, new Vector3(0.1f, 0.02f, 0.64f), new Vector3(0.11f, 0.11f, 0.06f), Steel, material);
+        }
         ZimboBlockModel.Box(head, new Vector3(0.16f, 0.06f, 0.2f), new Vector3(0.05f, 0.05f, 0.05f), new Color(1f, 0.25f, 0.2f), material, true);
 
         muzzle = ZimboBlockModel.CreateRoot(head, "Muzzle");
@@ -200,12 +253,13 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
     public void PulseSpikes()
     {
         spikePulse = 1f;
+        ZimboSfx.Play(ZimboSfx.Kind.Hit, transform.position, 0.65f);
     }
 
     /// <summary>Súng tự động vừa bắn một phát (máy nào cũng tự tìm mục tiêu để vẽ).</summary>
     public void PlayShot()
     {
-        if (kind != ZimboDefenseKind.Turret || !head)
+        if (!IsTurret(kind) || !head)
             return;
 
         Vector3 origin = head.position;
@@ -241,15 +295,14 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
         if (flash)
             flash.SetActive(true);
 
-        if (tracer)
-        {
-            tracer.enabled = true;
-            tracer.SetPosition(0, muzzle ? muzzle.position : origin);
-            tracer.SetPosition(1, target);
-        }
-
+        // Viên đạn được đồng bộ riêng bởi Store; ở đây chỉ chạy đầu nòng.
         ZimboSfx.Play(ZimboSfx.Kind.PistolShot, transform.position, 0.7f);
     }
+
+    private static bool IsTurret(ZimboDefenseKind value) =>
+        value == ZimboDefenseKind.Turret ||
+        value == ZimboDefenseKind.RapidTurret ||
+        value == ZimboDefenseKind.HeavyTurret;
 
     private void Update()
     {
@@ -258,6 +311,8 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
         switch (kind)
         {
             case ZimboDefenseKind.Turret:
+            case ZimboDefenseKind.RapidTurret:
+            case ZimboDefenseKind.HeavyTurret:
                 UpdateTurret(dt);
                 break;
 
@@ -270,7 +325,7 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
                 if (spikes)
                 {
                     spikePulse = Mathf.MoveTowards(spikePulse, 0f, dt * 5f);
-                    spikes.localPosition = Vector3.up * (0.06f * spikePulse);
+                    spikes.localPosition = Vector3.up * (0.2f * spikePulse);
                 }
                 break;
         }

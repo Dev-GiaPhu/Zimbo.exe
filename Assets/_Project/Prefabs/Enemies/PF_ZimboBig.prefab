@@ -167,7 +167,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 0}
-  moveSpeed: 0.8
+  moveSpeed: 2.5
   stoppingDistance: 0.85
   repathInterval: 0.25
   targetSampleDistance: 1

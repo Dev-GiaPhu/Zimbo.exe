@@ -21,7 +21,9 @@ public enum ZimboUpgradeStat
     SurvivalDrain = 7,
     Armor = 8,
     XpGain = 9,
-    CoinGain = 10
+    CoinGain = 10,
+    DashCooldown = 11,
+    DashPower = 12
 }
 
 /// <summary>
@@ -118,7 +120,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     [Tooltip("Hệ số tăng XP cần mỗi Level (1.25 = +25% mỗi cấp).")]
     [Min(1f)]
     [SerializeField]
-    private float xpGrowth = 1.25f;
+    private float xpGrowth = 1.35f;
 
     [Tooltip("Level tối đa.")]
     [Min(2)]
@@ -161,7 +163,14 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         new ZimboUpgradeCard("xpgain", "Quick Learner", "+{0}% XP gained", ZimboUpgradeStat.XpGain, 0.12f, 5, 9, new Color(0.45f, 0.95f, 0.85f)),
         new ZimboUpgradeCard("coins", "Scrounger", "+{0}% coins picked up", ZimboUpgradeStat.CoinGain, 0.2f, 5, 9, new Color(1f, 0.85f, 0.3f)),
         new ZimboUpgradeCard("juggernaut", "Juggernaut", "+{0}% max HP", ZimboUpgradeStat.MaxHealth, 0.3f, 2, 4, new Color(0.25f, 0.9f, 0.35f)),
-        new ZimboUpgradeCard("deadeye", "Deadeye", "+{0}% damage", ZimboUpgradeStat.Damage, 0.25f, 2, 4, new Color(1f, 0.25f, 0.2f))
+        new ZimboUpgradeCard("deadeye", "Deadeye", "+{0}% damage", ZimboUpgradeStat.Damage, 0.25f, 2, 4, new Color(1f, 0.25f, 0.2f)),
+        new ZimboUpgradeCard("dash_cooldown", "Quick Step", "-{0}% dash cooldown", ZimboUpgradeStat.DashCooldown, 0.12f, 4, 7, new Color(0.3f, 0.95f, 1f)),
+        new ZimboUpgradeCard("dash_power", "Burst Step", "+{0}% dash speed", ZimboUpgradeStat.DashPower, 0.15f, 4, 7, new Color(0.5f, 0.85f, 1f)),
+        new ZimboUpgradeCard("steady_aim", "Steady Aim", "+{0}% damage", ZimboUpgradeStat.Damage, 0.1f, 5, 6, new Color(1f, 0.55f, 0.35f)),
+        new ZimboUpgradeCard("combat_drills", "Combat Drills", "+{0}% fire rate", ZimboUpgradeStat.FireRate, 0.08f, 5, 6, new Color(1f, 0.78f, 0.38f)),
+        new ZimboUpgradeCard("quick_hands", "Quick Hands", "+{0}% reload speed", ZimboUpgradeStat.ReloadSpeed, 0.1f, 5, 6, new Color(0.95f, 0.88f, 0.48f)),
+        new ZimboUpgradeCard("parkour_training", "Parkour Training", "+{0}% move speed", ZimboUpgradeStat.MoveSpeed, 0.05f, 5, 5, new Color(0.45f, 0.9f, 1f)),
+        new ZimboUpgradeCard("field_medic", "Field Medic", "Regenerate {0} HP/s", ZimboUpgradeStat.HealthRegen, 0.2f, 5, 5, new Color(0.45f, 1f, 0.65f))
     };
 
     private readonly NetworkVariable<int> syncedLevel = new NetworkVariable<int>(1);
@@ -180,8 +189,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     private bool loaded;
     private float regenPerSecond;
     private float regenBuffer;
-    private int lastShownLevel = -1;
-    // Level nạp từ Save ngay sau khi vào World không được tính là lên cấp.
+    private int lastShownLevel = -1;
+    // Level nạp từ Save ngay sau khi vào World không được tính là lên cấp.
     private float spawnTime;
 
     /// <summary>Client: vừa lên cấp (HUD + hiệu ứng).</summary>
@@ -209,6 +218,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
     /// <summary>Hệ số tiền nhặt được (Server).</summary>
     public float CoinMultiplier { get; private set; } = 1f;
+    public float DashCooldownMultiplier { get; private set; } = 1f;
+    public float DashPowerMultiplier { get; private set; } = 1f;
 
     public int CardIndexOf(string cardId)
     {
@@ -261,7 +272,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
         ZimboOnlineXpDirector.EnsureInstance();
         syncedLevel.OnValueChanged += OnLevelChanged;
-        lastShownLevel = syncedLevel.Value;
+        lastShownLevel = syncedLevel.Value;
         spawnTime = Time.unscaledTime;
 
         if (IsServer)
@@ -303,7 +314,9 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
     public int XpForLevel(int level)
     {
-        return Mathf.Max(1, Mathf.RoundToInt(xpBase * Mathf.Pow(xpGrowth, Mathf.Max(0, level - 1))));
+        // Thêm hệ số tăng tuyến tính để cấp cao cần nhiều XP hơn hẳn.
+        int steps = Mathf.Max(0, level - 1);
+        return Mathf.Max(1, Mathf.RoundToInt(xpBase * Mathf.Pow(xpGrowth, steps) * (1f + 0.2f * steps)));
     }
 
     public int GetCount(int cardIndex)
@@ -621,7 +634,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     private void ApplyEffectsServer()
     {
         float damage = 0f, rate = 0f, reload = 0f, move = 0f, hp = 0f, regen = 0f, magnet = 0f, drain = 0f;
-        float armor = 0f, xpGain = 0f, coinGain = 0f;
+        float armor = 0f, xpGain = 0f, coinGain = 0f, dashCooldown = 0f, dashPower = 0f;
         StringBuilder builder = new StringBuilder();
 
         for (int i = 0; i < cards.Count; i++)
@@ -646,6 +659,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
                 case ZimboUpgradeStat.Armor: armor += value; break;
                 case ZimboUpgradeStat.XpGain: xpGain += value; break;
                 case ZimboUpgradeStat.CoinGain: coinGain += value; break;
+                case ZimboUpgradeStat.DashCooldown: dashCooldown += value; break;
+                case ZimboUpgradeStat.DashPower: dashPower += value; break;
             }
         }
 
@@ -669,6 +684,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         syncedMagnet.Value = baseMagnetRadius * (1f + magnet);
         XpMultiplier = 1f + xpGain;
         CoinMultiplier = 1f + coinGain;
+        DashCooldownMultiplier = Mathf.Clamp(1f - dashCooldown, 0.35f, 1f);
+        DashPowerMultiplier = 1f + dashPower;
 
         // Giáp: giảm sát thương nhận vào, tối đa 50%.
         if (localHealth)

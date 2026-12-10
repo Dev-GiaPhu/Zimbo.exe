@@ -171,7 +171,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 0}
-  moveSpeed: 1.2
+  moveSpeed: 3
   stoppingDistance: 0.85
   repathInterval: 0.25
   targetSampleDistance: 1
@@ -629,6 +629,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  moneyDropChance: 35
+  xpReward: 10
   movement: {fileID: 5397453291018897071}
   visual: {fileID: 3681545752341142757}
   health: {fileID: 1026172976064926900}

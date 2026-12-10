@@ -343,6 +343,8 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
     private bool originalRendererEnabled;
     private float nextSpriteSampleTime;
     private bool warnedUnknownSprite;
+    private float hitReactionStarted = -10f;
+    private const float HitReactionDuration = 0.16f;
 
     private void Awake()
     {
@@ -599,6 +601,44 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
         {
             UpdateClientVisual();
         }
+
+        UpdateHitReaction();
+    }
+
+    /// <summary>Server: phát phản ứng trúng đòn cho mọi client.</summary>
+    public void PlayHitReaction()
+    {
+        if (!IsServer || !IsSpawned || IsDeadSynced)
+            return;
+
+        hitReactionStarted = Time.unscaledTime;
+        HitReactionClientRpc();
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void HitReactionClientRpc()
+    {
+        hitReactionStarted = Time.unscaledTime;
+    }
+
+    private void UpdateHitReaction()
+    {
+        if (!visualTransform || IsDeadSynced || hitReactionStarted < 0f)
+            return;
+
+        float progress = (Time.unscaledTime - hitReactionStarted) / HitReactionDuration;
+        if (progress >= 1f)
+        {
+            visualTransform.localScale = originalVisualScale;
+            hitReactionStarted = -10f;
+            return;
+        }
+
+        // Squash and stretch the sprite root for a short readable impact reaction.
+        float pulse = Mathf.Sin(progress * Mathf.PI);
+        visualTransform.localScale = Vector3.Scale(
+            originalVisualScale,
+            new Vector3(1f + 0.2f * pulse, 1f - 0.16f * pulse, 1f));
     }
 
     private void SampleServerSprite()

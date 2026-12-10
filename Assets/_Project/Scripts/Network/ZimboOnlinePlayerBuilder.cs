@@ -274,6 +274,45 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             StructureRpc(data, removed);
     }
 
+    /// <summary>Phát hiệu ứng viên đạn súng tự động tới các Client.</summary>
+    public void BroadcastTurretShot(Vector3 origin, Vector3 direction)
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        const float speed = 18f;
+        const float range = 18f;
+
+        if (!Application.isBatchMode)
+        {
+            ZimboOnlineWeaponCombat.SpawnCosmeticBullet(
+                ZimboOnlineWeaponCombat.SharedBulletPrefab,
+                origin,
+                direction,
+                speed,
+                range
+            );
+        }
+
+        TurretShotRpc(origin, direction, speed, range);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void TurretShotRpc(
+        Vector3 origin,
+        Vector3 direction,
+        float speed,
+        float range)
+    {
+        ZimboOnlineWeaponCombat.SpawnCosmeticBullet(
+            ZimboOnlineWeaponCombat.SharedBulletPrefab,
+            origin,
+            direction,
+            speed,
+            range
+        );
+    }
+
     [Rpc(SendTo.NotServer)]
     private void StructureRpc(ZimboStructureNet data, bool removed)
     {
@@ -333,6 +372,32 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
     {
         if (IsOwner && IsSpawned && id >= 0)
             ToggleGateRpc(id);
+    }
+
+    public void RequestSleep(int bedId)
+    {
+        if (IsOwner && IsSpawned && bedId >= 0)
+            SleepRpc(bedId);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void SleepRpc(int bedId, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        ZimboOnlinePlayerHealth health = GetComponent<ZimboOnlinePlayerHealth>();
+
+        if (health && health.IsDead)
+            return;
+
+        ZimboOnlineStructureStore store = ZimboOnlineStructureStore.EnsureInstance();
+
+        if (!store)
+            return;
+
+        bool ok = store.TrySleepServer(this, bedId, out string message);
+        FeedbackRpc(ok, message ?? "Could not sleep");
     }
 
     [Rpc(SendTo.Server)]
@@ -404,6 +469,26 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         buildMode = active;
         LocalBuildModeActive = active && IsOwner;
 
+        if (active && changed)
+        {
+            ZimboOnlineStructureStore store = ZimboOnlineStructureStore.Instance;
+            ZimboBuildCatalog catalog = store ? store.Catalog : null;
+
+            // Chọn công trình người chơi vừa có trong túi thay vì mặc định
+            // vào một loại khác đang có số lượng 0.
+            if (catalog)
+            {
+                for (int i = 0; i < catalog.Pieces.Count; i++)
+                {
+                    if (CountFor(i) > 0)
+                    {
+                        selectedPiece = i;
+                        break;
+                    }
+                }
+            }
+        }
+
         if (changed && IsOwner)
         {
             if (active)
@@ -435,6 +520,9 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
     public int CountFor(int pieceIndex)
     {
+        if (!inventory)
+            inventory = GetComponent<ZimboOnlineInventory>();
+
         ZimboOnlineStructureStore store = ZimboOnlineStructureStore.Instance;
         ZimboBuildCatalog.Piece piece = store ? store.GetPiece(pieceIndex) : null;
         return piece != null && piece.item && inventory ? inventory.CountItem(piece.item.ItemId) : 0;

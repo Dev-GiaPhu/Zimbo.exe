@@ -13,8 +13,8 @@ using UnityEngine;
 public sealed class ZimboSupplyDropEvent : MonoBehaviour
 {
     private const float FirstDelay = 360f;
-    private const float MinInterval = 540f;
-    private const float MaxInterval = 780f;
+    private const float MinInterval = 720f;
+    private const float MaxInterval = 1020f;
 
     private static readonly (string id, int min, int max, int weight)[] Pool =
     {

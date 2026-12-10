@@ -248,6 +248,19 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
                 return true;
             }
 
+            case ZimboInteractionTargeting.Kind.Bed:
+            {
+                ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
+
+                if (!structures)
+                    return false;
+
+                target = structures;
+                worldPosition = structures.StructurePosition(chosen.gateId) + Vector3.up * (worldHeight + 0.7f);
+                action = "Sleep until dawn (safe area only)";
+                return true;
+            }
+
             case ZimboInteractionTargeting.Kind.Vending:
             {
                 ZimboVendingMachine machine = (ZimboVendingMachine)chosen.obj;

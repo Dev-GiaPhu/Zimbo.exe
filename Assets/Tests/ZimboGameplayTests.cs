@@ -10,11 +10,8 @@ public class ZimboGameplayTests : ZimboPlayModeTestBase
     [UnityTest]
     public IEnumerator World_BatDau_PhaiTaiDuocChunk()
     {
-        // Mở scene gameplay của Zimbo.exe.
-        SceneManager.LoadScene("SampleScene");
-
-        // Chờ scene khởi tạo.
-        yield return null;
+        // Đi từ Main Menu, khởi tạo Host offline rồi chờ World sẵn sàng.
+        yield return ZimboAutoTestUtil.LoadWorldTime();
 
         float timeout = Time.realtimeSinceStartup + 8f;
         int loadedChunkCount = 0;

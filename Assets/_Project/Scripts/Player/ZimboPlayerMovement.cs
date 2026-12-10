@@ -137,6 +137,14 @@ public class ZimboPlayerMovement : MonoBehaviour
     private CharacterController controller;
     private Quaternion baseVisualRotation;
     private Vector2 movementInput;
+    private TrailRenderer dashTrail;
+    private Material dashTrailMaterial;
+    private ZimboOnlinePlayerProgression progression;
+    private float dashUntil;
+    private float nextDashAt;
+    private const float DashDuration = 0.18f;
+    private const float DashCooldown = 2.5f;
+    private const float DashSpeedMultiplier = 2.4f;
 
     private int activeAnimationHash;
     private string lastMissingAnimation = "";
@@ -145,6 +153,7 @@ public class ZimboPlayerMovement : MonoBehaviour
     // Dữ liệu điều khiển này KHÔNG chứa tốc độ hay vị trí.
     private ZimboOnlinePlayerBridge onlineBridge;
     private Vector3 networkMovement;
+    private bool networkDash;
     private Vector3 networkAim = Vector3.back;
 
     // Mỗi phát có một tiến trình recoil độc lập.
@@ -179,6 +188,10 @@ public class ZimboPlayerMovement : MonoBehaviour
             if (body)
                 bodyAnimator = body.GetComponent<Animator>();
         }
+
+        CreateDashTrail();
+
+        progression = GetComponent<ZimboOnlinePlayerProgression>();
 
         if (!playerEquipment)
             playerEquipment = GetComponent<PlayerEquipmentVisual>();
@@ -219,6 +232,9 @@ public class ZimboPlayerMovement : MonoBehaviour
                     networkMovement.x,
                     networkMovement.z
                 );
+
+                if (dashTrail)
+                    dashTrail.emitting = networkDash;
             }
 
             ApplyNetworkAim();
@@ -256,7 +272,8 @@ public class ZimboPlayerMovement : MonoBehaviour
     /// </summary>
     public void SetAuthoritativeNetworkInput(
         Vector3 worldMovement,
-        Vector3 aimDirection)
+        Vector3 aimDirection,
+        bool dashing)
     {
         if (!onlineBridge ||
             !onlineBridge.IsSpawned ||
@@ -270,6 +287,7 @@ public class ZimboPlayerMovement : MonoBehaviour
                 worldMovement,
                 true
             );
+        networkDash = dashing;
 
         Vector3 normalizedAim =
             SanitizeWorldDirection(
@@ -288,7 +306,8 @@ public class ZimboPlayerMovement : MonoBehaviour
     /// </summary>
     public void SetClientNetworkVisualInput(
         Vector3 worldMovement,
-        Vector3 aimDirection)
+        Vector3 aimDirection,
+        bool dashing)
     {
         if (!onlineBridge ||
             !onlineBridge.IsSpawned ||
@@ -302,6 +321,7 @@ public class ZimboPlayerMovement : MonoBehaviour
                 worldMovement,
                 true
             );
+        networkDash = dashing;
 
         Vector3 normalizedAim =
             SanitizeWorldDirection(
@@ -599,6 +619,27 @@ public class ZimboPlayerMovement : MonoBehaviour
         if (movement.sqrMagnitude > 1f)
             movement.Normalize();
 
+        if (!onlineBridge || onlineBridge.IsOwner)
+        {
+            Keyboard keyboard = Keyboard.current;
+
+            if (movement.sqrMagnitude > 0.01f &&
+                keyboard != null &&
+                keyboard.leftShiftKey.wasPressedThisFrame &&
+                Time.time >= nextDashAt)
+            {
+                float cooldownMultiplier = progression ? progression.DashCooldownMultiplier : 1f;
+                dashUntil = Time.time + DashDuration;
+                nextDashAt = Time.time + DashCooldown * cooldownMultiplier;
+                PlayDashEffect();
+            }
+        }
+
+        bool dashing = networkDash || Time.time < dashUntil;
+
+        if (dashTrail)
+            dashTrail.emitting = dashing;
+
         WeaponData gun = GetEquippedGun();
 
         float equippedSpeedMultiplier = gun
@@ -615,11 +656,62 @@ public class ZimboPlayerMovement : MonoBehaviour
             equippedSpeedMultiplier *
             Mathf.Clamp(ExternalSpeedMultiplier, 0f, 2f);
 
+        if (dashing)
+            velocity *= DashSpeedMultiplier * (progression ? progression.DashPowerMultiplier : 1f);
+
         velocity +=
             CalculateRecoilVelocity(Time.deltaTime);
 
         if (controller && controller.enabled)
             controller.SimpleMove(velocity);
+    }
+
+    /// <summary>Chạy vệt lướt trên bản Player đang hiển thị cục bộ.</summary>
+    public void PlayDashEffect()
+    {
+        if (!dashTrail)
+            CreateDashTrail();
+
+        if (dashTrail)
+        {
+            dashTrail.Clear();
+            dashTrail.emitting = true;
+        }
+    }
+
+    private void CreateDashTrail()
+    {
+        if (dashTrail)
+            return;
+
+        dashTrail = GetComponent<TrailRenderer>();
+
+        if (!dashTrail)
+            dashTrail = gameObject.AddComponent<TrailRenderer>();
+
+        dashTrail.time = 0.28f;
+        dashTrail.minVertexDistance = 0.05f;
+        dashTrail.startWidth = 0.42f;
+        dashTrail.endWidth = 0f;
+        dashTrail.numCapVertices = 2;
+        dashTrail.emitting = false;
+        dashTrail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        dashTrail.receiveShadows = false;
+
+        Shader shader = Shader.Find("Sprites/Default");
+
+        if (shader)
+        {
+            dashTrailMaterial = new Material(shader);
+            dashTrailMaterial.color = new Color(0.25f, 0.85f, 1f, 0.8f);
+            dashTrail.material = dashTrailMaterial;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (dashTrailMaterial)
+            Destroy(dashTrailMaterial);
     }
 
     private void UpdateMouseAim()

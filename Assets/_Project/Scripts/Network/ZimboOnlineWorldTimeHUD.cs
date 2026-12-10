@@ -35,6 +35,10 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
     [SerializeField]
     private TMP_Text dayText;
 
+    [Tooltip("TextMeshPro riêng hiển thị tọa độ X/Z. Không dùng chung với Date, Time hoặc Day.")]
+    [SerializeField]
+    private TMP_Text coordinateText;
+
     [Tooltip(
         "TextMeshPro hiển thị trạng thái môi trường.\n" +
         "Bao gồm Daytime, Nighttime và Blood Moon.\n" +
@@ -103,6 +107,7 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
         new DateTime(2050, 1, 1);
 
     private ZimboOnlineWorldTime subscribedClock;
+    private Transform localPlayer;
 
     private void OnEnable()
     {
@@ -119,6 +124,8 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
             BindClock();
             RefreshHUD();
         }
+
+        RefreshCoordinates();
     }
 
     private void BindClock()
@@ -156,6 +163,7 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
             if (statusText)
                 statusText.color = waitingColor;
 
+            RefreshCoordinates();
             return;
         }
 
@@ -181,10 +189,8 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
             currentTime.ToString("HH:mm")
         );
 
-        SetText(
-            dayText,
-            dayPrefix + survivalDay
-        );
+        SetText(dayText, dayPrefix + survivalDay);
+        RefreshCoordinates();
 
         // Blood Moon được ưu tiên hiển thị hơn
         // trạng thái ban đêm thông thường.
@@ -209,6 +215,41 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
             if (statusText)
                 statusText.color = nighttimeColor;
         }
+    }
+
+    // Tọa độ có TextMeshPro riêng; không sửa text ngày hoặc thời gian.
+    private void RefreshCoordinates()
+    {
+        if (!coordinateText)
+        {
+            GameObject coordinates = GameObject.Find("WorldCoordinates");
+            if (coordinates)
+                coordinateText = coordinates.GetComponent<TMP_Text>();
+        }
+
+        if (!localPlayer)
+        {
+            ZimboOnlinePlayerProgression online =
+                ZimboOnlinePlayerProgression.Local;
+            ZimboPlayerMovement offline =
+                online ? null : FindFirstObjectByType<ZimboPlayerMovement>();
+
+            localPlayer = online
+                ? online.transform
+                : offline ? offline.transform : null;
+        }
+
+        if (!coordinateText)
+            return;
+
+        if (localPlayer)
+        {
+            Vector3 p = localPlayer.position;
+            SetText(coordinateText, "X " + Mathf.RoundToInt(p.x) +
+                    "   Z " + Mathf.RoundToInt(p.z));
+        }
+        else
+            SetText(coordinateText, "X --   Z --");
     }
 
     private static void SetText(

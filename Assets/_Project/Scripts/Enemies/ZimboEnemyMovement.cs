@@ -62,7 +62,7 @@ public class ZimboEnemyMovement : MonoBehaviour
 
     [Tooltip("Tốc độ Zimbo di chuyển, đơn vị Unity/giây.")]
     [Min(0f)]
-    [SerializeField] private float moveSpeed = 1.4f;
+    [SerializeField] private float moveSpeed = 2.1f;
 
     [Tooltip(
         "Khoảng cách Zimbo dừng trước Player khi đang truy đuổi."
@@ -1139,13 +1139,15 @@ public class ZimboEnemyMovement : MonoBehaviour
         Vector3 toLastSeen =
             Flat(LastSeenPosition - transform.position);
 
-        if (toLastSeen.magnitude <= stoppingDistance)
+        // Khoảng cách thẳng không đủ khi Player khuất sau tường: Zimbo
+        // phải tiếp tục đi về phía cửa/điểm cuối cùng thấy Player.
+        if (CanSeePlayer && toLastSeen.magnitude <= stoppingDistance)
         {
             StopMoving();
             return;
         }
 
-        MoveTo(LastSeenPosition, stoppingDistance);
+        MoveTo(LastSeenPosition, CanSeePlayer ? stoppingDistance : waypointArrivalDistance);
     }
 
     // ========================================
@@ -1260,10 +1262,6 @@ public class ZimboEnemyMovement : MonoBehaviour
         // Đang bám đàn thì không rời đàn vì một tiếng động
         // mới, kể cả tín hiệu phát ra từ Player.
         if (IsFollowingPack && HasUsablePackLeader())
-            return;
-
-        // Q433: đang truy dấu Player thì không bị âm khác lôi đi.
-        if (IsStillTrackingPlayer() && !playerNoise)
             return;
 
         if (Time.time < nextInvestigationRetargetTime)

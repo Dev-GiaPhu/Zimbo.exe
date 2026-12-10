@@ -34,10 +34,21 @@ public static class ZimboVfx
     /// <summary>Hệ số số lượng hạt (0..2).</summary>
     public static float Density = 1f;
 
+#if UNITY_EDITOR
+    // Editor-only hooks let headless tests exercise emissions and null-system
+    // guards. These fields are absent from player builds.
+    private static bool forceCanPlayForCoverage;
+    private static bool forceParticleSystemUnavailableForCoverage;
+#endif
+
     private static bool CanPlay
     {
         get
         {
+#if UNITY_EDITOR
+            if (forceCanPlayForCoverage)
+                return true;
+#endif
 #if UNITY_SERVER
             return false;
 #else
@@ -274,6 +285,11 @@ public static class ZimboVfx
         if (debris)
             return debris;
 
+#if UNITY_EDITOR
+        if (forceParticleSystemUnavailableForCoverage)
+            return null;
+#endif
+
         debris = CreateSystem("Debris", LoadMaterial(DebrisMaterialPath, false), 600);
 
         ParticleSystem.MainModule main = debris.main;
@@ -319,6 +335,11 @@ public static class ZimboVfx
         if (dust)
             return dust;
 
+#if UNITY_EDITOR
+        if (forceParticleSystemUnavailableForCoverage)
+            return null;
+#endif
+
         dust = CreateSystem("Dust", LoadMaterial(SoftMaterialPath, true), 400);
 
         ParticleSystem.MainModule main = dust.main;
@@ -355,6 +376,11 @@ public static class ZimboVfx
     {
         if (sparkle)
             return sparkle;
+
+#if UNITY_EDITOR
+        if (forceParticleSystemUnavailableForCoverage)
+            return null;
+#endif
 
         sparkle = CreateSystem("Sparkle", LoadMaterial(SoftMaterialPath, true), 400);
 

@@ -330,7 +330,7 @@ public class ZimboWorldSaveSystem : MonoBehaviour
     /// Hẹn lưu World sau vài giây (gộp các thay đổi liên tiếp).
     /// Gọi trên Server sau thay đổi cần bền vững ngay (công trình, mua hàng...).
     /// </summary>
-    public static void RequestSaveSoon(float delaySeconds = 4f)
+    public static void RequestSaveSoon(float delaySeconds = 0.75f)
     {
         ZimboWorldSaveSystem system = Instance;
 

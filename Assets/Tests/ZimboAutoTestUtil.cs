@@ -325,17 +325,54 @@ public static class ZimboAutoTestUtil
     }
 
     // ==================================================
-    // WORLD TIME (SampleScene)
+    // WORLD TIME (Menu -> Online World)
     // ==================================================
 
     public static Component WorldTime;
+
+    public static GameObject LocalPlayerGameObject()
+    {
+        object network = Get(GameType("Unity.Netcode.NetworkManager"), "Singleton");
+        Assert.IsNotNull(network, "Chưa có NetworkManager trong World.");
+        object client = Get(network, "LocalClient");
+        Assert.IsNotNull(client, "Host chưa tạo LocalClient.");
+        Component playerObject = Get(client, "PlayerObject") as Component;
+        Assert.IsNotNull(playerObject, "Host chưa spawn PlayerObject.");
+        return playerObject.gameObject;
+    }
 
     public static IEnumerator LoadWorldTime()
     {
         WorldTime = null;
 
-        yield return SceneManager.LoadSceneAsync("SampleScene");
-        yield return null;
+        // Enter gameplay through the same Menu -> Host World flow as players.
+        Type sessionType = GameType("ZimboMenuSession");
+        Type requestType = GameType("ZimboMenuLaunchRequest");
+        object request = Activator.CreateInstance(requestType);
+        Set(request, "mode", Enum.Parse(GameType("ZimboMenuLaunchMode"), "HostWorld"));
+        Set(request, "profile", Get(GameType("ZimboPlayerSettings"), "Profile"));
+        Set(request, "newWorldName", "AutoTest_" + Guid.NewGuid().ToString("N"));
+        Set(request, "allowOnline", false);
+        Set(request, "maxPlayers", 1);
+        Set(request, "lanPort", (ushort)7777);
+        Call(sessionType, "Launch", request);
+
+        float worldTimeout = Time.realtimeSinceStartup + 30f;
+        while (Time.realtimeSinceStartup < worldTimeout &&
+               SceneManager.GetActiveScene().name != "ZimboOnlineWorld")
+            yield return null;
+
+        Assert.AreEqual("ZimboOnlineWorld", SceneManager.GetActiveScene().name,
+            "Menu không chuyển được vào World qua luồng khởi chạy thật.");
+
+        // UI auto-create intentionally skips batch mode. Wait until the World
+        // scene has loaded, then create the same menu prefab as the real flow.
+        if (Application.isBatchMode)
+        {
+            GameObject pausePrefab = Resources.Load<GameObject>("UI/PF_ZimboPauseMenu");
+            Assert.IsNotNull(pausePrefab, "Thiếu prefab menu World cho Test Runner.");
+            Object.Instantiate(pausePrefab);
+        }
 
         Type type = GameType("ZimboWorldTime");
         float timeout = Time.realtimeSinceStartup + 8f;
@@ -353,7 +390,16 @@ public static class ZimboAutoTestUtil
             yield return null;
         }
 
-        Assert.Fail("World Time chưa được khởi tạo trong SampleScene.");
+        Component bootstrap = Object.FindFirstObjectByType(GameType("ZimboNetcodeBootstrap")) as Component;
+        Component menu = Object.FindFirstObjectByType(GameType("ZimboPauseMenu")) as Component;
+        object network = Get(GameType("Unity.Netcode.NetworkManager"), "Singleton");
+        Component save = Object.FindFirstObjectByType(GameType("ZimboWorldSaveSystem")) as Component;
+        string details = "World Time chưa khởi tạo sau khi Menu mở World." +
+            " NetworkListening=" + (network != null && (bool)Get(network, "IsListening")) +
+            "; Bootstrap=" + (bootstrap ? Get(bootstrap, "status") : "missing") +
+            "; Menu=" + (menu ? "present" : "missing") +
+            "; Save=" + (save ? "present" : "missing");
+        Assert.Fail(details);
     }
 
     public static DateTime CurrentWorldTime()

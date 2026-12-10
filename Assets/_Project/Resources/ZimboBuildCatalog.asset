@@ -64,3 +64,24 @@ MonoBehaviour:
     isGate: 0
     footprint: {x: 1, y: 1}
     defense: 3
+  - displayName: Bed
+    item: {fileID: 11400000, guid: f32e6c0e25be4cd5b48bb8fffa6b639a, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 180
+    isGate: 0
+    footprint: {x: 2, y: 1}
+    defense: 4
+  - displayName: Rapid Turret
+    item: {fileID: 11400000, guid: 4bc7968793c34196ab275dcd23ac1f53, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 180
+    isGate: 0
+    footprint: {x: 1, y: 1}
+    defense: 5
+  - displayName: Heavy Turret
+    item: {fileID: 11400000, guid: 9ef9ef2836304bfeae510a66e9df0df8, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 300
+    isGate: 0
+    footprint: {x: 1.2, y: 1.2}
+    defense: 6

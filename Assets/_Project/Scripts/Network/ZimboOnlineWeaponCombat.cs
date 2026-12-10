@@ -468,6 +468,13 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         if (wantsFire)
             TryAttackServer();
 
+        // Hết đạn trong băng mà còn đạn dự trữ: tự nạp (StartReloadServer tự kiểm tra đủ điều kiện).
+        if (activeWeapon && !activeWeapon.IsMelee && activeWeapon.magazineSize > 0 &&
+            stage == ReloadStage.Ready && GetAmmo(activeWeapon) <= 0)
+        {
+            StartReloadServer();
+        }
+
         UpdateServerSnapshot();
     }
 
@@ -1202,13 +1209,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
             if (machine)
             {
-                if (damagedMachines.Add(machine) && ZimboOnlineVendingStore.Instance)
+                if (ZimboOnlineVendingStore.Instance)
                 {
                     Vector3 towardsMachine = hit.ClosestPoint(origin + Vector3.up * 0.5f) - origin;
                     towardsMachine.y = 0f;
 
                     if (towardsMachine.sqrMagnitude <= range * range &&
-                        (towardsMachine.sqrMagnitude < 0.0001f || Vector3.Dot(aim, towardsMachine.normalized) >= minimumDot))
+                        (towardsMachine.sqrMagnitude < 0.0001f || Vector3.Dot(aim, towardsMachine.normalized) >= minimumDot) &&
+                        damagedMachines.Add(machine))
                     {
                         ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * DamageMultiplier);
                     }
@@ -1248,6 +1256,28 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 weapon.meleeDamage * DamageMultiplier,
                 origin
             );
+        }
+
+        // Máy bán hàng có Collider gốc lớn, đôi khi lớp Hit Mask của Bat
+        // không chứa nó. Quét danh sách máy server-side để Bat luôn trúng
+        // khi máy nằm trong tầm và cung đánh.
+        foreach (ZimboVendingMachine machine in ZimboVendingMachine.Active)
+        {
+            if (!machine || !damagedMachines.Add(machine) || !ZimboOnlineVendingStore.Instance)
+                continue;
+
+            Collider machineCollider = machine.GetComponent<Collider>();
+            Vector3 closest = machineCollider
+                ? machineCollider.ClosestPoint(origin + Vector3.up * 0.5f)
+                : machine.transform.position;
+            Vector3 towards = closest - origin;
+            towards.y = 0f;
+
+            if (towards.sqrMagnitude > range * range ||
+                (towards.sqrMagnitude > 0.0001f && Vector3.Dot(aim, towards.normalized) < minimumDot))
+                continue;
+
+            ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * DamageMultiplier);
         }
     }
 
@@ -1457,6 +1487,39 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 range
             );
         }
+    }
+
+    /// <summary>Prefab đạn AK của một Player bất kỳ (súng tự động dùng chung hình viên đạn).</summary>
+    public static ZimboProjectile SharedBulletPrefab
+    {
+        get
+        {
+            ZimboOnlineWeaponCombat any = FindAnyObjectByType<ZimboOnlineWeaponCombat>();
+            return any ? (any.akProjectilePrefab ? any.akProjectilePrefab : any.pistolProjectilePrefab) : null;
+        }
+    }
+
+    /// <summary>Tạo viên đạn chỉ để hiển thị (không gây sát thương, không va chạm).</summary>
+    public static void SpawnCosmeticBullet(ZimboProjectile prefab, Vector3 origin, Vector3 direction, float speed, float range)
+    {
+        if (!prefab || direction.sqrMagnitude < 0.0001f)
+            return;
+
+        ZimboProjectile cosmetic = Instantiate(prefab, origin, Quaternion.identity);
+
+        foreach (ZimboProjectile script in cosmetic.GetComponentsInChildren<ZimboProjectile>(true))
+            script.enabled = false;
+
+        foreach (Collider collider in cosmetic.GetComponentsInChildren<Collider>(true))
+            collider.enabled = false;
+
+        foreach (Rigidbody body in cosmetic.GetComponentsInChildren<Rigidbody>(true))
+        {
+            body.isKinematic = true;
+            body.detectCollisions = false;
+        }
+
+        cosmetic.gameObject.AddComponent<ZimboOnlineCosmeticProjectile>().Initialize(direction.normalized, speed, range);
     }
 
     private void SpawnClientMuzzleFlash(

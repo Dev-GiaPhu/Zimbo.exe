@@ -41,6 +41,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     [SerializeField] private TMP_Text reviveLabel;
     [SerializeField] private TMP_Text bloodMoonText;
     [SerializeField] private TMP_Text weatherText;
+    [SerializeField] private TMP_Text coordinateText;
     [SerializeField] private TMP_Text bloodMoonTag;
     [SerializeField] private Image moneyIcon;
     [SerializeField] private RectTransform ammoBullets;
@@ -50,7 +51,7 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private const int MaxAmmoIcons = 12;
 
     /// <summary>Tăng khi đổi bố cục HUD để công cụ Editor dựng lại prefab.</summary>
-    public const int HudVersion = 5;
+    public const int HudVersion = 6;
 
     [SerializeField, HideInInspector] private int builtVersion;
 
@@ -121,6 +122,22 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         if (toastText)
             toastText.alpha = 0f;
+
+        if (!coordinateText)
+        {
+            GameObject coordinates = new GameObject("WorldCoordinates", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            coordinates.transform.SetParent(transform, false);
+            coordinateText = coordinates.GetComponent<TextMeshProUGUI>();
+            coordinateText.font = moneyText ? moneyText.font : TMP_Settings.defaultFontAsset;
+            coordinateText.fontSize = 18f;
+            coordinateText.color = new Color(0.75f, 0.82f, 0.78f, 0.9f);
+            coordinateText.alignment = TextAlignmentOptions.Left;
+            RectTransform coordinateRect = coordinateText.rectTransform;
+            coordinateRect.anchorMin = coordinateRect.anchorMax = new Vector2(0f, 1f);
+            coordinateRect.pivot = new Vector2(0f, 1f);
+            coordinateRect.sizeDelta = new Vector2(250f, 32f);
+            coordinateRect.anchoredPosition = new Vector2(46f, -238f);
+        }
 
         if (moneyGainText)
         {
@@ -209,6 +226,12 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         UpdateVignette(dt, pulse);
         UpdateDeath(dt);
         UpdateWorldEvents(dt, pulse);
+
+        if (coordinateText)
+        {
+            Vector3 p = bound.transform.position;
+            coordinateText.text = $"X {Mathf.RoundToInt(p.x)}   Z {Mathf.RoundToInt(p.z)}";
+        }
     }
 
     private void UpdateBar(Image fill, RectTransform row, float value, Color color, float pulse)
@@ -698,6 +721,15 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         if (skin)
             hud.hungerColor = hud.thirstColor = Color.white;
+
+        // Tọa độ World để Player dễ tìm lại căn cứ.
+        hud.coordinateText = Label(ui, layerRect, "X 0   Z 0", style.smallFontSize * 0.72f, style.mutedTextColor, TextAlignmentOptions.Left);
+        hud.coordinateText.gameObject.name = "WorldCoordinates";
+        RectTransform coordinateRect = hud.coordinateText.rectTransform;
+        coordinateRect.anchorMin = coordinateRect.anchorMax = new Vector2(0f, 1f);
+        coordinateRect.pivot = new Vector2(0f, 1f);
+        coordinateRect.sizeDelta = new Vector2(250f, 32f);
+        coordinateRect.anchoredPosition = new Vector2(46f, -238f);
 
         // Tiền: góc trên trái.
         hud.moneyRoot = NewPanel(ui, skin, layerRect, "Money", new Vector2(0f, 1f), new Vector2(40f, -36f), new Vector2(250f, 76f), new Vector2(0f, 1f));

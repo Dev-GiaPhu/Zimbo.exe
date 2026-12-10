@@ -58,8 +58,26 @@ public sealed class ZimboOnlineEnemySpawnEntry
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(1000)]
-public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
+public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSaveParticipant
 {
+    [Serializable]
+    private sealed class SavedEnemy
+    {
+        public string typeId;
+        public Vector3 position;
+    }
+
+    [Serializable]
+    private sealed class EnemySaveDocument
+    {
+        public int version = 1;
+        public List<SavedEnemy> enemies = new List<SavedEnemy>();
+    }
+
+    private readonly List<SavedEnemy> pendingRestore = new List<SavedEnemy>();
+
+    public string SaveKey => "network.online-enemies";
+
     [Header("1. Tham chiếu hệ thống")]
 
     [Tooltip(
@@ -183,9 +201,9 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
     private int WorldCap =>
         maximumWorldEnemies <= 0
             ? 0
-            : Mathf.Max(
-                Mathf.Min(performanceCap, Mathf.Max(maximumWorldEnemies, minimumWorldCap)),
-                survivalWorldCap);
+            : Mathf.Min(
+                Mathf.Max(1, performanceCap),
+                Mathf.Max(maximumWorldEnemies, Mathf.Max(minimumWorldCap, survivalWorldCap)));
 
     private int SpawnsPerCycle => Mathf.Max(maximumSpawnsPerCycle, survivalSpawnsPerCycle);
 
@@ -498,6 +516,8 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
             return;
         }
 
+        RestoreSavedEnemies();
+
         if (Time.unscaledTime < nextSpawnAt)
             return;
 
@@ -508,6 +528,69 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour
              (worldTime.IsBloodMoonNight ? bloodMoonSpawnSpeed : 1f));
 
         RunSpawnCycle();
+    }
+
+    private void RestoreSavedEnemies()
+    {
+        if (pendingRestore.Count == 0 || !networkManager.IsServer)
+            return;
+
+        int day = Mathf.Max(1, (worldTime.CurrentDateTime.Date - WorldStartDate).Days + 1);
+        for (int i = pendingRestore.Count - 1; i >= 0; i--)
+        {
+            SavedEnemy saved = pendingRestore[i];
+            ZimboOnlineEnemySpawnEntry type = Array.Find(enemyTypes, x => x != null && x.id == saved.typeId && x.prefab);
+            if (type == null)
+            {
+                pendingRestore.RemoveAt(i);
+                continue;
+            }
+
+            if (!NavMesh.SamplePosition(saved.position, out NavMeshHit hit, Mathf.Max(2f, navMeshSearchRadius * 4f), NavMesh.AllAreas))
+                continue;
+
+            if (!SpawnEnemy(type, hit.position, day))
+                continue;
+
+            pendingRestore.RemoveAt(i);
+        }
+    }
+
+    public string CaptureWorldState()
+    {
+        RemoveDestroyedEnemies();
+        EnemySaveDocument document = new EnemySaveDocument();
+        foreach (EnemyRecord enemy in activeEnemies)
+        {
+            if (!IsAlive(enemy))
+                continue;
+
+            document.enemies.Add(new SavedEnemy
+            {
+                typeId = enemy.typeId,
+                position = enemy.instance.transform.position
+            });
+        }
+
+        // Giữ cả Zimbo chờ Chunk/NavMesh tải xong sau khi World mở lại.
+        document.enemies.AddRange(pendingRestore);
+
+        return JsonUtility.ToJson(document);
+    }
+
+    public void ApplyWorldState(string json)
+    {
+        EnemySaveDocument document = JsonUtility.FromJson<EnemySaveDocument>(json);
+        if (document == null || document.version != 1 || document.enemies == null)
+            throw new InvalidOperationException("Enemy Save không hợp lệ.");
+
+        pendingRestore.Clear();
+        pendingRestore.AddRange(document.enemies);
+    }
+
+    public void InitializeForNewWorld()
+    {
+        pendingRestore.Clear();
     }
 
     private void RunSpawnCycle()

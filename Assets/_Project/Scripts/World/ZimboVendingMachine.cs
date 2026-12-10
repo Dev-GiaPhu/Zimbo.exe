@@ -54,6 +54,9 @@ public sealed class ZimboVendingMachine : MonoBehaviour
     private Renderer[] litParts = new Renderer[0];
     private Material litMaterial;
     private Material darkMaterial;
+    private float hitFeedbackTimer;
+    private Vector3 restLocalPosition;
+    private Quaternion restLocalRotation;
 
     // ==================================================
     // TẠO
@@ -79,6 +82,8 @@ public sealed class ZimboVendingMachine : MonoBehaviour
 
         ZimboVendingMachine machine = go.AddComponent<ZimboVendingMachine>();
         machine.Id = id;
+        machine.restLocalPosition = go.transform.localPosition;
+        machine.restLocalRotation = go.transform.localRotation;
         machine.BuildModel(style, baseMaterial);
         return machine;
     }
@@ -92,6 +97,32 @@ public sealed class ZimboVendingMachine : MonoBehaviour
     private void OnDisable()
     {
         active.Remove(this);
+    }
+
+    private void Update()
+    {
+        if (hitFeedbackTimer <= 0f)
+            return;
+
+        hitFeedbackTimer -= Time.deltaTime;
+        float fade = Mathf.Clamp01(hitFeedbackTimer / 0.2f);
+        float shake = Mathf.Sin((0.2f - hitFeedbackTimer) * 80f) * 0.035f * fade;
+        transform.localPosition = restLocalPosition + new Vector3(shake, 0f, 0f);
+        transform.localRotation = restLocalRotation * Quaternion.Euler(0f, 0f, shake * 55f);
+
+        if (hitFeedbackTimer <= 0f)
+        {
+            transform.localPosition = restLocalPosition;
+            transform.localRotation = restLocalRotation;
+        }
+    }
+
+    public void PlayHitFeedback()
+    {
+        hitFeedbackTimer = 0.2f;
+        ZimboVfx.Debris(transform.position + Vector3.up, new[] { new Color(1f, 0.32f, 0.2f), Metal }, 5);
+        ZimboCameraShake.Add(0.045f, transform.position);
+        ZimboSfx.Play(ZimboSfx.Kind.Hit, transform.position, 0.55f);
     }
 
     public void SetSlots(ZimboVendingSlot[] slots)

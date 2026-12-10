@@ -92,7 +92,7 @@ public class ZimboAdvancedAutoTests : ZimboPlayModeTestBase
         Assert.AreEqual("S", U.GetBoundKey("MoveDown", 0));
         Assert.AreEqual("A", U.GetBoundKey("MoveLeft", 0));
         Assert.AreEqual("D", U.GetBoundKey("MoveRight", 0));
-        Assert.AreEqual("F", U.GetBoundKey("Interact", 0));
+        Assert.AreEqual("E", U.GetBoundKey("Interact", 0));
         Assert.AreEqual("R", U.GetBoundKey("Reload", 0));
         Assert.AreEqual("Tab", U.GetBoundKey("Inventory", 0));
         Assert.AreEqual("Q", U.GetBoundKey("DropItem", 0));

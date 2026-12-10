@@ -184,3 +184,86 @@ MonoBehaviour:
       amount: 2
     - item: {fileID: 11400000, guid: a7fb980a96a34cc088074aa166d16d42, type: 2}
       amount: 4
+  - result: {fileID: 11400000, guid: cb79cd4ed2ece4c18a4ec6629e144350, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 5
+    - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 626acda31f9845f4a225995afd156032, type: 2}
+      amount: 1
+  - result: {fileID: 11400000, guid: 4db5569bc84c1440c951a31cd38d16a0, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 3
+    ingredients:
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
+      amount: 5
+    - item: {fileID: 11400000, guid: 626acda31f9845f4a225995afd156032, type: 2}
+      amount: 3
+  - result: {fileID: 11400000, guid: e717dc1b661c44f10a7d6f5af0fa690d, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
+      amount: 3
+  - result: {fileID: 11400000, guid: 0df2902c9d9214b14bbc500f78bedb1e, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 3
+    ingredients:
+    - item: {fileID: 11400000, guid: 9a0322c16adfc48b8afe9485c657e97a, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
+      amount: 3
+  - result: {fileID: 11400000, guid: f32e6c0e25be4cd5b48bb8fffa6b639a, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 1e1cadb155455400ba77875977aeca2d, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: a7fb980a96a34cc088074aa166d16d42, type: 2}
+      amount: 4
+  - result: {fileID: 11400000, guid: 4bc7968793c34196ab275dcd23ac1f53, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 5
+    ingredients:
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 626acda31f9845f4a225995afd156032, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: a7fb980a96a34cc088074aa166d16d42, type: 2}
+      amount: 5
+  - result: {fileID: 11400000, guid: 9ef9ef2836304bfeae510a66e9df0df8, type: 2}
+    resultAmount: 1
+    requiresStation: 1
+    unlockLevel: 8
+    ingredients:
+    - item: {fileID: 11400000, guid: 4cc3d76f67c15460a9a0e80e2239cb69, type: 2}
+      amount: 18
+    - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 626acda31f9845f4a225995afd156032, type: 2}
+      amount: 5
+    - item: {fileID: 11400000, guid: a7fb980a96a34cc088074aa166d16d42, type: 2}
+      amount: 8

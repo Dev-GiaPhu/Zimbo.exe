@@ -22,11 +22,12 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
     private const string FullMessage = "Zimbo.Vend.Full";
     private const string UpsertMessage = "Zimbo.Vend.Upsert";
     private const string RemoveMessage = "Zimbo.Vend.Remove";
+    private const string HitMessage = "Zimbo.Vend.Hit";
     private const string BuyMessage = "Zimbo.Vend.Buy";
     private const string DismantleMessage = "Zimbo.Vend.Dismantle";
     private const string ResultMessage = "Zimbo.Vend.Result";
 
-    public const int UpgradePrice = 500000;
+    public const int UpgradePrice = 1000;
 
     [Serializable]
     private sealed class SavedMachine
@@ -297,6 +298,7 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
             hookedMessaging.RegisterNamedMessageHandler(FullMessage, OnFull);
             hookedMessaging.RegisterNamedMessageHandler(UpsertMessage, OnUpsert);
             hookedMessaging.RegisterNamedMessageHandler(RemoveMessage, OnRemove);
+            hookedMessaging.RegisterNamedMessageHandler(HitMessage, OnHit);
         }
 
         if (network.IsClient)
@@ -310,7 +312,7 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
 
         try
         {
-            foreach (string name in new[] { RequestMessage, BuyMessage, DismantleMessage, FullMessage, UpsertMessage, RemoveMessage, ResultMessage })
+            foreach (string name in new[] { RequestMessage, BuyMessage, DismantleMessage, FullMessage, UpsertMessage, RemoveMessage, HitMessage, ResultMessage })
                 hookedMessaging.UnregisterNamedMessageHandler(name);
         }
         catch (Exception)
@@ -711,6 +713,9 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
         machineDamage.TryGetValue(machine.Id, out float taken);
         taken += damage;
 
+        live.view.PlayHitFeedback();
+        BroadcastHit(machine.Id);
+
         if (taken < machineHealth)
         {
             machineDamage[machine.Id] = taken;
@@ -835,6 +840,19 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
         }
     }
 
+    private void BroadcastHit(int id)
+    {
+        NetworkManager network = NetworkManager.Singleton;
+        if (!network || network.CustomMessagingManager == null || !CollectTargets(network))
+            return;
+
+        using (FastBufferWriter writer = new FastBufferWriter(8, Allocator.Temp))
+        {
+            writer.WriteValueSafe(id);
+            network.CustomMessagingManager.SendNamedMessage(HitMessage, sendTargets, writer, NetworkDelivery.ReliableSequenced);
+        }
+    }
+
     private bool CollectTargets(NetworkManager network)
     {
         sendTargets.Clear();
@@ -917,6 +935,24 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
         {
             reader.ReadValueSafe(out int id);
             RemoveLocal(id, true);
+        }
+        catch (Exception)
+        {
+            // Gói hỏng.
+        }
+    }
+
+    private void OnHit(ulong sender, FastBufferReader reader)
+    {
+        try
+        {
+            NetworkManager network = NetworkManager.Singleton;
+            if (!network || sender != NetworkManager.ServerClientId)
+                return;
+
+            reader.ReadValueSafe(out int id);
+            if (machines.TryGetValue(id, out Live live) && live.view)
+                live.view.PlayHitFeedback();
         }
         catch (Exception)
         {
@@ -1035,6 +1071,19 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
         {
             if (machine == null || machine.slots == null)
                 continue;
+
+            // Stock đã lưu có thể chứa giá card cũ. Giá card luôn lấy
+            // theo UpgradePrice hiện tại, kể cả sau khi tải lại World.
+            for (int i = 0; i < machine.slots.Count; i++)
+            {
+                ZimboVendingSlot slot = machine.slots[i];
+
+                if (!slot.IsCard)
+                    continue;
+
+                slot.price = UpgradePrice;
+                machine.slots[i] = slot;
+            }
 
             Upsert(machine);
             nextId = Mathf.Max(nextId, machine.id + 1);

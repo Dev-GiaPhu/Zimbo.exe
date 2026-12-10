@@ -610,7 +610,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
         foreach (Live live in structures.Values)
         {
-            if (live.defense != ZimboDefenseKind.Turret)
+            if (!IsTurret(live.defense))
                 continue;
 
             Vector3 delta = live.data.position - point;
@@ -619,6 +619,87 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             if (delta.sqrMagnitude <= radius * radius)
                 results.Add(live.data.id);
         }
+    }
+
+    /// <summary>Mọi giường có thể dùng trong bán kính.</summary>
+    public void CollectBedsNear(Vector3 point, float radius, List<int> results)
+    {
+        results.Clear();
+        float radiusSqr = radius * radius;
+
+        foreach (Live live in structures.Values)
+        {
+            if (live.defense != ZimboDefenseKind.Bed)
+                continue;
+
+            Vector3 delta = live.data.position - point;
+            delta.y = 0f;
+
+            if (delta.sqrMagnitude <= radiusSqr)
+                results.Add(live.data.id);
+        }
+    }
+
+    /// <summary>Server: ngủ tới sáng nếu ban đêm và không có Zimbo gần giường.</summary>
+    public bool TrySleepServer(
+        ZimboOnlinePlayerBuilder builder,
+        int bedId,
+        out string message)
+    {
+        message = null;
+
+        if (!IsServer || !builder ||
+            !structures.TryGetValue(bedId, out Live bed) ||
+            bed.defense != ZimboDefenseKind.Bed)
+        {
+            message = "Bed unavailable";
+            return false;
+        }
+
+        Vector3 delta = builder.transform.position - bed.data.position;
+        delta.y = 0f;
+
+        if (delta.sqrMagnitude > 3f * 3f)
+        {
+            message = "Too far from bed";
+            return false;
+        }
+
+        ZimboWorldTime clock = ZimboWorldTime.Instance;
+
+        if (!clock || !clock.IsNighttime)
+        {
+            message = "You can only sleep at night";
+            return false;
+        }
+
+        const float safeRadius = 14f;
+        float safeRadiusSqr = safeRadius * safeRadius;
+
+        foreach (ZimboOnlineEnemyBridge enemy in ZimboOnlineEnemyBridge.ServerActive)
+        {
+            if (!enemy || enemy.IsDeadSynced)
+                continue;
+
+            Vector3 enemyDelta = enemy.transform.position - bed.data.position;
+            enemyDelta.y = 0f;
+
+            if (enemyDelta.sqrMagnitude <= safeRadiusSqr)
+            {
+                message = "Zimbo nearby; clear the area first";
+                return false;
+            }
+        }
+
+        if (!clock.TrySleepUntilDawn())
+        {
+            message = "Could not sleep";
+            return false;
+        }
+
+        ZimboWorldSaveSystem.RequestSaveSoon();
+        message = "Rested until dawn";
+        return true;
     }
 
     public int TurretAmmo(int id)
@@ -632,7 +713,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         message = null;
 
         if (!IsServer || !inventory || !structures.TryGetValue(id, out Live live) ||
-            live.defense != ZimboDefenseKind.Turret)
+            !IsTurret(live.defense))
         {
             return false;
         }
@@ -704,6 +785,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                     break;
 
                 case ZimboDefenseKind.Turret:
+                case ZimboDefenseKind.RapidTurret:
+                case ZimboDefenseKind.HeavyTurret:
                     TickTurret(live);
                     break;
             }
@@ -797,7 +880,17 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
     private void TickTurret(Live live)
     {
-        if (live.defenseTimer > 0f || live.data.ammo <= 0)
+        if (live.data.ammo <= 0)
+        {
+            if (live.defenseTimer > 0f)
+                return;
+
+            live.defenseTimer = 1f;
+            TryAutoReloadTurret(live);
+            return;
+        }
+
+        if (live.defenseTimer > 0f)
             return;
 
         live.defenseTimer = 0.15f;
@@ -835,18 +928,82 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         if (!target)
             return;
 
-        live.defenseTimer = turretFireInterval;
+        float damage = turretDamage;
+        float fireInterval = turretFireInterval;
+
+        if (live.defense == ZimboDefenseKind.RapidTurret)
+        {
+            damage *= 0.6f;
+            fireInterval *= 0.38f;
+        }
+        else if (live.defense == ZimboDefenseKind.HeavyTurret)
+        {
+            damage *= 2.5f;
+            fireInterval *= 2f;
+        }
+
+        live.defenseTimer = fireInterval;
         live.data.ammo--;
-        DamageEnemy(target, turretDamage, live.data.position, 1.5f);
+        DamageEnemy(target, damage, live.data.position, 1.5f);
+
+        // Tiếng súng tự động cũng thu hút Zimbo như súng Player.
+        ZimboWorldNoiseSignals.EmitNoise(live.data.position, 18f, ZimboNoiseKind.Gunshot, null);
 
         if (live.defenseVisual)
             live.defenseVisual.PlayShot();
+
+        if (ZimboOnlinePlayerProgression.Active.Count > 0)
+        {
+            ZimboOnlinePlayerProgression player =
+                ZimboOnlinePlayerProgression.Active[0];
+            ZimboOnlinePlayerBuilder builder =
+                player ? player.GetComponent<ZimboOnlinePlayerBuilder>() : null;
+            Vector3 aimPoint = target.transform.position + Vector3.up * 0.7f;
+
+            if (builder)
+                builder.BroadcastTurretShot(
+                    eye,
+                    (aimPoint - eye).normalized
+                );
+        }
 
         Broadcast(live.data);
 
         if (live.data.ammo == 0)
             ZimboWorldSaveSystem.RequestSaveSoon();
     }
+
+    private void TryAutoReloadTurret(Live live)
+    {
+        foreach (ZimboOnlinePlayerProgression player in ZimboOnlinePlayerProgression.Active)
+        {
+            if (!player)
+                continue;
+
+            Vector3 delta = player.transform.position - live.data.position;
+            delta.y = 0f;
+            if (delta.sqrMagnitude > 4f * 4f)
+                continue;
+
+            ZimboOnlineInventory inventory = player.GetComponent<ZimboOnlineInventory>();
+            if (!inventory)
+                continue;
+
+            int amount = Mathf.Min(turretCapacity, inventory.CountItem(turretAmmoItemId));
+            if (amount <= 0 || !inventory.TryRemoveItemServer(turretAmmoItemId, amount))
+                continue;
+
+            live.data.ammo = (short)amount;
+            Broadcast(live.data);
+            ZimboWorldSaveSystem.RequestSaveSoon();
+            return;
+        }
+    }
+
+    private static bool IsTurret(ZimboDefenseKind kind) =>
+        kind == ZimboDefenseKind.Turret ||
+        kind == ZimboDefenseKind.RapidTurret ||
+        kind == ZimboDefenseKind.HeavyTurret;
 
     private static void DamageEnemy(ZimboOnlineEnemyBridge enemy, float damage, Vector3 from, float knockback)
     {
@@ -858,6 +1015,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         Vector3 direction = enemy.transform.position - from;
         direction.y = 0f;
         health.TakeDamage(damage, direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero, knockback);
+        if (!health.IsDead)
+            enemy.PlayHitReaction();
     }
 
     public ZimboStructureNet[] Snapshot()
@@ -1085,7 +1244,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
             if (live.defenseVisual && !IsServer)
             {
-                if (live.defense == ZimboDefenseKind.Turret && data.ammo < live.data.ammo)
+                if (IsTurret(live.defense) && data.ammo < live.data.ammo)
                     live.defenseVisual.PlayShot();
 
                 if (live.defense == ZimboDefenseKind.SpikeTrap && data.health < live.data.health)
@@ -1171,9 +1330,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         else if (live.blocker)
             live.blocker.enabled = !open;
 
-        // Cổng mở vẫn chặn Zimbo trên NavMesh (chỉ Player đi qua).
+        // Cổng mở phải giải phóng cả NavMesh để Zimbo có thể đuổi Player qua cửa.
         if (live.obstacle)
-            live.obstacle.enabled = true;
+            live.obstacle.enabled = !(live.isGate && open);
     }
 
     private static void PoseGate(Live live)

@@ -137,6 +137,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 NetworkVariableWritePermission.Server
             );
 
+    private readonly NetworkVariable<bool> authoritativeDash =
+        new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
     private ZimboPlayerMovement movement;
     private CharacterController controller;
     private ZimboCameraFollow localCameraFollow;
@@ -147,6 +150,10 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
     private Vector3 serverMove;
     private Vector3 serverAim = Vector3.back;
+    private bool serverDash;
+    private bool pendingDashRequest;
+    private float dashUntil;
+    private float nextDashAt;
 
     private Vector3 localMove;
     private Vector3 localAim = Vector3.back;
@@ -207,6 +214,11 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         lastServerInputTime = Time.unscaledTime;
         nextAllowedServerInputTime = 0f;
         nextClientSendTime = 0f;
+        serverDash = false;
+        pendingDashRequest = false;
+        dashUntil = 0f;
+        nextDashAt = 0f;
+        authoritativeDash.OnValueChanged += OnDashChanged;
 
         if (IsServer)
         {
@@ -598,6 +610,9 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 out localAim
             );
 
+            if (Keyboard.current != null && Keyboard.current.leftShiftKey.wasPressedThisFrame)
+                pendingDashRequest = true;
+
             if (Time.unscaledTime >= nextClientSendTime)
             {
                 nextClientSendTime =
@@ -609,8 +624,11 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
                 SubmitPlayerInputRpc(
                     localMove,
-                    localAim
+                    localAim,
+                    pendingDashRequest
                 );
+
+                pendingDashRequest = false;
             }
         }
 
@@ -627,7 +645,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             {
                 movement.SetAuthoritativeNetworkInput(
                     serverMove,
-                    serverAim
+                    serverAim,
+                    serverDash
                 );
             }
         }
@@ -645,7 +664,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             {
                 movement.SetClientNetworkVisualInput(
                     displayMove,
-                    displayAim
+                    displayAim,
+                    authoritativeDash.Value
                 );
             }
 
@@ -673,6 +693,12 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         }
     }
 
+    private void OnDashChanged(bool previous, bool current)
+    {
+        if (current && movement)
+            movement.PlayDashEffect();
+    }
+
     private void LateUpdate()
     {
         if (!IsSpawned || !IsServer)
@@ -683,6 +709,8 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
 
         authoritativeMovement.Value =
             serverMove;
+
+        authoritativeDash.Value = serverDash;
 
         authoritativeAim.Value =
             serverAim;
@@ -724,6 +752,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     private void SubmitPlayerInputRpc(
         Vector3 requestedMove,
         Vector3 requestedAim,
+        bool requestDash,
         RpcParams rpcParams = default)
     {
         if (!IsServer || !IsSpawned)
@@ -760,6 +789,18 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             requestedMove,
             1f
         );
+
+        if (requestDash && serverMove.sqrMagnitude > 0.01f && now >= nextDashAt)
+        {
+            dashUntil = now + 0.18f;
+            ZimboOnlinePlayerProgression progression =
+                GetComponent<ZimboOnlinePlayerProgression>();
+            float cooldownMultiplier = progression
+                ? progression.DashCooldownMultiplier
+                : 1f;
+            nextDashAt = now + 2.5f * Mathf.Clamp(cooldownMultiplier, 0.25f, 1f);
+        }
+        serverDash = now < dashUntil;
 
         if (requestedAim.sqrMagnitude > 0.0001f)
             serverAim = requestedAim.normalized;
@@ -892,6 +933,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     /// </summary>
     public override void OnNetworkDespawn()
     {
+        authoritativeDash.OnValueChanged -= OnDashChanged;
         if (IsServer &&
             !string.IsNullOrEmpty(serverSessionToken) &&
             reconnectStates.TryGetValue(

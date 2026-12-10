@@ -29,6 +29,7 @@ public sealed class ZimboOnlineWorldItemStore :
         public string itemId;
         public int amount;
         public Vector3 position;
+        public long createdUtcTicks;
     }
 
     [Serializable]
@@ -75,6 +76,16 @@ public sealed class ZimboOnlineWorldItemStore :
     )]
     [SerializeField]
     private float streamingInterval = 0.25f;
+
+    [Tooltip("Thời gian World Item còn nằm trong World trước khi tự dọn, tính bằng phút thực. Áp dụng cho cả vật phẩm đặt sẵn trong Chunk/Scene và vật phẩm rơi động; 30 phút mặc định. Item đặt sẵn được đánh dấu đã nhặt để không hồi sinh khi tải lại Chunk.")]
+    [Min(1f)]
+    [SerializeField]
+    private float dynamicItemLifetimeMinutes = 30f;
+
+    [Tooltip("Khoảng thời gian giữa các lượt tìm và dọn vật phẩm hết hạn.")]
+    [Min(1f)]
+    [SerializeField]
+    private float cleanupIntervalSeconds = 30f;
 
     [Tooltip(
         "Số World Item tối đa được khôi phục trong " +
@@ -147,12 +158,16 @@ public sealed class ZimboOnlineWorldItemStore :
     private readonly List<ItemEntry> restoreBuffer =
         new List<ItemEntry>();
 
+    private readonly List<string> expiredBuffer =
+        new List<string>();
+
     private ZimboWorldSaveSystem saveSystem;
 
     private bool registered;
     private bool wasRunningServer;
 
     private float nextStreamingTime;
+    private float nextCleanupTime;
 
     public int SavedItemCount => records.Count;
 
@@ -432,7 +447,8 @@ public sealed class ZimboOnlineWorldItemStore :
                 id = id,
                 itemId = initialStack.ItemId.ToString(),
                 amount = initialStack.Amount,
-                position = item.transform.position
+                position = item.transform.position,
+                createdUtcTicks = DateTime.UtcNow.Ticks
             };
 
             if (!ValidateEntry(entry))
@@ -718,6 +734,8 @@ public sealed class ZimboOnlineWorldItemStore :
 
         ReconcileWorldChangeServer();
 
+        CleanupExpiredDynamicItems();
+
         if (!IsFinite(streamingInterval) ||
             streamingInterval <= 0f)
         {
@@ -743,6 +761,67 @@ public sealed class ZimboOnlineWorldItemStore :
 
         RestoreLoadedItemsServer();
     }
+
+    private void CleanupExpiredDynamicItems()
+    {
+        if (Time.unscaledTime < nextCleanupTime)
+            return;
+
+        nextCleanupTime = Time.unscaledTime + Mathf.Max(1f, cleanupIntervalSeconds);
+        long nowTicks = DateTime.UtcNow.Ticks;
+        long lifetimeTicks = (long)(Mathf.Clamp(dynamicItemLifetimeMinutes, 1f, 10080f) * TimeSpan.TicksPerMinute);
+        expiredBuffer.Clear();
+
+        foreach (KeyValuePair<string, ItemEntry> pair in records)
+        {
+            ItemEntry entry = pair.Value;
+            if ((!IsDynamicId(pair.Key) && !IsSceneId(pair.Key)) || entry == null || entry.amount <= 0)
+                continue;
+
+            // Bản Save cũ chưa có thời điểm tạo: bắt đầu tính TTL sau khi nâng phiên bản.
+            if (entry.createdUtcTicks <= 0)
+            {
+                entry.createdUtcTicks = NormalizeCreatedUtcTicks(entry.createdUtcTicks, nowTicks);
+                continue;
+            }
+
+            if (HasExpired(entry.createdUtcTicks, nowTicks, lifetimeTicks))
+                expiredBuffer.Add(pair.Key);
+        }
+
+        if (expiredBuffer.Count == 0)
+            return;
+
+        foreach (string id in expiredBuffer)
+        {
+            if (KeepExpiredRecord(id) && records.TryGetValue(id, out ItemEntry sceneEntry))
+                sceneEntry.amount = 0; // Tombstone: ngăn item prefab xuất hiện lại sau Chunk reload.
+            else
+                records.Remove(id);
+
+            if (!liveItems.TryGetValue(id, out ZimboWorldItem item))
+                continue;
+
+            // Remove the link first so OnNetworkDespawn does not re-save an expired drop.
+            liveItems.Remove(id);
+            if (item && item.IsSpawned && item.NetworkObject)
+                item.NetworkObject.Despawn(true);
+        }
+
+        if (logWorldItemStore)
+            Debug.Log("[Zimbo World Item Save] Đã dọn " + expiredBuffer.Count + " vật phẩm rơi hết hạn.", this);
+
+        ZimboWorldSaveSystem.RequestSaveSoon();
+    }
+
+    private static long NormalizeCreatedUtcTicks(long createdUtcTicks, long nowUtcTicks) =>
+        createdUtcTicks > 0 ? createdUtcTicks : nowUtcTicks;
+
+    private static bool HasExpired(long createdUtcTicks, long nowUtcTicks, long lifetimeTicks) =>
+        createdUtcTicks > 0 && nowUtcTicks >= createdUtcTicks &&
+        nowUtcTicks - createdUtcTicks >= lifetimeTicks;
+
+    private static bool KeepExpiredRecord(string id) => IsSceneId(id);
 
     private bool IsChunkLoaded(
         Vector3 position)

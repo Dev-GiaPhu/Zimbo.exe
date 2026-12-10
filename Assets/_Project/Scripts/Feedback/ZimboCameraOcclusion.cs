@@ -232,8 +232,12 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
                 // Zimbo, người chơi, đồ rơi: không khoét (chỉ khoét công trình người chơi xây).
                 NetworkObject networkObject = collider.GetComponentInParent<NetworkObject>();
+                bool playerBuiltStructure =
+                    collider.GetComponentInParent<ZimboStructureMarker>() != null;
 
-                if (networkObject && !networkObject.GetComponent<ZimboOnlineStructureStore>())
+                if (networkObject &&
+                    !networkObject.GetComponent<ZimboOnlineStructureStore>() &&
+                    !playerBuiltStructure)
                     continue;
 
                 Transform root = collider.attachedRigidbody ? collider.attachedRigidbody.transform : collider.transform;

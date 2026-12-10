@@ -241,6 +241,13 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
                     loader.RequestLoadTurret(target.gateId);
                 break;
 
+            case ZimboInteractionTargeting.Kind.Bed:
+                ZimboOnlinePlayerBuilder sleeper = GetComponent<ZimboOnlinePlayerBuilder>();
+
+                if (sleeper)
+                    sleeper.RequestSleep(target.gateId);
+                break;
+
             case ZimboInteractionTargeting.Kind.Vending:
                 if (ZimboVendingMachineUI.Instance)
                     ZimboVendingMachineUI.Instance.Open((ZimboVendingMachine)target.obj);

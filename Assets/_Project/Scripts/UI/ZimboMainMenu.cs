@@ -162,6 +162,9 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
         worldItemTemplate.gameObject.SetActive(false);
 
+        ZimboMenuUIBuilder.SetButtonLabel(playButton, "Offline");
+        ZimboMenuUIBuilder.SetButtonLabel(multiplayerButton, "Online");
+
         // Âm lượng Nhạc / Hiệu ứng trong Settings (cùng giá trị với menu tạm dừng).
         if (controlsButton)
         {
@@ -385,8 +388,8 @@ public sealed class ZimboMainMenu : MonoBehaviour
         ZimboMenuUIBuilder.SetButtonLabel(
             onlineToggleButton,
             ZimboPlayerSettings.AllowOnline
-                ? "Friends Can Join: Online"
-                : "Friends Can Join: LAN Only"
+                ? "World Mode: Online"
+                : "World Mode: Offline"
         );
     }
 
@@ -397,7 +400,7 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
         worldStatusText.text = ZimboPlayerSettings.AllowOnline
             ? "Friends anywhere can join with your invite code."
-            : "Only players on your local network can join.";
+            : "Only you can join this world.";
     }
 
     private void OnPlayWorldClicked()
@@ -753,8 +756,8 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
         ui.CreateSpacer(column, 48f);
 
-        playButton = ui.CreateButton(column, "Play", style.mainButtonWidth);
-        multiplayerButton = ui.CreateButton(column, "Multiplayer", style.mainButtonWidth);
+        playButton = ui.CreateButton(column, "Offline", style.mainButtonWidth);
+        multiplayerButton = ui.CreateButton(column, "Online", style.mainButtonWidth);
         settingsButton = ui.CreateButton(column, "Settings", style.mainButtonWidth);
         quitButton = ui.CreateButton(column, "Quit Game", style.mainButtonWidth);
 
