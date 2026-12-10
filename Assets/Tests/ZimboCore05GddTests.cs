@@ -7608,6 +7608,33 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.IsTrue(title.activeSelf);
         Assert.IsFalse(settings.activeSelf);
         StringAssert.StartsWith("Player: ", U.Get(playerNameLabel, "text") as string);
+
+        Type settingsType = U.GameType("ZimboPlayerSettings");
+        string originalName = (string)U.Get(settingsType, "PlayerName");
+        try
+        {
+            U.Call(menu, "ShowScreen", settings);
+            U.Call(menu, "OnPlayerNameEdited", "Coverage Player!");
+            Assert.AreEqual("Coverage_Player", U.Get(playerName, "text"),
+                "Invalid characters are removed and spaces become underscores as the name is typed.");
+
+            playerName.GetType().GetProperty("text").SetValue(playerName, "ab");
+            U.Call(menu, "OnSettingsBackClicked");
+            Assert.IsTrue(settings.activeSelf, "An invalid name must keep Settings open.");
+            Assert.IsFalse(string.IsNullOrEmpty(U.Get(settingsStatus, "text") as string));
+
+            playerName.GetType().GetProperty("text").SetValue(playerName, "Coverage_User");
+            U.Call(menu, "OnPlayerNameEdited", "Coverage_User");
+            U.Call(menu, "OnSettingsBackClicked");
+            Assert.IsTrue(title.activeSelf, "A valid name should save and return to the title screen.");
+            Assert.AreEqual("Coverage_User", U.Get(settingsType, "PlayerName"));
+        }
+        finally
+        {
+            U.Call(settingsType, "TrySetPlayerName", originalName);
+            playerName.GetType().GetProperty("text").SetValue(playerName, originalName);
+            U.Call(menu, "RefreshPlayerName");
+        }
     }
 
     [Test]
