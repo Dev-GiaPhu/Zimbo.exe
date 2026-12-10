@@ -3458,6 +3458,116 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Enemy_InvestigationHandlesArrivalPauseAndTimeout()
+    {
+        GameObject root = new GameObject("Investigation state coverage enemy");
+        root.transform.position = new Vector3(40000f, 5f, 40000f);
+        root.AddComponent<CharacterController>();
+        UnityEngine.AI.NavMeshAgent agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+        Component enemy = root.AddComponent(U.GameType("ZimboEnemyMovement"));
+        GameObject floor = null;
+        UnityEngine.AI.NavMeshDataInstance navInstance = default;
+        yield return null;
+
+        try
+        {
+            Type modeType = U.GameType("ZimboEnemyMovement+AwarenessMode");
+            object investigating = Enum.Parse(modeType, "Investigating");
+            object wandering = Enum.Parse(modeType, "Wandering");
+            PropertyInfo currentMode = enemy.GetType().GetProperty("CurrentMode");
+
+            currentMode.SetValue(enemy, investigating, null);
+            U.Set(enemy, "resumeMode", wandering);
+            U.Set(enemy, "maxInvestigationTravel", 0f);
+            U.Set(enemy, "investigationTravelClock", 0f);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
+                "An investigation must end when its travel time expires.");
+
+            currentMode.SetValue(enemy, investigating, null);
+            U.Set(enemy, "maxInvestigationTravel", 10f);
+            U.Set(enemy, "investigationTravelClock", 0f);
+            U.Set(enemy, "reachedInvestigation", false);
+            U.Set(enemy, "investigationCenter", root.transform.position);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.IsTrue((bool)U.Get(enemy, "reachedInvestigation"),
+                "Reaching the investigation center must switch to local searching.");
+
+            U.Set(enemy, "investigationClock", 0f);
+            U.Set(enemy, "investigationDuration", 10f);
+            U.Set(enemy, "hasWaypoint", true);
+            U.Set(enemy, "waypoint", root.transform.position);
+            U.Set(enemy, "pauseUntil", 0f);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.IsFalse((bool)U.Get(enemy, "hasWaypoint"),
+                "Reaching an investigation waypoint must request a new point after a pause.");
+            Assert.Greater((float)U.Get(enemy, "pauseUntil"), Time.time);
+
+            U.Set(enemy, "hasWaypoint", false);
+            U.Set(enemy, "pauseUntil", 0f);
+            U.Set(enemy, "destinationAttempts", 1);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.IsFalse((bool)U.Get(enemy, "hasWaypoint"),
+                "Investigation must pause safely when no reachable NavMesh point exists.");
+            Assert.Greater((float)U.Get(enemy, "pauseUntil"), Time.time);
+
+            floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = "Investigation point NavMesh floor";
+            floor.transform.position = root.transform.position - Vector3.up * 0.1f;
+            floor.transform.localScale = Vector3.one * 10f;
+            var source = new UnityEngine.AI.NavMeshBuildSource
+            {
+                shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh,
+                sourceObject = floor.GetComponent<MeshFilter>().sharedMesh,
+                transform = floor.transform.localToWorldMatrix,
+                area = 0
+            };
+            var settings = UnityEngine.AI.NavMesh.GetSettingsByID(agent.agentTypeID);
+            var bounds = new Bounds(root.transform.position, new Vector3(100f, 10f, 100f));
+            UnityEngine.AI.NavMeshData data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(
+                settings, new List<UnityEngine.AI.NavMeshBuildSource> { source },
+                bounds, Vector3.zero, Quaternion.identity);
+            Assert.IsNotNull(data);
+            navInstance = UnityEngine.AI.NavMesh.AddNavMeshData(data);
+            Assert.IsTrue(agent.Warp(root.transform.position));
+            U.Set(enemy, "reachedInvestigation", false);
+            U.Set(enemy, "investigationTravelClock", 0f);
+            U.Set(enemy, "maxInvestigationTravel", 10f);
+            U.Set(enemy, "investigationCenter", root.transform.position + Vector3.right * 5f);
+            U.Set(enemy, "investigationClock", 0f);
+            U.Set(enemy, "investigationDuration", 10f);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.IsFalse((bool)U.Get(enemy, "reachedInvestigation"),
+                "An investigation still in progress must navigate toward its center.");
+
+            U.Set(enemy, "destinationAttempts", 20);
+            U.Set(enemy, "investigationStepRadius", 5f);
+            U.Set(enemy, "reachedInvestigation", true);
+            U.Set(enemy, "investigationCenter", root.transform.position + Vector3.right * 5f);
+            U.Set(enemy, "investigationClock", 0f);
+            U.Set(enemy, "investigationDuration", 10f);
+            U.Set(enemy, "hasWaypoint", false);
+            U.Set(enemy, "pauseUntil", 0f);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.IsTrue((bool)U.Get(enemy, "hasWaypoint"),
+                "A reachable point on the NavMesh must become the next investigation waypoint.");
+
+            U.Set(enemy, "investigationClock", 20f);
+            U.Call(enemy, "UpdateInvestigating");
+            Assert.AreEqual("Wandering", U.Get(enemy, "CurrentMode").ToString(),
+                "Investigation duration expiry must return to the saved awareness mode.");
+        }
+        finally
+        {
+            if (navInstance.valid)
+                navInstance.Remove();
+            if (floor)
+                UnityEngine.Object.DestroyImmediate(floor);
+            UnityEngine.Object.Destroy(root);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_Enemy_SearchingStopsOnTimeoutAndSearchesLastSeenPoint()
     {
         var root = new GameObject("Enemy searching timeout coverage");
