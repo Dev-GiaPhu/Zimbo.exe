@@ -809,9 +809,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
-    [Test]
-    public void CORE05_VendingUI_BuildsRowsRefreshesEmptyMachineAndReportsResults()
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_VendingUI_BuildsRowsRefreshesStockAndReportsResults()
     {
+        yield return U.LoadWorldTime();
         Type builderType = U.GameType("ZimboMenuUIBuilder");
         Type uiType = U.GameType("ZimboVendingMachineUI");
         Type machineType = U.GameType("ZimboVendingMachine");
@@ -819,6 +820,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject machineObject = new GameObject("Vending UI empty machine");
         object builder = Activator.CreateInstance(builderType, new object[] { null });
         ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        GameObject player = U.LocalPlayerGameObject();
+        Component progression = player.GetComponent(U.GameType("ZimboOnlinePlayerProgression"));
+        Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Assert.IsNotNull(progression);
+        Assert.IsNotNull(inventory);
+        Array originalSlots = null;
         try
         {
             Component ui = U.Call(uiType, "Build", builder,
@@ -835,6 +843,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)U.Call(ui, "UpgradeLayout"));
 
             U.Call(ui, "Open", machine);
+            originalSlots = U.Get(machine, "Slots") as Array;
             Assert.IsTrue((bool)U.Get(ui, "IsOpen"));
             Assert.IsTrue((bool)U.Get(uiType, "BlocksPause"));
             U.Call(ui, "Refresh", new object[] { null });
@@ -842,6 +851,52 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsTrue(((Button)U.Get(ui, "dismantleButton")).gameObject.activeSelf);
             for (int i = 0; i < 7; i++)
                 Assert.IsFalse(((GameObject)((Array)U.Get(ui, "rows" )).GetValue(i)).activeSelf);
+
+            object definition = ((System.Collections.IEnumerable)U.Get(U.Get(inventory, "Database"), "Items"))
+                .Cast<object>()
+                .First(item => !(bool)U.Get(item, "IsUpgradeCard") && (Sprite)U.Get(item, "Icon") != null);
+            string itemId = (string)U.Get(definition, "ItemId");
+            int money = (int)U.Get(survival, "Money");
+            Type slotType = U.GameType("ZimboVendingSlot");
+            Array stock = Array.CreateInstance(slotType, 3);
+            object affordable = Activator.CreateInstance(slotType);
+            U.Set(affordable, "itemId", itemId);
+            U.Set(affordable, "amount", 2);
+            U.Set(affordable, "price", 0);
+            U.Set(affordable, "stock", 3);
+            stock.SetValue(affordable, 0);
+            object soldOut = Activator.CreateInstance(slotType);
+            U.Set(soldOut, "itemId", itemId);
+            U.Set(soldOut, "amount", 1);
+            U.Set(soldOut, "price", 0);
+            U.Set(soldOut, "stock", 0);
+            stock.SetValue(soldOut, 1);
+            object card = Activator.CreateInstance(slotType);
+            U.Set(card, "itemId", "card:missing-card");
+            U.Set(card, "amount", 1);
+            U.Set(card, "price", money + 1);
+            U.Set(card, "stock", 1);
+            stock.SetValue(card, 2);
+            U.Call(machine, "SetSlots", stock);
+            U.Call(ui, "Refresh", progression);
+
+            GameObject[] rows = U.Get(ui, "rows") as GameObject[];
+            Array names = U.Get(ui, "rowNames") as Array;
+            Array stocks = U.Get(ui, "rowStocks") as Array;
+            Array prices = U.Get(ui, "rowPrices") as Array;
+            Button[] buttons = U.Get(ui, "rowButtons") as Button[];
+            Assert.IsTrue(rows[0].activeSelf && buttons[0].interactable);
+            Assert.AreEqual(U.Get(definition, "DisplayName") + " x2", U.Get(names.GetValue(0), "text"));
+            Assert.AreEqual("x3 left", U.Get(stocks.GetValue(0), "text"));
+            Assert.IsTrue(rows[1].activeSelf && !buttons[1].interactable);
+            StringAssert.Contains("SOLD OUT", (string)U.Get(stocks.GetValue(1), "text"));
+            Assert.IsTrue(rows[2].activeSelf && !buttons[2].interactable);
+            Assert.AreEqual("Upgrade", U.Get(names.GetValue(2), "text"),
+                "An unavailable upgrade-card definition should use the generic card label.");
+            Assert.AreEqual((money + 1).ToString("N0"), U.Get(prices.GetValue(2), "text"));
+            Assert.IsFalse(((Button)U.Get(ui, "dismantleButton")).gameObject.activeSelf,
+                "A stocked vending machine must not offer dismantling.");
+            Assert.AreEqual("VENDING MACHINE", U.Get(U.Get(ui, "titleText"), "text"));
 
             U.Call(ui, "OnResult", true, "Purchase complete.");
             Assert.AreEqual("Purchase complete.", U.Get(U.Get(ui, "statusText"), "text"));
@@ -857,6 +912,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
         finally
         {
+            if (originalSlots != null && machineObject)
+                U.Call(machineObject.GetComponent(machineType), "SetSlots", originalSlots);
             UnityEngine.Object.DestroyImmediate(canvasObject);
             UnityEngine.Object.DestroyImmediate(machineObject);
             if (style)
