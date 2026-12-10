@@ -248,6 +248,89 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_OnlinePlayerBuilder_GuardsUnownedRequestsAndInvalidCrafts()
+    {
+        Type builderType = U.GameType("ZimboOnlinePlayerBuilder");
+        Type storeType = U.GameType("ZimboOnlineStructureStore");
+        Type catalogType = U.GameType("ZimboBuildCatalog");
+        object previousLocal = U.Get(builderType, "Local");
+        object previousBuildMode = U.Get(builderType, "LocalBuildModeActive");
+        object previousStore = U.Get(storeType, "Instance");
+        object previousQuitting = U.Get(storeType, "applicationQuitting");
+        GameObject root = new GameObject("Unowned online builder coverage");
+        root.SetActive(false);
+        root.AddComponent<NetworkObject>();
+        Component builder = root.AddComponent(builderType);
+        GameObject storeRoot = new GameObject("Empty structure store coverage");
+        storeRoot.SetActive(false);
+        Component store = storeRoot.AddComponent(storeType);
+        ScriptableObject catalog = ScriptableObject.CreateInstance(catalogType);
+        try
+        {
+            root.SetActive(true);
+            object[] reasonArgs = { null, null };
+            MethodInfo canCraft = U.FindMethod(builderType, "CanCraft", 2);
+            Assert.IsFalse((bool)canCraft.Invoke(builder, reasonArgs));
+            Assert.AreEqual("Unknown recipe", reasonArgs[1]);
+            Assert.AreEqual(0, U.Call(builder, "MaxCraftable", (object)null));
+            Assert.IsTrue((bool)U.Call(builder, "IsUnlocked", (object)null));
+
+            U.Call(builder, "RequestCraft", 0);
+            U.Call(builder, "RequestCraft", 0, 99);
+            U.Call(builder, "RequestLoadTurret", 1);
+            U.Call(builder, "RequestLoadTurret", -1);
+            U.Call(builder, "RequestToggleGate", 1);
+            U.Call(builder, "RequestToggleGate", -1);
+            U.Call(builder, "RequestSleep", 1);
+            U.Call(builder, "RequestSleep", -1);
+            object structure = Activator.CreateInstance(U.GameType("ZimboStructureNet"));
+            U.Call(builder, "BroadcastStructure", structure, false);
+            U.Call(builder, "BroadcastTurretShot", Vector3.zero, Vector3.forward);
+            U.Call(builder, "Update");
+
+            U.Call(builder, "SetBuildMode", true);
+            Assert.IsTrue((bool)U.Get(builder, "BuildMode"));
+            Assert.IsFalse((bool)U.Get(builderType, "LocalBuildModeActive"),
+                "A non-owner cannot publish the local build-mode input lock.");
+            U.Call(builder, "SetBuildMode", false);
+            Assert.IsFalse((bool)U.Get(builder, "BuildMode"));
+
+            U.Set(storeType, "<Instance>k__BackingField", null);
+            U.Set(storeType, "applicationQuitting", true);
+            U.Call(builder, "UpdateBuildMode");
+
+            U.Set(store, "catalog", catalog);
+            U.Set(builder, "selectedPiece", -1);
+            U.Call(builder, "UpdateGhost", store, Vector3.zero);
+            Assert.IsFalse((bool)U.Get(builder, "GhostValid"),
+                "A missing build-catalog piece cannot produce a valid ghost.");
+
+            object[] pointArgs = { Vector3.one };
+            Assert.IsFalse((bool)U.FindMethod(builderType, "TryGetMouseGround", 1)
+                .Invoke(builder, pointArgs));
+            Assert.AreEqual(Vector3.zero, pointArgs[0]);
+
+            U.Set(builderType, "<Local>k__BackingField", builder);
+            U.Set(builderType, "<LocalBuildModeActive>k__BackingField", true);
+            U.Set(builder, "buildMode", true);
+            U.Call(builder, "OnNetworkDespawn");
+            Assert.IsNull(U.Get(builderType, "Local"));
+            Assert.IsFalse((bool)U.Get(builderType, "LocalBuildModeActive"));
+            Assert.IsFalse((bool)U.Get(builder, "BuildMode"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(storeRoot);
+            UnityEngine.Object.DestroyImmediate(catalog);
+            U.Set(builderType, "<Local>k__BackingField", previousLocal);
+            U.Set(builderType, "<LocalBuildModeActive>k__BackingField", previousBuildMode);
+            U.Set(storeType, "<Instance>k__BackingField", previousStore);
+            U.Set(storeType, "applicationQuitting", previousQuitting);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlinePlayerMotor_GuardsUnspawnedMovementAndRestoresController()
     {
         Type motorType = U.GameType("ZimboOnlinePlayerMotor");
