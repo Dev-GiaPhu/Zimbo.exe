@@ -1137,6 +1137,74 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_BatWaveAttack_ResolvesSafeGeometryAndOriginModes()
+    {
+        Type waveType = U.GameType("ZimboBatWaveAttack");
+        GameObject root = new GameObject("Bat wave attack geometry coverage");
+        root.SetActive(false);
+        Component wave = root.AddComponent(waveType);
+        GameObject custom = new GameObject("Bat wave custom origin");
+        custom.transform.position = new Vector3(5f, 6f, 7f);
+        try
+        {
+            U.Set(wave, "maxTargetsToProcess", 0);
+            U.Set(wave, "enableLivePreview", false);
+            U.Call(wave, "Awake");
+            Collider[] buffer = U.Get(wave, "nearbyColliders") as Collider[];
+            Assert.AreEqual(1, buffer.Length);
+            U.Call(wave, "EnsureColliderBuffer");
+            Assert.AreSame(buffer, U.Get(wave, "nearbyColliders"),
+                "The non-alloc query buffer is reused when capacity is unchanged.");
+            U.Set(wave, "maxTargetsToProcess", 4);
+            U.Call(wave, "EnsureColliderBuffer");
+            Assert.AreEqual(4, ((Collider[])U.Get(wave, "nearbyColliders")).Length);
+
+            U.Set(wave, "minRange", 4f);
+            U.Set(wave, "maxRange", -2f);
+            U.Set(wave, "waveWidth", -1f);
+            U.Set(wave, "arcAngle", 500f);
+            U.Set(wave, "travelTime", 0f);
+            Assert.AreEqual(0f, U.Get(wave, "NearRange"));
+            Assert.AreEqual(4f, U.Get(wave, "FarRange"));
+            Assert.AreEqual(0.0001f, U.Get(wave, "EffectiveWidth"));
+            Assert.AreEqual(360f, U.Get(wave, "EffectiveAngle"));
+            Assert.AreEqual(0.0001f, U.Get(wave, "EffectiveDuration"));
+            Assert.AreEqual(4.00005f, (float)U.Get(wave, "WaveReach"), 0.0001f);
+            Assert.AreEqual(360f, U.Get(wave, "WaveArc"));
+            Assert.AreEqual(217, U.Call(wave, "CalculateAutomaticStripSegments"));
+            U.Set(wave, "arcAngle", -5f);
+            Assert.AreEqual(3, U.Call(wave, "CalculateAutomaticStripSegments"));
+
+            Assert.AreEqual(Vector3.forward, U.Call(wave, "ResolveAimDirection"));
+            U.Set(wave, "customOrigin", custom.transform);
+            U.Set(wave, "wavePositionOffset", new Vector3(2f, 3f, 4f));
+            Type originMode = waveType.GetNestedType("WaveOriginMode");
+            U.Set(wave, "originMode", Enum.Parse(originMode, "CustomTransform"));
+            Assert.AreEqual(new Vector3(9f, 9f, 5f),
+                U.Call(wave, "ResolveAttackOrigin", Vector3.right));
+            U.Set(wave, "originMode", Enum.Parse(originMode, "Weapon"));
+            Assert.AreEqual(root.transform.position + new Vector3(4f, 3f, -2f),
+                U.Call(wave, "ResolveAttackOrigin", Vector3.right));
+
+            U.Set(wave, "fallbackPixelsPerUnit", 0f);
+            U.Set(wave, "spritePixelsPerStep", 2);
+            Assert.AreEqual(16f, U.Call(wave, "ResolvePixelsPerUnit"));
+            Assert.AreEqual(0.125f, U.Call(wave, "ResolveWorldPixelStep", 16f));
+            U.Set(wave, "screenPixelsPerStep", 0);
+            Assert.AreEqual(1, U.Call(wave, "ResolveScreenPixelStep", Vector3.zero, 16f));
+            U.Call(wave, "DetectAcceptedAttack");
+            U.Call(wave, "LateUpdate");
+            U.Call(wave, "OnDisable");
+            Assert.AreEqual(0, ((IList)U.Get(wave, "waves")).Count);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(custom);
+        }
+    }
+
+    [Test]
     public void CORE05_AxeCombat_MeleeDamageHonorsHealthRangeAngleAndHitKey()
     {
         GameObject axeRoot = new GameObject("Axe melee damage coverage");
