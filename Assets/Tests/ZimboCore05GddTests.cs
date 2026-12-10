@@ -13509,6 +13509,223 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_OfflineWeaponCombat_ExercisesReloadAndShotgunStateTransitions()
+    {
+        Type combatType = U.GameType("ZimboWeaponCombat");
+        Type weaponType = U.GameType("WeaponData");
+        Type weaponKind = U.GameType("WeaponType");
+        Type actionType = U.GameType("ZimboWeaponCombat+ShotgunAction");
+        GameObject root = new GameObject("Offline reload state coverage");
+        root.SetActive(false);
+        Component combat = root.AddComponent(combatType);
+        Component visual = root.AddComponent(U.GameType("WeaponVisualDirection"));
+        ScriptableObject rifle = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject shotgun = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject melee = ScriptableObject.CreateInstance(weaponType);
+        U.Set(rifle, "weaponName", "Coverage rifle");
+        U.Set(rifle, "weaponType", Enum.Parse(weaponKind, "Rifle"));
+        U.Set(rifle, "magazineSize", 5);
+        U.Set(rifle, "reloadTime", 1f);
+        U.Set(shotgun, "weaponName", "Coverage shotgun");
+        U.Set(shotgun, "weaponType", Enum.Parse(weaponKind, "Shotgun"));
+        U.Set(shotgun, "magazineSize", 2);
+        U.Set(shotgun, "reloadTime", 0.1f);
+        U.Set(melee, "weaponType", Enum.Parse(weaponKind, "Melee"));
+        U.Set(melee, "magazineSize", 5);
+        U.Set(combat, "weaponVisual", visual);
+
+        try
+        {
+            U.Set(combat, "ammoWeapon", rifle);
+            U.Call(combat, "OnWeaponChanged", rifle);
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[rifle] = 0;
+
+            U.Set(combat, "enableReload", false);
+            U.Call(combat, "StartReload");
+            Assert.IsFalse((bool)U.Get(combat, "isReloading"));
+            U.Set(combat, "enableReload", true);
+            U.Set(combat, "ammoWeapon", null);
+            U.Call(combat, "StartReload");
+            Assert.IsFalse((bool)U.Get(combat, "isReloading"));
+            U.Set(combat, "ammoWeapon", melee);
+            U.Call(combat, "StartReload");
+            Assert.IsFalse((bool)U.Get(combat, "isReloading"));
+            U.Set(combat, "ammoWeapon", rifle);
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[rifle] = 5;
+            U.Call(combat, "StartReload");
+            Assert.IsFalse((bool)U.Get(combat, "isReloading"),
+                "A full magazine must not start another reload.");
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[rifle] = 0;
+            U.Set(combat, "isReloading", true);
+            U.Call(combat, "StartReload");
+            Assert.IsTrue((bool)U.Get(combat, "isReloading"),
+                "A duplicate reload request must preserve the active reload.");
+            U.Set(combat, "isReloading", false);
+
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Reload\\] Coverage rifle.*Nạp cả băng"));
+            U.Call(combat, "StartReload");
+            Assert.IsTrue((bool)U.Get(combat, "isReloading"));
+
+            U.Set(combat, "reloadCompleteTime", Time.time + 10f);
+            U.Call(combat, "UpdateGunReload");
+            Assert.IsTrue((bool)U.Get(combat, "isReloading"),
+                "Reload must remain active until its timer expires.");
+            U.Set(combat, "reloadCompleteTime", Time.time - 1f);
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[Zimbo Reload\\] Coverage rifle.*Hoàn tất: 5/5"));
+            U.Call(combat, "UpdateGunReload");
+            Assert.AreEqual(5, U.Call(combat, "GetAmmo", rifle));
+
+            U.Call(combat, "OnWeaponChanged", shotgun);
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[shotgun] = 0;
+            U.Set(combat, "ammoWeapon", shotgun);
+            U.Call(combat, "StartReload");
+            Assert.AreEqual("ReloadFirst", U.Get(combat, "shotgunAction").ToString());
+            Assert.IsTrue((bool)U.Get(combat, "IsReloading"));
+
+            U.Set(combat, "shotgunAction", Enum.Parse(actionType, "ReloadFirst"));
+            U.Set(combat, "shotgunActionEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateShotgunAction");
+            Assert.AreEqual("ReloadInsert", U.Get(combat, "shotgunAction").ToString());
+
+            for (int loaded = 1; loaded <= 2; loaded++)
+            {
+                U.Set(combat, "shotgunActionEndTime", Time.time - 1f);
+                U.Call(combat, "UpdateShotgunAction");
+                Assert.AreEqual(loaded, U.Call(combat, "GetAmmo", shotgun));
+                Assert.AreEqual(loaded < 2 ? "ReloadInsert" : "ReloadThird",
+                    U.Get(combat, "shotgunAction").ToString());
+            }
+
+            U.Set(combat, "shotgunActionEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateShotgunAction");
+            Assert.AreEqual("RackAfterReload", U.Get(combat, "shotgunAction").ToString());
+            U.Set(combat, "shotgunActionEndTime", Time.time - 1f);
+            U.Call(combat, "UpdateShotgunAction");
+            Assert.AreEqual("None", U.Get(combat, "shotgunAction").ToString());
+
+            U.Set(combat, "shotgunRackPending", true);
+            U.Set(combat, "shotgunRackStartTime", Time.time - 1f);
+            U.Call(combat, "UpdateShotgunAction");
+            Assert.IsFalse((bool)U.Get(combat, "shotgunRackPending"));
+            Assert.AreEqual("RackAfterShot", U.Get(combat, "shotgunAction").ToString());
+
+            U.Set(combat, "shotgunAction", Enum.Parse(actionType, "ReloadInsert"));
+            U.Set(combat, "shotgunActionEndTime", Time.time - 1f);
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[shotgun] = 2;
+            U.Call(combat, "UpdateShotgunAction");
+            Assert.AreEqual("ReloadThird", U.Get(combat, "shotgunAction").ToString(),
+                "A full magazine advances directly to the closing phase.");
+
+            U.Call(combat, "CancelReload");
+            Assert.AreEqual("None", U.Get(combat, "shotgunAction").ToString());
+            Assert.AreEqual(0f, U.Get(combat, "shotgunRackStartTime"));
+
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[shotgun] = 0;
+            U.Set(combat, "shotgunRackPending", true);
+            U.Call(combat, "StartReload");
+            Assert.AreEqual("None", U.Get(combat, "shotgunAction").ToString(),
+                "A shotgun cannot start reloading while its shot is still racking.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(rifle);
+            UnityEngine.Object.DestroyImmediate(shotgun);
+            UnityEngine.Object.DestroyImmediate(melee);
+        }
+    }
+
+    [Test]
+    public void CORE05_OfflineWeaponCombat_SpawnsConfiguredProjectileBursts()
+    {
+        Type combatType = U.GameType("ZimboWeaponCombat");
+        Type projectileType = U.GameType("ZimboProjectile");
+        Type weaponType = U.GameType("WeaponData");
+        GameObject combatRoot = new GameObject("Projectile burst combat");
+        combatRoot.SetActive(false);
+        Component combat = combatRoot.AddComponent(combatType);
+        GameObject prefabRoot = new GameObject("Coverage projectile prefab");
+        prefabRoot.SetActive(false);
+        SpriteRenderer renderer = prefabRoot.AddComponent<SpriteRenderer>();
+        Component projectilePrefab = prefabRoot.AddComponent(projectileType);
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * 0.5f);
+        renderer.sprite = sprite;
+        U.Set(projectilePrefab, "spriteRenderer", renderer);
+        U.Set(projectilePrefab, "visualRoot", prefabRoot.transform);
+        U.Set(projectilePrefab, "billboardToCamera", false);
+        ScriptableObject weapon = ScriptableObject.CreateInstance(weaponType);
+        U.Set(weapon, "projectilesPerShot", 3);
+        U.Set(weapon, "spreadAngle", 16f);
+        U.Set(weapon, "projectileRange", 24f);
+        U.Set(weapon, "projectileDamage", 7f);
+        var spawned = new List<GameObject>();
+
+        try
+        {
+            U.Call(combat, "SpawnProjectiles", projectilePrefab, weapon,
+                new Vector3(2f, 1f, 3f), Vector3.forward, 0, 4);
+            CaptureSpawned();
+            Assert.AreEqual(3, spawned.Count,
+                "A burst creates one projectile per configured pellet.");
+            foreach (GameObject instance in spawned)
+            {
+                Component projectile = instance.GetComponent(projectileType);
+                Assert.IsTrue((bool)U.Get(projectile, "initialized"));
+                Assert.AreEqual(7f, U.Get(projectile, "impactDamage"));
+                Assert.AreEqual(24f, U.Get(projectile, "maxDistance"));
+                Assert.AreEqual(1f, ((Vector3)U.Get(projectile, "moveDirection")).magnitude,
+                    0.001f);
+            }
+
+            foreach (GameObject instance in spawned)
+                UnityEngine.Object.DestroyImmediate(instance);
+            spawned.Clear();
+
+            U.Set(weapon, "projectilesPerShot", 0);
+            U.Set(weapon, "spreadAngle", 0f);
+            U.Set(weapon, "projectileRange", 0f);
+            U.Call(combat, "SpawnProjectiles", projectilePrefab, weapon,
+                Vector3.zero, Vector3.right, 0, 0);
+            CaptureSpawned();
+            Assert.AreEqual(1, spawned.Count,
+                "Projectile count and range are clamped to valid minimums.");
+            Assert.AreEqual(Vector3.right,
+                U.Get(spawned[0].GetComponent(projectileType), "moveDirection"));
+            Assert.AreEqual(0.1f,
+                U.Get(spawned[0].GetComponent(projectileType), "maxDistance"));
+        }
+        finally
+        {
+            foreach (GameObject instance in spawned)
+            {
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
+            }
+            UnityEngine.Object.DestroyImmediate(combatRoot);
+            UnityEngine.Object.DestroyImmediate(prefabRoot);
+            UnityEngine.Object.DestroyImmediate(weapon);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+
+        void CaptureSpawned()
+        {
+            foreach (UnityEngine.Object item in Resources.FindObjectsOfTypeAll(projectileType))
+            {
+                Component component = item as Component;
+                if (component && component.gameObject != prefabRoot &&
+                    component.gameObject.scene.IsValid() &&
+                    component.gameObject.name.Contains("(Clone)") &&
+                    !spawned.Contains(component.gameObject))
+                    spawned.Add(component.gameObject);
+            }
+        }
+    }
+
 }
 
 
