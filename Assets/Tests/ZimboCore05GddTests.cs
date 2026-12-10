@@ -204,10 +204,27 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         try
         {
             Assert.IsFalse((bool)U.Call(movement, "HasValidTarget"));
+            Assert.IsFalse((bool)U.Call(movement, "CheckPlayerVisible", new object[] { null }));
             target.transform.position = enemyRoot.transform.position + Vector3.back * 2f;
             U.Set(movement, "target", target.transform);
             Assert.IsTrue((bool)U.Call(movement, "HasValidTarget"));
             Assert.IsTrue((bool)U.Call(movement, "CheckPlayerVisible", target.transform));
+
+            U.Set(movement, "<LookDirection>k__BackingField", Vector3.zero);
+            Assert.IsTrue((bool)U.Call(movement, "CheckPlayerVisible", target.transform),
+                "A zero facing vector uses the safe backward fallback.");
+            U.Set(movement, "near360DetectionRadius", 0f);
+            U.Set(movement, "<LookDirection>k__BackingField", Vector3.right);
+            Assert.IsFalse((bool)U.Call(movement, "CheckPlayerVisible", target.transform),
+                "A target outside the vision cone must not be visible.");
+            U.Set(movement, "<LookDirection>k__BackingField", Vector3.back);
+
+            GameObject blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            blocker.transform.position = enemyRoot.transform.position + Vector3.up * 0.8f + Vector3.back;
+            Physics.SyncTransforms();
+            Assert.IsFalse((bool)U.Call(movement, "CheckPlayerVisible", target.transform),
+                "World geometry between Zimbo and target must block sight.");
+            UnityEngine.Object.DestroyImmediate(blocker);
 
             target.transform.position = enemyRoot.transform.position;
             Assert.IsFalse((bool)U.Call(movement, "CheckPlayerVisible", target.transform),
