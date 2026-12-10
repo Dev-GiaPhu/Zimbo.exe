@@ -14207,6 +14207,167 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_ImpactEffects_SelectsSurfacesAndReusesBoundedPool()
+    {
+        Type effectsType = U.GameType("ZimboImpactEffects");
+        Type surfaceType = U.GameType("ZimboImpactSurfaceType");
+        GameObject managerRoot = new GameObject("Impact effect pool coverage");
+        managerRoot.SetActive(false);
+        Component manager = managerRoot.AddComponent(effectsType);
+        GameObject[] prefabRoots = new GameObject[5];
+        ParticleSystem[] prefabs = new ParticleSystem[5];
+        string[] surfaces = { "Default", "Ground", "Wood", "Metal", "Stone" };
+        string[] prefabFields =
+        {
+            "defaultImpactPrefab", "groundImpactPrefab", "woodImpactPrefab",
+            "metalImpactPrefab", "stoneImpactPrefab"
+        };
+        try
+        {
+            for (int i = 0; i < prefabs.Length; i++)
+            {
+                prefabRoots[i] = new GameObject("Impact prefab " + surfaces[i]);
+                prefabs[i] = prefabRoots[i].AddComponent<ParticleSystem>();
+                U.Set(manager, prefabFields[i], prefabs[i]);
+            }
+
+            MethodInfo isEnabled = U.FindMethod(effectsType, "IsSurfaceEnabled", 1);
+            MethodInfo getPrefab = U.FindMethod(effectsType, "GetPrefab", 1);
+            foreach (string surface in surfaces)
+            {
+                object value = Enum.Parse(surfaceType, surface);
+                Assert.IsTrue((bool)isEnabled.Invoke(manager, new[] { value }));
+                int expected = Array.IndexOf(surfaces, surface);
+                Assert.AreSame(prefabs[expected], getPrefab.Invoke(manager, new[] { value }));
+            }
+
+            U.Set(manager, "enableGround", false);
+            U.Set(manager, "enableWood", false);
+            U.Set(manager, "enableMetal", false);
+            U.Set(manager, "enableStone", false);
+            U.Set(manager, "enableDefault", false);
+            foreach (string surface in surfaces)
+                Assert.IsFalse((bool)isEnabled.Invoke(manager,
+                    new[] { Enum.Parse(surfaceType, surface) }));
+
+            HashSet<ParticleSystem> prefabSet = new HashSet<ParticleSystem>();
+            MethodInfo addPrefab = U.FindMethod(effectsType, "AddPrefab", 2);
+            addPrefab.Invoke(null, new object[] { prefabSet, null });
+            Assert.AreEqual(0, prefabSet.Count, "Null prefabs are excluded from prewarming.");
+            addPrefab.Invoke(null, new object[] { prefabSet, prefabs[0] });
+            addPrefab.Invoke(null, new object[] { prefabSet, prefabs[0] });
+            Assert.AreEqual(1, prefabSet.Count, "Shared prefabs are prewarmed only once.");
+
+            U.Set(manager, "maxInactivePerPrefab", 1);
+            Queue<ParticleSystem> pool = U.Call(manager, "GetPool", prefabs[0]) as Queue<ParticleSystem>;
+            Assert.IsNotNull(pool);
+            ParticleSystem first = U.Call(manager, "Acquire", prefabs[0]) as ParticleSystem;
+            Assert.IsNotNull(first);
+            U.Call(manager, "ReturnToPool", prefabs[0], first);
+            Assert.AreEqual(1, pool.Count);
+            Assert.IsFalse(first.gameObject.activeSelf);
+
+            ParticleSystem reused = U.Call(manager, "Acquire", prefabs[0]) as ParticleSystem;
+            Assert.AreSame(first, reused, "Acquire reuses an available pooled instance.");
+            U.Call(manager, "ReturnToPool", prefabs[0], reused);
+
+            ParticleSystem overflow = U.Call(manager, "CreateInstance", prefabs[0]) as ParticleSystem;
+            U.Call(manager, "ReturnToPool", prefabs[0], overflow);
+            Assert.AreEqual(1, pool.Count, "The per-prefab inactive pool limit is enforced.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(managerRoot);
+            foreach (GameObject prefabRoot in prefabRoots)
+            {
+                if (prefabRoot)
+                    UnityEngine.Object.DestroyImmediate(prefabRoot);
+            }
+        }
+    }
+
+    [Test]
+    public void CORE05_ImpactEffects_SpawnsSurfaceEffectsAndRecyclesFinishedParticles()
+    {
+        Type effectsType = U.GameType("ZimboImpactEffects");
+        Type surfaceType = U.GameType("ZimboImpactSurfaceType");
+        object previousInstance = U.Get(effectsType, "Instance");
+        U.Set(effectsType, "<Instance>k__BackingField", null);
+
+        GameObject managerRoot = new GameObject("Impact effect spawn coverage");
+        managerRoot.SetActive(false);
+        Component manager = managerRoot.AddComponent(effectsType);
+        GameObject defaultPrefabRoot = new GameObject("Impact default prefab");
+        GameObject woodPrefabRoot = new GameObject("Impact wood prefab");
+        ParticleSystem defaultPrefab = defaultPrefabRoot.AddComponent<ParticleSystem>();
+        ParticleSystem woodPrefab = woodPrefabRoot.AddComponent<ParticleSystem>();
+        GameObject wall = new GameObject("Wood impact wall");
+        wall.transform.position = new Vector3(12000f, 0f, 0f);
+        BoxCollider wallCollider = wall.AddComponent<BoxCollider>();
+        Component surface = wall.AddComponent(U.GameType("ZimboImpactSurface"));
+        try
+        {
+            U.Set(surface, "surfaceType", Enum.Parse(surfaceType, "Wood"));
+            U.Set(manager, "defaultImpactPrefab", defaultPrefab);
+            U.Set(manager, "woodImpactPrefab", woodPrefab);
+            U.Set(manager, "zimboImpactPrefab", defaultPrefab);
+            U.Set(manager, "prewarmPerPrefab", 0);
+            U.Set(manager, "surfaceOffset", 0.1f);
+            U.Set(manager, "prefabEmissionAxis", Vector3.zero);
+            U.Set(manager, "maxActiveEffects", 1);
+            U.Set(manager, "maxInactivePerPrefab", 1);
+            managerRoot.SetActive(true);
+
+            Physics.SyncTransforms();
+            Assert.IsTrue(Physics.Raycast(
+                new Vector3(12000f, 3f, 0f), Vector3.down, out RaycastHit hit, 5f));
+            Assert.AreSame(wallCollider, hit.collider);
+
+            U.Call(effectsType, "PlayImpact", hit, false);
+            IList active = U.Get(manager, "activeEffects") as IList;
+            Assert.AreEqual(1, active.Count);
+            object activeEffect = active[0];
+            ParticleSystem spawned = U.Get(activeEffect, "instance") as ParticleSystem;
+            Assert.IsNotNull(spawned);
+            Assert.AreEqual(woodPrefab.name + " (Pooled)", spawned.name);
+            Assert.AreEqual(hit.point + hit.normal.normalized * 0.1f,
+                spawned.transform.position);
+
+            U.Set(activeEffect, "spawnFrame", Time.frameCount - 5);
+            spawned.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            U.Call(manager, "Update");
+            Assert.AreEqual(0, active.Count,
+                "Finished particle systems are removed from the active list.");
+            Queue<ParticleSystem> woodPool = U.Call(manager, "GetPool", woodPrefab)
+                as Queue<ParticleSystem>;
+            Assert.AreEqual(1, woodPool.Count);
+            Assert.IsFalse(spawned.gameObject.activeSelf);
+
+            U.Call(effectsType, "PlayImpact", hit, false);
+            Assert.AreEqual(1, active.Count);
+            Assert.AreSame(spawned, U.Get(active[0], "instance"),
+                "The next surface impact reuses the returned particle instance.");
+
+            U.Set(manager, "enableZimbo", false);
+            U.Call(manager, "SpawnImpact", hit, true);
+            Assert.AreEqual(1, active.Count,
+                "Zimbo impacts respect their independent enable flag.");
+            U.Set(manager, "enableImpacts", false);
+            U.Call(manager, "SpawnImpact", hit, false);
+            Assert.AreEqual(1, active.Count,
+                "Disabling all impact effects leaves active and gameplay state unchanged.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(managerRoot);
+            UnityEngine.Object.DestroyImmediate(defaultPrefabRoot);
+            UnityEngine.Object.DestroyImmediate(woodPrefabRoot);
+            UnityEngine.Object.DestroyImmediate(wall);
+            U.Set(effectsType, "<Instance>k__BackingField", previousInstance);
+        }
+    }
+
+    [Test]
     public void CORE05_WeaponMuzzleDatabase_StoresDirectionalOffsetsAndFlashRotations()
     {
         Type databaseType = U.GameType("WeaponMuzzleDatabase");
