@@ -130,6 +130,48 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_NetcodeBootstrap_ValidatesPortAndNormalizesInspectorValues()
+    {
+        Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        GameObject root = new GameObject("Bootstrap value validation");
+        root.SetActive(false);
+        try
+        {
+            Component bootstrap = root.AddComponent(bootstrapType);
+            U.Set(bootstrap, "portInput", "0");
+            object[] args = { null };
+            Assert.IsFalse((bool)U.FindMethod(bootstrapType, "TryGetPort", 1).Invoke(bootstrap, args));
+            Assert.AreEqual((ushort)0, args[0]);
+            Assert.AreEqual("Port không hợp lệ.", U.Get(bootstrap, "status"));
+
+            U.Set(bootstrap, "portInput", "65535");
+            args[0] = null;
+            Assert.IsTrue((bool)U.FindMethod(bootstrapType, "TryGetPort", 1).Invoke(bootstrap, args));
+            Assert.AreEqual((ushort)65535, args[0]);
+
+            U.Set(bootstrap, "port", (ushort)0);
+            U.Set(bootstrap, "serverAddress", " ");
+            U.Set(bootstrap, "serverListenAddress", null);
+            U.Set(bootstrap, "clientTestProfile", "");
+            U.Set(bootstrap, "reconnectDelaySeconds", -1f);
+            U.Set(bootstrap, "maxReconnectAttempts", 0);
+            U.Set(bootstrap, "serverWorldId", null);
+            U.Call(bootstrap, "OnValidate");
+            Assert.AreEqual((ushort)7777, U.Get(bootstrap, "port"));
+            Assert.AreEqual("127.0.0.1", U.Get(bootstrap, "serverAddress"));
+            Assert.AreEqual("0.0.0.0", U.Get(bootstrap, "serverListenAddress"));
+            Assert.AreEqual("client-1", U.Get(bootstrap, "clientTestProfile"));
+            Assert.AreEqual(0.1f, U.Get(bootstrap, "reconnectDelaySeconds"));
+            Assert.AreEqual(1, U.Get(bootstrap, "maxReconnectAttempts"));
+            Assert.AreEqual(string.Empty, U.Get(bootstrap, "serverWorldId"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_PauseMenu_ReportsOfflineWithoutBootstrap()
     {
         Type pauseType = U.GameType("ZimboPauseMenu");
