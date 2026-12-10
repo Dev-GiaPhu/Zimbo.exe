@@ -934,6 +934,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(testKeyboard, "MakeCurrent");
             Assert.AreSame(testKeyboard, currentKeyboard.GetValue(null));
             U.Set(overlayType, "visible", false);
+            setCurrentKeyboard.Invoke(null, new object[] { null });
+            Assert.IsFalse((bool)U.Get(overlayType, "Visible"),
+                "Without a keyboard the overlay remains in its current state.");
+            setCurrentKeyboard.Invoke(null, new[] { testKeyboard });
+            U.Set(overlayType, "visible", false);
             U.Set(overlayType, "toggledFrame", Time.frameCount);
             Assert.IsFalse((bool)U.Get(overlayType, "Visible"),
                 "An available keyboard with F3 released must leave visibility unchanged.");
