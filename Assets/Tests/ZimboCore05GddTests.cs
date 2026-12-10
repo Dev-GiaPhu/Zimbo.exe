@@ -18,6 +18,71 @@ using U = ZimboAutoTestUtil;
 /// </summary>
 public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 {
+    [Test]
+    public void CORE05_Inventory_ValidatesSavedSlotBeforeCreatingStack()
+    {
+        Type inventoryType = U.GameType("ZimboOnlineInventory");
+        Type savedSlotType = U.GameType("ZimboSavedInventorySlot");
+        Type stackType = U.GameType("ZimboItemStack");
+        ScriptableObject database = U.LoadItemDatabase();
+        GameObject root = new GameObject("Inventory saved slot validation");
+        root.SetActive(false);
+        Component inventory = root.AddComponent(inventoryType);
+        MethodInfo convert = U.FindMethod(inventoryType, "TryConvertSavedSlot", 4);
+        U.Set(inventory, "database", database);
+
+        object MakeSlot(string itemId, int amount)
+        {
+            object slot = Activator.CreateInstance(savedSlotType);
+            U.Set(slot, "itemId", itemId);
+            U.Set(slot, "amount", amount);
+            return slot;
+        }
+
+        bool TryConvert(object slot, bool hotbar, int index, out object stack)
+        {
+            object[] args = { slot, hotbar, index, Activator.CreateInstance(stackType) };
+            bool result = (bool)convert.Invoke(inventory, args);
+            stack = args[3];
+            return result;
+        }
+
+        try
+        {
+            Assert.IsFalse(TryConvert(null, false, 0, out _));
+            Assert.IsFalse(TryConvert(MakeSlot("material.wood", -1), false, 0, out _));
+            Assert.IsTrue(TryConvert(MakeSlot("", 0), false, 0, out object empty));
+            Assert.IsTrue((bool)U.Get(empty, "IsEmpty"));
+            Assert.IsFalse(TryConvert(MakeSlot("material.wood", 0), false, 0, out _));
+            Assert.IsFalse(TryConvert(MakeSlot(" ", 1), false, 0, out _));
+            Assert.IsFalse(TryConvert(MakeSlot(new string('x', 61), 1), false, 0, out _));
+            Assert.IsFalse(TryConvert(MakeSlot("coverage.missing", 1), false, 0, out _));
+
+            object wood = ((IEnumerable)U.Get(database, "Items"))
+                .Cast<object>()
+                .First(item => (string)U.Get(item, "ItemId") == "material.wood");
+            int maxStack = (int)U.Get(wood, "MaxStack");
+            Assert.IsFalse(TryConvert(MakeSlot("material.wood", maxStack + 1), false, 0, out _));
+            Assert.IsTrue(TryConvert(MakeSlot("material.wood", 1), false, 0, out object valid));
+            Assert.AreEqual("material.wood", U.Get(valid, "ItemId"));
+            Assert.AreEqual(1, U.Get(valid, "Amount"));
+
+            object nonHotbarItem = ((IEnumerable)U.Get(database, "Items"))
+                .Cast<object>()
+                .FirstOrDefault(item => !(bool)U.Call(item, "CanPlaceInHotbarSlot", 1));
+            if (nonHotbarItem != null)
+            {
+                string id = (string)U.Get(nonHotbarItem, "ItemId");
+                Assert.IsFalse(TryConvert(MakeSlot(id, 1), true, 0, out _),
+                    "Items that cannot be assigned to the first hotbar position must be rejected.");
+            }
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldSaveParticipantRegisterAndUnregister()
     {
