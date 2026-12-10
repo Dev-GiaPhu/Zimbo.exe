@@ -12862,6 +12862,94 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_Music_ComposesMenuAndWorldClipsAndClampsVolume()
+    {
+        Type musicType = U.GameType("ZimboMusic");
+        const string volumeKey = "Zimbo.MusicVolume";
+        bool hadSavedVolume = PlayerPrefs.HasKey(volumeKey);
+        float savedVolume = PlayerPrefs.GetFloat(volumeKey, 0.5f);
+        object oldRuntimeVolume = U.Get(musicType, "volume");
+        PropertyInfo volumeProperty = musicType.GetProperty(
+            "Volume", BindingFlags.Public | BindingFlags.Static);
+        AudioClip menu = null;
+        AudioClip world = null;
+        GameObject musicRoot = null;
+        AudioListener[] previousListeners = UnityEngine.Object.FindObjectsByType<AudioListener>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        bool[] previousListenerStates = previousListeners.Select(listener => listener.enabled).ToArray();
+
+        try
+        {
+            PlayerPrefs.DeleteKey(volumeKey);
+            U.Set(musicType, "volume", -1f);
+            Assert.AreEqual(0.5f, U.Get(musicType, "Volume"));
+            volumeProperty.SetValue(null, 1.5f);
+            Assert.AreEqual(1f, U.Get(musicType, "Volume"));
+            volumeProperty.SetValue(null, 0.35f);
+            U.Set(musicType, "volume", -1f);
+            Assert.AreEqual(0.35f, U.Get(musicType, "Volume"));
+            Assert.That((float)U.Call(musicType, "Midi", 69), Is.EqualTo(440f).Within(0.01f));
+
+            menu = U.Call(musicType, "Compose", false) as AudioClip;
+            world = U.Call(musicType, "Compose", true) as AudioClip;
+            Assert.IsNotNull(menu);
+            Assert.IsNotNull(world);
+            Assert.AreEqual("Music_Menu", menu.name);
+            Assert.AreEqual("Music_World", world.name);
+            Assert.AreEqual(22050, menu.frequency);
+            Assert.AreEqual(1, menu.channels);
+            Assert.Greater(menu.samples, 500000);
+            Assert.Greater(world.samples, 500000);
+
+            float[] probe = new float[64];
+            Assert.IsTrue(menu.GetData(probe, 0));
+            Assert.IsTrue(probe.Any(sample => Mathf.Abs(sample) > 0.001f),
+                "The synthesized menu clip should contain audible samples.");
+
+            foreach (AudioListener listener in previousListeners)
+            {
+                if (listener)
+                    listener.enabled = false;
+            }
+
+            musicRoot = new GameObject("Music runtime coverage");
+            Component music = musicRoot.AddComponent(musicType);
+            U.Set(music, "menuClip", menu);
+            U.Set(music, "worldClip", world);
+            U.Set(music, "nextListenerCheck", -1f);
+            U.Call(music, "EnsureListener");
+            AudioListener fallback = U.Get(music, "fallbackListener") as AudioListener;
+            Assert.IsNotNull(fallback);
+            Assert.IsTrue(fallback.enabled);
+            U.Call(music, "Update");
+            AudioSource[] sources = U.Get(music, "sources") as AudioSource[];
+            Assert.IsNotNull(sources);
+            Assert.AreSame(U.Get(music, "wanted"), sources[(int)U.Get(music, "active")].clip);
+        }
+        finally
+        {
+            U.Set(musicType, "volume", oldRuntimeVolume);
+            if (hadSavedVolume)
+                PlayerPrefs.SetFloat(volumeKey, savedVolume);
+            else
+                PlayerPrefs.DeleteKey(volumeKey);
+
+            if (musicRoot)
+                UnityEngine.Object.DestroyImmediate(musicRoot);
+            for (int i = 0; i < previousListeners.Length; i++)
+            {
+                if (previousListeners[i])
+                    previousListeners[i].enabled = previousListenerStates[i];
+            }
+
+            if (menu)
+                UnityEngine.Object.DestroyImmediate(menu);
+            if (world)
+                UnityEngine.Object.DestroyImmediate(world);
+        }
+    }
+
 }
 
 

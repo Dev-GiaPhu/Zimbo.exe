@@ -1,25 +1,25 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 9:39:38 PM |
+| Generated on: | 12/10/2026 - 9:46:43 PM |
 | Parser: | MultiReportParser (2x OpenCoverParser) |
 | Assemblies: | 1 |
 | Classes: | 152 |
 | Files: | 135 |
-| Covered lines: | 19951 |
-| Uncovered lines: | 14475 |
+| Covered lines: | 20139 |
+| Uncovered lines: | 14287 |
 | Coverable lines: | 34426 |
 | Total lines: | 84197 |
-| Line coverage: | 57.9% (19951 of 34426) |
+| Line coverage: | 58.4% (20139 of 34426) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 1961 |
+| Covered methods: | 1968 |
 | Total methods: | 2887 |
-| Method coverage: | 67.9% (1961 of 2887) |
+| Method coverage: | 68.1% (1968 of 2887) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|**Assembly-CSharp**|**19951**|**14475**|**34426**|**100424**|**57.9%**|**0**|**0**|****|**1961**|**2887**|**67.9%**|
+|**Assembly-CSharp**|**20139**|**14287**|**34426**|**100424**|**58.4%**|**0**|**0**|****|**1968**|**2887**|**68.1%**|
 |PlayerEquipmentVisual|182|100|282|726|64.5%|0|0||22|26|84.6%|
 |PlayerVisualAim|26|0|26|62|100%|0|0||3|3|100%|
 |TilemapToMeshCollider|10|370|380|935|2.6%|0|0||3|15|20%|
@@ -32,7 +32,7 @@
 |ZimboAimDebug|236|57|293|799|80.5%|0|0||21|22|95.4%|
 |ZimboAudioSettingsUI|25|30|55|100|45.4%|0|0||5|8|62.5%|
 |ZimboAutoFitCollider|31|1|32|58|96.8%|0|0||2|2|100%|
-|ZimboAwarenessIndicator|160|46|206|659|77.6%|0|0||12|12|100%|
+|ZimboAwarenessIndicator|168|38|206|659|81.5%|0|0||12|12|100%|
 |ZimboAxeCombat|120|583|703|1738|17%|0|0||8|54|14.8%|
 |ZimboAxeProjectile|136|117|253|602|53.7%|0|0||17|22|77.2%|
 |ZimboAxeProjectileSprites|3|0|3|497|100%|0|0||1|1|100%|
@@ -55,11 +55,11 @@
 |ZimboDayNightWeather|92|133|225|410|40.8%|0|0||13|19|68.4%|
 |ZimboDebugOverlay|13|5|18|46|72.2%|0|0||3|4|75%|
 |ZimboDefenseVisual|207|15|222|368|93.2%|0|0||15|16|93.7%|
-|ZimboEnemyAttack|245|127|372|1256|65.8%|0|0||19|26|73%|
-|ZimboEnemyChunkDormancy|666|226|892|2095|74.6%|0|0||27|32|84.3%|
+|ZimboEnemyAttack|246|126|372|1256|66.1%|0|0||19|26|73%|
+|ZimboEnemyChunkDormancy|675|217|892|2095|75.6%|0|0||27|32|84.3%|
 |ZimboEnemyDirectionSprites|7|0|7|497|100%|0|0||1|1|100%|
 |ZimboEnemyHealth|129|49|178|525|72.4%|0|0||15|23|65.2%|
-|ZimboEnemyMovement|725|174|899|2242|80.6%|0|0||50|56|89.2%|
+|ZimboEnemyMovement|734|165|899|2242|81.6%|0|0||50|56|89.2%|
 |ZimboEnemyVisual|130|63|193|573|67.3%|0|0||21|23|91.3%|
 |ZimboEnemyVisualData|49|42|91|497|53.8%|0|0||9|15|60%|
 |ZimboGameMenuStyle|22|0|22|162|100%|0|0||2|2|100%|
@@ -93,7 +93,7 @@
 |ZimboMenuSession|46|6|52|181|88.4%|0|0||11|11|100%|
 |ZimboMenuTransition|77|9|86|170|89.5%|0|0||9|9|100%|
 |ZimboMenuUIBuilder|164|191|355|757|46.1%|0|0||11|25|44%|
-|ZimboMusic|5|177|182|292|2.7%|0|0||1|11|9%|
+|ZimboMusic|166|16|182|292|91.2%|0|0||8|11|72.7%|
 |ZimboMuzzleFlash|124|19|143|349|86.7%|0|0||12|13|92.3%|
 |ZimboNearbyItemsUI|105|160|265|661|39.6%|0|0||13|19|68.4%|
 |ZimboNearbySlotView|11|95|106|327|10.3%|0|0||2|11|18.1%|
