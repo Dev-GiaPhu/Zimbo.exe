@@ -1621,7 +1621,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(debug, "playerMovement", movement);
             U.Set(debug, "weaponVisual", visual);
             U.Set(debug, "logDirectionChanges", false);
-            U.Set(debug, "recordSeconds", 30f);
+            U.Set(debug, "recordSeconds", 0.001f);
 
             object state = Activator.CreateInstance(mouseStateType);
             U.Set(state, "position", new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
@@ -1633,13 +1633,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(debug, "StartRecording");
             Assert.IsTrue((bool)U.Get(debug, "recording"));
 
-            U.Call(debug, "RecordFrame");
-            Assert.AreEqual(1, U.Get(debug, "sampleCount"));
-            StringAssert.Contains("Frame,Seconds,DeltaTime", U.Get(debug, "report").ToString());
-
+            U.Set(debug, "startTime", Time.unscaledTime - 1f);
+            IEnumerator recorder = U.Call(debug, "RecordEveryFrame") as IEnumerator;
+            Assert.IsNotNull(recorder);
+            Assert.IsTrue(recorder.MoveNext(), "Recorder initially waits until end of frame.");
             LogAssert.Expect(LogType.Log,
                 new System.Text.RegularExpressions.Regex("\\[ZimboAimDebug\\] SAVED 1 FRAMES"));
-            U.Call(debug, "FinishRecording");
+            Assert.IsFalse(recorder.MoveNext(), "Elapsed duration should finish and save the recording.");
+
+            Assert.AreEqual(1, U.Get(debug, "sampleCount"));
+            StringAssert.Contains("Frame,Seconds,DeltaTime", U.Get(debug, "report").ToString());
+            Assert.IsFalse((bool)U.Get(debug, "recording"),
+                "The coroutine should stop and save when recordSeconds elapses.");
             outputPath = (string)U.Get(debug, "latestPath");
             Assert.IsTrue(System.IO.File.Exists(outputPath));
             StringAssert.Contains("MouseAimAngle", U.Get(debug, "latestReport").ToString());
