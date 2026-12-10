@@ -13319,6 +13319,55 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_ImpactSurface_ExposesOverridesAndResolvesSpriteHierarchy()
+    {
+        Type surfaceType = U.GameType("ZimboImpactSurface");
+        Type surfaceEnum = U.GameType("ZimboImpactSurfaceType");
+        GameObject parent = new GameObject("Impact surface parent");
+        GameObject marked = new GameObject("Impact surface marker");
+        GameObject child = new GameObject("Impact surface sprite child");
+        marked.transform.SetParent(parent.transform);
+        child.transform.SetParent(marked.transform);
+
+        Component surface = marked.AddComponent(surfaceType);
+        SpriteRenderer parentRenderer = parent.AddComponent<SpriteRenderer>();
+        SpriteRenderer markedRenderer = marked.AddComponent<SpriteRenderer>();
+        SpriteRenderer childRenderer = child.AddComponent<SpriteRenderer>();
+        Color customColor = new Color(0.2f, 0.4f, 0.6f, 0.8f);
+        U.Set(surface, "surfaceType", Enum.Parse(surfaceEnum, "Metal"));
+        U.Set(surface, "overrideImpactColor", true);
+        U.Set(surface, "impactColor", customColor);
+        U.Set(surface, "useSourceSpriteTexture", true);
+
+        try
+        {
+            Assert.AreEqual("Metal", U.Get(surface, "SurfaceType").ToString());
+            Assert.IsTrue((bool)U.Get(surface, "OverrideImpactColor"));
+            Assert.AreEqual(customColor, U.Get(surface, "ImpactColor"));
+            Assert.IsTrue((bool)U.Get(surface, "UseSourceSpriteTexture"));
+
+            // Explicit renderer wins, then same object, parent, and child.
+            U.Set(surface, "sourceSpriteRenderer", childRenderer);
+            Assert.AreSame(childRenderer, U.Call(surface, "ResolveSpriteRenderer"));
+            U.Set(surface, "sourceSpriteRenderer", null);
+            Assert.AreSame(markedRenderer, U.Call(surface, "ResolveSpriteRenderer"));
+            UnityEngine.Object.DestroyImmediate(markedRenderer);
+            Assert.AreSame(parentRenderer, U.Call(surface, "ResolveSpriteRenderer"));
+            UnityEngine.Object.DestroyImmediate(parentRenderer);
+            Assert.AreSame(childRenderer, U.Call(surface, "ResolveSpriteRenderer"));
+
+            UnityEngine.Object.DestroyImmediate(childRenderer);
+            Assert.IsNull(U.Call(surface, "ResolveSpriteRenderer"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(parent);
+            UnityEngine.Object.DestroyImmediate(marked);
+            UnityEngine.Object.DestroyImmediate(child);
+        }
+    }
+
 }
 
 
