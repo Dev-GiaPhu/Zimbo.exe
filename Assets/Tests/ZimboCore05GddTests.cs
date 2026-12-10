@@ -437,6 +437,40 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_PauseMenu_ExecuteLaunchShowsMissingBootstrapNotice()
+    {
+        yield return U.LoadWorldTime();
+        Type menuType = U.GameType("ZimboPauseMenu");
+        Component menu = UnityEngine.Object.FindFirstObjectByType(menuType) as Component;
+        Assert.IsNotNull(menu);
+        object originalBootstrap = U.Get(menu, "bootstrap");
+        Type requestType = U.GameType("ZimboMenuLaunchRequest");
+        Type modeType = U.GameType("ZimboMenuLaunchMode");
+        object request = Activator.CreateInstance(requestType);
+        U.Set(request, "mode", Enum.Parse(modeType, "HostWorld"));
+
+        try
+        {
+            U.Set(menu, "bootstrap", null);
+            U.Set(menu, "launchStarted", false);
+            U.Call(menu, "ExecuteLaunch", request);
+
+            Assert.IsTrue((bool)U.Get(menu, "launchStarted"));
+            Assert.IsTrue((bool)U.Get(menu, "noticeOpen"));
+            Component dialog = U.Get(menu, "dialog") as Component;
+            Assert.IsTrue((bool)U.Get(dialog, "IsOpen"));
+            Assert.AreEqual("Error", U.Get(U.Get(dialog, "titleText"), "text"));
+            StringAssert.Contains("ZimboNetcodeBootstrap is missing",
+                (string)U.Get(U.Get(dialog, "messageText"), "text"));
+        }
+        finally
+        {
+            U.Set(menu, "bootstrap", originalBootstrap);
+            U.Call(menu, "HideAll");
+        }
+    }
+
     [Test]
     public void CORE05_CraftingHUD_BuildsCraftRowsAndWorldBar()
     {
