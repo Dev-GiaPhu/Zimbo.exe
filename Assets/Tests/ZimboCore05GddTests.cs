@@ -7293,6 +7293,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         IDictionary liveItems = (IDictionary)U.Get(store, "liveItems");
         string id = null;
         Component item = null;
+        GameObject staleRoot = null;
         string sceneId = "scene:coverage_record_empty_" + Guid.NewGuid().ToString("N");
 
         try
@@ -7311,6 +7312,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             id = (string)U.Get(item, "persistentId");
             object entry = records[id];
             Vector3 originalPosition = (Vector3)U.Get(entry, "position");
+
+            Assert.IsTrue((bool)U.Call(store, "IsAttached", id, item));
+            Assert.IsFalse((bool)U.Call(store, "IsAttached", id + "missing", item));
+            Assert.IsFalse((bool)U.FindMethod(store.GetType(), "IsAttached", 2)
+                .Invoke(store, new object[] { id, null }));
+
+            string staleId = "drop:stale_" + Guid.NewGuid().ToString("N");
+            staleRoot = new GameObject("Destroyed world item snapshot");
+            staleRoot.SetActive(false);
+            Component staleItem = staleRoot.AddComponent(itemType);
+            liveItems[staleId] = staleItem;
+            UnityEngine.Object.DestroyImmediate(staleRoot);
+            staleRoot = null;
+            U.Call(store, "RefreshLiveRecords");
+            Assert.IsTrue(liveItems.Contains(staleId),
+                "An unexpectedly destroyed live object must not delete its last saved snapshot.");
+            liveItems.Remove(staleId);
 
             U.Call(store, "RecordServer", null, item, U.Get(item, "Stack"), originalPosition);
             U.Call(store, "RecordServer", id, null, U.Get(item, "Stack"), originalPosition);
@@ -7359,6 +7377,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             if (item && (bool)U.Get(U.Get(item, "NetworkObject"), "IsSpawned"))
                 U.Call(U.Get(item, "NetworkObject"), "Despawn", true);
+            if (staleRoot)
+                UnityEngine.Object.DestroyImmediate(staleRoot);
             U.Call(store, "ApplyWorldState", originalState);
             records.Remove(sceneId);
         }
