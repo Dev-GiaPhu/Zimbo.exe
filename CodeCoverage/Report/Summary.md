@@ -1,25 +1,25 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 11:12:06 PM |
+| Generated on: | 12/10/2026 - 11:29:58 PM |
 | Parser: | MultiReportParser (2x OpenCoverParser) |
 | Assemblies: | 1 |
 | Classes: | 152 |
 | Files: | 135 |
-| Covered lines: | 20799 |
-| Uncovered lines: | 13631 |
+| Covered lines: | 21112 |
+| Uncovered lines: | 13318 |
 | Coverable lines: | 34430 |
 | Total lines: | 84206 |
-| Line coverage: | 60.4% (20799 of 34430) |
+| Line coverage: | 61.3% (21112 of 34430) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 2041 |
+| Covered methods: | 2065 |
 | Total methods: | 2888 |
-| Method coverage: | 70.6% (2041 of 2888) |
+| Method coverage: | 71.5% (2065 of 2888) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|**Assembly-CSharp**|**20799**|**13631**|**34430**|**100433**|**60.4%**|**0**|**0**|****|**2041**|**2888**|**70.6%**|
+|**Assembly-CSharp**|**21112**|**13318**|**34430**|**100433**|**61.3%**|**0**|**0**|****|**2065**|**2888**|**71.5%**|
 |PlayerEquipmentVisual|182|100|282|726|64.5%|0|0||22|26|84.6%|
 |PlayerVisualAim|26|0|26|62|100%|0|0||3|3|100%|
 |TilemapToMeshCollider|115|265|380|935|30.2%|0|0||9|15|60%|
@@ -32,7 +32,7 @@
 |ZimboAimDebug|236|57|293|799|80.5%|0|0||21|22|95.4%|
 |ZimboAudioSettingsUI|25|30|55|100|45.4%|0|0||5|8|62.5%|
 |ZimboAutoFitCollider|31|1|32|58|96.8%|0|0||2|2|100%|
-|ZimboAwarenessIndicator|156|50|206|659|75.7%|0|0||12|12|100%|
+|ZimboAwarenessIndicator|165|41|206|659|80%|0|0||12|12|100%|
 |ZimboAxeCombat|120|583|703|1738|17%|0|0||8|54|14.8%|
 |ZimboAxeProjectile|136|117|253|602|53.7%|0|0||17|22|77.2%|
 |ZimboAxeProjectileSprites|3|0|3|497|100%|0|0||1|1|100%|
@@ -56,10 +56,10 @@
 |ZimboDebugOverlay|13|5|18|46|72.2%|0|0||3|4|75%|
 |ZimboDefenseVisual|207|15|222|368|93.2%|0|0||15|16|93.7%|
 |ZimboEnemyAttack|245|127|372|1256|65.8%|0|0||19|26|73%|
-|ZimboEnemyChunkDormancy|677|215|892|2095|75.8%|0|0||27|32|84.3%|
+|ZimboEnemyChunkDormancy|674|218|892|2095|75.5%|0|0||27|32|84.3%|
 |ZimboEnemyDirectionSprites|7|0|7|497|100%|0|0||1|1|100%|
 |ZimboEnemyHealth|138|40|178|525|77.5%|0|0||16|23|69.5%|
-|ZimboEnemyMovement|707|192|899|2242|78.6%|0|0||49|56|87.5%|
+|ZimboEnemyMovement|715|184|899|2242|79.5%|0|0||49|56|87.5%|
 |ZimboEnemyVisual|130|63|193|573|67.3%|0|0||21|23|91.3%|
 |ZimboEnemyVisualData|49|42|91|497|53.8%|0|0||9|15|60%|
 |ZimboGameMenuStyle|22|0|22|162|100%|0|0||2|2|100%|
@@ -106,7 +106,7 @@
 |ZimboOnlineEnemyTestSpawner|79|3|82|261|96.3%|0|0||12|12|100%|
 |ZimboOnlineEquipmentBridge|136|177|313|911|43.4%|0|0||17|29|58.6%|
 |ZimboOnlineHealthHUD|68|9|77|245|88.3%|0|0||10|10|100%|
-|ZimboOnlineInventory|355|368|723|1966|49.1%|0|0||38|57|66.6%|
+|ZimboOnlineInventory|362|361|723|1966|50%|0|0||38|57|66.6%|
 |ZimboOnlineInventoryUI|487|717|1204|3151|40.4%|0|0||41|76|53.9%|
 |ZimboOnlineItemPickup|58|222|280|805|20.7%|0|0||12|29|41.3%|
 |ZimboOnlineLootSourceStore|221|418|639|1555|34.5%|0|0||27|48|56.2%|
@@ -116,10 +116,10 @@
 |ZimboOnlinePlayerMotor|15|97|112|307|13.3%|0|0||2|11|18.1%|
 |ZimboOnlinePlayerProgression|188|161|349|702|53.8%|0|0||38|50|76%|
 |ZimboOnlinePlayerRegistry|75|19|94|265|79.7%|0|0||9|11|81.8%|
-|ZimboOnlinePlayerSurvival|254|206|460|929|55.2%|0|0||35|57|61.4%|
+|ZimboOnlinePlayerSurvival|259|201|460|929|56.3%|0|0||36|57|63.1%|
 |ZimboOnlineRewardDirector|35|39|74|168|47.2%|0|0||8|14|57.1%|
 |ZimboOnlineStructureStore|360|473|833|1487|43.2%|0|0||38|64|59.3%|
-|ZimboOnlineVendingStore|91|549|640|1101|14.2%|0|0||15|52|28.8%|
+|ZimboOnlineVendingStore|310|330|640|1101|48.4%|0|0||33|52|63.4%|
 |ZimboOnlineWeaponCombat|451|337|788|2188|57.2%|0|0||45|57|78.9%|
 |ZimboOnlineWorldChunkReplica|201|147|348|890|57.7%|0|0||13|21|61.9%|
 |ZimboOnlineWorldEnemySpawner|313|60|373|1062|83.9%|0|0||30|30|100%|
@@ -157,7 +157,7 @@
 |ZimboTilemapGridGuide|53|6|59|100|89.8%|0|0||4|4|100%|
 |ZimboUIFit|42|0|42|75|100%|0|0||2|2|100%|
 |ZimboUpgradeCard|23|0|23|702|100%|0|0||2|2|100%|
-|ZimboVendingMachine|39|96|135|238|28.8%|0|0||11|17|64.7%|
+|ZimboVendingMachine|107|28|135|238|79.2%|0|0||16|17|94.1%|
 |ZimboVendingMachineUI|353|23|376|564|93.8%|0|0||22|24|91.6%|
 |ZimboVendingSlot|2|0|2|238|100%|0|0||2|2|100%|
 |ZimboVfx|289|0|289|544|100%|0|0||18|18|100%|

@@ -14282,6 +14282,244 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_VendingStore_RestoresCardPricingAndRoundTripsWorldState()
+    {
+        Type storeType = U.GameType("ZimboOnlineVendingStore");
+        Type savedMachineType = U.GameType("ZimboOnlineVendingStore+SavedMachine");
+        Type documentType = U.GameType("ZimboOnlineVendingStore+VendingDocument");
+        Type slotType = U.GameType("ZimboVendingSlot");
+        GameObject root = new GameObject("Vending save coverage");
+        root.SetActive(false);
+        Component store = root.AddComponent(storeType);
+        const string saved = "{\"version\":1,\"nextId\":3,\"spawnTimer\":9999,\"machines\":[{\"id\":7,\"position\":{\"x\":12,\"y\":0,\"z\":-5},\"rotation\":7,\"style\":5,\"slots\":[{\"itemId\":\"card:damage\",\"amount\":1,\"price\":3500,\"stock\":1},{\"itemId\":\"material.wood\",\"amount\":2,\"price\":60,\"stock\":0}]}]}";
+
+        try
+        {
+            Assert.AreEqual(1000, U.Get(storeType, "UpgradePrice"));
+            Assert.Throws<ArgumentException>(() => U.Call(store, "ApplyWorldState", "null"));
+            Assert.Throws<InvalidOperationException>(() => U.Call(store, "ApplyWorldState",
+                "{\"version\":2,\"machines\":[]}"));
+            U.Call(store, "ApplyWorldState", "{\"version\":1,\"machines\":null}");
+            Assert.AreEqual(0, (U.Get(store, "machines") as IDictionary).Count,
+                "Unity normalizes a null serialized machine list to an empty list.");
+
+            U.Call(store, "ApplyWorldState", saved);
+            IDictionary machines = U.Get(store, "machines") as IDictionary;
+            Assert.AreEqual(1, machines.Count);
+            Assert.AreEqual(8, U.Get(store, "nextId"),
+                "The next ID advances beyond every restored machine ID.");
+            Assert.AreEqual(150f, U.Get(store, "spawnTimer"),
+                "Saved spawn timers are clamped to the configured spawn interval.");
+
+            object live = machines[7];
+            object data = U.Get(live, "data");
+            IList slots = U.Get(data, "slots") as IList;
+            Assert.AreEqual(1000, U.Get(slots[0], "price"),
+                "Legacy saved card prices migrate to the current price.");
+            Assert.AreEqual(60, U.Get(slots[1], "price"),
+                "Ordinary item prices are preserved.");
+
+            object originalView = U.Get(live, "view");
+            object replacement = Activator.CreateInstance(savedMachineType, true);
+            U.Set(replacement, "id", 7);
+            U.Set(replacement, "position", new Vector3(20f, 0f, 30f));
+            U.Set(replacement, "rotation", 2);
+            U.Set(replacement, "style", 1);
+            IList replacementSlots = U.Get(replacement, "slots") as IList;
+            object replacementSlot = Activator.CreateInstance(slotType);
+            U.Set(replacementSlot, "itemId", "material.cloth");
+            U.Set(replacementSlot, "amount", 4);
+            U.Set(replacementSlot, "price", 10);
+            U.Set(replacementSlot, "stock", 3);
+            replacementSlots.Add(replacementSlot);
+            U.Call(store, "Upsert", replacement);
+            Assert.AreSame(originalView, U.Get(machines[7], "view"),
+                "Updating a machine record should reuse its existing view.");
+            Assert.AreEqual(new Vector3(20f, 0f, 30f),
+                U.Get(U.Get(machines[7], "data"), "position"));
+
+            FastBufferWriter writer = new FastBufferWriter(512, Allocator.Temp, -1);
+            FastBufferReader reader = default;
+            bool readerCreated = false;
+            try
+            {
+                U.Call(storeType, "Write", writer, U.Get(machines[7], "data"));
+                reader = new FastBufferReader(writer, Allocator.Temp);
+                readerCreated = true;
+                object decoded = U.Call(storeType, "Read", reader);
+                Assert.AreEqual(7, U.Get(decoded, "id"));
+                Assert.AreEqual(new Vector3(20f, 0f, 30f), U.Get(decoded, "position"));
+                Assert.AreEqual(2, U.Get(decoded, "rotation"));
+                Assert.AreEqual(1, (U.Get(decoded, "slots") as IList).Count);
+            }
+            finally
+            {
+                if (readerCreated)
+                    reader.Dispose();
+                writer.Dispose();
+            }
+
+            string capturedJson = (string)U.Call(store, "CaptureWorldState");
+            object document = JsonUtility.FromJson(capturedJson, documentType);
+            Assert.AreEqual(8, U.Get(document, "nextId"));
+            Assert.AreEqual(150f, U.Get(document, "spawnTimer"));
+            IList capturedMachines = U.Get(document, "machines") as IList;
+            Assert.AreEqual(1, capturedMachines.Count);
+            Assert.AreEqual(7, U.Get(capturedMachines[0], "id"));
+
+            U.Call(store, "InitializeForNewWorld");
+            Assert.AreEqual(0, machines.Count);
+            Assert.AreEqual(1, U.Get(store, "nextId"));
+            Assert.AreEqual(75f, U.Get(store, "spawnTimer"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator CORE05_VendingStore_AppliesServerDamageAndHitFeedback()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineVendingStore");
+        Type machineType = U.GameType("ZimboVendingMachine");
+        Component store = U.Get(storeType, "Instance") as Component;
+        Assert.IsNotNull(store);
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        object originalMachineHealth = U.Get(store, "machineHealth");
+        object originalStoreReference = U.Get(U.GameType("ZimboOnlineWorldItemStore"), "Instance");
+        const int id = 987654;
+        string testState = "{\"version\":1,\"nextId\":1,\"spawnTimer\":100,\"machines\":[{\"id\":" +
+            id + ",\"position\":{\"x\":0,\"y\":0,\"z\":0},\"rotation\":0,\"style\":0,\"slots\":[{" +
+            "\"itemId\":\"material.wood\",\"amount\":1,\"price\":1,\"stock\":2}]}]}";
+        GameObject unregisteredRoot = new GameObject("Unregistered vending machine");
+        Component unregistered = unregisteredRoot.AddComponent(machineType);
+        PropertyInfo itemStoreInstance = U.GameType("ZimboOnlineWorldItemStore").GetProperty("Instance");
+
+        try
+        {
+            itemStoreInstance.GetSetMethod(true).Invoke(null, new object[] { null });
+            U.Set(store, "machineHealth", 100f);
+            U.Call(store, "ApplyWorldState", testState);
+            IDictionary machines = U.Get(store, "machines") as IDictionary;
+            IDictionary damage = U.Get(store, "machineDamage") as IDictionary;
+            Component view = U.Get(machines[id], "view") as Component;
+            Assert.IsNotNull(view);
+
+            U.Call(store, "DamageMachineServer", (object)null, 25f);
+            U.Call(store, "DamageMachineServer", unregistered, 25f);
+            U.Call(store, "DamageMachineServer", view, 0f);
+            Assert.IsFalse(damage.Contains(id),
+                "Invalid targets and nonpositive hits must not change machine health.");
+
+            U.Call(store, "DamageMachineServer", view, 40f);
+            Assert.AreEqual(40f, damage[id]);
+            Assert.Greater((float)U.Get(view, "hitFeedbackTimer"), 0f,
+                "A valid server hit should trigger the vending machine hit animation.");
+
+            U.Call(store, "DamageMachineServer", view, 59f);
+            Assert.AreEqual(99f, damage[id]);
+            Assert.IsTrue(machines.Contains(id),
+                "A machine remains until accumulated damage reaches its health.");
+        }
+        finally
+        {
+            U.Set(store, "machineHealth", originalMachineHealth);
+            IDictionary damage = U.Get(store, "machineDamage") as IDictionary;
+            damage.Remove(id);
+            U.Call(store, "ApplyWorldState", originalState);
+            itemStoreInstance.GetSetMethod(true).Invoke(null, new[] { originalStoreReference });
+            UnityEngine.Object.DestroyImmediate(unregisteredRoot);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator CORE05_VendingStore_ValidatesBuyAndDismantleTransactions()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineVendingStore");
+        Type inventoryType = U.GameType("ZimboOnlineInventory");
+        Type survivalType = U.GameType("ZimboOnlinePlayerSurvival");
+        Component store = U.Get(storeType, "Instance") as Component;
+        GameObject player = U.LocalPlayerGameObject();
+        Component inventory = player.GetComponent(inventoryType);
+        Component survival = player.GetComponent(survivalType);
+        Assert.IsNotNull(store);
+        Assert.IsNotNull(inventory);
+        Assert.IsNotNull(survival);
+        for (int frame = 0; frame < 120 && !(bool)U.Get(inventory, "IsPersistenceReady"); frame++)
+            yield return null;
+        Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        Vector3 originalPosition = player.transform.position;
+        NetworkVariable<int> money = U.Get(survival, "syncedMoney") as NetworkVariable<int>;
+        Assert.IsNotNull(money);
+        int originalMoney = money.Value;
+        int originalWood = (int)U.Call(inventory, "CountItem", "material.wood");
+        object originalItemStore = U.Get(U.GameType("ZimboOnlineWorldItemStore"), "Instance");
+        PropertyInfo itemStoreInstance = U.GameType("ZimboOnlineWorldItemStore").GetProperty("Instance");
+        const int id = 987655;
+        string testState = "{\"version\":1,\"nextId\":1,\"spawnTimer\":100,\"machines\":[{\"id\":" +
+            id + ",\"position\":{\"x\":" + originalPosition.x + ",\"y\":" + originalPosition.y +
+            ",\"z\":" + originalPosition.z + "},\"rotation\":0,\"style\":0,\"slots\":[{" +
+            "\"itemId\":\"material.wood\",\"amount\":1,\"price\":1,\"stock\":2}]}]}";
+
+        try
+        {
+            itemStoreInstance.GetSetMethod(true).Invoke(null, new object[] { null });
+            U.Call(store, "ApplyWorldState", testState);
+            IDictionary machines = U.Get(store, "machines") as IDictionary;
+            object live = machines[id];
+            object data = U.Get(live, "data");
+            IList slots = U.Get(data, "slots") as IList;
+            ulong clientId = 0UL;
+
+            U.Call(store, "HandleDismantle", clientId, id);
+            Assert.AreEqual(2, U.Get(slots[0], "stock"),
+                "Machines with remaining stock cannot be dismantled.");
+
+            money.Value = 0;
+            U.Call(store, "HandleBuy", clientId, id, 0);
+            Assert.AreEqual(2, U.Get(slots[0], "stock"),
+                "An unaffordable purchase must not consume stock.");
+            Assert.AreEqual(originalWood, U.Call(inventory, "CountItem", "material.wood"));
+
+            money.Value = originalMoney + 100;
+            U.Call(store, "HandleBuy", clientId, id, 0);
+            Assert.AreEqual(1, U.Get(slots[0], "stock"));
+            Assert.AreEqual(originalWood + 1,
+                U.Call(inventory, "CountItem", "material.wood"));
+            Assert.AreEqual(originalMoney + 99, money.Value);
+
+            player.transform.position = originalPosition + Vector3.right * 100f;
+            U.Call(store, "HandleBuy", clientId, id, 0);
+            Assert.AreEqual(1, U.Get(slots[0], "stock"),
+                "Out-of-range buyers must not consume stock.");
+            player.transform.position = originalPosition;
+
+            U.Call(store, "HandleBuy", clientId, id, 0);
+            Assert.AreEqual(0, U.Get(slots[0], "stock"));
+            U.Call(store, "HandleBuy", clientId, id, 0);
+            Assert.IsTrue(machines.Contains(id),
+                "A sold-out machine remains until the player dismantles it.");
+            U.Call(store, "HandleDismantle", clientId, id);
+            Assert.IsFalse(machines.Contains(id));
+        }
+        finally
+        {
+            int addedWood = (int)U.Call(inventory, "CountItem", "material.wood") - originalWood;
+            if (addedWood > 0)
+                U.Call(inventory, "TryRemoveItemServer", "material.wood", addedWood);
+            money.Value = originalMoney;
+            player.transform.position = originalPosition;
+            U.Call(store, "ApplyWorldState", originalState);
+            itemStoreInstance.GetSetMethod(true).Invoke(null, new[] { originalItemStore });
+        }
+    }
+
 }
 
 
