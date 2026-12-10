@@ -190,6 +190,46 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_EnemyMovement_ValidatesTargetSightAndMissingNavMesh()
+    {
+        Type movementType = U.GameType("ZimboEnemyMovement");
+        GameObject enemyRoot = new GameObject("Enemy target and nav coverage");
+        enemyRoot.transform.position = new Vector3(40000f, 5f, 40000f);
+        enemyRoot.SetActive(false);
+        enemyRoot.AddComponent<CharacterController>();
+        UnityEngine.AI.NavMeshAgent agent = enemyRoot.AddComponent<UnityEngine.AI.NavMeshAgent>();
+        Component movement = enemyRoot.AddComponent(movementType);
+        U.Set(movement, "agent", agent);
+        GameObject target = new GameObject("Sight target");
+        try
+        {
+            Assert.IsFalse((bool)U.Call(movement, "HasValidTarget"));
+            target.transform.position = enemyRoot.transform.position + Vector3.back * 2f;
+            U.Set(movement, "target", target.transform);
+            Assert.IsTrue((bool)U.Call(movement, "HasValidTarget"));
+            Assert.IsTrue((bool)U.Call(movement, "CheckPlayerVisible", target.transform));
+
+            target.transform.position = enemyRoot.transform.position;
+            Assert.IsFalse((bool)U.Call(movement, "CheckPlayerVisible", target.transform),
+                "A coincident target has no usable line-of-sight direction.");
+            target.transform.position = enemyRoot.transform.position + Vector3.back * 10000f;
+            Assert.IsFalse((bool)U.Call(movement, "CheckPlayerVisible", target.transform),
+                "Targets beyond the configured detection range must not be visible.");
+
+            U.Set(movement, "destinationAttempts", 2);
+            object[] args = { enemyRoot.transform.position, 3f, Vector3.zero };
+            Assert.IsFalse((bool)U.FindMethod(movementType, "TryFindReachablePoint", 3)
+                .Invoke(movement, args), "No NavMesh surface is available at this isolated test coordinate.");
+            Assert.AreEqual(enemyRoot.transform.position, args[2]);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(target);
+            UnityEngine.Object.DestroyImmediate(enemyRoot);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlineWeaponCombat_StopsUnspawnedAndUIBlockedCombatInput()
     {
         Type combatType = U.GameType("ZimboOnlineWeaponCombat");
