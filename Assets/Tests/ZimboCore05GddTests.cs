@@ -984,6 +984,62 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_OnlineWeaponCombat_LocalInputUnblocksAndThrottles()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component combat = player.GetComponent(U.GameType("ZimboOnlineWeaponCombat"));
+        Type bindingsType = U.GameType("ZimboInputBindings");
+        Assert.IsNotNull(combat);
+        object[] originalState =
+        {
+            U.Get(combat, "clientWasUIBlocked"), U.Get(combat, "clientRequireFireRelease"),
+            U.Get(combat, "clientPressedLatch"), U.Get(combat, "clientReloadLatch"),
+            U.Get(combat, "nextClientSendTime"), U.Get(combat, "serverUIBlocked"),
+            U.Get(combat, "serverTriggerHeld"), U.Get(combat, "serverPressed"),
+            U.Get(combat, "serverReloadRequested")
+        };
+        try
+        {
+            U.Set(combat, "clientWasUIBlocked", false);
+            U.Set(combat, "nextClientSendTime", 0f);
+            U.Call(bindingsType, "ClearGameplayBlocks");
+            U.Call(bindingsType, "PushGameplayBlock");
+            U.Call(combat, "SendLocalCombatInput");
+            Assert.IsTrue((bool)U.Get(combat, "clientWasUIBlocked"),
+                "Entering a blocked UI state must release local fire input.");
+
+            U.Call(bindingsType, "PopGameplayBlock");
+            U.Set(combat, "clientPressedLatch", true);
+            U.Set(combat, "clientReloadLatch", true);
+            U.Call(combat, "SendLocalCombatInput");
+            Assert.IsFalse((bool)U.Get(combat, "clientWasUIBlocked"),
+                "Leaving a blocked UI state must resume combat input.");
+            Assert.IsFalse((bool)U.Get(combat, "clientPressedLatch"));
+            Assert.IsFalse((bool)U.Get(combat, "clientReloadLatch"));
+
+            U.Set(combat, "clientPressedLatch", true);
+            U.Set(combat, "nextClientSendTime", Time.unscaledTime + 10f);
+            U.Call(combat, "SendLocalCombatInput");
+            Assert.IsTrue((bool)U.Get(combat, "clientPressedLatch"),
+                "Rate-limited input remains latched until the next network send window.");
+        }
+        finally
+        {
+            U.Call(bindingsType, "ClearGameplayBlocks");
+            U.Set(combat, "clientWasUIBlocked", originalState[0]);
+            U.Set(combat, "clientRequireFireRelease", originalState[1]);
+            U.Set(combat, "clientPressedLatch", originalState[2]);
+            U.Set(combat, "clientReloadLatch", originalState[3]);
+            U.Set(combat, "nextClientSendTime", originalState[4]);
+            U.Set(combat, "serverUIBlocked", originalState[5]);
+            U.Set(combat, "serverTriggerHeld", originalState[6]);
+            U.Set(combat, "serverPressed", originalState[7]);
+            U.Set(combat, "serverReloadRequested", originalState[8]);
+        }
+    }
+
     [Test]
     public void CORE05_DebugOverlay_PreservesVisibilityAndResetsStatics()
     {
