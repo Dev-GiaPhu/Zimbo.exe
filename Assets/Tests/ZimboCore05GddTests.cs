@@ -5505,9 +5505,28 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsTrue((bool)U.Get(enemy, "crossing"));
             Assert.Greater(route.Count, 0);
             Assert.IsFalse((movement as Behaviour).enabled);
+            Vector3 beforeAdvance = root.transform.position;
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.Greater((root.transform.position - beforeAdvance).sqrMagnitude, 0f,
+                "A valid crossing route must move its CharacterController toward the next navigation node.");
+            Assert.IsTrue((bool)U.Get(enemy, "crossing"),
+                "A crossing remains active while its route still has nodes and its Zimbo is moving.");
+
+            route.Clear();
+            route.Add((long)navigationType.GetMethod("Pack").Invoke(null,
+                new object[] { (int)startNode[1], (int)startNode[2] }));
+            U.Set(enemy, "routeIndex", 0);
+            U.Set(enemy, "stuckSeconds", 0f);
+            root.transform.position = start;
+            U.Set(enemy, "crossing", true);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A crossing must advance past a route node already reached by its CharacterController.");
+
             U.Call(dormancy, "AdvanceCrossing", enemy, 0f);
             Assert.IsFalse((bool)U.Get(enemy, "crossing"));
             Assert.IsTrue((movement as Behaviour).enabled);
+
             Assert.IsTrue((bool)U.Call(dormancy, "TryStartCrossing", enemy));
             U.Call(dormancy, "PutToSleep", enemy, start);
             Assert.IsTrue((bool)U.Get(enemy, "dormant"),
