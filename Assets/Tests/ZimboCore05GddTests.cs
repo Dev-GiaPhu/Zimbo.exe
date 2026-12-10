@@ -3828,6 +3828,52 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 U.Set(bridge, "serverDragActive", false);
             }
 
+            object hotbar = U.Get(inventory, "hotbar");
+            PropertyInfo hotbarItem = hotbar.GetType().GetProperty("Item");
+            Type stackType = U.GameType("ZimboItemStack");
+            object originalHotbarStack = U.Call(inventory, "GetSlot", true, slotIndex);
+            string nonWeaponItemId = null;
+            foreach (object definition in definitions)
+            {
+                if (!(bool)U.Get(definition, "IsWeapon"))
+                {
+                    nonWeaponItemId = (string)U.Get(definition, "ItemId");
+                    break;
+                }
+            }
+
+            try
+            {
+                hotbarItem.SetValue(hotbar, Activator.CreateInstance(stackType), new object[] { slotIndex });
+                U.Call(bridge, "SetEquipmentStateServer", equippedState);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "An empty selected hotbar slot cannot authorize an attack.");
+
+                hotbarItem.SetValue(hotbar, Activator.CreateInstance(stackType, itemId, 2), new object[] { slotIndex });
+                U.Call(bridge, "SetEquipmentStateServer", equippedState);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "A stack containing multiple weapons cannot be used as an equipped weapon.");
+
+                hotbarItem.SetValue(hotbar, Activator.CreateInstance(stackType, "coverage.missing.item", 1), new object[] { slotIndex });
+                U.Call(bridge, "SetEquipmentStateServer", equippedState);
+                Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                    "Unknown item IDs in the hotbar cannot authorize combat.");
+
+                if (!string.IsNullOrEmpty(nonWeaponItemId))
+                {
+                    hotbarItem.SetValue(hotbar, Activator.CreateInstance(stackType, nonWeaponItemId, 1), new object[] { slotIndex });
+                    U.Call(bridge, "SetEquipmentStateServer", equippedState);
+                    Assert.IsNull(U.Call(combat, "GetServerEquippedWeapon"),
+                        "A valid nonweapon item cannot authorize combat.");
+                }
+            }
+            finally
+            {
+                hotbarItem.SetValue(hotbar, originalHotbarStack, new object[] { slotIndex });
+                U.Call(bridge, "SetEquipmentStateServer", equippedState);
+                U.Call(bridge, "ApplyEquipmentState", equippedState);
+            }
+
             object invalidState = Activator.CreateInstance(equipmentStateType,
                 slotIndex + 1, new FixedString64Bytes("missing.weapon.coverage"), true);
             LogAssert.Expect(LogType.Warning,
