@@ -9747,11 +9747,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         string original = (string)U.Call(store, "CaptureWorldState");
         ScriptableObject database = U.LoadItemDatabase();
         string itemId = null;
+        int maxStack = 0;
         foreach (object definition in (System.Collections.IEnumerable)U.Get(database, "Items"))
         {
             if ((bool)U.Get(definition, "IsStackable") && (int)U.Get(definition, "MaxStack") >= 4)
             {
                 itemId = (string)U.Get(definition, "ItemId");
+                maxStack = (int)U.Get(definition, "MaxStack");
                 break;
             }
         }
@@ -9817,6 +9819,27 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(0, U.Get(nearOne, "Amount"));
             Assert.IsFalse((bool)U.Get(U.Get(nearOne, "NetworkObject"), "IsSpawned"),
                 "An empty runtime item should be despawned after its full stack merges.");
+
+            Vector3 partialPosition = center + Vector3.forward * 3f;
+            Component partialSource = U.Call(itemType, "SpawnServer", prefab,
+                itemId, 3, partialPosition, false, null) as Component;
+            if (partialSource) spawned.Add(partialSource);
+            Component partialTarget = U.Call(itemType, "SpawnServer", prefab,
+                itemId, maxStack - 1, partialPosition, false, null) as Component;
+            if (partialTarget) spawned.Add(partialTarget);
+            Assert.IsNotNull(partialSource);
+            Assert.IsNotNull(partialTarget);
+            U.Set(partialSource, "mergeReadyTime", Time.time - 1f);
+            U.Set(partialTarget, "mergeReadyTime", Time.time - 1f);
+            U.Set(partialSource, "nextMergeScanTime", 0f);
+            U.Call(partialSource, "UpdateAutoMergeServer", 0.02f);
+            Assert.AreSame(partialTarget, U.Get(partialSource, "mergeTarget"));
+            U.Call(partialSource, "UpdateAutoMergeServer", 0.02f);
+            Assert.AreEqual(maxStack, U.Get(partialTarget, "Amount"));
+            Assert.AreEqual(2, U.Get(partialSource, "Amount"),
+                "A partial merge preserves the source remainder instead of dropping it.");
+            Assert.Greater((partialSource.transform.position - partialTarget.transform.position).sqrMagnitude,
+                0.001f, "A remainder that starts overlapped should be separated onto clear ground.");
         }
         finally
         {
