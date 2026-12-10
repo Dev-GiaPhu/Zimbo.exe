@@ -5527,6 +5527,34 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)U.Get(enemy, "crossing"));
             Assert.IsTrue((movement as Behaviour).enabled);
 
+            int blockedX = 0;
+            int blockedZ = 0;
+            bool foundBlockedNode = false;
+            for (int z = -rows; z <= rows && !foundBlockedNode; z++)
+            {
+                for (int x = -columns; x <= columns; x++)
+                {
+                    int gx = (int)startNode[1] + x;
+                    int gz = (int)startNode[2] + z;
+                    if ((bool)U.Call(navigation, "IsWalkable", gx, gz))
+                        continue;
+                    blockedX = gx;
+                    blockedZ = gz;
+                    foundBlockedNode = true;
+                    break;
+                }
+            }
+            Assert.IsTrue(foundBlockedNode, "Navigation must expose blocked cells for invalid-route coverage.");
+            route.Clear();
+            route.Add((long)navigationType.GetMethod("Pack").Invoke(null,
+                new object[] { blockedX, blockedZ }));
+            U.Set(enemy, "routeIndex", 0);
+            U.Set(enemy, "crossing", true);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "Crossing must abort when its route contains blocked navigation data.");
+            Assert.AreEqual(0, route.Count);
+
             Assert.IsTrue((bool)U.Call(dormancy, "TryStartCrossing", enemy));
             U.Call(dormancy, "PutToSleep", enemy, start);
             Assert.IsTrue((bool)U.Get(enemy, "dormant"),
