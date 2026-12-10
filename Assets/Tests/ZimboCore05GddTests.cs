@@ -12260,6 +12260,152 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_DefenseVisual_BuildsAndUpdatesTrapsAndTurrets()
+    {
+        Type visualType = U.GameType("ZimboDefenseVisual");
+        Type kindType = U.GameType("ZimboDefenseKind");
+        Shader shader = Shader.Find("Standard");
+        Assert.IsNotNull(shader);
+        Material material = new Material(shader);
+        List<GameObject> objects = new List<GameObject>();
+
+        GameObject Create(string kindName)
+        {
+            object kind = Enum.Parse(kindType, kindName);
+            GameObject built = (GameObject)U.Call(visualType, "Create", kind, material);
+            objects.Add(built);
+            return built;
+        }
+
+        try
+        {
+            GameObject spikes = Create("SpikeTrap");
+            Component spikeVisual = spikes.GetComponent(visualType);
+            U.Call(spikeVisual, "PulseSpikes");
+            Transform spikeRoot = U.Get(spikeVisual, "spikes") as Transform;
+            Assert.IsNotNull(spikeRoot);
+            U.Call(spikeVisual, "Update");
+            Assert.GreaterOrEqual(spikeRoot.localPosition.y, 0f);
+
+            GameObject bearTrap = Create("BearTrap");
+            Component bearVisual = bearTrap.GetComponent(visualType);
+            U.Call(bearVisual, "SetSprung", false);
+            U.Call(bearVisual, "SetSprung", true);
+            Transform leftJaw = U.Get(bearVisual, "jawLeft") as Transform;
+            Transform rightJaw = U.Get(bearVisual, "jawRight") as Transform;
+            Assert.IsNotNull(leftJaw);
+            U.Call(bearVisual, "Update");
+            U.Call(bearVisual, "SetSprung", true);
+            U.Call(bearVisual, "SetSprung", false);
+            Assert.IsFalse((bool)U.Get(bearVisual, "sprung"));
+
+            GameObject turret = Create("Turret");
+            Component turretVisual = turret.GetComponent(visualType);
+            U.Call(turretVisual, "SetSprung", true);
+            U.Call(turretVisual, "PlayShot");
+            GameObject flash = U.Get(turretVisual, "flash") as GameObject;
+            Assert.IsNotNull(flash);
+            Assert.IsTrue(flash.activeSelf);
+            U.Call(turretVisual, "UpdateTurret", 0.1f);
+            U.Set(turretVisual, "lastShotTime", -10f);
+            U.Call(turretVisual, "Update");
+            U.Call(turretVisual, "UpdateTurret", 1f);
+            Assert.IsFalse(flash.activeSelf);
+
+            foreach (string kind in new[] { "RapidTurret", "HeavyTurret", "Bed", "None" })
+                Create(kind);
+        }
+        finally
+        {
+            foreach (GameObject instance in objects)
+            {
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
+            }
+
+            UnityEngine.Object.DestroyImmediate(material);
+        }
+    }
+
+    [Test]
+    public void CORE05_TilemapGridGuide_ClampsSettingsAndHonorsVisibility()
+    {
+        Type guideType = U.GameType("ZimboTilemapGridGuide");
+        GameObject gridObject = new GameObject(
+            "Tilemap grid guide coverage", typeof(UnityEngine.Grid), typeof(UnityEngine.Tilemaps.Tilemap));
+        Component guide = gridObject.AddComponent(guideType);
+        Color previousColor = Gizmos.color;
+        Matrix4x4 previousMatrix = Gizmos.matrix;
+
+        try
+        {
+            U.Set(guide, "columns", -4);
+            U.Set(guide, "rows", 600);
+            U.Set(guide, "surfaceOffset", -1f);
+            U.Call(guide, "OnValidate");
+            Assert.AreEqual(1, U.Get(guide, "columns"));
+            Assert.AreEqual(512, U.Get(guide, "rows"));
+            Assert.AreEqual(0f, U.Get(guide, "surfaceOffset"));
+
+            U.Set(guide, "showGrid", false);
+            U.Call(guide, "OnDrawGizmos");
+            Assert.AreEqual(previousColor, Gizmos.color);
+            Assert.AreEqual(previousMatrix, Gizmos.matrix);
+        }
+        finally
+        {
+            Gizmos.color = previousColor;
+            Gizmos.matrix = previousMatrix;
+            UnityEngine.Object.DestroyImmediate(gridObject);
+        }
+    }
+
+    [Test]
+    public void CORE05_LootFeedback_IgnoresMissingSourcesAndFindsContainerCenter()
+    {
+        Type feedbackType = U.GameType("ZimboLootFeedback");
+        Type containerType = U.GameType("ZimboLootContainer");
+        Type stateType = U.GameType("ZimboLootSourceState");
+        object initial = Enum.Parse(stateType, "Untouched");
+        object opened = Enum.Parse(stateType, "Opened");
+        GameObject root = new GameObject("Loot feedback coverage");
+        root.transform.position = new Vector3(3f, 1f, -2f);
+        Component container = root.AddComponent(containerType);
+        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        visual.transform.SetParent(root.transform, false);
+        visual.transform.localPosition = new Vector3(0f, 1f, 0f);
+        visual.transform.localScale = new Vector3(2f, 1f, 1f);
+
+        try
+        {
+            U.Call(feedbackType, "OnContainerHit", (object)null, 0.5f, Vector3.zero);
+            U.Call(feedbackType, "OnLiveStateChanged", (object)null, initial, opened);
+
+            Vector3 center = (Vector3)U.Call(feedbackType, "GetCenter", container);
+            Assert.That(center.x, Is.EqualTo(3f).Within(0.01f));
+            Assert.That(center.y, Is.EqualTo(2f).Within(0.01f));
+            Assert.That(center.z, Is.EqualTo(-2f).Within(0.01f));
+
+            U.Call(feedbackType, "OnContainerHit", container, 0.25f,
+                root.transform.position + Vector3.left);
+            U.Call(feedbackType, "OnLiveStateChanged", container, initial,
+                Enum.Parse(stateType, "Broken"));
+            U.Call(feedbackType, "OnLiveStateChanged", container, initial, opened);
+            Assert.IsNotNull(root.GetComponent(U.GameType("ZimboHitFlash")),
+                "Hit and open events should attach their visual flash to the container.");
+
+            UnityEngine.Object.DestroyImmediate(visual);
+            Vector3 fallback = (Vector3)U.Call(feedbackType, "GetCenter", container);
+            Assert.AreEqual(root.transform.position + Vector3.up * 0.4f, fallback);
+        }
+        finally
+        {
+            if (root)
+                UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
 }
 
 

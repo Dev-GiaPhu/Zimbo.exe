@@ -1,25 +1,25 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 8:57:54 PM |
+| Generated on: | 12/10/2026 - 9:11:03 PM |
 | Parser: | MultiReportParser (2x OpenCoverParser) |
 | Assemblies: | 1 |
 | Classes: | 152 |
 | Files: | 135 |
-| Covered lines: | 19042 |
-| Uncovered lines: | 15384 |
+| Covered lines: | 19408 |
+| Uncovered lines: | 15018 |
 | Coverable lines: | 34426 |
 | Total lines: | 84197 |
-| Line coverage: | 55.3% (19042 of 34426) |
+| Line coverage: | 56.3% (19408 of 34426) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 1876 |
+| Covered methods: | 1902 |
 | Total methods: | 2887 |
-| Method coverage: | 64.9% (1876 of 2887) |
+| Method coverage: | 65.8% (1902 of 2887) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|**Assembly-CSharp**|**19042**|**15384**|**34426**|**100424**|**55.3%**|**0**|**0**|****|**1876**|**2887**|**64.9%**|
+|**Assembly-CSharp**|**19408**|**15018**|**34426**|**100424**|**56.3%**|**0**|**0**|****|**1902**|**2887**|**65.8%**|
 |PlayerEquipmentVisual|182|100|282|726|64.5%|0|0||22|26|84.6%|
 |PlayerVisualAim|26|0|26|62|100%|0|0||3|3|100%|
 |TilemapToMeshCollider|10|370|380|935|2.6%|0|0||3|15|20%|
@@ -32,7 +32,7 @@
 |ZimboAimDebug|236|57|293|799|80.5%|0|0||21|22|95.4%|
 |ZimboAudioSettingsUI|25|30|55|100|45.4%|0|0||5|8|62.5%|
 |ZimboAutoFitCollider|31|1|32|58|96.8%|0|0||2|2|100%|
-|ZimboAwarenessIndicator|101|105|206|659|49%|0|0||10|12|83.3%|
+|ZimboAwarenessIndicator|165|41|206|659|80%|0|0||12|12|100%|
 |ZimboAxeCombat|120|583|703|1738|17%|0|0||8|54|14.8%|
 |ZimboAxeProjectile|136|117|253|602|53.7%|0|0||17|22|77.2%|
 |ZimboAxeProjectileSprites|3|0|3|497|100%|0|0||1|1|100%|
@@ -43,7 +43,7 @@
 |ZimboBuildPalette|93|91|184|286|50.5%|0|0||7|10|70%|
 |ZimboCameraFollow|142|61|203|718|69.9%|0|0||15|16|93.7%|
 |ZimboCameraOcclusion|278|12|290|551|95.8%|0|0||17|19|89.4%|
-|ZimboCameraShake|67|2|69|159|97.1%|0|0||10|10|100%|
+|ZimboCameraShake|68|1|69|159|98.5%|0|0||10|10|100%|
 |ZimboChatUI|252|41|293|457|86%|0|0||19|19|100%|
 |ZimboChunkLayoutState|2|0|2|1740|100%|0|0||1|1|100%|
 |ZimboChunkNavigationData|23|18|41|179|56%|0|0||11|14|78.5%|
@@ -54,12 +54,12 @@
 |ZimboDamageFlash|62|19|81|140|76.5%|0|0||5|6|83.3%|
 |ZimboDayNightWeather|92|133|225|410|40.8%|0|0||13|19|68.4%|
 |ZimboDebugOverlay|13|5|18|46|72.2%|0|0||3|4|75%|
-|ZimboDefenseVisual|0|222|222|368|0%|0|0||0|16|0%|
-|ZimboEnemyAttack|244|128|372|1256|65.5%|0|0||19|26|73%|
-|ZimboEnemyChunkDormancy|676|216|892|2095|75.7%|0|0||27|32|84.3%|
+|ZimboDefenseVisual|207|15|222|368|93.2%|0|0||15|16|93.7%|
+|ZimboEnemyAttack|245|127|372|1256|65.8%|0|0||19|26|73%|
+|ZimboEnemyChunkDormancy|678|214|892|2095|76%|0|0||27|32|84.3%|
 |ZimboEnemyDirectionSprites|7|0|7|497|100%|0|0||1|1|100%|
 |ZimboEnemyHealth|129|49|178|525|72.4%|0|0||15|23|65.2%|
-|ZimboEnemyMovement|692|207|899|2242|76.9%|0|0||49|56|87.5%|
+|ZimboEnemyMovement|715|184|899|2242|79.5%|0|0||49|56|87.5%|
 |ZimboEnemyVisual|130|63|193|573|67.3%|0|0||21|23|91.3%|
 |ZimboEnemyVisualData|49|42|91|497|53.8%|0|0||9|15|60%|
 |ZimboGameMenuStyle|22|0|22|162|100%|0|0||2|2|100%|
@@ -67,7 +67,7 @@
 |ZimboGrassLeafPool|0|120|120|367|0%|0|0||0|9|0%|
 |ZimboGroundShockwave|0|314|314|800|0%|0|0||0|19|0%|
 |ZimboHeldItemVisual|118|9|127|231|92.9%|0|0||7|7|100%|
-|ZimboHitFlash|81|2|83|171|97.5%|0|0||8|8|100%|
+|ZimboHitFlash|83|0|83|171|100%|0|0||8|8|100%|
 |ZimboHudSkin|53|1|54|158|98.1%|0|0||6|6|100%|
 |ZimboImpactEffects|71|110|181|616|39.2%|0|0||11|17|64.7%|
 |ZimboImpactSurface|4|15|19|78|21%|0|0||1|7|14.2%|
@@ -80,8 +80,8 @@
 |ZimboItemStack|12|7|19|1966|63.1%|0|0||4|6|66.6%|
 |ZimboItemTooltipStats|5|85|90|308|5.5%|0|0||1|12|8.3%|
 |ZimboKeyBindingPanel|17|155|172|421|9.8%|0|0||5|19|26.3%|
-|ZimboLootContainer|162|120|282|743|57.4%|0|0||18|37|48.6%|
-|ZimboLootFeedback|0|59|59|125|0%|0|0||0|5|0%|
+|ZimboLootContainer|165|117|282|743|58.5%|0|0||21|37|56.7%|
+|ZimboLootFeedback|46|13|59|125|77.9%|0|0||3|5|60%|
 |ZimboLootSourceBase|88|24|112|346|78.5%|0|0||20|25|80%|
 |ZimboLootSurfacePoint|11|4|15|81|73.3%|0|0||6|7|85.7%|
 |ZimboLootTable|92|10|102|269|90.1%|0|0||6|8|75%|
@@ -101,7 +101,7 @@
 |ZimboNetworkEquipmentState|23|0|23|911|100%|0|0||5|5|100%|
 |ZimboOnlineChat|170|140|310|541|54.8%|0|0||18|31|58%|
 |ZimboOnlineCosmeticProjectile|0|45|45|97|0%|0|0||0|4|0%|
-|ZimboOnlineEnemyBridge|171|194|365|871|46.8%|0|0||16|37|43.2%|
+|ZimboOnlineEnemyBridge|172|193|365|871|47.1%|0|0||16|37|43.2%|
 |ZimboOnlineEnemySpawnEntry|4|0|4|1062|100%|0|0||1|1|100%|
 |ZimboOnlineEnemyTestSpawner|0|82|82|261|0%|0|0||0|12|0%|
 |ZimboOnlineEquipmentBridge|136|177|313|911|43.4%|0|0||17|29|58.6%|
@@ -154,7 +154,7 @@
 |ZimboStructureNet|9|0|9|1487|100%|0|0||1|1|100%|
 |ZimboSupplyDropEvent|13|78|91|171|14.2%|0|0||1|8|12.5%|
 |ZimboSurvivalHUD|309|330|639|994|48.3%|0|0||20|31|64.5%|
-|ZimboTilemapGridGuide|0|55|55|91|0%|0|0||0|3|0%|
+|ZimboTilemapGridGuide|16|39|55|91|29%|0|0||3|3|100%|
 |ZimboUIFit|42|0|42|75|100%|0|0||2|2|100%|
 |ZimboUpgradeCard|23|0|23|702|100%|0|0||2|2|100%|
 |ZimboVendingMachine|39|96|135|238|28.8%|0|0||11|17|64.7%|
