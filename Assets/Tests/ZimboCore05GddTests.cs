@@ -7249,6 +7249,94 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_WeaponVisualDirection_TransitionsAttackAndReloadStates()
+    {
+        Type weaponType = U.GameType("WeaponData");
+        Type weaponKind = U.GameType("WeaponType");
+        Type animationType = U.GameType("WeaponAnimationType");
+        Type animationClass = U.GameType("WeaponAnimation");
+        Type directionClass = U.GameType("WeaponDirectionVisual");
+        GameObject player = new GameObject("Weapon visual state player");
+        player.SetActive(false);
+        player.AddComponent<CharacterController>();
+        Component movement = player.AddComponent(U.GameType("ZimboPlayerMovement"));
+        GameObject weaponRoot = new GameObject("Weapon visual state view");
+        weaponRoot.transform.SetParent(player.transform, false);
+        weaponRoot.AddComponent<SpriteRenderer>();
+        Component visual = weaponRoot.AddComponent(U.GameType("WeaponVisualDirection"));
+        ScriptableObject visualData = ScriptableObject.CreateInstance(U.GameType("WeaponVisualData"));
+        ScriptableObject rifle = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject shotgun = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject melee = ScriptableObject.CreateInstance(weaponType);
+        Texture2D texture = new Texture2D(2, 2);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
+        try
+        {
+            U.Set(visual, "playerMovement", movement);
+            U.Set(rifle, "weaponName", "Visual test rifle");
+            U.Set(rifle, "weaponType", Enum.Parse(weaponKind, "Rifle"));
+            U.Set(shotgun, "weaponType", Enum.Parse(weaponKind, "Shotgun"));
+            U.Set(melee, "weaponType", Enum.Parse(weaponKind, "Melee"));
+            foreach (ScriptableObject weapon in new[] { rifle, shotgun, melee })
+                U.Set(weapon, "visualData", visualData);
+
+            object down = U.Get(visualData, "down");
+            Array animations = Array.CreateInstance(animationClass, 4);
+            string[] types = { "Shoot", "Attack", "Reload", "Reload1" };
+            for (int i = 0; i < types.Length; i++)
+            {
+                object animation = Activator.CreateInstance(animationClass);
+                U.Set(animation, "type", Enum.Parse(animationType, types[i]));
+                U.Set(animation, "frames", new[] { sprite, sprite });
+                U.Set(animation, "framesPerSecond", 10f);
+                animations.SetValue(animation, i);
+            }
+            U.Set(down, "animations", animations);
+
+            player.SetActive(true);
+            U.Call(visual, "EquipWeapon", rifle);
+            Assert.AreEqual(0.2f,
+                (float)U.Call(visual, "GetAnimationDuration", Enum.Parse(animationType, "Reload")),
+                0.001f);
+            Assert.IsTrue((bool)U.Call(visual, "TryPlayShootAnimation"));
+            Assert.IsTrue((bool)U.Get(visual, "IsShootAnimationPlaying"));
+            Assert.IsFalse((bool)U.Call(visual, "TryPlayAttackAnimation"),
+                "Fire-rate cooldown prevents a second animation from starting immediately.");
+            U.Call(visual, "BeginReloadAnimation", 0f);
+            Assert.IsFalse((bool)U.Get(visual, "IsShootAnimationPlaying"));
+            Assert.IsTrue((bool)U.Get(visual, "IsReloadAnimationPlaying"));
+            Assert.AreEqual(0.01f, U.Get(visual, "reloadDuration"));
+
+            U.Call(visual, "BeginShotgunStage", Enum.Parse(animationType, "Reload1"), 0.4f);
+            Assert.IsFalse((bool)U.Get(visual, "shotgunStagePlaying"),
+                "A rifle must reject a shotgun reload stage.");
+            U.Call(visual, "StopReloadAnimation");
+            U.Call(visual, "EquipWeapon", shotgun);
+            U.Call(visual, "BeginShotgunStage", Enum.Parse(animationType, "Reload1"), 0.4f);
+            Assert.IsTrue((bool)U.Get(visual, "IsReloadAnimationPlaying"));
+            Assert.IsTrue((bool)U.Get(visual, "shotgunStagePlaying"));
+            U.Call(visual, "StopReloadAnimation");
+            U.Call(visual, "EquipWeapon", melee);
+            U.Call(visual, "BeginReloadAnimation", 0.5f);
+            Assert.IsFalse((bool)U.Get(visual, "IsReloadAnimationPlaying"),
+                "Melee weapons have no reload animation.");
+            U.Call(visual, "UnequipWeapon");
+            Assert.IsNull(U.Get(visual, "EquippedWeapon"));
+            Assert.IsFalse((bool)U.Get(visual, "SupportsMuzzlePoint"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(player);
+            UnityEngine.Object.DestroyImmediate(rifle);
+            UnityEngine.Object.DestroyImmediate(shotgun);
+            UnityEngine.Object.DestroyImmediate(melee);
+            UnityEngine.Object.DestroyImmediate(visualData);
+            UnityEngine.Object.DestroyImmediate(sprite);
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
     public void CORE05_MainMenu_FormatsWorldNamesAndTogglesOfflineOnlineState()
     {
         Type menuType = U.GameType("ZimboMainMenu");
