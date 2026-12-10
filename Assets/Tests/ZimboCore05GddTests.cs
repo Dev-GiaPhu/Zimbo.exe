@@ -7148,6 +7148,60 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldItemStore_DespawnsExpiredLiveDropWithoutResavingIt()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldItemStore");
+        Type itemType = U.GameType("ZimboWorldItem");
+        Component store = U.Get(storeType, "Instance") as Component;
+        Assert.IsNotNull(store);
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        System.Collections.IDictionary records = U.Get(store, "records") as System.Collections.IDictionary;
+        System.Collections.IDictionary liveItems = U.Get(store, "liveItems") as System.Collections.IDictionary;
+        float oldLifetime = (float)U.Get(store, "dynamicItemLifetimeMinutes");
+        float oldNextCleanup = (float)U.Get(store, "nextCleanupTime");
+        string id = null;
+        Component item = null;
+
+        try
+        {
+            ScriptableObject database = U.LoadItemDatabase();
+            string itemId = ((System.Collections.IEnumerable)U.Get(database, "Items"))
+                .Cast<object>()
+                .Where(definition => (bool)U.Get(definition, "IsStackable") &&
+                                     (int)U.Get(definition, "MaxStack") > 1)
+                .Select(definition => (string)U.Get(definition, "ItemId"))
+                .First();
+            GameObject player = U.LocalPlayerGameObject();
+            object prefab = U.Get(store, "WorldItemPrefab");
+            Assert.IsNotNull(prefab);
+            item = U.Call(itemType, "SpawnServer", prefab, itemId, 1,
+                player.transform.position + Vector3.up * 0.5f, false, null) as Component;
+            Assert.IsNotNull(item, "The Host should spawn the dynamic test drop.");
+            id = (string)U.Get(item, "persistentId");
+            Assert.IsTrue(liveItems.Contains(id));
+
+            object entry = records[id];
+            U.Set(entry, "createdUtcTicks", DateTime.UtcNow.Ticks - TimeSpan.FromMinutes(2).Ticks);
+            U.Set(store, "dynamicItemLifetimeMinutes", 1f);
+            U.Set(store, "nextCleanupTime", 0f);
+            U.Call(store, "CleanupExpiredDynamicItems");
+
+            Assert.IsFalse(records.Contains(id), "Expired dynamic drops must leave the saved records.");
+            Assert.IsFalse(liveItems.Contains(id), "Remove the live link before despawning to avoid re-saving it.");
+            Assert.IsFalse((bool)U.Get(U.Get(item, "NetworkObject"), "IsSpawned"));
+        }
+        finally
+        {
+            if (item && (bool)U.Get(U.Get(item, "NetworkObject"), "IsSpawned"))
+                U.Call(U.Get(item, "NetworkObject"), "Despawn", true);
+            U.Call(store, "ApplyWorldState", originalState);
+            U.Set(store, "dynamicItemLifetimeMinutes", oldLifetime);
+            U.Set(store, "nextCleanupTime", oldNextCleanup);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldItem_HostSpawnCoarseNearbyVaSapTheoKhoangCach()
     {
         yield return U.LoadWorldTime();
