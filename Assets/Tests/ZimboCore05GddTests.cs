@@ -5506,6 +5506,33 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             consider.Invoke(null, args);
             Assert.AreEqual(7, U.Get(args[0], "gateId"),
                 "A server-validated nearby target may be scored beyond its nominal radius.");
+
+            object noPickup = U.Call(targeting, "Compute", (object)null);
+            Assert.AreEqual("None", U.Get(noPickup, "kind").ToString());
+
+            args[0] = Activator.CreateInstance(targetType);
+            args[1] = float.MaxValue;
+            args[4] = Vector3.forward * 2f;
+            args[5] = -1;
+            args[6] = 3f;
+            args[9] = true;
+            args[10] = Vector3.forward * 2f;
+            args[13] = false;
+            consider.Invoke(null, args);
+            Assert.AreEqual("Item", U.Get(args[0], "kind").ToString(),
+                "A cursor positioned on a valid target improves its score.");
+
+            wall.transform.position = new Vector3(0f, 0.75f, 1f);
+            wallCollider.enabled = true;
+            Physics.SyncTransforms();
+            args[0] = Activator.CreateInstance(targetType);
+            args[1] = 2f;
+            args[9] = false;
+            args[13] = false;
+            consider.Invoke(null, args);
+            Assert.AreEqual("None", U.Get(args[0], "kind").ToString(),
+                "A blocker penalty can make a candidate lose to the existing best score.");
+            Assert.AreEqual(2f, (float)args[1]);
         }
         finally
         {
