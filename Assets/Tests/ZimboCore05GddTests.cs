@@ -7249,6 +7249,71 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_MainMenu_FormatsWorldNamesAndTogglesOfflineOnlineState()
+    {
+        Type menuType = U.GameType("ZimboMainMenu");
+        Type worldInfoType = U.GameType("ZimboWorldInfo");
+        Type settingsType = U.GameType("ZimboPlayerSettings");
+        GameObject root = new GameObject("Main menu pure workflow coverage");
+        root.SetActive(false);
+        GameObject toggleObject = new GameObject("Online toggle", typeof(RectTransform), typeof(Image), typeof(Button));
+        GameObject labelObject = new GameObject("Toggle label", typeof(RectTransform));
+        GameObject statusObject = new GameObject("World status", typeof(RectTransform));
+        GameObject nameObject = new GameObject("Player name", typeof(RectTransform));
+        labelObject.transform.SetParent(toggleObject.transform, false);
+        Component label = labelObject.AddComponent(U.GameType("TMPro.TextMeshPro"));
+        Component status = statusObject.AddComponent(U.GameType("TMPro.TextMeshPro"));
+        Component playerName = nameObject.AddComponent(U.GameType("TMPro.TextMeshPro"));
+        Component menu = root.AddComponent(menuType);
+        object world = Activator.CreateInstance(worldInfoType);
+        object oldOnline = U.Get(settingsType, "AllowOnline");
+        object oldName = U.Get(settingsType, "PlayerName");
+        try
+        {
+            Assert.AreEqual(DateTime.MinValue, U.Call(menuType, "ParseUtc", "not-a-date"));
+            Assert.AreEqual(DateTime.MinValue, U.Call(menuType, "ParseUtc", ""));
+            DateTime parsed = (DateTime)U.Call(menuType, "ParseUtc", "2024-03-01T12:30:00Z");
+            Assert.AreEqual(DateTimeKind.Utc, parsed.Kind);
+            Assert.AreEqual("World", U.Call(menuType, "DisplayName", world));
+            U.Set(world, "worldName", "<Unsafe World>");
+            U.Set(world, "lastSavedUtc", "invalid");
+            string line = (string)U.Call(menu, "FormatWorldLine", world);
+            StringAssert.Contains("(Unsafe World)", line,
+                "Angle brackets in a world name must not be interpreted as rich text.");
+            StringAssert.Contains("Last played: never", line);
+            U.Set(world, "lastSavedUtc", "2024-03-01T12:30:00Z");
+            StringAssert.Contains("Last played:", (string)U.Call(menu, "FormatWorldLine", world));
+
+            U.Set(menu, "onlineToggleButton", toggleObject.GetComponent<Button>());
+            U.Set(menu, "worldStatusText", status);
+            U.Set(menu, "playerNameText", playerName);
+            PropertyInfo online = settingsType.GetProperty("AllowOnline");
+            online.GetSetMethod(true).Invoke(null, new object[] { false });
+            U.Call(menu, "RefreshOnlineToggle");
+            Assert.AreEqual("World Mode: Offline", U.Get(label, "text"));
+            U.Call(menu, "OnOnlineToggleClicked");
+            Assert.IsTrue((bool)U.Get(settingsType, "AllowOnline"));
+            Assert.AreEqual("World Mode: Online", U.Get(label, "text"));
+            Assert.AreEqual("Friends anywhere can join with your invite code.", U.Get(status, "text"));
+            U.Call(menu, "OnOnlineToggleClicked");
+            Assert.IsFalse((bool)U.Get(settingsType, "AllowOnline"));
+            Assert.AreEqual("Only you can join this world.", U.Get(status, "text"));
+
+            U.Call(menu, "RefreshPlayerName");
+            Assert.AreEqual("Player: " + U.Get(settingsType, "PlayerName"), U.Get(playerName, "text"));
+        }
+        finally
+        {
+            settingsType.GetProperty("AllowOnline").GetSetMethod(true).Invoke(null, new object[] { oldOnline });
+            U.Call(settingsType, "TrySetPlayerName", oldName);
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(toggleObject);
+            UnityEngine.Object.DestroyImmediate(statusObject);
+            UnityEngine.Object.DestroyImmediate(nameObject);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlineItemPickup_UnspawnedGuardsAndPublishesEachResult()
     {
         Type pickupType = U.GameType("ZimboOnlineItemPickup");

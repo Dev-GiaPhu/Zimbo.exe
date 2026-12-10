@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <CoverageReport scope="Summary">
   <Summary>
-    <Generatedon>12/11/2026 - 12:21:19 AM</Generatedon>
+    <Generatedon>12/11/2026 - 12:26:26 AM</Generatedon>
     <Parser>MultiReportParser (2x OpenCoverParser)</Parser>
     <Assemblies>1</Assemblies>
     <Classes>152</Classes>
     <Files>135</Files>
-    <Coveredlines>21911</Coveredlines>
-    <Uncoveredlines>12519</Uncoveredlines>
+    <Coveredlines>21947</Coveredlines>
+    <Uncoveredlines>12483</Uncoveredlines>
     <Coverablelines>34430</Coverablelines>
     <Totallines>84206</Totallines>
-    <Linecoverage>63.6</Linecoverage>
+    <Linecoverage>63.7</Linecoverage>
     <Coveredbranches>0</Coveredbranches>
     <Totalbranches>0</Totalbranches>
-    <Coveredmethods>2158</Coveredmethods>
+    <Coveredmethods>2163</Coveredmethods>
     <Totalmethods>2888</Totalmethods>
-    <Methodcoverage>74.7</Methodcoverage>
+    <Methodcoverage>74.8</Methodcoverage>
   </Summary>
   <Coverage>
-    <Assembly name="Assembly-CSharp" classes="152" coverage="63.6" coveredlines="21911" coverablelines="34430" totallines="100433" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="2158" totalmethods="2888" methodcoverage="74.7">
+    <Assembly name="Assembly-CSharp" classes="152" coverage="63.7" coveredlines="21947" coverablelines="34430" totallines="100433" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="2163" totalmethods="2888" methodcoverage="74.8">
       <Class name="PlayerEquipmentVisual" coverage="64.5" coveredlines="182" coverablelines="282" totallines="726" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="22" totalmethods="26" methodcoverage="84.6" />
       <Class name="PlayerVisualAim" coverage="100" coveredlines="26" coverablelines="26" totallines="62" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="3" totalmethods="3" methodcoverage="100" />
       <Class name="TilemapToMeshCollider" coverage="30.2" coveredlines="115" coverablelines="380" totallines="935" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="9" totalmethods="15" methodcoverage="60" />
@@ -31,7 +31,7 @@
       <Class name="ZimboAimDebug" coverage="80.5" coveredlines="236" coverablelines="293" totallines="799" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="21" totalmethods="22" methodcoverage="95.4" />
       <Class name="ZimboAudioSettingsUI" coverage="45.4" coveredlines="25" coverablelines="55" totallines="100" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="5" totalmethods="8" methodcoverage="62.5" />
       <Class name="ZimboAutoFitCollider" coverage="96.8" coveredlines="31" coverablelines="32" totallines="58" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="2" totalmethods="2" methodcoverage="100" />
-      <Class name="ZimboAwarenessIndicator" coverage="78.6" coveredlines="162" coverablelines="206" totallines="659" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="12" totalmethods="12" methodcoverage="100" />
+      <Class name="ZimboAwarenessIndicator" coverage="81.5" coveredlines="168" coverablelines="206" totallines="659" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="12" totalmethods="12" methodcoverage="100" />
       <Class name="ZimboAxeCombat" coverage="22.4" coveredlines="158" coverablelines="703" totallines="1738" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="14" totalmethods="54" methodcoverage="25.9" />
       <Class name="ZimboAxeProjectile" coverage="53.7" coveredlines="136" coverablelines="253" totallines="602" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="17" totalmethods="22" methodcoverage="77.2" />
       <Class name="ZimboAxeProjectileSprites" coverage="100" coveredlines="3" coverablelines="3" totallines="497" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="1" totalmethods="1" methodcoverage="100" />
@@ -54,11 +54,11 @@
       <Class name="ZimboDayNightWeather" coverage="40.8" coveredlines="92" coverablelines="225" totallines="410" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="13" totalmethods="19" methodcoverage="68.4" />
       <Class name="ZimboDebugOverlay" coverage="72.2" coveredlines="13" coverablelines="18" totallines="46" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="3" totalmethods="4" methodcoverage="75" />
       <Class name="ZimboDefenseVisual" coverage="93.2" coveredlines="207" coverablelines="222" totallines="368" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="15" totalmethods="16" methodcoverage="93.7" />
-      <Class name="ZimboEnemyAttack" coverage="65.8" coveredlines="245" coverablelines="372" totallines="1256" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="19" totalmethods="26" methodcoverage="73" />
-      <Class name="ZimboEnemyChunkDormancy" coverage="75.5" coveredlines="674" coverablelines="892" totallines="2095" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="27" totalmethods="32" methodcoverage="84.3" />
+      <Class name="ZimboEnemyAttack" coverage="66.1" coveredlines="246" coverablelines="372" totallines="1256" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="19" totalmethods="26" methodcoverage="73" />
+      <Class name="ZimboEnemyChunkDormancy" coverage="76.5" coveredlines="683" coverablelines="892" totallines="2095" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="27" totalmethods="32" methodcoverage="84.3" />
       <Class name="ZimboEnemyDirectionSprites" coverage="100" coveredlines="7" coverablelines="7" totallines="497" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="1" totalmethods="1" methodcoverage="100" />
       <Class name="ZimboEnemyHealth" coverage="77.5" coveredlines="138" coverablelines="178" totallines="525" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="16" totalmethods="23" methodcoverage="69.5" />
-      <Class name="ZimboEnemyMovement" coverage="80.5" coveredlines="724" coverablelines="899" totallines="2242" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="50" totalmethods="56" methodcoverage="89.2" />
+      <Class name="ZimboEnemyMovement" coverage="80.9" coveredlines="728" coverablelines="899" totallines="2242" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="50" totalmethods="56" methodcoverage="89.2" />
       <Class name="ZimboEnemyVisual" coverage="67.3" coveredlines="130" coverablelines="193" totallines="573" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="21" totalmethods="23" methodcoverage="91.3" />
       <Class name="ZimboEnemyVisualData" coverage="53.8" coveredlines="49" coverablelines="91" totallines="497" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="9" totalmethods="15" methodcoverage="60" />
       <Class name="ZimboGameMenuStyle" coverage="100" coveredlines="22" coverablelines="22" totallines="162" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="2" totalmethods="2" methodcoverage="100" />
@@ -84,7 +84,7 @@
       <Class name="ZimboLootSourceBase" coverage="78.5" coveredlines="88" coverablelines="112" totallines="346" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="20" totalmethods="25" methodcoverage="80" />
       <Class name="ZimboLootSurfacePoint" coverage="73.3" coveredlines="11" coverablelines="15" totallines="81" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="6" totalmethods="7" methodcoverage="85.7" />
       <Class name="ZimboLootTable" coverage="90.1" coveredlines="92" coverablelines="102" totallines="269" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="6" totalmethods="8" methodcoverage="75" />
-      <Class name="ZimboMainMenu" coverage="23.9" coveredlines="98" coverablelines="410" totallines="940" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="7" totalmethods="36" methodcoverage="19.4" />
+      <Class name="ZimboMainMenu" coverage="28.7" coveredlines="118" coverablelines="410" totallines="940" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="12" totalmethods="36" methodcoverage="33.3" />
       <Class name="ZimboMenuBackground" coverage="43.2" coveredlines="89" coverablelines="206" totallines="485" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="6" totalmethods="11" methodcoverage="54.5" />
       <Class name="ZimboMenuButtonFX" coverage="57.6" coveredlines="45" coverablelines="78" totallines="153" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="8" totalmethods="15" methodcoverage="53.3" />
       <Class name="ZimboMenuDialog" coverage="48.3" coveredlines="45" coverablelines="93" totallines="254" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="6" totalmethods="13" methodcoverage="46.1" />
@@ -121,7 +121,7 @@
       <Class name="ZimboOnlineVendingStore" coverage="48.4" coveredlines="310" coverablelines="640" totallines="1101" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="33" totalmethods="52" methodcoverage="63.4" />
       <Class name="ZimboOnlineWeaponCombat" coverage="57.2" coveredlines="451" coverablelines="788" totallines="2188" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="45" totalmethods="57" methodcoverage="78.9" />
       <Class name="ZimboOnlineWorldChunkReplica" coverage="57.7" coveredlines="201" coverablelines="348" totallines="890" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="13" totalmethods="21" methodcoverage="61.9" />
-      <Class name="ZimboOnlineWorldEnemySpawner" coverage="84.9" coveredlines="317" coverablelines="373" totallines="1062" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="30" totalmethods="30" methodcoverage="100" />
+      <Class name="ZimboOnlineWorldEnemySpawner" coverage="83.9" coveredlines="313" coverablelines="373" totallines="1062" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="30" totalmethods="30" methodcoverage="100" />
       <Class name="ZimboOnlineWorldItemStore" coverage="87.8" coveredlines="399" coverablelines="454" totallines="1249" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="37" totalmethods="41" methodcoverage="90.2" />
       <Class name="ZimboOnlineWorldPlayerInventoryStore" coverage="92.4" coveredlines="270" coverablelines="292" totallines="850" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="23" totalmethods="24" methodcoverage="95.8" />
       <Class name="ZimboOnlineWorldPlayerPositionStore" coverage="100" coveredlines="116" coverablelines="116" totallines="321" branchcoverage="" coveredbranches="0" totalbranches="0" coveredmethods="17" totalmethods="17" methodcoverage="100" />
