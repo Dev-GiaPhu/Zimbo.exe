@@ -842,6 +842,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsTrue((bool)U.Call(ui, "UpgradeLayout"));
             Assert.IsFalse((bool)U.Call(ui, "UpgradeLayout"));
 
+            machine.transform.position = player.transform.position;
             U.Call(ui, "Open", machine);
             originalSlots = U.Get(machine, "Slots") as Array;
             Assert.IsTrue((bool)U.Get(ui, "IsOpen"));
@@ -903,6 +904,21 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(2.5f, U.Get(ui, "statusTimer"));
             U.Call(ui, "OnResult", false, "Not enough coins.");
             Assert.AreEqual("Not enough coins.", U.Get(U.Get(ui, "statusText"), "text"));
+
+            U.Set(ui, "statusTimer", 0.001f);
+            yield return new WaitForSecondsRealtime(0.03f);
+            U.Call(ui, "Update");
+            Assert.AreEqual(string.Empty, U.Get(U.Get(ui, "statusText"), "text"),
+                "The status banner should clear after its real-time display interval.");
+            Assert.Greater((float)U.Get(ui, "alpha"), 0f,
+                "An open vending panel should animate toward its visible state.");
+            Assert.Greater((float)U.Get(ui, "refreshTimer"), 0f,
+                "An open panel refreshes its stock on a throttled interval.");
+
+            machine.transform.position = player.transform.position + Vector3.right * 20f;
+            U.Call(ui, "Update");
+            Assert.IsFalse((bool)U.Get(ui, "IsOpen"),
+                "Moving outside the vending use radius closes the panel.");
 
             U.Call(ui, "Close");
             Assert.IsFalse((bool)U.Get(ui, "IsOpen"));
