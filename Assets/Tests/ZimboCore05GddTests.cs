@@ -1054,6 +1054,81 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_AimDebug_RecordsAFrameWithLiveReferences()
+    {
+        Type inputSystemType = Type.GetType("UnityEngine.InputSystem.InputSystem, Unity.InputSystem");
+        Type mouseType = Type.GetType("UnityEngine.InputSystem.Mouse, Unity.InputSystem");
+        Type mouseStateType = Type.GetType("UnityEngine.InputSystem.LowLevel.MouseState, Unity.InputSystem");
+        Assert.IsNotNull(inputSystemType);
+        Assert.IsNotNull(mouseType);
+        Assert.IsNotNull(mouseStateType);
+
+        MethodInfo addDevice = inputSystemType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1);
+        MethodInfo queueState = inputSystemType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "QueueStateEvent" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 3);
+        MethodInfo inputUpdate = inputSystemType.GetMethod("Update", BindingFlags.Public | BindingFlags.Static,
+            null, Type.EmptyTypes, null);
+        MethodInfo removeDevice = inputSystemType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1);
+        object mouse = addDevice.MakeGenericMethod(mouseType).Invoke(null, new object[] { "Aim frame coverage" });
+
+        GameObject player = new GameObject("Aim frame player");
+        GameObject weaponObject = new GameObject("Aim frame weapon");
+        weaponObject.transform.SetParent(player.transform, false);
+        GameObject cameraObject = new GameObject("Aim frame camera");
+        cameraObject.transform.SetPositionAndRotation(new Vector3(0f, 10f, 0f), Quaternion.Euler(90f, 0f, 0f));
+        Camera camera = cameraObject.AddComponent<Camera>();
+        Component movement = player.AddComponent(U.GameType("ZimboPlayerMovement"));
+        Component visual = weaponObject.AddComponent(U.GameType("WeaponVisualDirection"));
+        Component debug = player.AddComponent(U.GameType("ZimboAimDebug"));
+        string outputPath = null;
+
+        try
+        {
+            U.Set(debug, "player", player.transform);
+            U.Set(debug, "gameplayCamera", camera);
+            U.Set(debug, "playerMovement", movement);
+            U.Set(debug, "weaponVisual", visual);
+            U.Set(debug, "logDirectionChanges", false);
+            U.Set(debug, "recordSeconds", 30f);
+
+            object state = Activator.CreateInstance(mouseStateType);
+            U.Set(state, "position", new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+            queueState.MakeGenericMethod(mouseStateType).Invoke(null, new[] { mouse, state, (object)(-1d) });
+            inputUpdate.Invoke(null, null);
+
+            LogAssert.Expect(LogType.Log,
+                "[ZimboAimDebug] START. Recording EVERY rendered frame. Press F9 to save.");
+            U.Call(debug, "StartRecording");
+            Assert.IsTrue((bool)U.Get(debug, "recording"));
+
+            U.Call(debug, "RecordFrame");
+            Assert.AreEqual(1, U.Get(debug, "sampleCount"));
+            StringAssert.Contains("Frame,Seconds,DeltaTime", U.Get(debug, "report").ToString());
+
+            LogAssert.Expect(LogType.Log,
+                new System.Text.RegularExpressions.Regex("\\[ZimboAimDebug\\] SAVED 1 FRAMES"));
+            U.Call(debug, "FinishRecording");
+            outputPath = (string)U.Get(debug, "latestPath");
+            Assert.IsTrue(System.IO.File.Exists(outputPath));
+            StringAssert.Contains("MouseAimAngle", U.Get(debug, "latestReport").ToString());
+        }
+        finally
+        {
+            if (debug && (bool)U.Get(debug, "recording"))
+                U.Call(debug, "FinishRecording");
+            if (!string.IsNullOrEmpty(outputPath) && System.IO.File.Exists(outputPath))
+                System.IO.File.Delete(outputPath);
+            UnityEngine.Object.DestroyImmediate(player);
+            UnityEngine.Object.DestroyImmediate(cameraObject);
+            removeDevice.Invoke(null, new[] { mouse });
+        }
+    }
+
+    [Test]
     public void CORE05_AimDebug_CoversDirectionAndReportFormattingHelpers()
     {
         Type type = U.GameType("ZimboAimDebug");
