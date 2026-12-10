@@ -370,10 +370,37 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     public void CORE05_DebugOverlay_PreservesVisibilityAndResetsStatics()
     {
         Type overlayType = U.GameType("ZimboDebugOverlay");
+        Assert.IsFalse((bool)U.Call(overlayType, "ShouldToggle", false, 7, 6));
+        Assert.IsTrue((bool)U.Call(overlayType, "ShouldToggle", true, 7, 6));
+        Assert.IsFalse((bool)U.Call(overlayType, "ShouldToggle", true, 7, 7),
+            "F3 may only toggle the overlay once per frame.");
+
         object originalVisible = U.Get(overlayType, "visible");
         object originalFrame = U.Get(overlayType, "toggledFrame");
+        Type inputType = U.GameType("UnityEngine.InputSystem.InputSystem");
+        Type keyboardType = U.GameType("UnityEngine.InputSystem.Keyboard");
+        System.Reflection.PropertyInfo currentKeyboard = keyboardType.GetProperty(
+            "current", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setCurrentKeyboard = currentKeyboard.GetSetMethod(true);
+        MethodInfo addKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethod &&
+                method.GetGenericArguments().Length == 1 && method.GetParameters().Length == 1)
+            .MakeGenericMethod(keyboardType);
+        MethodInfo removeKeyboard = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1 &&
+                method.GetParameters()[0].ParameterType.IsAssignableFrom(keyboardType));
+        object previousKeyboard = currentKeyboard.GetValue(null);
+        object testKeyboard = null;
         try
         {
+            testKeyboard = addKeyboard.Invoke(null, new object[] { "DebugOverlayCoverage" });
+            U.Call(testKeyboard, "MakeCurrent");
+            Assert.AreSame(testKeyboard, currentKeyboard.GetValue(null));
+            U.Set(overlayType, "visible", false);
+            U.Set(overlayType, "toggledFrame", Time.frameCount);
+            Assert.IsFalse((bool)U.Get(overlayType, "Visible"),
+                "An available keyboard with F3 released must leave visibility unchanged.");
+
             U.Set(overlayType, "visible", false);
             U.Set(overlayType, "toggledFrame", Time.frameCount);
             Assert.IsFalse((bool)U.Get(overlayType, "Visible"));
@@ -385,6 +412,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
         finally
         {
+            setCurrentKeyboard.Invoke(null, new[] { previousKeyboard });
+            if (testKeyboard != null)
+                removeKeyboard.Invoke(null, new[] { testKeyboard });
             U.Set(overlayType, "visible", originalVisible);
             U.Set(overlayType, "toggledFrame", originalFrame);
         }
