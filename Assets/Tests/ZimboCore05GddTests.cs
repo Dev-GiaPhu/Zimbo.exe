@@ -2256,7 +2256,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         var visualRoot = new GameObject("Visual");
         visualRoot.transform.SetParent(enemyRoot.transform, false);
         visualRoot.AddComponent<SpriteRenderer>();
-        Component movement = enemyRoot.AddComponent(U.GameType("ZimboEnemyMovement"));
+        MonoBehaviour movement = enemyRoot.AddComponent(U.GameType("ZimboEnemyMovement")) as MonoBehaviour;
         Component enemyVisual = enemyRoot.AddComponent(U.GameType("ZimboEnemyVisual"));
         U.Set(enemyVisual, "visualData", visualData);
         Component attack = enemyRoot.AddComponent(U.GameType("ZimboEnemyAttack"));
@@ -3800,6 +3800,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
         GameObject fartherBlocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
         GameObject character = new GameObject("Non-environment character controller");
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         Component item = root.AddComponent(U.GameType("ZimboWorldItem"));
         Vector3 origin = new Vector3(20000f, 20f, 20000f);
         try
@@ -3812,6 +3813,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             fartherBlocker.transform.localScale = Vector3.one * 0.5f;
             character.transform.position = origin + Vector3.right;
             character.AddComponent<CharacterController>();
+            ground.name = "Supported drop destination floor";
+            ground.transform.position = origin - Vector3.up * 1.5f;
+            ground.transform.localScale = Vector3.one * 2f;
             Physics.SyncTransforms();
 
             Assert.IsTrue((bool)U.Call(item, "IsPositionClear", origin),
@@ -3822,6 +3826,29 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "Character controllers must not count as static drop obstructions.");
             Assert.IsFalse((bool)U.Call(item, "IsPositionClear", blocker.transform.position),
                 "A destination overlapping solid environment geometry must be rejected.");
+
+            object[] supportedArgs = { origin, Vector3.zero };
+            MethodInfo findSupport = U.FindMethod(item.GetType(), "TryFindSupportedPosition", 2);
+            Assert.IsTrue((bool)findSupport.Invoke(item, supportedArgs),
+                "A clear point above a walkable collider should settle onto supported ground.");
+            Assert.Less(((Vector3)supportedArgs[1]).y, origin.y);
+
+            Assert.IsFalse((bool)findSupport.Invoke(item,
+                new object[] { blocker.transform.position, Vector3.zero }),
+                "A starting point already inside an obstacle cannot be used as a drop origin.");
+
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "Steep side surface under drop path";
+            wall.transform.position = origin + Vector3.right * 0.19f - Vector3.up * 0.8f;
+            wall.transform.localScale = new Vector3(0.2f, 1.2f, 0.2f);
+            Physics.SyncTransforms();
+            Assert.IsFalse((bool)findSupport.Invoke(item, supportedArgs),
+                "A vertical face below a drop must not count as walkable ground.");
+            UnityEngine.Object.DestroyImmediate(wall);
+
+            supportedArgs = new object[] { origin + Vector3.right * 10f + Vector3.up * 10f, Vector3.zero };
+            Assert.IsFalse((bool)findSupport.Invoke(item, supportedArgs),
+                "A drop without ground inside the support search range must be rejected.");
 
             MethodInfo sweep = U.FindMethod(item.GetType(), "TrySweep", 4);
             object[] args = { origin, Vector3.right, 5f, default(RaycastHit) };
@@ -3879,6 +3906,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             UnityEngine.Object.DestroyImmediate(blocker);
             UnityEngine.Object.DestroyImmediate(fartherBlocker);
             UnityEngine.Object.DestroyImmediate(character);
+            UnityEngine.Object.DestroyImmediate(ground);
             UnityEngine.Object.DestroyImmediate(root);
         }
     }
@@ -5026,6 +5054,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         enemyRoot.SetActive(false);
         CharacterController controller = enemyRoot.AddComponent<CharacterController>();
         UnityEngine.AI.NavMeshAgent agent = enemyRoot.AddComponent<UnityEngine.AI.NavMeshAgent>();
+        MonoBehaviour movement = enemyRoot.AddComponent(U.GameType("ZimboEnemyMovement")) as MonoBehaviour;
+        Component health = enemyRoot.AddComponent(U.GameType("ZimboEnemyHealth"));
+        Type assetDatabaseType = U.GameType("UnityEditor.AssetDatabase");
+        Type visualDataType = U.GameType("ZimboEnemyVisualData");
+        MethodInfo loadAsset = assetDatabaseType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "LoadAssetAtPath" && method.IsGenericMethodDefinition &&
+                method.GetParameters().Length == 1);
+        UnityEngine.Object visualData = loadAsset.MakeGenericMethod(visualDataType)
+            .Invoke(null, new object[] { "Assets/_Project/Data/Enemies/ZV_ZimboSmall.asset" }) as UnityEngine.Object;
+        Assert.IsNotNull(visualData);
+        GameObject visualRoot = new GameObject("Crossing eligibility visual");
+        visualRoot.transform.SetParent(enemyRoot.transform, false);
+        SpriteRenderer spriteRenderer = visualRoot.AddComponent<SpriteRenderer>();
+        Component visual = enemyRoot.AddComponent(U.GameType("ZimboEnemyVisual"));
+        U.Set(visual, "visualData", visualData);
+        U.Set(visual, "visualRoot", visualRoot.transform);
+        U.Set(visual, "spriteRenderer", spriteRenderer);
+        Component attack = enemyRoot.AddComponent(U.GameType("ZimboEnemyAttack"));
+        Component axeCombat = enemyRoot.AddComponent(U.GameType("ZimboAxeCombat"));
+        GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        floor.name = "Crossing eligibility NavMesh floor";
+        floor.transform.position = new Vector3(30000f, -0.1f, 30000f);
+        floor.transform.localScale = Vector3.one * 2f;
+        UnityEngine.AI.NavMeshDataInstance navInstance = default;
         object enemy = Activator.CreateInstance(enemyType, true);
         try
         {
@@ -5042,10 +5094,56 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             agent.enabled = true;
             Assert.IsFalse((bool)U.Call(dormancy, "CanStartCrossing", enemy));
+
+            var source = new UnityEngine.AI.NavMeshBuildSource
+            {
+                shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh,
+                sourceObject = floor.GetComponent<MeshFilter>().sharedMesh,
+                transform = floor.transform.localToWorldMatrix,
+                area = 0
+            };
+            var settings = UnityEngine.AI.NavMesh.GetSettingsByID(agent.agentTypeID);
+            var bounds = new Bounds(new Vector3(30000f, 0f, 30000f), new Vector3(20f, 10f, 20f));
+            UnityEngine.AI.NavMeshData data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(
+                settings, new List<UnityEngine.AI.NavMeshBuildSource> { source },
+                bounds, Vector3.zero, Quaternion.identity);
+            Assert.IsNotNull(data);
+            navInstance = UnityEngine.AI.NavMesh.AddNavMeshData(data);
+            enemyRoot.transform.position = new Vector3(30000f, 0f, 30000f);
+            enemyRoot.SetActive(true);
+            Assert.IsTrue(agent.Warp(enemyRoot.transform.position));
+            U.Set(enemy, "movement", movement);
+            U.Set(enemy, "health", health);
+            U.Set(enemy, "meleeAttack", attack);
+            U.Set(enemy, "axeCombat", axeCombat);
+            Assert.IsTrue((bool)U.Call(dormancy, "CanStartCrossing", enemy),
+                "A fully initialized Zimbo on a valid NavMesh should be eligible to cross.");
+
+            movement.enabled = false;
+            Assert.IsFalse((bool)U.Call(dormancy, "CanStartCrossing", enemy),
+                "Disabled AI movement must block chunk crossing.");
+            movement.enabled = true;
+            U.Set(health, "knockbackTimer", 1f);
+            Assert.IsFalse((bool)U.Call(dormancy, "CanStartCrossing", enemy),
+                "Chunk crossing must wait for knockback to finish.");
+            U.Set(health, "knockbackTimer", 0f);
+
+            PropertyInfo attacking = attack.GetType().GetProperty("IsAttacking");
+            attacking.GetSetMethod(true).Invoke(attack, new object[] { true });
+            Assert.IsFalse((bool)U.Call(dormancy, "CanStartCrossing", enemy),
+                "Chunk crossing must wait until a melee attack ends.");
+            attacking.GetSetMethod(true).Invoke(attack, new object[] { false });
+
+            Type axeActionType = axeCombat.GetType().GetNestedType("AxeAction", BindingFlags.NonPublic);
+            U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Melee"));
+            Assert.IsFalse((bool)U.Call(dormancy, "CanStartCrossing", enemy),
+                "Chunk crossing must wait until an Axe action ends.");
         }
         finally
         {
+            if (navInstance.valid) navInstance.Remove();
             UnityEngine.Object.DestroyImmediate(enemyRoot);
+            UnityEngine.Object.DestroyImmediate(floor);
             UnityEngine.Object.DestroyImmediate(dormancyRoot);
         }
     }
