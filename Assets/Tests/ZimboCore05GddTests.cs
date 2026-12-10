@@ -100,6 +100,54 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_NetcodeBootstrap_ReportsMissingManagerAndTransport()
+    {
+        Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        Type managerType = U.GameType("Unity.Netcode.NetworkManager");
+        GameObject missingManagerRoot = new GameObject("Bootstrap missing manager");
+        missingManagerRoot.SetActive(false);
+        GameObject missingTransportRoot = new GameObject("Bootstrap missing transport");
+        missingTransportRoot.SetActive(false);
+        try
+        {
+            Component missingManager = missingManagerRoot.AddComponent(bootstrapType);
+            LogAssert.Expect(LogType.Error, "[Zimbo Netcode] Thiếu NetworkManager.");
+            Assert.IsFalse((bool)U.Call(missingManager, "ValidateComponents"));
+            Assert.AreEqual("Thiếu NetworkManager.", U.Get(missingManager, "status"));
+
+            Component manager = missingTransportRoot.AddComponent(managerType);
+            Component missingTransport = missingTransportRoot.AddComponent(bootstrapType);
+            U.Set(missingTransport, "networkManager", manager);
+            LogAssert.Expect(LogType.Error, "[Zimbo Netcode] Thiếu Unity Transport.");
+            Assert.IsFalse((bool)U.Call(missingTransport, "ValidateComponents"));
+            Assert.AreEqual("Thiếu Unity Transport.", U.Get(missingTransport, "status"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(missingManagerRoot);
+            UnityEngine.Object.DestroyImmediate(missingTransportRoot);
+        }
+    }
+
+    [Test]
+    public void CORE05_PauseMenu_ReportsOfflineWithoutBootstrap()
+    {
+        Type pauseType = U.GameType("ZimboPauseMenu");
+        GameObject root = new GameObject("Pause menu offline coverage");
+        root.SetActive(false);
+        try
+        {
+            Component pause = root.AddComponent(pauseType);
+            object state = U.Call(pause, "GetNetState");
+            Assert.AreEqual("Offline", state.ToString());
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_OnlineWeaponCombat_StopsUnspawnedAndUIBlockedCombatInput()
     {
         Type combatType = U.GameType("ZimboOnlineWeaponCombat");
