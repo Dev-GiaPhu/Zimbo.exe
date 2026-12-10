@@ -142,6 +142,44 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Inventory_RejectsInvalidAddAndRemoveRequests()
+    {
+        yield return U.LoadWorldTime();
+        Component inventory = U.LocalPlayerGameObject().GetComponent(
+            U.GameType("ZimboOnlineInventory"));
+        object originalDatabase = U.Get(inventory, "database");
+        bool wasReady = (bool)U.Get(inventory, "persistenceReady");
+        if (!wasReady)
+            U.Call(inventory, "MarkPersistenceReadyServer");
+
+        try
+        {
+            Assert.AreEqual(0, U.Call(inventory, "TryAddItemServer", null, 1));
+            Assert.AreEqual(0, U.Call(inventory, "TryAddItemServer", "material.wood", 0));
+            Assert.AreEqual(0, U.Call(inventory, "TryAddItemServer", "material.wood", -2));
+            Assert.AreEqual(0, U.Call(inventory, "TryAddItemServer", "coverage.missing", 1));
+
+            U.Set(inventory, "database", null);
+            Assert.AreEqual(0, U.Call(inventory, "TryAddItemServer", "material.wood", 1),
+                "Inventory mutations require a valid item database.");
+            U.Set(inventory, "database", originalDatabase);
+
+            Assert.IsFalse((bool)U.Call(inventory, "TryRemoveItemServer", null, 1));
+            Assert.IsFalse((bool)U.Call(inventory, "TryRemoveItemServer", "material.wood", 0));
+            Assert.IsFalse((bool)U.Call(inventory, "TryRemoveItemServer", "material.wood", int.MaxValue),
+                "Removing more than the available stack count must leave inventory unchanged.");
+        }
+        finally
+        {
+            U.Set(inventory, "database", originalDatabase);
+            if (wasReady)
+                U.Call(inventory, "MarkPersistenceReadyServer");
+            else
+                U.Call(inventory, "ClearPersistenceReadyServer");
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldSaveParticipantRegisterAndUnregister()
     {
         yield return U.LoadWorldTime();
