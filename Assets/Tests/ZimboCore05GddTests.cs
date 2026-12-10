@@ -564,6 +564,106 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_WorldPlayerStatsStore_EnsureInstanceCoversLifecyclePaths()
+    {
+        Type type = U.GameType("ZimboOnlineWorldPlayerStatsStore");
+        System.Reflection.PropertyInfo instanceProperty = type.GetProperty(
+            "Instance", BindingFlags.Public | BindingFlags.Static);
+        MethodInfo setInstance = instanceProperty.GetSetMethod(true);
+        object originalInstance = instanceProperty.GetValue(null);
+        object originalQuitting = U.Get(type, "applicationQuitting");
+        GameObject existingRoot = null;
+        GameObject duplicateRoot = null;
+        GameObject createdRoot = null;
+
+        try
+        {
+            setInstance.Invoke(null, new object[] { null });
+            U.Set(type, "applicationQuitting", true);
+            Assert.IsNull(U.Call(type, "EnsureInstance"));
+
+            U.Set(type, "applicationQuitting", false);
+            existingRoot = new GameObject("Existing player stats store coverage");
+            Component existing = existingRoot.AddComponent(type);
+            Assert.AreSame(existing, instanceProperty.GetValue(null));
+            Assert.AreSame(existing, U.Call(type, "EnsureInstance"));
+
+            duplicateRoot = new GameObject("Duplicate player stats store coverage");
+            Component duplicate = duplicateRoot.AddComponent(type);
+            Assert.IsFalse(((Behaviour)duplicate).enabled);
+            Assert.AreSame(existing, instanceProperty.GetValue(null));
+
+            UnityEngine.Object.DestroyImmediate(duplicateRoot);
+            duplicateRoot = null;
+            setInstance.Invoke(null, new object[] { null });
+            Assert.AreSame(existing, U.Call(type, "EnsureInstance"));
+
+            UnityEngine.Object.DestroyImmediate(existingRoot);
+            existingRoot = null;
+            setInstance.Invoke(null, new object[] { null });
+            object created = U.Call(type, "EnsureInstance");
+            Assert.IsNotNull(created);
+            createdRoot = ((Component)created).gameObject;
+            Assert.AreEqual("Zimbo Player Stats Store (Auto)", createdRoot.name);
+            Assert.AreSame(created, instanceProperty.GetValue(null));
+        }
+        finally
+        {
+            if (existingRoot)
+                UnityEngine.Object.DestroyImmediate(existingRoot);
+            if (duplicateRoot)
+                UnityEngine.Object.DestroyImmediate(duplicateRoot);
+            if (createdRoot)
+                UnityEngine.Object.DestroyImmediate(createdRoot);
+            setInstance.Invoke(null, new[] { originalInstance });
+            U.Set(type, "applicationQuitting", originalQuitting);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_SaveStores_DoNotRegisterOnClient()
+    {
+        yield return U.LoadWorldTime();
+        Type networkType = U.GameType("Unity.Netcode.NetworkManager");
+        object network = U.Get(networkType, "Singleton");
+        Assert.IsNotNull(network);
+        Assert.IsTrue((bool)U.Get(network, "IsListening"));
+        Assert.IsTrue((bool)U.Get(network, "IsServer"));
+
+        object connectionManager = U.Get(network, "ConnectionManager");
+        object localClient = U.Get(connectionManager, "LocalClient");
+        System.Reflection.PropertyInfo isServerProperty = localClient.GetType().GetProperty(
+            "IsServer", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        MethodInfo setIsServer = isServerProperty.GetSetMethod(true);
+        bool originalServerState = (bool)isServerProperty.GetValue(localClient);
+
+        Type statsType = U.GameType("ZimboOnlineWorldPlayerStatsStore");
+        Type positionType = U.GameType("ZimboOnlineWorldPlayerPositionStore");
+        Component stats = U.Call(statsType, "EnsureInstance") as Component;
+        Component position = U.Get(positionType, "Instance") as Component;
+        Assert.IsNotNull(stats);
+        Assert.IsNotNull(position);
+        bool statsWasRegistered = (bool)U.Get(stats, "registered");
+        bool positionWasRegistered = (bool)U.Get(position, "registered");
+
+        try
+        {
+            setIsServer.Invoke(localClient, new object[] { false });
+            Assert.IsFalse((bool)U.Get(network, "IsServer"));
+            U.Call(stats, "TryRegister");
+            U.Call(position, "TryRegister");
+            Assert.AreEqual(statsWasRegistered, U.Get(stats, "registered"));
+            Assert.AreEqual(positionWasRegistered, U.Get(position, "registered"));
+        }
+        finally
+        {
+            setIsServer.Invoke(localClient, new object[] { originalServerState });
+        }
+        Assert.IsTrue((bool)U.Get(network, "IsServer"),
+            "The Host network role must be restored after the client-guard check.");
+    }
+
+    [Test]
     public void CORE05_InventorySlot_InitializeMigratesLegacyVisualsAndLabels()
     {
         Type slotType = U.GameType("ZimboInventorySlotView");
