@@ -7445,6 +7445,20 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             Assert.IsTrue((bool)U.Call(save, "PrepareDedicatedServer", worldId),
                 "Retrying startup for the already prepared world should remain idempotent.");
+            U.Set(save, "onlineScene", false);
+            Assert.IsFalse((bool)U.Call(save, "PrepareDedicatedServer", worldId),
+                "Dedicated storage cannot be prepared from the offline scene.");
+            U.Set(save, "onlineScene", true);
+            U.Set(save, "readOnlyNetworkClientMode", true);
+            Assert.IsFalse((bool)U.Call(save, "PrepareDedicatedServer", worldId),
+                "A read-only network client cannot prepare server storage.");
+            U.Set(save, "readOnlyNetworkClientMode", false);
+            U.Set(save, "isReady", false);
+            Assert.IsFalse((bool)U.Call(save, "PrepareDedicatedServer", worldId),
+                "A prepared server cannot accept another start until storage is ready.");
+            U.Set(save, "isReady", true);
+            Assert.IsTrue((bool)U.Call(save, "PrepareDedicatedServer", string.Empty),
+                "Retry with no explicit World ID should reuse the prepared World.");
             UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
                 new System.Text.RegularExpressions.Regex("World đã được chuẩn bị"));
             Assert.IsFalse((bool)U.Call(save, "PrepareDedicatedServer", Guid.NewGuid().ToString("N")),
