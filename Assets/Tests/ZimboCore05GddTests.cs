@@ -10147,6 +10147,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         ground.transform.position = new Vector3(10000f, 0f, 10000f);
         ground.transform.localScale = new Vector3(8f, 1f, 8f);
         Physics.SyncTransforms();
+        bool originalLog = false;
         Component item = null;
 
         try
@@ -10227,11 +10228,34 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(item, "FixedUpdate");
             Assert.IsFalse(flying.Value,
                 "Non-finite velocity must recover the attached item to its last safe support.");
+
+            originalLog = (bool)U.Get(item, "logWorldItem");
+            Vector3 unsupportedPosition = new Vector3(50000f, 20f, 50000f);
+            item.transform.position = unsupportedPosition;
+            U.Set(item, "lastSupportedPosition", supportedPosition);
+            flying.Value = true;
+            U.Call(item, "RecoverFlightPositionServer");
+            Assert.IsFalse(flying.Value);
+            Assert.AreEqual(supportedPosition.y, item.transform.position.y, 0.15f,
+                "When current Chunk support is gone, recovery falls back to the last known supported position.");
+
+            Vector3 noLongerLoadedPosition = new Vector3(50000f, 2f, 50000f);
+            item.transform.position = unsupportedPosition;
+            U.Set(item, "lastSupportedPosition", noLongerLoadedPosition);
+            U.Set(item, "logWorldItem", true);
+            flying.Value = true;
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Không tìm lại được nền"));
+            U.Call(item, "RecoverFlightPositionServer");
+            Assert.IsFalse(flying.Value);
+            Assert.AreEqual(noLongerLoadedPosition, item.transform.position,
+                "If both support searches fail, retain the last safe location for the unloaded Chunk.");
         }
         finally
         {
             if (item)
             {
+                U.Set(item, "logWorldItem", originalLog);
                 object networkObject = U.Get(item, "NetworkObject");
                 if ((bool)U.Get(networkObject, "IsSpawned"))
                     U.Call(networkObject, "Despawn", true);
