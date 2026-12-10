@@ -1349,6 +1349,74 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Survival_FoodUseCompletesAfterDurationAndRestoresStats()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Assert.IsNotNull(survival);
+        Assert.IsNotNull(inventory);
+        object database = U.Get(inventory, "Database");
+        object food = ((System.Collections.IEnumerable)U.Get(database, "Items"))
+            .Cast<object>()
+            .FirstOrDefault(item => (bool)U.Get(item, "IsFoodOrDrink") &&
+                ((float)U.Get(item, "HungerRestore") > 0f ||
+                 (float)U.Get(item, "ThirstRestore") > 0f));
+        Assert.IsNotNull(food, "Item database needs a food/drink definition with a stat restore.");
+        string itemId = (string)U.Get(food, "ItemId");
+        int originalCount = (int)U.Call(inventory, "CountItem", itemId);
+        object hunger = U.Get(survival, "syncedHunger");
+        object thirst = U.Get(survival, "syncedThirst");
+        PropertyInfo hungerValue = hunger.GetType().GetProperty("Value");
+        PropertyInfo thirstValue = thirst.GetType().GetProperty("Value");
+        object originalHunger = hungerValue.GetValue(hunger);
+        object originalThirst = thirstValue.GetValue(thirst);
+        bool inventoryWasReady = (bool)U.Get(inventory, "IsPersistenceReady");
+
+        try
+        {
+            U.Call(inventory, "MarkPersistenceReadyServer");
+            Assert.AreEqual(1, U.Call(inventory, "TryAddItemServer", itemId, 1),
+                "The test food should be inserted into the Host inventory.");
+            hungerValue.SetValue(hunger, 40f);
+            thirstValue.SetValue(thirst, 40f);
+
+            Assert.AreEqual("Started", U.Call(survival, "TryStartUseItemServer", itemId, -2).ToString());
+            Assert.IsTrue((bool)U.Get(survival, "IsUsing"));
+            Assert.AreEqual("Busy", U.Call(survival, "TryStartUseItemServer", itemId, -2).ToString(),
+                "A second use must be rejected while the first item is being consumed.");
+
+            U.Call(survival, "ServerUseTick");
+            Assert.IsTrue((bool)U.Get(survival, "IsUsing"),
+                "The item must not be consumed before its use duration finishes.");
+            object useEnd = U.Get(survival, "syncedUseEnd");
+            useEnd.GetType().GetProperty("Value")
+                .SetValue(useEnd, (double)U.Call(survival, "NowTime") - 1d);
+            U.Call(survival, "ServerUseTick");
+
+            Assert.IsFalse((bool)U.Get(survival, "IsUsing"));
+            Assert.AreEqual(originalCount, U.Call(inventory, "CountItem", itemId),
+                "Completing use consumes exactly the one test item.");
+            Assert.GreaterOrEqual((float)hungerValue.GetValue(hunger), 40f);
+            Assert.GreaterOrEqual((float)thirstValue.GetValue(thirst), 40f);
+            Assert.Less((float)U.Get(survival, "UseProgress01"), 0.01f,
+                "A completed use clears the replicated progress state.");
+        }
+        finally
+        {
+            U.Call(survival, "CancelUseServer", false);
+            int remaining = (int)U.Call(inventory, "CountItem", itemId);
+            if (remaining > originalCount)
+                U.Call(inventory, "TryRemoveItemServer", itemId, remaining - originalCount);
+            if (!inventoryWasReady)
+                U.Call(inventory, "ClearPersistenceReadyServer");
+            hungerValue.SetValue(hunger, originalHunger);
+            thirstValue.SetValue(thirst, originalThirst);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
     {
         yield return U.LoadWorldTime();
