@@ -3693,6 +3693,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         try
         {
             Transform target = targetRoot.transform;
+            U.Call(seeker, "ChangeMode", Enum.Parse(
+                U.GameType("ZimboEnemyMovement+AwarenessMode"), "Chasing"));
+            U.Call(seeker, "UpdateChasing");
+            Assert.AreEqual("Wandering", U.Get(seeker, "CurrentMode").ToString(),
+                "Chasing without a valid player target must fall back to wandering.");
+
             U.Set(seeker, "target", target);
             U.Set(leader, "target", target);
             U.Set(seeker, "lastPlayerCueTime", Time.time);
@@ -3702,9 +3708,29 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(leader, "ChangeMode", Enum.Parse(
                 U.GameType("ZimboEnemyMovement+AwarenessMode"), "Chasing"));
 
-            leaderRoot.transform.position = seekerRoot.transform.position + Vector3.right * 2f;
+            leaderRoot.transform.position = seekerRoot.transform.position;
             Assert.IsTrue((bool)U.Call(seeker, "TryFindPackLeader"));
             Assert.AreSame(leader, U.Get(seeker, "packLeader"));
+            PropertyInfo following = seeker.GetType().GetProperty("IsFollowingPack");
+            following.GetSetMethod(true).Invoke(seeker, new object[] { true });
+            U.Call(seeker, "ChangeMode", Enum.Parse(
+                U.GameType("ZimboEnemyMovement+AwarenessMode"), "Chasing"));
+            U.Call(seeker, "UpdateChasing");
+            Assert.IsTrue((bool)U.Get(seeker, "IsFollowingPack"),
+                "A valid pack leader should keep this Zimbo following the pack during chase updates.");
+
+            following.GetSetMethod(true).Invoke(seeker, new object[] { false });
+            seeker.GetType().GetProperty("CanSeePlayer").SetValue(seeker, true, null);
+            seeker.GetType().GetProperty("LastSeenPosition").SetValue(
+                seeker, seekerRoot.transform.position, null);
+            U.Call(seeker, "UpdateChasing");
+            Assert.AreEqual("Chasing", U.Get(seeker, "CurrentMode").ToString(),
+                "A Zimbo with direct sight that has reached stopping distance must stop without changing mode.");
+            seeker.GetType().GetProperty("LastSeenPosition").SetValue(
+                seeker, seekerRoot.transform.position + Vector3.right * 10f, null);
+            U.Call(seeker, "UpdateChasing");
+            seeker.GetType().GetProperty("CanSeePlayer").SetValue(seeker, false, null);
+            U.Call(seeker, "UpdateChasing");
 
             U.Set(seeker, "lastPlayerCueTime", Time.time - 20f);
             Assert.IsFalse((bool)U.Call(seeker, "TryFindPackLeader"),
@@ -3714,6 +3740,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             leaderRoot.transform.position = seekerRoot.transform.position + Vector3.right * 20f;
             Assert.IsFalse((bool)U.Call(seeker, "TryFindPackLeader"),
                 "Không được bám Leader ở ngoài phạm vi đàn.");
+            following.GetSetMethod(true).Invoke(seeker, new object[] { true });
+            U.Call(seeker, "ChangeMode", Enum.Parse(
+                U.GameType("ZimboEnemyMovement+AwarenessMode"), "Chasing"));
+            U.Call(seeker, "UpdateChasing");
+            Assert.AreEqual("Investigating", U.Get(seeker, "CurrentMode").ToString(),
+                "When the leader becomes unusable, a Zimbo without its own sight should investigate the last heard area.");
         }
         finally
         {
