@@ -4323,7 +4323,32 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
         object localClient = U.Get(network, "LocalClient");
         Assert.IsNotNull(localClient, "Host chưa tạo LocalClient.");
-        Assert.IsNotNull(U.Get(localClient, "PlayerObject"), "Host chưa spawn PlayerObject.");
+        object playerObject = U.Get(localClient, "PlayerObject");
+        Assert.IsNotNull(playerObject, "Host chưa spawn PlayerObject.");
+
+        Component builder = ((Component)playerObject).GetComponent(
+            U.GameType("ZimboOnlinePlayerBuilder"));
+        Assert.IsNotNull(builder, "Host player needs the online builder component.");
+        U.Call(builder, "RequestCraft", -1);
+        U.Call(builder, "RequestCraft", int.MaxValue, 1);
+        U.Call(builder, "RequestLoadTurret", int.MaxValue);
+        U.Call(builder, "RequestToggleGate", int.MaxValue);
+        U.Call(builder, "RequestSleep", int.MaxValue);
+        Type structureDataType = U.GameType("ZimboStructureNet");
+        object structureData = Activator.CreateInstance(structureDataType);
+        U.Call(builder, "BroadcastStructure", structureData, false);
+        U.Call(builder, "BroadcastTurretShot", Vector3.zero, Vector3.zero);
+
+        U.Call(builder, "FullStateRpc", Array.CreateInstance(structureDataType, 0));
+        U.Call(builder, "StructureRpc", structureData, false);
+
+        object rpcParams = Activator.CreateInstance(U.GameType("Unity.Netcode.RpcParams"));
+        U.Call(builder, "PlaceRpc", -1, Vector3.zero, 0, rpcParams);
+        U.Call(builder, "LoadTurretRpc", int.MaxValue, rpcParams);
+        U.Call(builder, "ToggleGateRpc", int.MaxValue, rpcParams);
+        U.Call(builder, "SleepRpc", int.MaxValue, rpcParams);
+        U.Call(builder, "RemoveRpc", int.MaxValue, rpcParams);
+        U.Call(builder, "TurretShotRpc", Vector3.zero, Vector3.zero, 18f, 18f);
     }
 
     [UnityTest]
