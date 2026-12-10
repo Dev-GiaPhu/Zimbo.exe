@@ -8199,6 +8199,74 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_SaveSystem_ListsAndDeletesOnlyInactiveWorldFiles()
+    {
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
+        GameObject root = new GameObject("Save list and delete coverage");
+        root.SetActive(false);
+        Component save = root.AddComponent(saveType);
+        string directory = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "ZimboSaveListCoverage_" + Guid.NewGuid().ToString("N"));
+        const string offlineKey = "Zimbo.ActiveWorldId.V1";
+        bool hadChoice = PlayerPrefs.HasKey(offlineKey);
+        string originalChoice = PlayerPrefs.GetString(offlineKey, string.Empty);
+        System.IO.Directory.CreateDirectory(directory);
+
+        try
+        {
+            U.Set(save, "worldsDirectory", directory);
+            U.Set(save, "onlineScene", false);
+            U.Set(save, "readOnlyNetworkClientMode", false);
+            U.Set(save, "serverStorageAuthorized", false);
+            U.Set(save, "saveBlocked", false);
+            U.Set(save, "isReady", false);
+            U.Set(save, "currentDocument", null);
+            PlayerPrefs.SetString(offlineKey, string.Empty);
+            Assert.IsTrue((bool)U.Call(save, "CreateNewWorld", "World to keep"));
+            string keepId = (string)U.Get(save, "WorldId");
+            Assert.IsTrue((bool)U.Call(save, "CreateNewWorld", "World to delete"));
+            string deleteId = (string)U.Get(save, "WorldId");
+            Assert.AreNotEqual(keepId, deleteId);
+
+            string tmpId = Guid.NewGuid().ToString("N");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(directory, "not-a-guid.json"), "{}");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(directory, tmpId + ".tmp.json"), "{}");
+            IList worlds = U.Call(save, "GetWorlds") as IList;
+            Assert.AreEqual(2, worlds.Count,
+                "Primary and backup files should deduplicate; invalid IDs and temporary files are ignored.");
+
+            Assert.IsFalse((bool)U.Call(save, "DeleteWorld", "not-a-guid"));
+            Assert.IsFalse((bool)U.Call(save, "DeleteWorld", deleteId),
+                "The currently loaded world cannot be deleted.");
+            U.Set(save, "isReady", false);
+            Assert.IsFalse((bool)U.Call(save, "DeleteWorld", keepId),
+                "World files cannot be deleted before SaveSystem is ready.");
+            U.Set(save, "isReady", true);
+
+            U.Set(save, "readOnlyNetworkClientMode", true);
+            Assert.AreEqual(0, (U.Call(save, "GetWorlds") as IList).Count,
+                "A read-only network client cannot enumerate local saves.");
+            Assert.IsFalse((bool)U.Call(save, "DeleteWorld", keepId));
+            U.Set(save, "readOnlyNetworkClientMode", false);
+
+            Assert.IsTrue((bool)U.Call(save, "DeleteWorld", keepId));
+            Assert.IsFalse(System.IO.File.Exists(System.IO.Path.Combine(directory, keepId + ".json")));
+            Assert.IsFalse(System.IO.File.Exists(System.IO.Path.Combine(directory, keepId + ".backup.json")));
+            Assert.AreEqual(1, (U.Call(save, "GetWorlds") as IList).Count);
+        }
+        finally
+        {
+            if (hadChoice) PlayerPrefs.SetString(offlineKey, originalChoice);
+            else PlayerPrefs.DeleteKey(offlineKey);
+            PlayerPrefs.Save();
+            UnityEngine.Object.DestroyImmediate(root);
+            if (System.IO.Directory.Exists(directory))
+                System.IO.Directory.Delete(directory, true);
+        }
+        yield return null;
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_SaveSystem_ChuyenWorldThanhCongVaRollbackKhiStateLoi()
     {
         yield return U.LoadWorldTime();
