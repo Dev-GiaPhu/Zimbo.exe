@@ -7139,6 +7139,23 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldItem_RestoredDropCannotStartLaunchFlight()
+    {
+        yield return U.LoadWorldTime();
+        Type itemType = U.GameType("ZimboWorldItem");
+        Component store = U.Get(U.GameType("ZimboOnlineWorldItemStore"), "Instance") as Component;
+        Assert.IsNotNull(store);
+        object prefab = U.Get(store, "WorldItemPrefab");
+        Assert.IsNotNull(prefab);
+
+        Component spawned = U.Call(itemType, "SpawnServer", prefab,
+            "material.wood", 1, new Vector3(20000f, 20f, 20000f), true,
+            "drop:" + Guid.NewGuid().ToString("N")) as Component;
+        Assert.IsNull(spawned,
+            "Restoring a saved drop with launch enabled must be rejected before instantiation.");
+    }
+
     [Test]
     public void CORE05_WorldItem_PrepareFlightRejectsInvalidAndMissingNetworkTransform()
     {
