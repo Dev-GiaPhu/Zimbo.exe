@@ -1137,6 +1137,69 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_NearbySlotView_RefreshesAndRejectsInvalidPointerActions()
+    {
+        GameObject slotRoot = new GameObject("Nearby slot view coverage");
+        GameObject iconRoot = new GameObject("Nearby item icon");
+        GameObject nameRoot = new GameObject("Nearby item name", typeof(RectTransform));
+        GameObject quantityRoot = new GameObject("Nearby item quantity", typeof(RectTransform));
+        GameObject itemRoot = new GameObject("Unavailable nearby item");
+        Component view = slotRoot.AddComponent(U.GameType("ZimboNearbySlotView"));
+        Component worldItem = itemRoot.AddComponent(U.GameType("ZimboWorldItem"));
+        Image icon = iconRoot.AddComponent<Image>();
+        Component nameText = nameRoot.AddComponent(U.GameType("TMPro.TextMeshPro"));
+        Component quantityText = quantityRoot.AddComponent(U.GameType("TMPro.TextMeshPro"));
+        Type pointerType = U.GameType("UnityEngine.EventSystems.PointerEventData");
+        Type buttonType = pointerType.GetNestedType("InputButton");
+        object left = Activator.CreateInstance(pointerType, new object[] { null });
+        object right = Activator.CreateInstance(pointerType, new object[] { null });
+        pointerType.GetProperty("button").SetValue(left, Enum.Parse(buttonType, "Left"));
+        pointerType.GetProperty("button").SetValue(right, Enum.Parse(buttonType, "Right"));
+        try
+        {
+            U.Set(view, "itemIcon", icon);
+            U.Set(view, "itemNameText", nameText);
+            U.Set(view, "quantityText", quantityText);
+            U.Call(view, "Initialize", (object)null, worldItem);
+            Assert.AreSame(worldItem, U.Get(view, "WorldItem"));
+            Assert.IsNull(icon.sprite);
+            Assert.IsFalse(icon.enabled);
+            Assert.AreEqual(string.Empty, U.Get(nameText, "text"));
+            Assert.AreEqual(string.Empty, U.Get(quantityText, "text"));
+
+            U.Call(view, "OnPointerDown", right);
+            U.Call(view, "OnPointerClick", right);
+            U.Call(view, "OnPointerDown", left);
+            U.Call(view, "OnPointerClick", left);
+            U.Call(view, "OnBeginDrag", right);
+            Assert.IsFalse((bool)U.Get(view, "dragStarted"),
+                "Non-left input must not start a drag.");
+            U.Call(view, "OnBeginDrag", left);
+            Assert.IsTrue((bool)U.Get(view, "dragStarted"),
+                "Crossing the drag threshold suppresses the corresponding click.");
+            U.Call(view, "OnDrag", left);
+            U.Call(view, "OnPointerClick", left);
+            U.Call(view, "OnEndDrag", left);
+            Assert.IsNull(U.Get(view, "pressedItem"));
+            Assert.IsTrue((bool)U.Get(view, "dragStarted"),
+                "Ending a drag keeps its click suppression until the next pointer-down event.");
+
+            U.Call(view, "Clear");
+            Assert.IsNull(U.Get(view, "WorldItem"));
+            Assert.IsFalse((bool)U.Get(view, "dragStarted"));
+            Assert.IsFalse(icon.enabled);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(slotRoot);
+            UnityEngine.Object.DestroyImmediate(iconRoot);
+            UnityEngine.Object.DestroyImmediate(nameRoot);
+            UnityEngine.Object.DestroyImmediate(quantityRoot);
+            UnityEngine.Object.DestroyImmediate(itemRoot);
+        }
+    }
+
+    [Test]
     public void CORE05_KeyBindingPanel_HandlesListeningClearEscapeAndReset()
     {
         Type panelType = U.GameType("ZimboKeyBindingPanel");
