@@ -440,6 +440,56 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_ChatUI_BuildsTypingStateAndMessageStyles()
+    {
+        Type builderType = U.GameType("ZimboMenuUIBuilder");
+        Type chatType = U.GameType("ZimboChatUI");
+        Type kindType = U.GameType("ZimboChatKind");
+        GameObject canvasObject = new GameObject("Chat UI coverage canvas", typeof(RectTransform));
+        object builder = Activator.CreateInstance(builderType, new object[] { null });
+        ScriptableObject style = U.Get(builder, "Style") as ScriptableObject;
+        try
+        {
+            Component chat = U.Call(chatType, "Build", builder,
+                canvasObject.transform as RectTransform) as Component;
+            Assert.IsNotNull(chat);
+            Assert.AreEqual("ChatUI", chat.gameObject.name);
+
+            U.Call(chat, "SetTyping", true);
+            Assert.IsTrue((bool)U.Get(chat, "IsTyping"));
+            Assert.IsTrue((bool)U.Get(U.Get(chat, "inputGroup"), "interactable"));
+            Assert.IsTrue((bool)U.Get(U.Get(chat, "inputGroup"), "blocksRaycasts"));
+            Assert.IsTrue((bool)U.Get(chatType, "BlocksPause"));
+
+            U.Call(chat, "SetTyping", false);
+            Assert.IsFalse((bool)U.Get(chat, "IsTyping"));
+            Assert.IsFalse((bool)U.Get(U.Get(chat, "inputGroup"), "interactable"));
+            Assert.IsTrue((bool)U.Get(chatType, "BlocksPause"),
+                "Closing chat blocks Pause for the current frame.");
+
+            foreach (string kind in Enum.GetNames(kindType))
+            {
+                Assert.IsInstanceOf<Color>(U.Call(chat, "KindColor", Enum.Parse(kindType, kind)));
+                Assert.IsInstanceOf<string>(U.Call(chatType, "KindIcon", Enum.Parse(kindType, kind)));
+            }
+            Assert.AreEqual(U.Get(chat, "joinColor"), U.Call(chat, "KindColor", Enum.Parse(kindType, "Join")));
+            Assert.AreEqual(U.Call(chatType, "NameColor", ulong.MaxValue),
+                U.Call(chatType, "NameColor", ulong.MaxValue - 8));
+
+            U.Call(chat, "Redraw");
+            U.Call(chat, "Update");
+            Assert.IsFalse((bool)U.Get(U.Get(chat, "logText"), "enabled"),
+                "The chat log stays hidden outside a world session.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(canvasObject);
+            if (style)
+                UnityEngine.Object.DestroyImmediate(style);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_PauseMenu_HostPauseSaveInviteAndPendingNotice()
     {
