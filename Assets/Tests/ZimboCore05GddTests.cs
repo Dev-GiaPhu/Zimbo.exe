@@ -8179,11 +8179,24 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse((bool)U.Call(store, "BindPlayer", token, inventory));
             U.Set(inventory, "database", originalDatabase);
 
+            U.Call(store, "RecordInventory", new object[] { token, null });
+            U.Call(store, "RecordInventory", "unknown.coverage", inventory);
+            U.Call(store, "UnbindPlayer", "unknown.coverage", inventory);
+            U.Call(store, "UnbindPlayer", new object[] { "", null });
+
+            Type activeSessionType = storeType.GetNestedType("ActiveSession", BindingFlags.NonPublic);
+            object staleSession = Activator.CreateInstance(activeSessionType, true);
+            U.Set(staleSession, "Inventory", null);
+            activeSessions[token] = staleSession;
+
             Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory));
             bound = true;
             Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
             Assert.IsTrue((bool)U.Call(store, "BindPlayer", token, inventory),
                 "Binding an already active token/inventory pair is idempotent.");
+            U.Call(store, "UnbindPlayer", new object[] { token, null });
+            Assert.IsTrue(activeSessions.Contains(token),
+                "A mismatched Inventory cannot unbind another active session.");
 
             U.Call(store, "RecordInventory", "unknown.coverage", inventory);
             U.Call(store, "RecordInventory", token, inventory);
@@ -8199,8 +8212,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "A valid saved Inventory should restore during a later bind.");
             bound = true;
             Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+            U.Set(store, "logInventoryStore", true);
+            LogAssert.Expect(LogType.Log,
+                "[Zimbo Inventory Save] Đã kết thúc phiên Inventory.");
             U.Call(store, "UnbindPlayer", token, inventory);
             bound = false;
+            U.Set(store, "logInventoryStore", false);
         }
         finally
         {
