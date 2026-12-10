@@ -9470,6 +9470,47 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.AreEqual(-90f, U.Call(movement, "GetSectorCenter", "unknown"));
     }
 
+    [Test]
+    public void CORE05_PlayerMovement_RecoilPulseProducesAndCompletesVelocity()
+    {
+        Type movementType = U.GameType("ZimboPlayerMovement");
+        Type pulseType = movementType.GetNestedType("RecoilPulse", BindingFlags.NonPublic);
+        GameObject root = new GameObject("Player recoil coverage");
+        root.SetActive(false);
+        Component movement = root.AddComponent(movementType);
+        IList pulses = U.Get(movement, "recoilPulses") as IList;
+        try
+        {
+            U.Set(movement, "recoilDecelerationPower", 1f);
+            Assert.AreEqual(Vector3.zero, U.Call(movement, "CalculateRecoilVelocity", 0.1f),
+                "No active recoil pulse produces no velocity.");
+            Assert.AreEqual(Vector3.zero, U.Call(movement, "CalculateRecoilVelocity", 0f),
+                "A zero timestep must not advance recoil.");
+
+            object pulse = Activator.CreateInstance(pulseType);
+            U.Set(pulse, "direction", Vector3.back);
+            U.Set(pulse, "distance", 2f);
+            U.Set(pulse, "duration", 1f);
+            U.Set(pulse, "elapsed", 0f);
+            pulses.Add(pulse);
+
+            Vector3 initialVelocity = (Vector3)U.Call(movement, "CalculateRecoilVelocity", 0.25f);
+            Assert.AreEqual(Vector3.back * 3.5f, initialVelocity,
+                "A recoil pulse should convert eased displacement into frame velocity.");
+            Assert.AreEqual(1, pulses.Count, "An unfinished pulse remains active for the next frame.");
+
+            Vector3 finalVelocity = (Vector3)U.Call(movement, "CalculateRecoilVelocity", 0.75f);
+            Assert.AreEqual(Vector3.back * 1.5f, finalVelocity,
+                "The remaining pulse displacement should be conserved as it reaches completion.");
+            Assert.AreEqual(0, pulses.Count, "A completed recoil pulse must be removed.");
+        }
+        finally
+        {
+            pulses.Clear();
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldChunks_CoordinateHashAndResolveAreStable()
     {
