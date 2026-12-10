@@ -482,6 +482,87 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
+    {
+        yield return U.LoadWorldTime();
+        Type storeType = U.GameType("ZimboOnlineWorldPlayerStatsStore");
+        Type dataType = U.GameType("ZimboPlayerStatsData");
+        Component store = U.Call(storeType, "EnsureInstance") as Component;
+        Assert.IsNotNull(store);
+        string originalState = (string)U.Call(store, "CaptureWorldState");
+        System.Collections.IDictionary stats = U.Get(store, "stats") as System.Collections.IDictionary;
+
+        object MakeData(string id, int money, int xp, int level, string cards)
+        {
+            object data = Activator.CreateInstance(dataType);
+            U.Set(data, "id", id);
+            U.Set(data, "hunger", 42f);
+            U.Set(data, "thirst", 67f);
+            U.Set(data, "money", money);
+            U.Set(data, "xp", xp);
+            U.Set(data, "level", level);
+            U.Set(data, "pendingCards", 2);
+            U.Set(data, "cards", cards);
+            return data;
+        }
+
+        try
+        {
+            stats.Clear();
+            Assert.IsFalse((bool)U.Call(store, "TryGetServer", new object[] { " ", null }));
+            Assert.IsFalse((bool)U.Call(store, "TryGetServer", new object[] { "missing.stats", null }));
+            U.Call(store, "RecordServer", new object[] { null });
+            U.Call(store, "RecordServer", MakeData(" ", 0, 0, 1, ""));
+            Assert.AreEqual(0, stats.Count);
+
+            object original = MakeData("stats-b", 120, 45, 3, "card.a,card.b");
+            U.Call(store, "RecordServer", original);
+            U.Set(original, "money", 9999);
+            object[] foundArgs = { "stats-b", null };
+            Assert.IsTrue((bool)U.Call(store, "TryGetServer", foundArgs));
+            object found = foundArgs[1];
+            Assert.AreEqual(120, U.Get(found, "money"),
+                "The store keeps a copy rather than the caller's mutable object.");
+            U.Set(found, "money", 8888);
+            foundArgs = new object[] { "stats-b", null };
+            Assert.IsTrue((bool)U.Call(store, "TryGetServer", foundArgs));
+            Assert.AreEqual(120, U.Get(foundArgs[1], "money"),
+                "Reads must return an independent copy.");
+
+            U.Call(store, "RecordServer", MakeData("stats-a", 7, 9, 1, ""));
+            stats["invalid.stats"] = MakeData(" ", 1, 0, 1, "");
+            stats["null.stats"] = null;
+            string snapshot = (string)U.Call(store, "CaptureWorldState");
+            Assert.IsFalse(snapshot.Contains("invalid.stats"));
+            Assert.IsFalse(snapshot.Contains("null.stats"));
+            Assert.Less(snapshot.IndexOf("stats-a", StringComparison.Ordinal),
+                snapshot.IndexOf("stats-b", StringComparison.Ordinal));
+            U.Call(store, "ApplyWorldState", snapshot);
+            Assert.AreEqual(2, stats.Count);
+
+            const string normalizedState =
+                "{\"version\":1,\"entries\":[{\"id\":\"stats-normalized\",\"level\":0,\"cards\":null},{\"id\":\" \",\"level\":3}]}";
+            U.Call(store, "ApplyWorldState", normalizedState);
+            Assert.AreEqual(1, stats.Count);
+            object normalized = stats["stats-normalized"];
+            Assert.AreEqual(1, U.Get(normalized, "level"));
+            Assert.AreEqual(string.Empty, U.Get(normalized, "cards"));
+
+            Assert.Throws<InvalidOperationException>(
+                () => U.Call(store, "ApplyWorldState", "{\"version\":2,\"entries\":[]}"));
+            Assert.AreEqual(1, stats.Count,
+                "Invalid document headers must not erase the current snapshot.");
+
+            U.Call(store, "InitializeForNewWorld");
+            Assert.AreEqual(0, stats.Count);
+        }
+        finally
+        {
+            U.Call(store, "ApplyWorldState", originalState);
+        }
+    }
+
     [Test]
     public void CORE05_InventorySlot_InitializeMigratesLegacyVisualsAndLabels()
     {
