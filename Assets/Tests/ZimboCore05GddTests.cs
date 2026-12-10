@@ -1433,6 +1433,86 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Survival_ServerTickDamagesOnlyAfterStarvationInterval()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Component health = player.GetComponent(U.GameType("ZimboOnlinePlayerHealth"));
+        Component movement = player.GetComponent(U.GameType("ZimboPlayerMovement"));
+        Assert.IsNotNull(survival);
+        Assert.IsNotNull(health);
+        Assert.IsNotNull(movement);
+
+        object hunger = U.Get(survival, "syncedHunger");
+        object thirst = U.Get(survival, "syncedThirst");
+        PropertyInfo hungerValue = hunger.GetType().GetProperty("Value");
+        PropertyInfo thirstValue = thirst.GetType().GetProperty("Value");
+        object originalHunger = hungerValue.GetValue(hunger);
+        object originalThirst = thirstValue.GetValue(thirst);
+        float originalHealth = (float)U.Get(health, "CurrentHealth");
+        float originalStarvationTimer = (float)U.Get(survival, "starvationTimer");
+        int originalStarvationTick = (int)U.Get(survival, "starvationTick");
+        float originalPendingHunger = (float)U.Get(survival, "pendingHungerDrain");
+        float originalPendingThirst = (float)U.Get(survival, "pendingThirstDrain");
+        float originalHungerRate = (float)U.Get(survival, "hungerDrainPerMinute");
+        float originalThirstRate = (float)U.Get(survival, "thirstDrainPerMinute");
+        float originalDamageRate = (float)U.Get(survival, "starvationDamagePerSecond");
+        float originalRecordInterval = (float)U.Get(survival, "recordInterval");
+        float originalRecordTimer = (float)U.Get(survival, "recordTimer");
+        float originalSpeed = (float)U.Get(movement, "ExternalSpeedMultiplier");
+
+        try
+        {
+            U.Set(survival, "hungerDrainPerMinute", 0f);
+            U.Set(survival, "thirstDrainPerMinute", 0f);
+            U.Set(survival, "starvationDamagePerSecond", 1f);
+            U.Set(survival, "starvationTimer", 0f);
+            U.Set(survival, "pendingHungerDrain", 0f);
+            U.Set(survival, "pendingThirstDrain", 0f);
+            U.Set(survival, "recordInterval", 1000f);
+            U.Set(survival, "recordTimer", 0f);
+            hungerValue.SetValue(hunger, 0f);
+            thirstValue.SetValue(thirst, 0f);
+
+            U.Call(survival, "ServerTick", 0.5f);
+            Assert.AreEqual(originalHealth, (float)U.Get(health, "CurrentHealth"), 0.01f,
+                "Starvation damage should wait until its one-second interval elapses.");
+            U.Call(survival, "ServerTick", 0.5f);
+            Assert.AreEqual(originalHealth - 2f, (float)U.Get(health, "CurrentHealth"), 0.05f,
+                "When hunger and thirst are both empty, one tick damages twice the configured rate.");
+            Assert.AreEqual(originalStarvationTick + 1, U.Get(survival, "starvationTick"));
+
+            hungerValue.SetValue(hunger, 20f);
+            thirstValue.SetValue(thirst, 20f);
+            U.Call(survival, "ServerTick", 0.25f);
+            Assert.AreEqual(0f, (float)U.Get(survival, "starvationTimer"), 0.001f,
+                "Recovering both stats resets the starvation accumulator.");
+            Assert.AreEqual(originalHealth - 2f, (float)U.Get(health, "CurrentHealth"), 0.05f);
+        }
+        finally
+        {
+            float healthToRestore = Mathf.Max(0f, originalHealth - (float)U.Get(health, "CurrentHealth"));
+            if (healthToRestore > 0f)
+                U.Call(health, "HealOnServer", healthToRestore,
+                    Enum.Parse(U.GameType("ZimboHealingSource"), "Bandage"));
+            hungerValue.SetValue(hunger, originalHunger);
+            thirstValue.SetValue(thirst, originalThirst);
+            U.Set(survival, "starvationTimer", originalStarvationTimer);
+            U.Set(survival, "starvationTick", originalStarvationTick);
+            U.Set(survival, "pendingHungerDrain", originalPendingHunger);
+            U.Set(survival, "pendingThirstDrain", originalPendingThirst);
+            U.Set(survival, "hungerDrainPerMinute", originalHungerRate);
+            U.Set(survival, "thirstDrainPerMinute", originalThirstRate);
+            U.Set(survival, "starvationDamagePerSecond", originalDamageRate);
+            U.Set(survival, "recordInterval", originalRecordInterval);
+            U.Set(survival, "recordTimer", originalRecordTimer);
+            movement.GetType().GetProperty("ExternalSpeedMultiplier")
+                .SetValue(movement, originalSpeed);
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_WorldPlayerStatsStore_ClonesOrdersAndNormalizesSnapshots()
     {
         yield return U.LoadWorldTime();
