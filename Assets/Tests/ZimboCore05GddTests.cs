@@ -10020,9 +10020,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         string original = (string)U.Call(store, "CaptureWorldState");
         ScriptableObject database = U.LoadItemDatabase();
         string itemId = null;
+        string upgradeCardId = null;
         int maxStack = 0;
         foreach (object definition in (System.Collections.IEnumerable)U.Get(database, "Items"))
         {
+            if (upgradeCardId == null && (bool)U.Get(definition, "IsUpgradeCard"))
+                upgradeCardId = (string)U.Get(definition, "ItemId");
             if ((bool)U.Get(definition, "IsStackable") && (int)U.Get(definition, "MaxStack") >= 4)
             {
                 itemId = (string)U.Get(definition, "ItemId");
@@ -10067,6 +10070,21 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 itemId, 1, center + Vector3.right * 5f, false, null) as Component;
             if (far) spawned.Add(far);
             Assert.IsNotNull(far, "Host phải Spawn vật phẩm test xa.");
+
+            U.Call(nearOne, "LateUpdate");
+            Assert.IsFalse((bool)U.Get(nearOne, "isRareDrop"),
+                "A regular item should take the non-rare glow branch.");
+            if (!string.IsNullOrEmpty(upgradeCardId))
+            {
+                Component card = U.Call(itemType, "SpawnServer", prefab, upgradeCardId, 1,
+                    center + Vector3.forward * 12f, false, null) as Component;
+                if (card) spawned.Add(card);
+                Assert.IsNotNull(card, "An upgrade card should spawn for its rare-glow coverage.");
+                U.Set(card, "nextGlowTime", Time.time + 10f);
+                U.Call(card, "LateUpdate");
+                Assert.IsTrue((bool)U.Get(card, "isRareDrop"),
+                    "Upgrade cards should activate the rare-drop visual branch.");
+            }
 
             IList nearby = U.CreateList(itemType);
             U.Call(itemType, "GetNearbyItems", center, 3f, nearby);
