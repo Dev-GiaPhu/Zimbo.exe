@@ -12688,6 +12688,180 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_WeaponMuzzleDatabase_StoresDirectionalOffsetsAndFlashRotations()
+    {
+        Type databaseType = U.GameType("WeaponMuzzleDatabase");
+        Type weaponType = U.GameType("WeaponData");
+        UnityEngine.Object weapon = ScriptableObject.CreateInstance(weaponType);
+        UnityEngine.Object missingWeapon = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject database = ScriptableObject.CreateInstance(databaseType);
+
+        try
+        {
+            IList entries = U.Get(database, "weapons") as IList;
+            Assert.IsNotNull(entries);
+            Assert.AreEqual(0, entries.Count);
+
+            Assert.IsFalse((bool)U.Call(database, "TryGetPosition",
+                weapon, "Up", Vector3.zero));
+            Assert.IsFalse((bool)U.Call(database, "TryGetFlashRotation",
+                weapon, "Diagonal", Vector3.zero));
+            U.Call(database, "SetPosition", (object)null, "Up", Vector3.one);
+            U.Call(database, "SetFlashRotation", weapon, "Forward", Vector3.one);
+            Assert.AreEqual(0, entries.Count,
+                "Invalid weapon or direction input must not create database entries.");
+
+            string[] directions = { "Up", "Down", "Left", "Right" };
+            for (int i = 0; i < directions.Length; i++)
+            {
+                Vector3 offset = new Vector3(i + 1f, i + 2f, i + 3f);
+                Vector3 rotation = new Vector3(i * 10f, i * 20f, i * 30f);
+                U.Call(database, "SetPosition", weapon, directions[i], offset);
+                U.Call(database, "SetFlashRotation", weapon, directions[i], rotation);
+
+                MethodInfo positionMethod = U.FindMethod(databaseType, "TryGetPosition", 3);
+                object[] positionArgs = { weapon, directions[i], Vector3.zero };
+                Assert.IsTrue((bool)positionMethod.Invoke(database, positionArgs));
+                Assert.AreEqual(offset, positionArgs[2]);
+
+                MethodInfo rotationMethod = U.FindMethod(databaseType, "TryGetFlashRotation", 3);
+                object[] rotationArgs = { weapon, directions[i], Vector3.zero };
+                Assert.IsTrue((bool)rotationMethod.Invoke(database, rotationArgs));
+                Assert.AreEqual(rotation, rotationArgs[2]);
+            }
+
+            Assert.AreEqual(1, entries.Count,
+                "All four directions for the same weapon should share one entry.");
+            Assert.IsFalse((bool)U.Call(database, "TryGetPosition",
+                missingWeapon, "Up", Vector3.zero));
+            Assert.IsFalse((bool)U.Call(database, "TryGetFlashRotation",
+                missingWeapon, "Up", Vector3.zero));
+            Assert.IsTrue((bool)U.Call(database, "TryGetPosition",
+                weapon, "forward", Vector3.zero),
+                "Position lookup reports whether the weapon entry exists; unknown directions default to zero.");
+            Assert.IsFalse((bool)U.Call(database, "TryGetFlashRotation",
+                weapon, "", Vector3.zero));
+            Assert.AreEqual(1, entries.Count);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(database);
+            UnityEngine.Object.DestroyImmediate(weapon);
+            UnityEngine.Object.DestroyImmediate(missingWeapon);
+        }
+    }
+
+    [Test]
+    public void CORE05_ItemTooltipStats_RendersNormalFirearmAndMeleeValues()
+    {
+        Type statsType = U.GameType("ZimboItemTooltipStats");
+        Type definitionType = U.GameType("ZimboItemDefinition");
+        Type weaponType = U.GameType("WeaponData");
+        Type categoryType = U.GameType("ZimboItemCategory");
+        Type weaponKindType = U.GameType("WeaponType");
+        Type textType = U.GameType("TMPro.TextMeshPro");
+
+        GameObject statsRoot = new GameObject("Tooltip stats coverage");
+        Component stats = statsRoot.AddComponent(statsType);
+        ScriptableObject definition = ScriptableObject.CreateInstance(definitionType);
+        ScriptableObject weapon = ScriptableObject.CreateInstance(weaponType);
+        GameObject descriptionObject = new GameObject("Description TMP");
+        GameObject ammoObject = new GameObject("Ammo TMP");
+        GameObject damageObject = new GameObject("Damage TMP");
+        GameObject magazineObject = new GameObject("Magazine TMP");
+        GameObject rateObject = new GameObject("Rate TMP");
+        Component description = descriptionObject.AddComponent(textType);
+        Component ammo = ammoObject.AddComponent(textType);
+        Component damage = damageObject.AddComponent(textType);
+        Component magazine = magazineObject.AddComponent(textType);
+        Component rate = rateObject.AddComponent(textType);
+        GameObject rowObject = new GameObject("Weapon description row", typeof(RectTransform));
+        RectTransform row = rowObject.GetComponent<RectTransform>();
+        GameObject emptyStatsRoot = new GameObject("Empty tooltip stats coverage");
+
+        try
+        {
+            U.Set(stats, "descriptionText", description);
+            U.Set(stats, "descriptionRow", row);
+            U.Set(stats, "ammoTypeText", ammo);
+            U.Set(stats, "damageText", damage);
+            U.Set(stats, "magazineText", magazine);
+            U.Set(stats, "fireRateText", rate);
+
+            U.Set(definition, "category", Enum.Parse(categoryType, "Material"));
+            U.Set(definition, "description", "A useful material.");
+            U.Call(stats, "Render", definition);
+            Assert.AreEqual("A useful material.", U.Get(description, "text"));
+            Assert.IsTrue(descriptionObject.activeSelf);
+            Assert.IsFalse(row.gameObject.activeSelf);
+            Assert.AreEqual("", U.Get(ammo, "text"));
+
+            U.Call(stats, "Render", (object)null);
+            Assert.AreEqual("", U.Get(description, "text"));
+            Assert.IsFalse(descriptionObject.activeSelf);
+
+            U.Set(definition, "category", Enum.Parse(categoryType, "Firearm"));
+            U.Set(definition, "weaponData", weapon);
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Rifle"));
+            U.Set(weapon, "projectileDamage", 12.5f);
+            U.Set(weapon, "projectilesPerShot", 3);
+            U.Set(weapon, "magazineSize", 30);
+            U.Set(weapon, "fireRate", 5f);
+            U.Call(stats, "Render", definition);
+            Assert.IsTrue(row.gameObject.activeSelf);
+            Assert.IsFalse(descriptionObject.activeSelf);
+            Assert.AreEqual("Rifle Ammo", U.Get(ammo, "text"));
+            Assert.AreEqual("DMG <b>12.5×3</b>", U.Get(damage, "text"));
+            Assert.AreEqual("MAG <b>30</b>", U.Get(magazine, "text"));
+            Assert.AreEqual("<b>300</b> RPM", U.Get(rate, "text"));
+
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Pistol"));
+            U.Set(weapon, "projectilesPerShot", 1);
+            U.Set(stats, "boldValues", false);
+            U.Call(stats, "Render", definition);
+            Assert.AreEqual("Pistol Ammo", U.Get(ammo, "text"));
+            Assert.AreEqual("DMG 12.5", U.Get(damage, "text"));
+
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Shotgun"));
+            U.Call(stats, "Render", definition);
+            Assert.AreEqual("Shotgun Shell", U.Get(ammo, "text"));
+
+            U.Set(weapon, "weaponType", Enum.ToObject(weaponKindType, 99));
+            U.Call(stats, "Render", definition);
+            Assert.AreEqual("", U.Get(ammo, "text"));
+
+            U.Set(definition, "category", Enum.Parse(categoryType, "MeleeWeapon"));
+            U.Set(weapon, "weaponType", Enum.Parse(weaponKindType, "Melee"));
+            U.Set(weapon, "meleeDamage", 18f);
+            U.Set(weapon, "meleeRange", 2.25f);
+            U.Set(weapon, "fireRate", 1.5f);
+            U.Set(stats, "meleeLabel", "Close Combat");
+            U.Set(stats, "boldValues", true);
+            U.Call(stats, "Render", definition);
+            Assert.AreEqual("Close Combat", U.Get(ammo, "text"));
+            Assert.AreEqual("DMG <b>18</b>", U.Get(damage, "text"));
+            Assert.AreEqual("RNG <b>2.25</b>", U.Get(magazine, "text"));
+            Assert.AreEqual("<b>1.5</b> ATK/s", U.Get(rate, "text"));
+
+            Component emptyStats = emptyStatsRoot.AddComponent(statsType);
+            U.Call(emptyStats, "Render", (object)null);
+        }
+        finally
+        {
+            foreach (GameObject instance in new[]
+                     { statsRoot, descriptionObject, ammoObject, damageObject,
+                       magazineObject, rateObject, rowObject, emptyStatsRoot })
+            {
+                if (instance)
+                    UnityEngine.Object.DestroyImmediate(instance);
+            }
+
+            UnityEngine.Object.DestroyImmediate(definition);
+            UnityEngine.Object.DestroyImmediate(weapon);
+        }
+    }
+
 }
 
 
