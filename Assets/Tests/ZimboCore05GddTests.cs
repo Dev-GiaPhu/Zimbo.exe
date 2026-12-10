@@ -4376,6 +4376,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Type awarenessType = U.GameType("ZimboEnemyMovement+AwarenessMode");
         PropertyInfo mode = movement.GetType().GetProperty("CurrentMode");
         PropertyInfo canSee = movement.GetType().GetProperty("CanSeePlayer");
+        PropertyInfo playerCurrentHealth = playerHealth.GetType().GetProperty("CurrentHealth");
+        float originalPlayerHealth = (float)playerCurrentHealth.GetValue(playerHealth, null);
         try
         {
             enemyRoot.SetActive(true);
@@ -4435,6 +4437,25 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 BindingFlags.Instance | BindingFlags.NonPublic);
             beginAttack.Invoke(attack, new object[] { player.transform, playerHealth });
             Assert.IsTrue((bool)U.Get(attack, "IsAttacking"));
+
+            U.Set(attack, "attackAngle", 360f);
+            U.Set(attack, "attackDamage", 1f);
+            U.Set(attack, "lockedDirection", Vector3.right);
+            U.Set(attack, "attackStartTime", Time.time - 0.34f);
+            float healthBeforeImpact = (float)playerCurrentHealth.GetValue(playerHealth, null);
+            U.Call(attack, "LateUpdate");
+            Assert.AreEqual(healthBeforeImpact - 1f,
+                (float)playerCurrentHealth.GetValue(playerHealth, null), 0.01f,
+                "The configured impact frame should damage a visible Player in range and angle.");
+            Assert.IsTrue((bool)U.Get(attack, "damageChecked"));
+            float healthAfterImpact = (float)playerCurrentHealth.GetValue(playerHealth, null);
+            U.Call(attack, "LateUpdate");
+            Assert.AreEqual(healthAfterImpact,
+                (float)playerCurrentHealth.GetValue(playerHealth, null), 0.01f,
+                "One attack sequence must not apply its impact twice.");
+
+            beginAttack.Invoke(attack, new object[] { player.transform, playerHealth });
+            Assert.IsTrue((bool)U.Get(attack, "IsAttacking"));
             U.Call(enemyHealth, "TakeDamage", 10000f);
             Assert.IsTrue((bool)U.Get(enemyHealth, "IsDead"));
             U.Call(attack, "LateUpdate");
@@ -4447,6 +4468,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
         finally
         {
+            playerCurrentHealth.SetValue(playerHealth, originalPlayerHealth, null);
             UnityEngine.Object.Destroy(enemyRoot);
         }
     }
