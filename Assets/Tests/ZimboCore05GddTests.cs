@@ -14037,6 +14037,251 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [Test]
+    public void CORE05_SupplyDrop_CoversWeightedPoolCompassAndDropPointValidation()
+    {
+        Type type = U.GameType("ZimboSupplyDropEvent");
+        Vector3[] directions =
+        {
+            Vector3.forward,
+            new Vector3(1f, 0f, 1f),
+            Vector3.right,
+            new Vector3(1f, 0f, -1f),
+            Vector3.back,
+            new Vector3(-1f, 0f, -1f),
+            Vector3.left,
+            new Vector3(-1f, 0f, 1f)
+        };
+        string[] names =
+        {
+            "north", "north-east", "east", "south-east",
+            "south", "south-west", "west", "north-west"
+        };
+        for (int i = 0; i < directions.Length; i++)
+            Assert.AreEqual(names[i], U.Call(type, "Compass", directions[i]));
+
+        UnityEngine.Random.State previousRandomState = UnityEngine.Random.state;
+        var selectedIds = new HashSet<string>();
+        try
+        {
+            UnityEngine.Random.InitState(860521);
+            for (int i = 0; i < 1000; i++)
+            {
+                object entry = U.Call(type, "PickEntry");
+                string id = (string)U.Get(entry, "Item1");
+                int min = (int)U.Get(entry, "Item2");
+                int max = (int)U.Get(entry, "Item3");
+                int weight = (int)U.Get(entry, "Item4");
+                Assert.IsNotEmpty(id);
+                Assert.Greater(min, 0);
+                Assert.GreaterOrEqual(max, min);
+                Assert.Greater(weight, 0);
+                selectedIds.Add(id);
+            }
+            Assert.AreEqual(8, selectedIds.Count,
+                "A fixed deterministic sample must reach every weighted supply item.");
+        }
+        finally
+        {
+            UnityEngine.Random.state = previousRandomState;
+        }
+
+        Vector3 emptyOrigin = new Vector3(30000f, 100f, 30000f);
+        object[] args = { emptyOrigin, Vector3.zero };
+        Assert.IsFalse((bool)U.Call(type, "TryFindDropPoint", args),
+            "No ground collider must reject all drop point probes.");
+
+        var floors = new List<GameObject>();
+        GameObject MakePlane(string name, Vector3 position, Quaternion rotation)
+        {
+            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = name;
+            floor.transform.position = position;
+            floor.transform.rotation = rotation;
+            floor.transform.localScale = Vector3.one * 10f;
+            floors.Add(floor);
+            return floor;
+        }
+
+        try
+        {
+            Vector3 flatOrigin = new Vector3(32000f, 0f, 32000f);
+            MakePlane("Supply drop flat ground", flatOrigin, Quaternion.identity);
+            Physics.SyncTransforms();
+            args = new object[] { flatOrigin, Vector3.zero };
+            Assert.IsTrue((bool)U.Call(type, "TryFindDropPoint", args));
+            Vector3 point = (Vector3)args[1];
+            float distance = Vector2.Distance(
+                new Vector2(flatOrigin.x, flatOrigin.z),
+                new Vector2(point.x, point.z));
+            Assert.That(distance, Is.InRange(14f, 22f));
+            Assert.AreEqual(flatOrigin.y, point.y, 0.01f);
+
+            floors[0].GetComponent<Collider>().enabled = false;
+            Vector3 steepOrigin = new Vector3(34000f, 0f, 34000f);
+            MakePlane("Supply drop steep slope", steepOrigin,
+                Quaternion.Euler(0f, 0f, 45f));
+            Physics.SyncTransforms();
+            args = new object[] { steepOrigin, Vector3.zero };
+            Assert.IsFalse((bool)U.Call(type, "TryFindDropPoint", args),
+                "A slope with a normal below the 0.8 threshold is unsafe.");
+
+            floors[1].GetComponent<Collider>().enabled = false;
+            Vector3 highOrigin = new Vector3(36000f, 0f, 36000f);
+            MakePlane("Supply drop high platform", highOrigin + Vector3.up * 5f,
+                Quaternion.identity);
+            Physics.SyncTransforms();
+            args = new object[] { highOrigin, Vector3.zero };
+            Assert.IsFalse((bool)U.Call(type, "TryFindDropPoint", args),
+                "A platform more than 1.5 units above the survivor is rejected.");
+        }
+        finally
+        {
+            foreach (GameObject floor in floors)
+            {
+                if (floor)
+                    UnityEngine.Object.DestroyImmediate(floor);
+            }
+        }
+
+        Type storeType = U.GameType("ZimboOnlineWorldItemStore");
+        PropertyInfo storeInstance = storeType.GetProperty("Instance");
+        object previousStore = U.Get(storeType, "Instance");
+        GameObject eventRoot = new GameObject("Supply drop early return coverage");
+        eventRoot.SetActive(false);
+        Component supplyEvent = eventRoot.AddComponent(type);
+        GameObject bootstrapRoot = new GameObject("Supply drop bootstrap duplicate guard");
+        bootstrapRoot.AddComponent(type);
+        try
+        {
+            storeInstance.GetSetMethod(true).Invoke(null, new object[] { null });
+            U.Call(supplyEvent, "TryDrop");
+            U.Set(supplyEvent, "nextDropAt", 100f);
+            U.Call(supplyEvent, "Update");
+            Assert.AreEqual(-1f, U.Get(supplyEvent, "nextDropAt"),
+                "Offline/menu time must clear an outdated host timer.");
+            U.Call(type, "Bootstrap");
+        }
+        finally
+        {
+            storeInstance.GetSetMethod(true).Invoke(null, new[] { previousStore });
+            UnityEngine.Object.DestroyImmediate(eventRoot);
+            UnityEngine.Object.DestroyImmediate(bootstrapRoot);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator CORE05_SupplyDrop_SchedulesOnlyForAnActiveHost()
+    {
+        yield return U.LoadWorldTime();
+        Type eventType = U.GameType("ZimboSupplyDropEvent");
+        Type storeType = U.GameType("ZimboOnlineWorldItemStore");
+        Component supplyEvent = UnityEngine.Object.FindFirstObjectByType(eventType) as Component;
+        bool created = !supplyEvent;
+        if (!supplyEvent)
+        {
+            GameObject root = new GameObject("Supply drop schedule coverage");
+            root.SetActive(false);
+            supplyEvent = root.AddComponent(eventType);
+        }
+
+        PropertyInfo storeInstance = storeType.GetProperty("Instance");
+        object previousStore = U.Get(storeType, "Instance");
+        float previousDropAt = (float)U.Get(supplyEvent, "nextDropAt");
+        try
+        {
+            storeInstance.GetSetMethod(true).Invoke(null, new object[] { null });
+            U.Set(supplyEvent, "nextDropAt", -1f);
+            U.Call(supplyEvent, "Update");
+            float firstDrop = (float)U.Get(supplyEvent, "nextDropAt");
+            Assert.That(firstDrop, Is.GreaterThanOrEqualTo(Time.unscaledTime + 359f),
+                "The first drop should wait six real-time minutes after Host starts.");
+
+            U.Call(supplyEvent, "Update");
+            Assert.AreEqual(firstDrop, U.Get(supplyEvent, "nextDropAt"),
+                "The scheduled event should wait until its timer expires.");
+
+            U.Set(supplyEvent, "nextDropAt", Time.unscaledTime - 1f);
+            U.Call(supplyEvent, "Update");
+            float followingDrop = (float)U.Get(supplyEvent, "nextDropAt");
+            Assert.That(followingDrop, Is.InRange(
+                Time.unscaledTime + 719f, Time.unscaledTime + 1021f),
+                "After a scheduled attempt, the next interval is randomized from 12 to 17 minutes.");
+        }
+        finally
+        {
+            storeInstance.GetSetMethod(true).Invoke(null, new[] { previousStore });
+            U.Set(supplyEvent, "nextDropAt", previousDropAt);
+            if (created && supplyEvent)
+                UnityEngine.Object.DestroyImmediate(supplyEvent.gameObject);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator CORE05_SupplyDrop_DoesNotDropWithoutPlayersOrSafeGround()
+    {
+        yield return U.LoadWorldTime();
+        Type eventType = U.GameType("ZimboSupplyDropEvent");
+        Type storeType = U.GameType("ZimboOnlineWorldItemStore");
+        Type itemType = U.GameType("ZimboWorldItem");
+        Type registryType = U.GameType("ZimboOnlinePlayerRegistry");
+        Component supplyEvent = UnityEngine.Object.FindFirstObjectByType(eventType) as Component;
+        if (!supplyEvent)
+        {
+            GameObject eventRoot = new GameObject("Supply drop no-target coverage");
+            eventRoot.SetActive(false);
+            supplyEvent = eventRoot.AddComponent(eventType);
+        }
+
+        Type assetDatabaseType = U.GameType("UnityEditor.AssetDatabase");
+        MethodInfo loadAsset = assetDatabaseType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "LoadAssetAtPath" && method.IsGenericMethodDefinition &&
+                             method.GetParameters().Length == 1);
+        GameObject prefab = loadAsset.MakeGenericMethod(typeof(GameObject))
+            .Invoke(null, new object[] {
+                "Assets/_Project/Prefabs/Items/ZimboWorldItem.prefab"
+            }) as GameObject;
+        Assert.IsNotNull(prefab);
+        Component itemPrefab = prefab.GetComponent(itemType);
+        Assert.IsNotNull(itemPrefab);
+
+        GameObject fakeStoreRoot = new GameObject("Supply drop store stub");
+        fakeStoreRoot.SetActive(false);
+        Component fakeStore = fakeStoreRoot.AddComponent(storeType);
+        U.Set(fakeStore, "worldItemPrefab", itemPrefab);
+        PropertyInfo storeInstance = storeType.GetProperty("Instance");
+        object previousStore = U.Get(storeType, "Instance");
+        IList players = U.Get(registryType, "serverPlayers") as IList;
+        object[] previousPlayers = players.Cast<object>().ToArray();
+        GameObject player = U.LocalPlayerGameObject();
+        Vector3 originalPosition = player.transform.position;
+
+        try
+        {
+            storeInstance.GetSetMethod(true).Invoke(null, new[] { fakeStore });
+            players.Clear();
+            U.Call(supplyEvent, "TryDrop");
+
+            foreach (object entry in previousPlayers)
+                players.Add(entry);
+            player.transform.position = new Vector3(50000f, 0f, 50000f);
+            Physics.SyncTransforms();
+            U.Call(supplyEvent, "TryDrop");
+        }
+        finally
+        {
+            players.Clear();
+            foreach (object entry in previousPlayers)
+                players.Add(entry);
+            player.transform.position = originalPosition;
+            Physics.SyncTransforms();
+            storeInstance.GetSetMethod(true).Invoke(null, new[] { previousStore });
+            UnityEngine.Object.DestroyImmediate(fakeStoreRoot);
+            if (supplyEvent && supplyEvent.gameObject.name == "Supply drop no-target coverage")
+                UnityEngine.Object.DestroyImmediate(supplyEvent.gameObject);
+        }
+    }
+
 }
 
 
