@@ -6941,6 +6941,41 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [Test]
+    public void CORE05_WorldItem_PrepareFlightRejectsInvalidAndMissingNetworkTransform()
+    {
+        GameObject root = new GameObject("World item flight preparation coverage");
+        Component item = root.AddComponent(U.GameType("ZimboWorldItem"));
+        MethodInfo prepare = U.FindMethod(item.GetType(), "TryPrepareFlight", 3);
+        Vector3 source = new Vector3(20000f, 20f, 20000f);
+        try
+        {
+            U.Set(item, "logWorldItem", false);
+            object[] invalidPosition = { new Vector3(float.NaN, 0f, 0f), Vector3.zero, Vector3.zero };
+            Assert.IsFalse((bool)prepare.Invoke(item, invalidPosition));
+            Assert.IsTrue(float.IsNaN(((Vector3)invalidPosition[1]).x));
+            Assert.IsTrue(float.IsNaN(((Vector3)invalidPosition[2]).x));
+
+            U.Set(item, "dropLaunchHeight", -1f);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Cấu hình.*không hợp lệ"));
+            object[] invalidSettings = { source, Vector3.zero, Vector3.zero };
+            Assert.IsFalse((bool)prepare.Invoke(item, invalidSettings));
+            Assert.AreEqual(source, (Vector3)invalidSettings[1]);
+
+            U.Set(item, "dropLaunchHeight", 1f);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Thiếu hoặc chưa bật NetworkTransform"));
+            object[] missingTransform = { source, Vector3.zero, Vector3.zero };
+            Assert.IsFalse((bool)prepare.Invoke(item, missingTransform));
+            Assert.AreEqual(source, (Vector3)missingTransform[1]);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void CORE05_WorldItem_SweepsAndRejectsBlockedOrInvalidDropPositions()
     {
         GameObject root = new GameObject("World item collision query coverage");
