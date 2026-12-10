@@ -5193,6 +5193,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             enemyRoot.transform.position = new Vector3(30000f, 0f, 30000f);
             enemyRoot.SetActive(true);
             Assert.IsTrue(agent.Warp(enemyRoot.transform.position));
+            U.Set(enemy, "root", enemyRoot);
             U.Set(enemy, "movement", movement);
             U.Set(enemy, "health", health);
             U.Set(enemy, "meleeAttack", attack);
@@ -5219,6 +5220,40 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Melee"));
             Assert.IsFalse((bool)U.Call(dormancy, "CanStartCrossing", enemy),
                 "Chunk crossing must wait until an Axe action ends.");
+            U.Set(axeCombat, "state", Enum.Parse(axeActionType, "Free"));
+
+            IList route = U.Get(enemy, "route") as IList;
+            U.Set(enemy, "crossing", true);
+            U.Set(enemy, "movementWasEnabled", true);
+            route.Add(1L);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A crossing must be cancelled when its frame delta is zero.");
+            Assert.AreEqual(0, route.Count,
+                "Cancelling a crossing must discard its stale route.");
+
+            controller.enabled = false;
+            U.Set(enemy, "crossing", true);
+            route.Add(1L);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A disabled CharacterController must cancel chunk traversal.");
+            Assert.AreEqual(0, route.Count);
+
+            controller.enabled = true;
+            U.Set(enemy, "crossing", true);
+            U.Set(enemy, "crossingSeconds", 0f);
+            U.Set(enemy, "movementSpeed", 0f);
+            U.Set(enemy, "stuckSeconds", 0f);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "A crossing with no remaining route must be cancelled after detecting no movement.");
+
+            U.Set(enemy, "crossing", true);
+            U.Set(enemy, "crossingSeconds", (float)U.Get(dormancy, "maxCrossingSeconds") + 1f);
+            U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
+            Assert.IsFalse((bool)U.Get(enemy, "crossing"),
+                "Crossings exceeding their time budget must be cancelled.");
         }
         finally
         {
