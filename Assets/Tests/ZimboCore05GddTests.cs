@@ -7844,6 +7844,16 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "A prepared server session cannot silently switch to another world.");
             Assert.IsFalse((bool)U.Call(save, "PrepareDedicatedServerNewWorld", "Second World"),
                 "A server session can prepare only one world.");
+
+            PlayerPrefs.SetString(serverKey, Guid.NewGuid().ToString("N"));
+            U.Set(save, "serverStoragePrepared", false);
+            U.Set(save, "isReady", false);
+            U.Set(save, "saveBlocked", false);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Khôi phục lựa chọn Server World không còn tồn tại"));
+            U.Call(save, "InitializeWorldStorage", string.Empty, true);
+            Assert.AreEqual(worldId, U.Get(save, "WorldId"),
+                "With one valid world available, startup should recover a stale saved server selection.");
         }
         finally
         {
