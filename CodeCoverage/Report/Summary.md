@@ -1,25 +1,25 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 12/10/2026 - 10:44:00 PM |
+| Generated on: | 12/10/2026 - 10:48:29 PM |
 | Parser: | MultiReportParser (2x OpenCoverParser) |
 | Assemblies: | 1 |
 | Classes: | 152 |
 | Files: | 135 |
-| Covered lines: | 20667 |
-| Uncovered lines: | 13763 |
+| Covered lines: | 20724 |
+| Uncovered lines: | 13706 |
 | Coverable lines: | 34430 |
 | Total lines: | 84206 |
-| Line coverage: | 60% (20667 of 34430) |
+| Line coverage: | 60.1% (20724 of 34430) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 2023 |
+| Covered methods: | 2032 |
 | Total methods: | 2888 |
-| Method coverage: | 70% (2023 of 2888) |
+| Method coverage: | 70.3% (2032 of 2888) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|**Assembly-CSharp**|**20667**|**13763**|**34430**|**100433**|**60%**|**0**|**0**|****|**2023**|**2888**|**70%**|
+|**Assembly-CSharp**|**20724**|**13706**|**34430**|**100433**|**60.1%**|**0**|**0**|****|**2032**|**2888**|**70.3%**|
 |PlayerEquipmentVisual|182|100|282|726|64.5%|0|0||22|26|84.6%|
 |PlayerVisualAim|26|0|26|62|100%|0|0||3|3|100%|
 |TilemapToMeshCollider|115|265|380|935|30.2%|0|0||9|15|60%|
@@ -56,7 +56,7 @@
 |ZimboDebugOverlay|13|5|18|46|72.2%|0|0||3|4|75%|
 |ZimboDefenseVisual|207|15|222|368|93.2%|0|0||15|16|93.7%|
 |ZimboEnemyAttack|246|126|372|1256|66.1%|0|0||19|26|73%|
-|ZimboEnemyChunkDormancy|684|208|892|2095|76.6%|0|0||27|32|84.3%|
+|ZimboEnemyChunkDormancy|682|210|892|2095|76.4%|0|0||27|32|84.3%|
 |ZimboEnemyDirectionSprites|7|0|7|497|100%|0|0||1|1|100%|
 |ZimboEnemyHealth|138|40|178|525|77.5%|0|0||16|23|69.5%|
 |ZimboEnemyMovement|700|199|899|2242|77.8%|0|0||49|56|87.5%|
@@ -103,7 +103,7 @@
 |ZimboOnlineCosmeticProjectile|45|0|45|97|100%|0|0||4|4|100%|
 |ZimboOnlineEnemyBridge|172|193|365|871|47.1%|0|0||16|37|43.2%|
 |ZimboOnlineEnemySpawnEntry|4|0|4|1062|100%|0|0||1|1|100%|
-|ZimboOnlineEnemyTestSpawner|0|82|82|261|0%|0|0||0|12|0%|
+|ZimboOnlineEnemyTestSpawner|59|23|82|261|71.9%|0|0||9|12|75%|
 |ZimboOnlineEquipmentBridge|136|177|313|911|43.4%|0|0||17|29|58.6%|
 |ZimboOnlineHealthHUD|68|9|77|245|88.3%|0|0||10|10|100%|
 |ZimboOnlineInventory|355|368|723|1966|49.1%|0|0||38|57|66.6%|

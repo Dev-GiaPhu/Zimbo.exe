@@ -13873,6 +13873,96 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public IEnumerator CORE05_EnemyTestSpawner_ValidatesServerPrefabAndNavMeshBranches()
+    {
+        yield return U.LoadWorldTime();
+        Type spawnerType = U.GameType("ZimboOnlineEnemyTestSpawner");
+        Type networkType = U.GameType("Unity.Netcode.NetworkManager");
+        Type networkObjectType = U.GameType("Unity.Netcode.NetworkObject");
+        Type bridgeType = U.GameType("ZimboOnlineEnemyBridge");
+        Component manager = U.Get(networkType, "Singleton") as Component;
+        Assert.IsNotNull(manager);
+        Assert.IsTrue((bool)U.Get(manager, "IsServer"));
+        Assert.IsTrue((bool)U.Get(manager, "IsListening"));
+
+        GameObject root = new GameObject("Test spawner coverage");
+        root.SetActive(false);
+        Component spawner = root.AddComponent(spawnerType);
+        GameObject incompleteRoot = new GameObject("Incomplete enemy prefab");
+        incompleteRoot.SetActive(false);
+        Component incompletePrefab = incompleteRoot.AddComponent(networkObjectType);
+        GameObject completeRoot = new GameObject("Complete enemy prefab");
+        completeRoot.SetActive(false);
+        Component completePrefab = completeRoot.AddComponent(networkObjectType);
+        completeRoot.AddComponent(bridgeType);
+        GameObject spawnPointRoot = new GameObject("Test spawn point");
+        spawnPointRoot.transform.position = new Vector3(100000f, 0f, 100000f);
+        GameObject retainedRoot = new GameObject("Unspawned reference cleanup");
+        Component retainedNetworkObject = retainedRoot.AddComponent(networkObjectType);
+
+        try
+        {
+            U.Set(spawner, "navMeshSearchRadius", -3f);
+            U.Call(spawner, "OnValidate");
+            Assert.AreEqual(0.1f, U.Get(spawner, "navMeshSearchRadius"));
+
+            U.Set(spawner, "networkManager", null);
+            U.Call(spawner, "ResolveNetworkManager");
+            Assert.AreSame(manager, U.Get(spawner, "networkManager"));
+            U.Call(spawner, "SubscribeEvents");
+            Assert.AreSame(manager, U.Get(spawner, "subscribedManager"));
+            U.Call(spawner, "SubscribeEvents");
+            U.Call(spawner, "OnDisable");
+            Assert.IsNull(U.Get(spawner, "subscribedManager"));
+
+            U.Set(spawner, "networkManager", manager);
+            LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Chưa gán Enemy Prefab"));
+            U.Call(spawner, "OnServerStarted");
+
+            U.Set(spawner, "enemyPrefab", incompletePrefab);
+            LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Prefab thiếu ZimboOnlineEnemyBridge"));
+            U.Call(spawner, "SpawnEnemyOnServer");
+
+            U.Set(spawner, "enemyPrefab", completePrefab);
+            U.Set(spawner, "spawnPoint", spawnPointRoot.transform);
+            LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Không tìm thấy NavMesh gần vị trí Spawn"));
+            U.Call(spawner, "SpawnEnemyOnServer");
+
+            U.Set(spawner, "spawnPoint", null);
+            root.transform.position = new Vector3(-100000f, 0f, -100000f);
+            LogAssert.Expect(LogType.Error,
+                new System.Text.RegularExpressions.Regex("Không tìm thấy NavMesh gần vị trí Spawn"));
+            U.Call(spawner, "SpawnEnemyOnServer");
+
+            U.Set(spawner, "spawnedEnemy", retainedNetworkObject);
+            U.Call(spawner, "SpawnEnemyOnServer");
+            Assert.AreSame(retainedNetworkObject, U.Get(spawner, "spawnedEnemy"),
+                "One spawner must not duplicate an existing enemy reference.");
+            U.Call(spawner, "OnServerStopped", false);
+            Assert.IsNull(U.Get(spawner, "spawnedEnemy"));
+            yield return null;
+            Assert.IsTrue(retainedRoot == null,
+                "An unspawned NetworkObject reference should be cleaned up on server stop.");
+        }
+        finally
+        {
+            if (root)
+                UnityEngine.Object.DestroyImmediate(root);
+            if (incompleteRoot)
+                UnityEngine.Object.DestroyImmediate(incompleteRoot);
+            if (completeRoot)
+                UnityEngine.Object.DestroyImmediate(completeRoot);
+            if (spawnPointRoot)
+                UnityEngine.Object.DestroyImmediate(spawnPointRoot);
+            if (retainedRoot)
+                UnityEngine.Object.DestroyImmediate(retainedRoot);
+        }
+    }
+
 }
 
 
