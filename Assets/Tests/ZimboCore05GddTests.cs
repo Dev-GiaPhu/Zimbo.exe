@@ -2019,7 +2019,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     {
         Type bootstrap = U.GameType("ZimboNetcodeBootstrap");
         Assert.IsTrue((bool)U.Call(bootstrap, "IsValidProfile", "Player_123"));
+        Assert.IsTrue((bool)U.Call(bootstrap, "IsValidPlayerProfile", "Player_123"));
         Assert.IsFalse((bool)U.Call(bootstrap, "IsValidProfile", ""));
+        Assert.IsFalse((bool)U.Call(bootstrap, "IsValidPlayerProfile", ""));
         Assert.IsFalse((bool)U.Call(bootstrap, "IsValidProfile", new string('x', 33)));
         Assert.IsFalse((bool)U.Call(bootstrap, "IsValidProfile", "player name"));
         Assert.IsFalse((bool)U.Call(bootstrap, "IsValidProfile", "player!"));
