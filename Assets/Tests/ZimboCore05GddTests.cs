@@ -5519,9 +5519,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(enemy, "stuckSeconds", 0f);
             root.transform.position = start;
             U.Set(enemy, "crossing", true);
+            U.Set(enemy, "movementSpeed", 3f);
             U.Call(dormancy, "AdvanceCrossing", enemy, 0.1f);
             Assert.IsFalse((bool)U.Get(enemy, "crossing"),
-                "A crossing must advance past a route node already reached by its CharacterController.");
+                "Reaching the next route node must advance the cursor and complete this one-node crossing.");
 
             U.Call(dormancy, "AdvanceCrossing", enemy, 0f);
             Assert.IsFalse((bool)U.Get(enemy, "crossing"));
