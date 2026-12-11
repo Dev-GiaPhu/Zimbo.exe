@@ -16,9 +16,10 @@ public static class ZimboDebugOverlay
         {
             Keyboard keyboard = Keyboard.current;
 
-            if (keyboard != null &&
-                keyboard.f3Key.wasPressedThisFrame &&
-                toggledFrame != Time.frameCount)
+            bool f3Pressed = keyboard != null &&
+                keyboard.f3Key.wasPressedThisFrame;
+
+            if (ShouldToggle(f3Pressed, Time.frameCount, toggledFrame))
             {
                 toggledFrame = Time.frameCount;
                 visible = !visible;
@@ -26,6 +27,14 @@ public static class ZimboDebugOverlay
 
             return visible;
         }
+    }
+
+    private static bool ShouldToggle(
+        bool f3Pressed,
+        int currentFrame,
+        int lastToggledFrame)
+    {
+        return f3Pressed && currentFrame != lastToggledFrame;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

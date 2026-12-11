@@ -384,6 +384,11 @@ public static class ZimboAutoTestUtil
             if (instance && (bool)Get(instance, "IsInitialized"))
             {
                 WorldTime = instance;
+                // Wait for the rest of the Host world to finish its first
+                // frame: player placement, chunk loading, and server stores
+                // are initialized independently from the world clock.
+                yield return null;
+                yield return null;
                 yield break;
             }
 

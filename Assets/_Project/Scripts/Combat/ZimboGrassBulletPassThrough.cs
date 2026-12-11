@@ -276,6 +276,9 @@ internal sealed class ZimboGrassLeafPool : MonoBehaviour
     private ParticleSystem Acquire(
         ParticleSystem prefab)
     {
+        if (!prefab)
+            return null;
+
         if (inactive.TryGetValue(
             prefab,
             out Queue<ParticleSystem> pool))

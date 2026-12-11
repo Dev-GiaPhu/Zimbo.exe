@@ -134,11 +134,18 @@ public static class ZimboPlayerSettings
     private static string EditorCloneSuffix()
     {
 #if UNITY_EDITOR
-        string path = Application.dataPath.Replace('\\', '/');
+        return EditorCloneSuffixForPath(Application.dataPath);
+#else
+        return string.Empty;
+#endif
+    }
 
-        bool isClone =
-            path.Contains("_clone") ||
-            path.Contains("/Library/VP/");
+#if UNITY_EDITOR
+    private static string EditorCloneSuffixForPath(string dataPath)
+    {
+        string path = (dataPath ?? string.Empty).Replace('\\', '/');
+
+        bool isClone = path.Contains("_clone") || path.Contains("/Library/VP/");
 
         if (!isClone)
             return string.Empty;
@@ -150,10 +157,8 @@ public static class ZimboPlayerSettings
             hash = (hash ^ c) * 16777619;
 
         return "-" + (hash % 0xFFFFFF).ToString("x6");
-#else
-        return string.Empty;
-#endif
     }
+#endif
 
     private static void SaveString(string key, string value)
     {

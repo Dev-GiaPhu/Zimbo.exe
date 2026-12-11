@@ -110,8 +110,10 @@ public sealed class ZimboWorldItemQuantityView : MonoBehaviour
         // Client và NGO Host hiển thị bình thường.
         // Dedicated Server chỉ hiển thị trong Editor
         // nếu SpriteRenderer hiện tại đang được bật.
-        if (!worldItem.IsClient &&
-            !(Application.isEditor && worldItem.IsServer))
+        if (!ShouldShowQuantity(
+            worldItem.IsClient,
+            worldItem.IsServer,
+            Application.isEditor))
         {
             HideQuantity();
             return;
@@ -135,6 +137,14 @@ public sealed class ZimboWorldItemQuantityView : MonoBehaviour
 
         if (!quantityText.enabled)
             quantityText.enabled = true;
+    }
+
+    private static bool ShouldShowQuantity(
+        bool isClient,
+        bool isServer,
+        bool isEditor)
+    {
+        return isClient || (isEditor && isServer);
     }
 
     /// <summary>

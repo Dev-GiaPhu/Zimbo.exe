@@ -402,6 +402,7 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
 
         prompt.root = rootRect;
         prompt.group = rootGo.GetComponent<CanvasGroup>();
+        prompt.group.alpha = 0f;
         prompt.group.blocksRaycasts = false;
         prompt.group.interactable = false;
         prompt.keyText = key;
