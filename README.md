@@ -311,7 +311,7 @@ Zimbo.exe **miễn phí** và **công khai mã nguồn** để học tập, nghi
 | ❌ | Không được nhận là sản phẩm của mình hoặc xóa thông tin tác giả |
 
 > ⚠️ Các tài nguyên bên thứ ba đi kèm (asset pack, font, âm thanh, package Unity) thuộc giấy phép gốc của chúng, không nằm trong giấy phép này.
-> Muốn sử dụng ngoài phạm vi trên, vui lòng liên hệ tác giả qua [Facebook]([https://github.com/Dev-GiaPhu](https://www.facebook.com/JemNaNa)).
+> Muốn sử dụng ngoài phạm vi trên, vui lòng liên hệ tác giả qua [Facebook](https://www.facebook.com/JemNaNa).
 
 ---
 
