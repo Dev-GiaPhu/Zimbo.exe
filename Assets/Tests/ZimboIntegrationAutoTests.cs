@@ -293,31 +293,22 @@ public class ZimboIntegrationAutoTests : ZimboPlayModeTestBase
         Assert.IsFalse((bool)U.Get(U.Bindings, "GameplayInputBlocked"));
     }
 
-    // INT-AT09: Spawner dùng ngày World để mở khóa Zimbo Big
+    // INT-AT09: Tất cả loại Zimbo cơ bản được mở khóa từ ngày đầu.
     [Test]
-    public void INT_AT09_Spawner_ZimboBig_ChiXuatHienTuNgay10()
+    public void INT_AT09_Spawner_AllZimbos_AppearFromDayOne()
     {
         Component spawner = U.CreateSpawner(
             createdObjects,
-            "Zimbo_Small", 0, 70f,
-            "Zimbo_Big", 10, 20f,
-            "Zimbo_Axe", 25, 10f
+            "Zimbo_Small", 1, 70f,
+            "Zimbo_Big", 1, 20f,
+            "Zimbo_Axe", 1, 10f
         );
 
-        Dictionary<string, int> day9 = U.SampleEnemyTypes(spawner, 9, 300);
+        Dictionary<string, int> dayOne = U.SampleEnemyTypes(spawner, 1, 600);
 
-        Assert.AreEqual(0, U.CountOf(day9, "Zimbo_Big"), "Zimbo Big xuất hiện trước ngày 10.");
-        Assert.AreEqual(0, U.CountOf(day9, "Zimbo_Axe"), "Zimbo Axe xuất hiện trước ngày 25.");
-        Assert.AreEqual(300, U.CountOf(day9, "Zimbo_Small"));
-
-        Dictionary<string, int> day10 = U.SampleEnemyTypes(spawner, 10, 300);
-
-        Assert.Greater(U.CountOf(day10, "Zimbo_Big"), 0, "Ngày 10 chưa có Zimbo Big.");
-        Assert.AreEqual(0, U.CountOf(day10, "Zimbo_Axe"));
-
-        Dictionary<string, int> day25 = U.SampleEnemyTypes(spawner, 25, 600);
-
-        Assert.Greater(U.CountOf(day25, "Zimbo_Axe"), 0, "Ngày 25 chưa có Zimbo Axe.");
+        Assert.Greater(U.CountOf(dayOne, "Zimbo_Small"), 0);
+        Assert.Greater(U.CountOf(dayOne, "Zimbo_Big"), 0);
+        Assert.Greater(U.CountOf(dayOne, "Zimbo_Axe"), 0);
     }
 
     // INT-AT10: World Time lưu rồi tải lại đúng ngày giờ và ngày Blood Moon

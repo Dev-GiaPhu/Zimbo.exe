@@ -77,62 +77,11 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button inviteButton;
     [SerializeField] private Button saveButton;
+    [SerializeField] private Button friendlyFireButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button soundButton;
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private Button quitButton;
-
-    // ==================================================
-    // TỰ TẠO TRONG SCENE ONLINE
-    // ==================================================
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoCreate()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
-
-        TryCreateInScene();
-    }
-
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        TryCreateInScene();
-    }
-
-    private static void TryCreateInScene()
-    {
-#if UNITY_SERVER
-        // Dedicated Server Build không có màn hình.
-        return;
-#else
-        if (Application.isBatchMode ||
-            FindFirstObjectByType<ZimboPauseMenu>() ||
-            !FindFirstObjectByType<ZimboNetcodeBootstrap>())
-        {
-            return;
-        }
-
-        GameObject prefab = Resources.Load<GameObject>(ResourcesPath);
-
-        if (prefab)
-        {
-            Instantiate(prefab).name = "PF_ZimboPauseMenu";
-            return;
-        }
-
-        // Dự phòng khi chưa tạo prefab: dựng UI lúc chạy.
-        Debug.LogWarning(
-            "[Zimbo Menu] Thiếu Resources/" + ResourcesPath +
-            ". Chạy Tools/Zimbo/Menu/Tạo Menu (Scene + Prefab)."
-        );
-
-        GameObject host = new GameObject("ZimboPauseMenu (Runtime)");
-        ZimboPauseMenu menu = host.AddComponent<ZimboPauseMenu>();
-        menu.Build(new ZimboMenuUIBuilder(null));
-        menu.Initialize();
-#endif
-    }
 
     // ==================================================
     // TRẠNG THÁI
@@ -192,16 +141,10 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         resumeButton.onClick.AddListener(() => ShowPause(false));
         inviteButton.onClick.AddListener(OnInviteClicked);
         saveButton.onClick.AddListener(OnSaveClicked);
+        if (friendlyFireButton)
+            friendlyFireButton.onClick.AddListener(OnFriendlyFireClicked);
         settingsButton.onClick.AddListener(OpenSettings);
 
-        if (soundButton)
-        {
-            // Thay nút Sound cũ bằng 2 nút Music / Sound (dùng chung giá trị với menu chính).
-            int index = soundButton.transform.GetSiblingIndex();
-            ZimboAudioSettingsUI.Create(soundButton, ZimboAudioSettingsUI.Channel.Music, index);
-            ZimboAudioSettingsUI.Create(soundButton, ZimboAudioSettingsUI.Channel.Sound, index + 1);
-            soundButton.gameObject.SetActive(false);
-        }
         mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         quitButton.onClick.AddListener(OnQuitClicked);
 
@@ -572,6 +515,11 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
         inviteButton.gameObject.SetActive(isHost);
         saveButton.gameObject.SetActive(isServer);
+        if (friendlyFireButton)
+        {
+            friendlyFireButton.gameObject.SetActive(isHost);
+            RefreshFriendlyFireLabel();
+        }
 
         ZimboMenuUIBuilder.SetButtonLabel(
             mainMenuButton,
@@ -603,6 +551,35 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         pauseScreen.SetActive(false);
         settingsPanel.Open();
         dimImage.enabled = true;
+    }
+
+    private void OnFriendlyFireClicked()
+    {
+        NetworkManager network = Network;
+        if (!network || !network.IsHost)
+            return;
+
+        bool next = !ZimboOnlinePlayerBuilder.FriendlyFireEnabled;
+        if (!ZimboOnlinePlayerBuilder.SetHostFriendlyFire(next))
+        {
+            pauseStatusText.text = "Could not update the room setting.";
+            return;
+        }
+
+        RefreshFriendlyFireLabel();
+        pauseStatusText.text = next
+            ? "Players can damage each other."
+            : "Player damage is disabled between teammates.";
+        ZimboSfx.PlayUi(ZimboSfx.Kind.Coin);
+    }
+
+    private void RefreshFriendlyFireLabel()
+    {
+        if (friendlyFireButton)
+            ZimboMenuUIBuilder.SetButtonLabel(
+                friendlyFireButton,
+                "Friendly Fire: " + (ZimboOnlinePlayerBuilder.FriendlyFireEnabled ? "ON" : "OFF")
+            );
     }
 
     private void ShowNotice(string title, string message)
@@ -833,8 +810,12 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         resumeButton = ui.CreateButton(pause, "Back to Game", width);
         inviteButton = ui.CreateButton(pause, "Invite Friends", width);
         saveButton = ui.CreateButton(pause, "Save World", width);
+        friendlyFireButton = ui.CreateButton(pause, "Friendly Fire: OFF", width);
         settingsButton = ui.CreateButton(pause, "Controls", width);
-        soundButton = ui.CreateButton(pause, "Sound: 80%", width);
+        Button musicButton = ui.CreateButton(pause, "Music: 80%", width);
+        Button effectsButton = ui.CreateButton(pause, "Sound Effects: 80%", width);
+        ZimboAudioSettingsUI.Author(musicButton, ZimboAudioSettingsUI.Channel.Music);
+        ZimboAudioSettingsUI.Author(effectsButton, ZimboAudioSettingsUI.Channel.Sound);
         mainMenuButton = ui.CreateButton(pause, "Save & Quit to Title", width);
         quitButton = ui.CreateButton(pause, "Quit Game", width);
 

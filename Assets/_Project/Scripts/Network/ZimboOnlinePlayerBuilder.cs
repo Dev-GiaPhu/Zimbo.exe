@@ -21,6 +21,46 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 {
     public static ZimboOnlinePlayerBuilder Local { get; private set; }
 
+    private readonly NetworkVariable<bool> hostFriendlyFire =
+        new NetworkVariable<bool>(
+            false,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
+    /// <summary>Friendly fire setting replicated from the host's player object.</summary>
+    public static bool FriendlyFireEnabled
+    {
+        get
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (!manager || !manager.IsListening ||
+                !manager.ConnectedClients.TryGetValue(NetworkManager.ServerClientId, out NetworkClient hostClient) ||
+                !hostClient.PlayerObject)
+                return false;
+
+            ZimboOnlinePlayerBuilder host = hostClient.PlayerObject.GetComponent<ZimboOnlinePlayerBuilder>();
+            return host && host.hostFriendlyFire.Value;
+        }
+    }
+
+    /// <summary>Only the host's owned player object may change this server setting.</summary>
+    public static bool SetHostFriendlyFire(bool enabled)
+    {
+        NetworkManager manager = NetworkManager.Singleton;
+        if (!manager || !manager.IsHost ||
+            !manager.ConnectedClients.TryGetValue(NetworkManager.ServerClientId, out NetworkClient hostClient) ||
+            !hostClient.PlayerObject)
+            return false;
+
+        ZimboOnlinePlayerBuilder host = hostClient.PlayerObject.GetComponent<ZimboOnlinePlayerBuilder>();
+        if (!host || !host.IsServer || !host.IsOwner || !host.IsSpawned)
+            return false;
+
+        host.hostFriendlyFire.Value = enabled;
+        return true;
+    }
+
     /// <summary>Máy này đang ở chế độ Xây (khóa bắn/nạp đạn).</summary>
     public static bool LocalBuildModeActive { get; private set; }
 
@@ -36,6 +76,9 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
     private ZimboOnlineInventory inventory;
     private bool buildMode;
+    private Vector3 sleepBedPosition;
+    private Quaternion sleepBedRotation;
+    private bool hasSleepBed;
     private int selectedPiece;
     private int rotation;
     private GameObject ghost;
@@ -398,6 +441,89 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
         bool ok = store.TrySleepServer(this, bedId, out string message);
         FeedbackRpc(ok, message ?? "Could not sleep");
+    }
+
+    public void BeginSleepServer(Vector3 bedPosition, Quaternion bedRotation)
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        sleepBedPosition = bedPosition;
+        sleepBedRotation = bedRotation;
+        hasSleepBed = true;
+
+        CharacterController controller = GetComponent<CharacterController>();
+        ZimboOnlinePlayerMotor motor = GetComponent<ZimboOnlinePlayerMotor>();
+        if (controller)
+            controller.enabled = false;
+        transform.SetPositionAndRotation(bedPosition + Vector3.up * 0.43f, bedRotation);
+        if (controller)
+            controller.enabled = true;
+        if (motor)
+            motor.SetSleepingServer(true);
+        SleepVisualClientRpc(true);
+    }
+
+    public void EndSleepServer(Vector3 exitPosition, Quaternion bedRotation)
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+
+        hasSleepBed = false;
+
+        CharacterController controller = GetComponent<CharacterController>();
+        ZimboOnlinePlayerMotor motor = GetComponent<ZimboOnlinePlayerMotor>();
+        if (controller)
+            controller.enabled = false;
+        transform.SetPositionAndRotation(exitPosition + Vector3.up * 0.03f, bedRotation);
+        if (controller)
+            controller.enabled = true;
+        if (motor)
+            motor.SetSleepingServer(false);
+        SleepVisualClientRpc(false);
+    }
+
+    public bool WakeFromSleepServer()
+    {
+        if (!IsServer || !IsSpawned || !hasSleepBed)
+            return false;
+
+        Vector3 exitPosition = sleepBedPosition + sleepBedRotation * Vector3.forward * 1.2f;
+        EndSleepServer(exitPosition, sleepBedRotation);
+        return true;
+    }
+
+    public void BroadcastSleepStatusServer(string message)
+    {
+        if (IsServer && IsSpawned)
+            SleepStatusClientRpc(message ?? string.Empty);
+    }
+
+    [ClientRpc]
+    private void SleepVisualClientRpc(bool sleeping)
+    {
+        ZimboPlayerMovement movement = GetComponent<ZimboPlayerMovement>();
+        if (movement)
+            movement.SetSleepingVisual(sleeping);
+        if (IsOwner)
+        {
+            ZimboSleepTransition screen = ZimboSleepTransition.FindInScene();
+            if (!screen)
+                return;
+            if (sleeping)
+                screen.Begin();
+            else
+                screen.End();
+        }
+    }
+
+    [ClientRpc]
+    private void SleepStatusClientRpc(string message)
+    {
+        ZimboSleepTransition screen = UnityEngine.Object.FindFirstObjectByType<ZimboSleepTransition>(
+            FindObjectsInactive.Include);
+        if (screen)
+            screen.ShowStatus(message);
     }
 
     [Rpc(SendTo.Server)]

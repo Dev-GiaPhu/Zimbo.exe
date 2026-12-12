@@ -37,6 +37,26 @@ public sealed class ZimboMenuTransition : MonoBehaviour
     private float time;
     private bool playing;
 
+    /// <summary>Chuẩn bị các thành phần hiệu ứng khi dựng prefab trong Editor.</summary>
+    public static void Author(GameObject screen)
+    {
+        if (!screen)
+            return;
+
+        if (!screen.GetComponent<CanvasGroup>())
+            screen.AddComponent<CanvasGroup>();
+        if (!screen.GetComponent<ZimboMenuTransition>())
+            screen.AddComponent<ZimboMenuTransition>();
+
+        foreach (Button button in screen.GetComponentsInChildren<Button>(true))
+        {
+            if (button.GetComponentInParent<ScrollRect>(true))
+                continue;
+            if (!button.GetComponent<CanvasGroup>())
+                button.gameObject.AddComponent<CanvasGroup>();
+        }
+    }
+
     private void Capture()
     {
         if (captured)
@@ -47,7 +67,11 @@ public sealed class ZimboMenuTransition : MonoBehaviour
         group = GetComponent<CanvasGroup>();
 
         if (!group)
-            group = gameObject.AddComponent<CanvasGroup>();
+        {
+            Debug.LogError("[Zimbo Menu] Screen thiếu CanvasGroup đã author trong prefab.", this);
+            enabled = false;
+            return;
+        }
 
         if (rect)
             basePosition = rect.anchoredPosition;
@@ -67,7 +91,7 @@ public sealed class ZimboMenuTransition : MonoBehaviour
             CanvasGroup buttonGroup = button.GetComponent<CanvasGroup>();
 
             if (!buttonGroup)
-                buttonGroup = button.gameObject.AddComponent<CanvasGroup>();
+                continue;
 
             items.Add(new Item
             {

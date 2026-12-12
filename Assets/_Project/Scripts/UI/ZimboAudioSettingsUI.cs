@@ -18,27 +18,20 @@ public sealed class ZimboAudioSettingsUI : MonoBehaviour, IPointerClickHandler
 
     private static readonly float[] Steps = { 0f, 0.1f, 0.25f, 0.4f, 0.55f, 0.7f, 0.85f, 1f };
 
-    private Channel channel;
-    private Button button;
+    [SerializeField] private Channel channel;
+    [SerializeField] private Button button;
 
-    /// <summary>Tạo nút âm lượng bằng cách nhân bản nút mẫu, đặt ngay trước siblingIndex.</summary>
-    public static Button Create(Button template, Channel channel, int siblingIndex)
+    /// <summary>Gắn component trong lúc dựng prefab/Scene ở Editor.</summary>
+    public static void Author(Button target, Channel targetChannel)
     {
-        if (!template)
-            return null;
+        if (!target)
+            return;
 
-        Button clone = Instantiate(template, template.transform.parent);
-        clone.name = "Button_" + channel + "Volume";
-        clone.onClick.RemoveAllListeners();
-        clone.transform.SetSiblingIndex(siblingIndex);
-        clone.gameObject.SetActive(true);
-
-        ZimboAudioSettingsUI view = clone.gameObject.AddComponent<ZimboAudioSettingsUI>();
-        view.channel = channel;
-        view.button = clone;
-        clone.onClick.AddListener(() => view.Step(1));
-        view.Refresh();
-        return clone;
+        ZimboAudioSettingsUI view = target.GetComponent<ZimboAudioSettingsUI>();
+        if (!view)
+            view = target.gameObject.AddComponent<ZimboAudioSettingsUI>();
+        view.channel = targetChannel;
+        view.button = target;
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -50,6 +43,13 @@ public sealed class ZimboAudioSettingsUI : MonoBehaviour, IPointerClickHandler
     private void OnEnable()
     {
         Refresh();
+    }
+
+    private void Awake()
+    {
+        if (!button)
+            button = GetComponent<Button>();
+        button.onClick.AddListener(() => Step(1));
     }
 
     private float Value

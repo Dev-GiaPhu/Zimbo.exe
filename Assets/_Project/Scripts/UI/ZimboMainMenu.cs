@@ -162,23 +162,8 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
         worldItemTemplate.gameObject.SetActive(false);
 
-        ZimboMenuUIBuilder.SetButtonLabel(playButton, "Offline");
-        ZimboMenuUIBuilder.SetButtonLabel(multiplayerButton, "Online");
-
-        // Âm lượng Nhạc / Hiệu ứng trong Settings (cùng giá trị với menu tạm dừng).
-        if (controlsButton)
-        {
-            int index = controlsButton.transform.GetSiblingIndex();
-            ZimboAudioSettingsUI.Create(controlsButton, ZimboAudioSettingsUI.Channel.Music, index);
-            ZimboAudioSettingsUI.Create(controlsButton, ZimboAudioSettingsUI.Channel.Sound, index + 1);
-        }
-
-        // Chuyển cảnh mượt cho từng màn hình (mờ vào, trượt lên, nút xuất hiện so le).
-        foreach (GameObject screen in new[] { titleScreen, worldsScreen, multiplayerScreen, settingsScreen, loadingScreen })
-        {
-            if (screen && !screen.GetComponent<ZimboMenuTransition>())
-                screen.AddComponent<ZimboMenuTransition>();
-        }
+        ZimboMenuUIBuilder.SetButtonLabel(playButton, "Play");
+        ZimboMenuUIBuilder.SetButtonLabel(multiplayerButton, "Play With Friends");
 
         // Chữ trên nút luôn vừa khung ở mọi độ phân giải (tự co, không bị cắt).
         foreach (Button button in new[]
@@ -705,6 +690,9 @@ public sealed class ZimboMainMenu : MonoBehaviour
         BuildSettingsScreen(ui, canvas);
         BuildLoadingScreen(ui, canvas);
 
+        foreach (GameObject screen in new[] { titleScreen, worldsScreen, multiplayerScreen, settingsScreen, loadingScreen })
+            ZimboMenuTransition.Author(screen);
+
         controlsPanel = ZimboKeyBindingPanel.Build(ui, canvas);
         dialog = ZimboMenuDialog.Build(ui, canvas);
         controlsPanel.SetDialog(dialog);
@@ -756,8 +744,8 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
         ui.CreateSpacer(column, 48f);
 
-        playButton = ui.CreateButton(column, "Offline", style.mainButtonWidth);
-        multiplayerButton = ui.CreateButton(column, "Online", style.mainButtonWidth);
+        playButton = ui.CreateButton(column, "Play", style.mainButtonWidth);
+        multiplayerButton = ui.CreateButton(column, "Play With Friends", style.mainButtonWidth);
         settingsButton = ui.CreateButton(column, "Settings", style.mainButtonWidth);
         quitButton = ui.CreateButton(column, "Quit Game", style.mainButtonWidth);
 
@@ -895,6 +883,10 @@ public sealed class ZimboMainMenu : MonoBehaviour
         ui.CreateSpacer(panel, 8f);
 
         controlsButton = ui.CreateButton(panel, "Controls...", 560f);
+        Button musicButton = ui.CreateButton(panel, "Music: 80%", 560f);
+        Button effectsButton = ui.CreateButton(panel, "Sound Effects: 80%", 560f);
+        ZimboAudioSettingsUI.Author(musicButton, ZimboAudioSettingsUI.Channel.Music);
+        ZimboAudioSettingsUI.Author(effectsButton, ZimboAudioSettingsUI.Channel.Sound);
         settingsBackButton = ui.CreateButton(panel, "Done", 560f);
 
         settingsStatusText = ui.CreateNote(panel, string.Empty, style.smallFontSize * 1.4f, true);

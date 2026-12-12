@@ -90,6 +90,8 @@ public class ZimboBatWaveAttack : MonoBehaviour
     )]
     [SerializeField]
     private ZimboPlayerMovement playerMovement;
+    private ZimboOnlinePlayerProgression progression;
+    private ZimboOnlineWeaponCombat onlineWeaponCombat;
 
     [Tooltip(
         "BAT WAVE PREFAB\n\n" +
@@ -208,7 +210,7 @@ public class ZimboBatWaveAttack : MonoBehaviour
         "Không giới hạn ô nhập Inspector."
     )]
     [SerializeField]
-    private float arcAngle = 110f;
+    private float arcAngle = 60f;
 
     [Tooltip(
         "WAVE WIDTH (UNITY UNIT)\n\n" +
@@ -627,7 +629,8 @@ public class ZimboBatWaveAttack : MonoBehaviour
         Mathf.Max(0f, Mathf.Min(minRange, maxRange));
 
     private float FarRange =>
-        Mathf.Max(0f, Mathf.Max(minRange, maxRange));
+        Mathf.Max(0f, Mathf.Max(minRange, maxRange)) *
+        (progression ? progression.MeleeRangeMultiplier : 1f);
 
     private float EffectiveWidth =>
         Mathf.Max(0.0001f, waveWidth);
@@ -741,6 +744,11 @@ public class ZimboBatWaveAttack : MonoBehaviour
             playerMovement =
                 GetComponentInParent<ZimboPlayerMovement>();
         }
+
+        progression =
+            GetComponentInParent<ZimboOnlinePlayerProgression>();
+        onlineWeaponCombat =
+            GetComponentInParent<ZimboOnlineWeaponCombat>();
 
         playerRoot = playerMovement
             ? playerMovement.transform.root
@@ -1874,7 +1882,10 @@ public class ZimboBatWaveAttack : MonoBehaviour
             if (isEnemy && enableWaveDamage)
             {
                 health.TakeDamage(
-                    wave.weapon.meleeDamage,
+                    wave.weapon.meleeDamage *
+                    (onlineWeaponCombat
+                        ? onlineWeaponCombat.DamageMultiplier
+                        : 1f),
                     direction,
                     wave.weapon.knockbackForce,
                     wave.weapon.ResolveDeathVariant()

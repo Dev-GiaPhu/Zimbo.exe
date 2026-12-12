@@ -23,7 +23,10 @@ public enum ZimboUpgradeStat
     XpGain = 9,
     CoinGain = 10,
     DashCooldown = 11,
-    DashPower = 12
+    DashPower = 12,
+    Accuracy = 13,
+    ExtraProjectiles = 14,
+    MeleeRange = 15
 }
 
 /// <summary>
@@ -77,7 +80,8 @@ public sealed class ZimboUpgradeCard
 
     public string FormatDescription()
     {
-        float shown = stat == ZimboUpgradeStat.HealthRegen
+        float shown = stat == ZimboUpgradeStat.HealthRegen ||
+                      stat == ZimboUpgradeStat.ExtraProjectiles
             ? valuePerStack
             : valuePerStack * 100f;
 
@@ -170,7 +174,10 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         new ZimboUpgradeCard("combat_drills", "Combat Drills", "+{0}% fire rate", ZimboUpgradeStat.FireRate, 0.08f, 5, 6, new Color(1f, 0.78f, 0.38f)),
         new ZimboUpgradeCard("quick_hands", "Quick Hands", "+{0}% reload speed", ZimboUpgradeStat.ReloadSpeed, 0.1f, 5, 6, new Color(0.95f, 0.88f, 0.48f)),
         new ZimboUpgradeCard("parkour_training", "Parkour Training", "+{0}% move speed", ZimboUpgradeStat.MoveSpeed, 0.05f, 5, 5, new Color(0.45f, 0.9f, 1f)),
-        new ZimboUpgradeCard("field_medic", "Field Medic", "Regenerate {0} HP/s", ZimboUpgradeStat.HealthRegen, 0.2f, 5, 5, new Color(0.45f, 1f, 0.65f))
+        new ZimboUpgradeCard("field_medic", "Field Medic", "Regenerate {0} HP/s", ZimboUpgradeStat.HealthRegen, 0.2f, 5, 5, new Color(0.45f, 1f, 0.65f)),
+        new ZimboUpgradeCard("precision", "Steady Aim", "-{0}% bullet spread", ZimboUpgradeStat.Accuracy, 0.15f, 5, 7, new Color(0.55f, 0.85f, 1f)),
+        new ZimboUpgradeCard("extra_rounds", "Extra Rounds", "+{0} projectile per shot", ZimboUpgradeStat.ExtraProjectiles, 1f, 2, 4, new Color(1f, 0.72f, 0.3f)),
+        new ZimboUpgradeCard("bat_reach", "Long Reach", "+{0}% bat attack range", ZimboUpgradeStat.MeleeRange, 0.12f, 5, 6, new Color(0.7f, 0.95f, 0.65f))
     };
 
     private readonly NetworkVariable<int> syncedLevel = new NetworkVariable<int>(1);
@@ -220,6 +227,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     public float CoinMultiplier { get; private set; } = 1f;
     public float DashCooldownMultiplier { get; private set; } = 1f;
     public float DashPowerMultiplier { get; private set; } = 1f;
+    public float MeleeRangeMultiplier { get; private set; } = 1f;
 
     public int CardIndexOf(string cardId)
     {
@@ -635,6 +643,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     {
         float damage = 0f, rate = 0f, reload = 0f, move = 0f, hp = 0f, regen = 0f, magnet = 0f, drain = 0f;
         float armor = 0f, xpGain = 0f, coinGain = 0f, dashCooldown = 0f, dashPower = 0f;
+        float accuracy = 0f, extraProjectiles = 0f, meleeRange = 0f;
         StringBuilder builder = new StringBuilder();
 
         for (int i = 0; i < cards.Count; i++)
@@ -661,6 +670,9 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
                 case ZimboUpgradeStat.CoinGain: coinGain += value; break;
                 case ZimboUpgradeStat.DashCooldown: dashCooldown += value; break;
                 case ZimboUpgradeStat.DashPower: dashPower += value; break;
+                case ZimboUpgradeStat.Accuracy: accuracy += value; break;
+                case ZimboUpgradeStat.ExtraProjectiles: extraProjectiles += value; break;
+                case ZimboUpgradeStat.MeleeRange: meleeRange += value; break;
             }
         }
 
@@ -676,6 +688,8 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
             combat.DamageMultiplier = 1f + damage;
             combat.FireRateMultiplier = 1f + rate;
             combat.ReloadSpeedMultiplier = 1f + reload;
+            combat.SpreadMultiplier = Mathf.Clamp(1f - accuracy, 0.2f, 1f);
+            combat.ExtraProjectiles = Mathf.Clamp(Mathf.RoundToInt(extraProjectiles), 0, 6);
         }
 
         SpeedMultiplier = 1f + move;
@@ -686,6 +700,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         CoinMultiplier = 1f + coinGain;
         DashCooldownMultiplier = Mathf.Clamp(1f - dashCooldown, 0.35f, 1f);
         DashPowerMultiplier = 1f + dashPower;
+        MeleeRangeMultiplier = Mathf.Clamp(1f + meleeRange, 1f, 2.5f);
 
         // Giáp: giảm sát thương nhận vào, tối đa 50%.
         if (localHealth)

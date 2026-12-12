@@ -18,8 +18,16 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(680)]
-public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour
+public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour, IZimboWorldSaveParticipant
 {
+    [Serializable]
+    private sealed class StarterLootDocument
+    {
+        public int version = 1;
+        public bool pistolSpawned;
+        public bool ammoSpawned;
+    }
+
     private sealed class PendingPlacement
     {
         public Vector3 Requested;
@@ -204,6 +212,12 @@ public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour
 
     private readonly Collider[] overlapHits =
         new Collider[64];
+
+    private bool starterPistolSpawned;
+    private bool starterAmmoSpawned;
+    private bool saveRegistered;
+
+    public string SaveKey => "network.online-starter-loot";
 
     private void Awake()
     {
@@ -402,6 +416,8 @@ public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour
 
     private void LateUpdate()
     {
+        TryRegisterSave();
+
         if (!IsAuthoritativeWorld() ||
             pending.Count == 0)
         {
@@ -516,6 +532,8 @@ public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour
             // xác nhận từ Collider của Chunk thật.
             player.transform.position = grounded;
 
+            SpawnStarterLootOnce(grounded);
+
             ZimboOnlinePlayerHealth hp =
                 player.GetComponent<ZimboOnlinePlayerHealth>();
 
@@ -562,6 +580,74 @@ public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour
         {
             pending.Remove(completed[i]);
         }
+    }
+
+    private void TryRegisterSave()
+    {
+        if (saveRegistered)
+            return;
+
+        ResolveReferences();
+        if (worldSave && worldSave.IsReady)
+            saveRegistered = worldSave.Register(this);
+    }
+
+    private void SpawnStarterLootOnce(Vector3 playerPosition)
+    {
+        if ((starterPistolSpawned && starterAmmoSpawned) ||
+            !IsAuthoritativeWorld())
+            return;
+
+        ZimboOnlineWorldItemStore itemStore =
+            ZimboOnlineWorldItemStore.Instance;
+        if (!itemStore || !itemStore.WorldItemPrefab)
+            return;
+
+        Vector3 pistolPosition = playerPosition + new Vector3(-0.85f, 0.35f, 0.35f);
+        Vector3 ammoPosition = playerPosition + new Vector3(0.85f, 0.35f, 0.35f);
+
+        bool changed = false;
+        if (!starterPistolSpawned && ZimboWorldItem.SpawnServer(
+            itemStore.WorldItemPrefab,
+            "weapon.pistol", 1, pistolPosition, true))
+        {
+            starterPistolSpawned = true;
+            changed = true;
+        }
+
+        if (!starterAmmoSpawned && ZimboWorldItem.SpawnServer(
+            itemStore.WorldItemPrefab,
+            "ammo.box_blue", 1, ammoPosition, true))
+        {
+            starterAmmoSpawned = true;
+            changed = true;
+        }
+
+        if (changed)
+            worldSave.SaveNow();
+    }
+
+    public string CaptureWorldState()
+    {
+        return JsonUtility.ToJson(new StarterLootDocument
+        {
+            pistolSpawned = starterPistolSpawned,
+            ammoSpawned = starterAmmoSpawned
+        });
+    }
+
+    public void ApplyWorldState(string json)
+    {
+        StarterLootDocument document =
+            JsonUtility.FromJson<StarterLootDocument>(json);
+        starterPistolSpawned = document != null && document.pistolSpawned;
+        starterAmmoSpawned = document != null && document.ammoSpawned;
+    }
+
+    public void InitializeForNewWorld()
+    {
+        starterPistolSpawned = false;
+        starterAmmoSpawned = false;
     }
 
     /// <summary>

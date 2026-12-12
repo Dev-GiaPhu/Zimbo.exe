@@ -41,7 +41,6 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     [SerializeField] private TMP_Text reviveLabel;
     [SerializeField] private TMP_Text bloodMoonText;
     [SerializeField] private TMP_Text weatherText;
-    [SerializeField] private TMP_Text coordinateText;
     [SerializeField] private TMP_Text bloodMoonTag;
     [SerializeField] private Image moneyIcon;
     [SerializeField] private RectTransform ammoBullets;
@@ -120,24 +119,10 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         SetGroup(deathGroup, 0f);
         SetGroup(useGroup, 0f);
 
+        ConfigureDeathButtonsLayout();
+
         if (toastText)
             toastText.alpha = 0f;
-
-        if (!coordinateText)
-        {
-            GameObject coordinates = new GameObject("WorldCoordinates", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            coordinates.transform.SetParent(transform, false);
-            coordinateText = coordinates.GetComponent<TextMeshProUGUI>();
-            coordinateText.font = moneyText ? moneyText.font : TMP_Settings.defaultFontAsset;
-            coordinateText.fontSize = 18f;
-            coordinateText.color = new Color(0.75f, 0.82f, 0.78f, 0.9f);
-            coordinateText.alignment = TextAlignmentOptions.Left;
-            RectTransform coordinateRect = coordinateText.rectTransform;
-            coordinateRect.anchorMin = coordinateRect.anchorMax = new Vector2(0f, 1f);
-            coordinateRect.pivot = new Vector2(0f, 1f);
-            coordinateRect.sizeDelta = new Vector2(250f, 32f);
-            coordinateRect.anchoredPosition = new Vector2(46f, -238f);
-        }
 
         if (moneyGainText)
         {
@@ -227,11 +212,6 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         UpdateDeath(dt);
         UpdateWorldEvents(dt, pulse);
 
-        if (coordinateText)
-        {
-            Vector3 p = bound.transform.position;
-            coordinateText.text = $"X {Mathf.RoundToInt(p.x)}   Z {Mathf.RoundToInt(p.z)}";
-        }
     }
 
     private void UpdateBar(Image fill, RectTransform row, float value, Color color, float pulse)
@@ -722,15 +702,6 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         if (skin)
             hud.hungerColor = hud.thirstColor = Color.white;
 
-        // Tọa độ World để Player dễ tìm lại căn cứ.
-        hud.coordinateText = Label(ui, layerRect, "X 0   Z 0", style.smallFontSize * 0.72f, style.mutedTextColor, TextAlignmentOptions.Left);
-        hud.coordinateText.gameObject.name = "WorldCoordinates";
-        RectTransform coordinateRect = hud.coordinateText.rectTransform;
-        coordinateRect.anchorMin = coordinateRect.anchorMax = new Vector2(0f, 1f);
-        coordinateRect.pivot = new Vector2(0f, 1f);
-        coordinateRect.sizeDelta = new Vector2(250f, 32f);
-        coordinateRect.anchoredPosition = new Vector2(46f, -238f);
-
         // Tiền: góc trên trái.
         hud.moneyRoot = NewPanel(ui, skin, layerRect, "Money", new Vector2(0f, 1f), new Vector2(40f, -36f), new Vector2(250f, 76f), new Vector2(0f, 1f));
         hud.moneyIcon = NewImage("Coin", hud.moneyRoot, null, Color.white);
@@ -886,6 +857,81 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         return hud;
     }
+
+#if UNITY_EDITOR
+    /// <summary>Remove the duplicate coordinate label that used to be added under SurvivalHUD.</summary>
+    public bool RemoveDuplicateCoordinatesInSceneEditor()
+    {
+        Transform duplicate = transform.Find("WorldCoordinates");
+        if (!duplicate)
+            return false;
+
+        UnityEditor.Undo.DestroyObjectImmediate(duplicate.gameObject);
+        UnityEditor.EditorUtility.SetDirty(this);
+        return true;
+    }
+
+    /// <summary>Repairs saved death buttons whose RectTransforms were left at Unity's 100x100 default.</summary>
+    public bool EnsureDeathButtonsLayoutInSceneEditor()
+    {
+        bool changed = ConfigureDeathButtonsLayout();
+        if (changed)
+        {
+            UnityEditor.EditorUtility.SetDirty(this);
+            if (respawnButton)
+            {
+                UnityEditor.EditorUtility.SetDirty(respawnButton);
+                UnityEditor.EditorUtility.SetDirty(respawnButton.transform);
+            }
+            if (reviveButton)
+            {
+                UnityEditor.EditorUtility.SetDirty(reviveButton);
+                UnityEditor.EditorUtility.SetDirty(reviveButton.transform);
+            }
+        }
+        return changed;
+    }
+
+    private bool ConfigureDeathButtonsLayout()
+    {
+        bool changed = false;
+        changed |= ConfigureDeathButton(respawnButton, "Respawn", new Vector2(0f, -130f));
+        changed |= ConfigureDeathButton(reviveButton, "Revive Here", new Vector2(0f, -30f));
+        return changed;
+    }
+
+    private static bool ConfigureDeathButton(Button button, string name, Vector2 position)
+    {
+        if (!button)
+            return false;
+
+        RectTransform rect = button.transform as RectTransform;
+        bool changed = rect.sizeDelta != new Vector2(620f, 96f) || rect.anchoredPosition != position;
+        button.gameObject.name = "Button_" + name.Replace(" ", string.Empty);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(620f, 96f);
+        rect.anchoredPosition = position;
+
+        LayoutElement layout = button.GetComponent<LayoutElement>();
+        if (layout)
+        {
+            layout.minWidth = 620f;
+            layout.preferredWidth = 620f;
+            layout.minHeight = 96f;
+            layout.preferredHeight = 96f;
+        }
+
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label)
+        {
+            ZimboUIFit.FitLabel(label, 20f);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        return changed;
+    }
+#endif
 
     private static RectTransform BuildBar(
         ZimboMenuUIBuilder ui,

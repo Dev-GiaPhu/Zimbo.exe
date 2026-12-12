@@ -207,7 +207,7 @@ MonoBehaviour:
   travelTime: 0.2
   minRange: 0
   maxRange: 1.4
-  arcAngle: 360
+  arcAngle: 60
   waveWidth: 0.5
   originMode: 0
   customOrigin: {fileID: 2520938545849038435}

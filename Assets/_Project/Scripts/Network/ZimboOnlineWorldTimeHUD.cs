@@ -220,13 +220,6 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
     // Tọa độ có TextMeshPro riêng; không sửa text ngày hoặc thời gian.
     private void RefreshCoordinates()
     {
-        if (!coordinateText)
-        {
-            GameObject coordinates = GameObject.Find("WorldCoordinates");
-            if (coordinates)
-                coordinateText = coordinates.GetComponent<TMP_Text>();
-        }
-
         if (!localPlayer)
         {
             ZimboOnlinePlayerProgression online =
@@ -251,6 +244,19 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
         else
             SetText(coordinateText, "X --   Z --");
     }
+
+#if UNITY_EDITOR
+    /// <summary>Bind the already authored Scene label so gameplay never searches or creates UI by name.</summary>
+    public bool BindCoordinateTextInSceneEditor(TMP_Text target)
+    {
+        if (coordinateText || !target)
+            return false;
+
+        coordinateText = target;
+        UnityEditor.EditorUtility.SetDirty(this);
+        return true;
+    }
+#endif
 
     private static void SetText(
         TMP_Text target,

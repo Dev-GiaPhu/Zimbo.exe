@@ -702,6 +702,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsNotNull(firstRoot);
             Assert.AreEqual(1, firstRoot.GetComponentsInChildren<SpriteRenderer>(true).Length);
 
+            U.Set(movement, "nextDashAfterimageAt", Time.unscaledTime - 0.01f);
             U.Call(movement, "UpdateDashAfterimages", true);
             Assert.AreEqual(2, afterimages.Count,
                 "A dash interval should append another visual afterimage.");
@@ -821,6 +822,43 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             if (System.IO.Directory.Exists(directory))
                 System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    [Test]
+    public void CORE05_WorldSave_ClientModeLocksStorageWithoutTouchingActiveClocks()
+    {
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
+        GameObject root = new GameObject("World save client mode coverage");
+        root.SetActive(false);
+        Component save = root.AddComponent(saveType);
+        var clocks = UnityEngine.Object.FindObjectsByType(
+            U.GameType("ZimboWorldTime"), FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+        IList suspended = U.Get(save, "suspendedClocks") as IList;
+        foreach (UnityEngine.Object clock in clocks)
+            suspended.Add(clock);
+
+        try
+        {
+            U.Set(save, "onlineScene", false);
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Save] Không thể chuyển SaveSystem đã quản lý World thành Client. Hãy khởi động lại phiên.");
+            Assert.IsFalse((bool)U.Call(save, "PrepareNetworkClient"),
+                "Offline SaveSystem cannot become a network client.");
+
+            U.Set(save, "onlineScene", true);
+            Assert.IsTrue((bool)U.Call(save, "PrepareNetworkClient"));
+            Assert.IsTrue((bool)U.Get(save, "IsReadOnlyNetworkClient"));
+            Assert.IsFalse((bool)U.Get(save, "IsReady"));
+            Assert.IsFalse((bool)U.Get(save, "IsWaitingForNetworkRole"));
+            Assert.IsFalse((bool)U.Call(save, "CanAccessStorage"));
+
+            U.Call(save, "EnterReadOnlyNetworkClientMode");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
         }
     }
 
@@ -1586,6 +1624,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         try
         {
             Component bootstrap = root.AddComponent(bootstrapType);
+            Assert.AreEqual("Chưa kết nối.", U.Get(bootstrap, "Status"));
+            Assert.AreEqual("127.0.0.1", U.Get(bootstrap, "DefaultAddress"));
+            Assert.AreEqual((ushort)7777, U.Get(bootstrap, "DefaultPort"));
+            Assert.AreEqual("client-1", U.Get(bootstrap, "DefaultProfile"));
+            Assert.IsNull(U.Get(bootstrap, "Manager"));
+            Assert.IsFalse((bool)U.Get(bootstrap, "IsReconnectPending"));
             U.Set(bootstrap, "portInput", "0");
             object[] args = { null };
             Assert.IsFalse((bool)U.FindMethod(bootstrapType, "TryGetPort", 1).Invoke(bootstrap, args));
@@ -1619,10 +1663,48 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public IEnumerator CORE05_NetcodeBootstrap_RejectsInvalidDedicatedServerWorldId()
+    {
+        yield return U.LoadWorldTime();
+        Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        Type saveType = U.GameType("ZimboWorldSaveSystem");
+        Component save = U.Get(saveType, "Instance") as Component;
+        Assert.IsNotNull(save);
+        Assert.IsTrue((bool)U.Get(save, "IsReady"));
+        object originalWorldId = U.Get(save, "WorldId");
+        object originalSeed = U.Get(save, "WorldSeed");
+
+        GameObject root = new GameObject("Invalid dedicated server world ID");
+        root.SetActive(false);
+        try
+        {
+            Component bootstrap = root.AddComponent(bootstrapType);
+            U.Set(bootstrap, "worldIdInput", "not-a-guid");
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Netcode] Server World ID không hợp lệ.");
+            Assert.IsFalse((bool)U.Call(bootstrap, "ValidateWorldSaveForServer"));
+            Assert.AreEqual("Server World ID không hợp lệ.", U.Get(bootstrap, "status"));
+            Assert.AreEqual(originalWorldId, U.Get(save, "WorldId"),
+                "Invalid input must not change the current world's identity.");
+            Assert.AreEqual(originalSeed, U.Get(save, "WorldSeed"),
+                "Invalid input must not replace the current world seed.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
     [Test]
     public void CORE05_NetcodeBootstrap_MenuApisRejectInvalidConnectionInput()
     {
         Type bootstrapType = U.GameType("ZimboNetcodeBootstrap");
+        Assert.IsFalse((bool)U.Call(bootstrapType, "IsValidProfile", (string)null));
+        Assert.IsFalse((bool)U.Call(bootstrapType, "IsValidProfile", string.Empty));
+        Assert.IsFalse((bool)U.Call(bootstrapType, "IsValidProfile", new string('a', 33)));
+        Assert.IsFalse((bool)U.Call(bootstrapType, "IsValidProfile", "invalid profile"));
+        Assert.IsTrue((bool)U.Call(bootstrapType, "IsValidProfile", "Player_01-test"));
         Type managerType = U.GameType("Unity.Netcode.NetworkManager");
         Type transportType = U.GameType("Unity.Netcode.Transports.UTP.UnityTransport");
         Type configType = U.GameType("Unity.Netcode.NetworkConfig");
@@ -3328,6 +3410,16 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(0, lookup[first]);
             Assert.AreEqual(1, lookup[second]);
 
+            object syncedSprite = U.Get(bridge, "syncedSpriteIndex");
+            syncedSprite.GetType().GetProperty("Value").SetValue(syncedSprite, 1);
+            U.Call(bridge, "ApplyClientSprite");
+            Assert.AreSame(second, renderer.sprite,
+                "A valid synchronized index applies its sprite to the renderer.");
+            syncedSprite.GetType().GetProperty("Value").SetValue(syncedSprite, -1);
+            U.Call(bridge, "ApplyClientSprite");
+            Assert.AreSame(second, renderer.sprite,
+                "An invalid synchronized index preserves the current sprite.");
+
             object group = Activator.CreateInstance(U.GameType("ZimboEnemyDirectionSprites"));
             U.Set(group, "idle", new[] { second, first });
             U.Set(group, "walk", new[] { second });
@@ -3454,6 +3546,18 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsFalse(controller.enabled, "Client CharacterController must be server-only.");
             Assert.IsTrue(visual.enabled,
                 "Client rendering remains enabled to show server-replicated enemy state.");
+
+            U.Set(bridge, "movement", null);
+            U.Set(bridge, "visual", null);
+            U.Set(bridge, "health", null);
+            U.Set(bridge, "meleeCombat", null);
+            U.Set(bridge, "axeCombat", null);
+            U.Set(bridge, "agent", null);
+            U.Set(bridge, "controller", null);
+            U.Call(bridge, "Reset");
+            foreach (string field in new[]
+                     { "movement", "visual", "health", "meleeCombat", "axeCombat", "agent", "controller" })
+                Assert.IsNotNull(U.Get(bridge, field), field + " is recached by Reset.");
         }
         finally
         {
@@ -5037,6 +5141,116 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
     }
 
     [UnityTest]
+    public System.Collections.IEnumerator CORE05_Survival_ServerDeathRecordsPositionAndPublishesOnce()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Assert.IsNotNull(survival);
+        Vector3 originalPosition = player.transform.position;
+        object deathTime = U.Get(survival, "syncedDeathTime");
+        PropertyInfo deathTimeValue = deathTime.GetType().GetProperty("Value");
+        object originalDeathTime = deathTimeValue.GetValue(deathTime);
+        float originalStarvationTimer = (float)U.Get(survival, "starvationTimer");
+        bool originalServerWasDead = (bool)U.Get(survival, "serverWasDead");
+        int notifications = 0;
+        Type survivalType = survival.GetType();
+        EventInfo diedEvent = survivalType.GetEvent("ServerPlayerDied",
+            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        Action<Component> handler = _ => notifications++;
+        Delegate typedHandler = Delegate.CreateDelegate(diedEvent.EventHandlerType,
+            handler.Target, handler.Method);
+        diedEvent.AddEventHandler(null, typedHandler);
+
+        try
+        {
+            player.transform.position = new Vector3(123f, 0f, -456f);
+            U.Set(survival, "serverWasDead", true);
+            U.Set(survival, "starvationTimer", 0.8f);
+            U.Call(survival, "OnServerDeath");
+
+            Assert.AreEqual(player.transform.position, U.Get(survival, "deathPosition"));
+            Assert.Greater(Convert.ToDouble(deathTimeValue.GetValue(deathTime)), 0d);
+            Assert.AreEqual(0f, (float)U.Get(survival, "starvationTimer"), 0.001f);
+            Assert.AreEqual(1, notifications,
+                "Server death should publish one notification for listeners.");
+        }
+        finally
+        {
+            diedEvent.RemoveEventHandler(null, typedHandler);
+            deathTimeValue.SetValue(deathTime, originalDeathTime);
+            U.Set(survival, "serverWasDead", originalServerWasDead);
+            U.Set(survival, "starvationTimer", originalStarvationTimer);
+            player.transform.position = originalPosition;
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_Survival_DeathDropsInventoryButKeepsOneBat()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Type itemType = U.GameType("ZimboWorldItem");
+        Assert.IsNotNull(survival);
+        Assert.IsNotNull(inventory);
+        for (int frame = 0; frame < 120 && !(bool)U.Get(inventory, "IsPersistenceReady"); frame++)
+            yield return null;
+        Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+        object savedInventory = U.Call(inventory, "CaptureSavedInventoryServer");
+        Assert.IsNotNull(savedInventory);
+        int[] priorItems = ((IEnumerable)U.Get(itemType, "ActiveItems"))
+            .Cast<UnityEngine.Object>()
+            .Where(item => item)
+            .Select(item => item.GetInstanceID())
+            .ToArray();
+        object store = U.Get(U.GameType("ZimboOnlineWorldItemStore"), "Instance");
+        Assert.IsNotNull(U.Get(store, "WorldItemPrefab"),
+            "Host world must provide the shared world-item prefab for death drops.");
+
+        try
+        {
+            Assert.Greater((int)U.Call(inventory, "TryAddItemServer", "material.wood", 2), 0);
+            if ((int)U.Call(inventory, "CountItem", "weapon.bat") == 0)
+                Assert.AreEqual(1, U.Call(inventory, "TryAddItemServer", "weapon.bat", 1));
+            Assert.GreaterOrEqual((int)U.Call(inventory, "CountItem", "weapon.bat"), 1);
+
+            U.Call(survival, "DropAllItemsServer", player.transform.position);
+
+            Assert.AreEqual(0, U.Call(inventory, "CountItem", "material.wood"),
+                "Normal inventory materials should be dropped on death.");
+            Assert.AreEqual(1, U.Call(inventory, "CountItem", "weapon.bat"),
+                "The player keeps exactly one bat after a death drop.");
+            UnityEngine.Object[] spawned = ((IEnumerable)U.Get(itemType, "ActiveItems"))
+                .Cast<UnityEngine.Object>()
+                .Where(item => item && !priorItems.Contains(item.GetInstanceID()))
+                .ToArray();
+            Assert.IsTrue(spawned.Any(item =>
+                U.Get(U.Get(item, "Stack"), "ItemId").ToString() == "material.wood"),
+                "Dropped materials should become world items on the host.");
+        }
+        finally
+        {
+            U.Call(inventory, "ClearPersistenceReadyServer");
+            Assert.IsTrue((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", savedInventory),
+                "The test restores the complete inventory snapshot before leaving the host world.");
+            U.Call(inventory, "MarkPersistenceReadyServer");
+            foreach (UnityEngine.Object item in ((IEnumerable)U.Get(itemType, "ActiveItems"))
+                         .Cast<UnityEngine.Object>().ToArray())
+            {
+                if (!item || priorItems.Contains(item.GetInstanceID()))
+                    continue;
+                Component networkObject = U.Get(item, "NetworkObject") as Component;
+                if (networkObject && (bool)U.Get(networkObject, "IsSpawned"))
+                    U.Call(networkObject, "Despawn", true);
+                else if (item)
+                    UnityEngine.Object.DestroyImmediate(item);
+            }
+        }
+    }
+
+    [UnityTest]
     public System.Collections.IEnumerator CORE05_Survival_FoodUseCompletesAfterDurationAndRestoresStats()
     {
         yield return U.LoadWorldTime();
@@ -5115,6 +5329,150 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 U.Call(inventory, "TryRemoveItemServer", itemId, remaining - originalCount);
             if (!inventoryWasReady)
                 U.Call(inventory, "ClearPersistenceReadyServer");
+            hungerValue.SetValue(hunger, originalHunger);
+            thirstValue.SetValue(thirst, originalThirst);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_Survival_UsesSelectedFoodAndSyncsHeldItem()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Assert.IsNotNull(survival);
+        Assert.IsNotNull(inventory);
+        for (int frame = 0; frame < 120 && !(bool)U.Get(inventory, "IsPersistenceReady"); frame++)
+            yield return null;
+        Assert.IsTrue((bool)U.Get(inventory, "IsPersistenceReady"));
+
+        object savedInventory = U.Call(inventory, "CaptureSavedInventoryServer");
+        object database = U.Get(inventory, "Database");
+        object food = ((IEnumerable)U.Get(database, "Items"))
+            .Cast<object>()
+            .First(item => (bool)U.Get(item, "IsFoodOrDrink") &&
+                ((float)U.Get(item, "HungerRestore") > 0f ||
+                 (float)U.Get(item, "ThirstRestore") > 0f));
+        string itemId = (string)U.Get(food, "ItemId");
+        int originalCount = (int)U.Call(inventory, "CountItem", itemId);
+        object hunger = U.Get(survival, "syncedHunger");
+        object thirst = U.Get(survival, "syncedThirst");
+        object heldItem = U.Get(survival, "syncedHeldItem");
+        PropertyInfo hungerValue = hunger.GetType().GetProperty("Value");
+        PropertyInfo thirstValue = thirst.GetType().GetProperty("Value");
+        PropertyInfo heldValue = heldItem.GetType().GetProperty("Value");
+        object originalHunger = hungerValue.GetValue(hunger);
+        object originalThirst = thirstValue.GetValue(thirst);
+        object originalHeld = heldValue.GetValue(heldItem);
+        object selectedHotbar = U.Get(inventory, "selectedHotbar");
+        PropertyInfo selectedValue = selectedHotbar.GetType().GetProperty("Value");
+        object originalSelected = selectedValue.GetValue(selectedHotbar);
+        bool wasReady = (bool)U.Get(inventory, "IsPersistenceReady");
+        int slot = -1;
+        for (int i = 0; i < (int)U.Get(inventory, "HotbarCount"); i++)
+        {
+            object stack = U.Call(inventory, "GetSlot", true, i);
+            if ((bool)U.Get(stack, "IsEmpty") &&
+                (bool)U.Call(food, "CanPlaceInHotbarSlot", i + 1))
+            {
+                slot = i;
+                break;
+            }
+        }
+        Assert.GreaterOrEqual(slot, 0, "Food test needs an empty compatible hotbar slot.");
+
+        try
+        {
+            Assert.AreEqual(1, U.Call(inventory, "TryAddItemToSlotServer", itemId, 1, true, slot));
+            selectedValue.SetValue(selectedHotbar, slot);
+            hungerValue.SetValue(hunger, 25f);
+            thirstValue.SetValue(thirst, 25f);
+            U.Call(survival, "ServerHeldTick");
+            Assert.AreEqual(itemId, U.Get(survival, "HeldItemId"),
+                "A selected consumable is replicated as the held item.");
+
+            object[] args = { null };
+            object useResult = U.FindMethod(survival.GetType(), "TryStartUseServer", 1)
+                .Invoke(survival, args);
+            Assert.AreEqual("Started", useResult.ToString());
+            Assert.AreEqual(itemId, args[0]);
+            Assert.IsTrue((bool)U.Get(survival, "IsUsing"));
+
+            object useEnd = U.Get(survival, "syncedUseEnd");
+            useEnd.GetType().GetProperty("Value").SetValue(useEnd,
+                (double)U.Call(survival, "NowTime") - 1d);
+            U.Call(survival, "ServerUseTick");
+            Assert.IsFalse((bool)U.Get(survival, "IsUsing"));
+            Assert.AreEqual(originalCount, U.Call(inventory, "CountItem", itemId));
+            if ((float)U.Get(food, "HungerRestore") > 0f)
+                Assert.Greater((float)U.Get(survival, "Hunger"), 25f);
+            if ((float)U.Get(food, "ThirstRestore") > 0f)
+                Assert.Greater((float)U.Get(survival, "Thirst"), 25f);
+
+            U.Call(survival, "ServerHeldTick");
+            object selectedStack = U.Call(inventory, "GetSlot", true, slot);
+            string expectedHeld = (bool)U.Get(selectedStack, "IsEmpty")
+                ? string.Empty
+                : U.Get(selectedStack, "ItemId").ToString();
+            Assert.AreEqual(expectedHeld, U.Get(survival, "HeldItemId"));
+        }
+        finally
+        {
+            U.Call(survival, "CancelUseServer", false);
+            U.Call(inventory, "ClearPersistenceReadyServer");
+            Assert.IsTrue((bool)U.Call(inventory, "TryRestoreSavedInventoryServer", savedInventory));
+            if (wasReady)
+                U.Call(inventory, "MarkPersistenceReadyServer");
+            selectedValue.SetValue(selectedHotbar, originalSelected);
+            hungerValue.SetValue(hunger, originalHunger);
+            thirstValue.SetValue(thirst, originalThirst);
+            heldValue.SetValue(heldItem, originalHeld);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_Survival_ServerMoneyAndStatRestoreClampAndRejectInvalidAmounts()
+    {
+        yield return U.LoadWorldTime();
+        GameObject player = U.LocalPlayerGameObject();
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
+        Assert.IsNotNull(survival);
+        Assert.IsTrue((bool)U.Get(survival, "IsServer"),
+            "Money and survival stats are server-authoritative.");
+
+        object money = U.Get(survival, "syncedMoney");
+        object hunger = U.Get(survival, "syncedHunger");
+        object thirst = U.Get(survival, "syncedThirst");
+        PropertyInfo moneyValue = money.GetType().GetProperty("Value");
+        PropertyInfo hungerValue = hunger.GetType().GetProperty("Value");
+        PropertyInfo thirstValue = thirst.GetType().GetProperty("Value");
+        int originalMoney = (int)moneyValue.GetValue(money);
+        float originalHunger = (float)hungerValue.GetValue(hunger);
+        float originalThirst = (float)thirstValue.GetValue(thirst);
+
+        try
+        {
+            U.Call(survival, "AddMoneyServer", 0);
+            U.Call(survival, "AddMoneyServer", -5);
+            Assert.AreEqual(originalMoney, U.Get(survival, "Money"));
+
+            U.Call(survival, "AddMoneyServer", 7);
+            Assert.AreEqual(originalMoney + 7, U.Get(survival, "Money"));
+            Assert.IsFalse((bool)U.Call(survival, "TrySpendMoneyServer", -1));
+            Assert.IsFalse((bool)U.Call(survival, "TrySpendMoneyServer", originalMoney + 8));
+            Assert.IsTrue((bool)U.Call(survival, "TrySpendMoneyServer", 4));
+            Assert.AreEqual(originalMoney + 3, U.Get(survival, "Money"));
+
+            U.Call(survival, "RestoreStatsServer", -1000f, 1000f);
+            Assert.AreEqual(0f, (float)U.Get(survival, "Hunger"), 0.001f);
+            Assert.AreEqual((float)U.Get(survival, "MaxThirst"),
+                (float)U.Get(survival, "Thirst"), 0.001f);
+            Assert.IsTrue((bool)U.Get(survival, "IsStarving"));
+        }
+        finally
+        {
+            moneyValue.SetValue(money, originalMoney);
             hungerValue.SetValue(hunger, originalHunger);
             thirstValue.SetValue(thirst, originalThirst);
         }
@@ -5520,8 +5878,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Type inputButtonType = U.GameType("UnityEngine.EventSystems.PointerEventData+InputButton");
         Type musicType = U.GameType("ZimboMusic");
         Type sfxType = U.GameType("ZimboSfx");
-        MethodInfo create = U.FindMethod(settingsType, "Create", 3);
-        Assert.IsNull(create.Invoke(null, new object[] { null, Enum.ToObject(channelType, 0), 0 }));
+        MethodInfo author = U.FindMethod(settingsType, "Author", 2);
+        author.Invoke(null, new object[] { null, Enum.ToObject(channelType, 0) });
 
         float oldMusic = Convert.ToSingle(U.Get(musicType, "Volume"));
         float oldSfx = Convert.ToSingle(U.Get(sfxType, "Volume"));
@@ -5539,9 +5897,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             musicType.GetProperty("Volume").SetValue(null, 0f);
             sfxType.GetProperty("Volume").SetValue(null, 1f);
-            musicButton = create.Invoke(null, new object[] { template, Enum.ToObject(channelType, 0), 0 }) as Button;
+            musicButton = UnityEngine.Object.Instantiate(template, canvas.transform);
+            author.Invoke(null, new object[] { musicButton, Enum.ToObject(channelType, 0) });
             Assert.IsNotNull(musicButton);
             Component musicLabel = musicButton.GetComponentInChildren(U.GameType("TMPro.TMP_Text"), true);
+            U.Call(musicButton.GetComponent(settingsType), "Refresh");
             Assert.AreEqual("Music: Off", U.Get(musicLabel, "text"));
             musicButton.onClick.Invoke();
             Assert.AreEqual(0.1f, Convert.ToSingle(U.Get(musicType, "Volume")), 0.001f);
@@ -5555,9 +5915,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(0f, Convert.ToSingle(U.Get(musicType, "Volume")), 0.001f);
             Assert.AreEqual("Music: Off", U.Get(musicLabel, "text"));
 
-            soundButton = create.Invoke(null, new object[] { template, Enum.ToObject(channelType, 1), 1 }) as Button;
+            soundButton = UnityEngine.Object.Instantiate(template, canvas.transform);
+            author.Invoke(null, new object[] { soundButton, Enum.ToObject(channelType, 1) });
             Assert.IsNotNull(soundButton);
             Component soundLabel = soundButton.GetComponentInChildren(U.GameType("TMPro.TMP_Text"), true);
+            U.Call(soundButton.GetComponent(settingsType), "Refresh");
             Assert.AreEqual("Sound: 100%", U.Get(soundLabel, "text"));
             soundButton.onClick.Invoke();
             Assert.AreEqual(0f, Convert.ToSingle(U.Get(sfxType, "Volume")), 0.001f,
@@ -6485,7 +6847,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Transform panel = palette.transform.Find("Panel");
             Assert.IsNotNull(panel);
             Assert.IsNotNull(panel.Find("Title").GetComponent(U.GameType("TMPro.TextMeshProUGUI")));
-            Assert.IsNotNull(panel.Find("List").GetComponent<VerticalLayoutGroup>());
+            Transform viewport = panel.Find("Viewport");
+            Assert.IsNotNull(viewport);
+            ScrollRect scroll = viewport.GetComponent<ScrollRect>();
+            Assert.IsNotNull(scroll);
+            Assert.AreSame(viewport, scroll.viewport);
+            Assert.AreSame(viewport.Find("Content"), scroll.content);
+            Assert.IsNotNull(scroll.content.GetComponent<VerticalLayoutGroup>());
             Assert.IsNotNull(panel.Find("Hint").GetComponent(U.GameType("TMPro.TextMeshProUGUI")));
 
             RectTransform row = U.Get(palette, "rowTemplate") as RectTransform;
@@ -6560,6 +6928,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Component previous = U.Get(type, "Instance") as Component;
         var instanceProperty = type.GetProperty("Instance", BindingFlags.Static | BindingFlags.Public);
         instanceProperty.GetSetMethod(true).Invoke(null, new object[] { null });
+        Camera[] existingMainCameras = UnityEngine.Object.FindObjectsByType<Camera>(
+            FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+            .Where(existingCamera => existingCamera && existingCamera.isActiveAndEnabled &&
+                existingCamera.CompareTag("MainCamera"))
+            .ToArray();
+        foreach (Camera existingCamera in existingMainCameras)
+            existingCamera.enabled = false;
         var root = new GameObject("Coverage weather branches");
         var cameraObject = new GameObject("Coverage rain camera");
         Camera camera = cameraObject.AddComponent<Camera>();
@@ -6613,6 +6988,8 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(1f, (float)U.Get(weather, "lightningFlash"));
 
             U.Set(weather, "rainLevel", 0.6f);
+            Assert.AreSame(camera, Camera.main,
+                "Rain positioning should use this test's isolated camera.");
             U.Call(weather, "UpdateRain");
             ParticleSystem rain = U.Get(weather, "rain") as ParticleSystem;
             Assert.IsNotNull(rain);
@@ -6636,6 +7013,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             UnityEngine.Object.DestroyImmediate(root);
             UnityEngine.Object.DestroyImmediate(cameraObject);
             UnityEngine.Object.DestroyImmediate(sun.gameObject);
+            foreach (Camera existingCamera in existingMainCameras)
+                if (existingCamera)
+                    existingCamera.enabled = true;
             instanceProperty.GetSetMethod(true).Invoke(null, new object[] { previous });
             RenderSettings.sun = oldSun;
             RenderSettings.ambientLight = oldAmbient;
@@ -6972,6 +7352,114 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         {
             U.Set(clock, "currentTime", originalTime);
             U.Set(clock, "fractionalTicks", originalFraction);
+            U.Set(clock, "initialized", originalInitialized);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldTime_SleepAdvancesSafelyUntilDawn()
+    {
+        yield return U.LoadWorldTime();
+        MonoBehaviour clock = U.Get(U.GameType("ZimboWorldTime"), "Instance") as MonoBehaviour;
+        Assert.IsNotNull(clock);
+        object originalTime = U.Get(clock, "currentTime");
+        object originalFraction = U.Get(clock, "fractionalTicks");
+        object originalInitialized = U.Get(clock, "initialized");
+        object originalSleep = U.Get(clock, "sleepTimeLapseActive");
+        try
+        {
+            U.Set(clock, "currentTime", new DateTime(2050, 1, 1, 4, 59, 0));
+            U.Set(clock, "fractionalTicks", 0d);
+            U.Set(clock, "initialized", false);
+            Assert.IsFalse((bool)U.Call(clock, "TrySleepUntilDawn"));
+            Assert.AreEqual(0d, U.Get(clock, "SleepSecondsUntilDawn"));
+
+            U.Set(clock, "initialized", true);
+            Assert.AreEqual(60d, U.Get(clock, "SleepSecondsUntilDawn"));
+            Assert.IsTrue((bool)U.Call(clock, "TrySleepUntilDawn"));
+            Assert.AreEqual(new DateTime(2050, 1, 1, 5, 0, 0), U.Get(clock, "currentTime"));
+            Assert.IsTrue((bool)U.Call(clock, "AdvanceSleepToDawnStep", 60d),
+                "Stepping while it is already daytime should report dawn reached.");
+
+            U.Set(clock, "currentTime", new DateTime(2050, 1, 1, 20, 0, 0));
+            Assert.IsTrue((bool)U.Call(clock, "TrySleepUntilDawn"));
+            Assert.AreEqual(new DateTime(2050, 1, 2, 5, 0, 0), U.Get(clock, "currentTime"),
+                "Sleeping after dawn has passed advances to the next morning.");
+            U.Set(clock, "currentTime", new DateTime(2050, 1, 1, 20, 0, 0));
+            Assert.AreEqual(9d * 60d * 60d, U.Get(clock, "SleepSecondsUntilDawn"));
+            Assert.IsFalse((bool)U.Call(clock, "AdvanceSleepToDawnStep", 0d));
+            Assert.IsFalse((bool)U.Call(clock, "AdvanceSleepToDawnStep", double.NaN));
+            Assert.IsFalse((bool)U.Call(clock, "AdvanceSleepToDawnStep", double.PositiveInfinity));
+            Assert.AreEqual(new DateTime(2050, 1, 1, 20, 0, 0), U.Get(clock, "currentTime"));
+
+            Assert.IsFalse((bool)U.Call(clock, "AdvanceSleepToDawnStep", 3600d));
+            Assert.AreEqual(new DateTime(2050, 1, 1, 21, 0, 0), U.Get(clock, "currentTime"));
+            Assert.IsTrue((bool)U.Call(clock, "AdvanceSleepToDawnStep", 100000d));
+            Assert.AreEqual(new DateTime(2050, 1, 2, 5, 0, 0), U.Get(clock, "currentTime"),
+                "A large sleep step clamps exactly to the next dawn.");
+
+            U.Set(clock, "sleepTimeLapseActive", true);
+            DateTime frozen = (DateTime)U.Get(clock, "currentTime");
+            U.Call(clock, "Update");
+            Assert.AreEqual(frozen, U.Get(clock, "currentTime"),
+                "Normal world ticking pauses while the sleep transition is active.");
+        }
+        finally
+        {
+            U.Set(clock, "currentTime", originalTime);
+            U.Set(clock, "fractionalTicks", originalFraction);
+            U.Set(clock, "initialized", originalInitialized);
+            U.Set(clock, "sleepTimeLapseActive", originalSleep);
+        }
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator CORE05_WorldTime_RejectsCorruptStateAndInvalidMonth()
+    {
+        yield return U.LoadWorldTime();
+        MonoBehaviour clock = U.Get(U.GameType("ZimboWorldTime"), "Instance") as MonoBehaviour;
+        Assert.IsNotNull(clock);
+        bool originalInitialized = (bool)U.Get(clock, "initialized");
+        try
+        {
+            U.Set(clock, "initialized", false);
+            Assert.Throws<InvalidOperationException>(() => U.Call(clock, "CaptureWorldState"));
+            U.Set(clock, "initialized", true);
+
+            DateTime time = (DateTime)U.Get(clock, "CurrentDateTime");
+            Assert.AreEqual(time.Year, U.Get(clock, "Year"));
+            Assert.AreEqual(time.Month, U.Get(clock, "Month"));
+            Assert.AreEqual(time.Day, U.Get(clock, "Day"));
+            Assert.AreEqual(time.Hour, U.Get(clock, "Hour"));
+            Assert.AreEqual(time.Minute, U.Get(clock, "Minute"));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                U.Call(clock, "GetBloodMoonDayForMonth", 0, 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                U.Call(clock, "GetBloodMoonDayForMonth", 2050, 13));
+
+            string validJson = (string)U.Call(clock, "CaptureWorldState");
+            Type stateType = U.GameType("ZimboWorldTimeState");
+            object state = JsonUtility.FromJson(validJson, stateType);
+            U.Set(state, "version", 2);
+            Assert.Throws<InvalidOperationException>(() =>
+                U.Call(clock, "ApplyWorldState", JsonUtility.ToJson(state)));
+
+            state = JsonUtility.FromJson(validJson, stateType);
+            U.Set(state, "worldTicks", 0L);
+            Assert.Throws<InvalidOperationException>(() =>
+                U.Call(clock, "ApplyWorldState", JsonUtility.ToJson(state)));
+
+            state = JsonUtility.FromJson(validJson, stateType);
+            int moonDay = (int)U.Get(state, "moonDay");
+            U.Set(state, "moonDay", 14 + ((moonDay - 14 + 1) % 3));
+            Assert.Throws<InvalidOperationException>(() =>
+                U.Call(clock, "ApplyWorldState", JsonUtility.ToJson(state)),
+                "A Blood Moon date that disagrees with the world seed is rejected.");
+            Assert.AreEqual(validJson, U.Call(clock, "CaptureWorldState"),
+                "Rejected state must leave the active World Time unchanged.");
+        }
+        finally
+        {
             U.Set(clock, "initialized", originalInitialized);
         }
     }
@@ -7488,6 +7976,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         bool originalCombatEnabled = onlineCombat.enabled;
         try
         {
+            U.Call(onlineHealth, "Reset");
             Assert.IsFalse((bool)U.Call(onlineHealth, "TakeServerDamage", 0f, "coverage-invalid"));
             Assert.IsFalse((bool)U.Call(onlineHealth, "HealOnServer", 0f,
                 System.Enum.Parse(U.GameType("ZimboHealingSource"), "Other")));
@@ -7502,6 +7991,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(originalMaximum + 50f, U.Get(onlineHealth, "MaxHealth"));
             Assert.IsTrue((bool)U.Call(onlineHealth, "SetMaxHealthOnServer", originalMaximum + 25f, false));
             Assert.AreEqual(originalMaximum + 25f, U.Get(onlineHealth, "MaxHealth"));
+
+            Assert.IsFalse((bool)U.Call(onlineHealth, "TakeServerDamage", float.NaN, "coverage-nan"));
+            Assert.IsFalse((bool)U.Call(onlineHealth, "HealOnServer", float.PositiveInfinity,
+                System.Enum.Parse(U.GameType("ZimboHealingSource"), "Other")));
+            Assert.IsFalse((bool)U.Call(onlineHealth, "SetMaxHealthOnServer", float.NaN, true));
+            Assert.IsTrue((bool)U.Call(onlineHealth, "TakeServerDamage", originalMaximum * 2f,
+                "coverage-kill"));
+            Assert.IsTrue((bool)U.Get(onlineHealth, "IsDead"));
+            Assert.IsFalse(onlineCombat.enabled, "Lethal server damage disables online combat.");
+            U.Call(onlineHealth, "ReviveOnServer", 0.5f);
+            Assert.IsFalse((bool)U.Get(onlineHealth, "IsDead"));
+            Assert.AreEqual((originalMaximum + 25f) * 0.5f,
+                (float)U.Get(onlineHealth, "CurrentHealth"), 0.01f);
+            Assert.IsTrue(onlineCombat.enabled, "Server revive restores combat it disabled on death.");
+            U.Call(onlineHealth, "ResetHealthOnServer");
+            Assert.AreEqual(originalMaximum, U.Get(onlineHealth, "MaxHealth"),
+                "Reset restores the base maximum health for the active world.");
+            Assert.AreEqual(originalMaximum, U.Get(onlineHealth, "CurrentHealth"));
+
+            // Exercise the Editor-only context actions while running as the host Server.
+            U.Call(onlineHealth, "EditorTestDamage");
+            U.Call(onlineHealth, "EditorTestHeal");
+            U.Call(onlineHealth, "EditorTestReset");
+            Assert.AreEqual(originalMaximum, U.Get(onlineHealth, "CurrentHealth"));
 
             U.Set(playerHealth, "isDead", true);
             U.Call(onlineHealth, "UpdateServerCombatState");
@@ -7525,6 +8038,9 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         unspawnedPlayer.SetActive(false);
         Component unspawnedHealth = unspawnedPlayer.AddComponent(U.GameType("ZimboOnlinePlayerHealth"));
         U.Call(unspawnedHealth, "UpdateServerCombatState");
+        U.Call(unspawnedHealth, "EditorTestDamage");
+        U.Call(unspawnedHealth, "EditorTestHeal");
+        U.Call(unspawnedHealth, "EditorTestReset");
         UnityEngine.Object.DestroyImmediate(unspawnedPlayer);
     }
 
@@ -8317,6 +8833,72 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public IEnumerator CORE05_PlayerHealthHUD_InitializesSnapsAndTracksLifeCycle()
+    {
+        Type hudType = U.GameType("ZimboPlayerHealthHUD");
+        Type healthType = U.GameType("ZimboPlayerHealth");
+        GameObject root = new GameObject("Health HUD lifecycle", typeof(RectTransform));
+        GameObject sliderObject = new GameObject("Health slider", typeof(RectTransform), typeof(Slider));
+        sliderObject.transform.SetParent(root.transform, false);
+        Slider slider = sliderObject.GetComponent<Slider>();
+        GameObject fillObject = new GameObject(
+            "Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        fillObject.transform.SetParent(sliderObject.transform, false);
+        slider.fillRect = fillObject.GetComponent<RectTransform>();
+        GameObject numbersObject = new GameObject(
+            "Health numbers", typeof(RectTransform), typeof(CanvasRenderer),
+            Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro"));
+        numbersObject.transform.SetParent(root.transform, false);
+
+        GameObject healthRoot = new GameObject("Health HUD lifecycle player");
+        try
+        {
+            Component hud = root.AddComponent(hudType);
+            yield return null;
+            Assert.IsFalse((bool)U.Get(hud, "initialized"));
+            Assert.AreEqual("-- / --", U.Get(hud, "healthNumbers").GetType()
+                .GetProperty("text").GetValue(U.Get(hud, "healthNumbers")));
+
+            Component health = healthRoot.AddComponent(healthType);
+            U.Call(health, "InitializeForNewWorld");
+            U.Set(hud, "playerHealth", health);
+            U.Call(hud, "SnapToRealHealth");
+            Assert.IsTrue((bool)U.Get(hud, "initialized"));
+            Assert.AreEqual(1f, slider.value, 0.001f);
+
+            Assert.IsTrue((bool)U.Call(health, "TakeDamage", 20f, null));
+            U.Call(hud, "ObserveHealth");
+            Assert.AreEqual(0f, (float)U.Get(hud, "damageClock"), 0.001f);
+            Assert.IsTrue((bool)U.Call(health, "Heal", 10f,
+                Enum.Parse(U.GameType("ZimboHealingSource"), "Bandage")));
+            U.Call(hud, "ObserveHealth");
+            Assert.AreEqual(0f, (float)U.Get(hud, "healClock"), 0.001f);
+
+            U.Call(hud, "OnWorldLoaded");
+            Assert.AreEqual(0.9f, slider.value, 0.001f);
+            Assert.AreEqual("90 / 100", U.Get(hud, "healthNumbers").GetType()
+                .GetProperty("text").GetValue(U.Get(hud, "healthNumbers")));
+
+            U.Call(hud, "TestDamageVisual");
+            Assert.IsTrue((bool)U.Get(hud, "previewActive"));
+            U.Call(hud, "TestHealVisual");
+            Assert.AreEqual(0f, (float)U.Get(hud, "healClock"), 0.001f);
+            U.Set(hud, "previewClock", -1f);
+            U.Call(hud, "Update");
+            Assert.IsFalse((bool)U.Get(hud, "previewActive"));
+            Assert.IsTrue((bool)U.Get(hud, "transitioning"));
+
+            U.Call(hud, "OnDisable");
+            Assert.IsFalse((bool)U.Get(hud, "initialized"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(healthRoot);
+        }
+    }
+
     [Test]
     public void CORE05_LootSource_GeneratedDuocLuuDeKhongSinhLai()
     {
@@ -9042,9 +9624,31 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 U.Get(combat, "enablePistolProjectiles"),
                 U.Get(combat, "enableShotgunProjectiles")
             };
+            Component attackVisual = U.Get(combat, "weaponVisual") as Component;
+            object originalAmmoForAttack = U.Call(combat, "GetAmmo", serverWeapon);
+            object originalNextAttackTime = U.Get(combat, "nextAttackTime");
+            object originalVisualAttackDeadline = U.Get(attackVisual, "nextAttackTime");
+            object originalVisualAttackPlaying = U.Get(attackVisual, "attackPlaying");
+            object originalVisualAttackStartedAt = U.Get(attackVisual, "attackStartedAt");
+            object originalVisualAttackFps = U.Get(attackVisual, "attackPlaybackFps");
+            object originalServerUIBlocked = U.Get(combat, "serverUIBlocked");
             try
             {
                 U.Set(combat, "activeWeapon", serverWeapon);
+                U.Set(combat, "stage", "Ready");
+                U.Set(combat, "serverUIBlocked", false);
+                U.Set(combat, "nextAttackTime", Time.time - 1f);
+                U.Set(combat, "hasPendingAttack", false);
+                U.Set(attackVisual, "nextAttackTime", Time.time - 1f);
+                U.Call(combat, "SetAmmo", serverWeapon, U.Get(serverWeapon, "magazineSize"));
+                U.Call(combat, "TryAttackServer");
+                Assert.IsTrue((bool)U.Get(combat, "hasPendingAttack"),
+                    "A valid equipped weapon and aim should queue one server attack.");
+                Assert.AreSame(serverWeapon, U.Get(combat, "pendingWeapon"));
+                Assert.AreEqual((int)U.Get(serverWeapon, "magazineSize") - 1,
+                    U.Call(combat, "GetAmmo", serverWeapon),
+                    "A queued ranged attack consumes one magazine round on the server.");
+
                 U.Set(combat, "pendingWeapon", null);
                 U.Set(combat, "hasPendingAttack", true);
                 U.Call(combat, "LateUpdate");
@@ -9105,6 +9709,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 U.Set(combat, "pendingMelee", originalPendingMelee);
                 U.Set(combat, "pendingAim", originalPendingAim);
                 U.Set(combat, "pendingFacing", originalPendingFacing);
+                U.Call(combat, "SetAmmo", serverWeapon, originalAmmoForAttack);
+                U.Set(combat, "nextAttackTime", originalNextAttackTime);
+                U.Set(combat, "serverUIBlocked", originalServerUIBlocked);
+                U.Set(attackVisual, "nextAttackTime", originalVisualAttackDeadline);
+                U.Set(attackVisual, "attackPlaying", originalVisualAttackPlaying);
+                U.Set(attackVisual, "attackStartedAt", originalVisualAttackStartedAt);
+                U.Set(attackVisual, "attackPlaybackFps", originalVisualAttackFps);
                 U.Set(bridge, "serverDragActive", false);
             }
 
@@ -10322,6 +10933,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual(0, clientIds.Count,
                 "Đổi World phải xóa cả các prefab ID đã cache.");
             Assert.IsFalse((bool)U.Get(replica, "hasReceivedAnyChunk"));
+
+            U.Call(replicaType, "ResetClientReplicaRegistry");
+            Assert.AreEqual(0, active.Count,
+                "Subsystem registration must clear stale client replicas.");
         }
         finally
         {
@@ -10375,6 +10990,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(replica, "OnServerWorldLoaded");
             Assert.AreEqual(string.Empty, U.Get(replica, "currentServerWorldId"));
             Assert.AreEqual(string.Empty, U.Get(replicatedWorldId, "Value").ToString());
+
         }
         finally
         {
@@ -10423,6 +11039,30 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.IsTrue(((System.Collections.IDictionary)sent[fakeClientId]).Count == 0,
                 "A zero send budget must defer Chunk RPCs without prematurely recording ACK state.");
             Assert.IsTrue(ready.Contains(fakeClientId));
+
+            // ACK is accepted only for an actually loaded coordinate and its authoritative prefab ID.
+            Component chunkManager = U.Get(replica, "chunkManager") as Component;
+            Assert.IsNotNull(chunkManager);
+            IDictionary loaded = U.Get(chunkManager, "loadedChunks") as IDictionary;
+            Assert.IsNotNull(loaded);
+            Assert.Greater(loaded.Count, 0, "The host test world must have loaded terrain chunks.");
+            IDictionaryEnumerator loadedEnumerator = loaded.GetEnumerator();
+            Assert.IsTrue(loadedEnumerator.MoveNext());
+            DictionaryEntry firstLoaded = loadedEnumerator.Entry;
+            Vector2Int ackCoordinate = (Vector2Int)firstLoaded.Key;
+            MethodInfo resolveId = chunkManager.GetType().GetMethod("TryResolveChunkPrefabId");
+            object[] resolveArgs = { ackCoordinate, null };
+            Assert.IsTrue((bool)resolveId.Invoke(chunkManager, resolveArgs));
+            string authoritativeId = (string)resolveArgs[1];
+            ulong serverClientId = NetworkManager.ServerClientId;
+            ready.Add(serverClientId);
+            U.Call(replica, "AckChunkReadyRpc", ackCoordinate.x, ackCoordinate.y,
+                new FixedString64Bytes(authoritativeId), default(RpcParams));
+            Assert.IsTrue(sent.Contains(serverClientId), "A valid ACK creates that sender's ledger.");
+            Assert.AreEqual(authoritativeId,
+                ((IDictionary)sent[serverClientId])[ackCoordinate]);
+            ready.Remove(serverClientId);
+            sent.Remove(serverClientId);
 
             clients.Remove(fakeClient);
             U.Set(replica, "nextSyncAt", Time.unscaledTime - 1f);
@@ -11333,7 +11973,13 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
 
             args = new object[] { builder, bedId, null };
             Assert.IsTrue((bool)store.GetType().GetMethod("TrySleepServer").Invoke(store, args));
-            Assert.AreEqual("Rested until dawn", args[2]);
+            Assert.AreEqual("Sleeping until dawn", args[2]);
+            Assert.IsFalse((bool)U.Get(clock, "IsDaytime"),
+                "Sleep should begin with the night still visible.");
+            float sleepTimeout = Time.realtimeSinceStartup + 12f;
+            while (!(bool)U.Get(clock, "IsDaytime") &&
+                   Time.realtimeSinceStartup < sleepTimeout)
+                yield return null;
             Assert.IsTrue((bool)U.Get(clock, "IsDaytime"));
         }
         finally
@@ -11429,6 +12075,55 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             if (((System.Collections.IDictionary)structures).Contains(id))
                 U.Call(store, "DestroyStructure", id, false);
         }
+    }
+
+    [Test]
+    public void CORE05_SleepTransition_ShowsSharedStatusWithoutDarkeningAwakePlayers()
+    {
+        Type type = U.GameType("ZimboSleepTransition");
+        GameObject parent = new GameObject("Sleep status test canvas", typeof(RectTransform));
+        try
+        {
+            Component screen = U.Call(type, "Build", parent.transform as RectTransform) as Component;
+            Assert.IsNotNull(screen);
+            Assert.IsFalse(screen.gameObject.activeSelf,
+                "The sleep status panel starts hidden.");
+
+            U.Call(screen, "ShowStatus", "Waiting for all players to sleep.");
+            Assert.IsTrue(screen.gameObject.activeSelf);
+            Component clockText = U.Get(screen, "clockText") as Component;
+            Image blackout = U.Get(screen, "blackout") as Image;
+            Assert.AreEqual("Waiting for all players to sleep.", U.Get(clockText, "text"));
+            Assert.AreEqual(0f, blackout.color.a, 0.001f,
+                "An awake player sees the message without a sleep fade.");
+
+            U.Call(screen, "ShowStatus", string.Empty);
+            Assert.IsFalse(screen.gameObject.activeSelf,
+                "Clearing the shared status hides the panel when no sleep fade is running.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(parent);
+        }
+    }
+
+    [Test]
+    public void CORE05_StructureStore_SleepConsensusRequiresEveryConnectedPlayer()
+    {
+        Type storeType = U.GameType("ZimboOnlineStructureStore");
+        MethodInfo consensus = storeType.GetMethod("HasSleepConsensus",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsNotNull(consensus);
+
+        Assert.IsFalse((bool)consensus.Invoke(null, new object[] { 0, 0 }),
+            "An empty server must not skip night.");
+        Assert.IsFalse((bool)consensus.Invoke(null, new object[] { 2, 1 }),
+            "One awake player keeps normal world time.");
+        Assert.IsFalse((bool)consensus.Invoke(null, new object[] { 3, 2 }));
+        Assert.IsTrue((bool)consensus.Invoke(null, new object[] { 2, 2 }),
+            "Night may be skipped only when every connected player sleeps.");
+        Assert.IsTrue((bool)consensus.Invoke(null, new object[] { 1, 1 }),
+            "Single-player host sleep keeps the existing behavior.");
     }
 
     [UnityTest]
@@ -13331,9 +14026,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         GameObject player = U.LocalPlayerGameObject();
         Component pickup = player.GetComponent(U.GameType("ZimboOnlineItemPickup"));
         Component inventory = player.GetComponent(U.GameType("ZimboOnlineInventory"));
+        Component survival = player.GetComponent(U.GameType("ZimboOnlinePlayerSurvival"));
         Component store = U.Get(U.GameType("ZimboOnlineWorldItemStore"), "Instance") as Component;
         Assert.IsNotNull(pickup);
         Assert.IsNotNull(inventory);
+        Assert.IsNotNull(survival);
         Assert.IsNotNull(store);
         for (int frame = 0; frame < 120 && !(bool)U.Get(inventory, "IsPersistenceReady"); frame++)
             yield return null;
@@ -13342,6 +14039,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Component prefab = U.Get(store, "WorldItemPrefab") as Component;
         Assert.IsNotNull(prefab);
         int originalWood = (int)U.Call(inventory, "CountItem", "material.wood");
+        int originalMoney = (int)U.Get(survival, "Money");
         Vector3 origin = player.transform.position;
         object originalResult = lastPickupResult;
         int originalResultAmount = lastPickupAmount;
@@ -13364,6 +14062,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             completed.AddEventHandler(pickup, handler);
             player.transform.position = new Vector3(25000f, 0f, 25000f);
 
+            U.Call(pickup, "ExecutePickupServer", new object[] { null });
+            Assert.AreEqual("Unavailable", lastPickupResult.ToString(),
+                "A server pickup call with no item must fail safely.");
+            Assert.AreEqual(0, lastPickupAmount);
+
             spawned = U.Call(U.GameType("ZimboWorldItem"), "SpawnServer", prefab,
                 "material.wood", 1, player.transform.position + Vector3.forward * 20f, false, null) as Component;
             Assert.IsNotNull(spawned);
@@ -13380,6 +14083,43 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual("Success", lastPickupResult.ToString());
             Assert.AreEqual(2, lastPickupAmount);
             Assert.AreEqual(originalWood + 2, U.Call(inventory, "CountItem", "material.wood"));
+            U.Call(pickup, "ExecutePickupServer", spawned);
+            Assert.AreEqual("Unavailable", lastPickupResult.ToString(),
+                "A second pickup request must not collect an item already consumed.");
+            spawned = null;
+
+            spawned = U.Call(U.GameType("ZimboWorldItem"), "SpawnServer", prefab,
+                "currency.coins", 3, player.transform.position + Vector3.forward * 0.5f, false, null) as Component;
+            Assert.IsNotNull(spawned);
+            U.Call(pickup, "ExecutePickupServer", spawned);
+            Assert.AreEqual("Success", lastPickupResult.ToString());
+            Assert.AreEqual(3, lastPickupAmount);
+            Assert.AreEqual(originalMoney + 3, U.Get(survival, "Money"));
+            spawned = null;
+
+            // Leave exactly one unit of stack capacity to verify partial pickup.
+            Assert.Greater((int)U.Call(inventory, "TryAddItemServer", "material.wood", 100000), 0);
+            Assert.IsTrue((bool)U.Call(inventory, "TryRemoveItemServer", "material.wood", 1));
+            spawned = U.Call(U.GameType("ZimboWorldItem"), "SpawnServer", prefab,
+                "material.wood", 2, player.transform.position + Vector3.forward * 0.5f, false, null) as Component;
+            Assert.IsNotNull(spawned);
+            U.Call(pickup, "ExecutePickupServer", spawned);
+            Assert.AreEqual("Partial", lastPickupResult.ToString());
+            Assert.AreEqual(1, lastPickupAmount);
+            Assert.AreEqual(1, U.Get(spawned, "Amount"));
+
+            // The inventory is now full, so another pickup must stay on the ground.
+            Assert.AreEqual(0, U.Call(inventory, "TryAddItemServer", "material.wood", 1));
+            U.Call(U.Get(spawned, "NetworkObject"), "Despawn", true);
+            spawned = null;
+            spawned = U.Call(U.GameType("ZimboWorldItem"), "SpawnServer", prefab,
+                "material.wood", 1, player.transform.position + Vector3.forward * 0.5f, false, null) as Component;
+            Assert.IsNotNull(spawned);
+            U.Call(pickup, "ExecutePickupServer", spawned);
+            Assert.AreEqual("InventoryFull", lastPickupResult.ToString());
+            Assert.AreEqual(0, lastPickupAmount);
+            Assert.IsTrue((bool)U.Get(spawned, "IsAvailable"),
+                "A full inventory must leave the dropped item available to retry later.");
         }
         finally
         {
@@ -13393,7 +14133,12 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             }
             int addedWood = (int)U.Call(inventory, "CountItem", "material.wood") - originalWood;
             if (addedWood > 0)
-                Assert.IsTrue((bool)U.Call(inventory, "TryRemoveItemServer", "material.wood", addedWood));
+                Assert.IsTrue((bool)U.Call(inventory, "TryRemoveItemServer", "material.wood", addedWood),
+                    "The test removes the wood it added to exercise full-inventory behavior.");
+            int addedMoney = (int)U.Get(survival, "Money") - originalMoney;
+            if (addedMoney > 0)
+                Assert.IsTrue((bool)U.Call(survival, "TrySpendMoneyServer", addedMoney),
+                    "The test refunds the money it collected.");
             player.transform.position = origin;
             lastPickupResult = originalResult;
             lastPickupAmount = originalResultAmount;
@@ -15493,6 +16238,33 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(ui, "ValidateCurrentDrag");
             Assert.IsFalse((bool)U.Get(ui, "dragging"), "An invalid slot must cancel the drag.");
 
+            int amountBeforeInvalidDrop = (int)U.Get(sourceStack, "Amount");
+            U.Set(ui, "inventoryOpen", true);
+            U.Set(ui, "hasSource", true);
+            U.Set(ui, "sourceNearby", false);
+            U.Set(ui, "sourceHotbar", false);
+            U.Set(ui, "sourceIndex", woodSlot);
+            U.Set(ui, "draggingSourceStack", sourceStack);
+            U.Set(ui, "draggingAmount", 1);
+            U.Set(ui, "dragging", true);
+            U.Call(ui, "DropOn", false, -1);
+            Assert.IsFalse((bool)U.Get(ui, "dragging"),
+                "Dropping onto an invalid slot cancels the drag.");
+            Assert.AreEqual(amountBeforeInvalidDrop,
+                U.Get(U.Call(inventory, "GetSlot", false, woodSlot), "Amount"),
+                "An invalid destination does not mutate the source inventory stack.");
+
+            U.Set(ui, "hasSource", true);
+            U.Set(ui, "sourceNearby", false);
+            U.Set(ui, "sourceHotbar", false);
+            U.Set(ui, "sourceIndex", woodSlot);
+            U.Set(ui, "draggingSourceStack", sourceStack);
+            U.Set(ui, "draggingAmount", 1);
+            U.Set(ui, "dragging", true);
+            U.Call(ui, "DropOn", false, woodSlot);
+            Assert.IsFalse((bool)U.Get(ui, "dragging"),
+                "Dropping a stack back onto its source cancels the transfer.");
+
             U.Call(ui, "ResolvePendingTransfer");
             U.Set(ui, "transferPending", true);
             U.Set(ui, "pendingWorldTransfer", true);
@@ -16186,6 +16958,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "An empty offline storage should create its first world and persist it.");
 
             Assert.IsTrue((bool)U.Call(save, "CreateNewWorld", "Second stored world"));
+            string secondId = (string)U.Get(save, "WorldId");
             PlayerPrefs.SetString(offlineKey, string.Empty);
             PlayerPrefs.SetString(serverKey, string.Empty);
             U.Set(save, "currentDocument", null);
@@ -16209,6 +16982,25 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Call(save, "InitializeWorldStorage", string.Empty, true);
             Assert.IsTrue((bool)U.Get(save, "saveBlocked"),
                 "Dedicated startup must require an explicit selection when multiple worlds exist.");
+
+            foreach (string suffix in new[] { ".json", ".backup.json" })
+            {
+                string retiredWorldFile = System.IO.Path.Combine(directory, firstId + suffix);
+                if (System.IO.File.Exists(retiredWorldFile))
+                    System.IO.File.Delete(retiredWorldFile);
+            }
+            string missingServerWorld = Guid.NewGuid().ToString("N");
+            PlayerPrefs.SetString(serverKey, missingServerWorld);
+            U.Set(save, "currentDocument", null);
+            U.Set(save, "isReady", false);
+            U.Set(save, "saveBlocked", false);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex("Khôi phục lựa chọn Server World không còn tồn tại"));
+            U.Call(save, "InitializeWorldStorage", string.Empty, true);
+            Assert.IsTrue((bool)U.Get(save, "IsReady"),
+                "A missing server selection should recover when exactly one valid world remains.");
+            Assert.AreEqual(secondId, U.Get(save, "WorldId"));
+            Assert.AreEqual(secondId, PlayerPrefs.GetString(serverKey));
 
             foreach (string path in System.IO.Directory.GetFiles(directory, "*.json"))
                 System.IO.File.Delete(path);
@@ -20101,6 +20893,11 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
                 "The polygon fallback should build a closed, segmented ring.");
 
             Component wave = waveObject.AddComponent(waveType);
+            U.Call(wave, "Reset");
+            Gradient defaultGradient = U.Get(wave, "colorOverLifetime") as Gradient;
+            Assert.IsNotNull(defaultGradient);
+            Assert.AreEqual(4, defaultGradient.colorKeys.Length);
+            Assert.AreEqual(4, defaultGradient.alphaKeys.Length);
             U.Set(wave, "colorOverLifetime", null);
             U.Call(wave, "OnValidate");
             U.Call(wave, "SetNormalizedLifetime", -1f);
@@ -21870,6 +22667,105 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         }
     }
 
+    [UnityTest]
+    public IEnumerator CORE05_OfflineWeaponCombat_InputHandlersRequireClickAndRespectEmptyMagazine()
+    {
+        Type inputType = U.GameType("UnityEngine.InputSystem.InputSystem");
+        Type mouseType = U.GameType("UnityEngine.InputSystem.Mouse");
+        Type mouseStateType = U.GameType("UnityEngine.InputSystem.LowLevel.MouseState");
+        Type buttonType = U.GameType("UnityEngine.InputSystem.LowLevel.MouseButton");
+        PropertyInfo currentMouse = mouseType.GetProperty("current",
+            BindingFlags.Public | BindingFlags.Static);
+        object previousMouse = currentMouse.GetValue(null);
+        MethodInfo addMouse = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "AddDevice" && method.IsGenericMethodDefinition &&
+                method.GetParameters().Length == 1).MakeGenericMethod(mouseType);
+        MethodInfo removeDevice = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "RemoveDevice" && method.GetParameters().Length == 1 &&
+                method.GetParameters()[0].ParameterType.IsAssignableFrom(mouseType));
+        MethodInfo queueState = inputType.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .First(method => method.Name == "QueueStateEvent" && method.IsGenericMethodDefinition &&
+                method.GetParameters().Length == 3).MakeGenericMethod(mouseStateType);
+        MethodInfo updateInput = inputType.GetMethod("Update", BindingFlags.Public | BindingFlags.Static,
+            null, Type.EmptyTypes, null);
+        MethodInfo withButton = mouseStateType.GetMethod("WithButton");
+
+        Type combatType = U.GameType("ZimboWeaponCombat");
+        Type weaponType = U.GameType("WeaponData");
+        Type weaponKind = U.GameType("WeaponType");
+        GameObject root = new GameObject("Offline combat input coverage");
+        root.SetActive(false);
+        Component combat = root.AddComponent(combatType);
+        Component visual = root.AddComponent(U.GameType("WeaponVisualDirection"));
+        (visual as Behaviour).enabled = false;
+        ScriptableObject rifle = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject melee = ScriptableObject.CreateInstance(weaponType);
+        ScriptableObject shotgun = ScriptableObject.CreateInstance(weaponType);
+        U.Set(rifle, "weaponName", "Coverage rifle");
+        U.Set(rifle, "weaponType", Enum.Parse(weaponKind, "Rifle"));
+        U.Set(rifle, "magazineSize", 5);
+        U.Set(melee, "weaponType", Enum.Parse(weaponKind, "Melee"));
+        U.Set(shotgun, "weaponName", "Coverage shotgun");
+        U.Set(shotgun, "weaponType", Enum.Parse(weaponKind, "Shotgun"));
+        U.Set(shotgun, "magazineSize", 2);
+        U.Set(combat, "weaponVisual", visual);
+        object mouse = null;
+
+        void QueueClick(bool held)
+        {
+            object state = Activator.CreateInstance(mouseStateType);
+            state = withButton.Invoke(state,
+                new[] { Enum.Parse(buttonType, "Left"), (object)held });
+            queueState.Invoke(null, new[] { mouse, state, (object)(-1d) });
+            updateInput.Invoke(null, null);
+        }
+
+        bool LeftButtonFlag(string flag)
+        {
+            object leftButton = mouseType.GetProperty("leftButton").GetValue(mouse);
+            return (bool)leftButton.GetType().GetProperty(flag).GetValue(leftButton);
+        }
+
+        try
+        {
+            mouse = addMouse.Invoke(null, new object[] { "Offline combat input coverage" });
+            U.Call(mouse, "MakeCurrent");
+            QueueClick(false);
+            U.Call(combat, "HandleGunInput", rifle);
+            U.Call(combat, "HandleMeleeInput", melee);
+            U.Call(combat, "LateUpdate");
+            Assert.IsFalse((bool)U.Get(combat, "pendingShot"));
+            Assert.IsFalse((bool)U.Get(combat, "pendingMelee"));
+
+            ((IDictionary)U.Get(combat, "ammoByWeapon"))[rifle] = 0;
+            yield return null;
+            QueueClick(true);
+            Assert.IsTrue(LeftButtonFlag("isPressed"), "The synthetic mouse must be held for automatic fire.");
+            if (LeftButtonFlag("wasPressedThisFrame"))
+                LogAssert.Expect(LogType.Log,
+                    "[Zimbo Ammo] Coverage rifle hết đạn. Nhấn R để nạp.");
+            U.Call(combat, "HandleGunInput", rifle);
+            Assert.IsFalse((bool)U.Get(combat, "pendingShot"),
+                "An empty rifle magazine must reject the shot and prompt reload.");
+
+            U.Set(combat, "shotgunRackPending", true);
+            U.Call(combat, "HandleGunInput", shotgun);
+            Assert.IsTrue((bool)U.Get(combat, "shotgunRackPending"),
+                "Shotgun input must remain blocked during the post-shot rack cycle.");
+
+        }
+        finally
+        {
+            currentMouse.GetSetMethod(true).Invoke(null, new[] { previousMouse });
+            if (mouse != null)
+                removeDevice.Invoke(null, new[] { mouse });
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(rifle);
+            UnityEngine.Object.DestroyImmediate(melee);
+            UnityEngine.Object.DestroyImmediate(shotgun);
+        }
+    }
+
     [Test]
     public void CORE05_OfflineWeaponCombat_ExercisesReloadAndShotgunStateTransitions()
     {
@@ -22038,6 +22934,17 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             U.Set(combat, "flashDownPrefab", flash);
             foreach (string direction in new[] { "Up", "Left", "Right", "Down", "unknown" })
                 Assert.AreSame(flash, U.Call(combat, "GetFlashPrefab", direction));
+
+            // LateUpdate must consume stale requests but never execute them without a visual.
+            U.Set(combat, "pendingMelee", true);
+            U.Set(combat, "pendingWeapon", weapon);
+            U.Set(combat, "pendingAimDirection", Vector3.forward);
+            U.Call(combat, "LateUpdate");
+            Assert.IsFalse((bool)U.Get(combat, "pendingMelee"));
+            U.Set(combat, "pendingShot", true);
+            U.Set(combat, "pendingWeapon", null);
+            U.Call(combat, "LateUpdate");
+            Assert.IsFalse((bool)U.Get(combat, "pendingShot"));
 
             root.SetActive(true);
             root.SetActive(false);

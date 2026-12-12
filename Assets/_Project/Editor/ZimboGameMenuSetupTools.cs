@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// Công cụ Editor cho Menu Game.
@@ -68,7 +69,7 @@ public static class ZimboGameMenuSetupTools
     // Đổi khóa khi nâng cấp giao diện để công cụ tự chạy lại
     // trong phiên Editor đang mở.
     // Gắn HudVersion để mỗi lần đổi bố cục HUD, Editor kiểm tra lại ngay (không chờ mở lại Unity).
-    private static readonly string AutoSetupSessionKey = "Zimbo.Menu.AutoSetupDone.v7." + ZimboSurvivalHUD.HudVersion;
+    private static readonly string AutoSetupSessionKey = "Zimbo.Menu.AutoSetupDone.v9." + ZimboSurvivalHUD.HudVersion;
 
     // ==================================================
     // TỰ TẠO MỘT LẦN
@@ -76,13 +77,199 @@ public static class ZimboGameMenuSetupTools
 
     static ZimboGameMenuSetupTools()
     {
-        if (Application.isBatchMode ||
-            SessionState.GetBool(AutoSetupSessionKey, false))
+        if (Application.isBatchMode)
         {
             return;
         }
 
-        EditorApplication.delayCall += AutoSetupIfMissing;
+        EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+        EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+
+        if (!SessionState.GetBool(AutoSetupSessionKey, false))
+            EditorApplication.delayCall += AutoSetupIfMissing;
+
+        // Migrations must still run when the one-time setup already ran.
+        EditorApplication.delayCall += MigrateAuthoredAudioButtons;
+    }
+
+    private static void OnPlayModeStateChanged(PlayModeStateChange state)
+    {
+        if (state == PlayModeStateChange.EnteredEditMode)
+            EditorApplication.delayCall += MigrateAuthoredAudioButtons;
+    }
+
+    private static void MigrateAuthoredAudioButtons()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+            return;
+
+        bool changed = MigrateMainMenuAudioButtons();
+        changed |= MigratePauseMenuAudioButtons();
+        changed |= MigrateMainMenuTransitions();
+        changed |= MigratePauseFriendlyFireButton();
+        if (changed)
+        {
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Zimbo UI] Đã lưu các nút cài đặt vào prefab menu để chỉnh trong Editor.");
+        }
+    }
+
+    private static bool MigratePauseFriendlyFireButton()
+    {
+        if (!File.Exists(PauseMenuPrefabPath))
+            return false;
+
+        GameObject root = PrefabUtility.LoadPrefabContents(PauseMenuPrefabPath);
+        if (!root)
+            return false;
+
+        try
+        {
+            ZimboPauseMenu menu = root.GetComponent<ZimboPauseMenu>();
+            if (!menu)
+                return false;
+
+            SerializedObject serialized = new SerializedObject(menu);
+            SerializedProperty buttonProperty = serialized.FindProperty("friendlyFireButton");
+            if (buttonProperty.objectReferenceValue)
+                return false;
+
+            Button settings = serialized.FindProperty("settingsButton").objectReferenceValue as Button;
+            if (!settings)
+                return false;
+
+            Button button = UnityEngine.Object.Instantiate(settings, settings.transform.parent);
+            button.name = "Button_FriendlyFire";
+            ZimboMenuUIBuilder.SetButtonLabel(button, "Friendly Fire: OFF");
+            button.transform.SetSiblingIndex(settings.transform.GetSiblingIndex());
+            buttonProperty.objectReferenceValue = button;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, PauseMenuPrefabPath);
+            return true;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static bool MigrateMainMenuTransitions()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(MainMenuPrefabPath);
+        if (!root)
+            return false;
+
+        try
+        {
+            ZimboMainMenu menu = root.GetComponent<ZimboMainMenu>();
+            SerializedObject serialized = new SerializedObject(menu);
+            bool changed = false;
+            Button play = serialized.FindProperty("playButton").objectReferenceValue as Button;
+            Button friends = serialized.FindProperty("multiplayerButton").objectReferenceValue as Button;
+            if (play)
+            {
+                TMP_Text label = play.GetComponentInChildren<TMP_Text>(true);
+                changed |= label && label.text != "Play";
+                ZimboMenuUIBuilder.SetButtonLabel(play, "Play");
+            }
+            if (friends)
+            {
+                TMP_Text label = friends.GetComponentInChildren<TMP_Text>(true);
+                changed |= label && label.text != "Play With Friends";
+                ZimboMenuUIBuilder.SetButtonLabel(friends, "Play With Friends");
+            }
+            string[] screenFields = { "titleScreen", "worldsScreen", "multiplayerScreen", "settingsScreen", "loadingScreen" };
+            foreach (string field in screenFields)
+            {
+                GameObject screen = serialized.FindProperty(field).objectReferenceValue as GameObject;
+                if (!screen)
+                    continue;
+
+                int before = screen.GetComponentsInChildren<CanvasGroup>(true).Length +
+                             screen.GetComponents<ZimboMenuTransition>().Length;
+                ZimboMenuTransition.Author(screen);
+                int after = screen.GetComponentsInChildren<CanvasGroup>(true).Length +
+                            screen.GetComponents<ZimboMenuTransition>().Length;
+                changed |= after != before;
+            }
+
+            if (changed)
+                PrefabUtility.SaveAsPrefabAsset(root, MainMenuPrefabPath);
+            return changed;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static bool MigrateMainMenuAudioButtons()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(MainMenuPrefabPath);
+        if (!root)
+            return false;
+
+        try
+        {
+            ZimboMainMenu menu = root.GetComponent<ZimboMainMenu>();
+            SerializedObject serialized = new SerializedObject(menu);
+            Button controls = serialized.FindProperty("controlsButton").objectReferenceValue as Button;
+            if (!controls || controls.transform.parent.GetComponentInChildren<ZimboAudioSettingsUI>(true))
+                return false;
+
+            Button music = UnityEngine.Object.Instantiate(controls, controls.transform.parent);
+            music.name = "Button_MusicVolume";
+            ZimboMenuUIBuilder.SetButtonLabel(music, "Music: 80%");
+            ZimboAudioSettingsUI.Author(music, ZimboAudioSettingsUI.Channel.Music);
+
+            Button effects = UnityEngine.Object.Instantiate(controls, controls.transform.parent);
+            effects.name = "Button_SoundEffectsVolume";
+            ZimboMenuUIBuilder.SetButtonLabel(effects, "Sound Effects: 80%");
+            ZimboAudioSettingsUI.Author(effects, ZimboAudioSettingsUI.Channel.Sound);
+            effects.transform.SetSiblingIndex(controls.transform.GetSiblingIndex() + 1);
+            music.transform.SetSiblingIndex(controls.transform.GetSiblingIndex() + 1);
+
+            PrefabUtility.SaveAsPrefabAsset(root, MainMenuPrefabPath);
+            return true;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static bool MigratePauseMenuAudioButtons()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(PauseMenuPrefabPath);
+        if (!root)
+            return false;
+
+        try
+        {
+            ZimboPauseMenu menu = root.GetComponent<ZimboPauseMenu>();
+            SerializedObject serialized = new SerializedObject(menu);
+            Button legacy = serialized.FindProperty("soundButton").objectReferenceValue as Button;
+            if (!legacy || legacy.transform.parent.GetComponentInChildren<ZimboAudioSettingsUI>(true))
+                return false;
+
+            ZimboMenuUIBuilder.SetButtonLabel(legacy, "Sound Effects: 80%");
+            legacy.name = "Button_SoundEffectsVolume";
+            ZimboAudioSettingsUI.Author(legacy, ZimboAudioSettingsUI.Channel.Sound);
+
+            Button music = UnityEngine.Object.Instantiate(legacy, legacy.transform.parent);
+            music.name = "Button_MusicVolume";
+            ZimboMenuUIBuilder.SetButtonLabel(music, "Music: 80%");
+            ZimboAudioSettingsUI.Author(music, ZimboAudioSettingsUI.Channel.Music);
+            music.transform.SetSiblingIndex(legacy.transform.GetSiblingIndex());
+
+            PrefabUtility.SaveAsPrefabAsset(root, PauseMenuPrefabPath);
+            return true;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
     }
 
     private static void AutoSetupIfMissing()

@@ -427,6 +427,9 @@ public class ZimboProjectile : MonoBehaviour
             ZimboEnemyHealth health =
                 hit.collider.GetComponentInParent<
                     ZimboEnemyHealth>();
+            ZimboOnlinePlayerHealth playerHealth = health
+                ? null
+                : hit.collider.GetComponentInParent<ZimboOnlinePlayerHealth>();
 
             // Hiệu ứng chỉ là hình ảnh,
             // không thay đổi Damage của Projectile.
@@ -446,6 +449,10 @@ public class ZimboProjectile : MonoBehaviour
                     impactKnockbackForce,
                     impactDeathVariant
                 );
+            }
+            else if (playerHealth && ZimboOnlinePlayerBuilder.FriendlyFireEnabled)
+            {
+                playerHealth.TakeServerDamage(DamageAtDistance());
             }
             else
             {

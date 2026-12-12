@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -187,6 +188,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     private bool registered;
     private int nextId = 1;
     private float tickTimer;
+    private bool sleepTransitionRunning;
+    private string sleepStatusMessage;
+    private float sleepStatusClearAt;
 
     public float GridSize => gridSize;
     public float MaxPlaceDistance => maxPlaceDistance;
@@ -648,6 +652,15 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     {
         message = null;
 
+        ZimboOnlinePlayerMotor playerMotor = builder
+            ? builder.GetComponent<ZimboOnlinePlayerMotor>()
+            : null;
+        if (playerMotor && playerMotor.IsSleeping)
+        {
+            message = "You are already sleeping";
+            return false;
+        }
+
         if (!IsServer || !builder ||
             !structures.TryGetValue(bedId, out Live bed) ||
             bed.defense != ZimboDefenseKind.Bed)
@@ -691,15 +704,187 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             }
         }
 
-        if (!clock.TrySleepUntilDawn())
+        Quaternion bedRotation = Quaternion.Euler(0f, bed.data.rotation * 90f, 0f);
+        builder.BeginSleepServer(bed.data.position, bedRotation);
+        UpdateSleepConsensus();
+        message = sleepTransitionRunning
+            ? "Everyone is sleeping. Skipping to dawn."
+            : "Waiting for all players to sleep.";
+        return true;
+    }
+
+    private void UpdateSleepConsensus()
+    {
+        if (!IsServer)
+            return;
+
+        ZimboWorldTime clock = ZimboWorldTime.Instance;
+        int sleepingPlayers = CountOnlinePlayers(out int connectedPlayers,
+            out ZimboOnlinePlayerBuilder announcer);
+        bool allSleeping = HasSleepConsensus(connectedPlayers, sleepingPlayers);
+
+        if (!clock)
+            return;
+
+        if (!clock.IsNighttime)
         {
-            message = "Could not sleep";
-            return false;
+            if (!sleepTransitionRunning && sleepingPlayers > 0)
+            {
+                WakeConnectedPlayers();
+                SetSleepStatus("Dawn has arrived.", announcer);
+                sleepStatusClearAt = Time.unscaledTime + 3f;
+            }
+
+            if (sleepStatusClearAt > 0f && Time.unscaledTime >= sleepStatusClearAt)
+            {
+                SetSleepStatus(string.Empty, announcer);
+                sleepStatusClearAt = 0f;
+            }
+
+            return;
         }
 
+        sleepStatusClearAt = 0f;
+
+        if (sleepingPlayers == 0)
+        {
+            SetSleepStatus(string.Empty, announcer);
+            return;
+        }
+
+        if (connectedPlayers > 0 && allSleeping)
+        {
+            if (!sleepTransitionRunning)
+            {
+                sleepTransitionRunning = true;
+                SetSleepStatus("Everyone is sleeping. Skipping to dawn.", announcer);
+                StartCoroutine(SleepUntilDawn(clock));
+            }
+
+            return;
+        }
+
+        if (!sleepTransitionRunning)
+            SetSleepStatus("Waiting for all players to sleep.", announcer);
+    }
+
+    private int CountOnlinePlayers(
+        out int connectedPlayers,
+        out ZimboOnlinePlayerBuilder announcer)
+    {
+        connectedPlayers = 0;
+        announcer = null;
+
+        NetworkManager network = NetworkManager.Singleton;
+        if (!network || !network.IsListening)
+            return 0;
+
+        int sleepingPlayers = 0;
+
+        foreach (NetworkClient client in network.ConnectedClientsList)
+        {
+            connectedPlayers++;
+            NetworkObject playerObject = client != null ? client.PlayerObject : null;
+            ZimboOnlinePlayerBuilder builder = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerBuilder>()
+                : null;
+            ZimboOnlinePlayerMotor motor = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerMotor>()
+                : null;
+
+            if (!announcer && builder)
+                announcer = builder;
+
+            if (motor && motor.IsSleeping)
+                sleepingPlayers++;
+        }
+
+        return sleepingPlayers;
+    }
+
+    private static bool HasSleepConsensus(int connectedPlayers, int sleepingPlayers)
+    {
+        return connectedPlayers > 0 && sleepingPlayers == connectedPlayers;
+    }
+
+    private void SetSleepStatus(string message, ZimboOnlinePlayerBuilder announcer)
+    {
+        if (sleepStatusMessage == message)
+            return;
+
+        sleepStatusMessage = message;
+        if (announcer)
+            announcer.BroadcastSleepStatusServer(message);
+    }
+
+    private int WakeConnectedPlayers()
+    {
+        NetworkManager network = NetworkManager.Singleton;
+        if (!network || !network.IsListening)
+            return 0;
+
+        int woken = 0;
+        foreach (NetworkClient client in network.ConnectedClientsList)
+        {
+            NetworkObject playerObject = client != null ? client.PlayerObject : null;
+            ZimboOnlinePlayerBuilder builder = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerBuilder>()
+                : null;
+            ZimboOnlinePlayerMotor motor = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerMotor>()
+                : null;
+
+            if (builder && motor && motor.IsSleeping && builder.WakeFromSleepServer())
+                woken++;
+        }
+
+        return woken;
+    }
+
+    private IEnumerator SleepUntilDawn(ZimboWorldTime clock)
+    {
+        const float fadeInSeconds = 1.2f;
+        const float timeLapseSeconds = 7f;
+        double remainingWorldSeconds = clock.SleepSecondsUntilDawn;
+        float elapsed = 0f;
+
+        clock.SetSleepTimeLapseActive(true);
+        yield return new WaitForSecondsRealtime(fadeInSeconds);
+
+        while (clock && clock.IsNighttime && elapsed < timeLapseSeconds)
+        {
+            int sleepingPlayers = CountOnlinePlayers(out int connectedPlayers, out _);
+            if (!HasSleepConsensus(connectedPlayers, sleepingPlayers))
+                break;
+
+            float delta = Mathf.Min(Time.unscaledDeltaTime, timeLapseSeconds - elapsed);
+            elapsed += delta;
+            double step = remainingWorldSeconds * delta / timeLapseSeconds;
+            clock.AdvanceSleepToDawnStep(step);
+            yield return null;
+        }
+
+        if (clock && clock.IsNighttime && elapsed >= timeLapseSeconds)
+        {
+            int sleepingPlayers = CountOnlinePlayers(out int connectedPlayers, out _);
+            if (HasSleepConsensus(connectedPlayers, sleepingPlayers))
+                clock.AdvanceSleepToDawnStep(clock.SleepSecondsUntilDawn);
+        }
+
+        clock.SetSleepTimeLapseActive(false);
+        sleepTransitionRunning = false;
+
+        if (clock && clock.IsNighttime)
+        {
+            UpdateSleepConsensus();
+            yield break;
+        }
+
+        WakeConnectedPlayers();
+        CountOnlinePlayers(out _, out ZimboOnlinePlayerBuilder announcer);
+        SetSleepStatus("Dawn has arrived.", announcer);
+        sleepStatusClearAt = Time.unscaledTime + 3f;
         ZimboWorldSaveSystem.RequestSaveSoon();
-        message = "Rested until dawn";
-        return true;
     }
 
     public int TurretAmmo(int id)
@@ -1124,7 +1309,10 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         // lúc khởi động Scene. Đăng ký kể cả khi World hiện chưa có công trình,
         // nếu không Save cũ sẽ không được khôi phục cho đến lần đặt tiếp theo.
         if (IsServer)
+        {
             TryRegister();
+            UpdateSleepConsensus();
+        }
 
         if (!IsServer || structures.Count == 0)
         {

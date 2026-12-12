@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,7 +18,7 @@ public static class ZimboHudSceneTools
 {
     private const string ScenePath = "Assets/_Project/Scenes/ZimboOnlineWorld.unity";
     private const string StyleAssetPath = "Assets/_Project/Data/UI/ZimboGameMenuStyle.asset";
-    private const string SessionKey = "Zimbo.HUD.SceneSetup.v5";
+    private const string SessionKey = "Zimbo.HUD.SceneSetup.v11";
 
     static ZimboHudSceneTools()
     {
@@ -154,6 +155,12 @@ public static class ZimboHudSceneTools
                 changed = true;
             }
 
+            if (!SceneHas<ZimboSleepTransition>(scene))
+            {
+                Register(ZimboSleepTransition.Build(canvas).gameObject);
+                changed = true;
+            }
+
             // Thẻ nâng cấp: thêm icon / độ hiếm vào HUD đã có (không đổi vị trí người dùng chỉnh).
             foreach (GameObject root in scene.GetRootGameObjects())
             {
@@ -167,11 +174,64 @@ public static class ZimboHudSceneTools
                     }
                 }
 
+                foreach (ZimboSurvivalHUD survival in root.GetComponentsInChildren<ZimboSurvivalHUD>(true))
+                {
+                    bool survivalChanged = survival.RemoveDuplicateCoordinatesInSceneEditor();
+                    survivalChanged |= survival.EnsureDeathButtonsLayoutInSceneEditor();
+                    if (survivalChanged)
+                    {
+                        EditorUtility.SetDirty(survival);
+                        changed = true;
+                    }
+                }
+
+                foreach (ZimboBuildPalette palette in root.GetComponentsInChildren<ZimboBuildPalette>(true))
+                {
+                    if (palette.EnsureScrollableEditor())
+                    {
+                        EditorUtility.SetDirty(palette);
+                        changed = true;
+                    }
+                }
+
                 foreach (ZimboProgressionHUD progression in root.GetComponentsInChildren<ZimboProgressionHUD>(true))
                 {
                     if (progression.EnsureCardExtras())
                     {
                         EditorUtility.SetDirty(progression);
+                        changed = true;
+                    }
+                }
+            }
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (ZimboOnlineWorldTimeHUD timeHUD in root.GetComponentsInChildren<ZimboOnlineWorldTimeHUD>(true))
+                {
+                    TMP_Text sceneCoordinates = timeHUD.transform.Find("WorldCoordinates")
+                        ? timeHUD.transform.Find("WorldCoordinates").GetComponent<TMP_Text>()
+                        : null;
+
+                    if (!sceneCoordinates)
+                    {
+                        ZimboGameMenuStyle coordinateStyle = AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
+                        ZimboMenuUIBuilder coordinateBuilder = new ZimboMenuUIBuilder(coordinateStyle);
+                        sceneCoordinates = coordinateBuilder.CreateText(
+                            timeHUD.GetComponent<RectTransform>(),
+                            "X --   Z --",
+                            coordinateStyle.smallFontSize * 0.72f,
+                            new Color(0.82f, 0.66f, 0.2f, 1f),
+                            TextAlignmentOptions.Right,
+                            28f,
+                            200f);
+                        sceneCoordinates.name = "WorldCoordinates";
+                        EditorUtility.SetDirty(sceneCoordinates);
+                        changed = true;
+                    }
+
+                    if (timeHUD.BindCoordinateTextInSceneEditor(sceneCoordinates))
+                    {
+                        EditorUtility.SetDirty(timeHUD);
                         changed = true;
                     }
                 }

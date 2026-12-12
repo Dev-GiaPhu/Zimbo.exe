@@ -101,7 +101,7 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
                 visual.BuildBed(model, baseMaterial);
                 BoxCollider bedCollider = go.AddComponent<BoxCollider>();
                 bedCollider.center = new Vector3(0f, 0.28f, 0f);
-                bedCollider.size = new Vector3(1.9f, 0.56f, 0.95f);
+                bedCollider.size = new Vector3(0.95f, 0.56f, 1.9f);
                 NavMeshObstacle bedObstacle = go.AddComponent<NavMeshObstacle>();
                 bedObstacle.shape = NavMeshObstacleShape.Box;
                 bedObstacle.center = bedCollider.center;
@@ -120,19 +120,19 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
         Color blanket = new Color(0.38f, 0.23f, 0.2f);
         Color pillow = new Color(0.84f, 0.81f, 0.73f);
 
-        // Khung, vạt giường và bốn chân.
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.2f, 0f), new Vector3(1.9f, 0.16f, 0.95f), WoodDark, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.29f, 0f), new Vector3(1.78f, 0.06f, 0.84f), Wood, material);
+        // Chiều dài giường nằm theo trục Z; chiều ngang theo trục X.
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.2f, 0f), new Vector3(0.95f, 0.16f, 1.9f), WoodDark, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.29f, 0f), new Vector3(0.84f, 0.06f, 1.78f), Wood, material);
         for (int x = -1; x <= 1; x += 2)
         for (int z = -1; z <= 1; z += 2)
-            ZimboBlockModel.Box(model, new Vector3(x * 0.8f, 0.12f, z * 0.36f), new Vector3(0.14f, 0.24f, 0.14f), Wood, material);
+            ZimboBlockModel.Box(model, new Vector3(x * 0.36f, 0.12f, z * 0.8f), new Vector3(0.14f, 0.24f, 0.14f), Wood, material);
 
-        // Đầu giường, nệm, gối và chăn gấp phủ nửa giường.
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.44f, -0.43f), new Vector3(1.9f, 0.62f, 0.12f), WoodDark, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.37f, 0f), new Vector3(1.72f, 0.2f, 0.8f), mattress, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.5f, -0.25f), new Vector3(0.6f, 0.12f, 0.34f), pillow, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.49f, 0.18f), new Vector3(1.73f, 0.12f, 0.46f), blanket, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.56f, -0.02f), new Vector3(1.73f, 0.04f, 0.08f), new Color(0.62f, 0.39f, 0.3f), material);
+        // Đầu giường nằm ở đầu trục dài; gối và chăn chạy dọc nệm.
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.44f, -0.89f), new Vector3(0.95f, 0.62f, 0.12f), WoodDark, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.37f, 0f), new Vector3(0.8f, 0.2f, 1.72f), mattress, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.5f, -0.65f), new Vector3(0.6f, 0.12f, 0.34f), pillow, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.49f, 0.2f), new Vector3(0.46f, 0.12f, 1.25f), blanket, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.56f, 0.2f), new Vector3(0.48f, 0.04f, 0.08f), new Color(0.62f, 0.39f, 0.3f), material);
     }
 
     private void BuildSpikeTrap(Transform model, Material material)

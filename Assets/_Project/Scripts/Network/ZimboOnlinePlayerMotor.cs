@@ -24,6 +24,9 @@ using Unity.Netcode;
 [RequireComponent(typeof(CharacterController))]
 public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
 {
+    /// <summary>True while the server has placed this player in a bed.</summary>
+    public bool IsSleeping => sleeping.Value;
+
     [Header("1. Di chuyển Server")]
 
     [SerializeField]
@@ -78,6 +81,11 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server
         );
+
+    private readonly NetworkVariable<bool> sleeping =
+        new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server);
 
     private CharacterController controller;
 
@@ -194,7 +202,7 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
         Vector2 input,
         RpcParams rpcParams = default)
     {
-        if (!IsServer || !IsSpawned)
+        if (!IsServer || !IsSpawned || sleeping.Value)
             return;
 
         // Không chấp nhận lệnh điều khiển
@@ -227,7 +235,7 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!IsSpawned || !IsServer)
+        if (!IsSpawned || !IsServer || sleeping.Value)
             return;
 
         if (!controller || !controller.enabled)
@@ -257,6 +265,16 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
 
         // NetworkVariable chỉ cho Server ghi.
         // Client nhận trạng thái này để hiển thị.
+        serverPosition.Value = transform.position;
+    }
+
+    public void SetSleepingServer(bool value)
+    {
+        if (!IsServer || !IsSpawned)
+            return;
+        sleeping.Value = value;
+        currentServerInput = Vector2.zero;
+        lastInputAt = Time.time;
         serverPosition.Value = transform.position;
     }
 

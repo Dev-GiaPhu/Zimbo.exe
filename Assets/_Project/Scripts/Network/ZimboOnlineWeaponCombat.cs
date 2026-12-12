@@ -249,6 +249,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     public float DamageMultiplier { get; set; } = 1f;
     public float FireRateMultiplier { get; set; } = 1f;
     public float ReloadSpeedMultiplier { get; set; } = 1f;
+    public float SpreadMultiplier { get; set; } = 1f;
+    public int ExtraProjectiles { get; set; }
 
     public int ReserveAmmo => syncedReserve.Value;
 
@@ -1045,8 +1047,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         if (noise)
             noise.EmitWeaponNoise(pendingWeapon.weaponType, origin);
 
+        int projectileCount = EffectiveProjectileCount(pendingWeapon);
+        float halfSpread = EffectiveHalfSpread(pendingWeapon);
+
         if (IsClient)
-            ZimboSfx.PlayAttack(melee, pendingWeapon.projectilesPerShot, pendingWeapon.fireRate, origin);
+            ZimboSfx.PlayAttack(melee, projectileCount, pendingWeapon.fireRate, origin);
 
         // RPC này chỉ đồng bộ hình ảnh.
         // Damage đã được Server xử lý riêng.
@@ -1057,16 +1062,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             aim,
             seed,
             face,
-            Mathf.Clamp(
-                pendingWeapon.projectilesPerShot,
-                1,
-                100
-            ),
-            Mathf.Clamp(
-                pendingWeapon.spreadAngle,
-                0f,
-                90f
-            ) * 0.5f,
+            projectileCount,
+            halfSpread,
             Mathf.Max(
                 0.1f,
                 pendingWeapon.projectileRange
@@ -1102,6 +1099,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         HashSet<ZimboEnemyHealth> damaged =
             new HashSet<ZimboEnemyHealth>();
+        HashSet<ZimboOnlinePlayerHealth> damagedPlayers =
+            new HashSet<ZimboOnlinePlayerHealth>();
 
         float minimumDot = Mathf.Cos(
             Mathf.Clamp(
@@ -1118,6 +1117,30 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
             ZimboEnemyHealth enemy =
                 hit.GetComponentInParent<ZimboEnemyHealth>();
+
+            if (!enemy)
+            {
+                ZimboOnlinePlayerHealth teammate =
+                    hit.GetComponentInParent<ZimboOnlinePlayerHealth>();
+                if (!teammate ||
+                    teammate.OwnerClientId == OwnerClientId ||
+                    teammate.IsDead ||
+                    !ZimboOnlinePlayerBuilder.FriendlyFireEnabled)
+                    continue;
+
+                Vector3 playerTowards = teammate.transform.position - origin;
+                playerTowards.y = 0f;
+                if (playerTowards.sqrMagnitude < 0.0001f ||
+                    playerTowards.sqrMagnitude > range * range ||
+                    Vector3.Dot(aim, playerTowards.normalized) < minimumDot ||
+                    !damagedPlayers.Add(teammate))
+                {
+                    continue;
+                }
+
+                teammate.TakeServerDamage(weapon.meleeDamage * DamageMultiplier);
+                continue;
+            }
 
             if (!enemy ||
                 enemy.IsDead ||
@@ -1308,17 +1331,8 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             return;
         }
 
-        int count = Mathf.Clamp(
-            weapon.projectilesPerShot,
-            1,
-            100
-        );
-
-        float halfSpread = Mathf.Clamp(
-            weapon.spreadAngle,
-            0f,
-            90f
-        ) * 0.5f;
+        int count = EffectiveProjectileCount(weapon);
+        float halfSpread = EffectiveHalfSpread(weapon);
 
         System.Random random =
             new System.Random(seed);
@@ -1358,6 +1372,27 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 logServerCombat
             );
         }
+    }
+
+    private int EffectiveProjectileCount(WeaponData weapon)
+    {
+        if (!weapon)
+            return 1;
+
+        return Mathf.Clamp(
+            weapon.projectilesPerShot + ExtraProjectiles,
+            1,
+            100
+        );
+    }
+
+    private float EffectiveHalfSpread(WeaponData weapon)
+    {
+        if (!weapon)
+            return 0f;
+
+        return Mathf.Clamp(weapon.spreadAngle, 0f, 90f) *
+               0.5f * Mathf.Clamp(SpreadMultiplier, 0.2f, 1f);
     }
 
     private static Vector3 GetSpreadDirection(

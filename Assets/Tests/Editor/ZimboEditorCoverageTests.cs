@@ -15,6 +15,107 @@ public sealed class ZimboCoverageAbsentMarker : MonoBehaviour { }
 public sealed class ZimboEditorCoverageTests
 {
     [Test]
+    public void InventoryUI_DoesNotCreateForNullOrUnspawnedInventory()
+    {
+        Type uiType = U.GameType("ZimboOnlineInventoryUI");
+        Type inventoryType = U.GameType("ZimboOnlineInventory");
+        GameObject root = new GameObject("Unspawned inventory coverage");
+        root.SetActive(false);
+        try
+        {
+            Component inventory = root.AddComponent(inventoryType);
+            Assert.IsNull(U.Call(uiType, "Create", (object)null));
+            Assert.IsNull(U.Call(uiType, "Create", inventory),
+                "An unspawned inventory must not create a runtime UI.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
+    public void WorldTime_RejectsInvalidClockConfiguration()
+    {
+        Type timeType = U.GameType("ZimboWorldTime");
+        GameObject root = new GameObject("World time configuration coverage");
+        root.SetActive(false);
+        try
+        {
+            Component clock = root.AddComponent(timeType);
+            U.Set(clock, "realMinutesPerWorldDay", float.NaN);
+            LogAssert.Expect(LogType.Error,
+                "[Zimbo Time] Real Minutes Per World Day phải là số dương hữu hạn.");
+            Assert.IsFalse((bool)U.Call(clock, "ValidateConfiguration"));
+
+            U.Set(clock, "realMinutesPerWorldDay", 15f);
+            U.Set(clock, "dayStartHour", 19);
+            U.Set(clock, "nightStartHour", 19);
+            LogAssert.Expect(LogType.Error, "[Zimbo Time] Giờ sáng/tối không hợp lệ.");
+            Assert.IsFalse((bool)U.Call(clock, "ValidateConfiguration"));
+
+            U.Set(clock, "dayStartHour", 5);
+            U.Set(clock, "nightStartHour", 19);
+            Assert.IsTrue((bool)U.Call(clock, "ValidateConfiguration"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
+    public void WorldTime_DisablesDuplicateClockWithoutReplacingSingleton()
+    {
+        Type timeType = U.GameType("ZimboWorldTime");
+        PropertyInfo instance = timeType.GetProperty("Instance");
+        MethodInfo setInstance = instance.GetSetMethod(true);
+        object original = instance.GetValue(null);
+        GameObject firstRoot = new GameObject("Primary World time");
+        GameObject duplicateRoot = new GameObject("Duplicate World time");
+        firstRoot.SetActive(false);
+        duplicateRoot.SetActive(false);
+        try
+        {
+            Component first = firstRoot.AddComponent(timeType);
+            Component duplicate = duplicateRoot.AddComponent(timeType);
+            setInstance.Invoke(null, new[] { (object)first });
+            LogAssert.Expect(LogType.Error, "[Zimbo Time] Đồng hồ World bị trùng.");
+            U.Call(duplicate, "OnEnable");
+            Assert.IsFalse(((Behaviour)duplicate).enabled,
+                "Duplicate clock disables itself and leaves the primary instance intact.");
+            Assert.AreSame(first, instance.GetValue(null));
+        }
+        finally
+        {
+            setInstance.Invoke(null, new[] { original });
+            UnityEngine.Object.DestroyImmediate(firstRoot);
+            UnityEngine.Object.DestroyImmediate(duplicateRoot);
+        }
+    }
+
+    [Test]
+    public void WorldTime_EditorDayAdvanceDoesNotChangeEditModeClock()
+    {
+        GameObject root = new GameObject("World time Editor advance coverage");
+        root.SetActive(false);
+        try
+        {
+            Component clock = root.AddComponent(U.GameType("ZimboWorldTime"));
+            DateTime before = new DateTime(2050, 1, 1, 6, 0, 0);
+            U.Set(clock, "currentTime", before);
+            U.Set(clock, "initialized", true);
+            U.Call(clock, "EditorAdvanceOneDay");
+            Assert.AreEqual(before, U.Get(clock, "currentTime"),
+                "The Editor-only day shortcut is inert outside Play Mode.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
     public void MainMenuBuilder_CreatesAllMenuScreensAndControls()
     {
         GameObject root = new GameObject("Coverage Main Menu", typeof(RectTransform));

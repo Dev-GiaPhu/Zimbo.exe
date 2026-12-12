@@ -18,6 +18,11 @@ public class ZimboPlayerMovement : MonoBehaviour
     [SerializeField]
     private Animator bodyAnimator;
 
+    private Transform bodyVisual;
+    private ZimboPlayerBodyFaceCamera bodyFaceCamera;
+    private Quaternion bodyVisualRestRotation;
+    private bool sleepingVisual;
+
     [Tooltip(
         "PlayerEquipmentVisual trên Player: xác định đang cầm " +
         "súng hay tay không. Để trống sẽ tự tìm."
@@ -137,14 +142,27 @@ public class ZimboPlayerMovement : MonoBehaviour
     private CharacterController controller;
     private Quaternion baseVisualRotation;
     private Vector2 movementInput;
-    private TrailRenderer dashTrail;
-    private Material dashTrailMaterial;
+    private sealed class DashAfterimage
+    {
+        public GameObject root;
+        public SpriteRenderer[] renderers;
+        public float[] startAlpha;
+        public float age;
+    }
+
+    private readonly List<DashAfterimage> dashAfterimages =
+        new List<DashAfterimage>();
+    private SpriteRenderer[] dashSourceSprites;
     private ZimboOnlinePlayerProgression progression;
     private float dashUntil;
     private float nextDashAt;
+    private float nextDashAfterimageAt;
     private const float DashDuration = 0.18f;
     private const float DashCooldown = 2.5f;
     private const float DashSpeedMultiplier = 2.4f;
+    private const float DashAfterimageInterval = 0.03f;
+    private const float DashAfterimageLifetime = 0.24f;
+    private const float DashAfterimageAlpha = 0.16f;
 
     private int activeAnimationHash;
     private string lastMissingAnimation = "";
@@ -189,7 +207,7 @@ public class ZimboPlayerMovement : MonoBehaviour
                 bodyAnimator = body.GetComponent<Animator>();
         }
 
-        CreateDashTrail();
+        CacheBodyVisual();
 
         progression = GetComponent<ZimboOnlinePlayerProgression>();
 
@@ -233,8 +251,7 @@ public class ZimboPlayerMovement : MonoBehaviour
                     networkMovement.z
                 );
 
-                if (dashTrail)
-                    dashTrail.emitting = networkDash;
+                UpdateDashAfterimages(networkDash);
             }
 
             ApplyNetworkAim();
@@ -636,9 +653,7 @@ public class ZimboPlayerMovement : MonoBehaviour
         }
 
         bool dashing = networkDash || Time.time < dashUntil;
-
-        if (dashTrail)
-            dashTrail.emitting = dashing;
+        UpdateDashAfterimages(dashing);
 
         WeaponData gun = GetEquippedGun();
 
@@ -666,52 +681,157 @@ public class ZimboPlayerMovement : MonoBehaviour
             controller.SimpleMove(velocity);
     }
 
-    /// <summary>Chạy vệt lướt trên bản Player đang hiển thị cục bộ.</summary>
+    /// <summary>Tạo các bóng mờ của nhân vật dọc theo quãng lướt.</summary>
     public void PlayDashEffect()
     {
-        if (!dashTrail)
-            CreateDashTrail();
+        CreateDashAfterimage();
+        nextDashAfterimageAt =
+            Time.unscaledTime + DashAfterimageInterval;
+    }
 
-        if (dashTrail)
+    public void SetSleepingVisual(bool sleeping)
+    {
+        sleepingVisual = sleeping;
+        CacheBodyVisual();
+        if (!bodyVisual)
+            return;
+
+        if (bodyFaceCamera)
+            bodyFaceCamera.enabled = !sleeping;
+
+        bodyVisual.localRotation = sleeping
+            ? bodyVisualRestRotation * Quaternion.Euler(0f, 0f, 90f)
+            : bodyVisualRestRotation;
+
+    }
+
+    private void CacheBodyVisual()
+    {
+        if (bodyVisual || !visual)
+            return;
+
+        bodyVisual = visual.Find("Body");
+        if (!bodyVisual)
+            return;
+
+        bodyVisualRestRotation = bodyVisual.localRotation;
+        bodyFaceCamera = bodyVisual.GetComponent<ZimboPlayerBodyFaceCamera>();
+    }
+
+    private void UpdateDashAfterimages(bool dashing)
+    {
+        if (dashing && Time.unscaledTime >= nextDashAfterimageAt)
         {
-            dashTrail.Clear();
-            dashTrail.emitting = true;
+            CreateDashAfterimage();
+            nextDashAfterimageAt =
+                Time.unscaledTime + DashAfterimageInterval;
+        }
+
+        for (int i = dashAfterimages.Count - 1; i >= 0; i--)
+        {
+            DashAfterimage image = dashAfterimages[i];
+            image.age += Time.unscaledDeltaTime;
+            float age01 = Mathf.Clamp01(
+                image.age / DashAfterimageLifetime);
+            float fade = 1f - Mathf.SmoothStep(0f, 1f, age01);
+
+            for (int rendererIndex = 0;
+                 rendererIndex < image.renderers.Length;
+                 rendererIndex++)
+            {
+                SpriteRenderer renderer = image.renderers[rendererIndex];
+                if (!renderer)
+                    continue;
+
+                Color color = renderer.color;
+                color.a = image.startAlpha[rendererIndex] * fade;
+                renderer.color = color;
+            }
+
+            if (fade <= 0f)
+            {
+                if (image.root)
+                    Destroy(image.root);
+                dashAfterimages.RemoveAt(i);
+            }
         }
     }
 
-    private void CreateDashTrail()
+    private void CreateDashAfterimage()
     {
-        if (dashTrail)
+        if (!visual)
             return;
 
-        dashTrail = GetComponent<TrailRenderer>();
-
-        if (!dashTrail)
-            dashTrail = gameObject.AddComponent<TrailRenderer>();
-
-        dashTrail.time = 0.28f;
-        dashTrail.minVertexDistance = 0.05f;
-        dashTrail.startWidth = 0.42f;
-        dashTrail.endWidth = 0f;
-        dashTrail.numCapVertices = 2;
-        dashTrail.emitting = false;
-        dashTrail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        dashTrail.receiveShadows = false;
-
-        Shader shader = Shader.Find("Sprites/Default");
-
-        if (shader)
+        if (dashSourceSprites == null)
         {
-            dashTrailMaterial = new Material(shader);
-            dashTrailMaterial.color = new Color(0.25f, 0.85f, 1f, 0.8f);
-            dashTrail.material = dashTrailMaterial;
+            dashSourceSprites =
+                visual.GetComponentsInChildren<SpriteRenderer>(true);
         }
+
+        List<SpriteRenderer> sources =
+            new List<SpriteRenderer>(dashSourceSprites.Length);
+        foreach (SpriteRenderer source in dashSourceSprites)
+        {
+            if (source && source.enabled && source.sprite)
+                sources.Add(source);
+        }
+
+        if (sources.Count == 0)
+            return;
+
+        GameObject root = new GameObject("Dash Afterimage");
+        root.transform.position = transform.position;
+
+        DashAfterimage image = new DashAfterimage
+        {
+            root = root,
+            renderers = new SpriteRenderer[sources.Count],
+            startAlpha = new float[sources.Count]
+        };
+
+        for (int i = 0; i < sources.Count; i++)
+        {
+            SpriteRenderer source = sources[i];
+            GameObject ghostObject = new GameObject("Sprite");
+            Transform ghostTransform = ghostObject.transform;
+            ghostTransform.SetParent(root.transform, false);
+            ghostTransform.SetPositionAndRotation(
+                source.transform.position,
+                source.transform.rotation);
+            ghostTransform.localScale = source.transform.lossyScale;
+
+            SpriteRenderer ghost =
+                ghostObject.AddComponent<SpriteRenderer>();
+            ghost.sprite = source.sprite;
+            ghost.sharedMaterial = source.sharedMaterial;
+            ghost.flipX = source.flipX;
+            ghost.flipY = source.flipY;
+            ghost.drawMode = source.drawMode;
+            ghost.size = source.size;
+            ghost.sortingLayerID = source.sortingLayerID;
+            ghost.sortingOrder = source.sortingOrder - 2;
+            ghost.maskInteraction = source.maskInteraction;
+
+            Color color = source.color;
+            color.a *= DashAfterimageAlpha;
+            ghost.color = color;
+
+            image.renderers[i] = ghost;
+            image.startAlpha[i] = color.a;
+        }
+
+        dashAfterimages.Add(image);
     }
 
     private void OnDestroy()
     {
-        if (dashTrailMaterial)
-            Destroy(dashTrailMaterial);
+        foreach (DashAfterimage image in dashAfterimages)
+        {
+            if (image.root)
+                Destroy(image.root);
+        }
+
+        dashAfterimages.Clear();
     }
 
     private void UpdateMouseAim()
@@ -803,7 +923,7 @@ public class ZimboPlayerMovement : MonoBehaviour
         }
 
         bool moving =
-            movementInput.sqrMagnitude > 0.0001f;
+            !sleepingVisual && movementInput.sqrMagnitude > 0.0001f;
 
         string action =
             moving ? "Run_" : "Idle_";

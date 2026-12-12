@@ -101,6 +101,7 @@ public class ZimboWorldTime :
     private int selectedMoonDay;
 
     private bool initialized;
+    private bool sleepTimeLapseActive;
 
     public string SaveKey => "core.world-time";
 
@@ -252,7 +253,7 @@ public class ZimboWorldTime :
 
     private void Update()
     {
-        if (!initialized)
+        if (!initialized || sleepTimeLapseActive)
             return;
 
         if (Time.deltaTime <= 0f)
@@ -625,6 +626,39 @@ public class ZimboWorldTime :
         return IsDaytime;
     }
 
+    public double SleepSecondsUntilDawn
+    {
+        get
+        {
+            if (!initialized || !IsNighttime)
+                return 0d;
+            DateTime dawn = currentTime.Date.AddHours(dayStartHour);
+            if (dawn <= currentTime)
+                dawn = dawn.AddDays(1);
+            return (dawn - currentTime).TotalSeconds;
+        }
+    }
+
+    /// <summary>Tiến đồng hồ từng bước trong hoạt ảnh ngủ, dừng đúng bình minh.</summary>
+    public bool AdvanceSleepToDawnStep(double seconds)
+    {
+        if (!initialized || !IsNighttime || seconds <= 0d ||
+            double.IsNaN(seconds) || double.IsInfinity(seconds))
+            return IsDaytime;
+
+        DateTime dawn = currentTime.Date.AddHours(dayStartHour);
+        if (dawn <= currentTime)
+            dawn = dawn.AddDays(1);
+
+        AdvanceWorldSeconds(Math.Min(seconds, (dawn - currentTime).TotalSeconds));
+        return IsDaytime;
+    }
+
+    public void SetSleepTimeLapseActive(bool active)
+    {
+        sleepTimeLapseActive = active;
+    }
+
     /// <summary>
     /// Cho phép hệ thống kiểm thử mô phỏng thời gian
     /// mà không thay đổi thiết lập ngày World.
@@ -643,6 +677,8 @@ public class ZimboWorldTime :
 
     private void OnDisable()
     {
+        sleepTimeLapseActive = false;
+
         if (Instance != this)
             return;
 

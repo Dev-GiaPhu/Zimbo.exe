@@ -1,8 +1,12 @@
 
 using System.Collections;
+using System.IO;
+using System.Reflection;
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
 
 public abstract class ZimboPlayModeTestBase
 {
@@ -12,6 +16,7 @@ public abstract class ZimboPlayModeTestBase
         // Remove leftovers before loading the Menu. The Menu initializes its
         // own WorldSaveSystem and Host launch depends on that live instance.
         yield return CleanupSaveSystem();
+        yield return CleanupAutoTestWorldSaves();
 
         // MainMenu is the application's entry scene. Start every PlayMode test
         // from the same state instead of depending on the Editor's open scene.
@@ -24,6 +29,7 @@ public abstract class ZimboPlayModeTestBase
     {
         yield return ReturnToMenuAfterHostTest();
         yield return CleanupSaveSystem();
+        yield return CleanupAutoTestWorldSaves();
     }
 
     private static IEnumerator ReturnToMenuAfterHostTest()
@@ -79,6 +85,42 @@ public abstract class ZimboPlayModeTestBase
         }
 
         // Chờ Unity thực sự hủy GameObject
+        yield return null;
+    }
+
+    private static IEnumerator CleanupAutoTestWorldSaves()
+    {
+        string worldsDirectory = Path.Combine(
+            Application.persistentDataPath,
+            "Zimbo",
+            "Worlds");
+
+        Type documentType = FindType("ZimboWorldSaveDocument");
+        FieldInfo worldNameField = documentType?.GetField("worldName");
+        if (!Directory.Exists(worldsDirectory) || worldNameField == null)
+            yield break;
+
+        foreach (string path in Directory.GetFiles(worldsDirectory, "*.json"))
+        {
+            try
+            {
+                object document = JsonUtility.FromJson(
+                    File.ReadAllText(path),
+                    documentType);
+                string worldName = worldNameField.GetValue(document) as string;
+                if (!string.IsNullOrEmpty(worldName) &&
+                    worldName.StartsWith("AutoTest_", StringComparison.Ordinal))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "[AutoTest] Không thể dọn World Save: " + exception.Message);
+            }
+        }
+
         yield return null;
     }
 }

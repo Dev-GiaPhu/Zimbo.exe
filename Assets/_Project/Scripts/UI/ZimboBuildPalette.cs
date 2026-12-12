@@ -253,7 +253,77 @@ public sealed class ZimboBuildPalette : MonoBehaviour
         TMP_Text hint = NewText(panel, "Hint", "Click to choose", 18f, new Color(0.75f, 0.75f, 0.78f), TextAlignmentOptions.Center, font);
         hint.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
 
+        palette.EnsureScrollableEditor();
+
         return palette;
+    }
+
+    /// <summary>Clamp the authored palette to a fixed viewport and scroll its existing rows.</summary>
+    public bool EnsureScrollableEditor()
+    {
+        if (!panel || !list || list.GetComponentInParent<ScrollRect>(true))
+            return false;
+
+        int listIndex = list.GetSiblingIndex();
+        ContentSizeFitter panelFitter = panel.GetComponent<ContentSizeFitter>();
+        if (panelFitter)
+            DestroyImmediate(panelFitter);
+        panel.sizeDelta = new Vector2(330f, 620f);
+
+        RectTransform viewport = NewRect("Viewport", panel);
+        viewport.SetSiblingIndex(listIndex);
+        Image viewportImage = viewport.gameObject.AddComponent<Image>();
+        viewportImage.color = new Color(0f, 0f, 0f, 0.12f);
+        Mask mask = viewport.gameObject.AddComponent<Mask>();
+        mask.showMaskGraphic = false;
+        viewport.gameObject.AddComponent<LayoutElement>().preferredHeight = 510f;
+
+        list.SetParent(viewport, false);
+        list.name = "Content";
+        list.anchorMin = new Vector2(0f, 1f);
+        list.anchorMax = new Vector2(1f, 1f);
+        list.pivot = new Vector2(0.5f, 1f);
+        list.anchoredPosition = Vector2.zero;
+        list.sizeDelta = Vector2.zero;
+        VerticalLayoutGroup listLayout = list.GetComponent<VerticalLayoutGroup>();
+        if (listLayout)
+            listLayout.padding = new RectOffset(8, 24, 4, 4);
+        ContentSizeFitter contentFitter = list.GetComponent<ContentSizeFitter>();
+        if (!contentFitter)
+            contentFitter = list.gameObject.AddComponent<ContentSizeFitter>();
+        contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = list;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 34f;
+
+        GameObject scrollbarGo = new GameObject("Scrollbar Vertical", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+        scrollbarGo.transform.SetParent(viewport, false);
+        RectTransform scrollbarRect = (RectTransform)scrollbarGo.transform;
+        scrollbarRect.anchorMin = new Vector2(1f, 0f);
+        scrollbarRect.anchorMax = Vector2.one;
+        scrollbarRect.pivot = Vector2.one;
+        scrollbarRect.sizeDelta = new Vector2(12f, 0f);
+        scrollbarRect.anchoredPosition = new Vector2(-3f, 0f);
+        Image scrollbarImage = scrollbarGo.GetComponent<Image>();
+        scrollbarImage.color = new Color(1f, 1f, 1f, 0.14f);
+        RectTransform handleRect = NewRect("Handle", scrollbarRect);
+        ZimboMenuUIBuilder.Stretch(handleRect);
+        Image handleImage = handleRect.gameObject.AddComponent<Image>();
+        handleImage.color = new Color(1f, 0.82f, 0.45f, 0.8f);
+        Scrollbar scrollbar = scrollbarGo.GetComponent<Scrollbar>();
+        scrollbar.handleRect = handleRect;
+        scrollbar.targetGraphic = handleImage;
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        scroll.verticalScrollbar = scrollbar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+
+        UnityEditor.EditorUtility.SetDirty(this);
+        return true;
     }
 
     private static RectTransform NewRect(string name, RectTransform parent)
