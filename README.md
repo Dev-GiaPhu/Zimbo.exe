@@ -304,14 +304,14 @@ Zimbo.exe **miễn phí** và **công khai mã nguồn** để học tập, nghi
 
 | | Quyền sử dụng |
 |:--:|:--|
-| ✅ | Tải về, chơi, đọc và chạy thử mã nguồn để **học tập, nghiên cứu** |
-| ✅ | Chia sẻ **bản gốc không chỉnh sửa**, kèm ghi rõ tác giả và link repo |
-| ❌ | Dùng cho **mục đích thương mại** (bán, kiếm tiền, quảng cáo…) |
-| ❌ | **Phân phối bản đã chỉnh sửa** hoặc sản phẩm phái sinh (đổi tên, reskin, đăng lại…) |
-| ❌ | Nhận là sản phẩm của mình hoặc xóa thông tin tác giả |
+| ✅ | Được tải về, chơi, đọc và chạy thử mã nguồn để **học tập, nghiên cứu** |
+| ✅ | Được chia sẻ **bản gốc không chỉnh sửa**, kèm ghi rõ tác giả và link repo |
+| ❌ | Không được dùng cho **mục đích thương mại** (bán, kiếm tiền, quảng cáo…) |
+| ❌ | Không được **phân phối bản đã chỉnh sửa** hoặc sản phẩm phái sinh (đổi tên, reskin, đăng lại…) |
+| ❌ | Không được nhận là sản phẩm của mình hoặc xóa thông tin tác giả |
 
 > ⚠️ Các tài nguyên bên thứ ba đi kèm (asset pack, font, âm thanh, package Unity) thuộc giấy phép gốc của chúng, không nằm trong giấy phép này.
-> Muốn sử dụng ngoài phạm vi trên, vui lòng liên hệ tác giả qua [GitHub](https://github.com/Dev-GiaPhu).
+> Muốn sử dụng ngoài phạm vi trên, vui lòng liên hệ tác giả qua [Facebook]([https://github.com/Dev-GiaPhu](https://www.facebook.com/JemNaNa)).
 
 ---
 
