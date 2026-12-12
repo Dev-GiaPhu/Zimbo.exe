@@ -14,6 +14,9 @@ using UnityEngine;
 /// </summary>
 public static class ZimboSfx
 {
+    // Muối cho bộ sinh nhiễu tổng hợp âm (giữ cố định để âm thanh ổn định giữa các bản).
+    private const uint NoiseSalt = 0xE59369CCu;
+
     public enum Kind
     {
         PistolShot,

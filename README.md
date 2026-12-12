@@ -17,6 +17,7 @@
 [![Multiplayer](https://img.shields.io/badge/Co--op-1~8_Players-E45727?style=for-the-badge&logo=steam&logoColor=white)](#-chơi-cùng-bạn-bè)
 [![Version](https://img.shields.io/badge/Version-v1.0.0-7CB342?style=for-the-badge)](https://github.com/Dev-GiaPhu/Zimbo.exe/releases)
 [![Tests](https://img.shields.io/badge/Tests-350%2B-success?style=for-the-badge&logo=checkmarx&logoColor=white)](#-kiểm-thử)
+[![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC_BY--NC--ND_4.0-EF9421?style=for-the-badge&logo=creativecommons&logoColor=white)](LICENSE)
 
 <br/>
 
@@ -32,6 +33,7 @@
 [📥 Tải game](#-tải-game) •
 [🛠️ Build](#️-build-từ-mã-nguồn) •
 [🧱 Kiến trúc](#-kiến-trúc) •
+[📜 Bản quyền](#-bản-quyền) •
 [👤 Tác giả](#-tác-giả)
 
 </div>
@@ -246,7 +248,7 @@ git clone https://github.com/Dev-GiaPhu/Zimbo.exe.git
 
 **Tech stack**
 
-| | |
+| |
 |:--|:--|
 | 🎮 Engine | Unity 6000.0.70f1 |
 | 🎨 Render | URP 17.0.4 · Post-processing |
@@ -285,6 +287,31 @@ Assets/_Project/
 
 - ✅ **350+ ca kiểm thử tự động** (EditMode & PlayMode) trong `Assets/Tests`
 - 📋 Bộ Test Case thủ công cho gameplay, multiplayer, UI
+
+---
+
+## 📜 Bản quyền
+
+<div align="center">
+
+[![CC BY-NC-ND 4.0](https://licensebuttons.net/l/by-nc-nd/4.0/88x31.png)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+
+**© 2026 Nguyễn Gia Phú (Dev-GiaPhu)** · Phát hành theo giấy phép **[CC BY-NC-ND 4.0](LICENSE)**
+
+</div>
+
+Zimbo.exe **miễn phí** và **công khai mã nguồn** để học tập, nghiên cứu.
+
+| | Quyền sử dụng |
+|:--:|:--|
+| ✅ | Tải về, chơi, đọc và chạy thử mã nguồn để **học tập, nghiên cứu** |
+| ✅ | Chia sẻ **bản gốc không chỉnh sửa**, kèm ghi rõ tác giả và link repo |
+| ❌ | Dùng cho **mục đích thương mại** (bán, kiếm tiền, quảng cáo…) |
+| ❌ | **Phân phối bản đã chỉnh sửa** hoặc sản phẩm phái sinh (đổi tên, reskin, đăng lại…) |
+| ❌ | Nhận là sản phẩm của mình hoặc xóa thông tin tác giả |
+
+> ⚠️ Các tài nguyên bên thứ ba đi kèm (asset pack, font, âm thanh, package Unity) thuộc giấy phép gốc của chúng, không nằm trong giấy phép này.
+> Muốn sử dụng ngoài phạm vi trên, vui lòng liên hệ tác giả qua [GitHub](https://github.com/Dev-GiaPhu).
 
 ---
 

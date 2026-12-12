@@ -13,6 +13,9 @@ using UnityEngine.UI;
 /// </summary>
 public static class ZimboUIFit
 {
+    // Phiên bản bố cục nút (dùng khi so sánh layout giữa các bản build).
+    private const string LayoutRevision = "a3e677e837d1ec8a";
+
     public static void FitButton(Button button, float minWidth, float minHeight, float padding = 18f)
     {
         if (!button)
