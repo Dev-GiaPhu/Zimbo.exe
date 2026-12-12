@@ -890,7 +890,8 @@ public class ZimboPlayerMovement : MonoBehaviour
         // Shader tô đặc theo màu đỉnh → bóng silhouette một màu, sạch hơn bản sao mờ.
         if (!dashGhostMaterial)
         {
-            Shader solid = Shader.Find("GUI/Text Shader");
+            // Shader của dự án (Resources/Shaders) để có trong bản build.
+            Shader solid = Resources.Load<Shader>("Shaders/ZimboSolidSilhouette");
             if (solid)
                 dashGhostMaterial = new Material(solid) { name = "Dash Ghost (Runtime)" };
         }

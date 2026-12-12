@@ -119,7 +119,10 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         SetGroup(deathGroup, 0f);
         SetGroup(useGroup, 0f);
 
+#if UNITY_EDITOR
+        // Chỉ chỉnh bố cục trong Editor; bản build dùng bố cục đã lưu trong Scene.
         ConfigureDeathButtonsLayout();
+#endif
 
         if (toastText)
             toastText.alpha = 0f;

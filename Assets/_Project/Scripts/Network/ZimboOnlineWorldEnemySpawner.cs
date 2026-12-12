@@ -359,6 +359,37 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
     [SerializeField]
     private float perDayGrowth = 0.08f;
 
+    [Header("Khởi đầu an toàn (mới vào World)")]
+
+    [Tooltip("Số giây đầu sau khi vào World không sinh Zimbo mới (Zimbo đã lưu vẫn được khôi phục).")]
+    [Min(0f)]
+    [SerializeField]
+    private float startGraceSeconds = 40f;
+
+    [Tooltip("Sau thời gian an toàn, số Zimbo mục tiêu tăng dần từ Start Population trong khoảng thời gian này (giây).")]
+    [Min(0f)]
+    [SerializeField]
+    private float startRampSeconds = 240f;
+
+    [Tooltip("Tỉ lệ số Zimbo mục tiêu ngay khi hết thời gian an toàn (0.15 = 15% so với bình thường).")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float startPopulation = 0.15f;
+
+    private float sessionStartAt = -1f;
+
+    // Hệ số số lượng Zimbo theo thời gian từ lúc vào World: 0 trong lúc an toàn, rồi tăng dần tới 1.
+    private float StartRamp()
+    {
+        float elapsed = Time.unscaledTime - sessionStartAt - startGraceSeconds;
+        if (elapsed < 0f)
+            return 0f;
+        if (startRampSeconds <= 0f)
+            return 1f;
+        float k = Mathf.Clamp01(elapsed / startRampSeconds);
+        return Mathf.Lerp(startPopulation, 1f, k * k);
+    }
+
     [Tooltip("Giới hạn hệ số tăng theo ngày.")]
     [Min(1f)]
     [SerializeField]
@@ -505,6 +536,8 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
             !networkManager.IsServer ||
             !configurationValid)
         {
+            // Thoát phiên: lần vào World sau tính lại thời gian an toàn.
+            sessionStartAt = -1f;
             return;
         }
 
@@ -517,6 +550,9 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
         }
 
         RestoreSavedEnemies();
+
+        if (sessionStartAt < 0f)
+            sessionStartAt = Time.unscaledTime;
 
         if (Time.unscaledTime < nextSpawnAt)
             return;
@@ -591,6 +627,7 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
     public void InitializeForNewWorld()
     {
         pendingRestore.Clear();
+        sessionStartAt = -1f;
     }
 
     private void RunSpawnCycle()
@@ -647,8 +684,10 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
             int existingEnemies =
                 CountEnemiesAround(player.position);
 
+            // Blood Moon không giảm theo khởi đầu an toàn.
+            float ramp = worldTime.IsBloodMoonNight ? 1f : StartRamp();
             int missing =
-                Mathf.RoundToInt(targetEnemiesPerPlayer * populationScale * survivalPressure * IntensityMultiplier(worldDay)) - existingEnemies;
+                Mathf.RoundToInt(targetEnemiesPerPlayer * populationScale * survivalPressure * IntensityMultiplier(worldDay) * ramp) - existingEnemies;
 
             while (missing > 0 &&
                    spawnedThisCycle < SpawnsPerCycle &&

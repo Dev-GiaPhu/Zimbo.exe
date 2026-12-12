@@ -45,7 +45,8 @@ public static class ZimboSfx
         PumpRack,
         DamageTaken,
         ChatPing,
-        Purchase
+        Purchase,
+        DryFire
     }
 
     // Âm hẹn giờ (chuỗi thay đạn nhiều nhịp).
@@ -372,6 +373,7 @@ public static class ZimboSfx
             case Kind.PumpRack: return Rack(r, 900f, 1250f, 0.16f);
             case Kind.DamageTaken: return Impact(r, 0.14f, 0.9f);
             case Kind.ChatPing: return Blip(0.06f, 1400f, 1600f, 0.25f, false);
+            case Kind.DryFire: return DryFire(r);
             case Kind.Purchase: return Arp(new[] { 988f, 1318f, 1568f }, 0.06f, 0.3f, 0.35f, true);
             default: return new float[1];
         }
@@ -665,6 +667,23 @@ public static class ZimboSfx
         MetalClick(d, r, gap, forwardHz, 0.9f, 75f, 0.7f);
         float[] thump = Thud(r, 0.08f, 140f, 0.5f);
         int at = Mathf.RoundToInt(gap * SampleRate);
+
+        for (int i = 0; i < thump.Length && i + at < d.Length; i++)
+            d[i + at] += thump[i];
+
+        Clamp(d);
+        return d;
+    }
+
+    // Bóp cò khi hết đạn: búa đập chốt khô "rắc" đanh + tiếng lò xo cò nhả "tách" ngắn, không vang kiểu hoạt hình.
+    private static float[] DryFire(System.Random r)
+    {
+        float[] d = Buffer(0.12f);
+        MetalClick(d, r, 0f, 3100f, 0.55f, 260f, 0.9f);     // Cò nhả.
+        MetalClick(d, r, 0.012f, 4200f, 1f, 200f, 1.1f);    // Búa đập chốt: đanh, nhiều nhiễu.
+        MetalClick(d, r, 0.016f, 1700f, 0.45f, 150f, 0.6f); // Thân súng rung nhẹ.
+        float[] thump = Thud(r, 0.04f, 320f, 0.25f);
+        int at = Mathf.RoundToInt(0.012f * SampleRate);
 
         for (int i = 0; i < thump.Length && i + at < d.Length; i++)
             d[i + at] += thump[i];

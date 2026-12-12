@@ -257,6 +257,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     public int CurrentAmmo => syncedAmmo.Value;
 
     public int MagazineSize => syncedMagazine.Value;
+    private float nextDryFireSoundTime;
 
     public bool IsReloading =>
         syncedStage.Value != (byte)ReloadStage.Ready;
@@ -597,6 +598,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             }
 
             mousePressed = false;
+        }
+
+        // Bóp cò khi hết sạch đạn (không còn đạn dự trữ để tự nạp): tiếng "rắc" khô.
+        if (mousePressed && MagazineSize > 0 && CurrentAmmo <= 0 && !IsReloading &&
+            now >= nextDryFireSoundTime)
+        {
+            nextDryFireSoundTime = now + 0.12f;
+            ZimboSfx.Play(ZimboSfx.Kind.DryFire, transform.position, 0.9f);
         }
 
         clientWasUIBlocked = false;
