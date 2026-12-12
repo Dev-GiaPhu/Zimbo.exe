@@ -248,6 +248,21 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
                 return true;
             }
 
+            case ZimboInteractionTargeting.Kind.Trap:
+            {
+                ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
+
+                if (!structures)
+                    return false;
+
+                target = structures;
+                worldPosition = structures.StructurePosition(chosen.gateId) + Vector3.up * (worldHeight + 0.4f);
+                float hold = ZimboOnlineItemPickup.TrapHoldProgress;
+                action = "Hold to re-arm " + Highlight("Bear Trap") +
+                         (hold > 0f ? " " + Mathf.RoundToInt(hold * 100f) + "%" : " (" + structures.StructureHealthPercent(chosen.gateId) + "% durability)");
+                return true;
+            }
+
             case ZimboInteractionTargeting.Kind.Bed:
             {
                 ZimboOnlineStructureStore structures = ZimboOnlineStructureStore.Instance;
@@ -257,7 +272,7 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
 
                 target = structures;
                 worldPosition = structures.StructurePosition(chosen.gateId) + Vector3.up * (worldHeight + 0.7f);
-                action = "Sleep until dawn (safe area only)";
+                action = "Sleep until dawn or the rain stops (safe area only)";
                 return true;
             }
 

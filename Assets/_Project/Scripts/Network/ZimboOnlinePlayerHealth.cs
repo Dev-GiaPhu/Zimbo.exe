@@ -303,6 +303,14 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
         if (!IsSpawned)
             return;
 
+        // Mọi máy đều thấy Player này nháy trắng khi mất máu (bất kể nguồn sát thương).
+        if (!current.dead && current.current < previous.current - 0.01f)
+        {
+            Transform visual = transform.Find("Visual");
+            ZimboSpriteWhiteFlash.Play(visual ? visual : transform);
+            ZimboDamageNumbers.Show(transform.position, previous.current - current.current, true);
+        }
+
         if (!IsServer)
         {
             ApplyClientHealth(

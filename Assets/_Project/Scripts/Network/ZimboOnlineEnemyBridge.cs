@@ -413,6 +413,12 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
             AllSpawned.Add(this);
 
         ResolveReferences();
+
+        if (IsServer && health)
+        {
+            health.HealthChanged -= OnServerHealthChanged;
+            health.HealthChanged += OnServerHealthChanged;
+        }
         BuildSpriteTable();
 
         nextSpriteSampleTime = 0f;
@@ -612,13 +618,39 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
             return;
 
         hitReactionStarted = Time.unscaledTime;
+        ZimboSpriteWhiteFlash.Play(visualTransform ? visualTransform : transform);
         HitReactionClientRpc();
+    }
+
+    // Server: mọi nguồn sát thương (súng, cận chiến, bẫy, súng tự động) đều nháy trắng.
+    private float lastServerHealth = -1f;
+
+    private void OnServerHealthChanged(float current, float maximum)
+    {
+        if (lastServerHealth >= 0f && current < lastServerHealth - 0.001f)
+        {
+            float damage = lastServerHealth - current;
+            ZimboDamageNumbers.Show(transform.position, damage, false);
+            DamageNumberClientRpc(damage);
+
+            if (current > 0f)
+                PlayHitReaction();
+        }
+
+        lastServerHealth = current;
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void DamageNumberClientRpc(float damage)
+    {
+        ZimboDamageNumbers.Show(transform.position, damage, false);
     }
 
     [Rpc(SendTo.NotServer)]
     private void HitReactionClientRpc()
     {
         hitReactionStarted = Time.unscaledTime;
+        ZimboSpriteWhiteFlash.Play(visualTransform ? visualTransform : transform);
     }
 
     private void UpdateHitReaction()
@@ -842,6 +874,7 @@ public sealed class ZimboOnlineEnemyBridge : NetworkBehaviour
 
         if (IsServer && health)
         {
+            health.HealthChanged -= OnServerHealthChanged;
             health.Died -= OnServerDied;
 
             health.DisappearanceStarted -=

@@ -20,6 +20,9 @@ public class ZimboWorldManagerEditor : EditorWindow
     private Vector2 scrollPosition;
 
     private string pendingDeleteWorldId = "";
+    private int jumpHour = 6;
+    private int jumpMinute;
+    private float advanceHours = 1f;
     private bool confirmDelete;
 
     [MenuItem("Tools/Zimbo/World/Open World Manager")]
@@ -100,10 +103,60 @@ public class ZimboWorldManagerEditor : EditorWindow
         DrawCurrentWorld(save);
 
         EditorGUILayout.Space(10);
+        DrawTimeControls();
+
+        EditorGUILayout.Space(10);
         DrawCreateWorld(save);
 
         EditorGUILayout.Space(10);
         DrawWorldList(save);
+    }
+
+    // Chỉnh thời gian và thời tiết World để test (chỉ trong Play Mode, trên máy Host).
+    private void DrawTimeControls()
+    {
+        EditorGUILayout.LabelField("THỜI GIAN VÀ THỜI TIẾT", EditorStyles.boldLabel);
+
+        ZimboWorldTime clock = ZimboWorldTime.Instance;
+
+        if (clock == null || !clock.IsInitialized)
+        {
+            EditorGUILayout.HelpBox("Đồng hồ World chưa sẵn sàng (chỉ có trên máy Host).", MessageType.Info);
+            return;
+        }
+
+        EditorGUILayout.LabelField("Giờ hiện tại", clock.FormattedTime);
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button(new GUIContent("Sáng 06:00", "Tua tới 06:00 gần nhất."))) clock.EditorJumpToHour(6);
+        if (GUILayout.Button(new GUIContent("Trưa 12:00", "Tua tới 12:00 gần nhất."))) clock.EditorJumpToHour(12);
+        if (GUILayout.Button(new GUIContent("Chiều 17:30", "Tua tới 17:30 gần nhất."))) clock.EditorJumpToHour(17, 30);
+        if (GUILayout.Button(new GUIContent("Đêm 21:00", "Tua tới 21:00 gần nhất."))) clock.EditorJumpToHour(21);
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        jumpHour = EditorGUILayout.IntSlider(new GUIContent("Tới giờ", "Giờ muốn tua tới (luôn tua tiến)."), jumpHour, 0, 23);
+        jumpMinute = EditorGUILayout.IntSlider(jumpMinute, 0, 59, GUILayout.Width(150));
+        if (GUILayout.Button("Tua tới", GUILayout.Width(70))) clock.EditorJumpToHour(jumpHour, jumpMinute);
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        advanceHours = EditorGUILayout.Slider(new GUIContent("Tua thêm (giờ)", "Số giờ World muốn tua thêm."), advanceHours, 0.25f, 48f);
+        if (GUILayout.Button("Tua", GUILayout.Width(70))) clock.EditorAdvanceSeconds(advanceHours * 3600d);
+        if (GUILayout.Button("+1 ngày", GUILayout.Width(70))) clock.EditorAdvanceSeconds(86400d);
+        EditorGUILayout.EndHorizontal();
+
+        ZimboDayNightWeather weather = ZimboDayNightWeather.Instance;
+        string[] options = { "Tự nhiên", "Clear", "Cloudy", "Rain", "Storm", "Fog" };
+        int current = ZimboDayNightWeather.DebugWeatherOverride + 1;
+        int picked = EditorGUILayout.Popup(
+            new GUIContent("Ép thời tiết", "Tự nhiên = theo giờ World. Chọn kiểu khác để test (chỉ trong lần Play này)."),
+            current, options);
+        if (picked != current)
+            ZimboDayNightWeather.DebugWeatherOverride = picked - 1;
+
+        if (weather)
+            EditorGUILayout.LabelField("Thời tiết hiện tại", weather.CurrentWeather.ToString());
     }
 
     private void DrawCurrentWorld(

@@ -1,7 +1,7 @@
 #ifndef ZIMBO_OCCLUDER_DITHER_INCLUDED
 #define ZIMBO_OCCLUDER_DITHER_INCLUDED
 
-// Khoét lỗ tròn viền sạch trên vật che giữa camera và người chơi.
+// Khoét lỗ tròn trên màn hình (screen-space) quanh người chơi, trên vật che phía trước.
 // Toàn cục (ZimboCameraOcclusion đặt mỗi frame):
 //   _ZimboOccluderFrom   = vị trí camera (xyz)
 //   _ZimboOccluderTo     = ngực người chơi (xyz)
@@ -33,19 +33,31 @@ void ZimboOccluderClip(float4 positionCS)
     float2 uv = GetNormalizedScreenSpaceUV(positionCS);
     float3 positionWS = ComputeWorldSpacePosition(uv, positionCS.z, UNITY_MATRIX_I_VP);
 
-    float3 a = _ZimboOccluderFrom.xyz;
-    float3 ab = _ZimboOccluderTo.xyz - a;
-    float t = saturate(dot(positionWS - a, ab) / max(dot(ab, ab), 1e-4));
-    float d = distance(positionWS, a + ab * t);
+    float3 cameraWS = _ZimboOccluderFrom.xyz;
+    float3 playerWS = _ZimboOccluderTo.xyz;
 
-    // Lỗ tròn sạch (không nhiễu, không lưới): bán kính nở dần theo Fade
-    // nên vật che "mở ra" mượt từ tâm thay vì nhấp nháy.
-    float radius = _ZimboOccluderParams.x * smoothstep(0.0, 1.0, _ZimboOccluderFade);
+    // Chỉ khoét phần nằm trước người chơi (gần camera hơn), không khoét nền phía sau.
+    float3 forward = normalize(playerWS - cameraWS);
+    if (dot(positionWS - cameraWS, forward) > dot(playerWS - cameraWS, forward) - 0.15)
+        return;
 
-    // Chỉ khoét phần nằm trước người chơi (phía camera); thu hẹp dần ở sát người chơi.
-    radius *= 1.0 - smoothstep(0.9, 1.0, t);
+    // Hình tròn thật trên màn hình: tâm là vị trí người chơi chiếu lên màn hình,
+    // bán kính = Params.x mét đo tại độ sâu người chơi (không đổi theo độ sâu vật che).
+    float2 center = ComputeNormalizedDeviceCoordinates(playerWS, UNITY_MATRIX_VP);
+    float3 cameraUp = UNITY_MATRIX_I_V._m01_m11_m21;
+    float2 edge = ComputeNormalizedDeviceCoordinates(playerWS + cameraUp * _ZimboOccluderParams.x, UNITY_MATRIX_VP);
 
-    clip(d - radius);
+    float aspect = _ScreenParams.x / max(_ScreenParams.y, 1.0);
+    float2 delta = (uv - center) * float2(aspect, 1.0);
+    float2 edgeDelta = (edge - center) * float2(aspect, 1.0);
+
+    // Bán kính nở dần theo Fade nên vật che "mở ra" mượt từ tâm.
+    float radius = length(edgeDelta) * smoothstep(0.0, 1.0, _ZimboOccluderFade);
+
+    // Viền mềm: trong vòng trong khoét hết, ra ngoài thì dày dần qua dither (vật che đục nên dùng dither thay alpha).
+    float softness = radius * clamp(_ZimboOccluderParams.y / max(_ZimboOccluderParams.x, 0.001), 0.25, 0.8);
+    float visible = smoothstep(radius - softness, radius, length(delta));
+    clip(visible - ZimboIgn(positionCS.xy) - 0.001);
 }
 
 #endif

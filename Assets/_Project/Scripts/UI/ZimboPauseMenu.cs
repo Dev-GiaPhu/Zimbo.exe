@@ -58,6 +58,8 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     [Header("2. Màn hình")]
 
     [SerializeField] private Image dimImage;
+    [Tooltip("Màu nền che kín màn hình khi đang Loading/kết nối (đục để không lộ HUD phía sau).")]
+    [SerializeField] private Color connectingBackdropColor = new Color(0.035f, 0.04f, 0.03f, 1f);
     [SerializeField] private GameObject connectingScreen;
     [SerializeField] private GameObject pauseScreen;
     [SerializeField] private ZimboKeyBindingPanel settingsPanel;
@@ -294,6 +296,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
         NetState net = GetNetState();
 
         FollowNetwork(net);
+        AnimateConnecting();
         HandleEscape(net);
 
         SetGameplayBlocked(
@@ -462,7 +465,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
             return false;
 
         // Esc đang dùng để hủy gõ chat / đóng máy bán hàng.
-        if (ZimboChatUI.BlocksPause || ZimboVendingMachineUI.BlocksPause)
+        if (ZimboChatUI.BlocksPause || ZimboVendingMachineUI.BlocksPause || ZimboFlagNameDialog.BlocksPause)
             return false;
 
         return !inventoryUI ||
@@ -473,8 +476,53 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     // MÀN HÌNH
     // ==================================================
 
+    private Color dimNormalColor;
+    private bool dimNormalCached;
+    private string connectingBaseTitle;
+    private string connectingBaseStatus;
+
+    private void SetDimOpaque(bool opaque)
+    {
+        if (!dimImage)
+            return;
+
+        if (!dimNormalCached)
+        {
+            dimNormalColor = dimImage.color;
+            dimNormalCached = true;
+        }
+
+        dimImage.color = opaque ? connectingBackdropColor : dimNormalColor;
+    }
+
+    // Hiệu ứng Loading: dấu chấm chạy ở tiêu đề + thanh pixel chạy qua lại dưới dòng trạng thái.
+    private void AnimateConnecting()
+    {
+        if (!connectingScreen || !connectingScreen.activeSelf || connectingBaseTitle == null)
+            return;
+
+        float t = Time.unscaledTime;
+        string title = connectingBaseTitle.TrimEnd('.');
+        connectingTitleText.text = title + new string('.', 1 + (int)(t * 3f) % 3).PadRight(3);
+
+        const int width = 14;
+        const int block = 4;
+        float ping = Mathf.PingPong(t * 9f, width - block);
+        int start = Mathf.RoundToInt(ping);
+        var bar = new System.Text.StringBuilder(width + 2);
+        bar.Append('[');
+        for (int i = 0; i < width; i++)
+            bar.Append(i >= start && i < start + block ? '#' : ' ');
+        bar.Append(']');
+
+        connectingStatusText.text = string.IsNullOrEmpty(connectingBaseStatus)
+            ? bar.ToString()
+            : connectingBaseStatus + "\n" + bar;
+    }
+
     private void HideAll()
     {
+        SetDimOpaque(false);
         connectingScreen.SetActive(false);
         pauseScreen.SetActive(false);
         settingsPanel.Close();
@@ -488,11 +536,15 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     {
         HideAll();
 
+        connectingBaseTitle = title ?? string.Empty;
+        connectingBaseStatus = status ?? string.Empty;
         connectingTitleText.text = title;
         connectingStatusText.text = status;
         connectingScreen.SetActive(true);
 
         dimImage.enabled = true;
+        SetDimOpaque(true);
+        AnimateConnecting();
     }
 
     private void ShowPause(bool show)

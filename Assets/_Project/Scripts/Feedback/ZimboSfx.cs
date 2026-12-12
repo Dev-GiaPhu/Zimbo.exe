@@ -173,6 +173,7 @@ public static class ZimboSfx
     {
         pool = null;
         lastPlayed.Clear();
+        recorded.Clear();
         nextSource = 0;
     }
 
@@ -244,7 +245,7 @@ public static class ZimboSfx
         {
             case Kind.Thunder: return 0.9f;
             case Kind.BloodMoon: return 0.8f;
-            case Kind.Hit: return 0.55f;
+            case Kind.Hit: return 0.7f;
             case Kind.Xp: return 0.4f;
             case Kind.Click: return 0.5f;
             case Kind.MagOut:
@@ -290,8 +291,42 @@ public static class ZimboSfx
     // TỔNG HỢP ÂM
     // ==================================================
 
+    // Âm thu thật (ưu tiên): đặt file vào Assets/_Project/Resources/Audio/Sfx/
+    // tên đúng loại âm, ví dụ PistolShot.wav, Hit.wav; thêm biến thể PistolShot_2, PistolShot_3...
+    // Không có file thì dùng âm tổng hợp bên dưới.
+    public const string RecordedFolder = "Audio/Sfx/";
+    private static readonly Dictionary<Kind, AudioClip[]> recorded = new Dictionary<Kind, AudioClip[]>();
+
+    private static AudioClip GetRecorded(Kind kind)
+    {
+        if (!recorded.TryGetValue(kind, out AudioClip[] variants))
+        {
+            var found = new List<AudioClip>();
+            AudioClip first = Resources.Load<AudioClip>(RecordedFolder + kind);
+            if (first)
+                found.Add(first);
+
+            for (int i = 2; i <= 6; i++)
+            {
+                AudioClip extra = Resources.Load<AudioClip>(RecordedFolder + kind + "_" + i);
+                if (!extra)
+                    break;
+                found.Add(extra);
+            }
+
+            variants = found.ToArray();
+            recorded[kind] = variants;
+        }
+
+        return variants.Length == 0 ? null : variants[random.Next(variants.Length)];
+    }
+
     private static AudioClip GetClip(Kind kind)
     {
+        AudioClip real = GetRecorded(kind);
+        if (real)
+            return real;
+
         if (clips.TryGetValue(kind, out AudioClip clip) && clip)
             return clip;
 
@@ -308,11 +343,11 @@ public static class ZimboSfx
 
         switch (kind)
         {
-            case Kind.PistolShot: return Gunshot(r, 0.22f, 140f, 0.9f, 3200f);
-            case Kind.RifleShot: return Gunshot(r, 0.2f, 110f, 1f, 2600f);
-            case Kind.ShotgunShot: return Gunshot(r, 0.42f, 70f, 1f, 1600f);
+            case Kind.PistolShot: return RealisticShot(r, 0.5f, 110f, 0.9f, 0.6f);
+            case Kind.RifleShot: return RealisticShot(r, 0.5f, 95f, 1f, 0.7f);
+            case Kind.ShotgunShot: return RealisticShot(r, 0.85f, 65f, 1.1f, 0.4f);
             case Kind.MeleeSwing: return Whoosh(r, 0.2f);
-            case Kind.Hit: return Thud(r, 0.12f, 160f, 0.8f);
+            case Kind.Hit: return Impact(r, 0.11f, 1f);
             case Kind.Break: return Crunch(r, 0.38f);
             case Kind.Open: return Creak(r, 0.3f);
             case Kind.Pickup: return Blip(0.11f, 660f, 990f, 0.35f, true);
@@ -335,7 +370,7 @@ public static class ZimboSfx
             case Kind.SlideRack: return Rack(r, 1650f, 2300f, 0.13f);
             case Kind.ShellInsert: return ShellInsert(r);
             case Kind.PumpRack: return Rack(r, 900f, 1250f, 0.16f);
-            case Kind.DamageTaken: return Thud(r, 0.18f, 110f, 0.9f);
+            case Kind.DamageTaken: return Impact(r, 0.14f, 0.9f);
             case Kind.ChatPing: return Blip(0.06f, 1400f, 1600f, 0.25f, false);
             case Kind.Purchase: return Arp(new[] { 988f, 1318f, 1568f }, 0.06f, 0.3f, 0.35f, true);
             default: return new float[1];
@@ -371,6 +406,66 @@ public static class ZimboSfx
         return d;
     }
 
+    // Tiếng súng: không dùng sóng tụt cao độ (nghe "pew" hoạt hình). Chỉ nhiễu đã lọc:
+    // crack (chát, rất ngắn) + body (nén trầm) + punch (trầm cố định) + tail (vang tối).
+    private static float[] RealisticShot(System.Random r, float seconds, float bodyHz, float gain, float crackBright)
+    {
+        float[] d = Buffer(seconds);
+        float hp = 0f, prev = 0f, b1 = 0f, b2 = 0f, t1 = 0f, t2 = 0f;
+
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / SampleRate;
+            float n = Noise(r);
+
+            hp = 0.97f * (hp + n - prev);
+            prev = n;
+            float crack = hp * Mathf.Exp(-t * 420f) * (1.2f + crackBright);
+
+            // Body: lọc thấp 2 tầng, tần cắt hạ dần theo thời gian (tiếng nổ "tối" dần).
+            float cut = Mathf.Lerp(0.35f, 0.08f, Mathf.Clamp01(t * 12f));
+            b1 += (n - b1) * cut;
+            b2 += (b1 - b2) * cut;
+            float body = b2 * 3.4f * Mathf.Exp(-t * 30f);
+
+            float punch = Mathf.Sin(t * bodyHz * 6.28f) * Mathf.Exp(-t * 48f) * 0.55f;
+
+            t1 += (n - t1) * 0.05f;
+            t2 += (t1 - t2) * 0.15f;
+            float tail = t2 * 3f * Mathf.Min(1f, t / 0.015f) * Mathf.Exp(-t * 8.5f);
+
+            float mix = (crack + body + punch + tail) * gain;
+            d[i] = (float)System.Math.Tanh(mix * 2.2f) * 0.95f;
+        }
+
+        return d;
+    }
+
+    // Trúng đòn: cú "bốp" khô và đanh, không có sóng tụt cao độ.
+    private static float[] Impact(System.Random r, float seconds, float gain)
+    {
+        float[] d = Buffer(seconds);
+        float hp = 0f, prev = 0f, l1 = 0f, l2 = 0f;
+
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / SampleRate;
+            float n = Noise(r);
+            hp = 0.92f * (hp + n - prev);
+            prev = n;
+            l1 += (n - l1) * 0.22f;
+            l2 += (l1 - l2) * 0.22f;
+
+            float snap = hp * Mathf.Exp(-t * 520f) * 1.3f;
+            float body = l2 * Mathf.Exp(-t * 55f) * 3.2f;
+            float low = Mathf.Sin(t * 72f * 6.28f) * Mathf.Exp(-t * 52f) * 0.5f;
+
+            d[i] = (float)System.Math.Tanh((snap + body + low) * gain * 2.4f) * 0.92f;
+        }
+
+        return d;
+    }
+
     private static float[] Whoosh(System.Random r, float seconds)
     {
         float[] d = Buffer(seconds);
@@ -391,12 +486,16 @@ public static class ZimboSfx
     {
         float[] d = Buffer(seconds);
 
+        float low = 0f;
+
         for (int i = 0; i < d.Length; i++)
         {
             float t = (float)i / SampleRate;
-            float env = Mathf.Exp(-t * 28f);
-            float tone = Mathf.Sin(t * hz * 6.28f * (1f - t * 2f));
-            d[i] = (tone * 0.8f + Noise(r) * 0.3f * Mathf.Exp(-t * 60f)) * env * gain;
+            float env = Mathf.Exp(-t * 34f);
+            // Cao độ cố định (không trượt) + nhiễu lọc thấp: tiếng va chạm thật, không "boing".
+            float tone = Mathf.Sin(t * hz * 6.28f);
+            low += (Noise(r) - low) * 0.2f;
+            d[i] = (float)System.Math.Tanh((tone * 0.45f + low * 1.6f) * env * gain * 1.6f);
         }
 
         return d;
@@ -504,8 +603,12 @@ public static class ZimboSfx
         {
             float t = (float)i / SampleRate;
             float env = Mathf.Exp(-t * decay);
-            float ring = Mathf.Sin(t * ringHz * 6.28f) * 0.6f + Mathf.Sin(t * ringHz * 2.71f * 6.28f) * 0.25f;
-            d[start + i] += (Noise(r) * noise + ring) * env * gain;
+            // Kim loại thật: nhiều tần số lệch nhau, tắt nhanh, nhiều nhiễu cơ khí hơn tiếng "tinh".
+            float ring = (Mathf.Sin(t * ringHz * 6.28f) +
+                          Mathf.Sin(t * ringHz * 1.47f * 6.28f) * 0.6f +
+                          Mathf.Sin(t * ringHz * 2.33f * 6.28f) * 0.35f) * 0.28f * Mathf.Exp(-t * decay * 0.6f);
+            float grit = Noise(r) * (noise + 0.35f) * Mathf.Exp(-t * decay * 1.6f);
+            d[start + i] += (float)System.Math.Tanh((grit + ring) * 1.8f) * env * gain;
         }
     }
 

@@ -450,8 +450,10 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             ClearServerCombatInput();
         }
 
+        ZimboOnlinePlayerBuilder serverSleepBuilder = GetComponent<ZimboOnlinePlayerBuilder>();
         bool wantsFire =
             !serverUIBlocked &&
+            !(serverSleepBuilder && serverSleepBuilder.IsSleeping) &&
             activeWeapon &&
             (activeWeapon.weaponType == WeaponType.Rifle
                 ? serverTriggerHeld || serverPressed
@@ -495,6 +497,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         {
             return true;
         }
+
+        // Đang ngủ trên giường: không tấn công.
+        ZimboOnlinePlayerBuilder sleepBuilder = GetComponent<ZimboOnlinePlayerBuilder>();
+        if (sleepBuilder && sleepBuilder.IsSleeping)
+            return true;
 
         // Menu/Pause/Settings đang mở: không bắn, không nạp đạn.
         if (ZimboInputBindings.GameplayInputBlocked ||

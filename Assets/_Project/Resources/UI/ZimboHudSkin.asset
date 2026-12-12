@@ -29,6 +29,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 06f71fc025e2488894debf43ef118462, type: 3}
   - {fileID: 21300000, guid: 839ac99815ea45f6b3ff840e9f207019, type: 3}
   - {fileID: 21300000, guid: 488986e9f8fb4902b24acfac7a847846, type: 3}
+  - {fileID: 21300000, guid: e45c0aa607794614aa0f266999069874, type: 3}
+  - {fileID: 21300000, guid: db53efcf49484f26835c9d46150c2b92, type: 3}
+  - {fileID: 21300000, guid: 08ae2e0f578743398b5d06fb1fb87378, type: 3}
+  - {fileID: 21300000, guid: 63d789de38414d3aaf7421a6d0f93ca5, type: 3}
+  - {fileID: 21300000, guid: 0918ccdfdebf47d0900eef5cd8e5fd69, type: 3}
   button: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
   buttonPressed: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
   hungerBar: {fileID: 21300000, guid: 5ff1272c7871e4822a9f8ceb7f632175, type: 3}
@@ -43,5 +48,6 @@ MonoBehaviour:
   rifleBulletEmpty: {fileID: 21300000, guid: 8d9182ee241b740bdbcda818dbf576ed, type: 3}
   shotgunShell: {fileID: 21300000, guid: ff3b62325b2cb4ca5a8c27f5cc555852, type: 3}
   shotgunShellEmpty: {fileID: 21300000, guid: 503cb33952c1c4f1b94db0ba8e7a4de5, type: 3}
+  damageFont: {fileID: 11400000, guid: 1c7a9c372b22a465398c65a832706dd5, type: 2}
   pixelScale: 7.5
   panelScale: 5

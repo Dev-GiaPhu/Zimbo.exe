@@ -23,7 +23,8 @@ public static class ZimboInteractionTargeting
         Gate,
         Vending,
         Turret,
-        Bed
+        Bed,
+        Trap
     }
 
     public struct Target
@@ -35,7 +36,7 @@ public static class ZimboInteractionTargeting
 
         public bool IsValid => kind != Kind.None &&
                                (kind == Kind.Gate || kind == Kind.Turret ||
-                                kind == Kind.Bed || obj);
+                                kind == Kind.Bed || kind == Kind.Trap || obj);
     }
 
     // Trọng số chấm điểm (điểm càng thấp càng được chọn).
@@ -157,6 +158,16 @@ public static class ZimboInteractionTargeting
                 GameObject instance = structures.StructureInstance(turret);
 
                 Consider(ref best, ref bestScore, Kind.Turret, structures, structures.StructurePosition(turret), turret,
+                    2.2f, origin, facing, hasCursor, cursor, player, instance ? instance.transform : null);
+            }
+
+            structures.CollectSprungTrapsNear(origin, 2.4f, gateBuffer);
+
+            foreach (int trap in gateBuffer)
+            {
+                GameObject instance = structures.StructureInstance(trap);
+
+                Consider(ref best, ref bestScore, Kind.Trap, structures, structures.StructurePosition(trap), trap,
                     2.2f, origin, facing, hasCursor, cursor, player, instance ? instance.transform : null);
             }
 

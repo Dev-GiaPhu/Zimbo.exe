@@ -18,7 +18,7 @@ public static class ZimboHudSceneTools
 {
     private const string ScenePath = "Assets/_Project/Scenes/ZimboOnlineWorld.unity";
     private const string StyleAssetPath = "Assets/_Project/Data/UI/ZimboGameMenuStyle.asset";
-    private const string SessionKey = "Zimbo.HUD.SceneSetup.v11";
+    private const string SessionKey = "Zimbo.HUD.SceneSetup.v12";
 
     static ZimboHudSceneTools()
     {
@@ -96,6 +96,9 @@ public static class ZimboHudSceneTools
                 changed |= Remove<ZimboDamageFlash>(canvas);
                 changed |= Remove<ZimboVendingMachineUI>(canvas);
                 changed |= Remove<ZimboBuildPalette>(canvas);
+                changed |= Remove<ZimboHudCallouts>(canvas);
+                changed |= Remove<ZimboFlagIndicators>(canvas);
+                changed |= Remove<ZimboFlagNameDialog>(canvas);
             }
 
             ZimboGameMenuStyle style = AssetDatabase.LoadAssetAtPath<ZimboGameMenuStyle>(StyleAssetPath);
@@ -125,6 +128,24 @@ public static class ZimboHudSceneTools
                 changed = true;
             }
 
+            // Bảng chế tạo cũ thiếu dòng khi có thêm công thức (ví dụ giường bị cắt): thêm dòng vào Scene.
+            ZimboRecipeBook recipeBook = ZimboRecipeBook.Load();
+            if (recipeBook)
+            {
+                foreach (ZimboCraftingStationUI station in Object.FindObjectsByType<ZimboCraftingStationUI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (station.gameObject.scene != scene)
+                        continue;
+
+                    Undo.RecordObject(station, "Add recipe rows");
+                    if (station.EnsureRecipeRows(recipeBook.Recipes.Count) > 0)
+                    {
+                        EditorUtility.SetDirty(station);
+                        changed = true;
+                    }
+                }
+            }
+
             if (!SceneHas<ZimboDamageFlash>(scene))
             {
                 Register(ZimboDamageFlash.Build(canvas).gameObject);
@@ -140,6 +161,24 @@ public static class ZimboHudSceneTools
             if (!SceneHas<ZimboChatUI>(scene))
             {
                 Register(ZimboChatUI.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboFlagIndicators>(scene))
+            {
+                Register(ZimboFlagIndicators.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboFlagNameDialog>(scene))
+            {
+                Register(ZimboFlagNameDialog.Build(ui, canvas).gameObject);
+                changed = true;
+            }
+
+            if (!SceneHas<ZimboHudCallouts>(scene))
+            {
+                Register(ZimboHudCallouts.Build(ui, canvas).gameObject);
                 changed = true;
             }
 
@@ -199,6 +238,15 @@ public static class ZimboHudSceneTools
                     if (progression.EnsureCardExtras())
                     {
                         EditorUtility.SetDirty(progression);
+                        changed = true;
+                    }
+                }
+
+                foreach (ZimboSleepTransition sleepTransition in root.GetComponentsInChildren<ZimboSleepTransition>(true))
+                {
+                    if (sleepTransition.RepairSceneLayout())
+                    {
+                        EditorUtility.SetDirty(sleepTransition);
                         changed = true;
                     }
                 }

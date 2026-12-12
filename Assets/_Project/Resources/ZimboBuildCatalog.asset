@@ -85,3 +85,10 @@ MonoBehaviour:
     isGate: 0
     footprint: {x: 1.2, y: 1.2}
     defense: 6
+  - displayName: Marker Flag
+    item: {fileID: 11400000, guid: dca4919ce0d74b8681cf4260825edd46, type: 2}
+    prefab: {fileID: 0}
+    maxHealth: 60
+    isGate: 0
+    footprint: {x: 0.5, y: 0.5}
+    defense: 7

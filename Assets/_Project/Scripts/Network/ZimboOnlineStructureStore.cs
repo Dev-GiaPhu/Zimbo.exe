@@ -20,6 +20,9 @@ public struct ZimboStructureNet : INetworkSerializable
     // Súng tự động: số viên đạn đang nạp.
     public short ammo;
 
+    // Tên người đặt (hiện ở mũi tên chỉ hướng cờ đánh dấu).
+    public Unity.Collections.FixedString64Bytes owner;
+
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
         serializer.SerializeValue(ref id);
@@ -29,6 +32,7 @@ public struct ZimboStructureNet : INetworkSerializable
         serializer.SerializeValue(ref health);
         serializer.SerializeValue(ref open);
         serializer.SerializeValue(ref ammo);
+        serializer.SerializeValue(ref owner);
     }
 }
 
@@ -55,6 +59,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         public float health;
         public bool open;
         public int ammo;
+        public string owner;
     }
 
     [Serializable]
@@ -151,15 +156,20 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     [SerializeField]
     private float bearTrapDamage = 70f;
 
-    [Tooltip("Bẫy kẹp: thời gian tự giương lại sau khi sập (giây).")]
-    [Min(0.5f)]
-    [SerializeField]
-    private float bearTrapRearm = 6f;
-
-    [Tooltip("Bẫy kẹp: độ bền mất đi mỗi lần sập.")]
+    [Tooltip("Bẫy kẹp: độ bền mất đi mỗi lần sập (độ bền tối đa 100 → dùng được khoảng 100/giá trị này lần).")]
     [Min(0f)]
     [SerializeField]
     private float bearTrapWear = 20f;
+
+    [Tooltip("Bẫy kẹp: tỉ lệ hỏng ngay khi sập (0..1).")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float bearTrapBreakChance = 0.08f;
+
+    [Tooltip("Bẫy kẹp: khoảng cách tối đa để giữ E giương lại bẫy (m).")]
+    [Min(0.5f)]
+    [SerializeField]
+    private float bearTrapRearmRange = 2.5f;
 
     [Tooltip("Súng tự động: sát thương mỗi phát.")]
     [Min(0f)]
@@ -456,6 +466,25 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         return structures.TryGetValue(id, out Live live) && live.data.open;
     }
 
+    private static string Truncate(string text, int max)
+    {
+        if (string.IsNullOrEmpty(text))
+            return string.Empty;
+        return text.Length <= max ? text : text.Substring(0, max);
+    }
+
+    /// <summary>Cờ đánh dấu hiện có (mọi máy): id, vị trí, tên người đặt.</summary>
+    public void CollectMarkerFlags(List<(int id, Vector3 position, string owner)> result)
+    {
+        result.Clear();
+
+        foreach (Live live in structures.Values)
+        {
+            if (live.defense == ZimboDefenseKind.MarkerFlag)
+                result.Add((live.data.id, live.data.position, live.data.owner.ToString()));
+        }
+    }
+
     public Vector3 StructurePosition(int id)
     {
         return structures.TryGetValue(id, out Live live) ? live.data.position : Vector3.zero;
@@ -625,6 +654,72 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         }
     }
 
+    /// <summary>Bẫy kẹp đã sập (cần giương lại) trong bán kính.</summary>
+    public void CollectSprungTrapsNear(Vector3 point, float radius, List<int> results)
+    {
+        results.Clear();
+        float radiusSqr = radius * radius;
+
+        foreach (Live live in structures.Values)
+        {
+            if (live.defense != ZimboDefenseKind.BearTrap || !live.data.open)
+                continue;
+
+            Vector3 delta = live.data.position - point;
+            delta.y = 0f;
+
+            if (delta.sqrMagnitude <= radiusSqr)
+                results.Add(live.data.id);
+        }
+    }
+
+    /// <summary>Độ bền còn lại theo % (0..100) để hiện trên gợi ý.</summary>
+    public int StructureHealthPercent(int id)
+    {
+        if (!structures.TryGetValue(id, out Live live))
+            return 0;
+
+        ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
+        float max = piece != null && piece.maxHealth > 0f ? piece.maxHealth : 100f;
+        return Mathf.Clamp(Mathf.RoundToInt(live.data.health / max * 100f), 0, 100);
+    }
+
+    /// <summary>Server: người chơi giữ E đủ lâu để giương lại bẫy kẹp đã sập.</summary>
+    public bool TryRearmTrapServer(ZimboOnlinePlayerBuilder builder, int id, out string message)
+    {
+        message = null;
+
+        if (!IsServer || !builder || !structures.TryGetValue(id, out Live live) ||
+            live.defense != ZimboDefenseKind.BearTrap)
+        {
+            message = "Trap unavailable";
+            return false;
+        }
+
+        if (!live.data.open)
+        {
+            message = "Trap is already set";
+            return false;
+        }
+
+        Vector3 delta = builder.transform.position - live.data.position;
+        delta.y = 0f;
+
+        if (delta.sqrMagnitude > bearTrapRearmRange * bearTrapRearmRange)
+        {
+            message = "Too far from trap";
+            return false;
+        }
+
+        live.data.open = false;
+        live.defenseTimer = 0.5f;
+        ApplyVisual(live);
+        Broadcast(live.data);
+        ZimboWorldSaveSystem.RequestSaveSoon();
+        message = "Trap set";
+        return true;
+    }
+
     /// <summary>Mọi giường có thể dùng trong bán kính.</summary>
     public void CollectBedsNear(Vector3 point, float radius, List<int> results)
     {
@@ -655,7 +750,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         ZimboOnlinePlayerMotor playerMotor = builder
             ? builder.GetComponent<ZimboOnlinePlayerMotor>()
             : null;
-        if (playerMotor && playerMotor.IsSleeping)
+        if ((playerMotor && playerMotor.IsSleeping) || (builder && builder.IsSleeping))
         {
             message = "You are already sleeping";
             return false;
@@ -666,6 +761,13 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             bed.defense != ZimboDefenseKind.Bed)
         {
             message = "Bed unavailable";
+            return false;
+        }
+
+        // Mỗi giường chỉ một người: giường tự trống khi người đó dậy hoặc thoát game.
+        if (IsBedOccupied(bed.data.position, builder))
+        {
+            message = "Bed is occupied";
             return false;
         }
 
@@ -680,9 +782,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
         ZimboWorldTime clock = ZimboWorldTime.Instance;
 
-        if (!clock || !clock.IsNighttime)
+        if (!clock || !CanSleepNow(clock))
         {
-            message = "You can only sleep at night";
+            message = "You can only sleep at night or while it rains";
             return false;
         }
 
@@ -726,7 +828,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         if (!clock)
             return;
 
-        if (!clock.IsNighttime)
+        if (!CanSleepNow(clock))
         {
             if (!sleepTransitionRunning && sleepingPlayers > 0)
             {
@@ -768,6 +870,35 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             SetSleepStatus("Waiting for all players to sleep.", announcer);
     }
 
+    private static bool IsBedOccupied(Vector3 bedPosition, ZimboOnlinePlayerBuilder requester)
+    {
+        NetworkManager network = NetworkManager.Singleton;
+        if (!network || !network.IsListening)
+            return false;
+
+        foreach (NetworkClient client in network.ConnectedClientsList)
+        {
+            NetworkObject playerObject = client != null ? client.PlayerObject : null;
+            ZimboOnlinePlayerBuilder other = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerBuilder>()
+                : null;
+
+            if (!other || other == requester || !other.IsSleeping)
+                continue;
+
+            if (other.TryGetSleepBed(out Vector3 used) && (used - bedPosition).sqrMagnitude < 0.01f)
+                return true;
+        }
+
+        return false;
+    }
+
+    public void NotifySleepStateChangedServer()
+    {
+        if (IsServer)
+            UpdateSleepConsensus();
+    }
+
     private int CountOnlinePlayers(
         out int connectedPlayers,
         out ZimboOnlinePlayerBuilder announcer)
@@ -783,7 +914,6 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
         foreach (NetworkClient client in network.ConnectedClientsList)
         {
-            connectedPlayers++;
             NetworkObject playerObject = client != null ? client.PlayerObject : null;
             ZimboOnlinePlayerBuilder builder = playerObject
                 ? playerObject.GetComponent<ZimboOnlinePlayerBuilder>()
@@ -792,10 +922,17 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 ? playerObject.GetComponent<ZimboOnlinePlayerMotor>()
                 : null;
 
+            // Count actual spawned player objects only. NGO can briefly keep a
+            // connection in the list before its PlayerObject has spawned.
+            if (!playerObject || !playerObject.IsSpawned || !builder)
+                continue;
+
+            connectedPlayers++;
+
             if (!announcer && builder)
                 announcer = builder;
 
-            if (motor && motor.IsSleeping)
+            if (builder.IsSleeping || (motor && motor.IsSleeping))
                 sleepingPlayers++;
         }
 
@@ -834,24 +971,68 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 ? playerObject.GetComponent<ZimboOnlinePlayerMotor>()
                 : null;
 
-            if (builder && motor && motor.IsSleeping && builder.WakeFromSleepServer())
+            if (builder && (builder.IsSleeping || (motor && motor.IsSleeping)) && builder.WakeFromSleepServer())
                 woken++;
         }
 
         return woken;
     }
 
+    private void SetSleepOverlayForConnectedPlayers(bool visible)
+    {
+        NetworkManager network = NetworkManager.Singleton;
+        if (!network || !network.IsListening)
+            return;
+
+        foreach (NetworkClient client in network.ConnectedClientsList)
+        {
+            NetworkObject playerObject = client != null ? client.PlayerObject : null;
+            ZimboOnlinePlayerBuilder builder = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerBuilder>()
+                : null;
+            ZimboOnlinePlayerMotor motor = playerObject
+                ? playerObject.GetComponent<ZimboOnlinePlayerMotor>()
+                : null;
+
+            if (builder && builder.IsSleeping)
+                builder.SetSleepOverlayServer(visible);
+        }
+    }
+
+    // Ngủ được khi trời tối hoặc đang mưa/bão.
+    private static bool IsRainingNow(ZimboWorldTime clock)
+    {
+        ZimboDayNightWeather weather = ZimboDayNightWeather.Instance;
+        return clock && weather && weather.IsWetAt(clock.TotalWorldSeconds, clock.BloodMoonDay);
+    }
+
+    private static bool CanSleepNow(ZimboWorldTime clock)
+    {
+        return clock && (clock.IsNighttime || IsRainingNow(clock));
+    }
+
+    // Số giây World cần tua: tới bình minh (nếu đang đêm), rồi tiếp tới khi hết mưa.
+    private static double SleepTargetSeconds(ZimboWorldTime clock)
+    {
+        double toDawn = clock.IsNighttime ? clock.SleepSecondsUntilDawn : 0d;
+        ZimboDayNightWeather weather = ZimboDayNightWeather.Instance;
+        double toDry = weather ? weather.SecondsUntilDry(clock.TotalWorldSeconds + toDawn, clock.BloodMoonDay) : 0d;
+        return toDawn + toDry;
+    }
+
     private IEnumerator SleepUntilDawn(ZimboWorldTime clock)
     {
         const float fadeInSeconds = 1.2f;
         const float timeLapseSeconds = 7f;
-        double remainingWorldSeconds = clock.SleepSecondsUntilDawn;
+        double targetWorldSeconds = SleepTargetSeconds(clock);
+        double advanced = 0d;
         float elapsed = 0f;
+        bool wasNight = clock.IsNighttime;
 
         clock.SetSleepTimeLapseActive(true);
         yield return new WaitForSecondsRealtime(fadeInSeconds);
 
-        while (clock && clock.IsNighttime && elapsed < timeLapseSeconds)
+        while (clock && advanced < targetWorldSeconds && elapsed < timeLapseSeconds)
         {
             int sleepingPlayers = CountOnlinePlayers(out int connectedPlayers, out _);
             if (!HasSleepConsensus(connectedPlayers, sleepingPlayers))
@@ -859,30 +1040,33 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
             float delta = Mathf.Min(Time.unscaledDeltaTime, timeLapseSeconds - elapsed);
             elapsed += delta;
-            double step = remainingWorldSeconds * delta / timeLapseSeconds;
-            clock.AdvanceSleepToDawnStep(step);
+            double step = System.Math.Min(targetWorldSeconds * delta / timeLapseSeconds, targetWorldSeconds - advanced);
+            clock.AdvanceSleepStep(step);
+            advanced += step;
             yield return null;
         }
 
-        if (clock && clock.IsNighttime && elapsed >= timeLapseSeconds)
+        if (clock && advanced < targetWorldSeconds && elapsed >= timeLapseSeconds)
         {
             int sleepingPlayers = CountOnlinePlayers(out int connectedPlayers, out _);
             if (HasSleepConsensus(connectedPlayers, sleepingPlayers))
-                clock.AdvanceSleepToDawnStep(clock.SleepSecondsUntilDawn);
+                clock.AdvanceSleepStep(targetWorldSeconds - advanced);
         }
 
         clock.SetSleepTimeLapseActive(false);
         sleepTransitionRunning = false;
 
-        if (clock && clock.IsNighttime)
+        if (clock && CanSleepNow(clock))
         {
+            // Có người rời giường trước bình minh: thời gian về bình thường ngay,
+            // người còn lại vẫn nằm (không tua) cho tới khi tất cả ngủ lại.
             UpdateSleepConsensus();
             yield break;
         }
 
         WakeConnectedPlayers();
         CountOnlinePlayers(out _, out ZimboOnlinePlayerBuilder announcer);
-        SetSleepStatus("Dawn has arrived.", announcer);
+        SetSleepStatus(wasNight ? "Dawn has arrived." : "The rain has stopped.", announcer);
         sleepStatusClearAt = Time.unscaledTime + 3f;
         ZimboWorldSaveSystem.RequestSaveSoon();
     }
@@ -1025,16 +1209,9 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
     private void TickBearTrap(Live live, ZimboBuildCatalog.Piece piece)
     {
+        // Đã sập: nằm yên cho tới khi người chơi giữ E giương lại (TryRearmTrapServer).
         if (live.data.open)
-        {
-            if (defenseClock < live.rearmAt)
-                return;
-
-            live.data.open = false;
-            ApplyVisual(live);
-            Broadcast(live.data);
             return;
-        }
 
         if (live.defenseTimer > 0f)
             return;
@@ -1052,8 +1229,11 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
 
             DamageEnemy(enemy, bearTrapDamage, live.data.position, 0f);
             live.data.open = true;
-            live.rearmAt = defenseClock + bearTrapRearm;
             live.data.health -= bearTrapWear;
+
+            // Tỉ lệ gãy ngay khi sập.
+            if (UnityEngine.Random.value < bearTrapBreakChance)
+                live.data.health = 0f;
             ApplyVisual(live);
 
             if (live.data.health > 0f)
@@ -1219,9 +1399,10 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
     // SERVER
     // ==================================================
 
-    public bool TryPlaceServer(ZimboOnlinePlayerBuilder builder, int pieceIndex, Vector3 position, int rotation, out string reason)
+    public bool TryPlaceServer(ZimboOnlinePlayerBuilder builder, int pieceIndex, Vector3 position, int rotation, string label, out string reason)
     {
         reason = null;
+        label = ZimboFlagNameDialog.CleanName(label);
         TryRegister();
 
         ZimboBuildCatalog.Piece piece = GetPiece(pieceIndex);
@@ -1250,6 +1431,12 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         if (!CanPlace(pieceIndex, position, rotation, out reason))
             return false;
 
+        if (piece.defense == ZimboDefenseKind.MarkerFlag && label.Length == 0)
+        {
+            reason = "Name the flag first";
+            return false;
+        }
+
         if (!inventory.TryRemoveItemServer(piece.item.ItemId, 1))
         {
             reason = "Missing " + piece.item.DisplayName;
@@ -1262,7 +1449,10 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             piece = (byte)pieceIndex,
             rotation = (byte)(rotation & 3),
             position = position,
-            health = piece.maxHealth
+            health = piece.maxHealth,
+            // Cờ: lưu tên cờ người chơi đặt. Công trình khác: tên người đặt.
+            owner = new Unity.Collections.FixedString64Bytes(
+                piece.defense == ZimboDefenseKind.MarkerFlag ? label : builder.PlayerName)
         };
 
         Upsert(data, true);
@@ -1605,7 +1795,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 position = live.data.position,
                 health = live.data.health,
                 open = live.data.open,
-                ammo = live.data.ammo
+                ammo = live.data.ammo,
+                owner = live.data.owner.ToString()
             });
         }
 
@@ -1650,7 +1841,8 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
                 position = saved.position,
                 health = saved.health,
                 open = saved.open,
-                ammo = (short)Mathf.Clamp(saved.ammo, 0, short.MaxValue)
+                ammo = (short)Mathf.Clamp(saved.ammo, 0, short.MaxValue),
+                owner = new Unity.Collections.FixedString64Bytes(Truncate(saved.owner, 20))
             }, false);
 
             nextId = Mathf.Max(nextId, saved.id + 1);

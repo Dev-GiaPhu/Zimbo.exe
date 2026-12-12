@@ -68,21 +68,29 @@ public sealed class ZimboOnlineVendingStore : MonoBehaviour, IZimboWorldSavePart
     // Nhóm hàng: 0 đồ ăn, 1 nước, 2 đạn, 3 y tế/vật tư, 4 vật liệu.
     private static readonly Offer[] Offers =
     {
+        // amount = số lượng trong 1 lần mua. Đạn: 1 vật phẩm = 1 viên, nên bán nguyên 1 stack
+        // (hộp 10 viên, thùng 25 viên; mua thùng rẻ hơn mỗi viên).
         new Offer { itemId = "consumable.canned_food", amount = 1, price = 60, minStock = 2, maxStock = 4, weight = 10, group = 0 },
         new Offer { itemId = "consumable.canned_soup", amount = 1, price = 75, minStock = 2, maxStock = 3, weight = 8, group = 0 },
+        new Offer { itemId = "consumable.mre_ration", amount = 1, price = 140, minStock = 1, maxStock = 2, weight = 5, group = 0 },
         new Offer { itemId = "consumable.water_bottle", amount = 1, price = 45, minStock = 2, maxStock = 5, weight = 12, group = 1 },
-        new Offer { itemId = "ammo.box_blue", amount = 1, price = 120, minStock = 2, maxStock = 4, weight = 7, group = 2 },
-        new Offer { itemId = "ammo.box_green", amount = 1, price = 120, minStock = 2, maxStock = 4, weight = 7, group = 2 },
-        new Offer { itemId = "ammo.box_red", amount = 1, price = 140, minStock = 2, maxStock = 3, weight = 6, group = 2 },
-        new Offer { itemId = "ammo.crate_blue", amount = 1, price = 420, minStock = 1, maxStock = 2, weight = 3, group = 2 },
-        new Offer { itemId = "ammo.crate_green", amount = 1, price = 420, minStock = 1, maxStock = 2, weight = 3, group = 2 },
-        new Offer { itemId = "ammo.crate_red", amount = 1, price = 480, minStock = 1, maxStock = 1, weight = 2, group = 2 },
-        new Offer { itemId = "consumable.bandage", amount = 1, price = 80, minStock = 2, maxStock = 4, weight = 8, group = 3 },
+        new Offer { itemId = "consumable.energy_drink", amount = 1, price = 90, minStock = 1, maxStock = 3, weight = 5, group = 1 },
+        new Offer { itemId = "ammo.box_blue", amount = 10, price = 100, minStock = 2, maxStock = 4, weight = 8, group = 2 },
+        new Offer { itemId = "ammo.box_green", amount = 10, price = 130, minStock = 2, maxStock = 4, weight = 7, group = 2 },
+        new Offer { itemId = "ammo.box_red", amount = 10, price = 150, minStock = 2, maxStock = 3, weight = 6, group = 2 },
+        new Offer { itemId = "ammo.crate_blue", amount = 25, price = 220, minStock = 1, maxStock = 2, weight = 3, group = 2 },
+        new Offer { itemId = "ammo.crate_green", amount = 25, price = 290, minStock = 1, maxStock = 2, weight = 3, group = 2 },
+        new Offer { itemId = "ammo.crate_red", amount = 25, price = 330, minStock = 1, maxStock = 1, weight = 2, group = 2 },
+        new Offer { itemId = "consumable.bandage", amount = 2, price = 80, minStock = 2, maxStock = 4, weight = 8, group = 3 },
+        new Offer { itemId = "consumable.painkillers", amount = 1, price = 110, minStock = 1, maxStock = 3, weight = 5, group = 3 },
         new Offer { itemId = "consumable.first_aid_kit_white", amount = 1, price = 260, minStock = 1, maxStock = 2, weight = 4, group = 3 },
         new Offer { itemId = "consumable.first_aid_kit_red", amount = 1, price = 420, minStock = 1, maxStock = 1, weight = 2, group = 3 },
-        new Offer { itemId = "material.wood", amount = 5, price = 60, minStock = 2, maxStock = 4, weight = 5, group = 4 },
-        new Offer { itemId = "material.scrap_metal", amount = 3, price = 90, minStock = 1, maxStock = 3, weight = 5, group = 4 },
-        new Offer { itemId = "material.cloth", amount = 3, price = 50, minStock = 1, maxStock = 3, weight = 4, group = 4 }
+        new Offer { itemId = "material.wood", amount = 10, price = 60, minStock = 2, maxStock = 4, weight = 5, group = 4 },
+        new Offer { itemId = "material.scrap_metal", amount = 5, price = 90, minStock = 1, maxStock = 3, weight = 5, group = 4 },
+        new Offer { itemId = "material.cloth", amount = 5, price = 50, minStock = 1, maxStock = 3, weight = 4, group = 4 },
+        new Offer { itemId = "material.nails", amount = 10, price = 70, minStock = 1, maxStock = 3, weight = 4, group = 4 },
+        new Offer { itemId = "material.duct_tape", amount = 2, price = 80, minStock = 1, maxStock = 2, weight = 3, group = 4 },
+        new Offer { itemId = "material.gunpowder", amount = 5, price = 120, minStock = 1, maxStock = 2, weight = 3, group = 4 }
     };
 
     public static ZimboOnlineVendingStore Instance { get; private set; }

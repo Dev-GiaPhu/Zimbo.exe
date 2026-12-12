@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: building.bed
   displayName: Bed
   category: 4
-  icon: {fileID: 21300000, guid: 982916767b884e218ba1ba58577a7e7b, type: 3}
+  icon: {fileID: 21300000, guid: bb27684c3b72488b8f8471fea5d974a3, type: 3}
   description: Sleep through the night when no Zimbo is nearby.
   weaponData: {fileID: 0}
   ammoType: 0

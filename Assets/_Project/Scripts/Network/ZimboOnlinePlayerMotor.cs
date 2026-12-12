@@ -27,6 +27,13 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
     /// <summary>True while the server has placed this player in a bed.</summary>
     public bool IsSleeping => sleeping.Value;
 
+    /// <summary>Owner: xin rời giường (bấm E lần nữa).</summary>
+    public void RequestWakeFromBed()
+    {
+        if (IsOwner && IsSpawned && sleeping.Value)
+            RequestWakeFromBedRpc();
+    }
+
     [Header("1. Di chuyển Server")]
 
     [SerializeField]
@@ -159,6 +166,10 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
 
         Vector2 input = ReadMovementInput();
 
+        // Đang ngủ: nằm yên, không gửi di chuyển. Rời giường bằng phím E (ZimboOnlineItemPickup).
+        if (sleeping.Value)
+            return;
+
         // Chỉ gửi ý định di chuyển.
         // Không gửi position hoặc moveSpeed.
         SubmitMovementRpc(input);
@@ -231,6 +242,19 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
             Vector2.ClampMagnitude(input, 1f);
 
         lastInputAt = Time.time;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void RequestWakeFromBedRpc(RpcParams rpcParams = default)
+    {
+        if (!IsServer || !IsSpawned ||
+            rpcParams.Receive.SenderClientId != OwnerClientId ||
+            !sleeping.Value)
+            return;
+
+        ZimboOnlinePlayerBuilder builder = GetComponent<ZimboOnlinePlayerBuilder>();
+        if (builder)
+            builder.WakeFromSleepServer();
     }
 
     private void FixedUpdate()

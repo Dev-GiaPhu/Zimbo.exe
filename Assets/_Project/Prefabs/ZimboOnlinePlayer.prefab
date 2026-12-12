@@ -747,6 +747,7 @@ MonoBehaviour:
   gameplayCamera: {fileID: 0}
   visual: {fileID: 7955831589798202785}
   bodyAnimator: {fileID: 4669491349005375034}
+  sleepBodyOffset: {x: 0, y: 0.3, z: 0.35}
   playerEquipment: {fileID: 0}
   weaponVisual: {fileID: 0}
   moveSpeed: 4

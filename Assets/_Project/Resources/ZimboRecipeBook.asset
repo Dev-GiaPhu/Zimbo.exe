@@ -230,6 +230,15 @@ MonoBehaviour:
       amount: 4
     - item: {fileID: 11400000, guid: 76b00eb472824f99920a6e8d73ed8c17, type: 2}
       amount: 3
+  - result: {fileID: 11400000, guid: dca4919ce0d74b8681cf4260825edd46, type: 2}
+    resultAmount: 1
+    requiresStation: 0
+    unlockLevel: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 836701d633e7d442cb3bda59effd7e1e, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 1e1cadb155455400ba77875977aeca2d, type: 2}
+      amount: 2
   - result: {fileID: 11400000, guid: f32e6c0e25be4cd5b48bb8fffa6b639a, type: 2}
     resultAmount: 1
     requiresStation: 1

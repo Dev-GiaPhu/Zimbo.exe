@@ -17,7 +17,7 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class ZimboCraftingStationUI : MonoBehaviour
 {
-    public const int MaxRecipes = 24;
+    public const int MaxRecipes = 40;
     public const int GridSize = 9;
 
     public static ZimboCraftingStationUI Instance { get; private set; }
@@ -82,6 +82,12 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
 
         Instance = this;
 
+        // Scene cũ ít dòng hơn số công thức: thêm dòng cho đủ (chạy Tools/Zimbo/HUD/Thêm HUD
+        // còn thiếu vào Scene để lưu các dòng này vào Scene và chỉnh trong Editor).
+        ZimboRecipeBook rowBook = ZimboRecipeBook.Load();
+        if (rowBook && EnsureRecipeRows(rowBook.Recipes.Count) > 0)
+            Debug.LogWarning("[Zimbo Craft] Bảng chế tạo trong Scene thiếu dòng công thức, đã thêm tạm. Chạy Tools/Zimbo/HUD/Thêm HUD còn thiếu vào Scene để lưu vào Scene.");
+
         for (int i = 0; i < recipeButtons.Length; i++)
         {
             int index = i;
@@ -98,6 +104,52 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
 
 
         SetPanel(0f);
+    }
+
+    /// <summary>
+    /// Nhân bản dòng công thức cuối cho tới khi đủ số dòng cần. Trả về số dòng đã thêm.
+    /// Editor gọi hàm này qua công cụ HUD để lưu dòng mới vào Scene.
+    /// </summary>
+    public int EnsureRecipeRows(int needed)
+    {
+        int last = recipeButtons.Length - 1;
+        while (last >= 0 && !recipeButtons[last])
+            last--;
+
+        if (last < 0 || needed <= last + 1)
+            return 0;
+
+        int added = 0;
+        int start = last + 1;
+        System.Array.Resize(ref recipeButtons, Mathf.Max(recipeButtons.Length, needed));
+        System.Array.Resize(ref recipeBackgrounds, recipeButtons.Length);
+        System.Array.Resize(ref recipeIcons, recipeButtons.Length);
+        System.Array.Resize(ref recipeNames, recipeButtons.Length);
+        System.Array.Resize(ref recipeTags, recipeButtons.Length);
+
+        Button source = recipeButtons[last];
+
+        for (int i = start; i < needed; i++)
+        {
+            GameObject row = Instantiate(source.gameObject, source.transform.parent);
+            row.name = "Recipe_" + i;
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+                UnityEditor.Undo.RegisterCreatedObjectUndo(row, "Add recipe row");
+#endif
+            Button button = row.GetComponent<Button>();
+            button.onClick.RemoveAllListeners();
+            recipeButtons[i] = button;
+            recipeBackgrounds[i] = row.GetComponent<Image>();
+            Transform icon = row.transform.Find("Icon");
+            recipeIcons[i] = icon ? icon.GetComponent<Image>() : null;
+            TMP_Text[] texts = row.GetComponentsInChildren<TMP_Text>(true);
+            recipeNames[i] = texts.Length > 0 ? texts[0] : null;
+            recipeTags[i] = texts.Length > 1 ? texts[1] : null;
+            added++;
+        }
+
+        return added;
     }
 
     /// <summary>
@@ -393,7 +445,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
     {
         ZimboRecipeBook book = ZimboRecipeBook.Load();
         ZimboOnlineInventory inventory = bound ? bound.GetComponent<ZimboOnlineInventory>() : null;
-        int count = book ? Mathf.Min(book.Recipes.Count, MaxRecipes) : 0;
+        int count = book ? Mathf.Min(book.Recipes.Count, recipeButtons.Length) : 0;
         bool atStation = station;
 
         if (titleText)
@@ -408,7 +460,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
 
         selected = Mathf.Clamp(selected, 0, Mathf.Max(0, count - 1));
 
-        for (int i = 0; i < MaxRecipes; i++)
+        for (int i = 0; i < recipeButtons.Length; i++)
         {
             Button button = i < recipeButtons.Length ? recipeButtons[i] : null;
 

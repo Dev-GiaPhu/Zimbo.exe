@@ -1861,6 +1861,18 @@ public sealed class ZimboWorldItem : NetworkBehaviour
     // CHUẨN BỊ VĂNG VẬT PHẨM
     // ==================================================
 
+    /// <summary>Điểm đặt dự phòng: chiếu thẳng xuống mặt đất gần nhất, không có thì giữ nguyên.</summary>
+    private static Vector3 FindFallbackGround(Vector3 position)
+    {
+        if (Physics.Raycast(position + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 12f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            return hit.point + Vector3.up * 0.05f;
+        }
+
+        return position;
+    }
+
     private bool TryPrepareFlight(
         Vector3 sourcePosition,
         out Vector3 launchPosition,
@@ -2481,18 +2493,22 @@ public sealed class ZimboWorldItem : NetworkBehaviour
 
             if (launch)
             {
-                if (!instance.TryPrepareFlight(
+                if (instance.TryPrepareFlight(
                     position,
                     out Vector3 launchPosition,
                     out safePosition))
                 {
-                    Destroy(instance.gameObject);
-
-                    return null;
+                    instance.transform.position =
+                        launchPosition;
                 }
-
-                instance.transform.position =
-                    launchPosition;
+                else
+                {
+                    // Không văng được (vật cản / chưa thấy mặt đất):
+                    // đặt thẳng xuống đất thay vì hủy, để không mất đồ.
+                    launch = false;
+                    instance.transform.position =
+                        FindFallbackGround(position);
+                }
             }
 
             instance.NetworkObject.Spawn(true);

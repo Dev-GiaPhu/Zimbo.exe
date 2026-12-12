@@ -151,6 +151,45 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         serverNearbyItems.Clear();
     }
 
+    // Giữ E để giương lại bẫy kẹp.
+    private const float TrapHoldSeconds = 1.2f;
+    private int trapHoldId = -1;
+    private float trapHoldTime;
+
+    /// <summary>Tiến độ giữ E của người chơi cục bộ (0..1), để gợi ý hiện %.</summary>
+    public static float TrapHoldProgress { get; private set; }
+
+    private void UpdateTrapHold(ZimboInteractionTargeting.Target target)
+    {
+        bool holding = target.IsValid && target.kind == ZimboInteractionTargeting.Kind.Trap &&
+                       ZimboInputBindings.IsPressed(ZimboInputAction.Interact);
+
+        if (!holding || target.gateId != trapHoldId)
+        {
+            trapHoldId = holding ? target.gateId : -1;
+            trapHoldTime = 0f;
+            TrapHoldProgress = 0f;
+
+            if (!holding)
+                return;
+        }
+
+        trapHoldTime += Time.unscaledDeltaTime;
+        TrapHoldProgress = Mathf.Clamp01(trapHoldTime / TrapHoldSeconds);
+
+        if (trapHoldTime >= TrapHoldSeconds)
+        {
+            ZimboOnlinePlayerBuilder builder = GetComponent<ZimboOnlinePlayerBuilder>();
+            if (builder)
+                builder.RequestRearmTrap(trapHoldId);
+
+            ZimboSfx.Play(ZimboSfx.Kind.SlideRack, transform.position, 0.8f);
+            trapHoldId = -1;
+            trapHoldTime = -10f;
+            TrapHoldProgress = 0f;
+        }
+    }
+
     private void Update()
     {
 #if UNITY_EDITOR
@@ -195,6 +234,9 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
             return;
         }
 
+        if (IsOwner)
+            UpdateTrapHold(ZimboInteractionTargeting.Resolve(this));
+
         // Một phím [E] cho mọi tương tác (kể cả khi Inventory mở).
         // Mục tiêu do ZimboInteractionTargeting chọn: ưu tiên vật
         // đang nhìn / trỏ chuột vào, sau đó tới vật gần nhất, bỏ qua
@@ -202,6 +244,14 @@ public sealed class ZimboOnlineItemPickup : NetworkBehaviour
         if (ZimboInputBindings.WasPressedThisFrame(
             ZimboInputAction.Interact))
         {
+            // Đang nằm trên giường: E = rời giường.
+            ZimboOnlinePlayerBuilder sleepBuilder = GetComponent<ZimboOnlinePlayerBuilder>();
+            if (sleepBuilder && sleepBuilder.IsSleeping)
+            {
+                sleepBuilder.RequestWakeFromBed();
+                return;
+            }
+
             Interact(ZimboInteractionTargeting.Resolve(this));
         }
     }

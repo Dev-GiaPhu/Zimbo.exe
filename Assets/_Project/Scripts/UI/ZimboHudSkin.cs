@@ -64,6 +64,11 @@ public sealed class ZimboHudSkin : ScriptableObject
     public Sprite shotgunShell;
     public Sprite shotgunShellEmpty;
 
+    [Header("Font")]
+
+    [Tooltip("Font của số sát thương bay lên (pixelpro-2p SDF).")]
+    public TMPro.TMP_FontAsset damageFont;
+
     [Header("Tỷ lệ pixel")]
 
     [Tooltip("1 pixel sprite = bao nhiêu đơn vị UI (Canvas 1920x1080). Thanh HP sẵn có ~7.5.")]

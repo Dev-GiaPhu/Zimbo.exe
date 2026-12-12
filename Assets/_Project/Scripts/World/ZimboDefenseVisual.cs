@@ -18,7 +18,10 @@ public enum ZimboDefenseKind
     // Giường: vật thể nghỉ để bỏ qua đêm nếu khu vực an toàn.
     Bed = 4,
     RapidTurret = 5,
-    HeavyTurret = 6
+    HeavyTurret = 6,
+
+    // Cờ đánh dấu: cột cao có cờ bay, nhìn thấy từ xa để đánh dấu vị trí.
+    MarkerFlag = 7
 }
 
 /// <summary>
@@ -95,6 +98,13 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
                 obstacle.carveOnlyStationary = true;
                 break;
 
+            case ZimboDefenseKind.MarkerFlag:
+                visual.BuildMarkerFlag(model, baseMaterial);
+                BoxCollider flagCollider = go.AddComponent<BoxCollider>();
+                flagCollider.center = new Vector3(0f, 1.4f, 0f);
+                flagCollider.size = new Vector3(0.4f, 2.8f, 0.4f);
+                break;
+
             case ZimboDefenseKind.Bed:
                 go.layer = 7;
                 model.gameObject.layer = 7;
@@ -114,6 +124,100 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
         return go;
     }
 
+    private Transform flagCloth;
+    private static Material flagMaterial;
+    private static Mesh flagMesh;
+
+    // Tấm 1x1 hai mặt: mặt trước nhìn từ -Z, mặt sau nhìn từ +Z; ảnh luôn đứng thẳng (sao hướng lên).
+    private static Mesh FlagMesh()
+    {
+        if (flagMesh)
+            return flagMesh;
+
+        flagMesh = new Mesh { name = "ZimboFlagCloth" };
+        flagMesh.vertices = new[]
+        {
+            new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f),
+            new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f)
+        };
+        flagMesh.uv = new[]
+        {
+            new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+            new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f)
+        };
+        flagMesh.normals = new[]
+        {
+            Vector3.back, Vector3.back, Vector3.back, Vector3.back,
+            Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward
+        };
+        flagMesh.triangles = new[] { 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7 };
+        flagMesh.RecalculateBounds();
+        return flagMesh;
+    }
+
+    // Vật liệu lá cờ: ảnh Resources/Textures/ZimboFlagVN (cờ Việt Nam), dùng chung mọi cờ.
+    private static Material FlagMaterial(Material baseMaterial)
+    {
+        if (flagMaterial)
+            return flagMaterial;
+
+        Texture2D texture = Resources.Load<Texture2D>("Textures/ZimboFlagVN");
+        if (!texture)
+            return null;
+
+        Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+        flagMaterial = baseMaterial ? new Material(baseMaterial) : new Material(lit);
+        flagMaterial.name = "ZimboFlagVN (Runtime)";
+        if (flagMaterial.HasProperty("_BaseMap"))
+        {
+            flagMaterial.SetTexture("_BaseMap", texture);
+            flagMaterial.SetTextureScale("_BaseMap", Vector2.one);
+            flagMaterial.SetTextureOffset("_BaseMap", Vector2.zero);
+        }
+        if (flagMaterial.HasProperty("_MainTex"))
+            flagMaterial.SetTexture("_MainTex", texture);
+        if (flagMaterial.HasProperty("_BaseColor"))
+            flagMaterial.SetColor("_BaseColor", Color.white);
+        if (flagMaterial.HasProperty("_Color"))
+            flagMaterial.SetColor("_Color", Color.white);
+        return flagMaterial;
+    }
+
+    private void BuildMarkerFlag(Transform model, Material material)
+    {
+        Color cloth = new Color(0.85f, 0.18f, 0.14f);
+
+        // Đế + cột cao 2.8m để thấy từ xa.
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.06f, 0f), new Vector3(0.5f, 0.12f, 0.5f), WoodDark, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 1.45f, 0f), new Vector3(0.08f, 2.8f, 0.08f), Steel, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 2.9f, 0f), new Vector3(0.14f, 0.1f, 0.14f), new Color(1f, 0.85f, 0.3f), material);
+
+        // Lá cờ gắn ở mép cột, xoay quanh mép này khi bay trong gió.
+        GameObject pivot = new GameObject("FlagCloth");
+        pivot.transform.SetParent(model, false);
+        pivot.transform.localPosition = new Vector3(0.04f, 2.45f, 0f);
+        Material textured = FlagMaterial(material);
+
+        if (textured)
+        {
+            // Lá cờ là tấm 2 mặt tự dựng (UV đúng chiều ở cả hai mặt; khối Cube mặc định lật ngược ảnh ở một mặt).
+            GameObject clothGo = new GameObject("Cloth");
+            clothGo.layer = model.gameObject.layer;
+            clothGo.transform.SetParent(pivot.transform, false);
+            clothGo.transform.localPosition = new Vector3(0.45f, 0f, 0f);
+            clothGo.transform.localScale = new Vector3(0.9f, 0.6f, 1f);
+            clothGo.AddComponent<MeshFilter>().sharedMesh = FlagMesh();
+            MeshRenderer clothRenderer = clothGo.AddComponent<MeshRenderer>();
+            clothRenderer.sharedMaterial = textured;
+        }
+        else
+        {
+            ZimboBlockModel.Box(pivot.transform, new Vector3(0.45f, 0f, 0f), new Vector3(0.9f, 0.6f, 0.03f), cloth, material);
+        }
+
+        flagCloth = pivot.transform;
+    }
+
     private void BuildBed(Transform model, Material material)
     {
         Color mattress = new Color(0.72f, 0.68f, 0.57f);
@@ -130,9 +234,10 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
         // Đầu giường nằm ở đầu trục dài; gối và chăn chạy dọc nệm.
         ZimboBlockModel.Box(model, new Vector3(0f, 0.44f, -0.89f), new Vector3(0.95f, 0.62f, 0.12f), WoodDark, material);
         ZimboBlockModel.Box(model, new Vector3(0f, 0.37f, 0f), new Vector3(0.8f, 0.2f, 1.72f), mattress, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.5f, -0.65f), new Vector3(0.6f, 0.12f, 0.34f), pillow, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.49f, 0.2f), new Vector3(0.46f, 0.12f, 1.25f), blanket, material);
-        ZimboBlockModel.Box(model, new Vector3(0f, 0.56f, 0.2f), new Vector3(0.48f, 0.04f, 0.08f), new Color(0.62f, 0.39f, 0.3f), material);
+        // Gối thấp (mặt 0.53) để đầu nhân vật nằm lộ trên gối; chăn cao hơn (mặt 0.57) để che thân.
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.5f, -0.65f), new Vector3(0.6f, 0.06f, 0.34f), pillow, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.5f, 0.2f), new Vector3(0.62f, 0.14f, 1.25f), blanket, material);
+        ZimboBlockModel.Box(model, new Vector3(0f, 0.585f, -0.39f), new Vector3(0.64f, 0.03f, 0.08f), new Color(0.62f, 0.39f, 0.3f), material);
     }
 
     private void BuildSpikeTrap(Transform model, Material material)
@@ -319,6 +424,15 @@ public sealed class ZimboDefenseVisual : MonoBehaviour
             case ZimboDefenseKind.BearTrap:
                 jawT = Mathf.MoveTowards(jawT, sprung ? 1f : 0f, dt * (sprung ? 14f : 3f));
                 PoseJaws();
+                break;
+
+            case ZimboDefenseKind.MarkerFlag:
+                if (flagCloth)
+                {
+                    // Cờ phấp phới nhẹ (lệch pha theo vị trí để các cờ không đung đưa giống hệt nhau).
+                    float phase = Time.time * 2.3f + transform.position.x * 0.7f + transform.position.z * 0.3f;
+                    flagCloth.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase) * 14f, Mathf.Sin(phase * 1.7f) * 3f);
+                }
                 break;
 
             case ZimboDefenseKind.SpikeTrap:

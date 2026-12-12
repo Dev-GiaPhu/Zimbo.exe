@@ -31,7 +31,10 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
     // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
     // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetQuitFlag() { applicationQuitting = false; }
+    private static void ResetQuitFlag() { applicationQuitting = false; DebugWeatherOverride = -1; }
+
+    /// <summary>Editor (World Manager): ép thời tiết để test. -1 = tự nhiên theo giờ World.</summary>
+    public static int DebugWeatherOverride = -1;
 
     [Header("1. Ánh sáng mặt trời theo giờ World")]
 
@@ -489,8 +492,35 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         UpdateRain();
     }
 
+    /// <summary>Thời tiết có mưa (Mưa hoặc Bão) tại thời điểm World này không.</summary>
+    public bool IsWetAt(double worldSeconds, int seed)
+    {
+        Weather weather = PickWeather(worldSeconds, seed);
+        return weather == Weather.Rain || weather == Weather.Storm;
+    }
+
+    /// <summary>Số giây World tới khi hết mưa (0 nếu đang không mưa). Giới hạn bởi maxSeconds.</summary>
+    public double SecondsUntilDry(double worldSeconds, int seed, double maxSeconds = 3d * 86400d)
+    {
+        double segment = Mathf.Max(1, hoursPerWeather) * 3600d;
+        double t = worldSeconds;
+
+        while (t - worldSeconds < maxSeconds)
+        {
+            if (!IsWetAt(t, seed))
+                return t - worldSeconds;
+
+            t = (System.Math.Floor(t / segment) + 1d) * segment + 1d;
+        }
+
+        return 0d;
+    }
+
     private Weather PickWeather(double worldSeconds, int seed)
     {
+        if (DebugWeatherOverride >= 0 && DebugWeatherOverride <= 4)
+            return (Weather)DebugWeatherOverride;
+
         long segment = (long)(worldSeconds / (Mathf.Max(1, hoursPerWeather) * 3600d));
         int hash = (int)(segment * 73856093L) ^ (seed * 19349663) ^ 0x2F6E2B1;
         hash = (hash ^ (hash >> 13)) * 1274126177;

@@ -141,6 +141,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private ZimboPlayerMovement movement;
+    private ZimboOnlinePlayerBuilder sleepBuilder;
     private CharacterController controller;
     private ZimboCameraFollow localCameraFollow;
 
@@ -313,17 +314,29 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         string key =
             SessionPrefsPrefix + profile;
 
+        // Vào từ Menu chính: mã người chơi cố định theo máy, không theo tên.
+        // Đổi tên trong Settings chỉ đổi tên hiển thị, túi đồ và vị trí vẫn giữ.
+        // Hồ sơ kiểm thử gõ tay (nhiều Client trên một máy) vẫn dùng mã riêng theo hồ sơ.
+        bool menuProfile = profile == ZimboPlayerSettings.Profile;
+        string stableKey = SessionPrefsPrefix + "#me" + ZimboPlayerSettings.IdentitySuffix;
+
+        if (menuProfile)
+        {
+            string stable = PlayerPrefs.GetString(stableKey, string.Empty);
+
+            if (IsValidSessionToken(stable))
+                return stable;
+        }
+
         string token = PlayerPrefs.GetString(
             key,
             string.Empty
         );
 
-        if (IsValidSessionToken(token))
-            return token;
+        if (!IsValidSessionToken(token))
+            token = Guid.NewGuid().ToString("N");
 
-        token = Guid.NewGuid().ToString("N");
-
-        PlayerPrefs.SetString(key, token);
+        PlayerPrefs.SetString(menuProfile ? stableKey : key, token);
         PlayerPrefs.Save();
 
         return token;
@@ -603,6 +616,11 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         if (!IsSpawned)
             return;
 
+        if (!sleepBuilder)
+            sleepBuilder = GetComponent<ZimboOnlinePlayerBuilder>();
+
+        bool asleep = sleepBuilder && sleepBuilder.IsSleeping;
+
         if (IsClient && IsOwner)
         {
             ReadLocalControls(
@@ -610,7 +628,13 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 out localAim
             );
 
-            if (Keyboard.current != null && Keyboard.current.leftShiftKey.wasPressedThisFrame)
+            // Đang ngủ: nằm yên, không di chuyển/lướt/xoay theo chuột.
+            if (asleep)
+            {
+                localMove = Vector3.zero;
+            }
+
+            if (!asleep && Keyboard.current != null && Keyboard.current.leftShiftKey.wasPressedThisFrame)
                 pendingDashRequest = true;
 
             if (Time.unscaledTime >= nextClientSendTime)
@@ -639,6 +663,12 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
                 inputTimeoutSeconds)
             {
                 serverMove = Vector3.zero;
+            }
+
+            if (asleep)
+            {
+                serverMove = Vector3.zero;
+                serverDash = false;
             }
 
             if (movement)

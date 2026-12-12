@@ -55,7 +55,7 @@ public class ZimboWorldTime :
         "Thời gian dừng khi Time.timeScale = 0."
     )]
     [SerializeField]
-    private float realMinutesPerWorldDay = 15f;
+    private float realMinutesPerWorldDay = 11f;
 
     [Header("2. Ngày và đêm")]
 
@@ -654,6 +654,15 @@ public class ZimboWorldTime :
         return IsDaytime;
     }
 
+    /// <summary>Tiến đồng hồ khi ngủ (dùng cả cho ngủ qua cơn mưa ban ngày).</summary>
+    public void AdvanceSleepStep(double seconds)
+    {
+        if (!initialized || seconds <= 0d || double.IsNaN(seconds) || double.IsInfinity(seconds))
+            return;
+
+        AdvanceWorldSeconds(seconds);
+    }
+
     public void SetSleepTimeLapseActive(bool active)
     {
         sleepTimeLapseActive = active;
@@ -672,6 +681,26 @@ public class ZimboWorldTime :
             return;
 
         AdvanceWorldSeconds(86400d);
+    }
+
+    /// <summary>Editor (World Manager): tua thời gian World tới (chỉ tiến, không lùi).</summary>
+    public void EditorAdvanceSeconds(double seconds)
+    {
+        if (Application.isPlaying && initialized && seconds > 0d)
+            AdvanceWorldSeconds(seconds);
+    }
+
+    /// <summary>Editor (World Manager): tua tới giờ chỉ định gần nhất phía trước.</summary>
+    public void EditorJumpToHour(int hour, int minute = 0)
+    {
+        if (!Application.isPlaying || !initialized)
+            return;
+
+        DateTime target = currentTime.Date.AddHours(Mathf.Clamp(hour, 0, 23)).AddMinutes(Mathf.Clamp(minute, 0, 59));
+        if (target <= currentTime)
+            target = target.AddDays(1);
+
+        AdvanceWorldSeconds((target - currentTime).TotalSeconds);
     }
 #endif
 

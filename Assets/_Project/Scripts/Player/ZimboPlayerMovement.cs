@@ -18,10 +18,22 @@ public class ZimboPlayerMovement : MonoBehaviour
     [SerializeField]
     private Animator bodyAnimator;
 
+    [Tooltip("Vị trí thân nhân vật khi nằm, tính từ tâm chân giường, theo hướng giường (mét):\n" +
+             "X = sang ngang giường (+ bên phải).\n" +
+             "Y = độ cao (nệm 0.47, gối 0.53, mặt chăn 0.57: để giữa gối và chăn thì chỉ lộ đầu).\n" +
+             "Z = dọc giường (+ về phía chân giường, - về phía gối).\n" +
+             "Chỉnh được trực tiếp lúc đang nằm trong Play Mode.")]
+    [SerializeField]
+    private Vector3 sleepBodyOffset = new Vector3(0f, 0.545f, 0.35f);
+
     private Transform bodyVisual;
     private ZimboPlayerBodyFaceCamera bodyFaceCamera;
     private Quaternion bodyVisualRestRotation;
+    private Vector3 bodyVisualRestPosition;
     private bool sleepingVisual;
+    // Renderer súng / vật phẩm cầm tay đã bị ẩn khi ngủ (khôi phục khi xuống giường).
+    private readonly System.Collections.Generic.List<Renderer> sleepHiddenRenderers =
+        new System.Collections.Generic.List<Renderer>();
 
     [Tooltip(
         "PlayerEquipmentVisual trên Player: xác định đang cầm " +
@@ -147,6 +159,7 @@ public class ZimboPlayerMovement : MonoBehaviour
         public GameObject root;
         public SpriteRenderer[] renderers;
         public float[] startAlpha;
+        public Vector3 rootScale;
         public float age;
     }
 
@@ -160,9 +173,14 @@ public class ZimboPlayerMovement : MonoBehaviour
     private const float DashDuration = 0.18f;
     private const float DashCooldown = 2.5f;
     private const float DashSpeedMultiplier = 2.4f;
-    private const float DashAfterimageInterval = 0.03f;
-    private const float DashAfterimageLifetime = 0.24f;
-    private const float DashAfterimageAlpha = 0.16f;
+    // Bóng mờ khi lướt: bóng một màu (cyan → tím), mờ dần và thu nhỏ nhẹ.
+    private const float DashAfterimageInterval = 0.04f;
+    private const float DashAfterimageLifetime = 0.34f;
+    private const float DashAfterimageAlpha = 0.55f;
+    private static readonly Color DashGhostColorA = new Color(0.35f, 0.9f, 1f);
+    private static readonly Color DashGhostColorB = new Color(0.75f, 0.45f, 1f);
+    private static Material dashGhostMaterial;
+    private int dashGhostIndex;
 
     private int activeAnimationHash;
     private string lastMissingAnimation = "";
@@ -271,10 +289,53 @@ public class ZimboPlayerMovement : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Tư thế ngủ lấy theo trạng thái đồng bộ của Server (mọi máy, kể cả người vào sau).
+        if (!sleepBuilder)
+            sleepBuilder = GetComponent<ZimboOnlinePlayerBuilder>();
+
+        bool sleepingNow = sleepBuilder && sleepBuilder.IsSleeping;
+        if (sleepingNow != sleepingVisual)
+        {
+            SetSleepingVisual(sleepingNow);
+            Debug.Log($"[Zimbo Sleep] Tư thế ngủ = {sleepingNow} (Body {(bodyVisual ? "OK" : "KHÔNG TÌM THẤY")}).");
+        }
+
+        if (sleepingVisual)
+        {
+            // Nằm yên trên giường: không xoay theo chuột, thân nằm ngang trên màn hình.
+            HideHeldVisualsForSleep();
+            ApplySleepPose();
+            return;
+        }
+
         if (onlineBridge && !onlineBridge.IsSpawned)
             return;
 
         ApplyBodyYawImmediately();
+    }
+
+    private ZimboOnlinePlayerBuilder sleepBuilder;
+
+    private void ApplySleepPose()
+    {
+        if (visual)
+            visual.localRotation = baseVisualRotation;
+
+        CacheBodyVisual();
+        Camera view = Camera.main;
+
+        if (bodyVisual && view)
+        {
+            // Nằm phẳng trên mặt giường, đầu về phía gối (gối ở -Z cục bộ của giường),
+            // xoay theo hướng giường đã đặt.
+            float yaw = sleepBuilder ? sleepBuilder.SleepBedYaw : 0f;
+            Vector3 headDir = Quaternion.Euler(0f, yaw, 0f) * Vector3.back;
+            bodyVisual.rotation = Quaternion.LookRotation(Vector3.down, headDir);
+
+            // Đặt thân theo 3 trục của giường (gốc Player nằm ngay trên tâm giường).
+            Vector3 bedBase = transform.position - Vector3.up * ZimboOnlinePlayerBuilder.SleepRootLift;
+            bodyVisual.position = bedBase + Quaternion.Euler(0f, yaw, 0f) * sleepBodyOffset;
+        }
     }
 
     private void OnDisable()
@@ -699,9 +760,49 @@ public class ZimboPlayerMovement : MonoBehaviour
         if (bodyFaceCamera)
             bodyFaceCamera.enabled = !sleeping;
 
-        bodyVisual.localRotation = sleeping
-            ? bodyVisualRestRotation * Quaternion.Euler(0f, 0f, 90f)
-            : bodyVisualRestRotation;
+        if (!sleeping)
+        {
+            bodyVisual.localRotation = bodyVisualRestRotation;
+            bodyVisual.localPosition = bodyVisualRestPosition;
+        }
+
+        if (sleeping)
+            HideHeldVisualsForSleep();
+        else
+            RestoreHeldVisualsAfterSleep();
+    }
+
+    /// <summary>
+    /// Ẩn mọi Renderer trong Visual trừ thân nhân vật (súng, vật phẩm đang cầm, tay...).
+    /// Dùng forceRenderingOff để không đụng tới enabled/SetActive của các script trang bị.
+    /// </summary>
+    private void HideHeldVisualsForSleep()
+    {
+        if (!visual)
+            return;
+
+        foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!renderer || renderer.forceRenderingOff ||
+                (bodyVisual && renderer.transform.IsChildOf(bodyVisual)))
+            {
+                continue;
+            }
+
+            renderer.forceRenderingOff = true;
+            sleepHiddenRenderers.Add(renderer);
+        }
+    }
+
+    private void RestoreHeldVisualsAfterSleep()
+    {
+        foreach (Renderer renderer in sleepHiddenRenderers)
+        {
+            if (renderer)
+                renderer.forceRenderingOff = false;
+        }
+
+        sleepHiddenRenderers.Clear();
 
     }
 
@@ -715,6 +816,7 @@ public class ZimboPlayerMovement : MonoBehaviour
             return;
 
         bodyVisualRestRotation = bodyVisual.localRotation;
+        bodyVisualRestPosition = bodyVisual.localPosition;
         bodyFaceCamera = bodyVisual.GetComponent<ZimboPlayerBodyFaceCamera>();
     }
 
@@ -734,6 +836,9 @@ public class ZimboPlayerMovement : MonoBehaviour
             float age01 = Mathf.Clamp01(
                 image.age / DashAfterimageLifetime);
             float fade = 1f - Mathf.SmoothStep(0f, 1f, age01);
+
+            if (image.root)
+                image.root.transform.localScale = image.rootScale * Mathf.Lerp(1f, 0.88f, age01);
 
             for (int rendererIndex = 0;
                  rendererIndex < image.renderers.Length;
@@ -782,6 +887,16 @@ public class ZimboPlayerMovement : MonoBehaviour
         GameObject root = new GameObject("Dash Afterimage");
         root.transform.position = transform.position;
 
+        // Shader tô đặc theo màu đỉnh → bóng silhouette một màu, sạch hơn bản sao mờ.
+        if (!dashGhostMaterial)
+        {
+            Shader solid = Shader.Find("GUI/Text Shader");
+            if (solid)
+                dashGhostMaterial = new Material(solid) { name = "Dash Ghost (Runtime)" };
+        }
+
+        Color tint = Color.Lerp(DashGhostColorA, DashGhostColorB, (dashGhostIndex++ % 5) / 4f);
+
         DashAfterimage image = new DashAfterimage
         {
             root = root,
@@ -803,7 +918,7 @@ public class ZimboPlayerMovement : MonoBehaviour
             SpriteRenderer ghost =
                 ghostObject.AddComponent<SpriteRenderer>();
             ghost.sprite = source.sprite;
-            ghost.sharedMaterial = source.sharedMaterial;
+            ghost.sharedMaterial = dashGhostMaterial ? dashGhostMaterial : source.sharedMaterial;
             ghost.flipX = source.flipX;
             ghost.flipY = source.flipY;
             ghost.drawMode = source.drawMode;
@@ -812,14 +927,15 @@ public class ZimboPlayerMovement : MonoBehaviour
             ghost.sortingOrder = source.sortingOrder - 2;
             ghost.maskInteraction = source.maskInteraction;
 
-            Color color = source.color;
-            color.a *= DashAfterimageAlpha;
+            Color color = tint;
+            color.a = source.color.a * DashAfterimageAlpha;
             ghost.color = color;
 
             image.renderers[i] = ghost;
             image.startAlpha[i] = color.a;
         }
 
+        image.rootScale = root.transform.localScale;
         dashAfterimages.Add(image);
     }
 

@@ -48,6 +48,12 @@ public static class ZimboPlayerSettings
     /// </summary>
     public static string Profile => PlayerName + EditorCloneSuffix();
 
+    /// <summary>
+    /// Hậu tố định danh máy này (bản sao Editor có hậu tố riêng).
+    /// Mã người chơi gắn với máy, không gắn với tên: đổi tên chỉ đổi tên hiển thị.
+    /// </summary>
+    public static string IdentitySuffix => EditorCloneSuffix();
+
     /// <summary>Mở World cho bạn bè qua Internet (Join Code).</summary>
     public static bool AllowOnline
     {

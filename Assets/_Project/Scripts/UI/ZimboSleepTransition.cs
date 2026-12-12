@@ -1,5 +1,4 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,9 +6,10 @@ using UnityEngine.UI;
 public sealed class ZimboSleepTransition : MonoBehaviour
 {
     [SerializeField] private Image blackout;
-    [SerializeField] private TMP_Text clockText;
+    [Tooltip("Độ tối tối đa khi đang tua thời gian (1 = đen hẳn, nhỏ hơn để vẫn thấy trời chuyển sáng).")]
+    [Range(0f, 1f)]
+    [SerializeField] private float sleepDarkness = 0.7f;
     private Coroutine transition;
-    private string statusOverride;
 
     public static ZimboSleepTransition FindInScene()
     {
@@ -21,9 +21,9 @@ public sealed class ZimboSleepTransition : MonoBehaviour
 
     private void Awake()
     {
-        if (!blackout || !clockText)
+        if (!blackout)
         {
-            Debug.LogError("[Zimbo UI] Sleep Transition UI thiếu Darkness hoặc Sleep Clock trong Scene.", this);
+            Debug.LogError("[Zimbo UI] Sleep Transition UI thiếu Darkness trong Scene.", this);
             enabled = false;
             return;
         }
@@ -36,7 +36,8 @@ public sealed class ZimboSleepTransition : MonoBehaviour
         root.transform.SetParent(parent, false);
         Canvas canvas = root.GetComponent<Canvas>();
         canvas.overrideSorting = true;
-        canvas.sortingOrder = 9000;
+        // Render after the world camera but before the existing HUD canvases.
+        canvas.sortingOrder = -1;
         root.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 
         GameObject shade = new GameObject("Darkness", typeof(RectTransform), typeof(Image));
@@ -49,25 +50,16 @@ public sealed class ZimboSleepTransition : MonoBehaviour
         Image blackout = shade.GetComponent<Image>();
         blackout.color = new Color(0f, 0f, 0f, 0f);
         blackout.raycastTarget = false;
-
-        GameObject label = new GameObject("Sleep Clock", typeof(RectTransform), typeof(TextMeshProUGUI));
-        label.transform.SetParent(root.transform, false);
-        RectTransform labelRect = (RectTransform)label.transform;
-        labelRect.anchorMin = new Vector2(0.2f, 0.4f);
-        labelRect.anchorMax = new Vector2(0.8f, 0.6f);
-        labelRect.offsetMin = Vector2.zero;
-        labelRect.offsetMax = Vector2.zero;
-        TMP_Text clockText = label.GetComponent<TMP_Text>();
-        clockText.alignment = TextAlignmentOptions.Center;
-        clockText.fontSize = 36f;
-        clockText.color = Color.white;
-        clockText.text = "Sleeping...";
-        clockText.raycastTarget = false;
+        RectTransform rootRect = (RectTransform)root.transform;
+        rootRect.anchorMin = Vector2.zero;
+        rootRect.anchorMax = Vector2.one;
+        rootRect.offsetMin = Vector2.zero;
+        rootRect.offsetMax = Vector2.zero;
+        rootRect.pivot = new Vector2(0.5f, 0.5f);
 
         root.SetActive(false);
         ZimboSleepTransition view = root.AddComponent<ZimboSleepTransition>();
         view.blackout = blackout;
-        view.clockText = clockText;
         return view;
     }
 
@@ -84,59 +76,34 @@ public sealed class ZimboSleepTransition : MonoBehaviour
         if (transition != null)
             StopCoroutine(transition);
         gameObject.SetActive(true);
-        transition = StartCoroutine(Fade(blackout.color.a, 0f, 1.2f));
-        StartCoroutine(HideAfterFade());
+        transition = StartCoroutine(FadeOutAndHide());
     }
 
     public void ShowStatus(string message)
     {
-        if (!blackout || !clockText)
+        if (!blackout)
             return;
 
-        statusOverride = string.IsNullOrWhiteSpace(message) ? null : message;
-
-        if (statusOverride == null)
-        {
-            if (transition == null && gameObject.activeSelf)
-                gameObject.SetActive(false);
-            return;
-        }
-
-        if (!gameObject.activeSelf)
-        {
-            Color color = blackout.color;
-            color.a = 0f;
-            blackout.color = color;
-            gameObject.SetActive(true);
-        }
-
-        clockText.text = statusOverride;
+        // Sleep transition is visual only; progress/status belongs to the existing world-time HUD.
     }
 
-    private IEnumerator HideAfterFade()
+    public void Cancel()
     {
-        yield return new WaitForSecondsRealtime(1.25f);
-        gameObject.SetActive(false);
-        transition = null;
+        End();
     }
 
     private IEnumerator FadeThroughNight()
     {
-        yield return Fade(0f, 1f, 1.2f);
-        while (true)
-        {
-            ZimboOnlineWorldTime clock = ZimboOnlineWorldTime.Instance;
-            if (clock && clock.IsReady)
-            {
-                clockText.text = string.IsNullOrEmpty(statusOverride)
-                    ? "Sleeping  ·  " + clock.CurrentDateTime.ToString("HH:mm")
-                    : statusOverride;
-                if (clock.IsDaytime)
-                    break;
-            }
-            yield return null;
-        }
-        yield return Fade(1f, 0f, 1.2f);
+        // Nhắm mắt: chớp nặng mí một lần rồi tối dần và giữ cho tới khi rời giường.
+        yield return Fade(blackout.color.a, sleepDarkness * 0.6f, 0.5f);
+        yield return Fade(blackout.color.a, sleepDarkness * 0.25f, 0.35f);
+        yield return Fade(blackout.color.a, sleepDarkness, 1.4f);
+        transition = null;
+    }
+
+    private IEnumerator FadeOutAndHide()
+    {
+        yield return Fade(blackout.color.a, 0f, 1.2f);
         gameObject.SetActive(false);
         transition = null;
     }
@@ -157,4 +124,56 @@ public sealed class ZimboSleepTransition : MonoBehaviour
         final.a = to;
         blackout.color = final;
     }
+
+#if UNITY_EDITOR
+    public bool RepairSceneLayout()
+    {
+        bool changed = false;
+        RectTransform root = transform as RectTransform;
+        if (root && (root.anchorMin != Vector2.zero || root.anchorMax != Vector2.one ||
+                     root.offsetMin != Vector2.zero || root.offsetMax != Vector2.zero))
+        {
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+            root.pivot = new Vector2(0.5f, 0.5f);
+            changed = true;
+        }
+
+        Transform obsoleteClock = transform.Find("Sleep Clock");
+        if (obsoleteClock)
+        {
+            UnityEditor.Undo.DestroyObjectImmediate(obsoleteClock.gameObject);
+            changed = true;
+        }
+
+        if (blackout)
+        {
+            RectTransform shade = blackout.rectTransform;
+            if (shade.anchorMin != Vector2.zero || shade.anchorMax != Vector2.one ||
+                shade.offsetMin != Vector2.zero || shade.offsetMax != Vector2.zero)
+            {
+                shade.anchorMin = Vector2.zero;
+                shade.anchorMax = Vector2.one;
+                shade.offsetMin = Vector2.zero;
+                shade.offsetMax = Vector2.zero;
+                changed = true;
+            }
+
+            blackout.raycastTarget = false;
+            Color color = blackout.color;
+            if (color.a != 0f)
+            {
+                color.a = 0f;
+                blackout.color = color;
+                changed = true;
+            }
+        }
+
+        if (changed)
+            UnityEditor.EditorUtility.SetDirty(this);
+        return changed;
+    }
+#endif
 }

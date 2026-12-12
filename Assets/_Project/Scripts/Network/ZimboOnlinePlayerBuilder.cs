@@ -74,11 +74,77 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
     [SerializeField]
     private Color invalidColor = new Color(1f, 0.3f, 0.25f, 0.45f);
 
+    /// <summary>Gốc Player nằm cao hơn chân giường bao nhiêu khi ngủ (mét). Vị trí thân chỉnh ở ZimboPlayerMovement.</summary>
+    public const float SleepRootLift = 0.43f;
+
     private ZimboOnlineInventory inventory;
     private bool buildMode;
     private Vector3 sleepBedPosition;
     private Quaternion sleepBedRotation;
     private bool hasSleepBed;
+
+    // Trạng thái ngủ do Server quyết, đồng bộ mọi máy. (Prefab ZimboOnlinePlayer không có
+    // ZimboOnlinePlayerMotor nên trạng thái ngủ phải nằm ở đây.)
+    private readonly NetworkVariable<bool> sleepingNet = new NetworkVariable<bool>(false,
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    public bool IsSleeping => IsSpawned && sleepingNet.Value;
+
+    // Tên người chơi (Owner gửi lên khi vào World) để ghi tên trên công trình như cờ đánh dấu.
+    private readonly NetworkVariable<Unity.Collections.FixedString64Bytes> playerNameNet =
+        new NetworkVariable<Unity.Collections.FixedString64Bytes>(default,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    public string PlayerName
+    {
+        get
+        {
+            string name = playerNameNet.Value.ToString();
+            return string.IsNullOrEmpty(name) ? "Player " + (OwnerClientId + 1) : name;
+        }
+    }
+
+    [Rpc(SendTo.Server)]
+    private void SetPlayerNameRpc(string name, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        name = (name ?? string.Empty).Trim();
+        if (name.Length > 20)
+            name = name.Substring(0, 20);
+        playerNameNet.Value = new Unity.Collections.FixedString64Bytes(name);
+    }
+
+    // Hướng giường (độ, trục Y) để nhân vật nằm dọc theo giường dù giường xoay.
+    private readonly NetworkVariable<float> sleepBedYawNet = new NetworkVariable<float>(0f,
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    public float SleepBedYaw => sleepBedYawNet.Value;
+
+    /// <summary>Server: giường người chơi này đang nằm (để chặn 2 người một giường).</summary>
+    public bool TryGetSleepBed(out Vector3 bedPosition)
+    {
+        bedPosition = sleepBedPosition;
+        return hasSleepBed;
+    }
+
+    /// <summary>Owner: xin rời giường (bấm E lần nữa).</summary>
+    public void RequestWakeFromBed()
+    {
+        if (IsOwner && IsSpawned && sleepingNet.Value)
+            WakeFromBedRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    private void WakeFromBedRpc(RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId || !sleepingNet.Value)
+            return;
+
+        Debug.Log($"[Zimbo Sleep] Client {OwnerClientId} rời giường.");
+        WakeFromSleepServer();
+    }
     private int selectedPiece;
     private int rotation;
     private GameObject ghost;
@@ -104,7 +170,10 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         ZimboOnlineStructureStore store = ZimboOnlineStructureStore.EnsureInstance();
 
         if (IsOwner)
+        {
             Local = this;
+            SetPlayerNameRpc(ZimboPlayerSettings.PlayerName);
+        }
 
         // Client mới vào: Server gửi toàn bộ công trình hiện có.
         if (IsServer && !IsOwnedByServer && store)
@@ -366,7 +435,7 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    private void PlaceRpc(int piece, Vector3 position, int rot, RpcParams rpcParams = default)
+    private void PlaceRpc(int piece, Vector3 position, int rot, string label, RpcParams rpcParams = default)
     {
         if (rpcParams.Receive.SenderClientId != OwnerClientId)
             return;
@@ -377,7 +446,7 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         if (!store || (health && health.IsDead))
             return;
 
-        if (!store.TryPlaceServer(this, piece, position, rot, out string reason))
+        if (!store.TryPlaceServer(this, piece, position, rot, label, out string reason))
             FeedbackRpc(false, reason ?? "Cannot build here");
     }
 
@@ -417,6 +486,30 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             ToggleGateRpc(id);
     }
 
+    public void RequestRearmTrap(int trapId)
+    {
+        if (IsOwner && IsSpawned && trapId >= 0)
+            RearmTrapRpc(trapId);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void RearmTrapRpc(int trapId, RpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        ZimboOnlinePlayerHealth health = GetComponent<ZimboOnlinePlayerHealth>();
+        if (health && health.IsDead)
+            return;
+
+        ZimboOnlineStructureStore store = ZimboOnlineStructureStore.EnsureInstance();
+        if (!store)
+            return;
+
+        bool ok = store.TryRearmTrapServer(this, trapId, out string message);
+        FeedbackRpc(ok, message ?? "Could not set trap");
+    }
+
     public void RequestSleep(int bedId)
     {
         if (IsOwner && IsSpawned && bedId >= 0)
@@ -440,7 +533,18 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             return;
 
         bool ok = store.TrySleepServer(this, bedId, out string message);
+        // Chỉ một dòng thông báo (trước đây hiện 2 lần: dòng Feedback đỏ + dòng HUD trắng).
         FeedbackRpc(ok, message ?? "Could not sleep");
+
+        if (!ok)
+            Debug.Log($"[Zimbo Sleep] Không ngủ được: {message}");
+    }
+
+    // Báo kết quả bấm giường lên dòng thông báo HUD (ví dụ: có Zimbo gần, chưa phải ban đêm).
+    [Rpc(SendTo.Owner)]
+    private void SleepResultRpc(string message)
+    {
+        ZimboHudCallouts.ShowMessage(message);
     }
 
     public void BeginSleepServer(Vector3 bedPosition, Quaternion bedRotation)
@@ -456,11 +560,15 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         ZimboOnlinePlayerMotor motor = GetComponent<ZimboOnlinePlayerMotor>();
         if (controller)
             controller.enabled = false;
-        transform.SetPositionAndRotation(bedPosition + Vector3.up * 0.43f, bedRotation);
+        // Giữ gốc Player không xoay: tay/vũ khí tính theo hướng World, xoay gốc làm tay lệch khi dậy.
+        transform.SetPositionAndRotation(bedPosition + Vector3.up * SleepRootLift, Quaternion.identity);
         if (controller)
             controller.enabled = true;
         if (motor)
             motor.SetSleepingServer(true);
+        sleepBedYawNet.Value = bedRotation.eulerAngles.y;
+        sleepingNet.Value = true;
+        Debug.Log($"[Zimbo Sleep] Client {OwnerClientId} nằm xuống giường.");
         SleepVisualClientRpc(true);
     }
 
@@ -475,11 +583,12 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         ZimboOnlinePlayerMotor motor = GetComponent<ZimboOnlinePlayerMotor>();
         if (controller)
             controller.enabled = false;
-        transform.SetPositionAndRotation(exitPosition + Vector3.up * 0.03f, bedRotation);
+        transform.SetPositionAndRotation(exitPosition + Vector3.up * 0.03f, Quaternion.identity);
         if (controller)
             controller.enabled = true;
         if (motor)
             motor.SetSleepingServer(false);
+        sleepingNet.Value = false;
         SleepVisualClientRpc(false);
     }
 
@@ -490,6 +599,9 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
         Vector3 exitPosition = sleepBedPosition + sleepBedRotation * Vector3.forward * 1.2f;
         EndSleepServer(exitPosition, sleepBedRotation);
+        ZimboOnlineStructureStore store = ZimboOnlineStructureStore.Instance;
+        if (store)
+            store.NotifySleepStateChangedServer();
         return true;
     }
 
@@ -505,16 +617,34 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         ZimboPlayerMovement movement = GetComponent<ZimboPlayerMovement>();
         if (movement)
             movement.SetSleepingVisual(sleeping);
+        // Nằm xuống: nhắm mắt tối dần. Rời giường: mở mắt.
         if (IsOwner)
-        {
-            ZimboSleepTransition screen = ZimboSleepTransition.FindInScene();
-            if (!screen)
-                return;
-            if (sleeping)
-                screen.Begin();
-            else
-                screen.End();
-        }
+            SetSleepOverlay(sleeping);
+    }
+
+    public void SetSleepOverlayServer(bool visible)
+    {
+        if (IsServer && IsSpawned)
+            SleepOverlayClientRpc(visible);
+    }
+
+    [ClientRpc]
+    private void SleepOverlayClientRpc(bool visible)
+    {
+        if (!IsOwner)
+            return;
+        SetSleepOverlay(visible);
+    }
+
+    private static void SetSleepOverlay(bool visible)
+    {
+        ZimboSleepTransition screen = ZimboSleepTransition.FindInScene();
+        if (!screen)
+            return;
+        if (visible)
+            screen.Begin();
+        else
+            screen.End();
     }
 
     [ClientRpc]
@@ -524,6 +654,9 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             FindObjectsInactive.Include);
         if (screen)
             screen.ShowStatus(message);
+
+        if (!string.IsNullOrEmpty(message))
+            ZimboHudCallouts.ShowMessage(message);
     }
 
     [Rpc(SendTo.Server)]
@@ -711,8 +844,18 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
         if (mouse.leftButton.wasPressedThisFrame)
         {
-            if (ghostValid)
-                PlaceRpc(selectedPiece, ghostPosition, rotation);
+            if (ghostValid && catalog.Pieces[selectedPiece].defense == ZimboDefenseKind.MarkerFlag)
+            {
+                // Cờ đánh dấu: hỏi tên trước khi đặt.
+                int piece = selectedPiece;
+                Vector3 at = ghostPosition;
+                int rot = rotation;
+
+                if (!ZimboFlagNameDialog.Open(name => PlaceRpc(piece, at, rot, name)))
+                    Feedback?.Invoke(false, "Flag naming panel is missing in the Scene");
+            }
+            else if (ghostValid)
+                PlaceRpc(selectedPiece, ghostPosition, rotation, string.Empty);
             else
                 Feedback?.Invoke(false, !hasItem ? "Craft this piece first [C]" : !inRange ? "Too far" : "Blocked");
         }
