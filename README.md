@@ -310,10 +310,6 @@ Assets/_Project/
 
 **⭐ Nếu thấy hay, hãy để lại một Star cho dự án! ⭐**
 
-<sub>Made with ❤️ and 🩸 using Unity</sub>
-
-<br/>
-
-![Zimbo](https://img.shields.io/badge/🧟_Zimbo.exe-Survive_the_Blood_Moon-8B0000?style=flat-square)
+<sub>Make games with love ❤️ and passion 🔥</sub>
 
 </div>
