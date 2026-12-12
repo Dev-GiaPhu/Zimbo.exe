@@ -8965,7 +8965,7 @@ RectTransform:
   m_GameObject: {fileID: 2292514632684852499}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.85, y: 0.85, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5252557119659893527}
@@ -9040,10 +9040,10 @@ MonoBehaviour:
   m_Padding:
     m_Left: 56
     m_Right: 56
-    m_Top: 44
-    m_Bottom: 44
+    m_Top: 28
+    m_Bottom: 28
   m_ChildAlignment: 1
-  m_Spacing: 18
+  m_Spacing: 10
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
