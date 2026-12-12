@@ -158,7 +158,7 @@ Năm **2050**. Thế giới đã sụp đổ, thành phố bỏ hoang đầy **Z
 
 <div align="center">
 <img src="Docs/menu_preview.png" alt="Main menu" width="90%"/>
-<br/><sub><i>🌕 Menu chính — Survive the Blood Moon</i></sub>
+<br/><sub><i>🌕 Menu chính</i></sub>
 </div>
 
 <br/>
@@ -167,20 +167,20 @@ Năm **2050**. Thế giới đã sụp đổ, thành phố bỏ hoang đầy **Z
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="Docs/base_rain_flag.png" alt="🏕️ Căn cứ với giường, Workbench và cờ đánh dấu giữa đêm mưa"/><br/><sub>🏕️ Căn cứ với giường, Workbench và cờ đánh dấu giữa đêm mưa</sub></td>
-<td width="50%" align="center"><img src="Docs/rain_night.png" alt="🌧️ Mưa đêm, tủ y tế và container chờ khám phá"/><br/><sub>🌧️ Mưa đêm, tủ y tế và container chờ khám phá</sub></td>
+<td width="50%" align="center"><img src="Docs/base_rain_flag.png" alt="🏕️ Căn cứ với giường, Workbench và cờ đánh dấu giữa đêm mưa"/><br/><sub>🏕️ Các model công cụ, vật dụng và cờ Việt Nam (đánh dấu địa điểm)</sub></td>
+<td width="50%" align="center"><img src="Docs/rain_night.png" alt="🌧️ Mưa đêm, tủ y tế và container chờ khám phá"/><br/><sub>🌧️ Mưa và cơ chế tránh bị che khuất nhân vật</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="Docs/inventory_nearby.png" alt="🎒 Túi đồ, danh sách đồ ở gần và số sát thương khi đánh Zimbo"/><br/><sub>🎒 Túi đồ, danh sách đồ ở gần và số sát thương khi đánh Zimbo</sub></td>
-<td width="50%" align="center"><img src="Docs/night_pickup.png" alt="🌙 Ban đêm, nhặt gỗ với gợi ý phím tương tác"/><br/><sub>🌙 Ban đêm, nhặt gỗ với gợi ý phím tương tác</sub></td>
+<td width="50%" align="center"><img src="Docs/inventory_nearby.png" alt="🎒 Túi đồ, danh sách đồ ở gần"/><br/><sub>🎒 Túi đồ, danh sách đồ ở gần và số sát thương khi đánh Zimbo</sub></td>
+<td width="50%" align="center"><img src="Docs/night_pickup.png" alt="🌙 Ban đêm, nhặt gỗ với gợi ý phím tương tác"/><br/><sub>🌙 Item thả trên mặt đất</sub></td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="Docs/crafting.png" alt="🛠️ Bảng chế tạo với công thức mở khóa theo cấp"/><br/><sub>🛠️ Bảng chế tạo với công thức mở khóa theo cấp</sub></td>
 <td width="50%" align="center"><img src="Docs/hud_stats.png" alt="❤️ HUD: máu, khát, đói và tiền"/><br/><sub>❤️ HUD: máu, khát, đói và tiền</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="Docs/chop_tree.png" alt="🪓 Chặt cây lấy gỗ"/><br/><sub>🪓 Chặt cây lấy gỗ</sub></td>
-<td width="50%" align="center"><img src="Docs/bat_swing.png" alt="🏏 Vung gậy Bat phá bụi cây"/><br/><sub>🏏 Vung gậy Bat phá bụi cây</sub></td>
+<td width="50%" align="center"><img src="Docs/chop_tree.png" alt="🪓 Chặt cây lấy gỗ"/><br/><sub>🪓 Hiệu ứng hạt khi chặt gỗ</sub></td>
+<td width="50%" align="center"><img src="Docs/bat_swing.png" alt="🏏 Vung gậy Bat phá bụi cây"/><br/><sub>🏏 Hiệu ứng lá cây khi đạn bay qua bụi cỏ</sub></td>
 </tr>
 </table>
 
@@ -193,7 +193,7 @@ Năm **2050**. Thế giới đã sụp đổ, thành phố bỏ hoang đầy **Z
 </tr>
 <tr>
 <td width="50%" align="center"><img src="Docs/controls_rebind.png" alt="⌨️ Đổi phím chính và phím phụ"/><br/><sub>⌨️ Đổi phím chính và phím phụ</sub></td>
-<td width="50%" align="center"><img src="Docs/loading_world.png" alt="⏳ Mở World cho bạn bè"/><br/><sub>⏳ Mở World cho bạn bè</sub></td>
+<td width="50%" align="center"><img src="Docs/loading_world.png" alt="⏳ Mở World cho bạn bè"/><br/><sub>⏳ Giao diện đang tải thế giới</sub></td>
 </tr>
 </table>
 
