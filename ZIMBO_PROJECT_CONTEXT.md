@@ -39,7 +39,7 @@
 >
 > **CẬP NHẬT HỒ SƠ TRONG PHẠM VI ĐƯỢC PHÉP:** Với lựa chọn/đính chính GDD, đọc bản mới nhất và cập nhật **ZIMBO_GAME_DESIGN_DOCUMENT.md** cùng bản tóm tắt trong **ZIMBO_PROJECT_CONTEXT.md** trên `ai-context`. Với tình trạng code/kiểm thử hoặc thay đổi kỹ thuật, cập nhật **ZIMBO_PROJECT_CONTEXT.md**. Nếu người dùng yêu cầu sửa luật dùng chung, cập nhật **AI_PROJECT_WORKING_RULES.md trên `ai-context`**. Không ghi bất kỳ tài liệu AI nào vào `main`/nhánh người dùng đang làm; không cập nhật file khác nếu chưa được ủy quyền. Không có khả năng tự cập nhật ngoài phiên làm việc hoặc thiếu công cụ; nếu không cập nhật được, báo rõ và đưa nội dung cần đồng bộ.
 
-> **CẬP NHẬT 13/12/2026:** Hiện trạng thực tế mới nhất của dự án (v1.0.0 đã phát hành) nằm ở mục cuối **“13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0”**. Đọc mục đó trước khi tin các ảnh chụp hiện trạng cũ ở §A, §D, §F.
+> **CẬP NHẬT 13/12/2026:** Hiện trạng thực tế mới nhất của dự án (v1.0.0 đã phát hành) nằm ở mục cuối **“13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0”**. Danh mục **toàn bộ tính năng đang có** nằm ngay sau đó ở mục **“13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ”**. Đọc hai mục này trước khi tin các ảnh chụp hiện trạng cũ ở §A, §D, §F.
 
 ## A0. GDD v1.0 KHUNG ĐÃ CHỐT — ĐIỂM KHỞI ĐỘNG CHAT MỚI (01/11/2026)
 
@@ -4355,3 +4355,112 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - Giá trị cân bằng nằm trong ScriptableObject/serialized field và nhiều test khẳng định giá trị chính xác (khoảng thời gian, sát thương, bán kính): đổi cân bằng thì cập nhật test cùng lúc.
 - Code online: không để Client tự quyết trạng thái gameplay; xác thực trên Server, đồng bộ bằng NetworkVariable/RPC.
 - Việc còn mở sau v1.0.0 (chưa chốt): HouseCell theo GDD, bản Android/iOS, cân bằng thêm. Không tự đưa thành yêu cầu hiện tại.
+
+## 13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ ĐANG CÓ TRÊN `main` (v1.0.0)
+
+**[NGUỒN]** Rà từng script runtime trên `main` (chú thích `<summary>` và code), dữ liệu `ZimboRecipeBook.asset`, `ZimboBuildCatalog.asset`, `Data/Items/Definitions`, `Data/Loot`, `Data/Enemies` và README. Mọi mục dưới đây là **[ĐÃ COMMIT]**; phần lớn đã qua playtest 08–12/12/2026 nhưng không phải mọi chi tiết đều có xác nhận riêng của người dùng. Khi mâu thuẫn với các mục lịch sử phía trên, **mục này phản ánh code hiện tại**; GDD vẫn là nguồn ý định.
+
+### 1. Menu, phiên chơi và kết nối
+- **Menu chính** (`ZimboMainMenu`, scene `ZimboMainMenu`): Play (danh sách World trên máy, tạo World mới với Seed ngẫu nhiên, xóa World có xác nhận), Multiplayer (vào bằng Join Code), Settings (tên người chơi, gán phím, âm lượng), Quit có xác nhận. Nền động (`ZimboMenuBackground`: trời đêm, sao, trăng máu, thành phố đổ nát parallax, zombie và nhân vật Idle, sương đỏ, tàn lửa), nhạc menu, chuyển màn hình mờ + trượt + nút so le (`ZimboMenuTransition`), hiệu ứng nút (`ZimboMenuButtonFX`), hộp thoại dùng chung (`ZimboMenuDialog`). Giao diện theo asset `ZimboGameMenuStyle`, prefab dựng bằng `Tools/Zimbo/Menu`.
+- **Vào World = Host** (giống Minecraft): máy người chơi vừa là Server vừa có Player. Bật “Friends Can Join: Online” để mở Join Code qua **Unity Relay** (`ZimboRelayService`, UDP); lỗi Relay/StartHost thì tự mở World LAN. Bản Dedicated Server vẫn dùng `StartDedicatedServer`. Đã bỏ Join bằng IP ở menu chính.
+- **Netcode** (`ZimboNetcodeBootstrap`): Server chuẩn bị World Save trước khi Start; Client khóa quyền Save; Client tự kết nối lại khi mất mạng (ngắt thủ công thì không). Màn hình Connecting/Loading, mất kết nối có thông báo và nút về menu.
+- **Menu trong World** (`ZimboPauseMenu`, Esc, **World không dừng**): Host có Back to Game, Invite Friends (Join Code), Save World, Settings, Save & Quit to Title, Quit Game; Client có Back to Game, Settings, Disconnect, Quit Game.
+- **Thiết lập người chơi** (`ZimboPlayerSettings`, PlayerPrefs): tên người chơi (chỉ chữ tiếng Anh, số, `-`, `_`) cũng là hồ sơ lưu túi đồ trên Server; lựa chọn mở World Online; thông tin kết nối lần trước.
+
+### 2. Người chơi
+- Di chuyển WASD trên mặt phẳng XZ, ngắm theo chuột, sprite thân 4 hướng quay về camera (`ZimboPlayerMovement`, `ZimboPlayerBodyFaceCamera`, `PlayerVisualAim`). Online: Client chỉ gửi hướng di chuyển, Server tính bằng CharacterController và giới hạn tần suất input (`ZimboOnlinePlayerMotor`).
+- **Dash (Shift)** có bóng mờ afterimage; cầm súng nặng bị giảm tốc và giật lùi.
+- Camera bám mượt (`ZimboCameraFollow`), tự căn Player vào vùng màn hình không bị UI che, không có zoom.
+- HP (`ZimboPlayerHealth` + `ZimboOnlinePlayerHealth`): chỉ Server đổi HP; Client nhận snapshot. Phản hồi khi trúng: knockback về hướng Zimbo đang đánh, nháy trắng, viền đỏ màn hình theo độ mạnh đòn (`ZimboDamageFlash`), thanh máu trượt, rung, vệt sáng khi hồi (`ZimboPlayerHealthHUD`).
+- Chết: 3 kiểu Death animation (`ZimboPlayerDeathAnimation`); màn hình chết có **Revive Here** (trả 100 tiền, hồi tại chỗ trong 5 giây) hoặc **Respawn** ở xa; rơi đồ tại chỗ chết, giữ XP/Level, giữ Bat.
+- Spawn do Server chọn điểm hợp lệ trên ô Navigation, không đè công trình/Player khác, khôi phục vị trí đã lưu, chỉ cho di chuyển khi Chunk sẵn sàng (`ZimboOnlineWorldSpawnDirector`). Danh tính Player ổn định theo tên/token, tách khỏi NetworkObject ID (`ZimboOnlinePlayerBridge`).
+- Đồ ăn/uống/thuốc cầm trên tay có mô hình khối 3D và hoạt ảnh đưa lên miệng (`ZimboHeldItemVisual`).
+- Phím debug HP chỉ chạy trong Editor (`ZimboPlayerHealthDebugHotkeys`); overlay debug ẩn mặc định, F3 bật/tắt (`ZimboDebugOverlay`).
+
+### 3. Vũ khí và chiến đấu
+- 4 vũ khí cấu hình bằng `WeaponData` / `WeaponVisualData` / `WeaponVisualDirection`: **Bat** (15 dmg, 1.5/s, sóng cung pixel 60°), **Pistol** (20 dmg, 4/s, băng 12, 14 m), **AK** (15 dmg, 8/s, băng 30, 18 m), **Shotgun** (15×7 viên, 0.8/s, băng 2, 4.5 m, nạp từng viên + lên đạn).
+- Online: Client chỉ gửi input bắn/nạp; Server xác thực trang bị, đạn, tốc độ bắn, reload, sinh đạn thật và damage (`ZimboOnlineWeaponCombat`); Client chỉ vẽ đạn hình ảnh (`ZimboOnlineCosmeticProjectile`). Không bắn khi thao tác Inventory/Hotbar hoặc khi chuột vừa rời UI mà chưa nhả.
+- Tự nạp khi hết băng, tiếng bóp cò khô khi hết sạch đạn, lưu đạn trong băng. Trang bị qua Hotbar 1–4 / cuộn chuột, F6 cất/lấy vũ khí (`PlayerEquipmentVisual`, đồng bộ bằng `ZimboOnlineEquipmentBridge`).
+- Đạn (`ZimboProjectile`): bay trên XZ, SphereCast, damage + knockback + kiểu chết theo WD, xuyên bụi cỏ làm lá bay (`ZimboGrassBulletPassThrough`). Collider nòng súng chống xuyên tường (`ZimboWeaponGroundCollider`). Muzzle flash theo hướng (`ZimboMuzzleFlash`).
+- **Bat Wave** (`ZimboBatWaveAttack`, `ZimboBatArcWaveVisual`): sóng cung pixel quét ra ngoài, góc 0–360°, Gradient màu, gây damage khi sóng chạm, phá được vật thể/bụi cây, Live Preview trong Play Mode.
+- Hiệu ứng va chạm theo vật liệu, Prefab First, Object Pool (`ZimboImpactEffects`, `ZimboImpactSurface`).
+- Phản hồi chung: số sát thương bay lên (`ZimboDamageNumbers`), nháy trắng sprite (`ZimboSpriteWhiteFlash`) và model khối (`ZimboHitFlash`), rung màn hình kiểu trauma (`ZimboCameraShake`), hạt Debris/Dust/Sparkle dùng chung (`ZimboVfx`).
+- Friendly Fire bật/tắt.
+
+### 4. Zimbo AI
+- 3 loại (`ZV_ZimboSmall`, `ZV_ZimboBig`, `ZV_ZimboAxe`), mọi sprite theo hướng nằm trong `ZimboEnemyVisualData`.
+- **Giác quan** (`ZimboEnemyMovement`): tầm nhìn hình nón bị tường che (tùy chọn bỏ qua collider Zimbo khác), phát hiện 360° trong bán kính gần; **nghe tiếng động** (`ZimboPlayerNoiseEmitter`, `ZimboWorldNoiseSignals`): bước chân 3 m, Bat 5 m, Pistol 12 m, AK 18 m, Shotgun 20 m.
+- **Hành vi**: lang thang, truy đuổi, gào gọi Zimbo gần (11 m), tìm quanh vị trí thấy cuối, đi điều tra khi bị bắn lén, bám bầy theo đồng loại đang thấy Player (không truyền tiếp cảnh báo, không lộ vị trí chính xác), đi đường partial vào phòng. Icon ❓ nghi ngờ / ❗ phát hiện có cooldown (`ZimboAwarenessIndicator`).
+- **Tấn công** (`ZimboEnemyAttack`): chỉ đánh khi thấy trực tiếp, khóa hướng, kiểm tra tầm/góc ở Damage Frame, không đánh đồng loại. **Big** đập đất tạo sóng xung kích lan dần, hất Rigidbody và CharacterController (`ZimboGroundShockwave`). **Axe** đánh cận chiến hoặc ném rìu (bay → rơi → nằm đất → biến mất), mất rìu thì đánh tay không và tự đi nhặt lại (`ZimboAxeCombat`, `ZimboAxeProjectile`).
+- Cào phá tường/công trình; không thể xây đè lên Zimbo.
+- HP, knockback, death, biến mất (`ZimboEnemyHealth`); chỉ Server gây damage.
+- **Chunk unload** (`ZimboEnemyChunkDormancy`): Zimbo tiếp tục đi bằng A* trên dữ liệu điều hướng bake theo Seed (`ZimboWorldNavigation`, `ZimboChunkNavigationData`), giữ HP/cá thể, chống nhấp nháy ngủ/thức ở ranh giới, ngắt đòn đánh, giữ trạng thái rìu, tự dọn cá thể ngủ đông lâu.
+- **Spawn** (`ZimboOnlineWorldEnemySpawner`): cấu hình từng loại, mật độ cao có giới hạn hiệu năng, tăng **8% mỗi ngày**; Blood Moon ×2.5 số lượng và buff chỉ số cho mọi Zimbo đang sống, hết buff khi sáng.
+- Online (`ZimboOnlineEnemyBridge`): Server chạy AI/HP/Combat/NavMesh, Client chỉ hiển thị frame sprite, nháy và thời điểm biến mất. Mục tiêu chọn từ `ZimboOnlinePlayerRegistry`.
+
+### 5. Sinh tồn, tiến trình và kinh tế
+- **Đói/Khát** (`ZimboOnlinePlayerSurvival`): giảm theo thời gian, túi càng nặng giảm càng nhanh; về 0 thì mất máu và đi chậm, viền màn hình tối dần. Băng gạc hồi ngay; đồ ăn/uống có thanh tiến độ sử dụng. Đồ tăng tốc (Energy Drink, Adrenaline).
+- **Tiền**: Zimbo chết rơi một cục tiền theo tỉ lệ từng loại, tự biến mất sau thời gian (`ZimboOnlineRewardDirector`); dùng để hồi sinh tại chỗ và mua ở máy bán hàng.
+- **XP** (`ZimboOnlineXpDirector`): viên XP rơi, vào tầm thì tự bay về Player, chỉ cộng khi chạm; vẽ bằng một ParticleSystem, Client mô phỏng cùng hạt giống.
+- **Level và thẻ** (`ZimboOnlinePlayerProgression`, `ZimboProgressionHUD`): thanh XP, “LEVEL UP!”, cột sáng + sóng; phím U mở bảng chọn **1 trong 3 thẻ** (chuột hoặc 1–5), World không dừng. 23 thẻ theo 16 chỉ số (Damage, FireRate, ReloadSpeed, MoveSpeed, MaxHealth, HealthRegen, MagnetRange, SurvivalDrain, Armor, XpGain, CoinGain, DashCooldown, DashPower, Accuracy, ExtraProjectiles, MeleeRange): Hollow Points, Trigger Discipline, Speed Loader, Light Feet, Thick Skin, Second Wind, Scavenger, Iron Stomach, Kevlar Vest, Quick Learner, Scrounger, Juggernaut, Deadeye, Quick Step, Burst Step, Steady Aim (damage), Combat Drills, Quick Hands, Parkour Training, Field Medic, Steady Aim (độ chụm), Extra Rounds, Long Reach. Có độ hiếm theo trọng số, icon pixel riêng, khung theo độ hiếm, thẻ lật; vật phẩm “Upgrade Card” rơi lấp lánh.
+- Mở khóa theo cấp: Shotgun cấp 2, AK cấp 3, Turret cấp 5, Heavy Turret cấp 8.
+
+### 6. Vật phẩm, túi đồ và Loot
+- **41 vật phẩm** (`ZimboItemDatabase`, `ZimboItemDefinition`): vũ khí (Bat, Pistol, AK, Shotgun); đạn (Pistol/Rifle/Shotgun Ammo Box và Ammo Crate); tiêu hao (Canned Food, Canned Soup, MRE Ration, Water Bottle, Energy Drink, Bandage, First Aid Kit White/Red, Painkillers, Adrenaline Shot); vật liệu (Wood, Rock, Scrap Metal, Cloth, Nails, Duct Tape, Gunpowder); công trình (Wooden/Reinforced Wall & Gate, Workbench, Spike Trap, Bear Trap, Auto/Rapid/Heavy Turret, Bed, Marker Flag); Coins; Upgrade Card.
+- **Túi đồ** (`ZimboOnlineInventory`, `ZimboOnlineInventoryUI`): Tab mở, trượt từ trái; Hotbar 4 ô; kéo thả, gộp/chia chồng, thả ra World bằng kéo hoặc Q / Ctrl+Q cả chồng; dùng nhanh bằng double-click hoặc chuột phải trên Hotbar; tooltip thường và tooltip 4 thông số cho vũ khí (`ZimboItemTooltipStats`); vẫn đánh được bên ngoài vùng UI khi túi mở; báo túi đầy.
+- **Đồ ở gần** (`ZimboNearbyItemsUI`, `ZimboNearbySlotView`): bảng trượt từ phải, click để nhặt hoặc kéo vào đúng ô.
+- **Vật phẩm trên đất** (`ZimboWorldItem`, `ZimboWorldItemQuantityView`, `ZimboOnlineItemPickup`): Server quản lý, văng ra khi thả, tự gộp chồng, nhãn số lượng, nhặt một phần; lưu theo World kể cả khi Chunk unload.
+- **Tương tác E** thống nhất (`ZimboInteractionTargeting`): chấm điểm theo khoảng cách, hướng nhìn, con trỏ chuột, bị tường che; gợi ý nổi “[E] …” khớp với phím (`ZimboInteractionPrompt`).
+- **Nguồn Loot** (CORE-05/M11, `ZimboLootSourceBase`, `ZimboOnlineLootSourceStore`): **vật chứa** (`ZimboLootContainer`: thùng, hộp, tủ, Container) mở bằng E hoặc phá bằng đạn/Bat, máu theo kích thước, mở ra không bao giờ rỗng; **điểm Loot trên bề mặt** (`ZimboLootSurfacePoint`: bàn, kệ, mặt thùng) tung một lần khi Chunk tải lần đầu. Trạng thái lưu theo World, không sinh lại. Không sinh Loot ngẫu nhiên trên đất trống. Hiệu ứng mở/trúng/vỡ (`ZimboLootFeedback`).
+- **7 bảng Loot** (`ZimboLootTable`, trọng số theo độ hiếm, chỉ Server Roll): Default, Food, Medical, Military, Rock, Scrap, Tree.
+- **Tài nguyên**: chặt cây, đập đá, đống sắt vụn; **mọc lại theo thời gian**. Đèn đường, bụi cây, máy bán hàng phá được (đèn tắt, rơi sắt vụn).
+- **Thả hàng tiếp tế** (`ZimboSupplyDropEvent`): mỗi 12–17 phút, cách một người chơi ngẫu nhiên 14–22 m, 3–5 chồng đồ quân dụng hiếm, báo hướng trong chat.
+- **Máy bán hàng** (`ZimboVendingMachine`, `ZimboOnlineVendingStore`, `ZimboVendingMachineUI`): Server thỉnh thoảng đặt máy quanh người chơi; hàng ngẫu nhiên có giới hạn (đồ ăn, nước, đạn, vật tư, đôi khi thẻ nâng cấp giá cao); Server kiểm tra tiền/chỗ/khoảng cách; phá máy chỉ rơi vật liệu, không rơi hàng; lưu theo World.
+
+### 7. Chế tạo
+- **Chế tạo tay** (C, `ZimboCraftingHUD`) và **Workbench** (E cạnh bàn, `ZimboCraftingStation`, `ZimboCraftingStationUI` kiểu Minecraft: danh sách công thức bên trái, lưới 3×3 nguyên liệu, ô kết quả; Shift chế tối đa; khóa theo cấp / cần bàn). Server kiểm tra nguyên liệu và khoảng cách tới bàn; túi đầy thì thành phẩm rơi xuống đất (`ZimboOnlinePlayerBuilder`).
+- **27 công thức** (`ZimboRecipeBook`), định dạng *thành phẩm — nơi chế — cấp — nguyên liệu*:
+  - Tay, cấp 1: Workbench (6 Wood, 2 Scrap Metal); Bandage (2 Cloth); Wooden Wall (4 Wood); Wooden Gate (3 Wood, 1 Scrap Metal); Bat (3 Wood); Nails ×4 (1 Scrap Metal); Duct Tape (2 Cloth); Marker Flag (2 Wood, 2 Cloth).
+  - Workbench cấp 1: First Aid Kit White (2 Bandage, 1 Cloth); Pistol Ammo Box ×10 (2 Scrap Metal, 1 Rock); Pistol (5 Scrap Metal, 2 Wood, 1 Duct Tape); Bed (6 Wood, 4 Cloth, 4 Nails).
+  - Workbench cấp 2: Rifle Ammo Box ×10 (3 Scrap Metal, 1 Rock); Shotgun Ammo Box ×6 (3 Scrap Metal, 1 Cloth); Gunpowder ×2 (1 Rock, 1 Wood); Spike Trap (4 Wood, 6 Nails); Shotgun (8 Scrap Metal, 4 Wood, 3 Gunpowder).
+  - Workbench cấp 3: Reinforced Wooden Wall (1 Wooden Wall, 3 Scrap Metal, 2 Rock); Reinforced Wooden Gate (1 Wooden Gate, 3 Scrap Metal); Bear Trap (4 Scrap Metal, 2 Nails, 1 Duct Tape); AK (12 Scrap Metal, 6 Wood, 5 Gunpowder, 3 Duct Tape); Pistol Ammo Crate (3 Pistol Ammo Box, 4 Scrap Metal, 3 Gunpowder).
+  - Workbench cấp 4: First Aid Kit Red (1 First Aid Kit White, 2 Painkillers, 1 Duct Tape).
+  - Workbench cấp 5: Auto Turret (10 Scrap Metal, 2 Gunpowder, 2 Duct Tape, 4 Nails); Rapid Turret (10 Scrap Metal, 4 Gunpowder, 3 Duct Tape, 5 Nails).
+  - Workbench cấp 6: Adrenaline Shot (1 First Aid Kit Red, 1 Energy Drink).
+  - Workbench cấp 8: Heavy Turret (18 Scrap Metal, 8 Gunpowder, 5 Duct Tape, 8 Nails).
+
+### 8. Xây dựng và công trình
+- **Chế độ xây** (B, `ZimboOnlinePlayerBuilder`): bóng mờ xanh/đỏ theo lưới, cuộn chuột đổi loại, R xoay mượt (đồng bộ), chuột trái đặt (tiêu hao 1 Item), chuột phải tháo (hoàn Item); đặt sát/chồng nhẹ được; không đặt đè Zimbo, Player hay công trình khác. Bảng chọn công trình góc phải dưới (`ZimboBuildPalette`). Chỉ một bảng lớn mở cùng lúc (`ZimboPanelGroup`).
+- **12 công trình** (`ZimboBuildCatalog`): Wooden Wall, Wooden Gate, Reinforced Wall, Reinforced Gate, Workbench, Spike Trap, Bear Trap, Auto Turret, Rapid Turret, Heavy Turret, Bed, Marker Flag.
+- Tường/cổng **tự nối đầu**; cổng mở/đóng bằng E; tường chỉ mất máu khi bị đánh; Zimbo cào phá được.
+- **Bẫy chông**, **bẫy kẹp** có độ bền (giữ E để giương lại). **Auto / Rapid / Heavy Turret** tự bắn Zimbo trong 10 m, tự lấy đạn từ túi người chơi gần đó. Mô hình khối và hiệu ứng dựng bằng code (`ZimboDefenseVisual`, `ZimboBlockModel`).
+- **Giường**: cả đội cùng ngủ thì Server tua đêm tới sáng, có màn hình mờ (`ZimboSleepTransition`); ngủ được cả khi mưa.
+- **Cột cờ đánh dấu**: đặt tên khi cắm (`ZimboFlagNameDialog`), mũi tên chỉ hướng + tên tới chân cờ (`ZimboFlagIndicators`), cờ Việt Nam.
+- **Lưu và đồng bộ** (`ZimboOnlineStructureStore`): Server sinh, lưu theo World, đồng bộ mọi Client, nạp lại khi vào World; công trình bị vật che sẽ được khoét nhìn xuyên.
+- **[KHÁC GDD]** HouseCell (nhà theo ô, mái/vách, cửa chính, chi phí bậc thang ở các mục BB–EF) **chưa được triển khai**.
+
+### 9. World, Chunk và lưu trữ
+- **World vô hạn** ghép từ Chunk 16×16 m dựng tay, chọn theo Seed với luật kề (`ZimboWorldChunkManager`); nạp quanh **mọi** Player (bán kính 2) và giải phóng khi xa (bán kính 3). Tilemap XZ chuyển thành MeshCollider 3D theo từng Chunk (`TilemapToMeshCollider`). Cây trong Chunk dùng Rigidbody Kinematic; vật cao mảnh tự khớp collider (`ZimboAutoFitCollider`).
+- Online (`ZimboWorldChunkManager.Online`, `ZimboOnlineWorldChunkReplica`): Server chọn Chunk và gửi Prefab ID; Client không tự sinh Chunk từ Seed, phải xác nhận đã dựng/đã gỡ; Server gửi lại khi chưa xác nhận.
+- **Lưu World** (`ZimboWorldSaveSystem`): nhiều World độc lập (ID, Seed, file riêng) trong `Application.persistentDataPath`, ghi qua `.tmp.json` và giữ `.backup.json`; tự lưu tối đa mỗi 30 giây, khi mở menu tạm dừng, khi chuyển cửa sổ và khi thoát. Chỉ Server đọc/ghi Save. Dữ liệu lưu: vật phẩm trên đất (`ZimboOnlineWorldItemStore`), túi đồ (`ZimboOnlineWorldPlayerInventoryStore`), vị trí (`ZimboOnlineWorldPlayerPositionStore`), chỉ số sinh tồn/tiến trình (`ZimboOnlineWorldPlayerStatsStore`), công trình, nguồn Loot, máy bán hàng, thời gian World, Zimbo.
+
+### 10. Thời gian, thời tiết và không khí
+- **Đồng hồ World** (`ZimboWorldTime`, đồng bộ bằng `ZimboOnlineWorldTime`, HUD `ZimboOnlineWorldTimeHUD`): lịch Gregory đầy đủ, World mới bắt đầu **06:00 01/01/2050**; 1 ngày World = 11 phút thực.
+- **Blood Moon**: một đêm mỗi tháng (ngày 14–16), trời đỏ, chữ BLOOD MOON trên HUD (`ZimboHudCallouts`), Zimbo đông và mạnh hơn.
+- **Ánh sáng và thời tiết** (`ZimboDayNightWeather`, chỉ Client): bình minh cam, đêm xanh tối, Blood Moon đỏ; thời tiết đổi mỗi 6 giờ World, tính tất định từ đồng hồ nên mọi máy giống nhau: quang, nhiều mây, mưa, bão sấm chớp, sương mù.
+- **Không khí** (`ZimboAtmosphere`): Bloom/độ sáng/bão hòa/Vignette theo giờ, đom đóm ban đêm (tắt khi mưa), bụi lấp lánh ban ngày, ánh trăng.
+- **Nhìn xuyên vật che** (`ZimboCameraOcclusion`): khoét lỗ tròn dither trên vật giữa camera và Player (shader `Zimbo/OccluderDitherLit`), chỉ khoét vật đủ lớn, lỗ ổn định, không ảnh hưởng collider/bóng.
+
+### 11. Giao diện, chat và âm thanh
+- **HUD**: máu, đói, khát, tiền (“+$”), đạn băng/dự trữ, RELOADING, NO AMMO (`ZimboSurvivalHUD`); XP/Level; ngày giờ World; gợi ý ngắn chỉ hiện một lần không chặn input. HUD đặt sẵn trong Canvas của scene, bổ sung bằng `Tools/Zimbo/HUD`; skin sprite `ZimboHudSkin`.
+- **Chat** (Enter, `ZimboOnlineChat`, `ZimboChatUI`): màu tên riêng từng Player, thông báo hệ thống (vào/rời, chết, lên cấp, tiếp tế…), chống spam, tự mờ khi không gõ, khóa điều khiển khi đang gõ.
+- **Chỉ đồng đội** (`ZimboPlayerIndicatorHUD`): mũi tên ở mép màn hình kèm tên + khoảng cách, ẩn khi ở gần.
+- **Gán phím** (`ZimboInputBindings`, `ZimboKeyBindingPanel`): mỗi hành động có phím Chính và Phụ, không cho trùng, lưu trên máy, khôi phục mặc định có xác nhận, chuột không đổi được. Mặc định: WASD, chuột trái bắn, Shift Dash, R nạp đạn/xoay, E tương tác, Tab túi, 1–4/cuộn Hotbar, Q/Ctrl+Q thả, C chế tạo, B xây, U thẻ, Enter chat, Esc menu.
+- **Âm thanh tự tổng hợp bằng code**: `ZimboSfx` (súng, cận chiến, trúng đòn, vỡ thùng, nhặt đồ, tiền, XP, lên cấp, chế tạo, xây, sấm, chết, nút; âm 3D, giới hạn số lần phát) và `ZimboMusic` (nhạc menu La thứ 72 BPM, nhạc World u tối, cross-fade). Âm lượng nhạc/hiệu ứng dùng chung menu chính và menu tạm dừng (`ZimboAudioSettingsUI`). Dedicated Server không phát âm thanh/hiệu ứng.
+
+### 12. Công cụ Editor và kiểm thử
+- ~47 công cụ dưới `Tools/Zimbo/...`: dựng Menu/HUD, thiết lập Inventory/Item/Loot, bake NavMesh theo Chunk (`ZimboWorldNavigationBaker`, `ZimboNavMeshMeshScanner`), cài đặt World Online (`ZimboOnlineWorldInstaller`, `ZimboOnlineSceneAuthoring`), Impact/Particle, Bat Wave, Prop Forge, bóng sprite, biến thể shader che khuất, icon ứng dụng, an toàn Burst (`ZimboBurstSafety`).
+- **~355 test tự động** (EditMode và PlayMode) trong `Assets/Tests`, truy cập lớp game bằng reflection; nhiều test khẳng định chính xác các giá trị cân bằng.
+
+### 13. Chưa có / còn mở sau v1.0.0
+- HouseCell theo GDD; bản Android/iOS; hệ tài khoản xác thực (token phiên hiện chỉ dựa trên tên người chơi); matchmaking/lobby. Không tự coi các mục này là yêu cầu hiện tại.
