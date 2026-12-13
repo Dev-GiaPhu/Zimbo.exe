@@ -15,7 +15,7 @@ public static class ZimboBuildTools
     private const string OutputFolder = "Builds/Windows";
 
     /// <summary>Phiên bản game (Semantic Versioning MAJOR.MINOR.PATCH). Đổi ở đây khi ra bản mới.</summary>
-    public const string GameVersion = "1.1.0";
+    public const string GameVersion = "1.2.0";
 
     [MenuItem("Tools/Zimbo/Build/Windows (Release)")]
     public static void BuildWindowsRelease()
