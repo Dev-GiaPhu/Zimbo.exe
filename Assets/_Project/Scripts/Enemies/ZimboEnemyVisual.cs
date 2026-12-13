@@ -290,12 +290,48 @@ public class ZimboEnemyVisual : MonoBehaviour
                 : "Right";
         }
 
+        // Ngoài màn hình: chỉ giữ hướng (FacingDirection ở trên dùng
+        // cho logic khác), bỏ đổi Sprite và billboard. Khi Renderer
+        // hiện lại, frame kế tiếp cập nhật ngay vì Sprite tính theo
+        // Time.time chứ không cộng dồn.
+        if (CanSkipOffscreen())
+            return;
+
         UpdateSprite(
             FacingDirection,
             movement.IsMoving
         );
 
         UpdateRotation(aim, FacingDirection);
+    }
+
+    // Không có GPU (batchmode -nographics) thì isVisible luôn false:
+    // khi đó không bỏ qua để giữ hành vi cũ.
+    // Đọc SystemInfo lúc dùng (main thread), không trong static initializer.
+    private static int graphicsDeviceState = -1;
+
+    private static bool HasGraphicsDevice
+    {
+        get
+        {
+            if (graphicsDeviceState < 0)
+            {
+                graphicsDeviceState =
+                    SystemInfo.graphicsDeviceType !=
+                    UnityEngine.Rendering.GraphicsDeviceType.Null ? 1 : 0;
+            }
+
+            return graphicsDeviceState == 1;
+        }
+    }
+
+    private bool CanSkipOffscreen()
+    {
+        return HasGraphicsDevice &&
+               Application.isPlaying &&
+               spriteRenderer &&
+               spriteRenderer.enabled &&
+               !spriteRenderer.isVisible;
     }
 
     public void PlayDeath()

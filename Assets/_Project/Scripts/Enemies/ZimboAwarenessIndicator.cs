@@ -569,6 +569,13 @@ public class ZimboAwarenessIndicator : MonoBehaviour
             currentColor.a * currentAlpha
         );
 
+        // Zimbo ngoài màn hình: bỏ cập nhật vị trí/xoay icon (chỉ hình
+        // ảnh). Dựa vào Sprite thân Zimbo vì icon tự đặt vị trí, nếu dựa
+        // vào chính icon thì icon đứng yên ngoài màn hình sẽ không bao
+        // giờ hiện lại.
+        if (BodyOffscreen())
+            return;
+
         float pop = 1f;
 
         if (inDisplayPeriod && popDuration > 0f)
@@ -618,6 +625,47 @@ public class ZimboAwarenessIndicator : MonoBehaviour
         {
             iconTransform.rotation = baseWorldRotation;
         }
+    }
+
+    private SpriteRenderer bodyRenderer;
+    private bool bodyRendererSearched;
+
+    // Đọc SystemInfo lúc dùng (main thread), không trong static initializer.
+    private static int graphicsDeviceState = -1;
+
+    private static bool HasGraphicsDevice
+    {
+        get
+        {
+            if (graphicsDeviceState < 0)
+            {
+                graphicsDeviceState =
+                    SystemInfo.graphicsDeviceType !=
+                    UnityEngine.Rendering.GraphicsDeviceType.Null ? 1 : 0;
+            }
+
+            return graphicsDeviceState == 1;
+        }
+    }
+
+    private bool BodyOffscreen()
+    {
+        if (!HasGraphicsDevice || !Application.isPlaying)
+            return false;
+
+        if (!bodyRendererSearched)
+        {
+            bodyRendererSearched = true;
+            ZimboEnemyVisual visual = GetComponentInParent<ZimboEnemyVisual>();
+            if (!visual)
+                visual = GetComponentInChildren<ZimboEnemyVisual>(true);
+            bodyRenderer = visual ? visual.MainSpriteRenderer : null;
+        }
+
+        return bodyRenderer &&
+               bodyRenderer.enabled &&
+               bodyRenderer.gameObject.activeInHierarchy &&
+               !bodyRenderer.isVisible;
     }
 
     /// <summary>

@@ -153,6 +153,30 @@ public class ZimboEnemyMovement : MonoBehaviour
     [Min(0.02f)]
     [SerializeField] private float visionCheckInterval = 0.12f;
 
+    [Header("3b. LOD theo khoảng cách (hiệu suất)")]
+
+    [Tooltip(
+        "Zimbo ở xa mọi Player kiểm tra tầm nhìn và tìm đường " +
+        "thưa hơn. Đang truy đuổi hoặc vừa nghe tiếng động / " +
+        "cảnh báo thì luôn ở mức gần (phản ứng ngay)."
+    )]
+    [SerializeField] private bool enableDistanceLod = true;
+
+    [Tooltip(
+        "Khoảng cách tới Player gần nhất để coi là xa. Luôn được " +
+        "nâng lên ít nhất Detection Range + 6m."
+    )]
+    [Min(1f)]
+    [SerializeField] private float lodNearDistance = 25f;
+
+    [Tooltip("Hệ số nhân Vision Check Interval khi ở xa.")]
+    [Min(1f)]
+    [SerializeField] private float lodFarVisionMultiplier = 3f;
+
+    [Tooltip("Hệ số nhân Repath Interval khi ở xa.")]
+    [Min(1f)]
+    [SerializeField] private float lodFarRepathMultiplier = 4f;
+
     [Header("4. Lang thang tự do — Q422")]
 
     [Tooltip(
@@ -476,6 +500,13 @@ public class ZimboEnemyMovement : MonoBehaviour
     private float nextVisionCheck;
     private float nextRepathTime;
     private float nextPlayerSearchTime;
+
+    // LOD khoảng cách: cập nhật thưa (0.5 giây), tạm tắt sau tiếng động.
+    private const float LodRefreshInterval = 0.5f;
+    private const float LodAlertSeconds = 4f;
+    private bool lodFar;
+    private float nextLodRefresh;
+    private float lodAlertUntil;
     private float pauseUntil;
     private float searchClock;
     private float travelClock;
@@ -594,10 +625,12 @@ public class ZimboEnemyMovement : MonoBehaviour
         agent.speed = moveSpeed;
         agent.stoppingDistance = 0f;
 
+        RefreshDistanceLod();
+
         if (Time.time >= nextVisionCheck)
         {
             nextVisionCheck = Time.time +
-                Mathf.Max(0.02f, visionCheckInterval);
+                EffectiveVisionInterval;
 
             UpdatePerception();
         }
@@ -1243,6 +1276,9 @@ public class ZimboEnemyMovement : MonoBehaviour
             return;
         }
 
+        // Nghe thấy tiếng động: bỏ LOD xa để phản ứng ngay.
+        WakeFromDistanceLod();
+
         // Khi đang trực tiếp nhìn thấy một Player, tiếp tục ưu tiên
         // mục tiêu đó. Tiếng động của Player khác không làm AI đổi
         // mục tiêu ngay trong lúc đang truy đuổi và còn tầm nhìn.
@@ -1348,6 +1384,9 @@ public class ZimboEnemyMovement : MonoBehaviour
             return;
         }
 
+        // Nhận cảnh báo đồng loại: bỏ LOD xa để phản ứng ngay.
+        WakeFromDistanceLod();
+
         // Được biết có tín hiệu Player, không được biết
         // tọa độ chính xác thông qua sự kiện này.
         lastPlayerCueTime = Time.time;
@@ -1404,6 +1443,8 @@ public class ZimboEnemyMovement : MonoBehaviour
         // Phản ứng damage giữ nguyên quy tắc Q427.
         if (!investigateWhenDamaged || currentHp <= 0f)
             return;
+
+        WakeFromDistanceLod();
 
         if (CurrentMode == AwarenessMode.Chasing &&
             CanSeePlayer &&
@@ -1720,7 +1761,7 @@ public class ZimboEnemyMovement : MonoBehaviour
         if (Time.time >= nextRepathTime)
         {
             nextRepathTime = Time.time +
-                Mathf.Max(0.05f, repathInterval);
+                EffectiveRepathInterval;
 
             // Player trong nhà / chỗ không có NavMesh: tìm điểm đi được gần nhất
             // (cửa, sát tường) thay vì đứng im. Đường thiếu (Partial) vẫn đi tới sát nhất.
@@ -1823,7 +1864,8 @@ public class ZimboEnemyMovement : MonoBehaviour
                 return;
 
             nextPlayerSearchTime =
-                Time.time + Mathf.Max(0.05f, visionCheckInterval);
+                Time.time + Mathf.Max(0.05f, visionCheckInterval) *
+                (lodFar ? lodFarVisionMultiplier : 1f);
 
             RefreshOnlinePlayerTarget();
             return;
@@ -1991,6 +2033,96 @@ public class ZimboEnemyMovement : MonoBehaviour
 
         investigationIsPlayerRelated = false;
         nextVisionCheck = 0f;
+    }
+
+    // ========================================
+    // LOD THEO KHOẢNG CÁCH
+    // ========================================
+
+    /// <summary>True khi Zimbo đang ở mức LOD xa (kiểm tra thưa hơn).</summary>
+    public bool IsDistanceLodFar => lodFar;
+
+    /// <summary>Khoảng cách giữa hai lần kiểm tra tầm nhìn theo LOD hiện tại.</summary>
+    public float EffectiveVisionInterval =>
+        Mathf.Max(0.02f, visionCheckInterval) *
+        (lodFar ? Mathf.Max(1f, lodFarVisionMultiplier) : 1f);
+
+    /// <summary>Khoảng cách giữa hai lần tìm đường theo LOD hiện tại.</summary>
+    public float EffectiveRepathInterval =>
+        Mathf.Max(0.05f, repathInterval) *
+        (lodFar ? Mathf.Max(1f, lodFarRepathMultiplier) : 1f);
+
+    private void RefreshDistanceLod()
+    {
+        // Đang truy đuổi hoặc vừa nhận tiếng động / cảnh báo:
+        // luôn ở mức gần.
+        if (!enableDistanceLod ||
+            CurrentMode == AwarenessMode.Chasing ||
+            Time.time < lodAlertUntil)
+        {
+            lodFar = false;
+            return;
+        }
+
+        if (Time.time < nextLodRefresh)
+            return;
+
+        nextLodRefresh = Time.time + LodRefreshInterval;
+
+        float near = Mathf.Max(lodNearDistance, detectionRange + 6f);
+        bool far = NearestPlayerDistanceSqr() > near * near;
+
+        // Từ xa về gần: kiểm tra lại ngay theo nhịp gần.
+        if (lodFar && !far)
+        {
+            nextVisionCheck = Mathf.Min(nextVisionCheck, Time.time);
+            nextRepathTime = Mathf.Min(nextRepathTime, Time.time);
+        }
+
+        lodFar = far;
+    }
+
+    /// <summary>
+    /// Gọi khi nghe tiếng động, nhận cảnh báo hoặc bị đánh: về mức gần
+    /// và cho phép kiểm tra tầm nhìn / tìm đường / chọn mục tiêu ngay.
+    /// </summary>
+    private void WakeFromDistanceLod()
+    {
+        lodAlertUntil = Time.time + LodAlertSeconds;
+        lodFar = false;
+        nextLodRefresh = 0f;
+        nextVisionCheck = Mathf.Min(nextVisionCheck, Time.time);
+        nextRepathTime = Mathf.Min(nextRepathTime, Time.time);
+        nextPlayerSearchTime = Mathf.Min(nextPlayerSearchTime, Time.time);
+    }
+
+    private float NearestPlayerDistanceSqr()
+    {
+        float best = float.MaxValue;
+        Vector3 position = transform.position;
+
+        if (IsOnlineServerAI())
+        {
+            ZimboOnlinePlayerRegistry.CopyServerPlayersTo(onlinePlayerBuffer);
+
+            for (int i = 0; i < onlinePlayerBuffer.Count; i++)
+            {
+                ZimboOnlinePlayerRegistry.PlayerEntry entry = onlinePlayerBuffer[i];
+                Transform player = entry.IsValid ? entry.Transform : null;
+
+                if (!player)
+                    continue;
+
+                best = Mathf.Min(best, Flat(player.position - position).sqrMagnitude);
+            }
+
+            return best;
+        }
+
+        if (target)
+            best = Flat(target.position - position).sqrMagnitude;
+
+        return best;
     }
 
     private static Vector3 Flat(Vector3 value)
