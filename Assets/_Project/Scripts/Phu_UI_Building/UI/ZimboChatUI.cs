@@ -66,6 +66,15 @@ public sealed class ZimboChatUI : MonoBehaviour
     private float refreshTimer;
     private bool dirty = true;
 
+    // Cuộn lịch sử khi mở chat (dựng lúc chạy quanh logText, không cần sửa Scene).
+    private ScrollRect scroll;
+    private RectTransform viewport;
+    private RectTransform content;
+    private Scrollbar scrollbar;
+    private bool stickToBottom = true;
+    private const float ScrollbarWidth = 8f;
+    private const float WheelStepPixels = 60f;
+
     public bool IsTyping => typing;
 
     /// <summary>Đang gõ hoặc vừa đóng bằng Esc: Pause Menu không mở.</summary>
@@ -96,6 +105,7 @@ public sealed class ZimboChatUI : MonoBehaviour
             input.richText = false;
         }
 
+        SetupScroll();
         SetTyping(false);
     }
 
@@ -177,9 +187,11 @@ public sealed class ZimboChatUI : MonoBehaviour
                 inputGroup.alpha = Mathf.MoveTowards(inputGroup.alpha, target, Time.unscaledDeltaTime * 5f);
         }
 
+        HandleWheel();
         refreshTimer -= Time.unscaledDeltaTime;
 
-        if (dirty || refreshTimer <= 0f)
+        // Đang gõ thì chữ không mờ dần: chỉ vẽ lại khi có tin mới.
+        if (dirty || (!typing && refreshTimer <= 0f))
         {
             refreshTimer = 0.2f;
             dirty = false;
@@ -279,7 +291,15 @@ public sealed class ZimboChatUI : MonoBehaviour
             color.a = value ? typingBackgroundAlpha : 0f;
             logBackground.color = color;
             logBackground.enabled = value;
+            // Đang gõ: nhận chuột để kéo cuộn khung chat.
+            logBackground.raycastTarget = value && scroll;
         }
+
+        // Mở/đóng chat đều quay về tin mới nhất.
+        stickToBottom = true;
+
+        if (scrollbar)
+            scrollbar.gameObject.SetActive(value);
 
         if (hintText)
             hintText.enabled = value;
@@ -303,7 +323,8 @@ public sealed class ZimboChatUI : MonoBehaviour
         float now = Time.unscaledTime;
         builder.Clear();
 
-        int start = Mathf.Max(0, history.Count - (typing ? visibleLines * 2 : visibleLines));
+        // Đang gõ: hiện toàn bộ lịch sử để cuộn xem lại. Không gõ: chỉ vài dòng mới nhất.
+        int start = typing && scroll ? 0 : Mathf.Max(0, history.Count - (typing ? visibleLines * 2 : visibleLines));
 
         for (int i = start; i < history.Count; i++)
         {
@@ -334,6 +355,136 @@ public sealed class ZimboChatUI : MonoBehaviour
         }
 
         logText.text = builder.ToString();
+        FitContent();
+    }
+
+    // ==================================================
+    // CUỘN LỊCH SỬ
+    // ==================================================
+
+    /// <summary>
+    /// Bọc logText trong ScrollRect (Viewport có RectMask2D + thanh cuộn dọc bên phải).
+    /// Dựng lúc chạy để khung chat đã đặt sẵn trong Scene không phải dựng lại.
+    /// </summary>
+    private void SetupScroll()
+    {
+        if (scroll || !logText || !logBackground)
+            return;
+
+        RectTransform frame = logBackground.rectTransform;
+        RectTransform textRect = logText.rectTransform;
+
+        if (textRect.parent != frame)
+            return;
+
+        Vector2 padMin = textRect.offsetMin;
+        Vector2 padMax = textRect.offsetMax;
+
+        GameObject viewGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+        viewGo.layer = gameObject.layer;
+        viewport = (RectTransform)viewGo.transform;
+        viewport.SetParent(frame, false);
+        viewport.anchorMin = textRect.anchorMin;
+        viewport.anchorMax = textRect.anchorMax;
+        viewport.pivot = textRect.pivot;
+        viewport.offsetMin = padMin;
+        viewport.offsetMax = padMax - new Vector2(ScrollbarWidth + 4f, 0f);
+
+        // Nội dung bám đáy khung: ít dòng thì nằm dưới cùng, nhiều dòng thì dài lên trên.
+        content = textRect;
+        content.SetParent(viewport, false);
+        content.anchorMin = new Vector2(0f, 0f);
+        content.anchorMax = new Vector2(1f, 0f);
+        content.pivot = new Vector2(0f, 0f);
+        content.offsetMin = Vector2.zero;
+        content.offsetMax = Vector2.zero;
+        content.sizeDelta = new Vector2(0f, viewport.rect.height);
+        content.anchoredPosition = Vector2.zero;
+        logText.overflowMode = TextOverflowModes.Overflow;
+
+        GameObject barGo = new GameObject("Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+        barGo.layer = gameObject.layer;
+        RectTransform barRect = (RectTransform)barGo.transform;
+        barRect.SetParent(frame, false);
+        barRect.anchorMin = new Vector2(1f, 0f);
+        barRect.anchorMax = new Vector2(1f, 1f);
+        barRect.pivot = new Vector2(1f, 0.5f);
+        barRect.sizeDelta = new Vector2(ScrollbarWidth, padMax.y - padMin.y);
+        barRect.anchoredPosition = new Vector2(padMax.x, (padMin.y + padMax.y) * 0.5f);
+        barGo.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.08f);
+
+        GameObject handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+        handleGo.layer = gameObject.layer;
+        RectTransform handleRect = (RectTransform)handleGo.transform;
+        handleRect.SetParent(barRect, false);
+        handleRect.offsetMin = Vector2.zero;
+        handleRect.offsetMax = Vector2.zero;
+        Image handle = handleGo.GetComponent<Image>();
+        handle.color = new Color(1f, 1f, 1f, 0.45f);
+
+        scrollbar = barGo.GetComponent<Scrollbar>();
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        scrollbar.handleRect = handleRect;
+        scrollbar.targetGraphic = handle;
+
+        scroll = frame.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.inertia = false;
+        scroll.scrollSensitivity = 0f; // Lăn chuột xử lý trong HandleWheel (không cần trỏ chuột lên khung).
+        scroll.verticalScrollbar = scrollbar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+
+        barGo.SetActive(false);
+    }
+
+    /// <summary>Đang ở tin mới nhất (đáy) hay đã cuộn lên xem tin cũ.</summary>
+    private bool AtBottom => !content || content.anchoredPosition.y >= -2f;
+
+    private float MaxScroll => content && viewport ? Mathf.Max(0f, content.sizeDelta.y - viewport.rect.height) : 0f;
+
+    private void HandleWheel()
+    {
+        if (!typing || !scroll)
+            return;
+
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+            return;
+
+        float wheel = mouse.scroll.ReadValue().y;
+
+        if (Mathf.Abs(wheel) > 0.01f)
+        {
+            // Lăn lên (dương) = xem tin cũ hơn = kéo nội dung xuống.
+            Vector2 pos = content.anchoredPosition;
+            pos.y = Mathf.Clamp(pos.y - Mathf.Sign(wheel) * WheelStepPixels, -MaxScroll, 0f);
+            content.anchoredPosition = pos;
+        }
+
+        stickToBottom = AtBottom;
+    }
+
+    // Đặt chiều cao nội dung theo chữ; giữ nguyên chỗ đang xem nếu đã cuộn lên.
+    private void FitContent()
+    {
+        if (!scroll || !content || !viewport)
+            return;
+
+        float width = viewport.rect.width;
+        float height = Mathf.Max(viewport.rect.height, logText.GetPreferredValues(logText.text, width, 0f).y);
+        float oldHeight = content.sizeDelta.y;
+        bool follow = !typing || stickToBottom;
+
+        content.sizeDelta = new Vector2(0f, height);
+        Vector2 pos = content.anchoredPosition;
+        pos.y = follow ? 0f : Mathf.Clamp(pos.y - (height - oldHeight), -MaxScroll, 0f);
+        content.anchoredPosition = pos;
+        scroll.StopMovement();
     }
 
     private Color KindColor(ZimboChatKind kind)

@@ -4778,10 +4778,10 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
             Assert.AreEqual("clean", U.Call(chatType, "CleanText", "  clean  ", 20));
 
             object kind = Enum.Parse(U.GameType("ZimboChatKind"), "Player");
-            for (int i = 0; i < 61; i++)
+            for (int i = 0; i < 151; i++)
                 U.Call(chatType, "Deliver", kind, 3UL, null, "line" + i);
 
-            Assert.AreEqual(60, history.Count, "Chat history is capped at its configured maximum.");
+            Assert.AreEqual(150, history.Count, "Chat history is capped at its configured maximum.");
             object oldest = history[0];
             Assert.AreEqual("line1", U.Get(oldest, "text"));
             Assert.AreEqual(string.Empty, U.Get(oldest, "sender"));

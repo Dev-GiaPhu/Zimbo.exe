@@ -47,7 +47,7 @@ public sealed class ZimboOnlineChat : MonoBehaviour
 
     public const int MaxTextLength = 120;
     public const int MaxNameLength = 20;
-    private const int HistorySize = 60;
+    private const int HistorySize = 150;
     private const float MinSecondsBetweenMessages = 0.4f;
 
     public static ZimboOnlineChat Instance { get; private set; }
