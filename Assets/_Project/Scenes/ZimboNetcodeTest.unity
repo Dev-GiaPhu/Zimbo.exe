@@ -1195,7 +1195,7 @@ MonoBehaviour:
   enemyPrefab: {fileID: 8984394070448028675, guid: c14469cf61055466bb4c353bfe1b01c7, type: 3}
   spawnPoint: {fileID: 0}
   navMeshSearchRadius: 3
-  logSpawn: 1
+  logSpawn: 0
 --- !u!4 &1811601748
 Transform:
   m_ObjectHideFlags: 0

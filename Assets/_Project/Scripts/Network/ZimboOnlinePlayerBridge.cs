@@ -111,7 +111,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
         "Chỉ phục vụ kiểm thử Online."
     )]
     [SerializeField]
-    private bool logReconnectState = true;
+    private bool logReconnectState = false;
 
     private readonly NetworkVariable<Vector3>
         authoritativePosition =

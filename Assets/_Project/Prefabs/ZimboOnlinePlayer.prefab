@@ -978,7 +978,7 @@ MonoBehaviour:
   inputTimeoutSeconds: 0.3
   clientPositionInterpolation: 16
   testSpawnSpacing: 2.5
-  logReconnectState: 1
+  logReconnectState: 0
 --- !u!114 &-4719851678135721471
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -133,6 +133,8 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         ditherCopies.Clear();
     }
 
+    private float nextOfflinePlayerSearch;
+
     private void LateUpdate()
     {
         if (!supported)
@@ -144,8 +146,11 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
         // Camera occlusion phải hoạt động cả trong Scene Offline,
         // nơi không tồn tại ZimboOnlineItemPickup.Local.
-        if (!local && !player)
+        // Chưa có Player: tìm thưa (0.5 giây) thay vì mỗi frame.
+        if (!local && !player && Time.unscaledTime >= nextOfflinePlayerSearch)
         {
+            nextOfflinePlayerSearch = Time.unscaledTime + 0.5f;
+
             ZimboPlayerMovement movement =
                 FindFirstObjectByType<ZimboPlayerMovement>();
 

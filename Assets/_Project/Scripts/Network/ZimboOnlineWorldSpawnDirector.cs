@@ -198,7 +198,7 @@ public sealed class ZimboOnlineWorldSpawnDirector : MonoBehaviour, IZimboWorldSa
         "Nên bật khi kiểm thử hai Client."
     )]
     [SerializeField]
-    private bool logSpawning = true;
+    private bool logSpawning = false;
 
     private readonly Dictionary<
         ZimboOnlinePlayerBridge,

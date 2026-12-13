@@ -14046,7 +14046,7 @@ MonoBehaviour:
   spawnHeightOffset: 0.02
   registrationFallbackSeconds: 2
   retrySeconds: 0.5
-  logSpawning: 1
+  logSpawning: 0
 --- !u!114 &517399550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14130,7 +14130,7 @@ MonoBehaviour:
   saveOnPlayerDisconnect: 1
   starterWeaponId: weapon.bat
   starterHotbarSlot: 3
-  logInventoryStore: 1
+  logInventoryStore: 0
 --- !u!114 &517399552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14150,7 +14150,7 @@ MonoBehaviour:
   cleanupIntervalSeconds: 30
   maxRestoresPerPass: 16
   saveOnServerStop: 1
-  logWorldItemStore: 1
+  logWorldItemStore: 0
 --- !u!1 &519351526
 GameObject:
   m_ObjectHideFlags: 0

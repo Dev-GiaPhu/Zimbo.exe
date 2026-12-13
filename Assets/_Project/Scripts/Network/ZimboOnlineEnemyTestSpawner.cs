@@ -68,7 +68,7 @@ public sealed class ZimboOnlineEnemyTestSpawner : MonoBehaviour
         "Không thay đổi vị trí hoặc số lượng Spawn."
     )]
     [SerializeField]
-    private bool logSpawn = true;
+    private bool logSpawn = false;
 
     private NetworkManager subscribedManager;
     private NetworkObject spawnedEnemy;

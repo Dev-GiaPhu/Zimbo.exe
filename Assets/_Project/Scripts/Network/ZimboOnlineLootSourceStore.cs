@@ -94,7 +94,7 @@ public sealed class ZimboOnlineLootSourceStore :
         "đọc/ghi Save và đồng bộ trạng thái."
     )]
     [SerializeField]
-    private bool logLootStore = true;
+    private bool logLootStore = false;
 
     private const string RequestMessage = "Zimbo.Loot.Request";
     private const string FullStateMessage = "Zimbo.Loot.Full";

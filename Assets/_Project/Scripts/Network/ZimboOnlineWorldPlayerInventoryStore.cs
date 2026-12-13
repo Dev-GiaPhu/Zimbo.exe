@@ -121,7 +121,7 @@ public sealed class ZimboOnlineWorldPlayerInventoryStore :
         "Không tạo log liên tục mỗi frame."
     )]
     [SerializeField]
-    private bool logInventoryStore = true;
+    private bool logInventoryStore = false;
 
     // Dữ liệu mới nhất của từng Player,
     // bao gồm cả Player đã disconnect.

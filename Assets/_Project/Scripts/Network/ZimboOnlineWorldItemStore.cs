@@ -120,7 +120,7 @@ public sealed class ZimboOnlineWorldItemStore :
         "Tắt khi không cần theo dõi các thao tác này."
     )]
     [SerializeField]
-    private bool logWorldItemStore = true;
+    private bool logWorldItemStore = false;
 
     public static ZimboOnlineWorldItemStore Instance
     {
