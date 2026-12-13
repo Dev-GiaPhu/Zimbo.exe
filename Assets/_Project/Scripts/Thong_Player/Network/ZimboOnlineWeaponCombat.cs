@@ -1167,7 +1167,15 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         }
 
         // PvP (Friendly Fire bật): Player khác trong tầm và góc đánh.
-        ZimboOnlinePlayerHealth.CopyPvpTargets(pvpTargets, OwnerClientId);
+        // Bat có sóng đòn thì sóng đã tính PvP (ZimboBatWaveAttack),
+        // bỏ qua ở đây để mỗi cú đánh chỉ trúng một lần.
+        ZimboBatWaveAttack batWave = GetComponentInChildren<ZimboBatWaveAttack>();
+
+        if (batWave && batWave.isActiveAndEnabled &&
+            weapon.weaponType == WeaponType.Melee)
+            pvpTargets.Clear();
+        else
+            ZimboOnlinePlayerHealth.CopyPvpTargets(pvpTargets, OwnerClientId);
 
         foreach (ZimboOnlinePlayerHealth target in pvpTargets)
         {
