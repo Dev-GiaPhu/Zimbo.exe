@@ -867,7 +867,7 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
             return Vector3.zero;
 
         // Menu/Pause/Settings đang mở: không di chuyển.
-        if (ZimboInputBindings.GameplayInputBlocked)
+        if (ZimboInputBindings.MovementBlocked)
             return Vector3.zero;
 
         float horizontal = 0f;

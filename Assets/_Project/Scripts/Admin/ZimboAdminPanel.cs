@@ -46,6 +46,8 @@ public sealed class ZimboAdminPanel : MonoBehaviour
     private TMP_FontAsset font;
     private bool open;
     private bool blockPushed;
+    private bool typingBlockPushed;
+    private TMP_InputField[] inputs = new TMP_InputField[0];
     private int closedFrame = -1;
 
     private RectTransform tabBar;
@@ -124,11 +126,7 @@ public sealed class ZimboAdminPanel : MonoBehaviour
         ZimboAdmin.ReplyReceived -= OnReply;
         ZimboAdmin.StateChanged -= OnStateChanged;
 
-        if (blockPushed)
-        {
-            ZimboInputBindings.PopGameplayBlock();
-            blockPushed = false;
-        }
+        ReleaseBlocks();
 
         if (instance == this)
             instance = null;
@@ -185,6 +183,7 @@ public sealed class ZimboAdminPanel : MonoBehaviour
             }
         }
 
+        SyncTypingBlock();
         refreshTimer -= Time.unscaledDeltaTime;
 
         if (refreshTimer <= 0f)
@@ -202,13 +201,45 @@ public sealed class ZimboAdminPanel : MonoBehaviour
 
     private bool AnyInputFocused()
     {
-        foreach (TMP_InputField field in root ? root.GetComponentsInChildren<TMP_InputField>() : new TMP_InputField[0])
+        foreach (TMP_InputField field in inputs)
         {
-            if (field.isFocused)
+            if (field && field.isFocused)
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>Đang gõ vào ô nhập của bảng: khóa di chuyển để phím WASD không làm nhân vật chạy.</summary>
+    private void SyncTypingBlock()
+    {
+        bool typing = open && AnyInputFocused();
+
+        if (typing && !typingBlockPushed)
+        {
+            ZimboInputBindings.PushGameplayBlock();
+            typingBlockPushed = true;
+        }
+        else if (!typing && typingBlockPushed)
+        {
+            ZimboInputBindings.PopGameplayBlock();
+            typingBlockPushed = false;
+        }
+    }
+
+    private void ReleaseBlocks()
+    {
+        if (blockPushed)
+        {
+            ZimboInputBindings.PopUiBlock();
+            blockPushed = false;
+        }
+
+        if (typingBlockPushed)
+        {
+            ZimboInputBindings.PopGameplayBlock();
+            typingBlockPushed = false;
+        }
     }
 
     private void SetOpen(bool value)
@@ -228,9 +259,10 @@ public sealed class ZimboAdminPanel : MonoBehaviour
         {
             EnsureEventSystem();
 
+            // Bảng mở vẫn đi lại được; chỉ khóa di chuyển khi đang gõ vào ô nhập.
             if (!blockPushed)
             {
-                ZimboInputBindings.PushGameplayBlock();
+                ZimboInputBindings.PushUiBlock();
                 blockPushed = true;
             }
 
@@ -245,11 +277,7 @@ public sealed class ZimboAdminPanel : MonoBehaviour
         {
             closedFrame = Time.frameCount;
 
-            if (blockPushed)
-            {
-                ZimboInputBindings.PopGameplayBlock();
-                blockPushed = false;
-            }
+            ReleaseBlocks();
 
             ZimboPanelGroup.Closed(this);
 
@@ -400,6 +428,7 @@ public sealed class ZimboAdminPanel : MonoBehaviour
         status.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(10, 10, 2, 2);
         statusText = Text(status, "Ready. Commands also work in chat: type /help", 18, MutedColor, -1f);
 
+        inputs = root.GetComponentsInChildren<TMP_InputField>(true);
         root.SetActive(false);
     }
 

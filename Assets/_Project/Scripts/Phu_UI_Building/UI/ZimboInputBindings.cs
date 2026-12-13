@@ -75,6 +75,9 @@ public static class ZimboInputBindings
 
     private static int gameplayBlockCount;
 
+    // Bảng giao diện vẫn cho di chuyển (bảng Admin, chọn thẻ nâng cấp).
+    private static int uiBlockCount;
+
     /// <summary>
     /// Gọi khi bất kỳ phím nào thay đổi (gán lại hoặc khôi phục).
     /// </summary>
@@ -90,6 +93,7 @@ public static class ZimboInputBindings
         bindings.Clear();
         loaded = false;
         gameplayBlockCount = 0;
+        uiBlockCount = 0;
         BindingsChanged = null;
     }
 
@@ -101,7 +105,25 @@ public static class ZimboInputBindings
     /// True khi Menu/Pause/Settings đang mở trên máy này.
     /// </summary>
     public static bool GameplayInputBlocked =>
+        gameplayBlockCount > 0 || uiBlockCount > 0;
+
+    /// <summary>
+    /// True khi có Menu chặn cả di chuyển. Bảng dùng PushUiBlock
+    /// (Admin, chọn thẻ) chặn bắn/phím tắt nhưng vẫn cho đi lại.
+    /// </summary>
+    public static bool MovementBlocked =>
         gameplayBlockCount > 0;
+
+    /// <summary>Bảng giao diện không khóa di chuyển: chặn bắn và phím tắt, vẫn đi được bằng phím di chuyển.</summary>
+    public static void PushUiBlock()
+    {
+        uiBlockCount++;
+    }
+
+    public static void PopUiBlock()
+    {
+        uiBlockCount = Mathf.Max(0, uiBlockCount - 1);
+    }
 
     public static void PushGameplayBlock()
     {
@@ -120,6 +142,7 @@ public static class ZimboInputBindings
     public static void ClearGameplayBlocks()
     {
         gameplayBlockCount = 0;
+        uiBlockCount = 0;
     }
 
     // ==================================================

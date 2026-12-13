@@ -547,14 +547,15 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         panelOpen = open;
         lastOfferKey = null;
 
+        // Bảng chọn thẻ không khóa di chuyển (chỉ chặn bắn và phím tắt).
         if (open && !blockPushed)
         {
-            ZimboInputBindings.PushGameplayBlock();
+            ZimboInputBindings.PushUiBlock();
             blockPushed = true;
         }
         else if (!open && blockPushed)
         {
-            ZimboInputBindings.PopGameplayBlock();
+            ZimboInputBindings.PopUiBlock();
             blockPushed = false;
         }
     }

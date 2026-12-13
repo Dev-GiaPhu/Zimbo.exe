@@ -183,7 +183,7 @@ public sealed class ZimboOnlinePlayerMotor : NetworkBehaviour
             return Vector2.zero;
 
         // Menu/Pause/Settings đang mở: không di chuyển.
-        if (ZimboInputBindings.GameplayInputBlocked)
+        if (ZimboInputBindings.MovementBlocked)
             return Vector2.zero;
 
         float horizontal = 0f;
