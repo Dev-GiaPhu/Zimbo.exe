@@ -638,7 +638,11 @@ public sealed class ZimboPauseMenu : MonoBehaviour
     {
         HideAll();
 
+        // Che đen toàn màn hình: khi Host thoát, chunk đã bị gỡ
+        // nhưng công trình vẫn còn hiện, nhìn như bị lỗi.
         dimImage.enabled = true;
+        SetDimOpaque(true);
+        dimImage.color = Color.black;
         noticeOpen = true;
 
         dialog.Show(
