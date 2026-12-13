@@ -33,7 +33,9 @@ void ZimboOccluderClip(float4 positionCS)
     float2 uv = GetNormalizedScreenSpaceUV(positionCS);
     float3 positionWS = ComputeWorldSpacePosition(uv, positionCS.z, UNITY_MATRIX_I_VP);
 
-    float3 cameraWS = _ZimboOccluderFrom.xyz;
+    // Vị trí camera của chính frame đang vẽ (không dùng giá trị C# đặt trước khi
+    // camera bám theo người chơi, tránh lệch 1 frame làm mặt phẳng cắt rung).
+    float3 cameraWS = _WorldSpaceCameraPos.xyz;
     float3 playerWS = _ZimboOccluderTo.xyz;
 
     // Chỉ khoét phần nằm trước người chơi (gần camera hơn), không khoét nền phía sau.
@@ -51,12 +53,16 @@ void ZimboOccluderClip(float4 positionCS)
     float2 delta = (uv - center) * float2(aspect, 1.0);
     float2 edgeDelta = (edge - center) * float2(aspect, 1.0);
 
-    // Bán kính nở dần theo Fade nên vật che "mở ra" mượt từ tâm.
-    float radius = length(edgeDelta) * smoothstep(0.0, 1.0, _ZimboOccluderFade);
+    // Bán kính CỐ ĐỊNH, giống nhau trên mọi vật che. Trước đây bán kính nhân với
+    // Fade riêng của từng Renderer nên mỗi vật lân cận có lỗ to nhỏ khác nhau và
+    // cứ vào/ra vùng dò là lỗ thu phóng (nhấp nháy). Giờ Fade chỉ làm mờ dần
+    // (dither) bên trong vòng tròn, kích thước lỗ không đổi.
+    float radius = length(edgeDelta);
 
     // Viền mềm: trong vòng trong khoét hết, ra ngoài thì dày dần qua dither (vật che đục nên dùng dither thay alpha).
     float softness = radius * clamp(_ZimboOccluderParams.y / max(_ZimboOccluderParams.x, 0.001), 0.25, 0.8);
     float visible = smoothstep(radius - softness, radius, length(delta));
+    visible = lerp(1.0, visible, saturate(_ZimboOccluderFade));
     clip(visible - ZimboIgn(positionCS.xy) - 0.001);
 }
 

@@ -37,7 +37,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
     [Tooltip("Giữ lỗ mở thêm bao lâu sau khi vật hết che (giây), chống thu phóng liên tục.")]
     [SerializeField]
-    private float holdTime = 0.75f;
+    private float holdTime = 1.0f;
 
     [Tooltip("Vật che phải cao tới ít nhất mức này so với chân người chơi (mét) mới khoét.")]
     [SerializeField]
