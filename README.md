@@ -15,7 +15,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-tải-game)
 [![Multiplayer](https://img.shields.io/badge/Co--op-1~8_Players-E45727?style=for-the-badge&logo=steam&logoColor=white)](#-chơi-cùng-bạn-bè)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-7CB342?style=for-the-badge)](https://github.com/Dev-GiaPhu/Zimbo.exe/releases)
+[![Version](https://img.shields.io/badge/Version-v1.1.0-7CB342?style=for-the-badge)](https://github.com/Dev-GiaPhu/Zimbo.exe/releases)
 [![Tests](https://img.shields.io/badge/Tests-350%2B-success?style=for-the-badge&logo=checkmarx&logoColor=white)](#-kiểm-thử)
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC_BY--NC--ND_4.0-EF9421?style=for-the-badge&logo=creativecommons&logoColor=white)](LICENSE)
 
