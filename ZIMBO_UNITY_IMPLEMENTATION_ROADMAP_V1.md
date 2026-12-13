@@ -210,3 +210,11 @@ Mốc kế tiếp (chỉ khi mọi cổng đạt):
 | ONLINE-05 — Độ ổn định | Multi-client tests, lag/loss/reconnect, concurrency, cheat-resilience, tải/chunk streaming, build/deploy dedicated server. |
 
 **Giữ nguyên** các mốc gameplay về Zimbo Spawner, Inventory, HouseCell, XP và Blood Moon; chuyển chúng về sau những nền tảng online tương ứng, không bỏ GDD và không tự thêm framework mạng khác. Chưa nghiệm thu phần Online nào cho đến khi người dùng kiểm thử.
+
+## Trạng thái sau phát hành v1.0.0 (13/12/2026)
+
+> **Nguồn:** đối chiếu `main` tại commit `93252a3d` (tag `v1.0.0`). Chi tiết hệ thống xem mục “13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0” trong `ZIMBO_PROJECT_CONTEXT.md`.
+
+- **CORE-01 … CORE-10:** đã có code trên `main` và đã qua playtest nhiều đợt (08–12/12/2026); bản Windows v1.0.0 đã phát hành.
+- **Các hệ “tạm hoãn” ngày 21/11:** đói/khát, tiền/hồi sinh, tài nguyên tái sinh, Crafting + Workbench, xây dựng (công trình rời, bẫy, turret, giường, cờ), Blood Moon gameplay — đều đã có code trong v1.0.0.
+- **Chưa làm / khác GDD:** HouseCell theo ô (mái/vách, chi phí bậc thang) chưa triển khai; bản Android/iOS chưa làm.
