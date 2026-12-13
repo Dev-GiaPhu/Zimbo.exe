@@ -9339,7 +9339,7 @@ public sealed class ZimboCore05GddTests : ZimboPlayModeTestBase
         Assert.AreEqual(1020f, maximumInterval, "Tiếp tế xuất hiện cách nhau tối đa 17 phút.");
 
         var source = System.IO.File.ReadAllText(
-            System.IO.Path.Combine(Application.dataPath, "_Project/Scripts/Network/ZimboSupplyDropEvent.cs"));
+            System.IO.Path.Combine(Application.dataPath, "_Project/Scripts/Phu_UI_Building/Network/ZimboSupplyDropEvent.cs"));
         StringAssert.Contains("Random.Range(3, 6)", source,
             "Giữ nguyên 3–5 stack vật phẩm trong mỗi đợt tiếp tế.");
     }

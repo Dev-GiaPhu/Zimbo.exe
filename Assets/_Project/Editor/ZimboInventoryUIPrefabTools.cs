@@ -1043,19 +1043,19 @@ public static class ZimboInventoryUIPrefabTools
             // kể cả khi chưa commit lên GitHub.
             string[] sources =
             {
-                "Assets/_Project/Scripts/Inventory/" +
+                "Assets/_Project/Scripts/Phu_UI_Building/Inventory/" +
                     "ZimboOnlineInventory.cs",
 
-                "Assets/_Project/Scripts/Inventory/" +
+                "Assets/_Project/Scripts/Phu_UI_Building/Inventory/" +
                     "ZimboOnlineInventoryUI.cs",
 
-                "Assets/_Project/Scripts/Inventory/" +
+                "Assets/_Project/Scripts/Phu_UI_Building/Inventory/" +
                     "ZimboInventorySlotView.cs",
 
-                "Assets/_Project/Scripts/Inventory/" +
+                "Assets/_Project/Scripts/Phu_UI_Building/Inventory/" +
                     "ZimboItemDefinition.cs",
 
-                "Assets/_Project/Scripts/Inventory/" +
+                "Assets/_Project/Scripts/Phu_UI_Building/Inventory/" +
                     "ZimboItemDatabase.cs",
 
                 "Assets/_Project/Editor/" +
