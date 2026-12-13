@@ -28974,7 +28974,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxPlayers: 8
   lanPort: 7777
-  versionLabel: Zimbo.exe v0.1
+  versionLabel: Zimbo.exe v{0}
   doubleClickTime: 0.35
   titleScreen: {fileID: 1562720516454965910}
   worldsScreen: {fileID: 2794531747286579510}

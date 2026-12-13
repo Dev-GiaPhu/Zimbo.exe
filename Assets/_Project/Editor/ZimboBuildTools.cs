@@ -14,6 +14,9 @@ public static class ZimboBuildTools
 {
     private const string OutputFolder = "Builds/Windows";
 
+    /// <summary>Phiên bản game (Semantic Versioning MAJOR.MINOR.PATCH). Đổi ở đây khi ra bản mới.</summary>
+    public const string GameVersion = "1.0.0";
+
     [MenuItem("Tools/Zimbo/Build/Windows (Release)")]
     public static void BuildWindowsRelease()
     {
@@ -42,6 +45,8 @@ public static class ZimboBuildTools
         if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
 
+        PlayerSettings.bundleVersion = GameVersion;
+        ZimboAppIconTools.Apply(true);
         ZimboSurvivalSetupTools.RunSetup();
         AssetDatabase.SaveAssets();
 

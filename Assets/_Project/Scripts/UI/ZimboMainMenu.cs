@@ -41,9 +41,9 @@ public sealed class ZimboMainMenu : MonoBehaviour
     [SerializeField]
     private ushort lanPort = 7777;
 
-    [Tooltip("Chữ phiên bản ở góc dưới trái.")]
+    [Tooltip("Chữ phiên bản ở góc dưới trái. {0} được thay bằng Player Settings > Version (vd 1.0.0).")]
     [SerializeField]
-    private string versionLabel = "Zimbo.exe v0.1";
+    private string versionLabel = "Zimbo.exe v{0}";
 
     [Tooltip("Thời gian giữa hai lần bấm để tính là nhấp đúp (giây).")]
     [SerializeField]
@@ -182,7 +182,7 @@ public sealed class ZimboMainMenu : MonoBehaviour
     {
         ZimboInputBindings.ClearGameplayBlocks();
 
-        versionText.text = versionLabel;
+        versionText.text = versionLabel.Contains("{0}") ? string.Format(versionLabel, Application.version) : versionLabel;
 
         joinCodeField.text = ZimboPlayerSettings.LastJoinCode;
         HideDirectConnect();
