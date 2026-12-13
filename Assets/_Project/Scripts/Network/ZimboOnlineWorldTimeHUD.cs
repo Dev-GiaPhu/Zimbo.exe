@@ -217,6 +217,12 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
         }
     }
 
+    // Cache tọa độ đã hiển thị: chỉ ghép chuỗi khi số đổi.
+    private int shownCoordX = int.MinValue;
+    private int shownCoordZ = int.MinValue;
+    private bool shownNoCoordinates;
+    private TMP_Text shownCoordTarget;
+
     // Tọa độ có TextMeshPro riêng; không sửa text ngày hoặc thời gian.
     private void RefreshCoordinates()
     {
@@ -235,14 +241,33 @@ public sealed class ZimboOnlineWorldTimeHUD : MonoBehaviour
         if (!coordinateText)
             return;
 
+        if (shownCoordTarget != coordinateText)
+        {
+            shownCoordTarget = coordinateText;
+            shownCoordX = int.MinValue;
+            shownCoordZ = int.MinValue;
+            shownNoCoordinates = false;
+        }
+
         if (localPlayer)
         {
             Vector3 p = localPlayer.position;
-            SetText(coordinateText, "X " + Mathf.RoundToInt(p.x) +
-                    "   Z " + Mathf.RoundToInt(p.z));
+            int x = Mathf.RoundToInt(p.x);
+            int z = Mathf.RoundToInt(p.z);
+
+            if (x != shownCoordX || z != shownCoordZ || shownNoCoordinates)
+            {
+                shownCoordX = x;
+                shownCoordZ = z;
+                shownNoCoordinates = false;
+                SetText(coordinateText, "X " + x + "   Z " + z);
+            }
         }
-        else
+        else if (!shownNoCoordinates)
+        {
+            shownNoCoordinates = true;
             SetText(coordinateText, "X --   Z --");
+        }
     }
 
 #if UNITY_EDITOR

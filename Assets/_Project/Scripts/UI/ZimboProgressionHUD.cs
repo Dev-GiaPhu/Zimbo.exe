@@ -274,6 +274,13 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
         UpdatePanel(dt);
     }
 
+    // Cache chuỗi HUD: chỉ gán text khi giá trị đổi.
+    private int shownLevel = int.MinValue;
+    private int shownXp = int.MinValue;
+    private int shownXpToNext = int.MinValue;
+    private int shownPending = int.MinValue;
+    private int shownPendingKey = int.MinValue;
+
     private void UpdateXp(float dt)
     {
         if (xpFill)
@@ -287,11 +294,23 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
             xpFill.fillAmount = Mathf.MoveTowards(xpFill.fillAmount, target, dt * 1.5f);
         }
 
-        if (levelText)
-            levelText.text = "LV " + bound.Level;
+        int level = bound.Level;
 
-        if (xpText)
-            xpText.text = bound.Xp + " / " + bound.XpToNext;
+        if (levelText && level != shownLevel)
+        {
+            shownLevel = level;
+            levelText.text = "LV " + level;
+        }
+
+        int xp = bound.Xp;
+        int xpToNext = bound.XpToNext;
+
+        if (xpText && (xp != shownXp || xpToNext != shownXpToNext))
+        {
+            shownXp = xp;
+            shownXpToNext = xpToNext;
+            xpText.text = xp + " / " + xpToNext;
+        }
 
         gainTimer = Mathf.Max(0f, gainTimer - dt);
 
@@ -366,8 +385,15 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
 
             if (pending > 0)
             {
-                string key = ZimboInputBindings.GetKeyLabel(ZimboInputBindings.GetKey(ZimboInputAction.Upgrades, 0));
-                pendingText.text = "[" + key + "]  Choose upgrade" + (pending > 1 ? "  x" + pending : string.Empty);
+                var keyCode = ZimboInputBindings.GetKey(ZimboInputAction.Upgrades, 0);
+
+                if (pending != shownPending || (int)keyCode != shownPendingKey)
+                {
+                    shownPending = pending;
+                    shownPendingKey = (int)keyCode;
+                    string key = ZimboInputBindings.GetKeyLabel(keyCode);
+                    pendingText.text = "[" + key + "]  Choose upgrade" + (pending > 1 ? "  x" + pending : string.Empty);
+                }
                 pendingText.alpha = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 5f);
             }
         }

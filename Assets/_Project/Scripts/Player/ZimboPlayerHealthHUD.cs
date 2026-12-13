@@ -601,14 +601,29 @@ public class ZimboPlayerHealthHUD : MonoBehaviour
         }
     }
 
+    // Chỉ ghép và gán chuỗi khi số HP hiển thị thay đổi.
+    private int shownHpNumber = int.MinValue;
+    private int shownMaxHpNumber = int.MinValue;
+    private TMP_Text shownNumbersTarget;
+
     private void UpdateNumbers()
     {
         if (healthNumbers)
         {
-            healthNumbers.text =
-                Mathf.CeilToInt(observedHp) +
-                " / " +
-                Mathf.CeilToInt(observedMaxHp);
+            int hp = Mathf.CeilToInt(observedHp);
+            int max = Mathf.CeilToInt(observedMaxHp);
+
+            if (hp == shownHpNumber &&
+                max == shownMaxHpNumber &&
+                shownNumbersTarget == healthNumbers)
+            {
+                return;
+            }
+
+            shownHpNumber = hp;
+            shownMaxHpNumber = max;
+            shownNumbersTarget = healthNumbers;
+            healthNumbers.text = hp + " / " + max;
         }
     }
 

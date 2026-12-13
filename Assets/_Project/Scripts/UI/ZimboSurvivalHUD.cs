@@ -95,6 +95,17 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
     private bool wasBloodMoon;
     private float bloodTint;
     private int lastAmmo = -1;
+
+    // Cache chuỗi HUD: chỉ gán text (và ghép chuỗi) khi giá trị đổi.
+    private int shownAmmoTextAmmo = int.MinValue;
+    private int shownAmmoTextTotal = int.MinValue;
+    private string shownUseItemId;
+    private int shownReviveCost = int.MinValue;
+    private int shownReviveSeconds = int.MinValue;
+    private int shownReviveAffordable = -1;
+    private int shownAutoRespawnSeconds = int.MinValue;
+    private int shownWeather = int.MinValue;
+    private int shownDayState = int.MinValue;
     private Vector2 moneyGainBase;
 
     private void Awake()
@@ -309,9 +320,14 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         UpdateAmmoIcons(ammo, combat.MagazineSize);
 
-        ammoText.text = reserve >= 0
-            ? ammo + "<size=60%><color=#B9B29A> / " + reserve + "</color></size>"
-            : ammo + "<size=60%><color=#B9B29A> / " + combat.MagazineSize + "</color></size>";
+        int total = reserve >= 0 ? reserve : combat.MagazineSize;
+
+        if (ammo != shownAmmoTextAmmo || total != shownAmmoTextTotal)
+        {
+            shownAmmoTextAmmo = ammo;
+            shownAmmoTextTotal = total;
+            ammoText.text = ammo + "<size=60%><color=#B9B29A> / " + total + "</color></size>";
+        }
 
         ammoText.color = ammo <= 0 ? Color.Lerp(Color.white, lowColor, pulse) : Color.white;
 
@@ -392,8 +408,11 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         FollowPlayer((RectTransform)useGroup.transform);
 
-        if (useLabel)
-            useLabel.text = ItemName(bound.UsingItemId).ToUpperInvariant();
+        if (useLabel && bound.UsingItemId != shownUseItemId)
+        {
+            shownUseItemId = bound.UsingItemId;
+            useLabel.text = ItemName(shownUseItemId).ToUpperInvariant();
+        }
     }
 
     // Thanh tiến trình bám theo đầu nhân vật (không đè lên túi đồ ở giữa màn hình).
@@ -526,17 +545,35 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
 
         if (reviveLabel)
         {
-            reviveLabel.text = bound.Money >= bound.ReviveCost
-                ? "Revive Here  $" + bound.ReviveCost + "  (" + Mathf.CeilToInt(reviveLeft) + ")"
-                : "Need $" + bound.ReviveCost + " to revive";
+            int cost = bound.ReviveCost;
+            int affordable = bound.Money >= cost ? 1 : 0;
+            int seconds = affordable == 1 ? Mathf.CeilToInt(reviveLeft) : 0;
+
+            if (cost != shownReviveCost ||
+                affordable != shownReviveAffordable ||
+                seconds != shownReviveSeconds)
+            {
+                shownReviveCost = cost;
+                shownReviveAffordable = affordable;
+                shownReviveSeconds = seconds;
+                reviveLabel.text = affordable == 1
+                    ? "Revive Here  $" + cost + "  (" + seconds + ")"
+                    : "Need $" + cost + " to revive";
+            }
         }
 
         if (deathTimerText)
         {
             float auto = bound.AutoRespawnSecondsLeft;
-            deathTimerText.text = auto > 0f
-                ? "Your items will drop here.  Auto respawn in " + Mathf.CeilToInt(auto)
-                : "Your items will drop here.";
+            int autoSeconds = auto > 0f ? Mathf.CeilToInt(auto) : 0;
+
+            if (autoSeconds != shownAutoRespawnSeconds)
+            {
+                shownAutoRespawnSeconds = autoSeconds;
+                deathTimerText.text = auto > 0f
+                    ? "Your items will drop here.  Auto respawn in " + autoSeconds
+                    : "Your items will drop here.";
+            }
         }
     }
 
@@ -576,9 +613,17 @@ public sealed class ZimboSurvivalHUD : MonoBehaviour
         if (bloodMoonTag)
             bloodMoonTag.alpha = blood && bloodBanner <= 0f ? 0.6f + 0.4f * pulse : 0f;
 
-        if (weatherText)
+        ZimboDayNightWeather currentWeather = ZimboDayNightWeather.Instance;
+        int weatherKey = currentWeather ? (int)currentWeather.CurrentWeather : -1;
+        int dayKey = clock && clock.IsReady ? (clock.IsNighttime ? 1 : 0) : -1;
+
+        if (weatherText &&
+            (weatherKey != shownWeather || dayKey != shownDayState))
         {
-            ZimboDayNightWeather weather = ZimboDayNightWeather.Instance;
+            shownWeather = weatherKey;
+            shownDayState = dayKey;
+
+            ZimboDayNightWeather weather = currentWeather;
             string label = string.Empty;
 
             if (weather)
