@@ -60,6 +60,9 @@ public sealed class ZimboOnlineChat : MonoBehaviour
 
     public static IReadOnlyList<ZimboChatLine> History => history;
 
+    /// <summary>Danh sách Player đang trong World (ClientId -> tên), dùng cho bảng Admin.</summary>
+    public static IReadOnlyDictionary<ulong, string> Roster => names;
+
     private readonly Dictionary<ulong, float> lastSay = new Dictionary<ulong, float>();
     private readonly Dictionary<ulong, bool> lastDead = new Dictionary<ulong, bool>();
     private readonly Dictionary<ulong, int> lastLevel = new Dictionary<ulong, int>();
@@ -141,6 +144,13 @@ public sealed class ZimboOnlineChat : MonoBehaviour
             return;
         }
 
+        // Lệnh /xxx: gửi tới hệ thống Admin, không phát lên kênh chat.
+        if (text[0] == '/')
+        {
+            ZimboAdmin.SendCommand(text);
+            return;
+        }
+
         if (network.IsServer)
         {
             Instance.HandleSay(network.LocalClientId, text);
@@ -152,6 +162,38 @@ public sealed class ZimboOnlineChat : MonoBehaviour
             writer.WriteValueSafe(text);
             network.CustomMessagingManager.SendNamedMessage(SayMessage, NetworkManager.ServerClientId, writer, NetworkDelivery.ReliableSequenced);
         }
+    }
+
+    /// <summary>Server: gửi một dòng thông báo riêng cho một Player (phản hồi lệnh Admin).</summary>
+    public static void SendPrivateServer(ulong clientId, string text, ZimboChatKind kind = ZimboChatKind.System)
+    {
+        NetworkManager network = NetworkManager.Singleton;
+
+        if (!Instance || !network || !network.IsServer || network.CustomMessagingManager == null)
+            return;
+
+        if (clientId == network.LocalClientId)
+        {
+            if (network.IsClient)
+                Deliver(kind, NetworkManager.ServerClientId, string.Empty, text);
+
+            return;
+        }
+
+        using (FastBufferWriter writer = new FastBufferWriter(128, Allocator.Temp, 8192))
+        {
+            writer.WriteValueSafe((byte)kind);
+            writer.WriteValueSafe(NetworkManager.ServerClientId);
+            writer.WriteValueSafe(string.Empty);
+            writer.WriteValueSafe(text ?? string.Empty);
+            network.CustomMessagingManager.SendNamedMessage(LineMessage, clientId, writer, NetworkDelivery.ReliableSequenced);
+        }
+    }
+
+    /// <summary>Client: hiện một dòng hệ thống chỉ trên máy này.</summary>
+    public static void ShowLocal(string text, ZimboChatKind kind = ZimboChatKind.System)
+    {
+        Deliver(kind, NetworkManager.ServerClientId, string.Empty, text);
     }
 
     /// <summary>Server: thông báo sự kiện cho mọi Player.</summary>
@@ -349,6 +391,13 @@ public sealed class ZimboOnlineChat : MonoBehaviour
 
         if (string.IsNullOrEmpty(text))
             return;
+
+        // Client cũ gửi lệnh qua kênh chat: chuyển cho Admin, không phát lên chat.
+        if (text[0] == '/')
+        {
+            ZimboAdmin.ExecuteServer(clientId, text);
+            return;
+        }
 
         float now = Time.unscaledTime;
 

@@ -922,6 +922,17 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             return;
         }
 
+        bool infiniteAmmo = ZimboAdmin.HasInfiniteAmmo(OwnerClientId);
+
+        // Admin vô hạn đạn: băng đạn rỗng được nạp đầy ngay.
+        if (infiniteAmmo &&
+            !weapon.IsMelee &&
+            weapon.magazineSize > 0 &&
+            GetAmmo(weapon) <= 0)
+        {
+            SetAmmo(weapon, weapon.magazineSize);
+        }
+
         if (!weapon.IsMelee &&
             weapon.magazineSize > 0 &&
             GetAmmo(weapon) <= 0)
@@ -961,7 +972,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         if (!weapon.IsMelee)
         {
-            if (weapon.magazineSize > 0)
+            if (weapon.magazineSize > 0 && !infiniteAmmo)
                 SetAmmo(weapon, GetAmmo(weapon) - 1);
 
             // Recoil chỉ tính trên Server.

@@ -266,10 +266,12 @@ public class ZimboWorldTime :
         // 15 phút thực = 900 giây thực.
         // Hệ số World Time bằng 86400 / 900 = 96.
         double speed =
-            86400d / (realMinutesPerWorldDay * 60d);
+            86400d / (realMinutesPerWorldDay * 60d) *
+            Math.Max(0d, AdminTimeScale);
 
         if (double.IsNaN(speed) ||
-            double.IsInfinity(speed))
+            double.IsInfinity(speed) ||
+            speed <= 0d)
         {
             return;
         }
@@ -412,7 +414,9 @@ public class ZimboWorldTime :
         }
 
         // Gửi tổng thời gian World đã trôi qua.
-        WorldSecondsAdvanced?.Invoke(
+        // Admin tua giờ: không tính là thời gian trôi (không đói/khát, không hồi đồ).
+        if (!suppressSecondsAdvanced)
+            WorldSecondsAdvanced?.Invoke(
             ticksToAdvance /
             (double)TimeSpan.TicksPerSecond
         );
@@ -662,6 +666,87 @@ public class ZimboWorldTime :
 
         AdvanceWorldSeconds(seconds);
     }
+
+    // ==================================================
+    // ADMIN (Server)
+    // ==================================================
+
+    /// <summary>Admin: hệ số tốc độ đồng hồ World (1 = bình thường, 0 = đóng băng).</summary>
+    public static float AdminTimeScale = 1f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetAdminStatics()
+    {
+        AdminTimeScale = 1f;
+    }
+
+    private bool suppressSecondsAdvanced;
+
+    /// <summary>
+    /// Admin: tua đồng hồ tới mốc giờ chỉ định gần nhất phía trước.
+    /// Chỉ tiến, không lùi, để các hệ thống theo dõi thời gian không bị âm.
+    /// Không phát WorldSecondsAdvanced (không tính đói/khát cho đoạn tua).
+    /// </summary>
+    public bool AdminJumpToHour(int hour, int minute = 0)
+    {
+        if (!initialized)
+            return false;
+
+        DateTime target = currentTime.Date
+            .AddHours(Mathf.Clamp(hour, 0, 23))
+            .AddMinutes(Mathf.Clamp(minute, 0, 59));
+
+        if (target <= currentTime)
+            target = target.AddDays(1);
+
+        return AdminAdvanceTo(target);
+    }
+
+    /// <summary>Admin: tua tới thời điểm chỉ định (phải nằm phía trước).</summary>
+    public bool AdminAdvanceTo(DateTime target)
+    {
+        if (!initialized || target <= currentTime)
+            return false;
+
+        // Tối đa 400 ngày một lần để tránh treo.
+        if ((target - currentTime).TotalDays > 400d)
+            return false;
+
+        suppressSecondsAdvanced = true;
+
+        try
+        {
+            AdvanceWorldSeconds((target - currentTime).TotalSeconds);
+        }
+        finally
+        {
+            suppressSecondsAdvanced = false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Admin: thời điểm bắt đầu đêm Blood Moon kế tiếp (hoặc đêm hiện tại nếu đang diễn ra).</summary>
+    public DateTime NextBloodMoonStart()
+    {
+        DateTime month = new DateTime(currentTime.Year, currentTime.Month, 1);
+
+        for (int i = 0; i < 3; i++)
+        {
+            DateTime candidateMonth = month.AddMonths(i);
+            int day = GetBloodMoonDayForMonth(candidateMonth.Year, candidateMonth.Month);
+            DateTime start = new DateTime(candidateMonth.Year, candidateMonth.Month, Mathf.Clamp(day, 1, DateTime.DaysInMonth(candidateMonth.Year, candidateMonth.Month)))
+                .AddHours(nightStartHour);
+
+            if (start > currentTime)
+                return start;
+        }
+
+        return currentTime;
+    }
+
+    public int DayStartHour => dayStartHour;
+    public int NightStartHour => nightStartHour;
 
     public void SetSleepTimeLapseActive(bool active)
     {

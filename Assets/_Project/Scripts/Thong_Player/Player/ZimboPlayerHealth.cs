@@ -233,6 +233,10 @@ public class ZimboPlayerHealth :
             return false;
         }
 
+        // Admin: chế độ bất tử (God / Creative).
+        if (ZimboAdmin.BlocksDamage(this))
+            return false;
+
         if (!string.IsNullOrEmpty(uniqueHitKey) &&
             recentHitKeys.Contains(uniqueHitKey))
         {

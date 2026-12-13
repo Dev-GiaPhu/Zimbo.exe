@@ -60,6 +60,14 @@ public static class ZimboOnlinePlayerRegistry
             !OnlineHealth.IsDead &&
             !LegacyHealth.IsDead;
 
+        /// <summary>
+        /// Zimbo được phép chọn Player này làm mục tiêu
+        /// (còn sống và không bật Admin /notarget).
+        /// </summary>
+        public bool IsZimboTargetable =>
+            IsValid &&
+            !ZimboAdmin.IsIgnoredByZimbo(NetworkObject.OwnerClientId);
+
         public PlayerEntry(
             NetworkObject networkObject,
             ZimboOnlinePlayerHealth onlineHealth,

@@ -1422,7 +1422,10 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         Vector3 delta = position - builder.transform.position;
         delta.y = 0f;
 
-        if (delta.magnitude > maxPlaceDistance + 0.5f)
+        // Admin Free Build: không giới hạn khoảng cách, không tiêu hao Item.
+        bool freeBuild = ZimboAdmin.HasFreeBuild(builder.OwnerClientId);
+
+        if (!freeBuild && delta.magnitude > maxPlaceDistance + 0.5f)
         {
             reason = "Too far";
             return false;
@@ -1437,7 +1440,7 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
             return false;
         }
 
-        if (!inventory.TryRemoveItemServer(piece.item.ItemId, 1))
+        if (!freeBuild && !inventory.TryRemoveItemServer(piece.item.ItemId, 1))
         {
             reason = "Missing " + piece.item.DisplayName;
             return false;
@@ -1469,14 +1472,16 @@ public sealed class ZimboOnlineStructureStore : MonoBehaviour, IZimboWorldSavePa
         Vector3 delta = live.data.position - builder.transform.position;
         delta.y = 0f;
 
-        if (delta.magnitude > maxPlaceDistance + 0.5f)
+        bool freeBuild = ZimboAdmin.HasFreeBuild(builder.OwnerClientId);
+
+        if (!freeBuild && delta.magnitude > maxPlaceDistance + 0.5f)
             return false;
 
         ZimboBuildCatalog.Piece piece = GetPiece(live.data.piece);
         ZimboOnlineInventory inventory = builder.GetComponent<ZimboOnlineInventory>();
 
-        // Hoàn lại Item nếu công trình còn nguyên vẹn trên 50%.
-        if (piece != null && piece.item && inventory && live.data.health >= piece.maxHealth * 0.5f)
+        // Hoàn lại Item nếu công trình còn nguyên vẹn trên 50% (Free Build không hoàn để tránh nhân đồ).
+        if (!freeBuild && piece != null && piece.item && inventory && live.data.health >= piece.maxHealth * 0.5f)
         {
             if (inventory.TryAddItemServer(piece.item.ItemId, 1) <= 0)
             {

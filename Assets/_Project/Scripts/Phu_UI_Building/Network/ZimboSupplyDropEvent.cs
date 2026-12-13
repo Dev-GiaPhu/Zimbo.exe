@@ -67,6 +67,19 @@ public sealed class ZimboSupplyDropEvent : MonoBehaviour
         TryDrop();
     }
 
+    /// <summary>Admin: thả hàng tiếp tế ngay lập tức (Server).</summary>
+    public static bool AdminDropNow()
+    {
+        NetworkManager network = NetworkManager.Singleton;
+        ZimboSupplyDropEvent drop = FindFirstObjectByType<ZimboSupplyDropEvent>();
+
+        if (!drop || !network || !network.IsServer)
+            return false;
+
+        drop.TryDrop();
+        return true;
+    }
+
     private void TryDrop()
     {
         ZimboOnlineWorldItemStore store = ZimboOnlineWorldItemStore.Instance;

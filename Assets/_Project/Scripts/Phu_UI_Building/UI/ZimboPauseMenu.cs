@@ -467,7 +467,8 @@ public sealed class ZimboPauseMenu : MonoBehaviour
             return false;
 
         // Esc đang dùng để hủy gõ chat / đóng máy bán hàng.
-        if (ZimboChatUI.BlocksPause || ZimboVendingMachineUI.BlocksPause || ZimboFlagNameDialog.BlocksPause)
+        if (ZimboChatUI.BlocksPause || ZimboVendingMachineUI.BlocksPause || ZimboFlagNameDialog.BlocksPause ||
+            ZimboAdminPanel.BlocksPause)
             return false;
 
         return !inventoryUI ||

@@ -479,6 +479,48 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         XpGainedRpc(amount);
     }
 
+    /// <summary>Admin: tặng số lượt chọn thẻ nâng cấp.</summary>
+    public bool AdminAddPendingCardsServer(int count)
+    {
+        if (!IsServer || !loaded || count <= 0)
+            return false;
+
+        syncedPending.Value = Mathf.Clamp(syncedPending.Value + count, 0, 999);
+
+        if (syncedOffer.Value.IsEmpty)
+            RollOfferServer();
+
+        WriteStatsServer();
+        CardFoundRpc();
+        return true;
+    }
+
+    /// <summary>Admin: đặt cấp độ. Lên cấp được cộng lượt chọn thẻ tương ứng.</summary>
+    public bool AdminSetLevelServer(int level)
+    {
+        if (!IsServer || !loaded)
+            return false;
+
+        level = Mathf.Clamp(level, 1, maxLevel);
+        int gained = level - syncedLevel.Value;
+
+        syncedLevel.Value = level;
+        syncedXp.Value = 0;
+
+        if (gained > 0)
+        {
+            syncedPending.Value += gained;
+
+            if (syncedOffer.Value.IsEmpty)
+                RollOfferServer();
+        }
+
+        WriteStatsServer();
+        return true;
+    }
+
+    public int MaxLevel => maxLevel;
+
     /// <summary>Server: nhặt thẻ hiếm ngoài World.</summary>
     public void AddPendingCardServer()
     {
