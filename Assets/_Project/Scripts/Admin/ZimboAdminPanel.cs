@@ -10,7 +10,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 /// <summary>
-/// Bảng Admin / Sáng tạo (phím F7 hoặc lệnh /admin).
+/// Bảng Admin / Sáng tạo (phím F2 hoặc lệnh /admin).
 ///
 /// Tự dựng giao diện bằng code (không cần sửa Scene / Prefab).
 /// Mọi nút đều gửi lệnh chat của ZimboAdmin, nên Server vẫn là nơi
@@ -26,7 +26,7 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class ZimboAdminPanel : MonoBehaviour
 {
-    public const Key ToggleKey = Key.F7;
+    public const Key ToggleKey = Key.F2;
 
     private static ZimboAdminPanel instance;
 
@@ -393,7 +393,7 @@ public sealed class ZimboAdminPanel : MonoBehaviour
         Text(header, "ADMIN / CREATIVE", 26, ActiveColor, 360f);
         headerInfo = Text(header, string.Empty, 18, MutedColor, -1f);
         headerInfo.alignment = TextAlignmentOptions.MidlineRight;
-        Button(header, "X  [F7]", () => SetOpen(false), DangerColor, 120f);
+        Button(header, "X  [F2]", () => SetOpen(false), DangerColor, 120f);
 
         // Tab
         tabBar = Row(panel, 40f);

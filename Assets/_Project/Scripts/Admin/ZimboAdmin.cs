@@ -23,7 +23,7 @@ public enum ZimboAdminFlags : byte
 /// Chế độ Admin / Sáng tạo (Server quyết định).
 ///
 /// - Lệnh chat bắt đầu bằng "/" (ví dụ /give, /time, /weather, /spawn, /tp...).
-///   Gõ /help để xem danh sách. Bảng Admin (F7 hoặc /admin) gửi cùng các lệnh này.
+///   Gõ /help để xem danh sách. Bảng Admin (F2 hoặc /admin) gửi cùng các lệnh này.
 /// - Chỉ Host luôn có quyền Admin; Host cấp quyền cho người khác bằng /op tên.
 ///   Quyền và các thiết lập Admin chỉ giữ trong phiên chơi hiện tại.
 /// - Creative = God (không mất máu, không đói/khát) + Vô hạn đạn + Xây tự do.
@@ -696,7 +696,7 @@ public sealed class ZimboAdmin : MonoBehaviour
         Add("op", "<player>", "Give admin rights (host only).", CmdOp);
         Add("deop", "<player|all>", "Remove admin rights (host only).", CmdDeop, false, "unop");
         Add("admins", "", "List admins and active modes.", CmdAdmins, true, "who", "players");
-        Add("admin", "", "Open the admin panel (F7).", (s, a) => "Admin panel: press F7.", true, "panel");
+        Add("admin", "", "Open the admin panel (F2).", (s, a) => "Admin panel: press F2.", true, "panel");
     }
 
     // ==================================================
@@ -1006,7 +1006,7 @@ public sealed class ZimboAdmin : MonoBehaviour
         }
 
         bool admin = IsAdmin(sender);
-        StringBuilder builder = new StringBuilder(admin ? "Admin commands (F7 opens the panel):" : "Commands:");
+        StringBuilder builder = new StringBuilder(admin ? "Admin commands (F2 opens the panel):" : "Commands:");
 
         foreach (Command command in commands)
         {
@@ -1731,7 +1731,7 @@ public sealed class ZimboAdmin : MonoBehaviour
             serverFlags[id] = FlagsOf(id) | ZimboAdminFlags.Admin;
 
             if (id != sender)
-                Reply(id, ZimboOnlineChat.NameOf(sender) + " made you an admin. Press F7 or type /help.", true);
+                Reply(id, ZimboOnlineChat.NameOf(sender) + " made you an admin. Press F2 or type /help.", true);
         }
 
         MarkDirty();
