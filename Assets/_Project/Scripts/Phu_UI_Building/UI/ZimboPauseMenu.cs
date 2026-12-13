@@ -390,8 +390,10 @@ public sealed class ZimboPauseMenu : MonoBehaviour
             sawInGame ? "Disconnected" : "Connection Failed",
             sawInGame
                 ? "You were disconnected from the world."
-                : "Could not reach the world. The host may have closed it, " +
-                  "or the code / address is wrong."
+                : "Could not join the world. The host may have closed it, " +
+                  "the code / address is wrong, or the host is on a " +
+                  "different game version (you have v" + Application.version +
+                  "; everyone must use the same version)."
         );
     }
 

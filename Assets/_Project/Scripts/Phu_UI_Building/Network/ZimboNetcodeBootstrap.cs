@@ -259,6 +259,46 @@ public sealed partial class ZimboNetcodeBootstrap : MonoBehaviour
         profileInput = clientTestProfile;
 
         worldIdInput = serverWorldId ?? string.Empty;
+
+        ApplyProtocolVersion();
+    }
+
+    // ==================================================
+    // PHIÊN BẢN GIAO THỨC MẠNG
+    // ==================================================
+
+    /// <summary>
+    /// Phiên bản giao thức mạng lấy từ Player Settings > Version
+    /// (Semantic Versioning): MAJOR * 100 + MINOR.
+    /// Bản vá (PATCH) cùng MAJOR.MINOR vẫn chơi chung được;
+    /// khác MAJOR hoặc MINOR thì NGO từ chối kết nối vì
+    /// ProtocolVersion nằm trong mã băm NetworkConfig.
+    /// Bản 1.0.x dùng giá trị mặc định 0 nên cũng bị chặn.
+    /// </summary>
+    public static ushort NetworkProtocolVersion
+    {
+        get
+        {
+            string[] parts = (Application.version ?? string.Empty).Split('.');
+
+            int major = parts.Length > 0 && int.TryParse(parts[0], out int m) ? m : 0;
+            int minor = parts.Length > 1 && int.TryParse(parts[1], out int n) ? n : 0;
+
+            return (ushort)Mathf.Clamp(major * 100 + minor, 0, ushort.MaxValue);
+        }
+    }
+
+    private void ApplyProtocolVersion()
+    {
+        if (!networkManager || networkManager.NetworkConfig == null)
+            return;
+
+        // Chỉ đổi khi chưa kết nối: mã băm cấu hình được NGO
+        // tính và lưu lại ở lần kết nối đầu tiên.
+        if (networkManager.IsListening)
+            return;
+
+        networkManager.NetworkConfig.ProtocolVersion = NetworkProtocolVersion;
     }
 
     private void OnEnable()
@@ -506,6 +546,8 @@ public sealed partial class ZimboNetcodeBootstrap : MonoBehaviour
 
             return false;
         }
+
+        ApplyProtocolVersion();
 
         return true;
     }
