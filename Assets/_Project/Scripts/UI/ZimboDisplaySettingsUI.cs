@@ -15,7 +15,8 @@ public sealed class ZimboDisplaySettingsUI : MonoBehaviour, IPointerClickHandler
 {
     public enum Option
     {
-        FrameRate
+        FrameRate,
+        Graphics
     }
 
     private const string AudioRowName = "Row_Audio";
@@ -215,6 +216,14 @@ public sealed class ZimboDisplaySettingsUI : MonoBehaviour, IPointerClickHandler
     {
         switch (option)
         {
+            case Option.Graphics:
+            {
+                int count = ZimboDisplaySettings.GraphicsLevelCount;
+                int next = ((int)ZimboDisplaySettings.CurrentGraphicsLevel + direction + count) % count;
+                ZimboDisplaySettings.CurrentGraphicsLevel = (ZimboDisplaySettings.GraphicsLevel)next;
+                break;
+            }
+
             default:
             {
                 int count = ZimboDisplaySettings.FrameModeCount;
@@ -234,6 +243,9 @@ public sealed class ZimboDisplaySettingsUI : MonoBehaviour, IPointerClickHandler
         {
             switch (option)
             {
+                case Option.Graphics:
+                    return "Graphics: " + ZimboDisplaySettings.GraphicsLevelLabel(ZimboDisplaySettings.CurrentGraphicsLevel);
+
                 default:
                     return "FPS: " + ZimboDisplaySettings.FrameModeLabel(ZimboDisplaySettings.CurrentFrameMode);
             }
