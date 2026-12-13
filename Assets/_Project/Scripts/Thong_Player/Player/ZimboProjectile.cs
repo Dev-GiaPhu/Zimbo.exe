@@ -435,9 +435,10 @@ public class ZimboProjectile : MonoBehaviour
             // không thay đổi Damage của Projectile.
             if (spawnImpactEffect)
             {
+                // Trúng Player khác (PvP bật) dùng hiệu ứng máu như Zimbo.
                 ZimboImpactEffects.PlayImpact(
                     hit,
-                    health != null
+                    health != null || playerHealth != null
                 );
             }
 
@@ -450,9 +451,15 @@ public class ZimboProjectile : MonoBehaviour
                     impactDeathVariant
                 );
             }
-            else if (playerHealth && ZimboOnlinePlayerBuilder.FriendlyFireEnabled)
+            else if (playerHealth)
             {
-                playerHealth.TakeServerDamage(DamageAtDistance());
+                // PlayImpact đã phát tiếng Hit trên Server.
+                playerHealth.TakePvpDamageServer(
+                    DamageAtDistance(),
+                    hit.point,
+                    ShooterClientId(),
+                    spawnImpactEffect == false
+                );
             }
             else
             {
@@ -540,6 +547,11 @@ public class ZimboProjectile : MonoBehaviour
 
             // Không bắn trúng chính Player.
             if (IsFromShooter(collider))
+                continue;
+
+            // PvP tắt: đạn bay xuyên qua Player khác.
+            if (!ZimboOnlinePlayerBuilder.FriendlyFireEnabled &&
+                collider.GetComponentInParent<ZimboOnlinePlayerHealth>())
                 continue;
 
             // Trigger được đánh dấu là bụi cỏ
@@ -672,6 +684,16 @@ public class ZimboProjectile : MonoBehaviour
     {
         return shooterRoot &&
             collider.transform.IsChildOf(shooterRoot);
+    }
+
+    /// <summary>ClientId của Player bắn (chỉ dùng cho log PvP).</summary>
+    private ulong ShooterClientId()
+    {
+        Unity.Netcode.NetworkObject shooter = shooterRoot
+            ? shooterRoot.GetComponent<Unity.Netcode.NetworkObject>()
+            : null;
+
+        return shooter ? shooter.OwnerClientId : ulong.MaxValue;
     }
 
     /// <summary>

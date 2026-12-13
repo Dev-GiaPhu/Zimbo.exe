@@ -1154,7 +1154,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                     continue;
                 }
 
-                teammate.TakeServerDamage(weapon.meleeDamage * DamageMultiplier);
+                teammate.TakePvpDamageServer(
+                    weapon.meleeDamage * DamageMultiplier,
+                    teammate.transform.position + Vector3.up * 0.5f,
+                    OwnerClientId
+                );
                 continue;
             }
 

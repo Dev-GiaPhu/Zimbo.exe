@@ -456,6 +456,65 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
         );
     }
 
+    // Log tạm để kiểm tra PvP (client đánh host). Tắt khi đã ổn.
+    private static readonly bool LogPvpHits = true;
+
+    /// <summary>
+    /// Server: sát thương PvP (súng hoặc cận chiến của Player khác).
+    /// Nháy trắng và số sát thương đã có sẵn qua OnHealthReplicated;
+    /// hàm này bổ sung tiếng Hit trên mọi máy, giống khi đánh Zimbo.
+    /// playHitSound = false khi nơi gọi đã tự phát tiếng Hit trên Server.
+    /// </summary>
+    public bool TakePvpDamageServer(
+        float amount,
+        Vector3 hitPoint,
+        ulong attackerClientId,
+        bool playHitSound = true)
+    {
+        float before = playerHealth ? playerHealth.CurrentHealth : 0f;
+
+        if (!TakeServerDamage(amount))
+        {
+            if (LogPvpHits)
+            {
+                Debug.Log(
+                    "[Zimbo PvP] Bỏ qua: client " + attackerClientId +
+                    " -> client " + OwnerClientId +
+                    " | IsServer=" + IsServer +
+                    " IsSpawned=" + IsSpawned +
+                    " Init=" + (playerHealth && playerHealth.IsInitialized) +
+                    " Dead=" + (playerHealth && playerHealth.IsDead) +
+                    " Damage=" + amount,
+                    this
+                );
+            }
+
+            return false;
+        }
+
+        if (LogPvpHits)
+        {
+            Debug.Log(
+                "[Zimbo PvP] Trúng: client " + attackerClientId +
+                " -> client " + OwnerClientId +
+                " | -" + (before - playerHealth.CurrentHealth) + " HP",
+                this
+            );
+        }
+
+        if (playHitSound && IsClient)
+            ZimboSfx.Play(ZimboSfx.Kind.Hit, hitPoint);
+
+        PvpHitSoundClientRpc(hitPoint);
+        return true;
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void PvpHitSoundClientRpc(Vector3 hitPoint)
+    {
+        ZimboSfx.Play(ZimboSfx.Kind.Hit, hitPoint);
+    }
+
     /// <summary>
     /// Server hồi phục HP cho Player.
     /// Không hồi sinh Player đã chết.
