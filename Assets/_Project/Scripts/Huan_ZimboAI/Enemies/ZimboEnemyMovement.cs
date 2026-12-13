@@ -715,7 +715,7 @@ public class ZimboEnemyMovement : MonoBehaviour
             if (!ZimboOnlinePlayerRegistry.TryGetServerPlayer(
                 target,
                 out ZimboOnlinePlayerRegistry.PlayerEntry onlinePlayer) ||
-                !onlinePlayer.IsValid)
+                !onlinePlayer.IsZimboTargetable)
             {
                 return false;
             }
@@ -1319,7 +1319,7 @@ public class ZimboEnemyMovement : MonoBehaviour
             if (!ZimboOnlinePlayerRegistry.TryGetServerPlayer(
                 player.transform,
                 out ZimboOnlinePlayerRegistry.PlayerEntry onlinePlayer) ||
-                !onlinePlayer.IsValid)
+                !onlinePlayer.IsZimboTargetable)
             {
                 return false;
             }
@@ -1370,7 +1370,7 @@ public class ZimboEnemyMovement : MonoBehaviour
             ZimboOnlinePlayerRegistry.TryGetServerPlayer(
                 signal.sender.Target,
                 out ZimboOnlinePlayerRegistry.PlayerEntry alertedPlayer) &&
-            alertedPlayer.IsValid)
+            alertedPlayer.IsZimboTargetable)
         {
             AssignOnlineTarget(alertedPlayer);
             lastPlayerCueTime = Time.time;
@@ -1866,7 +1866,7 @@ public class ZimboEnemyMovement : MonoBehaviour
             break;
         }
 
-        bool currentTargetValid = hasCurrentPlayer && currentPlayer.IsValid;
+        bool currentTargetValid = hasCurrentPlayer && currentPlayer.IsZimboTargetable;
 
         if (currentTargetValid)
         {
@@ -1885,7 +1885,7 @@ public class ZimboEnemyMovement : MonoBehaviour
         for (int i = 0; i < onlinePlayerBuffer.Count; i++)
         {
             ZimboOnlinePlayerRegistry.PlayerEntry candidate = onlinePlayerBuffer[i];
-            if (!candidate.IsValid)
+            if (!candidate.IsZimboTargetable)
                 continue;
 
             Transform candidateTransform = candidate.Transform;
@@ -1938,7 +1938,7 @@ public class ZimboEnemyMovement : MonoBehaviour
     private void AssignOnlineTarget(
         ZimboOnlinePlayerRegistry.PlayerEntry player)
     {
-        if (!player.IsValid || !player.Transform)
+        if (!player.IsZimboTargetable || !player.Transform)
             return;
 
         Transform nextTarget = player.Transform;

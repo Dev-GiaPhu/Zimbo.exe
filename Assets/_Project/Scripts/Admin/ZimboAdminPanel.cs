@@ -446,7 +446,8 @@ public sealed class ZimboAdminPanel : MonoBehaviour
         ModeButton(modes, "Infinite ammo", "ammo", ZimboAdminFlags.InfiniteAmmo);
         ModeButton(modes, "Free build", "freebuild", ZimboAdminFlags.FreeBuild);
         ModeButton(modes, "Creative (all)", "creative", ZimboAdminFlags.Creative);
-        Text(page, "God: no damage, no hunger/thirst.  Free build: place builds anywhere without items (press B).  Highlighted = active on you.", 16, MutedColor, -1f);
+        ModeButton(modes, "Zimbo ignore me", "notarget", ZimboAdminFlags.NoTarget);
+        Text(page, "God: no damage, no hunger/thirst.  Free build: place anywhere without items (B).  Zimbo ignore: Zimbo do not chase or attack.  Highlighted = active on you.", 16, MutedColor, -1f);
 
         Section(page, "Health");
         RectTransform health = Row(page, 46f);
@@ -518,21 +519,22 @@ public sealed class ZimboAdminPanel : MonoBehaviour
             RectTransform row = Row(playerList, 44f);
             row.gameObject.AddComponent<Image>().color = SectionColor;
             row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(8, 8, 3, 3);
-            TMP_Text name = Text(row, "#" + id + "  " + Escape(ZimboOnlineChat.NameOf(id)) + (token == "me" ? "  (you)" : string.Empty), 20, ZimboChatUI.NameColor(id), 260f);
+            TMP_Text name = Text(row, "#" + id + "  " + Escape(ZimboOnlineChat.NameOf(id)) + (token == "me" ? "  (you)" : string.Empty), 20, ZimboChatUI.NameColor(id), 150f);
             name.overflowMode = TextOverflowModes.Ellipsis;
 
             if (token != "me")
             {
-                Button(row, "Go to", () => Run("tp " + token), ButtonColor, 90f);
-                Button(row, "Bring", () => Run("bring " + token), ButtonColor, 90f);
+                Button(row, "Go to", () => Run("tp " + token), ButtonColor, 80f);
+                Button(row, "Bring", () => Run("bring " + token), ButtonColor, 80f);
             }
 
-            Button(row, "Heal", () => Run("heal " + token), ButtonColor, 80f);
+            Button(row, "Heal", () => Run("heal " + token), ButtonColor, 70f);
             Button(row, "God", () => Run("god " + token), ButtonColor, 70f);
             Button(row, "Ammo", () => Run("ammo " + token), ButtonColor, 80f);
             Button(row, "Build", () => Run("freebuild " + token), ButtonColor, 80f);
+            Button(row, "Ignore", () => Run("notarget " + token), ButtonColor, 80f);
             Button(row, "+Card", () => Run("cards 1 " + token), ButtonColor, 80f);
-            Button(row, "+Lvl", () => Run("xp 1000 " + token), ButtonColor, 70f);
+            Button(row, "+Lvl", () => Run("xp 1000 " + token), ButtonColor, 60f);
 
             if (token != "me")
             {
@@ -546,7 +548,7 @@ public sealed class ZimboAdminPanel : MonoBehaviour
                 target = token;
                 rosterSignature = null;
                 ShowTab("Items");
-            }, ButtonColor, 80f);
+            }, ButtonColor, 70f);
         }
     }
 

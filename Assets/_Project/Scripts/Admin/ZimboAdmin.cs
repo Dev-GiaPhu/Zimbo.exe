@@ -15,6 +15,7 @@ public enum ZimboAdminFlags : byte
     God = 2,
     InfiniteAmmo = 4,
     FreeBuild = 8,
+    NoTarget = 16,
     Creative = God | InfiniteAmmo | FreeBuild
 }
 
@@ -56,6 +57,7 @@ public sealed class ZimboAdmin : MonoBehaviour
     public static bool LocalGod => (LocalFlags & ZimboAdminFlags.God) != 0;
     public static bool LocalInfiniteAmmo => (LocalFlags & ZimboAdminFlags.InfiniteAmmo) != 0;
     public static bool LocalFreeBuild => (LocalFlags & ZimboAdminFlags.FreeBuild) != 0;
+    public static bool LocalNoTarget => (LocalFlags & ZimboAdminFlags.NoTarget) != 0;
 
     /// <summary>Client: trạng thái Admin vừa đổi.</summary>
     public static event Action StateChanged;
@@ -207,6 +209,12 @@ public sealed class ZimboAdmin : MonoBehaviour
     public static bool HasFreeBuild(ulong clientId)
     {
         return ServerActive && (FlagsOf(clientId) & ZimboAdminFlags.FreeBuild) != 0;
+    }
+
+    /// <summary>Server: Zimbo bỏ qua Player này (không phát hiện, không đuổi, không đánh).</summary>
+    public static bool IsIgnoredByZimbo(ulong clientId)
+    {
+        return serverFlags.Count > 0 && ServerActive && (FlagsOf(clientId) & ZimboAdminFlags.NoTarget) != 0;
     }
 
     /// <summary>Server: chặn sát thương lên Player đang bật God.</summary>
@@ -664,6 +672,7 @@ public sealed class ZimboAdmin : MonoBehaviour
         Add("god", "[on|off] [player|all]", "No damage, no hunger/thirst.", (s, a) => CmdToggle(s, a, ZimboAdminFlags.God, "God mode"));
         Add("ammo", "[on|off] [player|all]", "Infinite ammo.", (s, a) => CmdToggle(s, a, ZimboAdminFlags.InfiniteAmmo, "Infinite ammo"), false, "infammo");
         Add("freebuild", "[on|off] [player|all]", "Build anywhere without using items.", (s, a) => CmdToggle(s, a, ZimboAdminFlags.FreeBuild, "Free build"), false, "build");
+        Add("notarget", "[on|off] [player|all]", "Zimbo ignore the player (no chasing, no attacks).", (s, a) => CmdToggle(s, a, ZimboAdminFlags.NoTarget, "No target"), false, "ignore", "invisible");
         Add("creative", "[on|off] [player|all]", "God + infinite ammo + free build.", (s, a) => CmdToggle(s, a, ZimboAdminFlags.Creative, "Creative mode"), false, "gm");
         Add("xp", "<amount> [player|all]", "Give XP.", CmdXp);
         Add("level", "<level> [player|all]", "Set level (level-ups grant card picks).", CmdLevel, false, "lvl");
@@ -684,8 +693,8 @@ public sealed class ZimboAdmin : MonoBehaviour
         Add("announce", "<text>", "Send an announcement to everyone.", CmdAnnounce, false, "say", "broadcast");
 
         // Quyền
-        Add("op", "<player>", "Give admin rights.", CmdOp);
-        Add("deop", "<player>", "Remove admin rights.", CmdDeop);
+        Add("op", "<player>", "Give admin rights (host only).", CmdOp);
+        Add("deop", "<player|all>", "Remove admin rights (host only).", CmdDeop, false, "unop");
         Add("admins", "", "List admins and active modes.", CmdAdmins, true, "who", "players");
         Add("admin", "", "Open the admin panel (F7).", (s, a) => "Admin panel: press F7.", true, "panel");
     }
@@ -1703,8 +1712,18 @@ public sealed class ZimboAdmin : MonoBehaviour
         return null;
     }
 
+    /// <summary>Chỉ Host được cấp / gỡ quyền Admin.</summary>
+    private static void RequireHost(ulong sender)
+    {
+        NetworkManager network = Network;
+
+        if (!network || !network.IsHost || sender != network.LocalClientId)
+            throw new CommandError("Only the host can give or remove admin rights");
+    }
+
     private string CmdOp(ulong sender, List<string> args)
     {
+        RequireHost(sender);
         List<ulong> targets = ResolvePlayers(sender, Arg(args, 0) ?? throw new CommandError("Missing player"));
 
         foreach (ulong id in targets)
@@ -1721,6 +1740,7 @@ public sealed class ZimboAdmin : MonoBehaviour
 
     private string CmdDeop(ulong sender, List<string> args)
     {
+        RequireHost(sender);
         List<ulong> targets = ResolvePlayers(sender, Arg(args, 0) ?? throw new CommandError("Missing player"));
         NetworkManager network = Network;
 
@@ -1760,6 +1780,9 @@ public sealed class ZimboAdmin : MonoBehaviour
 
             if ((flags & ZimboAdminFlags.FreeBuild) != 0)
                 builder.Append(" build");
+
+            if ((flags & ZimboAdminFlags.NoTarget) != 0)
+                builder.Append(" notarget");
         }
 
         return builder.ToString();
