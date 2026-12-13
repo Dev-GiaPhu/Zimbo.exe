@@ -1091,6 +1091,9 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     // SÁT THƯƠNG CẬN CHIẾN
     // ==================================================
 
+    private readonly List<ZimboOnlinePlayerHealth> pvpTargets =
+        new List<ZimboOnlinePlayerHealth>();
+
     private void ApplyServerMelee(
         WeaponData weapon,
         Vector3 aim)
@@ -1115,8 +1118,6 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         HashSet<ZimboEnemyHealth> damaged =
             new HashSet<ZimboEnemyHealth>();
-        HashSet<ZimboOnlinePlayerHealth> damagedPlayers =
-            new HashSet<ZimboOnlinePlayerHealth>();
 
         float minimumDot = Mathf.Cos(
             Mathf.Clamp(
@@ -1133,34 +1134,6 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
             ZimboEnemyHealth enemy =
                 hit.GetComponentInParent<ZimboEnemyHealth>();
-
-            if (!enemy)
-            {
-                ZimboOnlinePlayerHealth teammate =
-                    hit.GetComponentInParent<ZimboOnlinePlayerHealth>();
-                if (!teammate ||
-                    teammate.OwnerClientId == OwnerClientId ||
-                    teammate.IsDead ||
-                    !ZimboOnlinePlayerBuilder.FriendlyFireEnabled)
-                    continue;
-
-                Vector3 playerTowards = teammate.transform.position - origin;
-                playerTowards.y = 0f;
-                if (playerTowards.sqrMagnitude < 0.0001f ||
-                    playerTowards.sqrMagnitude > range * range ||
-                    Vector3.Dot(aim, playerTowards.normalized) < minimumDot ||
-                    !damagedPlayers.Add(teammate))
-                {
-                    continue;
-                }
-
-                teammate.TakePvpDamageServer(
-                    weapon.meleeDamage * DamageMultiplier,
-                    teammate.transform.position + Vector3.up * 0.5f,
-                    OwnerClientId
-                );
-                continue;
-            }
 
             if (!enemy ||
                 enemy.IsDead ||
@@ -1190,6 +1163,30 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 direction,
                 weapon.knockbackForce,
                 weapon.ResolveDeathVariant()
+            );
+        }
+
+        // PvP (Friendly Fire bật): Player khác trong tầm và góc đánh.
+        ZimboOnlinePlayerHealth.CopyPvpTargets(pvpTargets, OwnerClientId);
+
+        foreach (ZimboOnlinePlayerHealth target in pvpTargets)
+        {
+            Vector3 toTarget = target.transform.position - origin;
+            toTarget.y = 0f;
+
+            float reach = range + ZimboOnlinePlayerHealth.PvpBodyRadius;
+
+            if (toTarget.sqrMagnitude > reach * reach ||
+                (toTarget.sqrMagnitude > 0.0001f &&
+                 Vector3.Dot(aim, toTarget.normalized) < minimumDot))
+            {
+                continue;
+            }
+
+            target.TakePvpDamageServer(
+                weapon.meleeDamage * DamageMultiplier,
+                target.transform.position + Vector3.up * 0.5f,
+                OwnerClientId
             );
         }
 

@@ -58,6 +58,7 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
             return false;
 
         host.hostFriendlyFire.Value = enabled;
+        Debug.Log("[Zimbo PvP] Friendly Fire = " + (enabled ? "ON" : "OFF"));
         return true;
     }
 

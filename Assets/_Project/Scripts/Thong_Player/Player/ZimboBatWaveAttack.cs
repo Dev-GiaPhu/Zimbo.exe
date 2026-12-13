@@ -1903,6 +1903,87 @@ public class ZimboBatWaveAttack : MonoBehaviour
                 );
             }
         }
+
+        if (enableWaveDamage)
+        {
+            ScanWavePlayerHits(
+                wave,
+                near,
+                far,
+                startRadius,
+                endRadius,
+                fullCircle,
+                minDot
+            );
+        }
+    }
+
+    private readonly List<ZimboOnlinePlayerHealth> pvpTargets =
+        new List<ZimboOnlinePlayerHealth>();
+
+    /// <summary>
+    /// PvP (Friendly Fire bật, chỉ Server): sóng đòn trúng Player khác
+    /// theo cùng vùng vòng cung với Zimbo. Lấy Player từ registry Server
+    /// nên không phụ thuộc Collider/Layer.
+    /// </summary>
+    private void ScanWavePlayerHits(
+        WaveState wave,
+        float near,
+        float far,
+        float startRadius,
+        float endRadius,
+        bool fullCircle,
+        float minDot)
+    {
+        if (!onlineWeaponCombat || !onlineWeaponCombat.IsServer)
+            return;
+
+        ZimboOnlinePlayerHealth.CopyPvpTargets(
+            pvpTargets,
+            onlineWeaponCombat.OwnerClientId
+        );
+
+        float body = ZimboOnlinePlayerHealth.PvpBodyRadius;
+
+        foreach (ZimboOnlinePlayerHealth target in pvpTargets)
+        {
+            int id = target.GetInstanceID();
+
+            if (wave.hitTargets.Contains(id))
+                continue;
+
+            Vector3 toTarget = target.transform.position - wave.origin;
+            toTarget.y = 0f;
+
+            float distance = toTarget.magnitude;
+
+            if (distance < near - body ||
+                distance > far + body ||
+                distance < startRadius - body ||
+                distance > endRadius + body)
+            {
+                continue;
+            }
+
+            Vector3 direction = distance > 0.000001f
+                ? toTarget / distance
+                : wave.direction;
+
+            if (!fullCircle &&
+                distance > body &&
+                Vector3.Dot(wave.direction, direction) < minDot)
+            {
+                continue;
+            }
+
+            wave.hitTargets.Add(id);
+
+            target.TakePvpDamageServer(
+                wave.weapon.meleeDamage * onlineWeaponCombat.DamageMultiplier,
+                target.transform.position + Vector3.up * 0.5f,
+                onlineWeaponCombat.OwnerClientId
+            );
+        }
     }
 
     // ========================================================

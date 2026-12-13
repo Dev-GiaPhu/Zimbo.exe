@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -513,6 +514,39 @@ public sealed class ZimboOnlinePlayerHealth : NetworkBehaviour
     private void PvpHitSoundClientRpc(Vector3 hitPoint)
     {
         ZimboSfx.Play(ZimboSfx.Kind.Hit, hitPoint);
+    }
+
+    /// <summary>Bán kính thân Player khi tính trúng PvP (CharacterController 0.4).</summary>
+    public const float PvpBodyRadius = 0.45f;
+
+    private static readonly List<ZimboOnlinePlayerRegistry.PlayerEntry> pvpEntries =
+        new List<ZimboOnlinePlayerRegistry.PlayerEntry>();
+
+    /// <summary>
+    /// Server + Friendly Fire bật: các Player còn sống, khác người tấn công.
+    /// Lấy từ registry của Server (giống Zimbo chọn mục tiêu), không dựa vào
+    /// Collider hay Layer nên không bị lệch độ cao đạn/sóng.
+    /// Client hoặc Friendly Fire tắt: danh sách rỗng.
+    /// </summary>
+    public static void CopyPvpTargets(
+        List<ZimboOnlinePlayerHealth> destination,
+        ulong attackerClientId)
+    {
+        destination.Clear();
+
+        if (!ZimboOnlinePlayerBuilder.FriendlyFireEnabled)
+            return;
+
+        ZimboOnlinePlayerRegistry.CopyServerPlayersTo(pvpEntries);
+
+        foreach (ZimboOnlinePlayerRegistry.PlayerEntry entry in pvpEntries)
+        {
+            if (entry.IsValid &&
+                entry.OnlineHealth.OwnerClientId != attackerClientId)
+            {
+                destination.Add(entry.OnlineHealth);
+            }
+        }
     }
 
     /// <summary>

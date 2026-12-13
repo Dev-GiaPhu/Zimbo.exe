@@ -409,6 +409,17 @@ public class ZimboProjectile : MonoBehaviour
         }
 
         // ----------------------------------
+        // BƯỚC 2B: PVP (FRIENDLY FIRE BẬT)
+        // ----------------------------------
+
+        if (TryHitPvpTarget(
+                hasSolidHit ? hit.distance : step))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        // ----------------------------------
         // BƯỚC 3: XỬ LÝ VA CHẠM
         // ----------------------------------
 
@@ -427,18 +438,14 @@ public class ZimboProjectile : MonoBehaviour
             ZimboEnemyHealth health =
                 hit.collider.GetComponentInParent<
                     ZimboEnemyHealth>();
-            ZimboOnlinePlayerHealth playerHealth = health
-                ? null
-                : hit.collider.GetComponentInParent<ZimboOnlinePlayerHealth>();
 
             // Hiệu ứng chỉ là hình ảnh,
             // không thay đổi Damage của Projectile.
             if (spawnImpactEffect)
             {
-                // Trúng Player khác (PvP bật) dùng hiệu ứng máu như Zimbo.
                 ZimboImpactEffects.PlayImpact(
                     hit,
-                    health != null || playerHealth != null
+                    health != null
                 );
             }
 
@@ -449,16 +456,6 @@ public class ZimboProjectile : MonoBehaviour
                     moveDirection,
                     impactKnockbackForce,
                     impactDeathVariant
-                );
-            }
-            else if (playerHealth)
-            {
-                // PlayImpact đã phát tiếng Hit trên Server.
-                playerHealth.TakePvpDamageServer(
-                    DamageAtDistance(),
-                    hit.point,
-                    ShooterClientId(),
-                    spawnImpactEffect == false
                 );
             }
             else
@@ -549,9 +546,9 @@ public class ZimboProjectile : MonoBehaviour
             if (IsFromShooter(collider))
                 continue;
 
-            // PvP tắt: đạn bay xuyên qua Player khác.
-            if (!ZimboOnlinePlayerBuilder.FriendlyFireEnabled &&
-                collider.GetComponentInParent<ZimboOnlinePlayerHealth>())
+            // Player khác không chặn đạn: trúng PvP được tính riêng
+            // ở TryHitPvpTarget (chỉ khi Friendly Fire bật).
+            if (collider.GetComponentInParent<ZimboOnlinePlayerHealth>())
                 continue;
 
             // Trigger được đánh dấu là bụi cỏ
@@ -686,14 +683,78 @@ public class ZimboProjectile : MonoBehaviour
             collider.transform.IsChildOf(shooterRoot);
     }
 
-    /// <summary>ClientId của Player bắn (chỉ dùng cho log PvP).</summary>
-    private ulong ShooterClientId()
+    private static readonly List<ZimboOnlinePlayerHealth> pvpTargets =
+        new List<ZimboOnlinePlayerHealth>();
+
+    /// <summary>
+    /// PvP (chỉ Server, Friendly Fire bật): đạn trúng Player khác nếu
+    /// đường bay trên mặt phẳng XZ đi qua thân Player, trước vật cản.
+    /// Không dùng Collider nên không lệch theo độ cao nòng súng.
+    /// </summary>
+    private bool TryHitPvpTarget(float distance)
     {
         Unity.Netcode.NetworkObject shooter = shooterRoot
             ? shooterRoot.GetComponent<Unity.Netcode.NetworkObject>()
             : null;
 
-        return shooter ? shooter.OwnerClientId : ulong.MaxValue;
+        if (!shooter || !shooter.IsSpawned)
+            return false;
+
+        ZimboOnlinePlayerHealth.CopyPvpTargets(
+            pvpTargets,
+            shooter.OwnerClientId
+        );
+
+        Vector2 origin = new Vector2(transform.position.x, transform.position.z);
+        Vector2 direction = new Vector2(moveDirection.x, moveDirection.z).normalized;
+        float radius = ZimboOnlinePlayerHealth.PvpBodyRadius + collisionRadius;
+
+        ZimboOnlinePlayerHealth best = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (ZimboOnlinePlayerHealth target in pvpTargets)
+        {
+            Vector2 center = new Vector2(
+                target.transform.position.x,
+                target.transform.position.z
+            );
+
+            Vector2 toCenter = center - origin;
+            float along = Vector2.Dot(toCenter, direction);
+            float side = Mathf.Abs(
+                direction.x * toCenter.y - direction.y * toCenter.x
+            );
+
+            if (side > radius)
+                continue;
+
+            float enter = along - Mathf.Sqrt(radius * radius - side * side);
+
+            // Đã đi qua Player này, hoặc chưa tới trong bước này.
+            if (along + radius < 0f || enter > distance)
+                continue;
+
+            enter = Mathf.Max(0f, enter);
+
+            if (enter < bestDistance)
+            {
+                bestDistance = enter;
+                best = target;
+            }
+        }
+
+        if (!best)
+            return false;
+
+        Vector3 point = transform.position + moveDirection * bestDistance;
+
+        best.TakePvpDamageServer(
+            DamageAtDistance(),
+            point,
+            shooter.OwnerClientId
+        );
+
+        return true;
     }
 
     /// <summary>
