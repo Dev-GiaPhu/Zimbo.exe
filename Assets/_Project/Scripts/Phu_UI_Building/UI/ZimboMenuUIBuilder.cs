@@ -65,6 +65,9 @@ public sealed class ZimboMenuUIBuilder
         CanvasScaler scaler = GetOrAdd<CanvasScaler>(root);
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = referenceResolution;
+        // Expand: khung tham chiếu 1920x1080 luôn nằm trọn trong màn hình ở mọi tỉ lệ
+        // (16:10, 4:3, ultrawide), nên nội dung sát mép không bị cắt.
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         scaler.matchWidthOrHeight = 0.5f;
         scaler.referencePixelsPerUnit = 100f;
 

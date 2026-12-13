@@ -447,7 +447,7 @@ public sealed class ZimboInventoryUIEditor : EditorWindow
             referenceResolution;
 
         scaler.screenMatchMode =
-            CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            CanvasScaler.ScreenMatchMode.Expand;
 
         scaler.matchWidthOrHeight = 0.5f;
 
