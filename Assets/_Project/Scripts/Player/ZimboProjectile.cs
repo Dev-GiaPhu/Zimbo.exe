@@ -172,6 +172,10 @@ public class ZimboProjectile : MonoBehaviour
     private readonly Collider[] grassBuffer =
         new Collider[96];
 
+    // Buffer dùng chung cho SphereCast vật cản thật.
+    private static readonly RaycastHit[] solidHitBuffer =
+        new RaycastHit[128];
+
     private Camera gameplayCamera;
 
     // Hướng bay trong thế giới XZ.
@@ -249,6 +253,31 @@ public class ZimboProjectile : MonoBehaviour
         impactDamage *= Mathf.Max(0f, multiplier);
     }
 
+    /// <summary>
+    /// Đưa viên đạn về trạng thái như vừa Instantiate từ prefab.
+    /// Gọi trước ConfigureWeaponImpact khi lấy đạn ra từ pool.
+    /// </summary>
+    public void ResetForReuse()
+    {
+        initialized = false;
+        traveledDistance = 0f;
+        impactDamage = damage;
+        impactKnockbackForce = 0f;
+        impactDeathVariant = ZimboDeathVariant.Auto;
+        pelletFalloff = false;
+        touchedGrass.Clear();
+
+        if (visualRoot)
+            visualRoot.localRotation = initialVisualLocalRotation;
+    }
+
+    /// <summary>Trả về pool (hoặc Destroy nếu không do pool tạo).</summary>
+    private void Despawn()
+    {
+        initialized = false;
+        ZimboObjectPool.Release(gameObject);
+    }
+
     private void ConfigureWeaponImpactCore(WeaponData weapon)
     {
         if (!weapon)
@@ -313,7 +342,7 @@ public class ZimboProjectile : MonoBehaviour
                 this
             );
 
-            Destroy(gameObject);
+            Despawn();
             return;
         }
 
@@ -323,7 +352,7 @@ public class ZimboProjectile : MonoBehaviour
 
         if (moveDirection.sqrMagnitude < 0.000001f)
         {
-            Destroy(gameObject);
+            Despawn();
             return;
         }
 
@@ -369,7 +398,7 @@ public class ZimboProjectile : MonoBehaviour
 
         if (remaining <= 0f)
         {
-            Destroy(gameObject);
+            Despawn();
             return;
         }
 
@@ -482,7 +511,7 @@ public class ZimboProjectile : MonoBehaviour
             }
 
             // Vật cản thật sẽ tiêu hủy viên đạn.
-            Destroy(gameObject);
+            Despawn();
             return;
         }
 
@@ -496,7 +525,7 @@ public class ZimboProjectile : MonoBehaviour
         UpdateVisualOrientation();
 
         if (traveledDistance >= maxDistance)
-            Destroy(gameObject);
+            Despawn();
     }
 
     // ==========================================
@@ -504,7 +533,7 @@ public class ZimboProjectile : MonoBehaviour
     // ==========================================
 
     /// <summary>
-    /// Dùng SphereCastAll tìm vật cản gần nhất.
+    /// Dùng SphereCast (NonAlloc) tìm vật cản gần nhất.
     ///
     /// Chỉ bỏ qua:
     /// - Collider thuộc Player bắn đạn.
@@ -519,10 +548,13 @@ public class ZimboProjectile : MonoBehaviour
     {
         closestHit = default;
 
-        RaycastHit[] hits = Physics.SphereCastAll(
+        // NonAlloc dùng chung một buffer tĩnh (Unity chạy trên main thread).
+        // Kết quả không được sắp xếp: vẫn chọn hit gần nhất như trước.
+        int count = Physics.SphereCastNonAlloc(
             transform.position,
             collisionRadius,
             moveDirection,
+            solidHitBuffer,
             distance,
             hitLayers,
             QueryTriggerInteraction.Collide
@@ -531,8 +563,9 @@ public class ZimboProjectile : MonoBehaviour
         bool found = false;
         float closestDistance = float.MaxValue;
 
-        foreach (RaycastHit hit in hits)
+        for (int i = 0; i < count; i++)
         {
+            RaycastHit hit = solidHitBuffer[i];
             Collider collider = hit.collider;
 
             if (!collider)

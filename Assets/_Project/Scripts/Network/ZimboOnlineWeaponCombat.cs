@@ -1363,12 +1363,16 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 );
 
             ZimboProjectile projectile =
-                Instantiate(
+                ZimboObjectPool.Get(
                     prefab,
+                    ServerProjectileVariant,
                     origin,
-                    Quaternion.identity
+                    Quaternion.identity,
+                    out _
                 );
 
+            projectile.enabled = true;
+            projectile.ResetForReuse();
             projectile.ConfigureWeaponImpact(weapon);
             projectile.ScaleDamage(DamageMultiplier);
 
@@ -1498,41 +1502,9 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                     random
                 );
 
-            ZimboProjectile cosmetic =
-                Instantiate(
-                    prefab,
-                    origin,
-                    Quaternion.identity
-                );
-
-            // Projectile Client chỉ dùng hiển thị.
-            foreach (ZimboProjectile script in
-                cosmetic.GetComponentsInChildren
-                    <ZimboProjectile>(true))
-            {
-                script.enabled = false;
-            }
-
-            foreach (Collider collider in
-                cosmetic.GetComponentsInChildren
-                    <Collider>(true))
-            {
-                collider.enabled = false;
-            }
-
-            foreach (Rigidbody body in
-                cosmetic.GetComponentsInChildren
-                    <Rigidbody>(true))
-            {
-                body.isKinematic = true;
-                body.detectCollisions = false;
-            }
-
-            ZimboOnlineCosmeticProjectile visual =
-                cosmetic.gameObject.AddComponent
-                    <ZimboOnlineCosmeticProjectile>();
-
-            visual.Initialize(
+            SpawnCosmeticBullet(
+                prefab,
+                origin,
                 direction,
                 projectileSpeed,
                 range
@@ -1540,12 +1512,22 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         }
     }
 
+    // Biến thể pool: đạn thật (Server) và đạn chỉ hiển thị dùng chung prefab
+    // nhưng không bao giờ lẫn vào nhau.
+    private const int ServerProjectileVariant = 0;
+    private const int CosmeticProjectileVariant = 1;
+
+    private static ZimboOnlineWeaponCombat sharedBulletSource;
+
     /// <summary>Prefab đạn AK của một Player bất kỳ (súng tự động dùng chung hình viên đạn).</summary>
     public static ZimboProjectile SharedBulletPrefab
     {
         get
         {
-            ZimboOnlineWeaponCombat any = FindAnyObjectByType<ZimboOnlineWeaponCombat>();
+            if (!sharedBulletSource)
+                sharedBulletSource = FindAnyObjectByType<ZimboOnlineWeaponCombat>();
+
+            ZimboOnlineWeaponCombat any = sharedBulletSource;
             return any ? (any.akProjectilePrefab ? any.akProjectilePrefab : any.pistolProjectilePrefab) : null;
         }
     }
@@ -1556,21 +1538,32 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         if (!prefab || direction.sqrMagnitude < 0.0001f)
             return;
 
-        ZimboProjectile cosmetic = Instantiate(prefab, origin, Quaternion.identity);
+        ZimboProjectile cosmetic = ZimboObjectPool.Get(
+            prefab, CosmeticProjectileVariant, origin, Quaternion.identity, out bool reused);
 
-        foreach (ZimboProjectile script in cosmetic.GetComponentsInChildren<ZimboProjectile>(true))
-            script.enabled = false;
+        ZimboOnlineCosmeticProjectile visual = reused
+            ? cosmetic.GetComponent<ZimboOnlineCosmeticProjectile>()
+            : null;
 
-        foreach (Collider collider in cosmetic.GetComponentsInChildren<Collider>(true))
-            collider.enabled = false;
-
-        foreach (Rigidbody body in cosmetic.GetComponentsInChildren<Rigidbody>(true))
+        // Bản tái sử dụng đã được tắt script/collider từ lần đầu.
+        if (!visual)
         {
-            body.isKinematic = true;
-            body.detectCollisions = false;
+            foreach (ZimboProjectile script in cosmetic.GetComponentsInChildren<ZimboProjectile>(true))
+                script.enabled = false;
+
+            foreach (Collider collider in cosmetic.GetComponentsInChildren<Collider>(true))
+                collider.enabled = false;
+
+            foreach (Rigidbody body in cosmetic.GetComponentsInChildren<Rigidbody>(true))
+            {
+                body.isKinematic = true;
+                body.detectCollisions = false;
+            }
+
+            visual = cosmetic.gameObject.AddComponent<ZimboOnlineCosmeticProjectile>();
         }
 
-        cosmetic.gameObject.AddComponent<ZimboOnlineCosmeticProjectile>().Initialize(direction.normalized, speed, range);
+        visual.Initialize(direction.normalized, speed, range);
     }
 
     private void SpawnClientMuzzleFlash(
@@ -1599,10 +1592,11 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             return;
 
         ZimboMuzzleFlash flash =
-            Instantiate(
+            ZimboObjectPool.GetChild(
                 prefab,
+                0,
                 muzzle,
-                false
+                out _
             );
 
         flash.Initialize(

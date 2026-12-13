@@ -101,7 +101,7 @@ public class ZimboMuzzleFlash : MonoBehaviour
     {
         if (!ValidateSetup())
         {
-            Destroy(gameObject);
+            ZimboObjectPool.Release(gameObject);
             return;
         }
 
@@ -155,7 +155,7 @@ public class ZimboMuzzleFlash : MonoBehaviour
     {
         if (!ValidateSetup())
         {
-            Destroy(gameObject);
+            ZimboObjectPool.Release(gameObject);
             return;
         }
 
@@ -254,7 +254,7 @@ public class ZimboMuzzleFlash : MonoBehaviour
         }
         else if (frameIndex >= frames.Length)
         {
-            Destroy(gameObject);
+            ZimboObjectPool.Release(gameObject);
             return;
         }
 

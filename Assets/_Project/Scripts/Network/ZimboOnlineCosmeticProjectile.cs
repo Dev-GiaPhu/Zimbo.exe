@@ -18,6 +18,7 @@ public sealed class ZimboOnlineCosmeticProjectile : MonoBehaviour
     private float speed;
     private float remainingRange;
     private bool initialized;
+    private bool visualCaptured;
 
     /// <summary>
     /// Khởi tạo đường bay chỉ dành cho hiển thị.
@@ -30,7 +31,7 @@ public sealed class ZimboOnlineCosmeticProjectile : MonoBehaviour
 
         if (direction.sqrMagnitude < 0.000001f)
         {
-            Destroy(gameObject);
+            ZimboObjectPool.Release(gameObject);
             return;
         }
 
@@ -38,10 +39,16 @@ public sealed class ZimboOnlineCosmeticProjectile : MonoBehaviour
         speed = Mathf.Max(0.1f, travelSpeed);
         remainingRange = Mathf.Max(0.1f, range);
 
-        SpriteRenderer renderer = GetComponentInChildren<SpriteRenderer>(true);
-        visualRoot = renderer ? renderer.transform : null;
-        initialLocalRotation = visualRoot
-            ? visualRoot.localRotation : Quaternion.identity;
+        // Chỉ chụp góc gốc lần đầu: khi tái dùng từ pool, visualRoot
+        // đã bị billboard xoay nên không được chụp lại.
+        if (!visualCaptured)
+        {
+            SpriteRenderer renderer = GetComponentInChildren<SpriteRenderer>(true);
+            visualRoot = renderer ? renderer.transform : null;
+            initialLocalRotation = visualRoot
+                ? visualRoot.localRotation : Quaternion.identity;
+            visualCaptured = true;
+        }
 
         gameplayCamera = Camera.main;
         initialized = true;
@@ -63,7 +70,7 @@ public sealed class ZimboOnlineCosmeticProjectile : MonoBehaviour
         }
 
         if (remainingRange <= 0.0001f)
-            Destroy(gameObject);
+            ZimboObjectPool.Release(gameObject);
     }
 
     private void LateUpdate()
