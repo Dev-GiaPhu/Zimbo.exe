@@ -129,6 +129,8 @@ public sealed class ZimboMainMenu : MonoBehaviour
 
     private void Awake()
     {
+        ZimboDisplaySettingsUI.EnsureButtons(gameObject);
+
         playButton.onClick.AddListener(() => ShowScreen(worldsScreen));
         multiplayerButton.onClick.AddListener(() => ShowScreen(multiplayerScreen));
         settingsButton.onClick.AddListener(() => ShowScreen(settingsScreen));

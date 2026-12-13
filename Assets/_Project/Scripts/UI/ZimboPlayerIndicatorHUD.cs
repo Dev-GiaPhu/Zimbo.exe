@@ -155,7 +155,9 @@ public sealed class ZimboPlayerIndicatorHUD : MonoBehaviour
             item.label.rectTransform.anchoredPosition = -direction * 46f;
         }
 
-        item.root.anchoredPosition = Vector2.Lerp(item.root.anchoredPosition, position, item.alpha < 0.05f ? 1f : 0.5f);
+        // 1 - e^(-41.6*dt) ~ Lerp 0.5 mỗi frame ở 60 FPS, độc lập frame rate.
+        item.root.anchoredPosition = Vector2.Lerp(item.root.anchoredPosition, position,
+            item.alpha < 0.05f ? 1f : 1f - Mathf.Exp(-41.6f * Time.unscaledDeltaTime));
 
         string meters = Mathf.RoundToInt(distance) + "m";
         item.label.text = showNames

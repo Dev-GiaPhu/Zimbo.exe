@@ -126,6 +126,7 @@ public sealed class ZimboPauseMenu : MonoBehaviour
 
     private void Awake()
     {
+        ZimboDisplaySettingsUI.EnsureButtons(gameObject, true);
         Initialize();
     }
 

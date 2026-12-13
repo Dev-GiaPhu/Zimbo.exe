@@ -935,11 +935,18 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
 
         ghost.SetActive(true);
         ghost.transform.SetPositionAndRotation(
-            Vector3.Lerp(ghost.transform.position, position, ghost.activeSelf ? 0.5f : 1f),
-            Quaternion.Slerp(ghost.transform.rotation, store.RotationOf(rotation), 0.4f));
+            Vector3.Lerp(ghost.transform.position, position, ghost.activeSelf ? FrameBlend(41.6f) : 1f),
+            Quaternion.Slerp(ghost.transform.rotation, store.RotationOf(rotation), FrameBlend(30.6f)));
 
         float pulse = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 6f);
         Color color = ghostValid ? validColor : invalidColor;
         ghostMaterial.SetColor("_BaseColor", new Color(color.r, color.g, color.b, color.a * pulse));
+    }
+
+    // Hệ số Lerp độc lập frame rate: 1 - e^(-k*dt).
+    // k = 41.6 ~ Lerp 0.5 mỗi frame ở 60 FPS, k = 30.6 ~ 0.4.
+    private static float FrameBlend(float sharpness)
+    {
+        return 1f - Mathf.Exp(-sharpness * Time.unscaledDeltaTime);
     }
 }

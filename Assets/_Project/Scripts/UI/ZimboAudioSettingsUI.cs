@@ -21,6 +21,8 @@ public sealed class ZimboAudioSettingsUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private Channel channel;
     [SerializeField] private Button button;
 
+    public Channel AudioChannel => channel;
+
     /// <summary>Gắn component trong lúc dựng prefab/Scene ở Editor.</summary>
     public static void Author(Button target, Channel targetChannel)
     {
