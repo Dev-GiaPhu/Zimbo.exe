@@ -44,7 +44,7 @@
 
 > **Zimbo.exe** là game sinh tồn Sandbox thế giới mở, nơi người chơi **ngắm bắn thủ công** chống lại Zimbo, **nhận XP và chọn thẻ nâng cấp**, khám phá, Loot, Crafting và xây dựng để **sống sót càng lâu càng tốt** trước nguy hiểm tăng theo ngày và các kỳ **Blood Moon**.
 
-Năm **2050**. Thế giới đã sụp đổ, thành phố bỏ hoang đầy **Zimbo** — những sinh vật biết **nhìn, nghe, báo động đồng loại và lùng sục** người sống sót. Không có màn kết thúc. Chỉ có bạn, đồng đội, và câu hỏi: *bạn trụ được bao nhiêu ngày?*
+Năm **2050**. Thế giới đã sụp đổ, thành phố bỏ hoang đầy **Zimbo** — những sinh vật biết **nhìn, nghe, báo động đồng loại và lùng sục** người sống sót - HOẶC TẤT CẢ CHỈ LÀ MỘT TRÌNH MÔ PHỎNG Ở TƯƠNG LẠI. Không có màn kết thúc. Chỉ có bạn, đồng đội, và câu hỏi: *bạn trụ được bao nhiêu ngày?*
 
 <table>
 <tr>
