@@ -57,11 +57,11 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
     [Tooltip("Số vật che tối đa xử lý cùng lúc.")]
     [SerializeField]
-    private int maxOccluders = 8;
+    private int maxOccluders = 12;
 
     [Tooltip("Số Renderer tối đa đang khoét cùng lúc.")]
     [SerializeField]
-    private int maxRenderers = 32;
+    private int maxRenderers = 48;
 
     [Tooltip("Chu kỳ dò vật che (giây).")]
     [SerializeField]
@@ -71,11 +71,14 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     {
         public Renderer renderer;
         public Material[] original;
-        public float fade;
-        public bool wanted;
         public bool hadBlock;
-        public float lastSeen;
+        public float lastNear;
     }
+
+    // Độ mở lỗ CHUNG cho mọi vật (0..1). Chỉ phụ thuộc việc người chơi có bị che
+    // hay không, không phụ thuộc vật lân cận nào vào / ra vùng dò.
+    private float openAmount;
+    private float lastBlocked = -100f;
 
     private readonly Dictionary<Renderer, Tracked> tracked = new Dictionary<Renderer, Tracked>();
     private readonly List<Renderer> removeBuffer = new List<Renderer>();
@@ -170,7 +173,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
             Shader.SetGlobalVector(FromId, from);
             Shader.SetGlobalVector(ToId, to);
-            Shader.SetGlobalVector(ParamsId, new Vector4(holeRadius, edgeSoftness, 0f, 0f));
+            Shader.SetGlobalVector(ParamsId, new Vector4(holeRadius, edgeSoftness, Mathf.SmoothStep(0f, 1f, openAmount), 0f));
 
             if (Time.unscaledTime >= nextProbe)
             {
@@ -178,15 +181,16 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 Probe(from, to, player);
             }
         }
-        else if (tracked.Count > 0)
+        else
         {
             wantedNow.Clear();
+            lastBlocked = -100f;
 
             foreach (Tracked t in tracked.Values)
-                t.wanted = false;
+                t.lastNear = -100f;
         }
 
-        Animate();
+        Animate(active);
     }
 
     // ==================================================
@@ -202,9 +206,11 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
         if (distance > 0.1f)
         {
+            // Quét rộng bằng cả bán kính lỗ: vật lân cận được đổi Material SẴN trước khi
+            // lọt vào vòng tròn, nên khi vào vòng nó bị khoét giống hệt vật che chính.
             int count = Physics.SphereCastNonAlloc(
                 from,
-                0.45f,
+                holeRadius + 0.6f,
                 direction.normalized,
                 hits,
                 distance,
@@ -293,52 +299,59 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 occluders++;
             }
 
-            ProbeSprites(from, direction, distance, player, side);
+            ProbeSprites(from, direction, distance, player, side, Mathf.Max(spriteSearchRadius, holeRadius + 0.6f));
         }
 
-        // Vật đã khoét: còn che khi tia dò trúng HOẶC khung bao (bounds) vẫn cắt
-        // đường nhìn. Khung bao ổn định hơn Collider (không bị hụt khi camera nằm
-        // trong MeshCollider / giữa các khe), nên lỗ mở một lần và giữ nguyên.
+        // wantedNow giờ gồm cả vật lân cận (trong bán kính lỗ). Chúng chỉ được đổi
+        // Material, KHÔNG quyết định độ mở lỗ. Lỗ mở khi có vật thật sự cắt đường
+        // nhìn (khung bao chạm tia camera -> người chơi).
         Ray sight = new Ray(from, direction.normalized);
+        float now = Time.unscaledTime;
+
+        foreach (Renderer renderer in wantedNow)
+        {
+            if (tracked.TryGetValue(renderer, out Tracked existing))
+            {
+                existing.lastNear = now;
+                continue;
+            }
+
+            Tracked t = Begin(renderer);
+
+            if (t != null)
+            {
+                t.lastNear = now;
+                tracked.Add(renderer, t);
+            }
+        }
 
         foreach (Tracked t in tracked.Values)
         {
             if (!t.renderer)
                 continue;
 
-            if (wantedNow.Contains(t.renderer) || StillBlocks(t.renderer, sight, distance))
-                t.lastSeen = Time.unscaledTime;
-
-            // Giữ thêm một khoảng để không bật/tắt liên tục (lỗ thu phóng).
-            t.wanted = Time.unscaledTime - t.lastSeen < holdTime;
-        }
-
-        foreach (Renderer renderer in wantedNow)
-        {
-            if (tracked.ContainsKey(renderer))
-                continue;
-
-            Tracked t = Begin(renderer);
-
-            if (t != null)
+            if (StillBlocks(t.renderer, sight, distance, 0.15f))
             {
-                t.wanted = true;
-                t.lastSeen = Time.unscaledTime;
-                tracked.Add(renderer, t);
+                lastBlocked = now;
+                t.lastNear = now;
+            }
+            else if (StillBlocks(t.renderer, sight, distance, holeRadius + 0.6f))
+            {
+                t.lastNear = now;
             }
         }
     }
 
     // Cây 2.5D: Collider chỉ ở gốc thân nên tia dò thường đi qua tán lá mà không
     // trúng. Quét Collider quanh đường nhìn rồi kiểm tra khung bao của Sprite.
-    private void ProbeSprites(Vector3 from, Vector3 direction, float distance, Transform player, Vector3 side)
+    private void ProbeSprites(Vector3 from, Vector3 direction, float distance, Transform player, Vector3 side, float searchRadius)
     {
         Vector3 dir = direction.normalized;
         Ray sight = new Ray(from, dir);
         int count = Physics.OverlapCapsuleNonAlloc(
             from + dir * 1f,
             from + dir * distance,
-            spriteSearchRadius,
+            searchRadius,
             overlapBuffer,
             Physics.DefaultRaycastLayers,
             QueryTriggerInteraction.Collide);
@@ -371,7 +384,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
                 if (!CoversPlayer(bounds, player.position.y, side))
                     continue;
 
-                bounds.Expand(new Vector3(0.1f, 0f, 0.6f));
+                bounds.Expand(new Vector3(2f * holeRadius, 0f, 2f * holeRadius));
 
                 if (bounds.IntersectRay(sight, out float hit) && hit <= distance)
                     wantedNow.Add(renderer);
@@ -391,13 +404,13 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         return width >= minCoverWidth;
     }
 
-    private static bool StillBlocks(Renderer renderer, Ray sight, float distance)
+    private static bool StillBlocks(Renderer renderer, Ray sight, float distance, float margin)
     {
         if (!renderer.enabled || distance <= 0.1f)
             return false;
 
         Bounds bounds = renderer.bounds;
-        bounds.Expand(0.3f);
+        bounds.Expand(2f * margin);
 
         return bounds.IntersectRay(sight, out float hit) && hit <= distance;
     }
@@ -458,47 +471,41 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
         bool hadBlock = renderer.HasPropertyBlock();
         renderer.sharedMaterials = swapped;
-        SetFade(renderer, 0f);
+        SetFade(renderer, 1f);
 
         return new Tracked
         {
             renderer = renderer,
             original = original,
-            fade = 0f,
             hadBlock = hadBlock
         };
     }
 
-    private void Animate()
+    private void Animate(bool active)
     {
+        float now = Time.unscaledTime;
+        bool blocked = active && now - lastBlocked < holdTime;
+        float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime);
+        openAmount = Mathf.MoveTowards(openAmount, blocked ? 1f : 0f, step);
+
+        if (!active)
+            Shader.SetGlobalVector(ParamsId, new Vector4(holeRadius, edgeSoftness, Mathf.SmoothStep(0f, 1f, openAmount), 0f));
+
         if (tracked.Count == 0)
             return;
 
-        float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime);
         removeBuffer.Clear();
 
         foreach (var pair in tracked)
         {
             Tracked t = pair.Value;
 
-            if (!t.renderer)
-            {
+            // Trả Material khi vật đã xa đường nhìn (ngoài vòng tròn nên không thấy
+            // đổi gì).
+            bool far = now - t.lastNear >= holdTime;
+
+            if (!t.renderer || far)
                 removeBuffer.Add(pair.Key);
-                continue;
-            }
-
-            float target = t.wanted ? 1f : 0f;
-
-            if (Mathf.Approximately(t.fade, target))
-            {
-                if (!t.wanted)
-                    removeBuffer.Add(pair.Key);
-
-                continue;
-            }
-
-            t.fade = Mathf.MoveTowards(t.fade, target, step);
-            SetFade(t.renderer, Mathf.SmoothStep(0f, 1f, t.fade));
         }
 
         foreach (Renderer renderer in removeBuffer)

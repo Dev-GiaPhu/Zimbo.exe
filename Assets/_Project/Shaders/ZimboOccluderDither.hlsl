@@ -5,7 +5,7 @@
 // Toàn cục (ZimboCameraOcclusion đặt mỗi frame):
 //   _ZimboOccluderFrom   = vị trí camera (xyz)
 //   _ZimboOccluderTo     = ngực người chơi (xyz)
-//   _ZimboOccluderParams = x: bán kính (m), y: độ mềm viền (m)
+//   _ZimboOccluderParams = x: bán kính (m), y: độ mềm viền (m), z: độ mở lỗ chung (0..1)
 // Riêng từng Renderer (MaterialPropertyBlock):
 //   _ZimboOccluderFade   = 0 (không khoét) .. 1 (khoét hết)
 // Chỉ ảnh hưởng hình ảnh: Shadow Caster giữ nguyên nên bóng không đổi.
@@ -27,7 +27,8 @@ float ZimboHash(float2 p)
 
 void ZimboOccluderClip(float4 positionCS)
 {
-    if (_ZimboOccluderFade <= 0.001)
+    // Params.z = độ mở lỗ CHUNG (0..1), giống nhau cho mọi vật che.
+    if (_ZimboOccluderFade <= 0.001 || _ZimboOccluderParams.z <= 0.001)
         return;
 
     float2 uv = GetNormalizedScreenSpaceUV(positionCS);
@@ -53,16 +54,13 @@ void ZimboOccluderClip(float4 positionCS)
     float2 delta = (uv - center) * float2(aspect, 1.0);
     float2 edgeDelta = (edge - center) * float2(aspect, 1.0);
 
-    // Bán kính CỐ ĐỊNH, giống nhau trên mọi vật che. Trước đây bán kính nhân với
-    // Fade riêng của từng Renderer nên mỗi vật lân cận có lỗ to nhỏ khác nhau và
-    // cứ vào/ra vùng dò là lỗ thu phóng (nhấp nháy). Giờ Fade chỉ làm mờ dần
-    // (dither) bên trong vòng tròn, kích thước lỗ không đổi.
-    float radius = length(edgeDelta);
+    // Bán kính nở / thu theo độ mở CHUNG (Params.z), không theo từng Renderer:
+    // vật lân cận vào / ra vùng dò không làm lỗ thu phóng.
+    float radius = length(edgeDelta) * _ZimboOccluderParams.z;
 
     // Viền mềm: trong vòng trong khoét hết, ra ngoài thì dày dần qua dither (vật che đục nên dùng dither thay alpha).
     float softness = radius * clamp(_ZimboOccluderParams.y / max(_ZimboOccluderParams.x, 0.001), 0.25, 0.8);
     float visible = smoothstep(radius - softness, radius, length(delta));
-    visible = lerp(1.0, visible, saturate(_ZimboOccluderFade));
     clip(visible - ZimboIgn(positionCS.xy) - 0.001);
 }
 
