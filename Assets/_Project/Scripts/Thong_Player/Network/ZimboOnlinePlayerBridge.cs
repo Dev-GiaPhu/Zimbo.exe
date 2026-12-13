@@ -583,6 +583,16 @@ public sealed class ZimboOnlinePlayerBridge : NetworkBehaviour
     /// Tạm tắt CharacterController khi dịch chuyển
     /// để tránh giữ trạng thái va chạm cũ.
     /// </summary>
+    /// <summary>Admin: dịch chuyển Player tới vị trí (Server quyết định, mọi máy đặt thẳng).</summary>
+    public bool TeleportServer(Vector3 position)
+    {
+        if (!IsServer || !IsSpawned)
+            return false;
+
+        RestoreServerPosition(position);
+        return true;
+    }
+
     private void RestoreServerPosition(Vector3 position)
     {
         if (!IsServer || !IsSpawned)

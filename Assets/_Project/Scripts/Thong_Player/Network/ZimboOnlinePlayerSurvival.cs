@@ -326,7 +326,8 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
         }
 
         // Gom phần giảm nhỏ, chỉ đồng bộ khi đủ 0.1 để tiết kiệm băng thông.
-        float drainScale = progression ? progression.DrainMultiplier : 1f;
+        // Admin God / Creative: không đói, không khát.
+        float drainScale = ZimboAdmin.IsGod(OwnerClientId) ? 0f : progression ? progression.DrainMultiplier : 1f;
 
         // Balo nặng làm đói/khát nhanh hơn (tăng mượt theo khối lượng).
         if (inventory)
@@ -488,6 +489,32 @@ public sealed class ZimboOnlinePlayerSurvival : NetworkBehaviour
 
         syncedMoney.Value -= amount;
         return true;
+    }
+
+    /// <summary>Admin: hồi sinh tại chỗ (không mất đồ) và hồi đầy HP, đói, khát.</summary>
+    public void AdminRestoreServer(bool revive)
+    {
+        if (!IsServer || !health)
+            return;
+
+        if (health.IsDead)
+        {
+            if (!revive)
+                return;
+
+            health.ReviveOnServer(1f);
+            syncedDeathTime.Value = -1d;
+            serverWasDead = false;
+        }
+        else
+        {
+            health.HealOnServer(Mathf.Max(1f, health.MaxHealth), ZimboHealingSource.Other);
+        }
+
+        syncedHunger.Value = maxHunger;
+        syncedThirst.Value = maxThirst;
+        starvationTimer = 0f;
+        RecordStatsServer();
     }
 
     public void RestoreStatsServer(float hungerAmount, float thirstAmount)

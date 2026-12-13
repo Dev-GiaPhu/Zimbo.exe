@@ -450,6 +450,166 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
 
     public int ActiveEnemyCount => activeEnemies.Count;
 
+    // ==================================================
+    // ADMIN (Server)
+    // ==================================================
+
+    /// <summary>Admin: tạm dừng sinh Zimbo tự nhiên (Zimbo đang có vẫn hoạt động).</summary>
+    public static bool AdminSpawningPaused;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetAdminStatics()
+    {
+        AdminSpawningPaused = false;
+    }
+
+    /// <summary>ID các loại Zimbo có thể triệu hồi (cả Client đọc được vì Spawner nằm trong Scene).</summary>
+    public void CopyEnemyTypeIds(List<string> output)
+    {
+        output.Clear();
+
+        if (enemyTypes == null)
+            return;
+
+        foreach (ZimboOnlineEnemySpawnEntry entry in enemyTypes)
+        {
+            if (entry != null && entry.prefab && !string.IsNullOrEmpty(entry.id) && !output.Contains(entry.id))
+                output.Add(entry.id);
+        }
+    }
+
+    /// <summary>
+    /// Admin: triệu hồi Zimbo quanh một điểm. typeId rỗng = chọn ngẫu nhiên.
+    /// Bỏ qua ngày mở khóa, giới hạn số lượng và khoảng cách an toàn với Player.
+    /// Trả về số Zimbo sinh được.
+    /// </summary>
+    public int AdminSpawnServer(string typeId, Vector3 center, int count, out string error)
+    {
+        error = null;
+        ResolveReferences();
+
+        if (!networkManager || !networkManager.IsServer)
+        {
+            error = "Server is not running";
+            return 0;
+        }
+
+        if (!chunkManager || !worldNavigation)
+        {
+            error = "World is not ready";
+            return 0;
+        }
+
+        List<ZimboOnlineEnemySpawnEntry> candidates = new List<ZimboOnlineEnemySpawnEntry>();
+
+        foreach (ZimboOnlineEnemySpawnEntry entry in enemyTypes)
+        {
+            if (entry == null || !entry.prefab || string.IsNullOrEmpty(entry.id))
+                continue;
+
+            if (string.IsNullOrEmpty(typeId) ||
+                string.Equals(entry.id, typeId, StringComparison.OrdinalIgnoreCase))
+            {
+                candidates.Add(entry);
+            }
+        }
+
+        if (candidates.Count == 0)
+        {
+            error = "Unknown Zimbo type: " + typeId;
+            return 0;
+        }
+
+        int spawned = 0;
+        int day = worldTime && worldTime.IsInitialized
+            ? Mathf.Max(1, (int)(worldTime.TotalWorldSeconds / 86400d) + 1)
+            : 1;
+
+        for (int i = 0; i < Mathf.Clamp(count, 1, 50); i++)
+        {
+            ZimboOnlineEnemySpawnEntry type = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+
+            if (!TryFindAdminSpawnPosition(center, out Vector3 position))
+                continue;
+
+            if (SpawnEnemy(type, position, day))
+                spawned++;
+        }
+
+        if (spawned == 0)
+            error = "No free walkable ground near the target";
+
+        return spawned;
+    }
+
+    /// <summary>Admin: giết mọi Zimbo (radius &lt;= 0 = toàn World). Trả về số Zimbo bị giết.</summary>
+    public int AdminKillServer(Vector3 center, float radius)
+    {
+        if (!networkManager || !networkManager.IsServer)
+            return 0;
+
+        RemoveDestroyedEnemies();
+
+        int killed = 0;
+        float squared = radius * radius;
+
+        foreach (EnemyRecord enemy in new List<EnemyRecord>(activeEnemies))
+        {
+            if (!IsAlive(enemy) || !enemy.health)
+                continue;
+
+            if (radius > 0f &&
+                PlanarDistanceSquared(center, enemy.instance.transform.position) > squared)
+            {
+                continue;
+            }
+
+            enemy.health.TakeDamage(enemy.health.MaxHealth * 100f + 100000f);
+            killed++;
+        }
+
+        return killed;
+    }
+
+    private bool TryFindAdminSpawnPosition(Vector3 center, out Vector3 result)
+    {
+        result = default;
+
+        for (int i = 0; i < Mathf.Max(8, positionAttempts); i++)
+        {
+            float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float distance = UnityEngine.Random.Range(3f, 9f);
+            Vector3 candidate = center + new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
+
+            if (!IsLoadedAndWalkable(candidate))
+                continue;
+
+            Vector3 point = candidate;
+
+            if (Physics.Raycast(
+                    candidate + Vector3.up * groundProbeHeight,
+                    Vector3.down,
+                    out RaycastHit groundHit,
+                    groundProbeDistance,
+                    groundLayers,
+                    QueryTriggerInteraction.Ignore))
+            {
+                point = groundHit.point;
+            }
+
+            if (NavMesh.SamplePosition(point, out NavMeshHit navHit, Mathf.Max(0.5f, navMeshSearchRadius), NavMesh.AllAreas))
+                point = navHit.position;
+
+            if (!IsLoadedAndWalkable(point) || !HasClearance(point))
+                continue;
+
+            result = point;
+            return true;
+        }
+
+        return false;
+    }
+
     private void Awake()
     {
         ResolveReferences();
@@ -553,6 +713,9 @@ public sealed class ZimboOnlineWorldEnemySpawner : MonoBehaviour, IZimboWorldSav
 
         if (sessionStartAt < 0f)
             sessionStartAt = Time.unscaledTime;
+
+        if (AdminSpawningPaused)
+            return;
 
         if (Time.unscaledTime < nextSpawnAt)
             return;

@@ -829,8 +829,10 @@ public sealed class ZimboOnlinePlayerBuilder : NetworkBehaviour
         Vector3 delta = position - transform.position;
         delta.y = 0f;
 
-        bool inRange = delta.magnitude <= store.MaxPlaceDistance;
-        bool hasItem = CountFor(selectedPiece) > 0;
+        // Admin Free Build: đặt xa và không cần Item.
+        bool freeBuild = ZimboAdmin.LocalFreeBuild;
+        bool inRange = freeBuild || delta.magnitude <= store.MaxPlaceDistance;
+        bool hasItem = freeBuild || CountFor(selectedPiece) > 0;
         ghostValid = inRange && hasItem && store.CanPlace(selectedPiece, position, rotation, out _);
         ghostPosition = position;
 
