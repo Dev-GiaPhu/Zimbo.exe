@@ -241,7 +241,6 @@ Mốc kế tiếp (chỉ khi mọi cổng đạt):
 - Sửa tiếp **nhìn xuyên vật che** (`ZimboCameraOcclusion`) theo phản hồi thực tế.
 - Gom và sửa các lỗi người chơi báo trong Giai đoạn 0.
 - **Thêm công thức còn thiếu:** Rifle Ammo Crate và Shotgun Ammo Crate (vật phẩm đã có trong database nhưng chưa có công thức, chỉ Pistol Ammo Crate có).
-- **Tên người chơi trùng nhau:** hiện tên người chơi cũng là hồ sơ lưu túi đồ trên Server, hai người cùng tên vào một World sẽ dùng chung dữ liệu. Chặn hoặc tự đổi tên khi trùng, báo rõ cho người vào sau.
 - **Giới hạn người chơi khi chơi LAN:** giới hạn 8 người hiện chỉ áp dụng khi dùng Relay; thêm giới hạn tương tự cho kết nối LAN (từ chối khi phòng đầy và báo lý do).
 - Dọn log PvP tạm trong `ZimboOnlinePlayerBuilder`.
 
@@ -266,3 +265,4 @@ Mốc kế tiếp (chỉ khi mọi cổng đạt):
 
 ### Việc treo, chưa xếp lịch
 - Bản Android/iOS, hệ tài khoản xác thực, matchmaking/lobby: chưa lên kế hoạch.
+- Xử lý tên trùng: tạm gác, chờ phản hồi người chơi.
