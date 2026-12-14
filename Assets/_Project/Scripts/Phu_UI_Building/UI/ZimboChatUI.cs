@@ -71,6 +71,7 @@ public sealed class ZimboChatUI : MonoBehaviour
     private RectTransform viewport;
     private RectTransform content;
     private Scrollbar scrollbar;
+    private CanvasGroup scrollbarGroup;
     private bool stickToBottom = true;
     private const float ScrollbarWidth = 8f;
     private const float WheelStepPixels = 60f;
@@ -298,8 +299,9 @@ public sealed class ZimboChatUI : MonoBehaviour
         // Mở/đóng chat đều quay về tin mới nhất.
         stickToBottom = true;
 
-        if (scrollbar)
-            scrollbar.gameObject.SetActive(value);
+        // ScrollRect (Permanent) tự bật lại GameObject thanh cuộn mỗi khung hình,
+        // nên ẩn bằng CanvasGroup: chỉ thấy và kéo được khi đang mở chat.
+        SetScrollbarVisible(value);
 
         if (hintText)
             hintText.enabled = value;
@@ -402,7 +404,7 @@ public sealed class ZimboChatUI : MonoBehaviour
         content.anchoredPosition = Vector2.zero;
         logText.overflowMode = TextOverflowModes.Overflow;
 
-        GameObject barGo = new GameObject("Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+        GameObject barGo = new GameObject("Scrollbar", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Scrollbar));
         barGo.layer = gameObject.layer;
         RectTransform barRect = (RectTransform)barGo.transform;
         barRect.SetParent(frame, false);
@@ -423,6 +425,7 @@ public sealed class ZimboChatUI : MonoBehaviour
         handle.color = new Color(1f, 1f, 1f, 0.45f);
 
         scrollbar = barGo.GetComponent<Scrollbar>();
+        scrollbarGroup = barGo.GetComponent<CanvasGroup>();
         scrollbar.direction = Scrollbar.Direction.BottomToTop;
         scrollbar.handleRect = handleRect;
         scrollbar.targetGraphic = handle;
@@ -438,7 +441,17 @@ public sealed class ZimboChatUI : MonoBehaviour
         scroll.verticalScrollbar = scrollbar;
         scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
 
-        barGo.SetActive(false);
+        SetScrollbarVisible(false);
+    }
+
+    private void SetScrollbarVisible(bool visible)
+    {
+        if (!scrollbarGroup)
+            return;
+
+        scrollbarGroup.alpha = visible ? 1f : 0f;
+        scrollbarGroup.blocksRaycasts = visible;
+        scrollbarGroup.interactable = visible;
     }
 
     /// <summary>Đang ở tin mới nhất (đáy) hay đã cuộn lên xem tin cũ.</summary>
