@@ -39,7 +39,7 @@
 >
 > **CẬP NHẬT HỒ SƠ TRONG PHẠM VI ĐƯỢC PHÉP:** Với lựa chọn/đính chính GDD, đọc bản mới nhất và cập nhật **ZIMBO_GAME_DESIGN_DOCUMENT.md** cùng bản tóm tắt trong **ZIMBO_PROJECT_CONTEXT.md** trên `ai-context`. Với tình trạng code/kiểm thử hoặc thay đổi kỹ thuật, cập nhật **ZIMBO_PROJECT_CONTEXT.md**. Nếu người dùng yêu cầu sửa luật dùng chung, cập nhật **AI_PROJECT_WORKING_RULES.md trên `ai-context`**. Không ghi bất kỳ tài liệu AI nào vào `main`/nhánh người dùng đang làm; không cập nhật file khác nếu chưa được ủy quyền. Không có khả năng tự cập nhật ngoài phiên làm việc hoặc thiếu công cụ; nếu không cập nhật được, báo rõ và đưa nội dung cần đồng bộ.
 
-> **CẬP NHẬT 13/12/2026:** Hiện trạng thực tế mới nhất của dự án (v1.0.0 đã phát hành) nằm ở mục cuối **“13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0”**. Danh mục **toàn bộ tính năng đang có** nằm ngay sau đó ở mục **“13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ”**. Các thay đổi của **v1.1.0 và v1.2.0** (kiểm tra phiên bản khi kết nối, PvP, chế độ Admin...) nằm ở mục **“14/12/2026 — CẬP NHẬT TỪ `main`: PHIÊN BẢN 1.1.0 VÀ 1.2.0”**. Đọc các mục này trước khi tin các ảnh chụp hiện trạng cũ ở §A, §D, §F.
+> **CẬP NHẬT 13/12/2026:** Hiện trạng thực tế mới nhất của dự án (v1.0.0 đã phát hành) nằm ở mục cuối **“13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0”**. Danh mục **toàn bộ tính năng đang có** nằm ngay sau đó ở mục **“13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ”**. Các thay đổi của **v1.1.0 và v1.2.0** (kiểm tra phiên bản khi kết nối, PvP, chế độ Admin...) nằm ở mục **“14/12/2026 — CẬP NHẬT TỪ `main`: PHIÊN BẢN 1.1.0 VÀ 1.2.0”**. Đọc các mục này trước khi tin các ảnh chụp hiện trạng cũ ở §A, §D, §F. Lộ trình sau v1.2.0 (phát hành itch.io/Steam, các bản 1.3.0 trở đi) nằm ở mục **“LỘ TRÌNH SAU v1.2.0”** cuối `ZIMBO_UNITY_IMPLEMENTATION_ROADMAP_V1.md`.
 
 ## A0. GDD v1.0 KHUNG ĐÃ CHỐT — ĐIỂM KHỞI ĐỘNG CHAT MỚI (01/11/2026)
 
@@ -4505,3 +4505,5 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 ### Ghi chú cho người làm tiếp
 - Thư mục script mới: `Assets/_Project/Scripts/Admin/`. Vẫn nên tìm script theo tên lớp.
 - Còn một log `[Zimbo PvP] Friendly Fire = ...` trong `ZimboOnlinePlayerBuilder` từ đợt sửa PvP; dọn khi không cần.
+
+**[LỘ TRÌNH 14/12/2026]** Kế hoạch sau v1.2.0 đã được chủ dự án trao đổi và ghi tại mục “LỘ TRÌNH SAU v1.2.0” trong `ZIMBO_UNITY_IMPLEMENTATION_ROADMAP_V1.md`: Giai đoạn 0 phát hành itch.io và Steam để lấy phản hồi; 1.3.0 sửa lỗi + công thức Rifle/Shotgun Ammo Crate + tên trùng + giới hạn LAN; 1.4.0–1.5.0 nhà ở, điện và máy móc; 1.6.0 Zimbo mới và động vật; địa hình 2.5D làm sau cùng. Chưa có kế hoạch 2.0.

@@ -225,3 +225,44 @@ Mốc kế tiếp (chỉ khi mọi cổng đạt):
 - **v1.2.0:** chế độ Admin / Sáng tạo (lệnh `/`, bảng F2, `/op` `/deop` chỉ Host, `/notarget`), giữ tỉ lệ màn hình và CanvasScaler Expand, lịch sử chat 150 tin có thanh cuộn, bảng thẻ và bảng Admin không khóa di chuyển.
 - Chi tiết xem mục “14/12/2026 — CẬP NHẬT TỪ `main`” trong `ZIMBO_PROJECT_CONTEXT.md`.
 
+## LỘ TRÌNH SAU v1.2.0 (lập 14/12/2026)
+
+> **Trạng thái:** Kế hoạch đã trao đổi với chủ dự án, **chưa triển khai**. Thứ tự và nội dung có thể đổi theo phản hồi người chơi. Chưa có kế hoạch 2.0.
+> **Nhịp phát hành (một người phát triển):** mỗi **3–4 tuần** một bản cập nhật nội dung/tính năng (tăng **MINOR**: 1.3.0, 1.4.0...); bản vá (tăng **PATCH**: 1.3.1...) phát hành bất cứ lúc nào khi có lỗi cần sửa. Đổi MINOR thì người chơi bản cũ không vào chung World được (kiểm tra MAJOR.MINOR khi kết nối), nên mỗi bản MINOR cần thông báo rõ.
+> **Nguyên tắc:** mỗi bản chỉ có một trọng tâm lớn; luôn giữ Save cũ đọc được; cập nhật test và tài liệu ai-context cùng lúc.
+
+### Giai đoạn 0 — Phát hành công khai và lấy phản hồi (ngay sau 1.2.0)
+- **itch.io:** đăng bản Windows và Mac đã có, trang game có ảnh/GIF/mô tả từ README, link Discord hoặc form góp ý.
+- **Steam:** đăng ký Steamworks (phí Steam Direct), dựng trang Store (ảnh, trailer ngắn, mô tả, tag Survival / Open World / Co-op / Pixel Art), bật **Steam Playtest** để thử miễn phí trước, sau đó cân nhắc **Early Access**. Lịch Steam yêu cầu trang Store công khai một thời gian trước khi phát hành và qua bước duyệt build/trang.
+- **Thu phản hồi:** kênh báo lỗi (Discord/itch comments/Steam Discussions), log lỗi kèm phiên bản, ghi lại các lỗi và đề xuất vào bảng theo dõi.
+- **Bản vá 1.2.x** trong giai đoạn này nếu người chơi gặp lỗi chặn.
+
+### 1.3.0 — Sửa lỗi và hoàn thiện (khoảng 3–4 tuần sau Giai đoạn 0)
+- Sửa tiếp **nhìn xuyên vật che** (`ZimboCameraOcclusion`) theo phản hồi thực tế.
+- Gom và sửa các lỗi người chơi báo trong Giai đoạn 0.
+- **Thêm công thức còn thiếu:** Rifle Ammo Crate và Shotgun Ammo Crate (vật phẩm đã có trong database nhưng chưa có công thức, chỉ Pistol Ammo Crate có).
+- **Tên người chơi trùng nhau:** hiện tên người chơi cũng là hồ sơ lưu túi đồ trên Server, hai người cùng tên vào một World sẽ dùng chung dữ liệu. Chặn hoặc tự đổi tên khi trùng, báo rõ cho người vào sau.
+- **Giới hạn người chơi khi chơi LAN:** giới hạn 8 người hiện chỉ áp dụng khi dùng Relay; thêm giới hạn tương tự cho kết nối LAN (từ chối khi phòng đầy và báo lý do).
+- Dọn log PvP tạm trong `ZimboOnlinePlayerBuilder`.
+
+### 1.4.0 — Nâng cấp nhà ở (HouseCell, phần 1)
+- Sàn nhà, sơn/màu tường cho công trình.
+- Đồ dùng trong nhà: **lò nấu** (nấu đồ ăn), **tủ lạnh** (cất đồ ăn).
+- Đối chiếu các quyết định HouseCell đã chốt trong GDD (mục BB–EF) trước khi làm; chỉ làm phần phù hợp với hệ công trình rời hiện tại.
+
+### 1.5.0 — Điện và máy móc (HouseCell, phần 2)
+- **Hệ thống điện:** nguồn điện **tuabin gió** và **pin mặt trời** (phụ thuộc thời tiết/ngày đêm), dây nối hoặc vùng cấp điện, lưu trữ điện.
+- **Máy móc dùng điện:** ví dụ tủ lạnh, đèn, máy chế tạo nâng cao, turret dùng điện (chốt danh sách khi thiết kế).
+- Đồng bộ và lưu trạng thái điện theo World (Server quyết định).
+
+### 1.6.0 — Sinh vật mới
+- **Loại Zimbo mới** (hành vi khác Small/Big/Axe).
+- **Động vật hoang dã:** săn lấy thịt/da, một số loài tấn công người chơi.
+- Bảng Loot và công thức mới đi kèm (thịt nấu ở lò từ 1.4.0, đồ làm từ da).
+
+### Sau 1.6.0 — Địa hình 2.5D (hạng mục lớn nhất, làm sau cùng)
+- Địa hình có độ cao/dốc thay cho mặt đất phẳng hiện tại (GDD từng chốt địa hình phẳng ở mục DQ, cần chốt lại).
+- Ảnh hưởng tới Chunk, NavMesh bake theo Chunk, mô phỏng Zimbo khi Chunk unload, xây dựng, camera và nhìn xuyên vật che; nên chia làm nhiều bản MINOR và có thời gian thử nghiệm riêng.
+
+### Việc treo, chưa xếp lịch
+- Bản Android/iOS, hệ tài khoản xác thực, matchmaking/lobby: chưa lên kế hoạch.
