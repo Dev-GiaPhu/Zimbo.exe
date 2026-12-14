@@ -39,7 +39,7 @@
 >
 > **CẬP NHẬT HỒ SƠ TRONG PHẠM VI ĐƯỢC PHÉP:** Với lựa chọn/đính chính GDD, đọc bản mới nhất và cập nhật **ZIMBO_GAME_DESIGN_DOCUMENT.md** cùng bản tóm tắt trong **ZIMBO_PROJECT_CONTEXT.md** trên `ai-context`. Với tình trạng code/kiểm thử hoặc thay đổi kỹ thuật, cập nhật **ZIMBO_PROJECT_CONTEXT.md**. Nếu người dùng yêu cầu sửa luật dùng chung, cập nhật **AI_PROJECT_WORKING_RULES.md trên `ai-context`**. Không ghi bất kỳ tài liệu AI nào vào `main`/nhánh người dùng đang làm; không cập nhật file khác nếu chưa được ủy quyền. Không có khả năng tự cập nhật ngoài phiên làm việc hoặc thiếu công cụ; nếu không cập nhật được, báo rõ và đưa nội dung cần đồng bộ.
 
-> **CẬP NHẬT 13/12/2026:** Hiện trạng thực tế mới nhất của dự án (v1.0.0 đã phát hành) nằm ở mục cuối **“13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0”**. Danh mục **toàn bộ tính năng đang có** nằm ngay sau đó ở mục **“13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ”**. Đọc hai mục này trước khi tin các ảnh chụp hiện trạng cũ ở §A, §D, §F.
+> **CẬP NHẬT 13/12/2026:** Hiện trạng thực tế mới nhất của dự án (v1.0.0 đã phát hành) nằm ở mục cuối **“13/12/2026 — ĐỐI CHIẾU MAIN v1.0.0”**. Danh mục **toàn bộ tính năng đang có** nằm ngay sau đó ở mục **“13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ”**. Các thay đổi của **v1.1.0 và v1.2.0** (kiểm tra phiên bản khi kết nối, PvP, chế độ Admin...) nằm ở mục **“14/12/2026 — CẬP NHẬT TỪ `main`: PHIÊN BẢN 1.1.0 VÀ 1.2.0”**. Đọc các mục này trước khi tin các ảnh chụp hiện trạng cũ ở §A, §D, §F.
 
 ## A0. GDD v1.0 KHUNG ĐÃ CHỐT — ĐIỂM KHỞI ĐỘNG CHAT MỚI (01/11/2026)
 
@@ -4464,3 +4464,44 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 
 ### 13. Chưa có / còn mở sau v1.0.0
 - HouseCell theo GDD; bản Android/iOS; hệ tài khoản xác thực (token phiên hiện chỉ dựa trên tên người chơi); matchmaking/lobby. Không tự coi các mục này là yêu cầu hiện tại.
+
+## 14/12/2026 — CẬP NHẬT TỪ `main`: PHIÊN BẢN 1.1.0 VÀ 1.2.0
+
+**[NGUỒN]** Đối chiếu `origin/main` tới commit `e9d0a984` (tag `v1.1.0`, `v1.2.0`). Mục này bổ sung và **ghi đè** các điểm tương ứng trong “13/12/2026 — DANH MỤC TÍNH NĂNG ĐẦY ĐỦ”. Mọi mục là **[ĐÃ COMMIT]**.
+
+### Phiên bản và kiểm tra khi kết nối
+- Phiên bản hiện tại: **1.2.0** (Player Settings > Version, README, `ZimboBuildTools`). Lịch sử: 1.0.0 → 1.1.0 → 1.2.0 cùng ngày 14/12/2026.
+- **Quy tắc đánh số (Semantic Versioning):** `MAJOR.MINOR.PATCH`. Đổi **PATCH** khi chỉ sửa lỗi, vẫn chơi chung được; đổi **MINOR** khi thêm tính năng/đổi dữ liệu mạng; đổi **MAJOR** khi thay đổi lớn. Khi nâng phiên bản phải sửa đồng thời Player Settings, README (badge) và `ZimboBuildTools`.
+- **Chặn khác phiên bản** (`ZimboNetcodeBootstrap.NetworkProtocolVersion`): `NetworkConfig.ProtocolVersion = MAJOR * 100 + MINOR`, gán trước khi kết nối. NGO đưa giá trị này vào mã băm cấu hình nên **khác MAJOR hoặc MINOR thì bị từ chối**, cùng MAJOR.MINOR khác PATCH vẫn vào được. Bản 1.0.x dùng giá trị mặc định 0 nên cũng bị chặn. Client bị từ chối thấy thông báo rõ lý do kèm phiên bản của mình (`ZimboPauseMenu`).
+
+### PvP / Friendly Fire (làm lại)
+- Server tính trúng người chơi khác bằng `ZimboOnlinePlayerRegistry` cho **sóng Bat** và **đạn** (`ZimboBatWaveAttack`, `ZimboProjectile`, `ZimboOnlineWeaponCombat`, `ZimboOnlinePlayerHealth`), không dựa vào va chạm phía Client.
+- Đòn Bat chỉ trúng mỗi người chơi **một lần** mỗi cú đánh (do sóng đòn xử lý, bỏ nhánh cận chiến riêng).
+- Trúng người chơi khi PvP bật: tiếng Hit và hiệu ứng máu giống khi trúng Zimbo.
+- **PvP tắt: đạn bay xuyên qua đồng đội**, không bị chặn và không gây sát thương.
+- Bật/tắt bằng lệnh Admin `/pvp on|off` hoặc bảng Admin.
+
+### Nhìn xuyên vật che (làm lại `ZimboCameraOcclusion` + shader `ZimboOccluderDither.hlsl`)
+- Bán kính lỗ **cố định**, chỉ mờ dần bằng dither; dùng vị trí camera của đúng frame đang vẽ, hết nhấp nháy.
+- **Độ mở lỗ dùng chung một giá trị** cho mọi vật: vật lân cận được đổi Material sẵn nhưng không điều khiển kích thước lỗ, hết hiện tượng vòng thu phóng.
+
+### Giao diện và hiển thị
+- **Màn che đen** phía sau thông báo mất kết nối khi Host thoát (`ZimboPauseMenu`).
+- **Tỉ lệ màn hình khác 16:9**: mọi `CanvasScaler` chuyển sang **Expand** (menu chính, menu trong World, scene); thêm `ZimboDisplayAspectGuard`: khi toàn màn hình mà tỉ lệ độ phân giải khác tỉ lệ màn hình thật, đặt lại về độ phân giải gốc của màn hình để không bị cắt mép (chế độ cửa sổ không bị động tới).
+- **Chat** (`ZimboChatUI`, `ZimboOnlineChat`): giữ lịch sử **150 tin**, khi mở chat cuộn bằng con lăn hoặc kéo thanh cuộn, tự xuống tin mới trừ khi đang cuộn lên xem tin cũ. **Thanh cuộn chỉ hiện khi đang mở chat**, ẩn bằng `CanvasGroup` vì ScrollRect (Permanent) tự bật lại thanh cuộn mỗi khung hình.
+
+### Chế độ Admin / Sáng tạo (`Scripts/Admin/ZimboAdmin.cs`, `ZimboAdminPanel.cs`)
+- Phát triển trên nhánh `feature/admin-mode`, **đã gộp vào `main`** (commit `a62847d5`).
+- Server kiểm tra quyền và thực thi lệnh qua Named Message của NGO, không cần NetworkObject hay sửa Prefab. **Host luôn là Admin**; chỉ Host dùng `/op` và `/deop` (`/deop all` gỡ quyền mọi người, Host vẫn giữ). Quyền và chế độ Admin **chỉ giữ trong phiên chơi**, không lưu vào World.
+- Lệnh chat bắt đầu bằng `/` (gõ `/help`): `give`, `take`, `clearinv`, `items`, `money`, `heal`, `feed`, `revive`, `kill`, `god`, `ammo`, `freebuild`, `notarget` (alias `ignore`, `invisible`), `creative` (= god + ammo + freebuild), `xp`, `level` (lên cấp có lượt chọn thẻ), `cards`, `tp`, `bring`, `time` (set HH:MM, day/noon/dusk/night/midnight, add giờ, speed, freeze/resume), `weather` (clear/cloudy/rain/storm/fog/auto, ép đồng bộ mọi máy), `bloodmoon` (start/end), `spawn`, `killzimbo`, `spawning on|off`, `supplydrop`, `pvp`, `save`, `announce`, `op`, `deop`, `admins`, `admin`. Phần lớn nhận đối tượng `[player|all]`.
+- Móc vào hệ thống có sẵn: God chặn sát thương và đói/khát; vô hạn đạn không trừ đạn; xây tự do không tốn Item và không giới hạn khoảng cách; `/notarget` làm Zimbo không phát hiện, không đuổi, không đánh người chơi đó (`ZimboEnemyMovement` + cờ trong `ZimboOnlinePlayerRegistry`); tua/đóng băng giờ World (`ZimboWorldTime`); triệu hồi/giết Zimbo và tạm dừng sinh Zimbo (`ZimboOnlineWorldEnemySpawner`); thả tiếp tế ngay (`ZimboSupplyDropEvent`).
+- **Bảng Admin** mở bằng **F2** hoặc `/admin`, dựng bằng code, các tab **Me, Players, Items, World, Zimbo, Build, Console**; tab Me có nút “Zimbo ignore me”, tab Players có nút Ignore cho từng người.
+- Phím mở bảng đổi từ F7 sang **F2** vì F7 trùng phím căn chỉnh hướng vũ khí của `WeaponVisualDirection` (chỉ trong Editor), làm tắt `ZimboPlayerMovement` và khóa nhân vật.
+
+### Khóa di chuyển khi mở bảng
+- `ZimboInputBindings` thêm `PushUiBlock` / `PopUiBlock` (chặn bắn và phím tắt nhưng vẫn cho đi lại) và cờ `MovementBlocked`. `ZimboOnlinePlayerBridge` / `ZimboOnlinePlayerMotor` chỉ dừng di chuyển khi `MovementBlocked`.
+- **Bảng chọn thẻ nâng cấp** và **bảng Admin** không còn khóa di chuyển; bảng Admin chỉ khóa khi đang gõ vào ô nhập và nhả ngay khi bỏ chọn hoặc đóng bảng.
+
+### Ghi chú cho người làm tiếp
+- Thư mục script mới: `Assets/_Project/Scripts/Admin/`. Vẫn nên tìm script theo tên lớp.
+- Còn một log `[Zimbo PvP] Friendly Fire = ...` trong `ZimboOnlinePlayerBuilder` từ đợt sửa PvP; dọn khi không cần.

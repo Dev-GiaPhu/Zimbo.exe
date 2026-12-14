@@ -218,3 +218,10 @@ Mốc kế tiếp (chỉ khi mọi cổng đạt):
 - **CORE-01 … CORE-10:** đã có code trên `main` và đã qua playtest nhiều đợt (08–12/12/2026); bản Windows v1.0.0 đã phát hành.
 - **Các hệ “tạm hoãn” ngày 21/11:** đói/khát, tiền/hồi sinh, tài nguyên tái sinh, Crafting + Workbench, xây dựng (công trình rời, bẫy, turret, giường, cờ), Blood Moon gameplay — đều đã có code trong v1.0.0.
 - **Chưa làm / khác GDD:** HouseCell theo ô (mái/vách, chi phí bậc thang) chưa triển khai; bản Android/iOS chưa làm.
+
+## Trạng thái v1.1.0 và v1.2.0 (14/12/2026)
+
+- **v1.1.0:** chặn người chơi khác phiên bản khi kết nối (MAJOR.MINOR phải khớp), làm lại PvP phía Server, sửa vùng nhìn xuyên vật che, màn che đen khi mất kết nối.
+- **v1.2.0:** chế độ Admin / Sáng tạo (lệnh `/`, bảng F2, `/op` `/deop` chỉ Host, `/notarget`), giữ tỉ lệ màn hình và CanvasScaler Expand, lịch sử chat 150 tin có thanh cuộn, bảng thẻ và bảng Admin không khóa di chuyển.
+- Chi tiết xem mục “14/12/2026 — CẬP NHẬT TỪ `main`” trong `ZIMBO_PROJECT_CONTEXT.md`.
+
