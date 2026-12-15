@@ -1,13 +1,13 @@
 #ifndef ZIMBO_OCCLUDER_DITHER_INCLUDED
 #define ZIMBO_OCCLUDER_DITHER_INCLUDED
 
-// Khoét lỗ tròn trên màn hình (screen-space) quanh người chơi, trên vật che phía trước.
+// Làm mờ (bán trong suốt) vùng tròn trên màn hình quanh người chơi, trên vật che phía trước.
 // Toàn cục (ZimboCameraOcclusion đặt mỗi frame):
 //   _ZimboOccluderFrom   = vị trí camera (xyz)
 //   _ZimboOccluderTo     = ngực người chơi (xyz)
-//   _ZimboOccluderParams = x: bán kính (m), y: độ mềm viền (m), z: độ mở lỗ chung (0..1)
-// Riêng từng Renderer (MaterialPropertyBlock):
-//   _ZimboOccluderFade   = 0 (không khoét) .. 1 (khoét hết)
+//   _ZimboOccluderParams = x: bán kính (m), y: độ mềm viền (m), z: độ mở lỗ chung (0..1),
+//                          w: độ đục ở tâm vòng tròn (0 = trong suốt hẳn, 1 = đục)
+// Không dùng dither: vùng che hiện bán trong suốt, mịn.
 // Chỉ ảnh hưởng hình ảnh: Shadow Caster giữ nguyên nên bóng không đổi.
 
 float4 _ZimboOccluderFrom;
@@ -15,53 +15,83 @@ float4 _ZimboOccluderTo;
 float4 _ZimboOccluderParams;
 float _ZimboOccluderFade;
 
-float ZimboIgn(float2 pixel)
-{
-    return frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
-}
+// Chế độ của bản sao Material (đặt trên Material, không phải toàn cục):
+//   0 = vật 3D: khoét bỏ phần trong vòng tròn (lớp mờ vẽ riêng ở chế độ 1)
+//   1 = lớp mờ của vật 3D: chỉ vẽ phần trong vòng tròn, bán trong suốt
+//   2 = sprite (cây 2.5D): vẽ cả sprite, phần trong vòng tròn bán trong suốt
+float _ZimboOccluderGhost;
 
-float ZimboHash(float2 p)
+// Đánh giá một điểm ảnh: có nằm trong vùng che (trước người chơi, trong vòng tròn)
+// hay không, và độ đục mong muốn ở đó (Params.w ở tâm, tăng dần lên 1 ở viền).
+bool ZimboOccluderEval(float4 positionCS, out float opacity)
 {
-    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
-}
+    opacity = 1.0;
 
-void ZimboOccluderClip(float4 positionCS)
-{
     // Params.z = độ mở lỗ CHUNG (0..1), giống nhau cho mọi vật che.
-    if (_ZimboOccluderFade <= 0.001 || _ZimboOccluderParams.z <= 0.001)
-        return;
+    if (_ZimboOccluderParams.z <= 0.001)
+        return false;
 
     float2 uv = GetNormalizedScreenSpaceUV(positionCS);
     float3 positionWS = ComputeWorldSpacePosition(uv, positionCS.z, UNITY_MATRIX_I_VP);
 
-    // Vị trí camera của chính frame đang vẽ (không dùng giá trị C# đặt trước khi
-    // camera bám theo người chơi, tránh lệch 1 frame làm mặt phẳng cắt rung).
+    // Vị trí camera của chính frame đang vẽ.
     float3 cameraWS = _WorldSpaceCameraPos.xyz;
     float3 playerWS = _ZimboOccluderTo.xyz;
 
-    // Chỉ khoét phần nằm trước người chơi (gần camera hơn), không khoét nền phía sau.
+    // Chỉ tác động phần nằm trước người chơi (gần camera hơn), không đụng nền phía sau.
     float3 forward = normalize(playerWS - cameraWS);
     if (dot(positionWS - cameraWS, forward) > dot(playerWS - cameraWS, forward) - 0.15)
-        return;
+        return false;
 
     // Hình tròn thật trên màn hình: tâm là vị trí người chơi chiếu lên màn hình,
-    // bán kính = Params.x mét đo tại độ sâu người chơi (không đổi theo độ sâu vật che).
+    // bán kính = Params.x mét đo tại độ sâu người chơi.
     float2 center = ComputeNormalizedDeviceCoordinates(playerWS, UNITY_MATRIX_VP);
     float3 cameraUp = UNITY_MATRIX_I_V._m01_m11_m21;
     float2 edge = ComputeNormalizedDeviceCoordinates(playerWS + cameraUp * _ZimboOccluderParams.x, UNITY_MATRIX_VP);
 
     float aspect = _ScreenParams.x / max(_ScreenParams.y, 1.0);
-    float2 delta = (uv - center) * float2(aspect, 1.0);
-    float2 edgeDelta = (edge - center) * float2(aspect, 1.0);
+    float dist = length((uv - center) * float2(aspect, 1.0));
+    float radius = length((edge - center) * float2(aspect, 1.0)) * _ZimboOccluderParams.z;
 
-    // Bán kính nở / thu theo độ mở CHUNG (Params.z), không theo từng Renderer:
-    // vật lân cận vào / ra vùng dò không làm lỗ thu phóng.
-    float radius = length(edgeDelta) * _ZimboOccluderParams.z;
+    if (dist >= radius)
+        return false;
 
-    // Viền mềm: trong vòng trong khoét hết, ra ngoài thì dày dần qua dither (vật che đục nên dùng dither thay alpha).
+    // Viền mềm: đục dần từ Params.w (tâm) lên 1 (viền), liền mạch với phần đục bên ngoài.
     float softness = radius * clamp(_ZimboOccluderParams.y / max(_ZimboOccluderParams.x, 0.001), 0.25, 0.8);
-    float visible = smoothstep(radius - softness, radius, length(delta));
-    clip(visible - ZimboIgn(positionCS.xy) - 0.001);
+    float t = smoothstep(radius - softness, radius, dist);
+    opacity = lerp(saturate(_ZimboOccluderParams.w), 1.0, t);
+    return true;
+}
+
+// Gọi đầu mọi pass vẽ màu / độ sâu.
+void ZimboOccluderClip(float4 positionCS)
+{
+    float opacity;
+    bool inside = ZimboOccluderEval(positionCS, opacity);
+
+    if (_ZimboOccluderGhost < 0.5)
+    {
+        // Vật 3D: bỏ phần trong vòng (lớp mờ chế độ 1 vẽ thay vào đó).
+        if (inside)
+            clip(-1.0);
+    }
+    else if (_ZimboOccluderGhost < 1.5)
+    {
+        // Lớp mờ: chỉ giữ phần trong vòng.
+        if (!inside)
+            clip(-1.0);
+    }
+}
+
+// Độ đục nhân vào alpha đầu ra (chỉ có tác dụng ở chế độ 1, 2: Material hòa trộn alpha).
+half ZimboOccluderAlpha(float4 positionCS)
+{
+    if (_ZimboOccluderGhost < 0.5)
+        return 1.0;
+
+    float opacity;
+    ZimboOccluderEval(positionCS, opacity);
+    return opacity;
 }
 
 #endif

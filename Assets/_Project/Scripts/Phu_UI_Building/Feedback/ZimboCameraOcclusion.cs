@@ -22,6 +22,22 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private static readonly int ToId = Shader.PropertyToID("_ZimboOccluderTo");
     private static readonly int ParamsId = Shader.PropertyToID("_ZimboOccluderParams");
     private static readonly int FadeId = Shader.PropertyToID("_ZimboOccluderFade");
+    private static readonly int GhostId = Shader.PropertyToID("_ZimboOccluderGhost");
+    private static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend");
+    private static readonly int DstBlendId = Shader.PropertyToID("_DstBlend");
+    private static readonly int SrcBlendAlphaId = Shader.PropertyToID("_SrcBlendAlpha");
+    private static readonly int DstBlendAlphaId = Shader.PropertyToID("_DstBlendAlpha");
+    private static readonly int ZWriteId = Shader.PropertyToID("_ZWrite");
+
+    // Chế độ bản sao Material (khớp _ZimboOccluderGhost trong ZimboOccluderDither.hlsl).
+    private const int ModeCut = 0;
+    private const int ModeGhost = 1;
+    private const int ModeSprite = 2;
+
+    [Tooltip("Độ đục của vật che ở giữa vòng tròn (0 = trong suốt hẳn, 1 = đục).")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float coverOpacity = 0.35f;
 
     [Tooltip("Bán kính lỗ khoét quanh đường nhìn (mét).")]
     [SerializeField]
@@ -73,6 +89,12 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         public Material[] original;
         public bool hadBlock;
         public float lastNear;
+
+        // Vật 3D: lớp mờ vẽ thêm mỗi frame cho từng submesh (null nếu không áp dụng).
+        public Mesh mesh;
+        public int subMeshStart;
+        public bool staticBatched;
+        public Material[] ghosts;
     }
 
     // Độ mở lỗ CHUNG cho mọi vật (0..1). Chỉ phụ thuộc việc người chơi có bị che
@@ -85,7 +107,12 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private readonly List<Renderer> rendererBuffer = new List<Renderer>();
     private readonly List<Renderer> candidateBuffer = new List<Renderer>();
     private readonly HashSet<Renderer> wantedNow = new HashSet<Renderer>();
-    private readonly Dictionary<Material, Material> ditherCopies = new Dictionary<Material, Material>();
+    private readonly Dictionary<Material, Material>[] copies =
+    {
+        new Dictionary<Material, Material>(),
+        new Dictionary<Material, Material>(),
+        new Dictionary<Material, Material>()
+    };
     private readonly RaycastHit[] hits = new RaycastHit[24];
     private readonly Collider[] overlapBuffer = new Collider[48];
 
@@ -127,13 +154,16 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     {
         RestoreAll();
 
-        foreach (Material copy in ditherCopies.Values)
+        foreach (Dictionary<Material, Material> map in copies)
         {
-            if (copy)
-                Destroy(copy);
-        }
+            foreach (Material copy in map.Values)
+            {
+                if (copy)
+                    Destroy(copy);
+            }
 
-        ditherCopies.Clear();
+            map.Clear();
+        }
     }
 
     private void LateUpdate()
@@ -173,7 +203,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
             Shader.SetGlobalVector(FromId, from);
             Shader.SetGlobalVector(ToId, to);
-            Shader.SetGlobalVector(ParamsId, new Vector4(holeRadius, edgeSoftness, Mathf.SmoothStep(0f, 1f, openAmount), 0f));
+            Shader.SetGlobalVector(ParamsId, BuildParams());
 
             if (Time.unscaledTime >= nextProbe)
             {
@@ -191,6 +221,52 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         }
 
         Animate(active);
+
+        if (active)
+            DrawGhosts(camera);
+    }
+
+    private Vector4 BuildParams()
+    {
+        return new Vector4(holeRadius, edgeSoftness, Mathf.SmoothStep(0f, 1f, openAmount), coverOpacity);
+    }
+
+    // Vật 3D: phần trong vòng tròn bị bỏ ở Material chính, nên vẽ lại phần đó
+    // bằng lớp bán trong suốt, SAU người chơi (hàng đợi Transparent) để thấy người chơi qua vật.
+    private void DrawGhosts(Camera camera)
+    {
+        if (openAmount <= 0f)
+            return;
+
+        foreach (Tracked t in tracked.Values)
+        {
+            if (t.ghosts == null || !t.mesh || !t.renderer || !t.renderer.enabled || !t.renderer.isVisible)
+                continue;
+
+            Matrix4x4 matrix = t.staticBatched ? Matrix4x4.identity : t.renderer.localToWorldMatrix;
+            int subMeshCount = t.mesh.subMeshCount;
+
+            for (int i = 0; i < t.ghosts.Length; i++)
+            {
+                Material ghost = t.ghosts[i];
+                int subMesh = t.subMeshStart + i;
+
+                if (!ghost || subMesh >= subMeshCount)
+                    continue;
+
+                RenderParams rp = new RenderParams(ghost)
+                {
+                    camera = camera,
+                    layer = t.renderer.gameObject.layer,
+                    renderingLayerMask = t.renderer.renderingLayerMask,
+                    shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
+                    receiveShadows = true,
+                    worldBounds = t.renderer.bounds
+                };
+
+                Graphics.RenderMesh(rp, t.mesh, subMesh, matrix);
+            }
+        }
     }
 
     // ==================================================
@@ -434,10 +510,51 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     // ĐỔI / TRẢ MATERIAL
     // ==================================================
 
+    private Material GetCopy(Material material, int mode)
+    {
+        Dictionary<Material, Material> map = copies[mode];
+
+        if (map.TryGetValue(material, out Material copy) && copy)
+            return copy;
+
+        copy = new Material(material)
+        {
+            name = material.name + (mode == ModeCut ? " (Occluder)" : mode == ModeGhost ? " (Occluder Ghost)" : " (Occluder Sprite)"),
+            shader = ditherShader,
+            hideFlags = HideFlags.DontSave
+        };
+
+        copy.SetFloat(GhostId, mode);
+
+        if (mode == ModeCut)
+        {
+            // Giữ đúng hàng đợi / chế độ hòa trộn của Material gốc.
+            copy.renderQueue = material.renderQueue;
+        }
+        else
+        {
+            // Hòa trộn alpha, vẽ sau người chơi (người chơi là sprite Transparent).
+            copy.SetFloat(SrcBlendId, (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            copy.SetFloat(DstBlendId, (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            copy.SetFloat(SrcBlendAlphaId, (float)UnityEngine.Rendering.BlendMode.One);
+            copy.SetFloat(DstBlendAlphaId, (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            copy.SetFloat(ZWriteId, 0f);
+            copy.SetOverrideTag("RenderType", "Transparent");
+            copy.renderQueue = mode == ModeGhost
+                ? (int)UnityEngine.Rendering.RenderQueue.Transparent + 50
+                : (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
+
+        map[material] = copy;
+        return copy;
+    }
+
     private Tracked Begin(Renderer renderer)
     {
         Material[] original = renderer.sharedMaterials;
         Material[] swapped = new Material[original.Length];
+        bool isSprite = renderer is SpriteRenderer;
+        Material[] ghosts = isSprite ? null : new Material[original.Length];
         bool any = false;
 
         for (int i = 0; i < original.Length; i++)
@@ -448,26 +565,32 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
             if (!material || !material.shader || material.shader.name != LitShaderName)
                 continue;
 
-            if (!ditherCopies.TryGetValue(material, out Material copy) || !copy)
-            {
-                copy = new Material(material)
-                {
-                    name = material.name + " (Occluder)",
-                    shader = ditherShader,
-                    hideFlags = HideFlags.DontSave
-                };
+            swapped[i] = GetCopy(material, isSprite ? ModeSprite : ModeCut);
 
-                // Giữ đúng hàng đợi / chế độ hòa trộn của Material gốc.
-                copy.renderQueue = material.renderQueue;
-                ditherCopies[material] = copy;
-            }
+            if (ghosts != null)
+                ghosts[i] = GetCopy(material, ModeGhost);
 
-            swapped[i] = copy;
             any = true;
         }
 
         if (!any)
             return null;
+
+        Mesh mesh = null;
+        int subMeshStart = 0;
+        bool staticBatched = false;
+
+        if (!isSprite)
+        {
+            MeshFilter filter = renderer.GetComponent<MeshFilter>();
+            mesh = filter ? filter.sharedMesh : null;
+            staticBatched = renderer.isPartOfStaticBatch;
+            subMeshStart = staticBatched && renderer is MeshRenderer meshRenderer ? meshRenderer.subMeshStartIndex : 0;
+
+            // Không có Mesh để vẽ lớp mờ: giữ nguyên vật (không khoét) còn hơn để thủng lỗ.
+            if (!mesh)
+                return null;
+        }
 
         bool hadBlock = renderer.HasPropertyBlock();
         renderer.sharedMaterials = swapped;
@@ -477,7 +600,11 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         {
             renderer = renderer,
             original = original,
-            hadBlock = hadBlock
+            hadBlock = hadBlock,
+            mesh = mesh,
+            subMeshStart = subMeshStart,
+            staticBatched = staticBatched,
+            ghosts = ghosts
         };
     }
 
@@ -489,7 +616,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         openAmount = Mathf.MoveTowards(openAmount, blocked ? 1f : 0f, step);
 
         if (!active)
-            Shader.SetGlobalVector(ParamsId, new Vector4(holeRadius, edgeSoftness, Mathf.SmoothStep(0f, 1f, openAmount), 0f));
+            Shader.SetGlobalVector(ParamsId, BuildParams());
 
         if (tracked.Count == 0)
             return;

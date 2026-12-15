@@ -59,6 +59,7 @@ Shader "Zimbo/OccluderDitherLit"
         [HideInInspector] _BlendModePreserveSpecular("_BlendModePreserveSpecular", Float) = 1.0
         [HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
         [HideInInspector] _AddPrecomputedVelocity("_AddPrecomputedVelocity", Float) = 0.0
+        [HideInInspector] _ZimboOccluderGhost("_ZimboOccluderGhost", Float) = 0.0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
@@ -186,6 +187,7 @@ Shader "Zimbo/OccluderDitherLit"
                 , outRenderingLayers
 #endif
                 );
+                outColor.a *= ZimboOccluderAlpha(input.positionCS);
             }
             ENDHLSL
         }
