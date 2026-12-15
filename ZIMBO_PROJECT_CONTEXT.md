@@ -4484,6 +4484,7 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 ### Nhìn xuyên vật che (làm lại `ZimboCameraOcclusion` + shader `ZimboOccluderDither.hlsl`)
 - Bán kính lỗ **cố định**, chỉ mờ dần bằng dither; dùng vị trí camera của đúng frame đang vẽ, hết nhấp nháy.
 - **Độ mở lỗ dùng chung một giá trị** cho mọi vật: vật lân cận được đổi Material sẵn nhưng không điều khiển kích thước lỗ, hết hiện tượng vòng thu phóng.
+- **[16/12/2026]** Dither đã bỏ, thay bằng bán trong suốt mịn: xem mục 16/12/2026 bên dưới.
 
 ### Giao diện và hiển thị
 - **Màn che đen** phía sau thông báo mất kết nối khi Host thoát (`ZimboPauseMenu`).
@@ -4507,3 +4508,12 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - Còn một log `[Zimbo PvP] Friendly Fire = ...` trong `ZimboOnlinePlayerBuilder` từ đợt sửa PvP; dọn khi không cần.
 
 **[LỘ TRÌNH 14/12/2026]** Kế hoạch sau v1.2.0 đã được chủ dự án trao đổi và ghi tại mục “LỘ TRÌNH SAU v1.2.0” trong `ZIMBO_UNITY_IMPLEMENTATION_ROADMAP_V1.md`: Giai đoạn 0 phát hành itch.io và Steam để lấy phản hồi; 1.3.0 sửa lỗi + công thức Rifle/Shotgun Ammo Crate + tên trùng + giới hạn LAN; 1.4.0–1.5.0 nhà ở, điện và máy móc; 1.6.0 Zimbo mới và động vật; địa hình 2.5D làm sau cùng. Chưa có kế hoạch 2.0.
+
+## 16/12/2026 — NHÌN XUYÊN VẬT CHE: BÁN TRONG SUỐT MỊN THAY CHO DITHER (commit `828ba833` trên `main`, chưa test trong Unity)
+- Theo yêu cầu chủ dự án: vật che Player **mờ một phần (bán trong suốt)**, **không còn dạng chấm chấm** (dither đã bỏ hẳn).
+- Shader `ZimboOccluderDither.hlsl` / `Zimbo/OccluderDitherLit` có thuộc tính Material `_ZimboOccluderGhost` chọn chế độ bản sao:
+  - `0` vật 3D (Material chính, hàng đợi gốc): bỏ phần nằm trong vòng tròn, trước Player.
+  - `1` lớp mờ của vật 3D: `ZimboCameraOcclusion.DrawGhosts` vẽ lại mỗi frame bằng `Graphics.RenderMesh` cho từng submesh (hỗ trợ static batch qua `subMeshStartIndex`), chỉ phần trong vòng, alpha blend, ZWrite tắt, hàng đợi Transparent+50 (sau Player vì Player là sprite Transparent).
+  - `2` cây/sprite: cả sprite chuyển sang alpha blend ở hàng đợi Transparent, phần trong vòng mờ.
+- Độ đục ở tâm vòng = `coverOpacity` (mặc định 0.35, truyền qua `_ZimboOccluderParams.w`), đục dần lên 1 ở viền nên liền mạch với phần ngoài vòng. Độ mở vòng vẫn dùng chung một giá trị (`_ZimboOccluderParams.z`) như bản sửa nhấp nháy trước.
+- Thuộc tính `_ZimboOccluderGhost` nằm ngoài CBUFFER nên shader này không tương thích SRP Batcher (chỉ ảnh hưởng vài vật đang bị che). Vật 3D không có `MeshFilter` thì không bị làm mờ.
