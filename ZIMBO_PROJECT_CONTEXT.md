@@ -4546,3 +4546,11 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - Không đụng `ZimboVfx` (hai component tự tạo vật liệu hạt riêng), shader nhìn xuyên vật che, code vũ khí/nâng cấp.
 - **Rủi ro chưa kiểm:** `GL.invertCulling` với Render Graph của URP 17 (nếu vật 3D trong vũng bị lộn mặt thì cần đổi cách); va chạm hạt mưa tốn hiệu năng (có thể tắt `dropCollision`); `surfaceMask` mặc định Default Raycast Layers.
 - **Việc tiếp theo:** chủ dự án mở Unity, Window World Manager → Ép thời tiết Rain/Storm và Ép Blood Moon = Bật để xem; khi chạy ổn mới commit gameplay lên `main` (theo §10 quy tắc, cần xác nhận riêng).
+
+## 16/12/2026 — VẬT CHE TRONG VÒNG NHÌN: CHỈ HIỆN MẶT GẦN NHẤT (commit `f44a8ea9` trên `main`)
+**Trạng thái:** **[ĐÃ COMMIT]** `f44a8ea9` trên `main` (chưa push) · C# biên dịch bằng `dotnet build` không lỗi · **[CHƯA TEST]** trong Unity · chưa có xác nhận của người dùng.
+- Người dùng phản hồi bản `828ba833`: trông vẫn như xuyên 100%; muốn vật cản **giảm alpha** nhưng **chỉ thấy mặt phía trước**, không thấy các mặt khác của vật / nhiều lớp mờ chồng lên nhau.
+- Lớp mờ của vật 3D giờ vẽ hai lượt bằng `Graphics.RenderMesh`: chế độ `3` (`_ZimboOccluderGhost = 3`, `_ZimboColorMask = 0`, ZWrite bật, hàng đợi Transparent+49) chỉ ghi độ sâu phần trong vòng của mọi vật che; sau đó chế độ `1` (Transparent+50, ZWrite tắt, ZTest LEqual) mới tô màu bán trong suốt. Kết quả: chỉ mặt gần camera nhất được tô, giữa các vật che cũng chỉ vật gần nhất hiện.
+- Shader `Zimbo/OccluderDitherLit` thêm thuộc tính `_ZimboColorMask` (mặc định 15) dùng cho `ColorMask` của pass ForwardLit.
+- `coverOpacity` mặc định tăng từ 0.35 lên **0.55** (độ đục ở tâm vòng).
+- **Cách kiểm tra:** đứng sau hàng rào / nhà / tường: trong vòng tròn vật cản phải mờ một phần (không trống hẳn), chỉ thấy mặt trước, không thấy mặt sau hay nội thất chồng mờ; Player vẫn nhìn thấy được. Nếu vẫn trống hẳn: gửi Console và tên vật đang che.
