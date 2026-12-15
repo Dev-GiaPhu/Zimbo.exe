@@ -4554,3 +4554,10 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - Shader `Zimbo/OccluderDitherLit` thêm thuộc tính `_ZimboColorMask` (mặc định 15) dùng cho `ColorMask` của pass ForwardLit.
 - `coverOpacity` mặc định tăng từ 0.35 lên **0.55** (độ đục ở tâm vòng).
 - **Cách kiểm tra:** đứng sau hàng rào / nhà / tường: trong vòng tròn vật cản phải mờ một phần (không trống hẳn), chỉ thấy mặt trước, không thấy mặt sau hay nội thất chồng mờ; Player vẫn nhìn thấy được. Nếu vẫn trống hẳn: gửi Console và tên vật đang che.
+
+## 16/12/2026 — BLOOD MOON CHỈ DÙNG ÁNH SÁNG THẬT, SỬA VŨNG NƯỚC NHẤP NHÁY/KHÔNG KHÔ, BÓNG MÂY TRÔI (working tree của `main`, CHƯA commit, CHƯA test Unity)
+- Theo phản hồi chủ dự án: Blood Moon không muốn hậu kỳ giả; vũng nước nhấp nháy và hết mưa vẫn không khô; Nhiều mây chưa khác biệt, muốn bóng mây trên đất, trời nắng sáng và chân thật hơn.
+- **`ZimboAtmosphere`**: bỏ `bloodMoonFilter`/`bloodMoonBloomTint`; đêm Blood Moon màu lọc hậu kỳ về trung tính, Bloom giữ màu gốc. Màu đỏ chỉ đến từ ánh sáng Scene (đèn trăng đỏ `ZimboBloodMoonEnvironment` tăng 0.9→1.4, ambient đỏ, sương đỏ, màu Directional Light).
+- **Vũng nước (`ZimboRainEnvironment` + `Zimbo/Puddle`)**: mỗi ô chỉ dò mặt đất một lần rồi lưu (so với điểm thấp nhất của 5 tia dò), giới hạn 96 vũng ưu tiên gần camera (trước đây cắt theo thứ tự duyệt ô nên tập vũng ở mép đổi liên tục); ảnh phản chiếu lọc Bilinear thay Point; Stencil bit 64 để chỗ hai vũng chồng nhau chỉ tô một lần. Khô nhanh hơn: ướt 20 s, khô 35 s; vũng co lại tới biến mất.
+- **Bóng mây (`ZimboDayNightWeather` mục 6)**: Light Cookie trên Directional Light, texture nhiễu lặp 128x128 sinh bằng code, độ che phủ theo mức mây (quang 0.12 → u ám 0.92), trôi theo gió (`lightCookieOffset`). Trời quang ban ngày: nắng x1.25, hơi ấm, ambient x1.12; u ám: ambient x0.85.
+- **Rủi ro chưa kiểm:** bóng mây chỉ hiện trên vật liệu URP Lit (shader tự viết như `ZimboPixelLitAlpha` của nhân vật không nhận Cookie); cần URP Asset cho phép Light Cookies.
