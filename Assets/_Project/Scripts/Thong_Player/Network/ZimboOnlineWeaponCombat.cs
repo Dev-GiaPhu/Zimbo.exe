@@ -252,6 +252,73 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
     public float SpreadMultiplier { get; set; } = 1f;
     public int ExtraProjectiles { get; set; }
 
+    // Thẻ Wild Shots: cộng thêm độ tản (độ) để đổi lấy sát thương đạn.
+    public float ExtraSpreadDegrees { get; set; }
+    public float ProjectileDamageMultiplier { get; set; } = 1f;
+
+    // Thẻ Heavy Swing: sát thương gậy (nhân thêm với DamageMultiplier).
+    public float MeleeDamageMultiplier { get; set; } = 1f;
+    public float MeleeDamageScale => CurrentDamageScale() * MeleeDamageMultiplier;
+
+    // Thẻ Incendiary Rounds: đạn trúng Zimbo gây cháy.
+    public float BurnDamagePerSecond { get; set; }
+    public const float BurnDuration = 3f;
+
+    // Góc giữa các tia khi có viên thêm (súng 1 viên), trước khi nhân độ chính xác.
+    public const float ExtraProjectileFanStep = 10f;
+
+    // Cân bằng Extra Rounds: mỗi viên thêm làm mọi viên yếu đi 15%
+    // (2 viên = 2 x 85%, 3 viên = 3 x 70%), tối thiểu 55%.
+    public const float ExtraProjectileDamagePenalty = 0.15f;
+
+    // Thẻ Blood Pact: hồi máu theo tỉ lệ sát thương gây ra.
+    public float LifestealFraction { get; set; }
+
+    // Thẻ Static Charge: tỉ lệ đòn đánh phóng điện sang Zimbo gần đó.
+    public float ChainChance { get; set; }
+    public const float ChainRadius = 4f;
+    public const int ChainTargets = 2;
+    public const float ChainDamageFraction = 0.6f;
+
+    // Thẻ Cryo Rounds: đạn làm chậm Zimbo (0.15 = chậm 15%).
+    public float ChillAmount { get; set; }
+    public const float ChillDuration = 2f;
+
+    // Thẻ Executioner: sát thương thêm lên Zimbo dưới ExecuteThreshold máu.
+    public float ExecuteBonus { get; set; }
+    public const float ExecuteThreshold = 0.35f;
+
+    // Thẻ Last Stand: sát thương thêm khi máu Player dưới LowHealthThreshold.
+    public float LowHealthDamageBonus { get; set; }
+    public const float LowHealthThreshold = 0.35f;
+
+    private ZimboOnlinePlayerHealth ownHealth;
+    private ZimboOnlinePlayerProgression ownProgression;
+    private float lifestealBuffer;
+    private static readonly Collider[] ChainBuffer = new Collider[48];
+
+    /// <summary>Hệ số sát thương hiện tại (gồm Last Stand khi máu thấp). Server.</summary>
+    public float CurrentDamageScale()
+    {
+        float scale = DamageMultiplier;
+
+        if (LowHealthDamageBonus > 0f)
+        {
+            if (!ownHealth)
+                ownHealth = GetComponent<ZimboOnlinePlayerHealth>();
+
+            if (ownHealth &&
+                !ownHealth.IsDead &&
+                ownHealth.MaxHealth > 0f &&
+                ownHealth.CurrentHealth <= ownHealth.MaxHealth * LowHealthThreshold)
+            {
+                scale *= 1f + LowHealthDamageBonus;
+            }
+        }
+
+        return scale;
+    }
+
     public int ReserveAmmo => syncedReserve.Value;
 
     public int CurrentAmmo => syncedAmmo.Value;
@@ -1076,9 +1143,17 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         int projectileCount = EffectiveProjectileCount(pendingWeapon);
         float halfSpread = EffectiveHalfSpread(pendingWeapon);
+        float fanStep = EffectiveFanStep(pendingWeapon);
 
         if (IsClient)
+        {
             ZimboSfx.PlayAttack(melee, projectileCount, pendingWeapon.fireRate, origin);
+
+            // Host không nhận PlayAttackVisualRpc (SendTo.NotServer)
+            // nên tự phát Muzzle Flash tại đây.
+            if (!melee && enableMuzzleFlash)
+                SpawnClientMuzzleFlash(aim, face);
+        }
 
         // RPC này chỉ đồng bộ hình ảnh.
         // Damage đã được Server xử lý riêng.
@@ -1091,6 +1166,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             face,
             projectileCount,
             halfSpread,
+            fanStep,
             Mathf.Max(
                 0.1f,
                 pendingWeapon.projectileRange
@@ -1169,12 +1245,16 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             if (Vector3.Dot(aim, direction) < minimumDot)
                 continue;
 
+            float meleeHit = weapon.meleeDamage * MeleeDamageScale;
+
             enemy.TakeDamage(
-                weapon.meleeDamage * DamageMultiplier,
+                meleeHit,
                 direction,
                 weapon.knockbackForce,
                 weapon.ResolveDeathVariant()
             );
+
+            OnEnemyHitServer(enemy, meleeHit, false);
         }
 
         // PvP (Friendly Fire bật): Player khác trong tầm và góc đánh.
@@ -1203,7 +1283,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             }
 
             target.TakePvpDamageServer(
-                weapon.meleeDamage * DamageMultiplier,
+                weapon.meleeDamage * MeleeDamageScale,
                 target.transform.position + Vector3.up * 0.5f,
                 OwnerClientId
             );
@@ -1277,7 +1357,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                         (towardsMachine.sqrMagnitude < 0.0001f || Vector3.Dot(aim, towardsMachine.normalized) >= minimumDot) &&
                         damagedMachines.Add(machine))
                     {
-                        ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * DamageMultiplier);
+                        ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * MeleeDamageScale);
                     }
                 }
 
@@ -1312,7 +1392,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
             }
 
             container.ApplyDamageServer(
-                weapon.meleeDamage * DamageMultiplier,
+                weapon.meleeDamage * MeleeDamageScale,
                 origin
             );
         }
@@ -1336,7 +1416,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 (towards.sqrMagnitude > 0.0001f && Vector3.Dot(aim, towards.normalized) < minimumDot))
                 continue;
 
-            ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * DamageMultiplier);
+            ZimboOnlineVendingStore.Instance.DamageMachineServer(machine, weapon.meleeDamage * MeleeDamageScale);
         }
     }
 
@@ -1369,6 +1449,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
 
         int count = EffectiveProjectileCount(weapon);
         float halfSpread = EffectiveHalfSpread(weapon);
+        float fanStep = EffectiveFanStep(weapon);
 
         System.Random random =
             new System.Random(seed);
@@ -1376,9 +1457,10 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         for (int i = 0; i < count; i++)
         {
             Vector3 direction =
-                GetSpreadDirection(
+                GetFanSpreadDirection(
                     aim,
                     halfSpread,
+                    FanAngle(i, fanStep),
                     random
                 );
 
@@ -1390,7 +1472,14 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
                 );
 
             projectile.ConfigureWeaponImpact(weapon);
-            projectile.ScaleDamage(DamageMultiplier);
+            projectile.ScaleDamage(
+                CurrentDamageScale() *
+                ProjectileDamageMultiplier *
+                ExtraProjectileDamageScale(weapon)
+            );
+
+            if (HasOnHitEffects)
+                projectile.EnemyHitCallback = OnServerProjectileHitEnemy;
 
             projectile.Initialize(
                 direction,
@@ -1427,8 +1516,46 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         if (!weapon)
             return 0f;
 
-        return Mathf.Clamp(weapon.spreadAngle, 0f, 90f) *
+        float spread =
+            Mathf.Clamp(weapon.spreadAngle, 0f, 90f) +
+            Mathf.Max(0f, ExtraSpreadDegrees);
+
+        return Mathf.Clamp(spread, 0f, 90f) *
                0.5f * Mathf.Clamp(SpreadMultiplier, 0.2f, 1f);
+    }
+
+    /// <summary>
+    /// Góc giữa các tia của viên thêm (thẻ Extra Rounds).
+    /// Chỉ súng bắn 1 viên mới xếp thành quạt; Shotgun vốn đã loe nên
+    /// viên thêm chỉ rải ngẫu nhiên trong độ tản như các viên khác (trả về 0).
+    /// Thẻ tăng độ chính xác thu hẹp góc này.
+    /// </summary>
+    private float EffectiveFanStep(WeaponData weapon)
+    {
+        if (!weapon ||
+            weapon.projectilesPerShot > 1 ||
+            ExtraProjectiles <= 0)
+        {
+            return 0f;
+        }
+
+        return ExtraProjectileFanStep *
+               Mathf.Clamp(SpreadMultiplier, 0.2f, 1f);
+    }
+
+    /// <summary>
+    /// Góc cố định của tia thứ index: 0, +step, -step, +2step, -2step...
+    /// 1 viên: đúng hướng ngắm. 2 viên: 1 thẳng, 1 lệch một bên.
+    /// 3 viên: thẳng + đối xứng hai bên.
+    /// </summary>
+    private static float FanAngle(int index, float step)
+    {
+        if (step <= 0f || index <= 0)
+            return 0f;
+
+        int ring = (index + 1) / 2;
+        float sign = (index % 2 == 1) ? 1f : -1f;
+        return sign * ring * step;
     }
 
     private static Vector3 GetSpreadDirection(
@@ -1436,12 +1563,21 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         float halfSpread,
         System.Random random)
     {
-        float angle = halfSpread > 0f
+        return GetFanSpreadDirection(aim, halfSpread, 0f, random);
+    }
+
+    private static Vector3 GetFanSpreadDirection(
+        Vector3 aim,
+        float halfSpread,
+        float fanAngle,
+        System.Random random)
+    {
+        float angle = fanAngle + (halfSpread > 0f
             ? (float)(
                 (random.NextDouble() * 2.0 - 1.0) *
                 halfSpread
               )
-            : 0f;
+            : 0f);
 
         Vector3 direction =
             Quaternion.AngleAxis(
@@ -1452,6 +1588,188 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         direction.y = 0f;
 
         return direction.normalized;
+    }
+
+    // ==================================================
+    // HIỆU ỨNG KHI TRÚNG (thẻ Incendiary, Cryo, Blood Pact, Static Charge,
+    // Executioner, Adrenaline Rush)
+    // ==================================================
+
+    private bool HasOnHitEffects
+    {
+        get
+        {
+            if (!ownProgression)
+                ownProgression = GetComponent<ZimboOnlinePlayerProgression>();
+
+            return BurnDamagePerSecond > 0f ||
+                   LifestealFraction > 0f ||
+                   ChainChance > 0f ||
+                   ChillAmount > 0f ||
+                   ExecuteBonus > 0f ||
+                   (ownProgression && ownProgression.AdrenalineSpeedBonus > 0f);
+        }
+    }
+
+    private float ExtraProjectileDamageScale(WeaponData weapon)
+    {
+        if (!weapon || ExtraProjectiles <= 0)
+            return 1f;
+
+        return Mathf.Max(0.55f, 1f - ExtraProjectileDamagePenalty * ExtraProjectiles);
+    }
+
+    // Server: đạn của Player này vừa trúng Zimbo.
+    private void OnServerProjectileHitEnemy(ZimboEnemyHealth enemy, float damage)
+    {
+        OnEnemyHitServer(enemy, damage, true);
+    }
+
+    /// <summary>
+    /// Server: hiệu ứng khi đòn của Player này trúng Zimbo (đạn hoặc gậy).
+    /// Sát thương phụ (Executioner, phóng điện) không kích hoạt lại hàm này.
+    /// </summary>
+    public void OnEnemyHitServer(ZimboEnemyHealth enemy, float damage, bool fromProjectile)
+    {
+        if (!this || !IsServer || !IsSpawned || !enemy || damage <= 0f)
+            return;
+
+        if (!ownProgression)
+            ownProgression = GetComponent<ZimboOnlinePlayerProgression>();
+
+        bool killed = enemy.IsDead;
+
+        // Executioner: kết liễu Zimbo máu thấp.
+        if (!killed &&
+            ExecuteBonus > 0f &&
+            enemy.MaxHealth > 0f &&
+            enemy.CurrentHealth <= enemy.MaxHealth * ExecuteThreshold)
+        {
+            float bonus = damage * ExecuteBonus;
+            enemy.TakeDamage(bonus);
+            damage += bonus;
+            killed = enemy.IsDead;
+        }
+
+        if (fromProjectile && !killed)
+        {
+            if (BurnDamagePerSecond > 0f)
+            {
+                ZimboBurnStatus.Apply(enemy.gameObject, BurnDamagePerSecond, BurnDuration, true);
+                SendStatusVisual(enemy, StatusBurn, BurnDuration);
+            }
+
+            if (ChillAmount > 0f)
+            {
+                ZimboChillStatus.Apply(enemy.gameObject, ChillAmount, ChillDuration, true);
+                SendStatusVisual(enemy, StatusChill, ChillDuration);
+            }
+        }
+
+        if (ChainChance > 0f && UnityEngine.Random.value < ChainChance)
+            ChainShockServer(enemy, damage * ChainDamageFraction);
+
+        if (LifestealFraction > 0f)
+        {
+            if (!ownHealth)
+                ownHealth = GetComponent<ZimboOnlinePlayerHealth>();
+
+            lifestealBuffer += damage * LifestealFraction;
+
+            if (lifestealBuffer >= 1f && ownHealth && !ownHealth.IsDead)
+            {
+                float amount = Mathf.Floor(lifestealBuffer);
+                lifestealBuffer -= amount;
+
+                if (ownHealth.CurrentHealth < ownHealth.MaxHealth)
+                    ownHealth.HealOnServer(amount, ZimboHealingSource.Other);
+            }
+        }
+
+        if (killed && ownProgression)
+            ownProgression.TriggerAdrenalineServer();
+    }
+
+    private void ChainShockServer(ZimboEnemyHealth source, float damage)
+    {
+        if (damage <= 0f)
+            return;
+
+        Vector3 from = source.transform.position + Vector3.up * 0.7f;
+        int count = Physics.OverlapSphereNonAlloc(
+            source.transform.position + Vector3.up * 0.5f,
+            ChainRadius,
+            ChainBuffer,
+            ~0,
+            QueryTriggerInteraction.Collide
+        );
+
+        List<ZimboEnemyHealth> targets = new List<ZimboEnemyHealth>();
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider hit = ChainBuffer[i];
+            ChainBuffer[i] = null;
+
+            ZimboEnemyHealth other = hit ? hit.GetComponentInParent<ZimboEnemyHealth>() : null;
+
+            if (other && other != source && !other.IsDead && !targets.Contains(other))
+                targets.Add(other);
+        }
+
+        targets.Sort((a, b) =>
+            (a.transform.position - source.transform.position).sqrMagnitude.CompareTo(
+            (b.transform.position - source.transform.position).sqrMagnitude));
+
+        for (int i = 0; i < targets.Count && i < ChainTargets; i++)
+        {
+            ZimboEnemyHealth target = targets[i];
+            Vector3 to = target.transform.position + Vector3.up * 0.7f;
+            target.TakeDamage(damage);
+
+            if (IsClient)
+                ZimboShockArc.Play(from, to);
+
+            ChainVisualRpc(from, to);
+        }
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void ChainVisualRpc(Vector3 from, Vector3 to)
+    {
+        ZimboShockArc.Play(from, to);
+    }
+
+    private const byte StatusBurn = 0;
+    private const byte StatusChill = 1;
+
+    private void SendStatusVisual(ZimboEnemyHealth enemy, byte kind, float duration)
+    {
+        NetworkObject target = enemy.GetComponentInParent<NetworkObject>();
+
+        if (target && target.IsSpawned)
+            StatusVisualRpc(target, kind, duration);
+    }
+
+    // Client: chỉ hiển thị lửa / băng, không gây sát thương hay làm chậm.
+    [Rpc(SendTo.NotServer)]
+    private void StatusVisualRpc(
+        NetworkObjectReference target,
+        byte kind,
+        float duration)
+    {
+        if (target.TryGet(out NetworkObject networkObject) &&
+            networkObject)
+        {
+            ZimboEnemyHealth enemy =
+                networkObject.GetComponentInChildren<ZimboEnemyHealth>();
+            GameObject host = enemy ? enemy.gameObject : networkObject.gameObject;
+
+            if (kind == StatusChill)
+                ZimboChillStatus.Apply(host, 0f, duration, false);
+            else
+                ZimboBurnStatus.Apply(host, 0f, duration, false);
+        }
     }
 
     // ==================================================
@@ -1468,6 +1786,7 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         int facing,
         int pelletCount,
         float halfSpread,
+        float fanStep,
         float range)
     {
         if (!IsClient || !IsSpawned)
@@ -1512,9 +1831,10 @@ public sealed class ZimboOnlineWeaponCombat : NetworkBehaviour
         for (int i = 0; i < count; i++)
         {
             Vector3 direction =
-                GetSpreadDirection(
+                GetFanSpreadDirection(
                     aim,
                     halfSpread,
+                    FanAngle(i, fanStep),
                     random
                 );
 

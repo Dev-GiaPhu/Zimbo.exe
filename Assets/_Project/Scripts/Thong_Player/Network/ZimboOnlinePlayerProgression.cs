@@ -26,7 +26,19 @@ public enum ZimboUpgradeStat
     DashPower = 12,
     Accuracy = 13,
     ExtraProjectiles = 14,
-    MeleeRange = 15
+    MeleeRange = 15,
+    WildShots = 16,
+    HeavySwing = 17,
+    Incendiary = 18,
+    ToxicDash = 19,
+    Lifesteal = 20,
+    ChainShock = 21,
+    Cryo = 22,
+    Executioner = 23,
+    Adrenaline = 24,
+    LastStand = 25,
+    GlassCannon = 26,
+    Overclock = 27
 }
 
 /// <summary>
@@ -81,7 +93,9 @@ public sealed class ZimboUpgradeCard
     public string FormatDescription()
     {
         float shown = stat == ZimboUpgradeStat.HealthRegen ||
-                      stat == ZimboUpgradeStat.ExtraProjectiles
+                      stat == ZimboUpgradeStat.ExtraProjectiles ||
+                      stat == ZimboUpgradeStat.Incendiary ||
+                      stat == ZimboUpgradeStat.ToxicDash
             ? valuePerStack
             : valuePerStack * 100f;
 
@@ -166,19 +180,56 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         new ZimboUpgradeCard("armor", "Kevlar Vest", "-{0}% damage taken", ZimboUpgradeStat.Armor, 0.07f, 5, 8, new Color(0.6f, 0.7f, 0.85f)),
         new ZimboUpgradeCard("xpgain", "Quick Learner", "+{0}% XP gained", ZimboUpgradeStat.XpGain, 0.12f, 5, 9, new Color(0.45f, 0.95f, 0.85f)),
         new ZimboUpgradeCard("coins", "Scrounger", "+{0}% coins picked up", ZimboUpgradeStat.CoinGain, 0.2f, 5, 9, new Color(1f, 0.85f, 0.3f)),
-        new ZimboUpgradeCard("juggernaut", "Juggernaut", "+{0}% max HP", ZimboUpgradeStat.MaxHealth, 0.3f, 2, 4, new Color(0.25f, 0.9f, 0.35f)),
-        new ZimboUpgradeCard("deadeye", "Deadeye", "+{0}% damage", ZimboUpgradeStat.Damage, 0.25f, 2, 4, new Color(1f, 0.25f, 0.2f)),
+        new ZimboUpgradeCard("juggernaut", "Juggernaut", "+{0}% max HP", ZimboUpgradeStat.MaxHealth, 0.25f, 2, 4, new Color(0.25f, 0.9f, 0.35f)),
+        new ZimboUpgradeCard("deadeye", "Deadeye", "+{0}% damage", ZimboUpgradeStat.Damage, 0.2f, 2, 4, new Color(1f, 0.25f, 0.2f)),
         new ZimboUpgradeCard("dash_cooldown", "Quick Step", "-{0}% dash cooldown", ZimboUpgradeStat.DashCooldown, 0.12f, 4, 7, new Color(0.3f, 0.95f, 1f)),
         new ZimboUpgradeCard("dash_power", "Burst Step", "+{0}% dash speed", ZimboUpgradeStat.DashPower, 0.15f, 4, 7, new Color(0.5f, 0.85f, 1f)),
-        new ZimboUpgradeCard("steady_aim", "Steady Aim", "+{0}% damage", ZimboUpgradeStat.Damage, 0.1f, 5, 6, new Color(1f, 0.55f, 0.35f)),
+        new ZimboUpgradeCard("steady_aim", "Marksman", "+{0}% damage", ZimboUpgradeStat.Damage, 0.08f, 5, 6, new Color(1f, 0.55f, 0.35f)),
         new ZimboUpgradeCard("combat_drills", "Combat Drills", "+{0}% fire rate", ZimboUpgradeStat.FireRate, 0.08f, 5, 6, new Color(1f, 0.78f, 0.38f)),
         new ZimboUpgradeCard("quick_hands", "Quick Hands", "+{0}% reload speed", ZimboUpgradeStat.ReloadSpeed, 0.1f, 5, 6, new Color(0.95f, 0.88f, 0.48f)),
         new ZimboUpgradeCard("parkour_training", "Parkour Training", "+{0}% move speed", ZimboUpgradeStat.MoveSpeed, 0.05f, 5, 5, new Color(0.45f, 0.9f, 1f)),
         new ZimboUpgradeCard("field_medic", "Field Medic", "Regenerate {0} HP/s", ZimboUpgradeStat.HealthRegen, 0.2f, 5, 5, new Color(0.45f, 1f, 0.65f)),
         new ZimboUpgradeCard("precision", "Steady Aim", "-{0}% bullet spread", ZimboUpgradeStat.Accuracy, 0.15f, 5, 7, new Color(0.55f, 0.85f, 1f)),
-        new ZimboUpgradeCard("extra_rounds", "Extra Rounds", "+{0} projectile per shot", ZimboUpgradeStat.ExtraProjectiles, 1f, 2, 4, new Color(1f, 0.72f, 0.3f)),
-        new ZimboUpgradeCard("bat_reach", "Long Reach", "+{0}% bat attack range", ZimboUpgradeStat.MeleeRange, 0.12f, 5, 6, new Color(0.7f, 0.95f, 0.65f))
+        new ZimboUpgradeCard("extra_rounds", "Extra Rounds", "+{0} projectile per shot (-15% damage each bullet)", ZimboUpgradeStat.ExtraProjectiles, 1f, 2, 4, new Color(1f, 0.72f, 0.3f)),
+        new ZimboUpgradeCard("bat_reach", "Long Reach", "+{0}% bat attack range", ZimboUpgradeStat.MeleeRange, 0.12f, 5, 6, new Color(0.7f, 0.95f, 0.65f)),
+        new ZimboUpgradeCard("wild_shots", "Wild Shots", "+{0}% gun damage, wider bullet spread", ZimboUpgradeStat.WildShots, 0.15f, 3, 6, new Color(1f, 0.45f, 0.55f)),
+        new ZimboUpgradeCard("heavy_swing", "Heavy Swing", "+{0}% bat damage, -8% move speed", ZimboUpgradeStat.HeavySwing, 0.25f, 3, 6, new Color(0.85f, 0.6f, 0.4f)),
+        new ZimboUpgradeCard("incendiary", "Incendiary Rounds", "Bullets set Zimbo on fire: {0} damage/s for 3s", ZimboUpgradeStat.Incendiary, 5f, 3, 5, new Color(1f, 0.5f, 0.15f)),
+        new ZimboUpgradeCard("toxic_dash", "Toxic Trail", "Dashing leaves a poison cloud: {0} damage/s", ZimboUpgradeStat.ToxicDash, 8f, 3, 5, new Color(0.5f, 0.95f, 0.3f)),
+        new ZimboUpgradeCard("blood_pact", "Blood Pact", "Heal {0}% of damage dealt", ZimboUpgradeStat.Lifesteal, 0.03f, 3, 5, new Color(0.85f, 0.15f, 0.25f)),
+        new ZimboUpgradeCard("static_charge", "Static Charge", "{0}% chance hits arc to 2 nearby Zimbo", ZimboUpgradeStat.ChainShock, 0.12f, 3, 5, new Color(0.55f, 0.9f, 1f)),
+        new ZimboUpgradeCard("cryo_rounds", "Cryo Rounds", "Bullets slow Zimbo by {0}% for 2s", ZimboUpgradeStat.Cryo, 0.15f, 3, 6, new Color(0.6f, 0.85f, 1f)),
+        new ZimboUpgradeCard("executioner", "Executioner", "+{0}% damage to Zimbo below 35% HP", ZimboUpgradeStat.Executioner, 0.3f, 3, 6, new Color(0.75f, 0.2f, 0.2f)),
+        new ZimboUpgradeCard("adrenaline", "Adrenaline Rush", "Kills give +{0}% move speed for 3s", ZimboUpgradeStat.Adrenaline, 0.12f, 3, 7, new Color(1f, 0.6f, 0.2f)),
+        new ZimboUpgradeCard("last_stand", "Last Stand", "+{0}% damage while below 35% HP", ZimboUpgradeStat.LastStand, 0.2f, 3, 6, new Color(1f, 0.3f, 0.3f)),
+        new ZimboUpgradeCard("glass_cannon", "Glass Cannon", "+{0}% damage, -10% max HP", ZimboUpgradeStat.GlassCannon, 0.2f, 2, 4, new Color(0.8f, 0.95f, 1f)),
+        new ZimboUpgradeCard("overclock", "Overclock", "+{0}% fire rate, -10% reload speed", ZimboUpgradeStat.Overclock, 0.15f, 3, 6, new Color(1f, 0.8f, 0.2f))
     };
+
+    // Mỗi bậc Glass Cannon giảm bấy nhiêu máu tối đa.
+    private const float GlassCannonHealthPerStack = 0.1f;
+
+    // Mỗi bậc Overclock giảm bấy nhiêu tốc độ nạp đạn.
+    private const float OverclockReloadPerStack = 0.1f;
+
+    // Thời gian tăng tốc của Adrenaline Rush sau mỗi lần hạ Zimbo.
+    private const float AdrenalineDuration = 3f;
+
+    // ---------- Giới hạn cân bằng (tổng mọi thẻ cộng lại) ----------
+    private const float MaxDamageBonus = 2f;        // tối đa x3 sát thương
+    private const float MaxFireRateBonus = 0.9f;    // tối đa x1.9 tốc độ bắn
+    private const float MaxReloadBonus = 0.8f;      // tối đa x1.8 tốc độ nạp
+    private const float MinSpeedMultiplier = 0.5f;
+    private const float MaxSpeedMultiplier = 1.5f;  // trước Adrenaline
+    private const float MaxRegenPerSecond = 2f;
+    private const float MaxLifesteal = 0.1f;
+    private const float MaxChainChance = 0.35f;
+
+    // Mỗi bậc Wild Shots cộng thêm bấy nhiêu độ tản đạn.
+    private const float WildShotsSpreadPerStack = 6f;
+
+    // Mỗi bậc Heavy Swing giảm bấy nhiêu tốc độ chạy.
+    private const float HeavySwingSlowPerStack = 0.08f;
 
     private readonly NetworkVariable<int> syncedLevel = new NetworkVariable<int>(1);
     private readonly NetworkVariable<int> syncedXp = new NetworkVariable<int>(0);
@@ -228,6 +279,41 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
     public float DashCooldownMultiplier { get; private set; } = 1f;
     public float DashPowerMultiplier { get; private set; } = 1f;
     public float MeleeRangeMultiplier { get; private set; } = 1f;
+
+    /// <summary>Tăng tốc tạm thời sau khi hạ Zimbo (0 = chưa có thẻ). Server.</summary>
+    public float AdrenalineSpeedBonus { get; private set; }
+
+    private float baseSpeedMultiplier = 1f;
+    private float adrenalineUntil;
+
+    /// <summary>Server: vừa hạ một Zimbo (thẻ Adrenaline Rush).</summary>
+    public void TriggerAdrenalineServer()
+    {
+        if (!IsServer || AdrenalineSpeedBonus <= 0f)
+            return;
+
+        adrenalineUntil = Time.time + AdrenalineDuration;
+        SpeedMultiplier = baseSpeedMultiplier * (1f + AdrenalineSpeedBonus);
+    }
+
+    /// <summary>Sát thương/giây của khói độc khi lướt (0 = chưa có thẻ). Server.</summary>
+    public float ToxicDashDamagePerSecond { get; private set; }
+
+    /// <summary>Server: thả một đám khói độc tại vị trí (gọi khi đang lướt).</summary>
+    public void SpawnToxicCloudServer(Vector3 position)
+    {
+        if (!IsServer || !IsSpawned || ToxicDashDamagePerSecond <= 0f)
+            return;
+
+        ZimboToxicCloud.Spawn(position, ToxicDashDamagePerSecond, true);
+        ToxicCloudVisualRpc(position);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void ToxicCloudVisualRpc(Vector3 position)
+    {
+        ZimboToxicCloud.Spawn(position, 0f, false);
+    }
 
     public int CardIndexOf(string cardId)
     {
@@ -371,6 +457,12 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
                 LoadServer(survival.ServerStats);
 
             return;
+        }
+
+        if (adrenalineUntil > 0f && Time.time >= adrenalineUntil)
+        {
+            adrenalineUntil = 0f;
+            SpeedMultiplier = baseSpeedMultiplier;
         }
 
         if (regenPerSecond > 0f && health && !health.IsDead && health.CurrentHealth < health.MaxHealth)
@@ -686,6 +778,10 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
         float damage = 0f, rate = 0f, reload = 0f, move = 0f, hp = 0f, regen = 0f, magnet = 0f, drain = 0f;
         float armor = 0f, xpGain = 0f, coinGain = 0f, dashCooldown = 0f, dashPower = 0f;
         float accuracy = 0f, extraProjectiles = 0f, meleeRange = 0f;
+        float wildDamage = 0f, heavyDamage = 0f, burn = 0f, toxic = 0f;
+        int wildStacks = 0, heavyStacks = 0;
+        float lifesteal = 0f, chain = 0f, cryo = 0f, execute = 0f, adrenaline = 0f, lastStand = 0f;
+        int glassStacks = 0, overclockStacks = 0;
         StringBuilder builder = new StringBuilder();
 
         for (int i = 0; i < cards.Count; i++)
@@ -715,6 +811,18 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
                 case ZimboUpgradeStat.Accuracy: accuracy += value; break;
                 case ZimboUpgradeStat.ExtraProjectiles: extraProjectiles += value; break;
                 case ZimboUpgradeStat.MeleeRange: meleeRange += value; break;
+                case ZimboUpgradeStat.WildShots: wildDamage += value; wildStacks += counts[i]; break;
+                case ZimboUpgradeStat.HeavySwing: heavyDamage += value; heavyStacks += counts[i]; break;
+                case ZimboUpgradeStat.Incendiary: burn += value; break;
+                case ZimboUpgradeStat.ToxicDash: toxic += value; break;
+                case ZimboUpgradeStat.Lifesteal: lifesteal += value; break;
+                case ZimboUpgradeStat.ChainShock: chain += value; break;
+                case ZimboUpgradeStat.Cryo: cryo += value; break;
+                case ZimboUpgradeStat.Executioner: execute += value; break;
+                case ZimboUpgradeStat.Adrenaline: adrenaline += value; break;
+                case ZimboUpgradeStat.LastStand: lastStand += value; break;
+                case ZimboUpgradeStat.GlassCannon: damage += value; glassStacks += counts[i]; break;
+                case ZimboUpgradeStat.Overclock: rate += value; overclockStacks += counts[i]; break;
             }
         }
 
@@ -725,18 +833,38 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
         syncedCounts.Value = encoded;
 
+        reload -= overclockStacks * OverclockReloadPerStack;
+        hp -= glassStacks * GlassCannonHealthPerStack;
+
         if (combat)
         {
-            combat.DamageMultiplier = 1f + damage;
-            combat.FireRateMultiplier = 1f + rate;
-            combat.ReloadSpeedMultiplier = 1f + reload;
+            combat.DamageMultiplier = 1f + Mathf.Min(damage, MaxDamageBonus);
+            combat.FireRateMultiplier = 1f + Mathf.Min(rate, MaxFireRateBonus);
+            combat.ReloadSpeedMultiplier = Mathf.Max(0.5f, 1f + Mathf.Min(reload, MaxReloadBonus));
             combat.SpreadMultiplier = Mathf.Clamp(1f - accuracy, 0.2f, 1f);
             combat.ExtraProjectiles = Mathf.Clamp(Mathf.RoundToInt(extraProjectiles), 0, 6);
+            combat.ProjectileDamageMultiplier = 1f + wildDamage;
+            combat.ExtraSpreadDegrees = wildStacks * WildShotsSpreadPerStack;
+            combat.MeleeDamageMultiplier = 1f + heavyDamage;
+            combat.BurnDamagePerSecond = burn;
+            combat.LifestealFraction = Mathf.Min(lifesteal, MaxLifesteal);
+            combat.ChainChance = Mathf.Min(chain, MaxChainChance);
+            combat.ChillAmount = cryo;
+            combat.ExecuteBonus = execute;
+            combat.LowHealthDamageBonus = lastStand;
         }
 
-        SpeedMultiplier = 1f + move;
+        ToxicDashDamagePerSecond = toxic;
+        AdrenalineSpeedBonus = adrenaline;
+        baseSpeedMultiplier = Mathf.Clamp(
+            1f + move - heavyStacks * HeavySwingSlowPerStack,
+            MinSpeedMultiplier,
+            MaxSpeedMultiplier);
+        SpeedMultiplier = adrenalineUntil > Time.time
+            ? baseSpeedMultiplier * (1f + AdrenalineSpeedBonus)
+            : baseSpeedMultiplier;
         DrainMultiplier = Mathf.Clamp(1f - drain, 0.2f, 1f);
-        regenPerSecond = regen;
+        regenPerSecond = Mathf.Min(regen, MaxRegenPerSecond);
         syncedMagnet.Value = baseMagnetRadius * (1f + magnet);
         XpMultiplier = 1f + xpGain;
         CoinMultiplier = 1f + coinGain;
@@ -750,7 +878,7 @@ public sealed class ZimboOnlinePlayerProgression : NetworkBehaviour
 
         if (health && localHealth)
         {
-            float targetMax = localHealth.BaseMaxHealth * (1f + hp);
+            float targetMax = localHealth.BaseMaxHealth * Mathf.Max(0.5f, 1f + hp);
 
             if (!Mathf.Approximately(targetMax, health.MaxHealth))
                 health.SetMaxHealthOnServer(targetMax, true);

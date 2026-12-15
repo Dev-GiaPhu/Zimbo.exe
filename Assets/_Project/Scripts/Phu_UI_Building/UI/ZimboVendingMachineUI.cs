@@ -529,7 +529,7 @@ public sealed class ZimboVendingMachineUI : MonoBehaviour
             return;
 
         image.color = Color.white;
-        ZimboHudSkin.Apply(image, skin.button, 3f);
+        ZimboHudSkin.Apply(image, skin.button, ZimboHudSkin.ButtonScale);
         button.transition = Selectable.Transition.SpriteSwap;
 
         SpriteState state = button.spriteState;

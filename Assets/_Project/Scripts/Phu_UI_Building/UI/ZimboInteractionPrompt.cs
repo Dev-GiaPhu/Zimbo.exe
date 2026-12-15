@@ -366,8 +366,18 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
         background.raycastTarget = false;
         ui.ApplySliced(background, style.panelSprite);
 
+        // Cùng khung với Inventory / Crafting khi có HUD Skin (giữ kiểu Menu nếu thiếu).
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+        bool skinned = skin && skin.panel;
+
+        if (skinned)
+        {
+            background.color = new Color(1f, 1f, 1f, 0.94f);
+            ZimboHudSkin.Apply(background, skin.panel, ZimboHudSkin.ThumbCellScale);
+        }
+
         HorizontalLayoutGroup layout = rootGo.GetComponent<HorizontalLayoutGroup>();
-        layout.padding = new RectOffset(12, 22, 10, 10);
+        layout.padding = skinned ? new RectOffset(16, 26, 14, 14) : new RectOffset(12, 22, 10, 10);
         layout.spacing = 14f;
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.childControlWidth = true;
@@ -392,6 +402,13 @@ public sealed class ZimboInteractionPrompt : MonoBehaviour
         badgeImage.color = style.buttonColor;
         badgeImage.raycastTarget = false;
         ui.ApplySliced(badgeImage, style.buttonSprite);
+
+        // Ô phím dùng ô craftCell của pack (21 px x 2.5 ~ 52 px, vừa khít ô 52).
+        if (skin && skin.craftCell)
+        {
+            badgeImage.color = Color.white;
+            ZimboHudSkin.Apply(badgeImage, skin.craftCell, ZimboHudSkin.ThumbCellScale);
+        }
 
         LayoutElement badgeLayout = badge.GetComponent<LayoutElement>();
         badgeLayout.minWidth = 52f;

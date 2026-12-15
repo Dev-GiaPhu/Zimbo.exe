@@ -11,6 +11,12 @@ public sealed class ZimboHudSkin : ScriptableObject
 {
     public const string ResourcePath = "UI/ZimboHudSkin";
 
+    /// <summary>Tỷ lệ pixel chung cho nút skin.button ở mọi bảng (gần buttonPixelScale 4 của Menu).</summary>
+    public const float ButtonScale = 4f;
+
+    /// <summary>Tỷ lệ cho ô craftCell nhỏ (~54 px) trong danh sách công thức = một nửa panelScale.</summary>
+    public const float ThumbCellScale = 2.5f;
+
     [Header("Khung + nền")]
 
     [Tooltip("Khung bảng (9-slice): Inventory_1.")]

@@ -1881,15 +1881,22 @@ public class ZimboBatWaveAttack : MonoBehaviour
 
             if (isEnemy && enableWaveDamage)
             {
-                health.TakeDamage(
+                float waveHit =
                     wave.weapon.meleeDamage *
                     (onlineWeaponCombat
-                        ? onlineWeaponCombat.DamageMultiplier
-                        : 1f),
+                        ? onlineWeaponCombat.MeleeDamageScale
+                        : 1f);
+                bool wasAlive = !health.IsDead;
+
+                health.TakeDamage(
+                    waveHit,
                     direction,
                     wave.weapon.knockbackForce,
                     wave.weapon.ResolveDeathVariant()
                 );
+
+                if (wasAlive && onlineWeaponCombat)
+                    onlineWeaponCombat.OnEnemyHitServer(health, waveHit, false);
             }
 
             if (logWaveHits)
@@ -1979,7 +1986,7 @@ public class ZimboBatWaveAttack : MonoBehaviour
             wave.hitTargets.Add(id);
 
             target.TakePvpDamageServer(
-                wave.weapon.meleeDamage * onlineWeaponCombat.DamageMultiplier,
+                wave.weapon.meleeDamage * onlineWeaponCombat.MeleeDamageScale,
                 target.transform.position + Vector3.up * 0.5f,
                 onlineWeaponCombat.OwnerClientId
             );

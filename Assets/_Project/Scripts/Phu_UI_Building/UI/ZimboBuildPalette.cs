@@ -181,9 +181,15 @@ public sealed class ZimboBuildPalette : MonoBehaviour
     /// <summary>Editor: dựng bảng mặc định trong Canvas của Scene (chỉ gọi từ công cụ HUD).</summary>
     public static ZimboBuildPalette Build(RectTransform canvas)
     {
-        TMP_FontAsset font = null;
-        TextMeshProUGUI existing = canvas.GetComponentInChildren<TextMeshProUGUI>(true);
-        font = existing ? existing.font : TMP_Settings.defaultFontAsset;
+        // Dùng font pixel chung của game (pixelpro-2p) thay vì LiberationSans mặc định.
+        ZimboHudSkin skin = ZimboHudSkin.Load();
+        TMP_FontAsset font = skin ? skin.damageFont : null;
+
+        if (!font)
+        {
+            TextMeshProUGUI existing = canvas.GetComponentInChildren<TextMeshProUGUI>(true);
+            font = existing ? existing.font : TMP_Settings.defaultFontAsset;
+        }
 
         RectTransform root = NewRect("BuildPalette", canvas);
         root.anchorMin = Vector2.zero;
@@ -196,9 +202,17 @@ public sealed class ZimboBuildPalette : MonoBehaviour
         panel.anchorMin = panel.anchorMax = new Vector2(1f, 0f);
         panel.pivot = new Vector2(1f, 0f);
         panel.anchoredPosition = new Vector2(-24f, 150f);
-        panel.gameObject.AddComponent<Image>().color = new Color(0.06f, 0.05f, 0.06f, 0.92f);
+        Image panelImage = panel.gameObject.AddComponent<Image>();
+        panelImage.color = new Color(0.06f, 0.05f, 0.06f, 0.92f);
+
+        // Khung giống Inventory / Crafting khi có HUD Skin; không có thì giữ nền phẳng.
+        if (skin && skin.panel)
+        {
+            panelImage.color = new Color(1f, 1f, 1f, 0.94f);
+            ZimboHudSkin.Apply(panelImage, skin.panel, skin.panelScale);
+        }
         VerticalLayoutGroup panelLayout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-        panelLayout.padding = new RectOffset(12, 12, 10, 10);
+        panelLayout.padding = skin && skin.panel ? new RectOffset(22, 22, 18, 18) : new RectOffset(12, 12, 10, 10);
         panelLayout.spacing = 6f;
         panelLayout.childControlWidth = panelLayout.childControlHeight = true;
         panelLayout.childForceExpandHeight = false;

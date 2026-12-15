@@ -34,6 +34,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 08ae2e0f578743398b5d06fb1fb87378, type: 3}
   - {fileID: 21300000, guid: 63d789de38414d3aaf7421a6d0f93ca5, type: 3}
   - {fileID: 21300000, guid: 0918ccdfdebf47d0900eef5cd8e5fd69, type: 3}
+  - {fileID: 21300000, guid: 36a23b2a8d6d4b8db56872efb962388b, type: 3}
+  - {fileID: 21300000, guid: 496b78bf0e85471fb5c53229e25c4343, type: 3}
+  - {fileID: 21300000, guid: 3bb9204d158d4de884e2b5cb54ecb163, type: 3}
+  - {fileID: 21300000, guid: 72f6c7e31a6b4fcb816f6726af2f22d5, type: 3}
+  - {fileID: 21300000, guid: b829f06fc26945f687db6d59bc0cba5c, type: 3}
+  - {fileID: 21300000, guid: 6df1bc3388f3492e914ae4d7c0d8a74e, type: 3}
+  - {fileID: 21300000, guid: ed9abe825b594892b0c1c478d8f1c4f1, type: 3}
+  - {fileID: 21300000, guid: 6706330a373447e392ce2314fba8a5f1, type: 3}
+  - {fileID: 21300000, guid: ddfa839cecbf41f88447f7b7b38548bd, type: 3}
+  - {fileID: 21300000, guid: 452454d2075e49318a6b3c54f7ba550a, type: 3}
+  - {fileID: 21300000, guid: 88bca36e6bb14ba68826e842ecd4fdd8, type: 3}
+  - {fileID: 21300000, guid: f39fc96fc9e746c181a504547b8a08b2, type: 3}
   button: {fileID: 21300000, guid: f48d63bdf3b1c48e2b17ac6cc4c615c0, type: 3}
   buttonPressed: {fileID: 21300000, guid: 44c75691f8ddf42ad97463fa6e7870e3, type: 3}
   hungerBar: {fileID: 21300000, guid: 5ff1272c7871e4822a9f8ceb7f632175, type: 3}

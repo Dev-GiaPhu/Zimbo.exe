@@ -351,7 +351,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
                 cellRect.anchoredPosition = new Vector2(4f, 0f);
                 Image cell = cellGo.GetComponent<Image>();
                 cell.raycastTarget = false;
-                ZimboHudSkin.Apply(cell, skin.craftCell, 2.5f);
+                ZimboHudSkin.Apply(cell, skin.craftCell, ZimboHudSkin.ThumbCellScale);
                 iconRect.sizeDelta = new Vector2(38f, 38f);
             }
 
@@ -437,7 +437,7 @@ public sealed class ZimboCraftingHUD : MonoBehaviour
             return;
 
         image.color = Color.white;
-        ZimboHudSkin.Apply(image, skin.button, 3f);
+        ZimboHudSkin.Apply(image, skin.button, ZimboHudSkin.ButtonScale);
         button.transition = Selectable.Transition.SpriteSwap;
 
         SpriteState state = button.spriteState;

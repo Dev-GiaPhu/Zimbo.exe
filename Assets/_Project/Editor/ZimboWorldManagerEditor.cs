@@ -155,8 +155,24 @@ public class ZimboWorldManagerEditor : EditorWindow
         if (picked != current)
             ZimboDayNightWeather.DebugWeatherOverride = picked - 1;
 
+        string[] bloodOptions = { "Theo lịch", "Tắt", "Bật" };
+        int bloodCurrent = ZimboDayNightWeather.DebugBloodMoonOverride + 1;
+        int bloodPicked = EditorGUILayout.Popup(
+            new GUIContent("Ép Blood Moon",
+                "Theo lịch = đúng lịch World. Bật = xem ngay ánh sáng đỏ, sương máu, trăng đỏ trong vũng nước (chỉ hình ảnh, không đổi độ khó Zimbo; chỉ trong lần Play này)."),
+            bloodCurrent, bloodOptions);
+        if (bloodPicked != bloodCurrent)
+            ZimboDayNightWeather.DebugBloodMoonOverride = bloodPicked - 1;
+
         if (weather)
+        {
             EditorGUILayout.LabelField("Thời tiết hiện tại", weather.CurrentWeather.ToString());
+            ZimboRainEnvironment rainEnv = weather.GetComponent<ZimboRainEnvironment>();
+            EditorGUILayout.LabelField("Mưa / Độ ướt / Blood",
+                weather.RainLevel.ToString("0.00") + " / " +
+                (rainEnv ? rainEnv.Wetness.ToString("0.00") : "-") + " / " +
+                weather.BloodLevel.ToString("0.00"));
+        }
     }
 
     private void DrawCurrentWorld(

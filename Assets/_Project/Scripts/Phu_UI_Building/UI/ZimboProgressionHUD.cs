@@ -303,6 +303,10 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
             float t = gainTimer / 1.2f;
             xpGainText.alpha = Mathf.Clamp01(t * 2.5f);
             xpGainText.rectTransform.anchoredPosition = xpGainBase + new Vector2(0f, -40f - (1f - t) * 18f);
+
+            // Nảy chữ "+XP" mỗi lần nhặt thêm.
+            float punch = Mathf.Clamp01((gainTimer - 1.0f) * 5f);
+            xpGainText.rectTransform.localScale = Vector3.one * (1f + punch * 0.35f);
         }
 
         if (xpRoot)
@@ -326,6 +330,10 @@ public sealed class ZimboProgressionHUD : MonoBehaviour
     {
         levelUpTimer = levelUpDuration;
         ZimboSfx.PlayUi(ZimboSfx.Kind.LevelUp);
+
+        // Cột sáng xoắn + sóng vàng quanh Player khi lên cấp.
+        if (bound)
+            ZimboVfx.LevelUp(bound.transform.position, new Color(1f, 0.85f, 0.35f, 1f));
 
         if (levelUpText)
             levelUpText.text = "LEVEL UP!  <size=60%>LV " + level + "</size>";

@@ -173,6 +173,8 @@ public class ZimboPlayerMovement : MonoBehaviour
     private const float DashDuration = 0.18f;
     private const float DashCooldown = 2.5f;
     private const float DashSpeedMultiplier = 2.4f;
+    private const float ToxicCloudInterval = 0.08f;
+    private float nextToxicCloudAt;
     // Bóng mờ khi lướt: bóng một màu (cyan → tím), mờ dần và thu nhỏ nhẹ.
     private const float DashAfterimageInterval = 0.04f;
     private const float DashAfterimageLifetime = 0.34f;
@@ -715,6 +717,16 @@ public class ZimboPlayerMovement : MonoBehaviour
 
         bool dashing = networkDash || Time.time < dashUntil;
         UpdateDashAfterimages(dashing);
+
+        // Thẻ Toxic Trail: Server thả khói độc dọc quãng lướt.
+        if (dashing &&
+            progression &&
+            progression.ToxicDashDamagePerSecond > 0f &&
+            Time.time >= nextToxicCloudAt)
+        {
+            nextToxicCloudAt = Time.time + ToxicCloudInterval;
+            progression.SpawnToxicCloudServer(transform.position);
+        }
 
         WeaponData gun = GetEquippedGun();
 

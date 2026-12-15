@@ -77,15 +77,31 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
     [SerializeField]
     private Color orbColor = new Color(0.35f, 1f, 0.75f, 1f);
 
+    [Tooltip("Màu viên XP lớn (nhiều XP). Viên càng nhiều XP càng ngả về màu này.")]
+    [SerializeField]
+    private Color bigOrbColor = new Color(0.55f, 0.75f, 1f, 1f);
+
     [Tooltip("Kích thước viên XP.")]
     [Min(0.05f)]
     [SerializeField]
     private float orbSize = 0.32f;
 
+    [Tooltip("Độ to quầng sáng quanh viên XP (so với lõi).")]
+    [Range(1f, 4f)]
+    [SerializeField]
+    private float haloScale = 2.4f;
+
+    [Tooltip("Số chấm sáng mỗi giây để lại phía sau khi viên XP bay về Player.")]
+    [Range(0f, 90f)]
+    [SerializeField]
+    private float trailRate = 45f;
+
     private readonly List<Orb> orbs = new List<Orb>();
     private int nextId = 1;
     private ParticleSystem renderSystem;
-    private ParticleSystem.Particle[] particles = new ParticleSystem.Particle[64];
+    private ParticleSystem.Particle[] particles = new ParticleSystem.Particle[128];
+
+    private const int MaxRenderedOrbs = 512;
 
     public static ZimboOnlineXpDirector EnsureInstance()
     {
@@ -315,6 +331,7 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
                 orb.velocity = Vector3.Lerp(orb.velocity, desired, 1f - Mathf.Exp(-12f * dt));
                 orb.homingTime += dt;
                 orb.position += orb.velocity * dt;
+                EmitTrail(orb, dt);
             }
             else
             {
@@ -329,12 +346,25 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
 
                 if (orb.position.y < orb.groundY)
                 {
+                    // Chạm đất lần đầu (rơi nhanh): chớp sáng nhỏ.
+                    if (orb.velocity.y < -3f)
+                        ZimboVfx.Glow(new Vector3(orb.position.x, orb.groundY, orb.position.z), OrbColor(orb), 3, 0.15f, orbSize * 0.6f, 0.6f, 0.35f);
+
                     orb.position.y = orb.groundY;
                     orb.velocity.y = Mathf.Abs(orb.velocity.y) * 0.35f;
 
                     if (orb.velocity.y < 0.4f)
                         orb.velocity.y = 0f;
                 }
+                else if (orb.velocity.y < -1f)
+                {
+                    // Đang rơi: vệt sáng mảnh phía sau.
+                    EmitTrail(orb, dt * 0.5f);
+                }
+
+                // Nằm chờ: thỉnh thoảng lóe một ngôi sao nhỏ.
+                if (Random.value < dt * 0.6f)
+                    ZimboVfx.Sparkle(orb.position + Vector3.up * 0.1f, OrbColor(orb), 1, 0.1f, 0.05f);
             }
 
             orbs[i] = orb;
@@ -375,9 +405,35 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
         return best;
     }
 
+    /// <summary>Hiệu ứng nhặt XP: chớp sáng, tia lửa và sao bay lên.</summary>
     private void Sparkle(Vector3 position)
     {
-        ZimboVfx.Sparkle(position, orbColor, 6, 0.25f, 0.07f);
+        ZimboVfx.Flash(position, orbColor, 0.9f, 0.18f);
+        ZimboVfx.Sparks(position, orbColor, 5, 3.5f);
+        ZimboVfx.Sparkle(position, orbColor, 5, 0.25f, 0.07f);
+    }
+
+    private Color OrbColor(Orb orb)
+    {
+        // Viên 1 XP giữ màu gốc, viên từ 10 XP trở lên ngả hẳn sang màu "to".
+        float t = Mathf.Clamp01((orb.amount - 1) / 9f);
+        return Color.Lerp(orbColor, bigOrbColor, t);
+    }
+
+    private void EmitTrail(Orb orb, float dt)
+    {
+        if (trailRate <= 0f || Random.value > trailRate * dt)
+            return;
+
+        Color c = OrbColor(orb);
+        c.a = 0.7f;
+        ZimboVfx.GlowDot(
+            orb.position + Random.insideUnitSphere * 0.05f,
+            c,
+            orbSize * Random.Range(0.45f, 0.7f),
+            Random.Range(0.18f, 0.3f),
+            -orb.velocity * 0.08f
+        );
     }
 
     private void Render()
@@ -387,35 +443,68 @@ public sealed class ZimboOnlineXpDirector : MonoBehaviour
             if (orbs.Count == 0)
                 return;
 
-            renderSystem = ZimboVfx.CreateSoftSystem("XP Orbs", 512);
+            // Vật liệu cộng màu: viên XP phát sáng trên nền tối.
+            renderSystem = ZimboVfx.CreateGlowSystem("XP Orbs", MaxRenderedOrbs * 2);
 
             if (!renderSystem)
                 return;
         }
 
-        int count = Mathf.Min(orbs.Count, 512);
+        int count = Mathf.Min(orbs.Count, MaxRenderedOrbs);
+        int needed = count * 2;
 
-        if (particles.Length < count)
-            particles = new ParticleSystem.Particle[Mathf.NextPowerOfTwo(count)];
+        if (particles.Length < needed)
+            particles = new ParticleSystem.Particle[Mathf.NextPowerOfTwo(needed)];
 
         float time = Time.time;
+        int p = 0;
 
         for (int i = 0; i < count; i++)
         {
             Orb orb = orbs[i];
+            Color color = OrbColor(orb);
             float bob = orb.homing ? 0f : Mathf.Sin(time * 4f + orb.id) * 0.08f;
             float pulse = 1f + Mathf.Sin(time * 9f + orb.id * 1.7f) * 0.15f;
             float sizeScale = Mathf.Clamp(0.8f + orb.amount * 0.06f, 0.8f, 1.6f);
-            bool fading = orb.age > orbLifetime - 5f;
-            float alpha = fading ? (Mathf.Sin(time * 20f) > 0f ? 1f : 0.3f) : 1f;
 
-            particles[i].position = orb.position + Vector3.up * bob;
-            particles[i].startSize = orbSize * pulse * sizeScale;
-            particles[i].startColor = new Color(orbColor.r, orbColor.g, orbColor.b, alpha);
-            particles[i].remainingLifetime = 10f;
-            particles[i].startLifetime = 10f;
+            // Sắp hết hạn: nhấp nháy mượt, nhanh dần.
+            float alpha = 1f;
+            float remaining = orbLifetime - orb.age;
+
+            if (remaining < 5f)
+            {
+                float speed = Mathf.Lerp(18f, 6f, remaining / 5f);
+                alpha = 0.35f + 0.65f * (0.5f + 0.5f * Mathf.Cos(time * speed));
+            }
+
+            // Xuất hiện: phóng to từ 0 trong 0.15 giây đầu.
+            float appear = Mathf.Clamp01(orb.age / 0.15f);
+            appear = 1f - (1f - appear) * (1f - appear);
+
+            // Đang bay về Player: kéo dãn nhẹ và sáng hơn.
+            float homingBoost = orb.homing ? 1.15f : 1f;
+            Vector3 position = orb.position + Vector3.up * bob;
+            float coreSize = orbSize * pulse * sizeScale * appear * homingBoost;
+
+            // Quầng sáng ngoài: to, mờ, nhịp chậm hơn lõi.
+            float haloPulse = 1f + Mathf.Sin(time * 3f + orb.id) * 0.12f;
+            particles[p].position = position;
+            particles[p].startSize = coreSize * haloScale * haloPulse;
+            particles[p].startColor = new Color(color.r, color.g, color.b, 0.32f * alpha);
+            particles[p].remainingLifetime = 10f;
+            particles[p].startLifetime = 10f;
+            p++;
+
+            // Lõi: sáng gần trắng ở giữa.
+            Color core = Color.Lerp(color, Color.white, 0.45f);
+            particles[p].position = position;
+            particles[p].startSize = coreSize;
+            particles[p].startColor = new Color(core.r, core.g, core.b, alpha);
+            particles[p].remainingLifetime = 10f;
+            particles[p].startLifetime = 10f;
+            p++;
         }
 
-        renderSystem.SetParticles(particles, count);
+        renderSystem.SetParticles(particles, p);
     }
 }

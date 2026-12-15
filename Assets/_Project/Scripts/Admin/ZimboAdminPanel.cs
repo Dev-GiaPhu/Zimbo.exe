@@ -350,8 +350,15 @@ public sealed class ZimboAdminPanel : MonoBehaviour
 
     private void Build()
     {
-        TextMeshProUGUI existing = FindFirstObjectByType<TextMeshProUGUI>(FindObjectsInactive.Include);
-        font = existing && existing.font ? existing.font : TMP_Settings.defaultFontAsset;
+        // Font pixel chung của game (pixelpro-2p); thiếu Skin mới lấy font có sẵn / mặc định.
+        ZimboHudSkin hudSkin = ZimboHudSkin.Load();
+        font = hudSkin ? hudSkin.damageFont : null;
+
+        if (!font)
+        {
+            TextMeshProUGUI existing = FindFirstObjectByType<TextMeshProUGUI>(FindObjectsInactive.Include);
+            font = existing && existing.font ? existing.font : TMP_Settings.defaultFontAsset;
+        }
 
         GameObject canvasObject = new GameObject("Zimbo Admin Canvas", typeof(RectTransform));
         canvasObject.transform.SetParent(transform, false);

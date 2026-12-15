@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Hiệu ứng ngày-đêm, thời tiết và Blood Moon phía Client.
@@ -9,6 +10,9 @@ using UnityEngine.Rendering;
 /// - Thời tiết đổi mỗi 6 giờ World, tính TẤT ĐỊNH từ đồng hồ World
 ///   nên mọi máy giống nhau mà không cần gửi thêm dữ liệu mạng:
 ///   Quang đãng, Nhiều mây, Mưa, Bão (sấm chớp), Sương mù.
+/// - Mưa và Blood Moon thay đổi chính môi trường qua ZimboRainEnvironment (giọt mưa chạm đất,
+///   gợn sóng, vũng nước phản chiếu) và ZimboBloodMoonEnvironment (ánh trăng đỏ, sương máu),
+///   hai component tự gắn vào đèn này khi Play.
 /// - Chỉ thay đổi hình ảnh, không đổi gameplay.
 /// Dedicated Server không chạy hiệu ứng.
 /// </summary>
@@ -31,10 +35,13 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
     // Enter Play Mode tắt Domain Reload: biến static giữ giá trị "đang thoát" từ lần Play trước,
     // khiến hệ thống không tự tạo lại (mất XP, công trình, lưu). Reset mỗi lần Play.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetQuitFlag() { applicationQuitting = false; DebugWeatherOverride = -1; }
+    private static void ResetQuitFlag() { applicationQuitting = false; DebugWeatherOverride = -1; DebugBloodMoonOverride = -1; }
 
     /// <summary>Editor (World Manager): ép thời tiết để test. -1 = tự nhiên theo giờ World.</summary>
     public static int DebugWeatherOverride = -1;
+
+    /// <summary>Editor (World Manager): ép Blood Moon để test. -1 = theo lịch World, 0 = tắt, 1 = bật.</summary>
+    public static int DebugBloodMoonOverride = -1;
 
     [Header("1. Ánh sáng mặt trời theo giờ World")]
 
@@ -76,6 +83,29 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
     [Min(0f)]
     [SerializeField]
     private float bloodMoonTransitionSpeed = 0.5f;
+
+    [Tooltip("Màu ánh sáng môi trường (ambient: mặt đất, mặt tối của vật, nhân vật) trong đêm Blood Moon. Đây là ánh sáng thật của Scene chứ không phải lớp màu phủ màn hình.")]
+    [SerializeField]
+    private Color bloodMoonAmbient = new Color(0.95f, 0.22f, 0.2f);
+
+    [Tooltip("Mức ambient bị nhuộm theo màu Blood Moon (0..1). 0 giữ ambient thường; 1 toàn bộ ambient chuyển sang màu đỏ ở trên.")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float bloodMoonAmbientStrength = 0.85f;
+
+    [Tooltip("Độ sáng ambient tối thiểu trong đêm Blood Moon, theo hệ số nhân. Cao hơn đêm thường để thấy rõ cảnh bị nhuộm đỏ.")]
+    [Range(0f, 2f)]
+    [SerializeField]
+    private float bloodMoonAmbientBrightness = 0.75f;
+
+    [Tooltip("Màu sương mù đỏ mỏng phủ không gian trong đêm Blood Moon (vật ở xa chìm dần vào màu đỏ sẫm).")]
+    [SerializeField]
+    private Color bloodMoonFogColor = new Color(0.32f, 0.03f, 0.04f);
+
+    [Tooltip("Mật độ sương mù đỏ (Exponential) khi Blood Moon đầy đủ. 0 tắt sương đỏ; số lớn làm cảnh xa đỏ đặc hơn.")]
+    [Min(0f)]
+    [SerializeField]
+    private float bloodMoonFogDensity = 0.018f;
 
     [Header("2. Mây và ánh sáng môi trường")]
 
@@ -226,63 +256,74 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
     [SerializeField]
     private float thunderVolume = 0.8f;
 
-    [Header("6. Hạt mưa")]
+    [Header("6. Bóng mây và nắng (ánh sáng thật)")]
 
-    [Tooltip("Số hạt mưa tối đa cho hệ thống hạt. Mưa dùng khoảng 55%, Bão dùng 100%; tăng số này sẽ tốn hiệu năng hơn.")]
-    [Min(0)]
+    [Tooltip("Bật bóng mây trôi trên mặt đất. Dùng Light Cookie của chính Directional Light này (ánh sáng thật của Scene, không phải lớp phủ màn hình): chỗ có mây thì nắng/trăng bị che tối, chỗ hở thì sáng.")]
     [SerializeField]
-    private int maxRainParticles = 1400;
+    private bool cloudShadows = true;
 
-    [Tooltip("Thời gian tồn tại của mỗi hạt mưa, tính bằng giây. Tăng để các vệt mưa kéo dài hơn.")]
-    [Min(0.01f)]
+    [Tooltip("Độ che phủ của mây khi trời Quang đãng (0..1). Vẫn để vài đám mây nhỏ trôi qua cho tự nhiên; 0 = trời quang hoàn toàn không có bóng mây.")]
+    [Range(0f, 1f)]
     [SerializeField]
-    private float rainParticleLifetime = 0.7f;
+    private float clearSkyCloudCoverage = 0.12f;
 
-    [Tooltip("Tốc độ rơi của hạt mưa theo đơn vị Unity mỗi giây.")]
-    [Min(0f)]
+    [Tooltip("Độ che phủ khi mây dày nhất (mức mây = 1). Mức mây của từng kiểu thời tiết chỉnh ở mục 3 (Nhiều mây 0.5, Mưa/Bão 0.8...).")]
+    [Range(0f, 1f)]
     [SerializeField]
-    private float rainParticleSpeed = 22f;
+    private float overcastCloudCoverage = 0.92f;
 
-    [Tooltip("Độ rộng của vệt mưa theo trục X/Z.")]
-    [Min(0.001f)]
+    [Tooltip("Độ tối của bóng mây (0..1). 0 = không thấy bóng; 0.6 = chỗ có mây chỉ còn 40% nắng.")]
+    [Range(0f, 1f)]
     [SerializeField]
-    private float rainParticleWidth = 0.03f;
+    private float cloudShadowStrength = 0.6f;
 
-    [Tooltip("Chiều dài của vệt mưa theo trục Y.")]
-    [Min(0.001f)]
+    [Tooltip("Độ mềm mép bóng mây (0..0.5). Nhỏ = mép rõ; lớn = mép nhoè.")]
+    [Range(0.01f, 0.5f)]
     [SerializeField]
-    private float rainParticleLength = 0.55f;
+    private float cloudShadowSoftness = 0.12f;
 
-    [Tooltip("Màu và độ trong của hạt mưa.")]
+    [Tooltip("Kích thước một ô texture bóng mây trên mặt đất (m). Lớn = đám mây to hơn.")]
+    [Min(5f)]
     [SerializeField]
-    private Color rainParticleColor = new Color(0.75f, 0.85f, 1f, 0.45f);
+    private float cloudShadowWorldSize = 70f;
 
-    [Tooltip("Kích thước thể tích phát mưa quanh camera theo X, Y, Z. Tăng X/Z để mưa phủ rộng hơn; Y là độ dày vùng phát.")]
+    [Tooltip("Tốc độ trôi của bóng mây (m/s) theo trục X/Z của World.")]
     [SerializeField]
-    private Vector3 rainAreaSize = new Vector3(40f, 30f, 0.5f);
+    private Vector2 cloudShadowSpeed = new Vector2(1.4f, 0.6f);
 
-    [Tooltip("Khoảng cách phía trước Camera đặt tâm vùng mưa. Tăng nếu thấy ranh giới mưa trong tầm nhìn.")]
-    [Min(0f)]
+    [Tooltip("Hệ số nhân cường độ nắng khi trời quang (không mây) vào ban ngày. >1 làm trời nắng sáng, rực và tương phản hơn; mây sẽ kéo dần về 1.")]
+    [Range(1f, 2f)]
     [SerializeField]
-    private float rainCameraForwardOffset = 12f;
+    private float clearSkySunBoost = 1.25f;
 
-    [Tooltip("Độ cao vùng mưa so với tâm nhìn của Camera.")]
+    [Tooltip("Màu nắng pha thêm khi trời quang ban ngày (nắng hơi ấm, chân thật hơn).")]
     [SerializeField]
-    private float rainCameraHeightOffset = 9f;
+    private Color clearSkySunTint = new Color(1f, 0.95f, 0.85f);
 
-    [Tooltip("Hướng xoay vùng phát hạt mưa; mặc định xoay 90 độ để hộp phát nằm ngang.")]
+    [Tooltip("Mức pha màu nắng quang (0..1).")]
+    [Range(0f, 1f)]
     [SerializeField]
-    private Vector3 rainAreaRotation = new Vector3(90f, 0f, 0f);
+    private float clearSkySunTintStrength = 0.3f;
 
-    [Tooltip("Độ kéo dài vệt hạt theo hướng vận tốc. 0 là không kéo; số lớn tạo vệt mưa dài hơn.")]
-    [Min(0f)]
+    [Tooltip("Hệ số nhân ánh sáng môi trường (ambient) khi trời quang ban ngày. >1 làm mặt tối của vật sáng hơn (trời quang có nhiều ánh sáng phản xạ từ bầu trời).")]
+    [Range(1f, 2f)]
     [SerializeField]
-    private float rainStretchLength = 1.2f;
+    private float clearSkyAmbientBoost = 1.12f;
 
-    [Tooltip("Tỉ lệ vận tốc dùng để kéo vệt mưa theo chuyển động của hạt.")]
-    [Min(0f)]
+    [Tooltip("Hệ số ambient khi trời u ám (mây dày). <1 làm cảnh xám, phẳng hơn như ngày âm u thật.")]
+    [Range(0.3f, 1f)]
     [SerializeField]
-    private float rainVelocityStretch = 0.04f;
+    private float overcastAmbient = 0.85f;
+
+    [Header("7. Môi trường mưa / Blood Moon")]
+
+    [Tooltip("Bật mưa thật trong môi trường: giọt mưa rơi chạm đất, tia nước, gợn sóng, vũng nước có phản chiếu. Thông số chi tiết nằm ở component ZimboRainEnvironment (tự thêm vào đèn này khi Play; có thể Add Component sẵn để chỉnh trước).")]
+    [SerializeField]
+    private bool rainEnvironment = true;
+
+    [Tooltip("Bật Blood Moon thay đổi môi trường: ánh trăng đỏ chiếu xiên, sương máu sát đất, tro tàn đỏ. Thông số chi tiết ở component ZimboBloodMoonEnvironment (tự thêm khi Play).")]
+    [SerializeField]
+    private bool bloodMoonEnvironment = true;
 
     [Tooltip("Directional Light mà chu kỳ ngày đêm điều khiển. Component này nên nằm cùng GameObject với Light để chỉnh tất cả thông số ngay trong Inspector của đèn.")]
     [SerializeField]
@@ -298,6 +339,15 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
     private FogMode baseFogMode;
     private float baseFogDensity;
     private bool captured;
+    private Texture baseSunCookie;
+    private Vector2 baseCookieSize;
+    private Vector2 baseCookieOffset;
+    private UniversalAdditionalLightData sunData;
+    private Texture2D cloudCookie;
+    private float[] cloudNoise;
+    private float cookieCoverage = -1f;
+    private Vector2 cookieScroll;
+    private const int CloudCookieSize = 128;
 
     private float rainLevel;
     private float cloudLevel;
@@ -305,9 +355,30 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
     private float bloodLevel;
     private float lightningFlash;
     private float nextLightning;
-    private ParticleSystem rain;
+    private float nightLevel;
+    private Color lightTint = Color.white;
+    private ZimboRainEnvironment rainEnv;
+    private ZimboBloodMoonEnvironment bloodEnv;
 
     public Weather CurrentWeather { get; private set; }
+
+    /// <summary>Cường độ mưa hiện tại 0..1 (đã chuyển mượt). Dùng cho ZimboRainEnvironment.</summary>
+    public float RainLevel => rainLevel;
+
+    /// <summary>Độ phủ mây hiện tại 0..1.</summary>
+    public float CloudLevel => cloudLevel;
+
+    /// <summary>Mức Blood Moon hiện tại 0..1 (đã chuyển mượt).</summary>
+    public float BloodLevel => bloodLevel;
+
+    /// <summary>Mức "đêm" 0 (giữa trưa) .. 1 (đêm hẳn), tính từ đường cong nắng.</summary>
+    public float NightLevel => nightLevel;
+
+    /// <summary>
+    /// Màu ánh sáng chung của môi trường lúc này (màu nắng/trăng sau Blood Moon, mây, chớp, nhân độ sáng),
+    /// để hạt mưa, gợn sóng, nước vũng... bị chiếu sáng giống Scene (đêm tối, Blood Moon đỏ).
+    /// </summary>
+    public Color LightTint => lightTint;
 
     public static ZimboDayNightWeather EnsureInstance()
     {
@@ -385,6 +456,9 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
 
         Instance = null;
         Restore();
+
+        if (cloudCookie)
+            Destroy(cloudCookie);
     }
 
     private void Capture()
@@ -417,6 +491,12 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         {
             baseSunColor = sun.color;
             baseSunIntensity = sun.intensity;
+            baseSunCookie = sun.cookie;
+            if (sun.TryGetComponent(out sunData))
+            {
+                baseCookieSize = sunData.lightCookieSize;
+                baseCookieOffset = sunData.lightCookieOffset;
+            }
         }
 
         baseAmbient = RenderSettings.ambientLight;
@@ -439,6 +519,12 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         {
             sun.color = baseSunColor;
             sun.intensity = baseSunIntensity;
+            sun.cookie = baseSunCookie;
+            if (sunData)
+            {
+                sunData.lightCookieSize = baseCookieSize;
+                sunData.lightCookieOffset = baseCookieOffset;
+            }
         }
 
         RenderSettings.ambientLight = baseAmbient;
@@ -482,14 +568,18 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         rainLevel = Mathf.MoveTowards(rainLevel, targetRain, step);
         cloudLevel = Mathf.MoveTowards(cloudLevel, targetCloud, step);
         fogLevel = Mathf.MoveTowards(fogLevel, targetFog, step);
+        bool bloodMoonNight = DebugBloodMoonOverride >= 0
+            ? DebugBloodMoonOverride == 1
+            : clock.IsBloodMoonNight;
         bloodLevel = Mathf.MoveTowards(
             bloodLevel,
-            clock.IsBloodMoonNight ? 1f : 0f,
+            bloodMoonNight ? 1f : 0f,
             dt * bloodMoonTransitionSpeed);
 
         UpdateLightning(dt);
         ApplyLight(hour01);
-        UpdateRain();
+        UpdateCloudShadows(dt);
+        UpdateEnvironmentComponents();
     }
 
     /// <summary>Thời tiết có mưa (Mưa hoặc Bão) tại thời điểm World này không.</summary>
@@ -580,12 +670,20 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
             bloodMoonNightStart,
             end,
             sunIntensity.Evaluate(hour01));
+        nightLevel = Mathf.Clamp01(night);
         float blood = bloodLevel * Mathf.Max(night, bloodMoonMinimumBlend);
         color = Color.Lerp(color, bloodMoonColor, blood);
         intensity = Mathf.Lerp(intensity, bloodMoonIntensity, blood * night);
 
         // Mây làm ánh sáng xám lại.
         color = Color.Lerp(color, cloudTint, cloudLevel * cloudTintStrength);
+
+        // Trời quang ban ngày: nắng mạnh hơn, hơi ấm; mây kéo dần về bình thường.
+        // day = 1 giữa trưa, 0 ban đêm; clear = 1 khi không mây.
+        float day = 1f - nightLevel;
+        float clear = Mathf.Clamp01(1f - cloudLevel * 2f) * (1f - blood);
+        intensity *= Mathf.Lerp(1f, clearSkySunBoost, clear * day);
+        color = Color.Lerp(color, clearSkySunTint, clear * day * clearSkySunTintStrength);
 
         if (lightningFlash > 0f)
         {
@@ -600,21 +698,44 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         }
 
         float ambient = Mathf.Lerp(ambientMinimum, ambientMaximum, Mathf.Clamp01(intensity));
+        // Quang: ambient sáng hơn (bầu trời phản xạ). U ám: ambient xám, phẳng hơn.
+        ambient *= Mathf.Lerp(1f, clearSkyAmbientBoost, clear * day);
+        ambient *= Mathf.Lerp(1f, overcastAmbient, Mathf.Clamp01(cloudLevel));
         Color ambientTint = Color.Lerp(Color.white, color, ambientSunColorInfluence) * ambient;
+
+        // Blood Moon nhuộm chính ánh sáng môi trường của Scene (ambient) sang đỏ,
+        // để mặt đất, cây, nhà, mặt tối của vật đều đỏ lên thật chứ không chỉ màn hình.
+        if (blood > 0.001f)
+        {
+            Color bloodAmbient = bloodMoonAmbient * Mathf.Max(ambient, bloodMoonAmbientBrightness);
+            ambientTint = Color.Lerp(ambientTint, bloodAmbient, blood * bloodMoonAmbientStrength);
+        }
+
+        // Màu ánh sáng chung cho hạt mưa / vũng nước (không vượt quá 1 để không phát sáng).
+        float tintBrightness = Mathf.Clamp(intensity, 0.3f, 1f);
+        lightTint = new Color(
+            Mathf.Clamp01(color.r * tintBrightness + ambientTint.r * 0.25f),
+            Mathf.Clamp01(color.g * tintBrightness + ambientTint.g * 0.25f),
+            Mathf.Clamp01(color.b * tintBrightness + ambientTint.b * 0.25f),
+            1f);
         RenderSettings.ambientLight = baseAmbient * ambientTint;
         RenderSettings.ambientSkyColor = baseAmbientSky * ambientTint;
         RenderSettings.ambientEquatorColor = baseAmbientEquator * ambientTint;
         RenderSettings.ambientGroundColor = baseAmbientGround * ambientTint;
 
-        if (fogLevel > 0.01f)
+        float bloodFog = bloodMoonFogDensity * blood;
+
+        if (fogLevel > 0.01f || bloodFog > 0.0005f)
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogDensity = fogDensity * fogLevel;
-            RenderSettings.fogColor = Color.Lerp(
+            RenderSettings.fogDensity = Mathf.Max(fogDensity * fogLevel, bloodFog);
+            Color fogColor = Color.Lerp(
                 fogBaseColor,
                 color * fogSunColorMultiplier,
                 fogSunColorInfluence) * ambient;
+            // Sương đỏ sẫm trong đêm Blood Moon (cảnh xa chìm vào màu máu).
+            RenderSettings.fogColor = Color.Lerp(fogColor, bloodMoonFogColor, blood);
         }
         else
         {
@@ -625,70 +746,146 @@ public sealed class ZimboDayNightWeather : MonoBehaviour
         }
     }
 
-    private void UpdateRain()
+    /// <summary>
+    /// Bóng mây trôi trên mặt đất bằng Light Cookie của Directional Light (ánh sáng thật):
+    /// texture nhiễu lặp 128x128 sinh bằng code, ngưỡng mây theo mức mây hiện tại
+    /// (quang: vài đám nhỏ, nhiều mây: một nửa, mưa: gần như phủ kín), trôi theo gió bằng lightCookieOffset.
+    /// Shader URP Lit (vật liệu mặt đất, cây, nhà) tự nhận Cookie, không cần sửa vật liệu.
+    /// </summary>
+    private void UpdateCloudShadows(float dt)
     {
-        Camera camera = Camera.main;
+        if (!sun)
+            return;
 
-        if (rainLevel <= 0.01f || !camera)
+        if (!cloudShadows)
         {
-            if (rain && rain.isPlaying)
-                rain.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-
+            if (cloudCookie && sun.cookie == cloudCookie)
+                sun.cookie = baseSunCookie;
             return;
         }
 
-        if (!rain)
-            rain = CreateRain();
+        if (!sunData && !sun.TryGetComponent(out sunData))
+            sunData = sun.gameObject.AddComponent<UniversalAdditionalLightData>();
 
-        if (!rain)
-            return;
+        float coverage = Mathf.Lerp(clearSkyCloudCoverage, overcastCloudCoverage, Mathf.Clamp01(cloudLevel));
+        EnsureCloudCookie(coverage);
 
-        // Mưa bám theo vùng camera đang nhìn (mặt đất trước camera).
-        Vector3 focus = camera.transform.position + camera.transform.forward * rainCameraForwardOffset;
-        rain.transform.position = new Vector3(focus.x, focus.y + rainCameraHeightOffset, focus.z);
+        if (sun.cookie != cloudCookie)
+            sun.cookie = cloudCookie;
 
-        ParticleSystem.EmissionModule emission = rain.emission;
-        emission.rateOverTime = maxRainParticles * rainLevel;
-
-        if (!rain.isPlaying)
-            rain.Play();
+        cookieScroll += cloudShadowSpeed * dt;
+        cookieScroll.x = Mathf.Repeat(cookieScroll.x, cloudShadowWorldSize);
+        cookieScroll.y = Mathf.Repeat(cookieScroll.y, cloudShadowWorldSize);
+        sunData.lightCookieSize = new Vector2(cloudShadowWorldSize, cloudShadowWorldSize);
+        sunData.lightCookieOffset = cookieScroll;
     }
 
-    private ParticleSystem CreateRain()
+    /// <summary>
+    /// Tạo/cập nhật texture bóng mây. Nhiễu gốc chỉ tính một lần; khi độ che phủ đổi đáng kể
+    /// thì chỉ áp lại ngưỡng (128x128 điểm, rất nhẹ).
+    /// Giá trị texture = mức sáng: 1 = nắng đầy đủ, (1 - cloudShadowStrength) = dưới mây.
+    /// </summary>
+    private void EnsureCloudCookie(float coverage)
     {
-        GameObject go = new GameObject("Rain");
-        go.transform.SetParent(transform, false);
+        const int n = CloudCookieSize;
 
-        ParticleSystem system = go.AddComponent<ParticleSystem>();
-        system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (!cloudCookie)
+        {
+            cloudCookie = new Texture2D(n, n, TextureFormat.RGBA32, false, true)
+            {
+                name = "ZimboCloudShadowCookie",
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear
+            };
+            cookieCoverage = -1f;
+        }
 
-        ParticleSystem.MainModule main = system.main;
-        main.loop = true;
-        main.playOnAwake = false;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.startLifetime = rainParticleLifetime;
-        main.startSpeed = rainParticleSpeed;
-        main.startSize3D = true;
-        main.startSizeX = rainParticleWidth;
-        main.startSizeY = rainParticleLength;
-        main.startSizeZ = rainParticleWidth;
-        main.startColor = rainParticleColor;
-        main.maxParticles = Mathf.Max(100, maxRainParticles * 2);
+        if (cloudNoise == null)
+            cloudNoise = BuildTileableNoise(n);
 
-        ParticleSystem.ShapeModule shape = system.shape;
-        shape.shapeType = ParticleSystemShapeType.Box;
-        shape.scale = rainAreaSize;
-        shape.rotation = rainAreaRotation;
+        if (Mathf.Abs(coverage - cookieCoverage) < 0.01f)
+            return;
 
-        ParticleSystemRenderer renderer = go.GetComponent<ParticleSystemRenderer>();
-        renderer.renderMode = ParticleSystemRenderMode.Stretch;
-        renderer.velocityScale = rainVelocityStretch;
-        renderer.lengthScale = rainStretchLength;
-        renderer.sharedMaterial = ZimboVfx.CreateParticleMaterial(true, null);
-        renderer.shadowCastingMode = ShadowCastingMode.Off;
-        renderer.receiveShadows = false;
+        cookieCoverage = coverage;
+        float threshold = Mathf.Lerp(0.78f, 0.22f, coverage);
+        float soft = cloudShadowSoftness;
+        Color32[] pixels = new Color32[n * n];
 
-        system.Play();
-        return system;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            float mask = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(threshold - soft, threshold + soft, cloudNoise[i]));
+            byte v = (byte)Mathf.RoundToInt((1f - mask * cloudShadowStrength) * 255f);
+            pixels[i] = new Color32(v, v, v, v);
+        }
+
+        cloudCookie.SetPixels32(pixels);
+        cloudCookie.Apply(false);
+    }
+
+    /// <summary>Nhiễu fBm lặp liền mạch (chu kỳ đúng bằng kích thước texture), giá trị 0..1.</summary>
+    private static float[] BuildTileableNoise(int n)
+    {
+        float[] result = new float[n * n];
+        System.Random random = new System.Random(1337);
+        int[] periods = { 4, 8, 16, 32 };
+        float[] weights = { 0.5f, 0.27f, 0.15f, 0.08f };
+
+        for (int o = 0; o < periods.Length; o++)
+        {
+            int p = periods[o];
+            float[] grid = new float[p * p];
+            for (int i = 0; i < grid.Length; i++)
+                grid[i] = (float)random.NextDouble();
+
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float fx = (float)x / n * p;
+                float fy = (float)y / n * p;
+                int x0 = Mathf.FloorToInt(fx) % p;
+                int y0 = Mathf.FloorToInt(fy) % p;
+                int x1 = (x0 + 1) % p;
+                int y1 = (y0 + 1) % p;
+                float tx = fx - Mathf.Floor(fx);
+                float ty = fy - Mathf.Floor(fy);
+                tx = tx * tx * (3f - 2f * tx);
+                ty = ty * ty * (3f - 2f * ty);
+                float a = Mathf.Lerp(grid[y0 * p + x0], grid[y0 * p + x1], tx);
+                float b = Mathf.Lerp(grid[y1 * p + x0], grid[y1 * p + x1], tx);
+                result[y * n + x] += Mathf.Lerp(a, b, ty) * weights[o];
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Gắn (một lần) hai component môi trường lên cùng GameObject đèn:
+    /// ZimboRainEnvironment (mưa thật, vũng nước, phản chiếu) và ZimboBloodMoonEnvironment
+    /// (ánh trăng đỏ, sương máu, tro tàn). Hai component tự đọc RainLevel/BloodLevel/NightLevel/LightTint.
+    /// Thay cho hệ hạt mưa cũ (vệt mưa dài bám camera, nhìn như phủ lên màn hình).
+    /// </summary>
+    private void UpdateEnvironmentComponents()
+    {
+#if UNITY_SERVER
+        return;
+#else
+        if (Application.isBatchMode)
+            return;
+
+        if (!rainEnv)
+            rainEnv = GetComponent<ZimboRainEnvironment>();
+        if (rainEnvironment && !rainEnv)
+            rainEnv = gameObject.AddComponent<ZimboRainEnvironment>();
+        if (rainEnv && rainEnv.enabled != rainEnvironment)
+            rainEnv.enabled = rainEnvironment;
+
+        if (!bloodEnv)
+            bloodEnv = GetComponent<ZimboBloodMoonEnvironment>();
+        if (bloodMoonEnvironment && !bloodEnv)
+            bloodEnv = gameObject.AddComponent<ZimboBloodMoonEnvironment>();
+        if (bloodEnv && bloodEnv.enabled != bloodMoonEnvironment)
+            bloodEnv.enabled = bloodMoonEnvironment;
+#endif
     }
 }

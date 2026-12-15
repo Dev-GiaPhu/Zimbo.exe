@@ -143,6 +143,22 @@ public class ZimboMuzzleFlash : MonoBehaviour
         ApplyManualRotation(savedRotation);
 
         StartAnimation(false);
+
+        // Tia lửa + chớp sáng + khói nhẹ ở đầu nòng (thư viện ZimboVfx dùng chung).
+        Vector3 dir = aimDirection;
+        dir.y = 0f;
+        Color fire = new Color(1f, 0.72f, 0.3f, 1f);
+
+        ZimboVfx.Flash(transform.position, fire, 0.9f, 0.08f);
+        ZimboVfx.Sparks(
+            transform.position,
+            fire,
+            6,
+            9f,
+            dir.sqrMagnitude > 0.0001f ? dir.normalized : transform.forward,
+            0.35f
+        );
+        ZimboVfx.Glow(transform.position, new Color(0.55f, 0.5f, 0.45f, 0.6f), 2, 0.05f, 0.25f, 0.6f, 0.4f);
     }
 
     // =========================================

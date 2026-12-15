@@ -249,6 +249,11 @@ public class ZimboProjectile : MonoBehaviour
         impactDamage *= Mathf.Max(0f, multiplier);
     }
 
+    /// <summary>
+    /// Server: gọi khi đạn trúng Zimbo (thẻ Incendiary Rounds dùng để gây cháy).
+    /// </summary>
+    public System.Action<ZimboEnemyHealth, float> EnemyHitCallback { get; set; }
+
     private void ConfigureWeaponImpactCore(WeaponData weapon)
     {
         if (!weapon)
@@ -451,12 +456,18 @@ public class ZimboProjectile : MonoBehaviour
 
             if (health)
             {
+                bool wasAlive = !health.IsDead;
+                float dealt = DamageAtDistance();
+
                 health.TakeDamage(
-                    DamageAtDistance(),
+                    dealt,
                     moveDirection,
                     impactKnockbackForce,
                     impactDeathVariant
                 );
+
+                if (wasAlive)
+                    EnemyHitCallback?.Invoke(health, dealt);
             }
             else
             {

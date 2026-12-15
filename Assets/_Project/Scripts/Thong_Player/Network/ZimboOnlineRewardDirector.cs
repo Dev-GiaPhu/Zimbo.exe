@@ -163,6 +163,6 @@ public sealed class ZimboOnlineRewardDirector : MonoBehaviour
 
         // Thu hồi qua API chuẩn để cập nhật WorldSave (không hồi sinh cục tiền cũ).
         if (coin.TryCollectWholeServer(spot, 1f) > 0)
-            ZimboVfx.Sparkle(spot, new Color(1f, 0.85f, 0.2f));
+            ZimboVfx.CoinBurst(spot, 8);
     }
 }

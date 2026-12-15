@@ -663,7 +663,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
             Image cell = NewImage("Cell", row, new Vector2(0f, 0.5f), new Vector2(56f, 56f), new Vector2(34f, 0f));
 
             if (skin && skin.craftCell)
-                ZimboHudSkin.Apply(cell, skin.craftCell, 2.5f);
+                ZimboHudSkin.Apply(cell, skin.craftCell, ZimboHudSkin.ThumbCellScale);
             else
                 cell.color = new Color(1f, 1f, 1f, 0.08f);
 
@@ -700,7 +700,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
             Image cell = NewImage("GridCell_" + i, craftArea, new Vector2(0.5f, 0.5f), new Vector2(cellSize - 6f, cellSize - 6f), position);
 
             if (skin && skin.craftCell)
-                ZimboHudSkin.Apply(cell, skin.craftCell, 4f);
+                ZimboHudSkin.Apply(cell, skin.craftCell, skin.panelScale);
             else
                 cell.color = new Color(1f, 1f, 1f, 0.08f);
 
@@ -731,7 +731,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
         Image resultCell = NewImage("ResultCell", craftArea, new Vector2(0.5f, 0.5f), new Vector2(140f, 140f), new Vector2(240f, 46f));
 
         if (skin && skin.craftCell)
-            ZimboHudSkin.Apply(resultCell, skin.craftCell, 5f);
+            ZimboHudSkin.Apply(resultCell, skin.craftCell, skin.panelScale);
         else
             resultCell.color = new Color(1f, 1f, 1f, 0.1f);
 
@@ -808,7 +808,7 @@ public sealed class ZimboCraftingStationUI : MonoBehaviour
             return;
 
         image.color = Color.white;
-        ZimboHudSkin.Apply(image, skin.button, 3f);
+        ZimboHudSkin.Apply(image, skin.button, ZimboHudSkin.ButtonScale);
         button.transition = Selectable.Transition.SpriteSwap;
 
         SpriteState state = button.spriteState;

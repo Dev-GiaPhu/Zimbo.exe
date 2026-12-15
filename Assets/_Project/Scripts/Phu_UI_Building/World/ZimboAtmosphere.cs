@@ -101,8 +101,10 @@ public sealed class ZimboAtmosphere : MonoBehaviour
         bool wet = weather && (weather.CurrentWeather == ZimboDayNightWeather.Weather.Rain ||
                                weather.CurrentWeather == ZimboDayNightWeather.Weather.Storm);
 
+        float blood = weather ? weather.BloodLevel : 0f;
+
         if (drivePostProcessing)
-            ApplyPost(night);
+            ApplyPost(night, blood);
 
         Camera view = Camera.main;
         if (!view)
@@ -120,7 +122,7 @@ public sealed class ZimboAtmosphere : MonoBehaviour
             moteRadius, focus, false);
     }
 
-    private void ApplyPost(float night)
+    private void ApplyPost(float night, float blood)
     {
         if (bloom)
         {
@@ -136,7 +138,10 @@ public sealed class ZimboAtmosphere : MonoBehaviour
             color.active = true;
             color.postExposure.Override(Mathf.Lerp(exposureDay, exposureNight, night));
             color.saturation.Override(Mathf.Lerp(saturationDay, saturationNight, night));
-            color.colorFilter.Override(Color.Lerp(Color.white, nightFilter, night));
+            // Đêm Blood Moon: KHÔNG nhuộm màu bằng hậu kỳ. Màu lọc xanh ban đêm được trả về trung tính
+            // để màu đỏ đến hoàn toàn từ ánh sáng thật trong Scene (đèn trăng đỏ, ambient, sương).
+            Color filter = Color.Lerp(nightFilter, Color.white, blood);
+            color.colorFilter.Override(Color.Lerp(Color.white, filter, night));
         }
 
         if (vignette)
