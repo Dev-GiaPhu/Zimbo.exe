@@ -4517,3 +4517,11 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
   - `2` cây/sprite: cả sprite chuyển sang alpha blend ở hàng đợi Transparent, phần trong vòng mờ.
 - Độ đục ở tâm vòng = `coverOpacity` (mặc định 0.35, truyền qua `_ZimboOccluderParams.w`), đục dần lên 1 ở viền nên liền mạch với phần ngoài vòng. Độ mở vòng vẫn dùng chung một giá trị (`_ZimboOccluderParams.z`) như bản sửa nhấp nháy trước.
 - Thuộc tính `_ZimboOccluderGhost` nằm ngoài CBUFFER nên shader này không tương thích SRP Batcher (chỉ ảnh hưởng vài vật đang bị che). Vật 3D không có `MeshFilter` thì không bị làm mờ.
+
+## 16/12/2026 — LÀM ĐẸP PARTICLE, HIỆU ỨNG KINH NGHIỆM VÀ ICON ĐỒNG XU (đang ở máy chủ dự án, chưa commit lên `main`, chưa test trong Unity)
+- Theo yêu cầu chủ dự án: “làm lại các particle cho đẹp, làm lại các hiệu ứng kinh nghiệm nữa, icon đồng xu nữa”.
+- **`ZimboVfx`** (`Scripts/Phu_UI_Building/Feedback/ZimboVfx.cs`): hạt lấp lánh hình **sao 4 cánh**, quầng sáng cộng màu (additive glow), tia lửa kéo dài theo hướng bay, bụi xoáy, mảnh vỡ đa dạng hơn. API mới: `Flash`, `Glow`, `GlowDot`, `Sparks`, `LevelUp`, `CoinBurst`, `CreateGlowSystem`.
+- **Viên XP** (`Scripts/Thong_Player/Network/ZimboOnlineXpDirector.cs`): lõi sáng + quầng, màu đổi theo lượng XP; có vệt bay, chớp sáng khi chạm đất, lấp lánh khi nằm yên, nhấp nháy mượt trước khi biến mất, nổ hạt khi nhặt.
+- **Lên cấp** (`Scripts/Phu_UI_Building/UI/ZimboProgressionHUD.cs`): cột sáng + sóng xung kích quanh Player; chữ “+XP” nảy (punch).
+- **Đồng xu** (`Scripts/Thong_Player/Network/ZimboOnlineRewardDirector.cs`): gọi `CoinBurst` khi đồng xu biến mất; icon mới 16x16 `Art/Icon/Generated/ICON_coins.png`.
+- Cần mở Unity để biên dịch và chơi thử; nếu hạt hiện màu hồng là thiếu shader/material, báo để sửa.
