@@ -24,3 +24,15 @@
 - Server chịu trách nhiệm sinh và giải phóng Loot, xác thực tương tác, lưu trạng thái nguồn theo World/Chunk; không cho Client tự quyết định kết quả hoặc sinh lại khi unload/reload. Xác suất, bảng Loot, số lượng, cách chọn bề mặt, HP và phương thức phá/mở cụ thể, khả năng tái tạo theo World Time chưa được chốt. Không mặc định một phím mới, loại asset cụ thể hoặc thông số cân bằng.
 
 **[TRẠNG THÁI]** Thiết kế mới được ghi nhận từ yêu cầu người dùng; chưa có code hoặc kiểm thử Unity cho nguồn Loot mới. Phần GDD gốc trước bổ sung Online vẫn cần đối chiếu commit `90d4516ce3bb8a8b7dd555b9b95175da0c9c6436`; không tự khôi phục hay ghi đè lịch sử thiếu.
+
+## 16/12/2026 — Khai thác quặng, săn bắn, nấu nướng/nung và lưới điện
+
+**[YÊU CẦU THIẾT KẾ TRỰC TIẾP]** Chủ dự án yêu cầu: thêm cối xoay gió, quặng kim loại các loại, lò nung, tủ lạnh, động vật hoang dã và nguyên liệu mới; bếp để chế biến đồ ăn sống thành chín, đồ nằm trong bếp chờ thời gian mới chín; các thiết bị điện phải nối dây với cối xoay gió để lấy điện; dây điện không đặt ra mà chỉ hiện khi vào chế độ nối dây, mỗi đoạn dây có độ dài tối đa, xa hơn phải dùng cột điện.
+
+- **Vòng chơi mới:** đập mỏ quặng (đồng, sắt, vàng, than) trong World → nung thành thỏi ở Lò nung → chế dây đồng và thiết bị ở Workbench theo cấp; săn hươu/thỏ/lợn rừng lấy thịt sống, da, mỡ → nấu chín ở Bếp củi/Bếp điện (thịt chín no hơn và hồi máu).
+- **Chế biến theo thời gian:** đồ đặt trong máy và tự chín/nung sau một khoảng thời gian do Server tính, kể cả khi người chơi đi xa; Bếp củi và Lò nung cần nhiên liệu (gỗ, than, mỡ).
+- **Điện:** cối xoay gió phát điện mạnh hơn khi mưa/bão; tủ lạnh, đèn điện, bếp điện cần được nối vào lưới. Thiếu điện thì thiết bị lắp sau bị cắt trước. Dây chỉ nhìn thấy trong chế độ nối dây (phím riêng), mỗi đoạn tối đa 10 m, nối tiếp qua cột điện.
+- **Động vật hoang:** đi lang thang, chạy khi người chơi đến gần; lợn rừng chủ động húc. Không ảnh hưởng tới số lượng Zimbo.
+- **Chưa chốt / để cân bằng sau:** số liệu thời gian nấu, công suất điện, tỉ lệ rơi, có lưu động vật vào Save hay không, XP khi săn và khai thác.
+
+**[TRẠNG THÁI]** Đã code trên working tree của `main` (xem mục 16/12/2026 trong `ZIMBO_PROJECT_CONTEXT.md`); chưa test trong Unity, chưa commit gameplay.
