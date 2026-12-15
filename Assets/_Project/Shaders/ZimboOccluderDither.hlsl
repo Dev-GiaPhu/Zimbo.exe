@@ -19,6 +19,9 @@ float _ZimboOccluderFade;
 //   0 = vật 3D: khoét bỏ phần trong vòng tròn (lớp mờ vẽ riêng ở chế độ 1)
 //   1 = lớp mờ của vật 3D: chỉ vẽ phần trong vòng tròn, bán trong suốt
 //   2 = sprite (cây 2.5D): vẽ cả sprite, phần trong vòng tròn bán trong suốt
+//   3 = lượt độ sâu của lớp mờ: chỉ ghi độ sâu phần trong vòng (ColorMask 0), vẽ
+//       TRƯỚC lớp mờ để chỉ mặt gần camera nhất hiện ra, các mặt / lớp phía sau
+//       không chồng mờ lên nhau.
 float _ZimboOccluderGhost;
 
 // Đánh giá một điểm ảnh: có nằm trong vùng che (trước người chơi, trong vòng tròn)
@@ -75,9 +78,9 @@ void ZimboOccluderClip(float4 positionCS)
         if (inside)
             clip(-1.0);
     }
-    else if (_ZimboOccluderGhost < 1.5)
+    else if (_ZimboOccluderGhost < 1.5 || _ZimboOccluderGhost > 2.5)
     {
-        // Lớp mờ: chỉ giữ phần trong vòng.
+        // Lớp mờ và lượt độ sâu của nó: chỉ giữ phần trong vòng.
         if (!inside)
             clip(-1.0);
     }

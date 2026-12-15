@@ -33,11 +33,13 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private const int ModeCut = 0;
     private const int ModeGhost = 1;
     private const int ModeSprite = 2;
+    private const int ModeGhostDepth = 3;
+    private static readonly int ColorMaskId = Shader.PropertyToID("_ZimboColorMask");
 
     [Tooltip("Độ đục của vật che ở giữa vòng tròn (0 = trong suốt hẳn, 1 = đục).")]
     [Range(0f, 1f)]
     [SerializeField]
-    private float coverOpacity = 0.35f;
+    private float coverOpacity = 0.55f;
 
     [Tooltip("Bán kính lỗ khoét quanh đường nhìn (mét).")]
     [SerializeField]
@@ -95,6 +97,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         public int subMeshStart;
         public bool staticBatched;
         public Material[] ghosts;
+        public Material[] ghostDepths;
     }
 
     // Độ mở lỗ CHUNG cho mọi vật (0..1). Chỉ phụ thuộc việc người chơi có bị che
@@ -109,6 +112,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
     private readonly HashSet<Renderer> wantedNow = new HashSet<Renderer>();
     private readonly Dictionary<Material, Material>[] copies =
     {
+        new Dictionary<Material, Material>(),
         new Dictionary<Material, Material>(),
         new Dictionary<Material, Material>(),
         new Dictionary<Material, Material>()
@@ -233,6 +237,8 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
     // Vật 3D: phần trong vòng tròn bị bỏ ở Material chính, nên vẽ lại phần đó
     // bằng lớp bán trong suốt, SAU người chơi (hàng đợi Transparent) để thấy người chơi qua vật.
+    // Hai lượt: (1) chỉ ghi độ sâu của mọi vật che, (2) vẽ màu mờ với ZTest LEqual.
+    // Nhờ vậy chỉ mặt gần camera nhất được tô, không thấy nhiều lớp mờ chồng nhau.
     private void DrawGhosts(Camera camera)
     {
         if (openAmount <= 0f)
@@ -248,25 +254,33 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
             for (int i = 0; i < t.ghosts.Length; i++)
             {
-                Material ghost = t.ghosts[i];
                 int subMesh = t.subMeshStart + i;
 
-                if (!ghost || subMesh >= subMeshCount)
+                if (subMesh >= subMeshCount)
                     continue;
 
-                RenderParams rp = new RenderParams(ghost)
-                {
-                    camera = camera,
-                    layer = t.renderer.gameObject.layer,
-                    renderingLayerMask = t.renderer.renderingLayerMask,
-                    shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
-                    receiveShadows = true,
-                    worldBounds = t.renderer.bounds
-                };
-
-                Graphics.RenderMesh(rp, t.mesh, subMesh, matrix);
+                RenderGhost(camera, t, t.ghostDepths[i], subMesh, matrix);
+                RenderGhost(camera, t, t.ghosts[i], subMesh, matrix);
             }
         }
+    }
+
+    private static void RenderGhost(Camera camera, Tracked t, Material material, int subMesh, Matrix4x4 matrix)
+    {
+        if (!material)
+            return;
+
+        RenderParams rp = new RenderParams(material)
+        {
+            camera = camera,
+            layer = t.renderer.gameObject.layer,
+            renderingLayerMask = t.renderer.renderingLayerMask,
+            shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
+            receiveShadows = true,
+            worldBounds = t.renderer.bounds
+        };
+
+        Graphics.RenderMesh(rp, t.mesh, subMesh, matrix);
     }
 
     // ==================================================
@@ -519,7 +533,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
 
         copy = new Material(material)
         {
-            name = material.name + (mode == ModeCut ? " (Occluder)" : mode == ModeGhost ? " (Occluder Ghost)" : " (Occluder Sprite)"),
+            name = material.name + " (Occluder " + mode + ")",
             shader = ditherShader,
             hideFlags = HideFlags.DontSave
         };
@@ -530,6 +544,17 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         {
             // Giữ đúng hàng đợi / chế độ hòa trộn của Material gốc.
             copy.renderQueue = material.renderQueue;
+        }
+        else if (mode == ModeGhostDepth)
+        {
+            // Chỉ ghi độ sâu, không ghi màu; chạy ngay trước lớp mờ.
+            copy.SetFloat(SrcBlendId, (float)UnityEngine.Rendering.BlendMode.One);
+            copy.SetFloat(DstBlendId, (float)UnityEngine.Rendering.BlendMode.Zero);
+            copy.SetFloat(SrcBlendAlphaId, (float)UnityEngine.Rendering.BlendMode.One);
+            copy.SetFloat(DstBlendAlphaId, (float)UnityEngine.Rendering.BlendMode.Zero);
+            copy.SetFloat(ZWriteId, 1f);
+            copy.SetFloat(ColorMaskId, 0f);
+            copy.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 49;
         }
         else
         {
@@ -555,6 +580,7 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
         Material[] swapped = new Material[original.Length];
         bool isSprite = renderer is SpriteRenderer;
         Material[] ghosts = isSprite ? null : new Material[original.Length];
+        Material[] ghostDepths = isSprite ? null : new Material[original.Length];
         bool any = false;
 
         for (int i = 0; i < original.Length; i++)
@@ -568,7 +594,10 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
             swapped[i] = GetCopy(material, isSprite ? ModeSprite : ModeCut);
 
             if (ghosts != null)
+            {
                 ghosts[i] = GetCopy(material, ModeGhost);
+                ghostDepths[i] = GetCopy(material, ModeGhostDepth);
+            }
 
             any = true;
         }
@@ -604,7 +633,8 @@ public sealed class ZimboCameraOcclusion : MonoBehaviour
             mesh = mesh,
             subMeshStart = subMeshStart,
             staticBatched = staticBatched,
-            ghosts = ghosts
+            ghosts = ghosts,
+            ghostDepths = ghostDepths
         };
     }
 

@@ -60,6 +60,7 @@ Shader "Zimbo/OccluderDitherLit"
         [HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
         [HideInInspector] _AddPrecomputedVelocity("_AddPrecomputedVelocity", Float) = 0.0
         [HideInInspector] _ZimboOccluderGhost("_ZimboOccluderGhost", Float) = 0.0
+        [HideInInspector] _ZimboColorMask("_ZimboColorMask", Float) = 15.0
 
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
@@ -109,6 +110,8 @@ Shader "Zimbo/OccluderDitherLit"
             ZWrite[_ZWrite]
             Cull[_Cull]
             AlphaToMask[_AlphaToMask]
+            // 15 = ghi màu bình thường; 0 = chỉ ghi độ sâu (lượt chuẩn bị của lớp mờ).
+            ColorMask[_ZimboColorMask]
 
             HLSLPROGRAM
             #pragma target 2.0
