@@ -4756,3 +4756,30 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
   - Mỏ quặng đủ 4 loại hiện đúng màu, đập vỡ thì ẩn, mọc lại.
   - Chế độ nối dây (V): dây võng đổi màu, điểm nối đổi trạng thái, dây xem trước xanh/đỏ.
 - **Việc tiếp theo:** bước 3 (item rơi/cầm tay, rìu ném), bước 4 (VFX/thời tiết).
+
+## 16/12/2026 — PREFAB HOÁ BƯỚC 3: VẬT PHẨM NGOÀI WORLD / CẦM TAY, RÌU NÉM (working tree của `main`, CHƯA commit, CHƯA test Unity)
+
+- **`ZimboItemDefinition`:** thêm 2 ô tùy chọn trong mục Display: `worldPrefab` (getter `WorldPrefab`) và `heldPrefab` (`HeldPrefab`).
+  - Icon cũ giữ nguyên, vẫn dùng cho UI.
+  - Không sửa hàng loạt asset `ITM_*`, không đụng các ITM nông nghiệp.
+- **`ZimboWorldItem`** (vật phẩm rơi):
+  - Thứ tự lấy hình: `definition.WorldPrefab` → catalog `item.world.<itemId>` → Sprite Icon như cũ.
+  - Khi có prefab: sinh con `Visual` dưới gốc NetworkObject, tắt Collider trong hình, ẩn SpriteRenderer, nhấp nhô theo `floating*` và xoay chậm quanh trục đứng (không xoay khi đang bay).
+  - Đổi Item hoặc stack rỗng / despawn thì xoá hình.
+- **`ZimboHeldItemVisual`** (đồ ăn/nước/thuốc cầm tay):
+  - Thứ tự lấy hình: `item.HeldPrefab` → catalog `item.held.<itemId>` → catalog `item.held.shape.<can|bottle|bandage|medkit_white|medkit_red|medical|food>` → khối code.
+  - Gốc prefab = lòng bàn tay, +Z ra trước. Tắt bóng mọi Renderer.
+  - `Build` đổi tên thành `BuildFallbackModel` (public static); `Shape` thành public.
+- **`ZimboAxeProjectile`:**
+  - Catalog `projectile.axe` có prefab thì sinh `Visual` và ẩn Sprite.
+  - Model hướng theo đường bay (+Z), xoay quanh X khi bay/rơi, về tư thế gốc của prefab khi tiếp đất.
+  - Không có prefab: Sprite từ ZV_ZimboAxe như cũ.
+  - Baker không bake rìu (hình gốc là sprite trong asset pack); chủ dự án tự làm prefab rồi thêm id vào catalog.
+- **Baker:** thêm 7 prefab `item.held.shape.*` vào `Prefabs/Visuals/Items/Held`. Không bake `item.world.*` (chưa có model code; hiện dùng Icon).
+- **Test sửa:** `ZimboCore05GddTests` gọi `BuildFallbackModel` thay `Build` của ZimboHeldItemVisual.
+- **Biên dịch:** `dotnet build` Assembly-CSharp, Editor, Tests: 0 lỗi. **CHƯA bake, CHƯA test Unity.**
+- **Cách test:**
+  - Bake → cầm đồ hộp / nước / băng gạc / bộ sơ cứu / đồ ăn: hình như cũ, ăn uống vẫn đưa lên miệng.
+  - Gán thử `worldPrefab` cho một Item, thả ra đất: thấy model thay Icon, nhặt được bình thường (Host + Client).
+  - Thêm `projectile.axe` vào catalog: Zimbo Axe ném thấy rìu 3D xoay.
+- **Việc tiếp theo:** bước 4 VFX/thời tiết (`ZimboVfx`, `ZimboGroundShockwave`, mưa/vũng nước, bóng mây), UI icon vẽ bằng code.
