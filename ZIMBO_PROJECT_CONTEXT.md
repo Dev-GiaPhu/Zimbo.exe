@@ -11,6 +11,77 @@
 - Đồng bộ asset và bảng màu của asset pack game.
 - Mỗi việc xong phải tự cập nhật context lên nhánh ai-context, không chờ chủ dự án nhắc.
 
+### Bảng Visual Catalog (tra cứu nhanh, cập nhật 16/12/2026 sau bước 4)
+
+**Cách code tìm hình (ưu tiên từ trên xuống):**
+1. Ô riêng trên dữ liệu/Inspector nếu có: `ZimboItemDefinition.worldPrefab/heldPrefab`, `ZimboWildConfig` (`AnimalSpecies.prefab`, `OreKind.prefab`), ô Sprite override trong HUD (`arrowSpriteOverride`, `edgeSpriteOverride`, `vignetteSpriteOverride`, `fxSolidSpriteOverride`, `healSweepSpriteOverride`).
+   - Lưu ý thứ tự riêng: với **động vật**, danh mục đứng trước ô `AnimalSpecies.prefab` của config.
+2. `ZimboVisualCatalog` (`Assets/_Project/Resources/ZimboVisualCatalog.asset`):
+   - Bảng **entries** (prefab) cho vật thể: sinh làm con tên `Visual` dưới gốc vật thể.
+   - Bảng **assets** (Material/Texture2D/Sprite/Mesh) cho VFX, thời tiết, UI.
+3. Không có gì: code dựng như cũ (dự phòng). Thiếu con có tên bắt buộc thì hiệu ứng đó bị bỏ qua, không lỗi.
+
+**Menu:** `Tools/Zimbo/Prefabs/Bake visual prefabs from code` (không ghi đè cái đã có), `Rebake visual prefabs (overwrite)` (hỏi xác nhận), `Validate visual catalog` (báo id thiếu, con thiếu).
+
+**Đổi hình:**
+- Mở prefab `PF_VIS_*` và thay model bên trong, giữ đúng tên các con bắt buộc.
+- Hoặc kéo prefab/asset khác vào ô của id trong danh mục; baker không thay thứ đã gán tay.
+- Gốc prefab = nút `Visual` (vị trí/xoay/scale của gốc prefab được giữ).
+- Collider trong prefab bị tắt lúc chạy vì gốc vật thể đã có Collider. Layer lấy theo gốc.
+- Không cần sửa code.
+
+**Prefab (bảng entries):**
+
+| Id | Thư mục (`Assets/_Project/Prefabs/Visuals/…`) | Con bắt buộc |
+|---|---|---|
+| build.turret, build.rapid_turret, build.heavy_turret | Build | Head, Muzzle, MuzzleFlash |
+| build.spike_trap | Build | Spikes |
+| build.bear_trap | Build | JawLeft, JawRight |
+| build.marker_flag | Build | FlagCloth |
+| build.bed | Build | (không) |
+| machine.cooking_stove, machine.furnace | Machines | FireOn, FireOff, Glow, Chimney |
+| machine.windmill | Machines | Rotor |
+| machine.fridge | Machines | LedOn, LedOff |
+| machine.electric_lamp | Machines | BulbOn, BulbOff, Glow |
+| machine.electric_stove | Machines | FireOn, LedOn, LedOff, Glow |
+| machine.power_pole | Machines | (không) |
+| station.workbench | Stations | (không) |
+| vending.style0..2 (dự phòng vending.default) | Stations | ScreenOn, ScreenOff, Display |
+| animal.deer, animal.rabbit, animal.boar | Animals | Body, Leg0..Leg3 |
+| ore.copper_ore, ore.iron_ore, ore.coal_deposit, ore.gold_ore (slug theo displayName) | Ores | (không) |
+| wire.segment, wire.preview | Wires | prefab có LineRenderer (không có thì code tự thêm) |
+| wire.node | Wires | Idle, Powered, Selected, Hover (thiếu thì tô màu bằng MaterialPropertyBlock) |
+| item.world.\<itemId\> | tự tạo (baker không bake) | (không) — hiện dùng Icon |
+| item.held.\<itemId\>, item.held.shape.can/bottle/bandage/medkit_white/medkit_red/medical/food | Items/Held | (không) — gốc = lòng bàn tay, +Z ra trước |
+| projectile.axe | tự tạo (baker không bake) | (không) — +Z theo hướng bay |
+| vfx.debris, vfx.dust, vfx.sparkle, vfx.glow, vfx.sparks | Vfx | ParticleSystem ở GỐC prefab; debris cần con `Ground Plane` (mặt phẳng va chạm) |
+
+**Asset (bảng assets):**
+
+| Id | Loại | Nơi lưu khi bake | Ghi chú |
+|---|---|---|---|
+| vfx.tex.soft, vfx.tex.star | Texture2D | Prefabs/Visuals/Vfx/Textures | ảnh hạt ZimboVfx |
+| vfx.mat.glow, vfx.mat.star | Material | Prefabs/Visuals/Vfx/Materials | cộng màu (chớp sáng, sao, tia lửa, XP) |
+| vfx.mat.ground_shockwave | Material | Vfx/Materials | boss đập đất; code dùng bản sao |
+| vfx.mat.hit_flash | Material | Vfx/Materials | nháy trắng quái/vật thể (ZimboSpriteWhiteFlash) |
+| vfx.mat.player_hit_flash | Material | Vfx/Materials | nháy trắng Player; bản sao |
+| vfx.mat.dash_ghost | Material | Vfx/Materials | bóng mờ khi lướt |
+| env.tex.soft, env.tex.ring, env.tex.dot | Texture2D | Prefabs/Visuals/Environment/Textures | chấm mềm mưa/Blood Moon, vòng gợn, chấm bụi |
+| env.cloud_shadow | Texture2D | Environment/Textures | ảnh nhiễu xám lặp liền mạch, PHẢI bật Read/Write; độ che phủ vẫn tính lúc chạy |
+| env.rain.drop, env.rain.splash, env.rain.ripple | Material | Environment/Materials | bản sao lúc chạy |
+| env.puddle.material, env.puddle.mesh | Material, Mesh | Environment/Materials, Environment/Meshes | shader Zimbo/Puddle giữ nguyên; code đặt renderQueue và thuộc tính |
+| env.atmosphere.material | Material | Environment/Materials | bụi lơ lửng/đom đóm |
+| env.blood_moon.mist, env.blood_moon.embers | Material | Environment/Materials | bản sao; embers được tô màu lúc chạy |
+| ui.teammate_arrow, ui.damage_edge, ui.survival_vignette | Sprite (PNG) | Assets/_Project/Art/UI/Generated | ô Sprite trong Inspector HUD được ưu tiên hơn |
+| ui.health_fx_solid, ui.health_heal_sweep | Sprite | (tuỳ chọn, baker không tạo) | dùng ảnh thì ô Độ mềm vệt hồi máu hết tác dụng |
+
+**Vật liệu theo màu và mesh** của khối dựng sẵn: `Prefabs/Visuals/Materials/M_VIS_*.mat`, `Prefabs/Visuals/Meshes/MESH_VIS_*.asset` (dùng chung theo tên).
+
+**Còn dựng bằng code (có lý do):**
+- Cấu hình module hạt của mưa, Blood Moon, atmosphere, shockwave (số hạt, tốc độ, màu theo cường độ thời tiết/thời gian) và vòng sóng LineRenderer: thông số đổi liên tục lúc chạy. Chỉ vật liệu và ảnh của chúng đi qua danh mục.
+- Texture phản chiếu vũng nước (RenderTexture theo màn hình) và các bóng mờ khi lướt: tạo theo khung hình, chỉ vật liệu đi qua danh mục.
+- Ảnh vệt hồi máu: tính theo ô Độ mềm trong Inspector; có ô Sprite override nếu muốn ảnh cố định.
+
 ## HỘP THƯ QUYẾT ĐỊNH DÀNH RIÊNG CHO CHỦ DỰ ÁN — KIỂM TRA NGAY KHI TIẾP NHẬN CHAT MỚI (02/11/2026)
 
 **Hành động khi tiếp nhận:** Sau khi nhận diện người chat là chủ dự án bằng nguồn định danh đáng tin cậy, đọc mục này và **chủ động thông báo các mục CHỜ CHỦ DỰ ÁN** dù người dùng không nhắc lại. Nếu là member hoặc chưa xác định được vai trò, KHÔNG xin member phê duyệt thay owner. Việc đọc được file không đồng nghĩa ChatGPT có khả năng tự nhắn sang cuộc trò chuyện khác hoặc tự giám sát các chat chưa mở. Quy tắc chi tiết chỉ nằm ở `AI_PROJECT_WORKING_RULES.md` §10D.
@@ -4783,3 +4854,49 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
   - Gán thử `worldPrefab` cho một Item, thả ra đất: thấy model thay Icon, nhặt được bình thường (Host + Client).
   - Thêm `projectile.axe` vào catalog: Zimbo Axe ném thấy rìu 3D xoay.
 - **Việc tiếp theo:** bước 4 VFX/thời tiết (`ZimboVfx`, `ZimboGroundShockwave`, mưa/vũng nước, bóng mây), UI icon vẽ bằng code.
+
+## 16/12/2026 — PREFAB HOÁ BƯỚC 4: VFX, THỜI TIẾT, UI (working tree của `main`, CHƯA commit, CHƯA test Unity)
+
+- **`ZimboVisualCatalog`:**
+  - Thêm bảng `assets` (`AssetEntry{id, asset, note}`) cho Material/Texture2D/Sprite/Mesh.
+  - Hàm `TryGetAsset<T>(id, out T)`: Texture2D nhận cả Sprite. `TryGetMaterialCopy`: bản sao cho nơi code đổi thuộc tính hoặc Destroy.
+- **`ZimboVfx`:**
+  - 5 hệ hạt dùng chung lấy prefab `vfx.debris/dust/sparkle/glow/sparks` nếu có (ParticleSystem ở gốc; debris tìm con `Ground Plane`).
+  - Vật liệu `vfx.mat.glow/star`, ảnh `vfx.tex.soft/star` lấy từ danh mục.
+  - Không có thì dựng như cũ (`Build*` tách khỏi `Get*`). Thêm `SystemIds`, `BuildFallbackSystem(id)` cho baker.
+- **Hiệu ứng khác (chỉ vật liệu):**
+  - `ZimboGroundShockwave`: `vfx.mat.ground_shockwave` (bản sao); tách `CreateFallbackMaterial()` và `BuildEffectObjects()`.
+  - `ZimboSpriteWhiteFlash`: `vfx.mat.hit_flash`.
+  - `ZimboPlayerDamageFeedback`: `vfx.mat.player_hit_flash` (bản sao); tách `AttachFlashOverlays()`.
+  - Dash ghost trong `ZimboPlayerMovement`: `vfx.mat.dash_ghost`.
+- **Thời tiết:**
+  - `ZimboRainEnvironment`:
+    - Vật liệu giọt/bắn/gợn: `env.rain.*`, dùng bản sao.
+    - Ảnh: `env.tex.soft/ring`.
+    - Vũng nước: `env.puddle.material` (bản sao, vẫn đặt renderQueue theo code) và `env.puddle.mesh` (bản sao).
+    - `CreateParticleMaterial`, `SoftTexture`, `RingTexture`, `BuildQuad` thành public cho baker. Shader ZimboPuddle không đổi.
+  - `ZimboAtmosphere`: `env.atmosphere.material`, `env.tex.dot`.
+  - `ZimboBloodMoonEnvironment`: `env.blood_moon.mist/embers` (bản sao).
+  - `ZimboDayNightWeather`: ảnh nhiễu `env.cloud_shadow` (phải bật Read/Write) thay nhiễu fBm. Ngưỡng che phủ vẫn tính lúc chạy. `BuildTileableNoise` thành public.
+  - Giữ nguyên thay đổi chưa commit có sẵn của RainEnvironment/DayNightWeather.
+- **UI:** ô Sprite tuỳ chọn trong Inspector, ưu tiên hơn danh mục, rồi mới đến code.
+  - `ZimboPlayerIndicatorHUD.arrowSpriteOverride` / `ui.teammate_arrow`.
+  - `ZimboDamageFlash.edgeSpriteOverride` / `ui.damage_edge`.
+  - `ZimboSurvivalHUD.vignetteSpriteOverride` / `ui.survival_vignette`.
+  - `ZimboPlayerHealthHUD.fxSolidSpriteOverride` / `ui.health_fx_solid` và `healSweepSpriteOverride` / `ui.health_heal_sweep`. Sprite từ asset không bị Destroy.
+- **Baker:**
+  - Tạo PNG (import Sprite cho UI; trong suốt, không mipmap, không nén) và vật liệu (ảnh trong vật liệu trỏ sang PNG đã lưu), mesh puddle, và 5 prefab hạt ở `Prefabs/Visuals/Vfx`.
+  - Gán vào danh mục và không ghi đè thứ đã có. Rebake chép đè nội dung nhưng giữ GUID.
+  - Dọn nút "Zimbo VFX" tạm trong Scene. Validate kiểm thêm 5 prefab hạt và bảng assets.
+- **Biên dịch:** `dotnet build` Assembly-CSharp, Editor, Tests: 0 lỗi. Test cũ (field `debris/dust/sparkle/groundPlane/softTexture`, `ArrowSprite`...) vẫn khớp tên. **CHƯA bake, CHƯA test Unity.**
+- **Cách test:**
+  - Chạy Bake rồi Validate.
+  - Bắn/đập vật thể: mảnh vỡ nảy trên đất, bụi, tia lửa, lấp lánh như cũ.
+  - Boss đập đất: vòng sóng.
+  - Trúng đòn: nháy trắng quái và Player.
+  - Lướt: bóng mờ.
+  - Mưa: giọt, bắn, gợn, vũng nước phản chiếu.
+  - Bóng mây: bật Read/Write cho env.cloud_shadow.
+  - Blood Moon: sương, tàn tro.
+  - UI: mũi tên đồng đội, viền đỏ khi bị đánh, vignette đói/khát, hiệu ứng thanh máu.
+- **Còn dựng bằng code:** xem cuối mục "Bảng Visual Catalog" ở đầu file.
