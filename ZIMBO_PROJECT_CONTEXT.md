@@ -4916,3 +4916,10 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - PREFAB-FIRST: Prefab cho từng bộ phận + pipeCenterPrefab / pipeArmPrefab (nhánh ống chĩa +Z, code xoay) + sprayPrefab + valveClosedPrefab. Con tên "Water" / "Handle" / "WaterLevel" / "Fill" được code điều khiển. Để trống thì dựng khối theo màu pack.
 - Item mới (category 3): building.pipe, building.water_pump, building.sprinkler, building.pipe_valve, building.water_tank, building.compost_bin. Công thức chế mới + cần câu (3 gỗ + 1 dây đồng). Bảng chế tạo tự thêm dòng nên không còn giới hạn 40. Máy bán nhóm 5 thêm ống và máy phun.
 - Việc tiếp: máy móc + chunk khác đồng bộ asset.
+
+## Nông nghiệp bước 6 — Pin mặt trời, bình điện, máy ép, chuồng gà, địa điểm tự sinh (chưa test trong Unity)
+- ZimboDefenseKind mới: SolarPanel = 15, Battery = 16, Juicer = 17, ChickenCoop = 18 (IsMachine tới ChickenCoop). Mô hình khối dự phòng trong ZimboMachineVisual (màu pack), VisualId machine.solar_panel / battery / juicer / chicken_coop để gán Prefab qua ZimboVisualCatalog.
+- Lưới điện (ZimboOnlineMachineStore.RecomputePower): pin mặt trời phát solarOutput × nắng (0 ban đêm, solarRainFactor khi mưa/bão); bình điện sạc bằng điện thừa, xả khi thiếu (batteryCapacity, batteryRate), lưu "charge" trong Save máy. Ô status.wind dùng chung: pin gửi hệ số nắng, bình gửi mức sạc 0–1.
+- Máy ép (cần điện, juicerDraw) nhóm công thức Juicing = 3: cà chua / cà rốt / bí → nước ép. Chuồng gà (không cần điện) nhóm Laying = 4: bắp / hạt hướng dương → trứng; trứng chiên trên bếp (Cooking).
+- Item mới: building.solar_panel, building.battery, building.juicer, building.chicken_coop (category 4, có trong ZimboBuildCatalog), consumable.egg, fried_egg, tomato_juice, carrot_juice, pumpkin_juice. Có công thức chế tạo.
+- ZimboLandmarks + ZimboLandmarkConfig (Water/): địa điểm tự sinh theo seed chồng lên chunk có sẵn — ruộng bỏ hoang và bến cá ven hồ (cầu gỗ chìa ra hồ, thuyền). Lần đầu người chơi tới gần: rơi hạt giống / cá, đôi khi cần câu; lưu key "network.landmarks". PREFAB-FIRST: abandonedFarmPrefab, fishingDockPrefab.
