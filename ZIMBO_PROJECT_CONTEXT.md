@@ -4923,3 +4923,11 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - Máy ép (cần điện, juicerDraw) nhóm công thức Juicing = 3: cà chua / cà rốt / bí → nước ép. Chuồng gà (không cần điện) nhóm Laying = 4: bắp / hạt hướng dương → trứng; trứng chiên trên bếp (Cooking).
 - Item mới: building.solar_panel, building.battery, building.juicer, building.chicken_coop (category 4, có trong ZimboBuildCatalog), consumable.egg, fried_egg, tomato_juice, carrot_juice, pumpkin_juice. Có công thức chế tạo.
 - ZimboLandmarks + ZimboLandmarkConfig (Water/): địa điểm tự sinh theo seed chồng lên chunk có sẵn — ruộng bỏ hoang và bến cá ven hồ (cầu gỗ chìa ra hồ, thuyền). Lần đầu người chơi tới gần: rơi hạt giống / cá, đôi khi cần câu; lưu key "network.landmarks". PREFAB-FIRST: abandonedFarmPrefab, fishingDockPrefab.
+
+## Bước 7 – Sửa không thấy hồ/vùng mới + gợi ý đặt ống (2026-12-16)
+- Nguyên nhân: hồ chỉ sinh ngoài bán kính ~52 m quanh gốc World, tỉ lệ 22%/vùng 40 m; bến cá/ruộng bỏ hoang còn hiếm hơn → người chơi gần spawn không thấy.
+- ZimboLakeField: luôn có 1 "hồ khởi đầu" ở một vùng sát spawn (cách gốc ~50–75 m, hướng theo Seed); thêm StarterLakeCenter, TryFindNearestLake.
+- ZimboLandmarks: luôn có bến cá ở bờ hồ khởi đầu và ruộng bỏ hoang phía đối diện (~55 m); thêm TryFindNearest(kind).
+- ZimboAdmin: lệnh /find lake|dock|farm (alias /nearest, /goto) dịch chuyển tới chỗ gần nhất để thử.
+- Waterworks: CanPlaceClient trả lý do (máy bơm phải sát hồ…); ZimboWaterworksTools vẽ gợi ý phím + lý do dưới giữa màn hình khi cầm bộ phận ống nước.
+- Chưa test trong Unity, chưa commit main.
