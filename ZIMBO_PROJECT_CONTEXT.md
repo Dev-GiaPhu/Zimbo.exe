@@ -4908,3 +4908,11 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - Múc nước: đứng cạnh hồ bấm [E] ("Scoop Lake Water"); Bình tưới bấm vào nước để nạp đầy; không cuốc đất trên nước.
 - Sửa: ZimboOnlinePlayerBuilder gọi ZimboLakeSystem.EnsureInstance(); ZimboOnlinePlayerSurvival.ApplySpeed nhân SwimSpeedMultiplier; FarmStore/FarmTools/InteractionTargeting(Kind.Water)/ItemPickup/InteractionPrompt.
 - Việc tiếp: ống nước theo ô (4 hướng, không xuyên công trình), bơm, van, bồn, máy phun tưới, thùng ủ phân; máy móc + chunk khác.
+
+## Nông nghiệp bước 5 — Ống nước, máy bơm, máy phun tưới, bồn, van, thùng ủ phân (chưa test trong Unity)
+- File mới (Scripts/Phu_UI_Building/Water): ZimboWaterworksConfig (Resources "ZimboWaterworksConfig", có mặc định trong code), ZimboOnlineWaterworksStore (Server, lưu World key "network.online-waterworks", tin nhắn Zimbo.Pipe.*), ZimboWaterworksVisuals, ZimboWaterworksTools.
+- Đặt theo ô lưới đất trồng: cầm Item ở ô Hotbar 4, chuột trái đặt (giữ kéo để đặt ống liên tiếp), chuột phải tháo (hoàn Item). Ống nối 4 hướng; không đặt xuyên công trình / cây / đá (dùng FarmStore.IsBlocked), không đặt trên mặt hồ hay ô đất trồng.
+- Máy bơm phải cạnh hồ (1 ô) mới bơm; van bấm trái để đóng/mở (chặn nước); bồn trữ nước thừa, mưa đổ đầy bồn; máy phun có nước thì tưới ô đất 3×3 (FarmStore.WaterServer). Thùng ủ phân: cầm đồ hữu cơ bấm trái vào thùng, 3 món → 1 Compost sau 150 giây, tự rơi ra cạnh thùng (Survival bỏ qua việc ăn khi đang chĩa vào thùng: ZimboWaterworksTools.LocalClickTaken).
+- PREFAB-FIRST: Prefab cho từng bộ phận + pipeCenterPrefab / pipeArmPrefab (nhánh ống chĩa +Z, code xoay) + sprayPrefab + valveClosedPrefab. Con tên "Water" / "Handle" / "WaterLevel" / "Fill" được code điều khiển. Để trống thì dựng khối theo màu pack.
+- Item mới (category 3): building.pipe, building.water_pump, building.sprinkler, building.pipe_valve, building.water_tank, building.compost_bin. Công thức chế mới + cần câu (3 gỗ + 1 dây đồng). Bảng chế tạo tự thêm dòng nên không còn giới hạn 40. Máy bán nhóm 5 thêm ống và máy phun.
+- Việc tiếp: máy móc + chunk khác đồng bộ asset.
