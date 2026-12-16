@@ -4937,3 +4937,9 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - ZimboHeldItemVisual: thêm Shape Hoe / WateringCan / FishingRod (id catalog item.held.shape.hoe|watering_can|fishing_rod, khối code dự phòng màu pack); IsHeldTool(); Survival.ServerHeldTick đồng bộ cả dụng cụ này.
 - Online, ZimboPlayerMovement.AimPointWorld chỉ là điểm cố định 10 m theo hướng ngắm → ô cuốc luôn ở mép tầm với. Thêm ZimboFarmTools.TryMouseGround (raycast chuột xuống mặt phẳng chân người chơi); FarmTools và WaterworksTools dùng nó, giới hạn trong UseReach.
 - Chưa test trong Unity, chưa commit main.
+
+## 17/12/2026 — ĐỘNG VẬT ĐỨNG YÊN VẪN CHẠY HOẠT ẢNH DI CHUYỂN (working tree của `main`, CHƯA commit, CHƯA test Unity)
+- **Phản hồi chủ dự án (nguyên văn):** "động vật đang bị luôn animation di chuyển".
+- **Nguyên nhân:** `ZimboWildAnimal.Update` luôn tăng pha bước (`gait += dt * (running ? 16 : 7)`) và đung đưa chân 18° kể cả khi con vật đứng yên (lúc nghỉ hoặc trạng thái "dừng lại nhìn" mới thêm 16/12); hoạt ảnh chỉ đọc cờ `running` chứ không đọc chuyển động thật.
+- **Sửa (`Scripts/Phu_UI_Building/Wild/ZimboWildAnimal.cs`):** đo tốc độ ngang thực tế từ quãng dịch chuyển Transform mỗi frame (làm mượt, bỏ qua dịch chuyển tức thời > 20 m/s), dùng cho cả Server và Client (Client đo trên vị trí đã nội suy từ Snapshot). < 0.15 m/s → chân thu về tư thế nghỉ (trọng số `gaitWeight` về 0, pha bước reset); đi chậm → bước nhỏ; ≥ ~3.5 m/s → sải dài nhanh như chạy. Cờ `running` giữ lại chỉ để tham khảo (`IsRunningFlag`), thêm `MeasuredSpeed`. `dotnet build Assembly-CSharp` không lỗi.
+- **Cách test:** đứng gần hươu/thỏ cho nó dừng lại nhìn → chân phải đứng yên; đi lang thang → bước chậm; dọa cho chạy → sải nhanh; thử cả trên Client thứ hai.
