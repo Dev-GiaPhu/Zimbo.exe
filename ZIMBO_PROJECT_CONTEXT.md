@@ -4686,3 +4686,40 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - **Cách test:** Host → (tuỳ) chạy menu xuất Prefab một lần → lấy Cuốc / hạt / Bình tưới (chế tạo, máy bán hàng hoặc `/give`) → đào, gieo, tưới → `/farm grow 30` cho nhanh → `[E]` thu hoạch → nướng khoai / ngô trong bếp. Chặt cây / phá bụi vài lần thấy rơi chồi / hạt. Client thứ hai làm được như Host.
 - **Rủi ro chưa kiểm:** chưa xem trong Unity (khung chọn ô dùng M_Pixel có ăn màu SpriteRenderer không; icon mới); chỉ 1 ô Hotbar cho đồ tiêu hao nên đổi hạt phải mở túi; số lần tưới mất khi thoát game.
 - **Việc tiếp theo:** bước 4–5 (máy tưới / ống nước, thùng ủ phân) rồi hồ nước nhiều Chunk, bơi, câu cá.
+
+## 16/12/2026 — PREFAB HOÁ BƯỚC 1: CÔNG TRÌNH, MÁY MÓC, BÀN CHẾ TẠO, MÁY BÁN HÀNG (Visual Catalog) (working tree của `main`, CHƯA commit, CHƯA test Unity)
+
+- **Theo quy tắc PREFAB-FIRST** ở đầu file. Phần hình của các vật thể này lấy từ prefab; khi chưa gán prefab thì dùng khối dựng bằng code như cũ, nên game vẫn chạy y như trước khi chạy menu bake.
+- **Mới `Scripts/Phu_UI_Building/World/ZimboVisualCatalog.cs`** (ScriptableObject, asset `Resources/ZimboVisualCatalog.asset` do menu bake tạo): danh sách `{id, prefab, note}`.
+  - API: `TryGet(id, out prefab)`, `TrySpawn(id, parent, out visual)` (sinh prefab làm con tên `Visual`, giữ local pos/rot/scale của gốc prefab, đặt layer theo gốc, **tắt Collider trong Visual** vì gốc đã có Collider), `FindChild(root, name)` (đệ quy), `ExpectedChildren(id)`.
+- **Quy ước id:** `build.spike_trap|bear_trap|turret|rapid_turret|heavy_turret|bed|marker_flag`, `machine.cooking_stove|furnace|windmill|power_pole|fridge|electric_lamp|electric_stove`, `station.workbench`, `vending.style0..2` (màu thân; dự phòng `vending.default`). Bước sau: `animal.*`, `ore.*`, `item.world.*`, `item.held.*`.
+- **Tên con code tìm theo (đệ quy; thiếu thì bỏ qua hiệu ứng, không lỗi):**
+  - Súng tự động: `Head` (xoay ngắm, trục +Z là hướng nòng), `Muzzle` (tùy chọn), `MuzzleFlash` (bật 0.06 s mỗi phát).
+  - Bẫy chông: `Spikes` (nhô lên khi đâm, cộng vào vị trí gốc).
+  - Bẫy kẹp: `JawLeft`, `JawRight` (xoay quanh trục X, cộng vào góc gốc).
+  - Cờ: `FlagCloth` (lay theo gió).
+  - Bếp củi / lò nung: `FireOn`, `FireOff`, `Glow` (Light), `Chimney` (điểm khói, tùy chọn).
+  - Bếp điện: `FireOn` (vòng nhiệt), `LedOn`/`LedOff`, `Glow`.
+  - Tủ lạnh: `LedOn`/`LedOff`.
+  - Đèn điện: `BulbOn`/`BulbOff`, `Glow`.
+  - Cối xay gió: `Rotor` (quay quanh trục Z).
+  - Máy bán hàng: `ScreenOn`, `ScreenOff`, `Display`.
+  - Giường, cột điện, bàn chế tạo: không có bộ phận động.
+- **Đèn/màn hình đổi trạng thái bằng bật/tắt 2 con** (On/Off) thay vì tạo material theo màu lúc chạy. Hình dựng bằng code cũng đổi sang cách này để dùng chung quy ước.
+- **Sửa code:**
+  - `ZimboDefenseVisual`: thêm `VisualId`, `AllVisualKinds`, `BuildFallbackModel` (tĩnh), `Bind` theo tên con; lưu tư thế gốc của Spikes/Jaw/FlagCloth; vệt đạn LineRenderer vẫn tạo ở gốc.
+  - `ZimboMachineVisual`: `Build` → `Attach(go, model, kind)` (Collider/NavMeshObstacle ở gốc như cũ) + `BuildFallbackModel` + `Bind`.
+  - `ZimboCraftingStation`: thử `station.workbench` trước, rồi khối code (`cubeMaterial`), rồi Sprite cũ.
+  - `ZimboVendingMachine`: thử prefab, sau đó dựng khối bằng code.
+  - Không sửa `ZimboOnlineStructureStore`, `ZimboOnlinePlayerBuilder`, `ZimboAdmin`, `ZimboBuildCatalog.asset` (5 mục đã có prefab giữ nguyên). Không có NetworkObject mới (công trình đồng bộ bằng message riêng).
+- **Editor mới `Editor/ZimboVisualPrefabBaker.cs`:**
+  - Menu `Tools/Zimbo/Prefabs/Bake visual prefabs from code`: chạy đúng hàm dựng khối cũ và lưu `Prefabs/Visuals/<Build|Machines|Stations>/PF_VIS_<id>.prefab`. Material theo màu lưu dùng chung ở `Prefabs/Visuals/Materials/M_VIS_*.mat`, mesh lá cờ ở `Prefabs/Visuals/Meshes`. Prefab được gán vào catalog. **Không ghi đè prefab đã có.**
+  - `Rebake visual prefabs (overwrite)` có hộp xác nhận.
+  - `Validate visual catalog`: báo id thiếu prefab và prefab thiếu con.
+- **Test:** `ZimboCore05GddTests` — test bàn chế tạo chấp nhận `Model3D/Cube` hoặc `Visual`.
+- **Biên dịch:** `dotnet build` Assembly-CSharp, Assembly-CSharp-Editor và Tests: 0 lỗi. **CHƯA chạy menu bake, CHƯA test trong Unity.**
+- **Cách thay model:** mở `PF_VIS_<id>`, thêm model mới, xoá các khối cũ, giữ (hoặc đổi tên đúng) các con bắt buộc ở trên, chạy Validate.
+- **Việc tiếp theo:**
+  - Bước 2: động vật, quặng, dây điện/điểm nối (có thể thêm con `WireAnchor`).
+  - Bước 3: item rơi ngoài thế giới / cầm tay (`ZimboItemDefinition` cần trường prefab) và rìu ném.
+  - Bước 4: VFX và thời tiết.
