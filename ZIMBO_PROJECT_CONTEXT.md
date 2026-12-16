@@ -14,8 +14,8 @@
 ### Bảng Visual Catalog (tra cứu nhanh, cập nhật 16/12/2026 sau bước 4)
 
 **Cách code tìm hình (ưu tiên từ trên xuống):**
-1. Ô riêng trên dữ liệu/Inspector nếu có: `ZimboItemDefinition.worldPrefab/heldPrefab`, `ZimboWildConfig` (`AnimalSpecies.prefab`, `OreKind.prefab`), ô Sprite override trong HUD (`arrowSpriteOverride`, `edgeSpriteOverride`, `vignetteSpriteOverride`, `fxSolidSpriteOverride`, `healSweepSpriteOverride`).
-   - Lưu ý thứ tự riêng: với **động vật**, danh mục đứng trước ô `AnimalSpecies.prefab` của config.
+1. Ô riêng trên dữ liệu/Inspector nếu có: `ZimboItemDefinition.worldPrefab/heldPrefab`, ô Sprite override trong HUD (`arrowSpriteOverride`, `edgeSpriteOverride`, `vignetteSpriteOverride`, `fxSolidSpriteOverride`, `healSweepSpriteOverride`).
+   - Ngoại lệ: **động vật và mỏ quặng** tra danh mục TRƯỚC, rồi mới đến ô `AnimalSpecies.prefab` / `OreKind.prefab` trong `ZimboWildConfig`.
 2. `ZimboVisualCatalog` (`Assets/_Project/Resources/ZimboVisualCatalog.asset`):
    - Bảng **entries** (prefab) cho vật thể: sinh làm con tên `Visual` dưới gốc vật thể.
    - Bảng **assets** (Material/Texture2D/Sprite/Mesh) cho VFX, thời tiết, UI.
