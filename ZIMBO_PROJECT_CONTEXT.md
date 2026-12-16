@@ -1,5 +1,16 @@
 # ZIMBO.EXE — HỒ SƠ BÀN GIAO / NGỮ CẢNH DỰ ÁN DÙNG CHO CÁC CUỘC TRÒ CHUYỆN MỚI
 
+## QUY TẮC BẮT BUỘC: PREFAB-FIRST (chủ dự án yêu cầu 16/12/2026)
+
+> Áp dụng cho **mọi phiên AI** làm việc với Zimbo.exe, đọc trước mọi mục khác. Chủ dự án yêu cầu không phải nhắc lại.
+
+- Mọi vật thể, item, công trình, máy móc, cây, động vật, quái, súng, VFX mới hoặc khi sửa đều phải dựng theo prefab: phần hình (model/sprite/material) nằm trong prefab, code chỉ tham chiếu prefab (qua ScriptableObject/Database/Resources), không tự dựng mesh/sprite/texture bằng code.
+- Mỗi prefab tách 2 lớp: gốc chứa logic/collider/NetworkObject, con tên 'Visual' chứa model. Đổi asset = thay model trong 'Visual' hoặc gán prefab khác vào config, không sửa code.
+- Nếu tạm thời chưa có model: tạo prefab placeholder dùng asset/material có sẵn trong asset pack (M_Pixel, màu theo asset pack), không vẽ hình bằng code.
+- Hình dựng bằng code cũ chỉ được giữ làm dự phòng (fallback) khi prefab chưa gán; khi chạm vào hệ nào thì chuyển hệ đó sang prefab.
+- Đồng bộ asset và bảng màu của asset pack game.
+- Mỗi việc xong phải tự cập nhật context lên nhánh ai-context, không chờ chủ dự án nhắc.
+
 ## HỘP THƯ QUYẾT ĐỊNH DÀNH RIÊNG CHO CHỦ DỰ ÁN — KIỂM TRA NGAY KHI TIẾP NHẬN CHAT MỚI (02/11/2026)
 
 **Hành động khi tiếp nhận:** Sau khi nhận diện người chat là chủ dự án bằng nguồn định danh đáng tin cậy, đọc mục này và **chủ động thông báo các mục CHỜ CHỦ DỰ ÁN** dù người dùng không nhắc lại. Nếu là member hoặc chưa xác định được vai trò, KHÔNG xin member phê duyệt thay owner. Việc đọc được file không đồng nghĩa ChatGPT có khả năng tự nhắn sang cuộc trò chuyện khác hoặc tự giám sát các chat chưa mở. Quy tắc chi tiết chỉ nằm ở `AI_PROJECT_WORKING_RULES.md` §10D.
@@ -4647,3 +4658,10 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - **Cách test trong Unity:** Host → chat `/farm till 3` (cày 3×3 trước mặt) → `/farm plant tomato 3` → `/farm water 3` → `/farm grow 30 3` thấy cây lên dần tới ra quả → `/farm harvest 3` (bước 1 chưa có item rau nên báo "item not in database yet") → `/farm dry 3` rồi chờ ~30 giây thật thấy héo rồi chết → `/weather rain` thấy đất ướt sẫm. Thoát/vào lại World: ô và cây còn. Client thứ hai thấy giống Host.
 - **Rủi ro chưa kiểm:** hình pixel cây/đất chưa xem trong Unity (tỉ lệ, M_Pixel trên Quad đất); ô đất đặt theo lưới 1 m giả định khớp lưới Tile của Chunk; `TryFindGround` chỉ nhận Collider có `TilemapToMeshCollider` ở cha.
 - **Việc tiếp theo:** bước 2 — chồi cây khi chặt (bảng rơi thêm có tỉ lệ trong `ZimboLootContainer`) + trồng chồi thành cây thật.
+
+## 16/12/2026 — QUY TẮC BẮT BUỘC PREFAB-FIRST CHO MỌI VẬT THỂ (chỉ tài liệu, không đổi code)
+
+- **Yêu cầu của chủ dự án (16/12, nguyên văn):** "làm kiểu nào để sau này tôi dễ nâng cấp cũng như thay đổi assets chỉnh chu hơn nhe, có thể làm 1 prefab để dán mỗi cái sau màu chỉ thay prefab model kiểu thế" — xác nhận áp dụng cho "tất cả", và "thêm vào context nữa đừng để tao cứ nhắc".
+- Đã thêm mục **"QUY TẮC BẮT BUỘC: PREFAB-FIRST"** ở **đầu file này** (ngay dưới tiêu đề). Quy tắc này mở rộng mục **AE** (Prefab First cho Particle, 30/10/2026) ra toàn bộ vật thể trong game.
+- Hiện trạng cần chuyển dần: nhiều hệ đang dựng hình bằng code (`ZimboDefenseVisual`/`ZimboBlockModel` cho công trình và súng tự động, `ZimboMachineVisual` cho máy móc, `ZimboHeldItemVisual`, động vật, quặng, `ZimboVfx`...). Theo quy tắc mới, khi chạm vào hệ nào thì chuyển hệ đó sang prefab, giữ code cũ làm dự phòng khi prefab chưa gán.
+
