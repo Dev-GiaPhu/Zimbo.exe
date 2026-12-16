@@ -4931,3 +4931,9 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
 - ZimboAdmin: lệnh /find lake|dock|farm (alias /nearest, /goto) dịch chuyển tới chỗ gần nhất để thử.
 - Waterworks: CanPlaceClient trả lý do (máy bơm phải sát hồ…); ZimboWaterworksTools vẽ gợi ý phím + lý do dưới giữa màn hình khi cầm bộ phận ống nước.
 - Chưa test trong Unity, chưa commit main.
+
+## Bước 7b – Hiện dụng cụ trên tay, ô cuốc theo chuột, mở khóa đồ ống nước (2026-12-16)
+- Đồ ống nước hiện "???" trong bảng chế tạo vì khóa LV 2–3: hạ ống, máy bơm, máy phun, van, bồn về LV 1 (máy bơm, máy phun vẫn cần Bàn chế tạo).
+- ZimboHeldItemVisual: thêm Shape Hoe / WateringCan / FishingRod (id catalog item.held.shape.hoe|watering_can|fishing_rod, khối code dự phòng màu pack); IsHeldTool(); Survival.ServerHeldTick đồng bộ cả dụng cụ này.
+- Online, ZimboPlayerMovement.AimPointWorld chỉ là điểm cố định 10 m theo hướng ngắm → ô cuốc luôn ở mép tầm với. Thêm ZimboFarmTools.TryMouseGround (raycast chuột xuống mặt phẳng chân người chơi); FarmTools và WaterworksTools dùng nó, giới hạn trong UseReach.
+- Chưa test trong Unity, chưa commit main.
