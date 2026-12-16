@@ -4900,3 +4900,11 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
   - Blood Moon: sương, tàn tro.
   - UI: mũi tên đồng đội, viền đỏ khi bị đánh, vignette đói/khát, hiệu ứng thanh máu.
 - **Còn dựng bằng code:** xem cuối mục "Bảng Visual Catalog" ở đầu file.
+
+## Nông nghiệp bước 4 — Hồ nước, bơi, múc nước, câu cá (chưa test trong Unity)
+- Thư mục mới Scripts/Phu_UI_Building/Water: ZimboWaterConfig (ScriptableObject, Resources "ZimboWaterConfig", có mặc định trong code), ZimboLakeField (hàm hồ tất định theo WorldSeed: blob metaball + nhiễu mép, hồ không vuông, trải tối đa ~2–3 chunk, không sinh gần điểm spawn), ZimboLakeSystem (đồng bộ seed qua Zimbo.Lake.Hello/Seed; dựng mesh nước + bờ bùn theo marching squares cho từng chunk quanh người chơi, bám độ cao Tilemap; ẩn decor nằm trong nước; bơi: thân chìm theo độ sâu, chậm 0.55; gợn sóng theo nhân vật), ZimboFishing (Zimbo.Fish.*, server chọn cá theo trọng số, kiểm tra thời gian; minigame kiểu giữ thanh xanh trên cá, màu theo pack).
+- PREFAB-FIRST: ZimboWaterConfig có waterMaterial, shoreMaterial, ripplePrefab, bobberPrefab; để trống thì dùng hình vẽ bằng code làm dự phòng.
+- Vật phẩm mới: tool.fishing_rod, consumable.lake_water (khát +12, nấu bếp ra Water Bottle 25s), consumable.raw_minnow/carp/catfish/pike → grilled_* (nấu 16s). Cần câu bán ở máy bán hàng nhóm 5 (200) và rơi từ LT_Default (sổ công thức đã đầy 40/40 nên không chế được).
+- Múc nước: đứng cạnh hồ bấm [E] ("Scoop Lake Water"); Bình tưới bấm vào nước để nạp đầy; không cuốc đất trên nước.
+- Sửa: ZimboOnlinePlayerBuilder gọi ZimboLakeSystem.EnsureInstance(); ZimboOnlinePlayerSurvival.ApplySpeed nhân SwimSpeedMultiplier; FarmStore/FarmTools/InteractionTargeting(Kind.Water)/ItemPickup/InteractionPrompt.
+- Việc tiếp: ống nước theo ô (4 hướng, không xuyên công trình), bơm, van, bồn, máy phun tưới, thùng ủ phân; máy móc + chunk khác.
