@@ -4723,3 +4723,36 @@ Editor menu `Tools/Zimbo/Inventory/Create Item Database From WeaponData` tạo D
   - Bước 2: động vật, quặng, dây điện/điểm nối (có thể thêm con `WireAnchor`).
   - Bước 3: item rơi ngoài thế giới / cầm tay (`ZimboItemDefinition` cần trường prefab) và rìu ném.
   - Bước 4: VFX và thời tiết.
+
+## 16/12/2026 — PREFAB HOÁ BƯỚC 2: ĐỘNG VẬT, MỎ QUẶNG, DÂY ĐIỆN (working tree của `main`, CHƯA commit, CHƯA test Unity)
+
+- Dùng lại `ZimboVisualCatalog` + `ZimboVisualPrefabBaker` của bước 1. Chưa gán prefab thì game dựng khối bằng code như cũ.
+- **Động vật (`Wild/ZimboWildAnimal.cs`)**
+  - Id: `animal.deer`, `animal.rabbit`, `animal.boar`.
+  - Thứ tự ưu tiên: catalog → ô mới `prefab` của từng loài trong `ZimboWildConfig` → khối code.
+  - Con theo tên:
+    - `Body`: nhún khi đi, phồng khi trúng đòn (cộng vào vị trí/scale gốc).
+    - Mọi con có tên bắt đầu bằng `Leg` (khối code đặt `Leg0..Leg3`): đung đưa quanh trục X, cộng vào góc gốc.
+  - Collider Trigger luôn đặt ở gốc theo loài.
+  - `ZimboWildAnimal.Create` thêm tham số tùy chọn `configPrefab`; `ZimboWildAnimalDirector` truyền `spec.prefab`.
+- **Mỏ quặng (`Wild/ZimboOreNodeSpawner.cs`)**
+  - Id: `ore.` + Display Name viết thường, ký tự lạ thành `_` (ví dụ `ore.copper_ore`, `ore.iron_ore`, `ore.coal`, `ore.gold_ore`).
+  - Thứ tự ưu tiên: catalog → ô mới `prefab` của OreKind trong `ZimboWildConfig` → khối code (theo màu, biến thể vân quặng).
+  - Không có bộ phận động. Khi vỡ, hệ Loot ẩn mọi Renderer con nên prefab tự ẩn theo.
+  - Collider ở gốc như cũ.
+- **Dây điện (`Machines/ZimboWireMode.cs`)**
+  - `wire.segment`: prefab chứa LineRenderer (material, độ dày). Code chỉ đặt điểm võng và màu theo trạng thái; nên dùng shader nhận màu đỉnh.
+  - `wire.preview`: dây xem trước; không có thì dùng `wire.segment`.
+  - `wire.node`: điểm nối, nên đường kính 1 m vì code nhân scale với Marker Size.
+    - Có con `Idle`/`Powered`/`Selected`/`Hover` thì bật đúng một con.
+    - Không có thì tô màu bằng `MaterialPropertyBlock`, không tạo material mới.
+  - Chưa có prefab: LineRenderer + Sphere như cũ.
+  - Hàm tĩnh `BuildFallbackSegment` / `BuildFallbackNode` cho baker.
+- **ZimboWildConfig:** thêm `OreKind.prefab`, `AnimalSpecies.prefab` (tùy chọn). Tooltip `blockMaterial` ghi rõ chỉ dùng cho khối code.
+- **Baker** bake thêm các id trên vào `Prefabs/Visuals/Animals`, `Ores`, `Wires` (mỏ quặng lấy theo danh sách ore trong `Resources/ZimboWildConfig.asset`, biến thể 0). Vẫn không ghi đè prefab có sẵn. Validate báo thêm prefab dây thiếu LineRenderer.
+- **Biên dịch:** `dotnet build` Assembly-CSharp, Editor, Tests: 0 lỗi. **CHƯA bake, CHƯA test Unity.**
+- **Cách test:**
+  - Host + Client: động vật đi/chạy (chân đung đưa), trúng đòn phồng, chết.
+  - Mỏ quặng đủ 4 loại hiện đúng màu, đập vỡ thì ẩn, mọc lại.
+  - Chế độ nối dây (V): dây võng đổi màu, điểm nối đổi trạng thái, dây xem trước xanh/đỏ.
+- **Việc tiếp theo:** bước 3 (item rơi/cầm tay, rìu ném), bước 4 (VFX/thời tiết).
